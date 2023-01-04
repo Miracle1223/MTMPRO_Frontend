@@ -799,12 +799,19 @@
                   <!-- Section Header Item -->
                   <v-list-item
                     v-else-if="item.inputType == 'SECTION'"
-                    class="header"
+                    :class="item.value ? 'field' : 'header'"
                   >
                     <v-list-item-content
-                      class="field-name align-self-start section-header"
+                      class="field-name align-self-start d-inline"
+                      :class="item.value ? '' : 'section-header'"
                     >
-                      {{ item.name }}
+                      <v-icon size="17" left v-if="item.value">
+                        mdi-hanger
+                      </v-icon>
+                      <span>{{ item.name }}</span>
+                    </v-list-item-content>
+                    <v-list-item-content class="field-value" v-if="item.value">
+                      {{ item.value }}
                     </v-list-item-content>
                   </v-list-item>
                 </div>
@@ -1457,11 +1464,25 @@
                         </v-list-item-content>
                       </template>
                     </v-list-item>
-                    <v-list-item v-else-if="item.inputType == 'SECTION'">
+                    <!-- Section Header Item -->
+                    <v-list-item
+                      v-else-if="item.inputType == 'SECTION'"
+                      :class="item.value ? 'field' : 'header'"
+                    >
                       <v-list-item-content
-                        class="field-name align-self-start section-header"
+                        class="field-name align-self-start d-inline"
+                        :class="item.value ? '' : 'section-header'"
                       >
-                        {{ item.name }}
+                        <v-icon size="17" left v-if="item.value">
+                          mdi-hanger
+                        </v-icon>
+                        <span>{{ item.name }}</span>
+                      </v-list-item-content>
+                      <v-list-item-content
+                        class="field-value"
+                        v-if="item.value"
+                      >
+                        {{ item.value }}
                       </v-list-item-content>
                     </v-list-item>
                   </div>
@@ -1567,6 +1588,7 @@ export default {
       fabricSourceName: "",
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       lockedFields: [],
+      tryonSizeFields: [],
       hasTopFields: null,
     };
   },
@@ -1942,6 +1964,39 @@ export default {
             !allowed.includes(el.name) &&
             el.inputType !== "IMAGE"
         );
+        if (this.tryonSizeFields.length) {
+          const tryonSizeField = this.tryonSizeFields[0];
+          UMT.unshift({
+            adminSnapshot: true,
+            createdBy: "managedForm",
+            extra: "list,md,none,none",
+            // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+            globalField: null,
+            globalStatus: true,
+            header: "Custom form",
+            hint: "",
+            id: 0,
+            inputType: "SECTION",
+            tryonSizeField: true,
+            isGlobal: true,
+            isTopField: false,
+            isVisible: true,
+            logic: "",
+            mfCode: null,
+            name: "Try-on Size",
+            options: [],
+            parentGarmentType: {},
+            parentManufacturer: {},
+            required: false,
+            selectStatus: true,
+            value: `${tryonSizeField.size} ${tryonSizeField.length}`,
+            sortOrder: 0,
+            store: null,
+            tid: 0,
+            toShow: true,
+            type: "MEASUREMENT",
+          });
+        }
         UMT.forEach((el) => {
           if (
             el.inputType === "MULTI_SELECT" &&
@@ -2106,7 +2161,10 @@ export default {
         if (this.garment.form) {
           this.garment.form.compositeGarmentType.garmentTypeData.forEach(
             (el) => {
-              garmentType.push({ gType: el.name });
+              garmentType.push({
+                id: el.id,
+                gType: el.name,
+              });
             }
           );
         } else {
@@ -2116,12 +2174,56 @@ export default {
                 el.parentGarmentType && f.gType === el.parentGarmentType.name
             );
             if (found && !found.length && el.parentGarmentType) {
-              garmentType.push({ gType: el.parentGarmentType.name });
+              garmentType.push({
+                id: el.parentGarmentType.id,
+                gType: el.parentGarmentType.name,
+              });
             }
           });
         }
         garmentType.forEach((ele, index) => {
           ele["childField"] = [];
+
+          if (this.tryonSizeFields.length) {
+            const tryonSizeField = this.tryonSizeFields.find(
+              (el) => el.garmentTypeId == ele.id
+            );
+            if (tryonSizeField) {
+              UMT.unshift({
+                adminSnapshot: true,
+                createdBy: "managedForm",
+                extra: "list,md,none,none",
+                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                globalField: null,
+                globalStatus: true,
+                header: "Custom form",
+                hint: "",
+                id: 0,
+                inputType: "SECTION",
+                tryonSizeField: true,
+                isGlobal: true,
+                isTopField: false,
+                isVisible: true,
+                logic: "",
+                mfCode: null,
+                name: "Try-on Size",
+                options: [],
+                parentGarmentType: {
+                  ...ele,
+                  name: ele.gType,
+                },
+                parentManufacturer: {},
+                required: false,
+                selectStatus: true,
+                value: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                sortOrder: 0,
+                store: null,
+                tid: 0,
+                toShow: true,
+                type: "MEASUREMENT",
+              });
+            }
+          }
           UMT.forEach((el) => {
             if (
               (el.parentGarmentType &&
@@ -2174,6 +2276,7 @@ export default {
         this.lockedData = resp.data.lockedData;
         this.fabricSourceName = this.garment.fabric_source;
         this.lockedFields = resp.data.lastLockedData;
+        this.tryonSizeFields = resp.data.tryonSizeFields;
 
         this.secondFabricObj.form[0].value = this.garment.fabric_source2;
         this.secondFabricObj.form[1].value = this.garment.fabric_number2;

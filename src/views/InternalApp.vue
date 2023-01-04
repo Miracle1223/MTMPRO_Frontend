@@ -7,8 +7,8 @@
         v-model="drawer"
         app
         clipped
-        mini-variant
-        width="200"
+        :mini-variant="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
+        :width="$auth.isGlobalAdmin ? 200 : ''"
         :expand-on-hover="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         :permanent="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
         v-if="
