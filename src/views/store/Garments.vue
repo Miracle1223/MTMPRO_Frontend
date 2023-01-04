@@ -472,6 +472,7 @@
         <v-card-text class="pa-0">
           <v-data-table
             ref="dataTable"
+            mobile-breakpoint="200"
             fixed-header
             hide-default-footer
             :height="tableResponsiveHeight"
