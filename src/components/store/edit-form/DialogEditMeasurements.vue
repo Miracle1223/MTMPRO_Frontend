@@ -1074,9 +1074,9 @@ export default {
                 logic: "",
                 mfCode: null,
                 name: "Try-on Size",
-                options: Array[0],
-                parentGarmentType: Object,
-                parentManufacturer: Object,
+                options: [],
+                parentGarmentType: {},
+                parentManufacturer: {},
                 required: false,
                 selectStatus: true,
                 selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
@@ -1234,6 +1234,7 @@ export default {
 
           if (vm.useTemplate) {
             this.saveData();
+            this.setComponent();
           }
           vm.useTemplate = false;
         }
@@ -1671,7 +1672,7 @@ export default {
       const arr = this.sortedTryonSizeTemplates(index)
         .filter((template) => {
           return (
-            template.garmentType.name === cf.garmentType.name &&
+            template.garmentType.id === cf.garmentType.id &&
             template.manufacturer.id == cf.manufacturer.id
           );
         })

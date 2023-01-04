@@ -33,8 +33,11 @@
           dense
           outlined
           prepend-inner-icon="mdi-magnify"
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:200px' : ''"
+          :style="
+            $vuetify.breakpoint.smAndUp ? 'max-width:200px' : 'min-width: 100%'
+          "
           class="mr-3"
+          :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
         ></v-text-field>
         <v-autocomplete
           class="search-tags"
@@ -51,7 +54,10 @@
           outlined
           append-icon=""
           prepend-inner-icon="mdi-tag-multiple-outline"
-          :style="$vuetify.breakpoint.smAndUp ? 'min-width:200px' : ''"
+          :style="
+            $vuetify.breakpoint.smAndUp ? 'min-width:200px' : 'min-width: 100%'
+          "
+          :class="{ 'mt-2': $vuetify.breakpoint.xsOnly }"
         ></v-autocomplete>
       </v-card-text>
       <v-card-text>
