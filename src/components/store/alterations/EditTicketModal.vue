@@ -601,6 +601,7 @@ import {
   HorizontalRule,
   History,
 } from "tiptap-vuetify";
+import moment from "moment";
 import DialogCaptureImage from "@/components/store/alterations/DialogCaptureImage.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack.vue";
 import { alterationActions } from "@/utils/utils";
@@ -763,10 +764,8 @@ export default {
       this.initStatesForStep1();
       this.ticket = ticket;
       this.notes = ticket.note;
-      this.expectedBy = filters.formatyear(ticket.garmentObj.expectedBy);
-      this.defaultFormatDate = filters.formatyear1(
-        ticket.garmentObj.expectedBy
-      );
+      this.expectedBy = ticket.dueDate;
+      this.defaultFormatDate = filters.normalDate(ticket.dueDate);
       this.isRush = this.ticket.isRush;
       this.selectedAlterations = ticket.fields.map((field) => {
         return {
@@ -1111,8 +1110,6 @@ export default {
           return;
         }
 
-        await vm.updateGarmentInfo();
-
         if (vm.isPlaceGarment) {
           await vm.placeGarmentInAlteration();
         }
@@ -1155,6 +1152,7 @@ export default {
           isRush: vm.isRush,
           fields: vm.selectedAlterations,
           createdUser: vm.$auth.user.sub,
+          dueDate: vm.expectedBy,
           deletedIds: vm.deletedIds,
         };
         const resp = await vm.$http.post(`/alteration-lists/update-ticket`, {
@@ -1206,51 +1204,6 @@ export default {
           };
           vm.$root.openSnackbar(obj);
         }
-      }
-    },
-    async updateGarmentInfo() {
-      const vm = this;
-
-      if (!vm.selectedGarment) {
-        return;
-      }
-
-      const payload = {
-        status: vm.selectedGarment.garmentStatus,
-        data: [],
-      };
-      const array = Object.entries(vm.garmentInfoData);
-      array.forEach((keyData: any) => {
-        let obj = { id: "", value: "", garmentId: "" };
-        // if (keyData[0] === "priority") {
-        //   obj.id = keyData[1];
-        //   if (vm.isRush) {
-        //     obj.value = "Rush";
-        //   } else {
-        //     obj.value = "Standard";
-        //   }
-        //   obj.garmentId = vm.selectedGarment.id;
-        // } else if (keyData[0] === "expectedBy") {
-        if (keyData[0] === "expectedBy") {
-          obj.id = keyData[1];
-          obj.value = vm.expectedBy;
-          obj.garmentId = vm.selectedGarment.id;
-        }
-        payload.data.push(obj);
-      });
-      try {
-        await vm.$http.post("garment/designFields/add", payload);
-        const obj = {
-          message: "Garment info updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
       }
     },
     async placeGarmentInAlteration() {
