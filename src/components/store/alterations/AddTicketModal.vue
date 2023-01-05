@@ -1313,8 +1313,6 @@ export default {
           return;
         }
 
-        await vm.updateGarmentInfo();
-
         if (vm.isPlaceGarment) {
           await vm.placeGarmentInAlteration();
         }
@@ -1350,6 +1348,7 @@ export default {
           note: vm.notes,
           fields: vm.selectedAlterations,
           createdUser: vm.$auth.user.sub,
+          dueDate: vm.expectedBy,
         };
         const resp = await vm.$http.post(`/alteration-lists/create-ticket`, {
           ticket,
@@ -1400,51 +1399,6 @@ export default {
           };
           vm.$root.openSnackbar(obj);
         }
-      }
-    },
-    async updateGarmentInfo() {
-      const vm = this;
-
-      if (!vm.selectedGarment) {
-        return;
-      }
-
-      const payload = {
-        status: vm.selectedGarment.garmentStatus,
-        data: [],
-      };
-      const array = Object.entries(vm.garmentInfoData);
-      array.forEach((keyData: any) => {
-        let obj = { id: "", value: "", garmentId: "" };
-        // if (keyData[0] === "priority") {
-        //   obj.id = keyData[1];
-        //   if (vm.isRush) {
-        //     obj.value = "Rush";
-        //   } else {
-        //     obj.value = "Standard";
-        //   }
-        //   obj.garmentId = vm.selectedGarment.id;
-        // } else if (keyData[0] === "expectedBy") {
-        if (keyData[0] === "expectedBy") {
-          obj.id = keyData[1];
-          obj.value = vm.expectedBy;
-          obj.garmentId = vm.selectedGarment.id;
-        }
-        payload.data.push(obj);
-      });
-      try {
-        await vm.$http.post("garment/designFields/add", payload);
-        const obj = {
-          message: "Garment info updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
       }
     },
     async placeGarmentInAlteration() {

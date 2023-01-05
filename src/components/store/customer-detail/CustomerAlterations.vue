@@ -49,8 +49,8 @@
           <template v-slot:[`item.created`]="{ item }">
             <span>{{ item.createdDate | twoformatyear1 }}</span>
           </template>
-          <template v-slot:[`item.expectedBy`]="{ item }">
-            <span>{{ item.garmentObj.expectedBy | twoformatyear1 }}</span>
+          <template v-slot:[`item.dueDate`]="{ item }">
+            <span>{{ item.dueDate | normalDate1 }}</span>
           </template>
           <template v-slot:[`item.garmentType`]="{ item }">
             <span>{{ item.garmentObj.garmentType }}</span>
@@ -232,7 +232,7 @@ export default {
       headers: [
         // { text: "", value: "data-table-expand", align: "center" },
         { text: "Date", value: "created" },
-        { text: "Due Date", value: "expectedBy" },
+        { text: "Due Date", value: "dueDate" },
         { text: "Ticket By", value: "createdBy" },
         { text: "Garment Type", value: "garmentType" },
         { text: "Garment #", value: "garmentNumber" },
