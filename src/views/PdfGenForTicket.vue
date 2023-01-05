@@ -24,8 +24,8 @@
             }}
           </v-card-title>
           <v-card-title class="px-0 pb-8" style="font-size: 1rem">
-            Due {{ dayName(garment.expected_by) }},
-            {{ garment.expected_by | twoformatyear1 }}
+            Due {{ dayName(ticket.dueDate) }},
+            {{ ticket.dueDate | normalDate1 }}
             <div class="ml-3">
               <v-chip v-if="ticket.isRush" small dark color="error" label>
                 RUSH
@@ -200,10 +200,12 @@ export default {
     this.fetchTicketData();
   },
   methods: {
-    dayName(date) {
-      if (!date) {
+    dayName(dateStr) {
+      if (!dateStr) {
         return "";
       }
+      const [month, day, year] = dateStr.split("/");
+      const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
       const longName = date.toLocaleString("en-us", {
         weekday: "long",
       });

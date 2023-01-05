@@ -518,7 +518,9 @@
 
                   <v-list-item
                     v-if="
-                      item.inputType !== 'TEXT' && item.inputType !== 'SECTION'
+                      item.inputType !== 'TEXT' &&
+                      item.inputType !== 'SECTION' &&
+                      item.inputType !== 'TRY_ON_SIZE'
                     "
                     class="field"
                   >
@@ -799,18 +801,26 @@
                   <!-- Section Header Item -->
                   <v-list-item
                     v-else-if="item.inputType == 'SECTION'"
-                    :class="item.value ? 'field' : 'header'"
+                    class="header"
+                  >
+                    <v-list-item-content
+                      class="field-name align-self-start d-inline section-header"
+                    >
+                      <span>{{ item.name }}</span>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <!-- Section Header Item -->
+                  <v-list-item
+                    v-else-if="item.inputType == 'TRY_ON_SIZE'"
+                    class="field"
                   >
                     <v-list-item-content
                       class="field-name align-self-start d-inline"
-                      :class="item.value ? '' : 'section-header'"
                     >
-                      <v-icon size="17" left v-if="item.value">
-                        mdi-hanger
-                      </v-icon>
+                      <v-icon size="17" left>mdi-hanger</v-icon>
                       <span>{{ item.name }}</span>
                     </v-list-item-content>
-                    <v-list-item-content class="field-value" v-if="item.value">
+                    <v-list-item-content class="field-value">
                       {{ item.value }}
                     </v-list-item-content>
                   </v-list-item>
@@ -1152,7 +1162,8 @@
                     <v-list-item
                       v-if="
                         item.inputType !== 'TEXT' &&
-                        item.inputType !== 'SECTION'
+                        item.inputType !== 'SECTION' &&
+                        item.inputType !== 'TRY_ON_SIZE'
                       "
                     >
                       <!--Field Name-->
@@ -1467,21 +1478,26 @@
                     <!-- Section Header Item -->
                     <v-list-item
                       v-else-if="item.inputType == 'SECTION'"
-                      :class="item.value ? 'field' : 'header'"
+                      class="header"
+                    >
+                      <v-list-item-content
+                        class="field-name align-self-start section-header"
+                      >
+                        <span>{{ item.name }}</span>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <!-- Section Header Item -->
+                    <v-list-item
+                      v-else-if="item.inputType == 'TRY_ON_SIZE'"
+                      class="field"
                     >
                       <v-list-item-content
                         class="field-name align-self-start d-inline"
-                        :class="item.value ? '' : 'section-header'"
                       >
-                        <v-icon size="17" left v-if="item.value">
-                          mdi-hanger
-                        </v-icon>
+                        <v-icon size="17">mdi-hanger</v-icon>
                         <span>{{ item.name }}</span>
                       </v-list-item-content>
-                      <v-list-item-content
-                        class="field-value"
-                        v-if="item.value"
-                      >
+                      <v-list-item-content class="field-value">
                         {{ item.value }}
                       </v-list-item-content>
                     </v-list-item>
@@ -1976,7 +1992,7 @@ export default {
             header: "Custom form",
             hint: "",
             id: 0,
-            inputType: "SECTION",
+            inputType: "TRY_ON_SIZE",
             tryonSizeField: true,
             isGlobal: true,
             isTopField: false,
@@ -2199,7 +2215,7 @@ export default {
                 header: "Custom form",
                 hint: "",
                 id: 0,
-                inputType: "SECTION",
+                inputType: "TRY_ON_SIZE",
                 tryonSizeField: true,
                 isGlobal: true,
                 isTopField: false,

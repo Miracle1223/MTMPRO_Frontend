@@ -552,7 +552,7 @@ export default {
           }
         });
         setTimeout(() => {
-          vm.$refs.editDesign.open(vm.manufacturer.id);
+          vm.$refs.editDesign.open(vm.manufacturer ? vm.manufacturer.id : null);
         }, 0);
       }
     },

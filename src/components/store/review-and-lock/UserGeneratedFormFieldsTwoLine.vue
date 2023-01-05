@@ -55,9 +55,7 @@
                   ? 'middle-top-field '
                   : ''
                 : '',
-              item.inputType == 'SECTION' && !item.tryonSizeField
-                ? 'header'
-                : 'field',
+              item.inputType == 'SECTION' ? 'header' : 'field',
             ]"
             v-for="(item, index) in cf"
             :key="index"
@@ -72,7 +70,11 @@
                   (Array.isArray(item.selectedItem) &&
                     !item.selectedItem.length),
               }"
-              v-if="item.inputType !== 'TEXT' && item.inputType !== 'SECTION'"
+              v-if="
+                item.inputType !== 'TEXT' &&
+                item.inputType !== 'SECTION' &&
+                item.inputType !== 'TRY_ON_SIZE'
+              "
               class="field"
             >
               <!-- v-on="
@@ -278,23 +280,19 @@
                 </v-list-item-content>
               </template>
             </v-list-item>
-            <v-list-item
-              v-else-if="item.inputType == 'SECTION'"
-              :class="item.tryonSizeField ? '' : 'header'"
-            >
+            <v-list-item v-else-if="item.inputType == 'SECTION'" class="header">
               <v-list-item-content
-                class="field-name align-self-start d-inline"
-                :class="item.tryonSizeField ? '' : 'section-header'"
+                class="field-name align-self-start section-header"
               >
-                <v-icon size="17" left v-if="item.tryonSizeField">
-                  mdi-hanger
-                </v-icon>
                 <span>{{ item.name }}</span>
               </v-list-item-content>
-              <v-list-item-content
-                class="field-value"
-                v-if="item.tryonSizeField"
-              >
+            </v-list-item>
+            <v-list-item v-else-if="item.inputType == 'TRY_ON_SIZE'">
+              <v-list-item-content class="field-name align-self-start d-inline">
+                <v-icon size="17">mdi-hanger</v-icon>
+                <span>{{ item.name }}</span>
+              </v-list-item-content>
+              <v-list-item-content class="field-value">
                 {{ item.selected }}
               </v-list-item-content>
             </v-list-item>
