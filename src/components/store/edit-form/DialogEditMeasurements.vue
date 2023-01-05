@@ -468,7 +468,8 @@
                           class="d-block"
                           :class="[
                             cfsubitem.tid === item &&
-                            cfsubitem.inputType != 'SECTION'
+                            cfsubitem.inputType != 'SECTION' &&
+                            cfsubitem.inputType != 'TRY_ON_SIZE'
                               ? 'active-form-item'
                               : (!cfsubitem.selected ||
                                   (Array.isArray(cfsubitem.selected) &&
@@ -506,7 +507,10 @@
                           @click="selectedItem(cfsubitem)"
                           :key="cfsubitem.id + cfsubitem.name"
                           v-ripple="{ class: `primary--text` }"
-                          :disabled="cfsubitem.inputType == 'SECTION'"
+                          :disabled="
+                            cfsubitem.inputType == 'SECTION' ||
+                            cfsubitem.inputType == 'TRY_ON_SIZE'
+                          "
                         >
                           <div
                             class="scroll-target"
@@ -519,7 +523,8 @@
                               <div
                                 class="text-capitalize label"
                                 :class="
-                                  cfsubitem.inputType == 'SECTION'
+                                  cfsubitem.inputType == 'SECTION' ||
+                                  cfsubitem.inputType == 'TRY_ON_SIZE'
                                     ? 'v-card__subtitle caps pt-5 pl-0 pb-0 pr-0 mb-n1'
                                     : ''
                                 "
@@ -535,7 +540,10 @@
                               </div>
                             </v-list-item-content>
                             <v-list-item-content
-                              v-if="cfsubitem.inputType !== 'SECTION'"
+                              v-if="
+                                cfsubitem.inputType !== 'SECTION' &&
+                                cfsubitem.inputType !== 'TRY_ON_SIZE'
+                              "
                               :style="
                                 $vuetify.breakpoint.smOnly
                                   ? 'max-width: 45%'
@@ -1066,7 +1074,7 @@ export default {
                 header: "Custom form",
                 hint: "",
                 id: 0,
-                inputType: "SECTION",
+                inputType: "TRY_ON_SIZE",
                 tryonSizeField: true,
                 isGlobal: true,
                 isTopField: false,
@@ -1139,7 +1147,10 @@ export default {
               //   field.tid = tcounter;
               //   tcounter += 1;
               // }
-              if (field.inputType == "SECTION") {
+              if (
+                field.inputType == "SECTION" ||
+                field.inputType == "TRY_ON_SIZE"
+              ) {
                 field.toShow = true;
                 field.tid = 0;
               } else if (field.toShow) {
@@ -1169,7 +1180,10 @@ export default {
               //   field.tid = tcounter;
               //   tcounter += 1;
               // }
-              if (field.inputType == "SECTION") {
+              if (
+                field.inputType == "SECTION" ||
+                field.inputType == "TRY_ON_SIZE"
+              ) {
                 field.toShow = true;
                 field.tid = 0;
               } else if (field.toShow) {
