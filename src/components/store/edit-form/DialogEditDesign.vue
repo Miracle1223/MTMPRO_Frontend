@@ -537,9 +537,15 @@
                   <v-col
                     v-if="isDisplaySearch(selectedChildElement)"
                     cols="12"
-                    class="col-sm-5"
+                    class="col-sm-5 flex-row d-flex justify-end"
                     :class="$vuetify.breakpoint.xsOnly ? 'pt-0 mt-n1' : ''"
                   >
+                    <!-- Expand gallery button -->
+                    <div class="d-flex mr-5">
+                      <v-btn icon plain @click="openGallery()"
+                        ><v-icon size="32">mdi-overscan</v-icon></v-btn
+                      >
+                    </div>
                     <!-- Search Option Field -->
                     <div
                       :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0' : ''"
