@@ -535,19 +535,19 @@
                     </div>
                   </v-col>
                   <v-col
-                    v-if="isDisplaySearch(selectedChildElement)"
                     cols="12"
                     class="col-sm-5 flex-row d-flex justify-end"
                     :class="$vuetify.breakpoint.xsOnly ? 'pt-0 mt-n1' : ''"
                   >
                     <!-- Expand gallery button -->
-                    <div class="d-flex mr-5">
+                    <!-- <div class="d-flex mr-5" v-if="isGalleryItem">
                       <v-btn icon plain @click="openGallery()"
                         ><v-icon size="32">mdi-overscan</v-icon></v-btn
                       >
-                    </div>
+                    </div> -->
                     <!-- Search Option Field -->
                     <div
+                      v-if="isDisplaySearch(selectedChildElement)"
                       :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0' : ''"
                       class="d-flex align-end h-100"
                       style="margin-bottom: -3px"
@@ -821,7 +821,16 @@ export default {
     ...mapGetters({
       storeId: "storeId",
       isLogicField: "isLogicField",
+      isGalleryEnabled: "isGalleryEnabled",
     }),
+    isGalleryItem() {
+      const field = this.selectedChildElement;
+      if (!field || !this.isGalleryEnabled) {
+        return false;
+      }
+      const arr = (field.extra || "").split(",");
+      return arr[0] == "gallery";
+    },
     checkFormRequired() {
       this.refreshRequired;
       return this.childFields.some((cf) => {
@@ -2334,6 +2343,7 @@ export default {
       const arr = (field.extra || "").split(",");
       return arr[3] == "display";
     },
+    openGallery() {},
   },
   filters,
 };
