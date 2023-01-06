@@ -396,16 +396,16 @@
                 </v-col>
                 <v-col class="col-8">
                   <v-row no-gutters v-if="gallery">
-                    <!-- <v-col class="cols-md-2 px-1">
+                    <v-col class="cols-md-2 px-1">
                       <v-card
-                        @click="gallerySize = 'sm'"
+                        @click="gallerySize = 'xs'"
                         outlined
                         :class="{ card_select: gallerySize === 'xs' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-comfy</v-icon>
                         <v-card-text class="pa-0">Small</v-card-text></v-card
                       >
-                    </v-col> -->
+                    </v-col>
                     <v-col class="cols-md-2 px-1">
                       <v-card
                         @click="gallerySize = 'sm'"
@@ -413,7 +413,7 @@
                         :class="{ card_select: gallerySize === 'sm' }"
                         class="text-center pa-1 hover-card-outline"
                         ><v-icon size="24">mdi-view-module</v-icon>
-                        <v-card-text class="pa-0">Small</v-card-text></v-card
+                        <v-card-text class="pa-0">Medium</v-card-text></v-card
                       >
                     </v-col>
                     <v-col class="cols-md-2 px-1">
