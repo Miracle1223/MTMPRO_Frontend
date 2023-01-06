@@ -235,7 +235,7 @@
               </div>
               <v-divider class="mt-5"></v-divider>
               <!-- List -->
-              <v-list dense class="px-3 pt-5">
+              <v-list class="px-3 pt-5">
                 <!-- Fabric Item -->
                 <v-list-item class="mb-4 mt-n3" v-if="addFabric">
                   <v-list-item-icon class="mr-1"
@@ -272,7 +272,7 @@
                 >
                 <!-- Item User Permissions -->
                 <!-- <v-slide-x-transition> -->
-                <v-list-item v-show="users >= 3">
+                <v-list-item v-show="users >= 2">
                   <v-list-item-icon class="mr-1"
                     ><v-icon color="success" size="17" class="align-self-start"
                       >mdi-plus-circle-outline</v-icon
@@ -282,7 +282,7 @@
                     <v-list-item-title>
                       <div>User Permissions</div>
                       <div class="subtext">
-                        Customize user access to customers and functionality
+                        Customize employee access to customers and functionality
                       </div>
                     </v-list-item-title></v-list-item-content
                   ></v-list-item
@@ -292,7 +292,11 @@
                 <!-- Item -->
                 <v-list-item>
                   <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
+                    ><v-icon
+                      color="success"
+                      size="17"
+                      class="align-self-start"
+                      style="margin-top: -2px"
                       >mdi-check</v-icon
                     ></v-list-item-icon
                   >
@@ -309,7 +313,11 @@
                 <!-- Item -->
                 <v-list-item>
                   <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
+                    ><v-icon
+                      color="success"
+                      size="17"
+                      class="align-self-start"
+                      style="margin-top: -2px"
                       >mdi-check</v-icon
                     ></v-list-item-icon
                   >
@@ -326,7 +334,11 @@
                 <!-- Item -->
                 <v-list-item>
                   <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
+                    ><v-icon
+                      color="success"
+                      size="17"
+                      class="align-self-start"
+                      style="margin-top: -2px"
                       >mdi-check</v-icon
                     ></v-list-item-icon
                   >
@@ -343,7 +355,11 @@
                 <!-- Item -->
                 <v-list-item>
                   <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
+                    ><v-icon
+                      color="success"
+                      size="17"
+                      class="align-self-start"
+                      style="margin-top: -2px"
                       >mdi-check</v-icon
                     ></v-list-item-icon
                   >
@@ -360,7 +376,11 @@
                 <!-- Item -->
                 <v-list-item>
                   <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
+                    ><v-icon
+                      color="success"
+                      size="17"
+                      class="align-self-start"
+                      style="margin-top: -2px"
                       >mdi-check</v-icon
                     ></v-list-item-icon
                   >

@@ -246,7 +246,7 @@
           <v-text-field
             @keydown.enter.prevent
             label="Instructions"
-            tabindex="8"
+            tabindex="6"
             hide-details
             v-model="field.hint"
             v-if="isShowHint && field.inputType != 'SECTION'"
@@ -267,7 +267,7 @@
             dense
             inset
             hide-details
-            tabindex="6"
+            tabindex="7"
             label="Display search bar"
             v-model="isDisplaySearch"
           >
