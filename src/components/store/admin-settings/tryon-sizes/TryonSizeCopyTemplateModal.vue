@@ -3,13 +3,13 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="600"
+    max-width="380"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
-    <v-card class="pt-3 pl-6 pr-6 pb-5">
+    <v-card flat>
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
-      <v-btn
+      <!-- <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
         class="d-flex"
         icon
@@ -17,45 +17,51 @@
         @click="cancel()"
       >
         <v-icon>mdi-close</v-icon>
-      </v-btn>
-      <div>Copy Try-on Size Template</div>
-      <div class="px-0 pt-0 mt-5" style="font-size: 14px">
-        Please enter new size and length.
-      </div>
-      <div class="mb-5 d-flex align-center" style="max-width: 400px">
-        <v-text-field
-          autofocus
-          hide-details
-          dense
-          outlined
-          v-on:keypress="isNumber($event)"
-          inputmode="decimal"
-          pattern="[0-9]*"
-          placeholder="Number"
-          v-model="size"
-        ></v-text-field>
-        <v-select
-          class="text-capitalize ml-4"
-          placeholder="Length"
-          :items="filteredLengths"
-          v-model="length"
-          required
-          :menu-props="{ offsetY: true }"
-        >
-        </v-select>
-      </div>
-      <div class="mb-5">
+      </v-btn> -->
+      <v-card-title class="title">Copy Try-on Size</v-card-title>
+      <v-card-text class="pt-0 mb-5">
+        <div class="mb-3">Please enter the new size and length.</div>
+
+        <div class="d-flex align-center">
+          <v-text-field
+            autofocus
+            hide-details
+            dense
+            outlined
+            v-on:keypress="isNumber($event)"
+            inputmode="decimal"
+            pattern="[0-9]*"
+            placeholder="Size"
+            v-model="size"
+            style="max-width: 100px"
+          ></v-text-field>
+          <v-select
+            outlined
+            dense
+            hide-details
+            class="text-capitalize ml-4"
+            placeholder="Length"
+            :items="filteredLengths"
+            v-model="length"
+            required
+            :menu-props="{ offsetY: true }"
+            style="max-width: 180px"
+          >
+          </v-select>
+        </div>
+      </v-card-text>
+      <v-card-actions class="text-right">
+        <v-spacer></v-spacer>
         <v-btn
           color="primary"
           elevation="0"
-          class="mr-2"
           @click="copyTemplate"
           :disabled="!size || !length"
         >
-          Copy
+          Create Copy
         </v-btn>
         <v-btn text @click="isOpen = false">Cancel</v-btn>
-      </div>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
@@ -88,17 +94,6 @@ export default {
       disableBtn: false,
       item: null,
       selectedManfGarment: {},
-      headers: [
-        { text: "Manufacturer", value: "manufacturer.name", width: "50%" },
-        { text: "Garments", value: "garmentName", width: "50%" },
-        {
-          text: "",
-          value: "action",
-          sortable: false,
-          align: "right",
-          width: "50px",
-        },
-      ],
       size: "",
       length: null,
       lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
@@ -174,6 +169,8 @@ export default {
       this.disableBtn = false;
       this.formStep = 1;
       this.templateName = "";
+      this.size = "";
+      this.length = null;
     },
     async copyTemplate() {
       const vm = this;

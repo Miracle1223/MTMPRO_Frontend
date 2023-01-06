@@ -9,7 +9,9 @@
           :key="index"
           tabindex="-1"
           :class="
-            gallerySize == 'sm'
+            gallerySize == 'xs'
+              ? 'col-md-3 col-sm-3'
+              : gallerySize == 'sm'
               ? 'col-md-4 col-sm-4'
               : gallerySize == 'md'
               ? 'col-md-6 col-sm-6'
@@ -56,7 +58,9 @@
               <div
                 style="background-size: contain; background-position: center"
                 :style="
-                  (gallerySize == 'sm'
+                  (gallerySize == 'xs'
+                    ? 'height:100px;'
+                    : gallerySize == 'sm'
                     ? 'height:100px;'
                     : gallerySize == 'md'
                     ? 'height: 220px;'
