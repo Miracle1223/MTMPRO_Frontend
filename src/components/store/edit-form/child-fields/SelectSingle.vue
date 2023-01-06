@@ -9,7 +9,9 @@
           :key="index"
           tabindex="-1"
           :class="
-            gallerySize == 'sm'
+            gallerySize == 'xs'
+              ? 'col-md-3 col-sm-3'
+              : gallerySize == 'sm'
               ? 'col-md-4 col-sm-4'
               : gallerySize == 'md'
               ? 'col-md-6 col-sm-6'
@@ -49,7 +51,9 @@
               <div
                 style="background-size: contain; background-position: center"
                 :style="
-                  (gallerySize == 'sm' && $vuetify.breakpoint.smAndDown
+                  (gallerySize == 'xs' && $vuetify.breakpoint.smAndDown
+                    ? 'height:114px;'
+                    : gallerySize == 'sm' && $vuetify.breakpoint.smAndDown
                     ? 'height:114px;'
                     : gallerySize == 'sm' && $vuetify.breakpoint.mdAndUp
                     ? 'height:120px;'
@@ -74,7 +78,9 @@
                   <v-btn
                     :block="
                       $vuetify.breakpoint.smOnly &&
-                      (gallerySize == 'sm' || gallerySize == 'md')
+                      (gallerySize == 'xs' ||
+                        gallerySize == 'sm' ||
+                        gallerySize == 'md')
                     "
                     depressed
                     class="my-1 link-button list"
