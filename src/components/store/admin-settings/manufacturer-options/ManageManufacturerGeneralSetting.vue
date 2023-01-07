@@ -123,8 +123,6 @@
         </div>
       </v-card-text>
     </div>
-
-    <v-card-actions class="pb-5"> </v-card-actions>
   </v-card>
 </template>
 
