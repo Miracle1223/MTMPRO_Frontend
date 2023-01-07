@@ -1012,11 +1012,11 @@ nav.v-navigation-drawer {
     border-color: rgba(0, 0, 0, .3);
   }
 
-  &.v-input--is-focused {
-    .v-input__slot {
-      outline: solid 3px rgba(0, 0, 0, .08);
-    }
-  }
+  // &.v-input--is-focused {
+  //   .v-input__slot {
+  //     outline: solid 3px rgba(0, 0, 0, .08);
+  //   }
+  // }
 
   .v-input__slot:hover {
     outline: solid 3px rgba(0, 0, 0, .08);
