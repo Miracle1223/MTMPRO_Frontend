@@ -366,7 +366,6 @@
                         </v-btn>
                       </template>
                       <v-sheet
-                        class="d-flex flex-row"
                         v-if="
                           cf.manufacturer &&
                           getTryonSizeTemplates(
@@ -375,66 +374,75 @@
                           ).length
                         "
                       >
-                        <div style="border-right: 1px solid lightgray">
-                          <div class="py-1">
-                            <form autocomplete="off">
-                              <v-text-field
-                                v-model="searchSize[index]"
-                                autofocus
-                                dense
-                                clearable
-                                hide-details
-                                solo
-                                flat
-                                prepend-inner-icon="mdi-magnify"
-                                placeholder="Search Sizes"
-                              ></v-text-field>
-                            </form>
-                          </div>
-                          <v-divider></v-divider>
-                          <v-list
-                            dense
-                            class="scrollable custom-scroll select-list"
-                            style="max-height: 298px"
-                          >
-                            <v-list-item-group v-model="sizeIndex">
-                              <v-list-item
-                                active-class="selected"
-                                class="pl-4 pr-10"
-                                v-for="(
-                                  size, index1
-                                ) in getTryonSizeTemplateForManu(cf, index)"
-                                :key="'tryon' + index1"
-                                @click="selectSize(size, cf.garmentType.id)"
-                              >
-                                <v-list-item-title>{{
-                                  size
-                                }}</v-list-item-title>
-                              </v-list-item>
-                            </v-list-item-group>
-                          </v-list>
+                        <div class="py-2 px-2">
+                          <form autocomplete="off">
+                            <v-text-field
+                              v-model="searchSize[index]"
+                              autofocus
+                              dense
+                              clearable
+                              hide-details
+                              outlined
+                              prepend-inner-icon="mdi-magnify"
+                              placeholder="Search Sizes"
+                            ></v-text-field>
+                          </form>
                         </div>
-                        <div>
-                          <v-list
-                            dense
-                            class="scrollable custom-scroll select-list"
-                            style="max-height: 298px; min-width: 120px"
+                        <v-divider></v-divider>
+                        <div class="d-flex flex-row">
+                          <div
+                            class="d-flex"
+                            style="
+                              width: 50%;
+                              border-right: 1px solid lightgray;
+                            "
                           >
-                            <v-list-item-group v-model="lengthIndex">
-                              <v-list-item
-                                class="pl-4 pr-10"
-                                v-for="obj in filteredLengths"
-                                :key="'length' + obj.text"
-                                @click="selectLength(obj.text, index)"
-                                active-class="selected"
-                                :disabled="obj.disabled"
-                              >
-                                <v-list-item-title>{{
-                                  obj.text
-                                }}</v-list-item-title>
-                              </v-list-item>
-                            </v-list-item-group>
-                          </v-list>
+                            <v-list
+                              dense
+                              class="py-0 scrollable custom-scroll select-list"
+                              style="max-height: 298px; width: 100%"
+                            >
+                              <v-list-item-group v-model="sizeIndex">
+                                <v-list-item
+                                  active-class="selected"
+                                  class="pl-4 pr-10"
+                                  v-for="(
+                                    size, index1
+                                  ) in getTryonSizeTemplateForManu(cf, index)"
+                                  :key="'tryon' + index1"
+                                  @click="selectSize(size, cf.garmentType.id)"
+                                  style="border-radius: 0"
+                                >
+                                  <v-list-item-title>{{
+                                    size
+                                  }}</v-list-item-title>
+                                </v-list-item>
+                              </v-list-item-group>
+                            </v-list>
+                          </div>
+                          <div class="d-flex" style="width: 50%">
+                            <v-list
+                              dense
+                              class="py-0 scrollable custom-scroll select-list"
+                              style="max-height: 298px; width: 100%"
+                            >
+                              <v-list-item-group v-model="lengthIndex">
+                                <v-list-item
+                                  style="border-radius: 0"
+                                  class="pl-4 pr-10"
+                                  v-for="obj in filteredLengths"
+                                  :key="'length' + obj.text"
+                                  @click="selectLength(obj.text, index)"
+                                  active-class="selected"
+                                  :disabled="obj.disabled"
+                                >
+                                  <v-list-item-title>{{
+                                    obj.text
+                                  }}</v-list-item-title>
+                                </v-list-item>
+                              </v-list-item-group>
+                            </v-list>
+                          </div>
                         </div>
                       </v-sheet>
                       <v-sheet v-else class="py-1">
