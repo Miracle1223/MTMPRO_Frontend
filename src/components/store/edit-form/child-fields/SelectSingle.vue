@@ -51,8 +51,8 @@
               <div
                 style="background-size: contain; background-position: center"
                 :style="
-                  (gallerySize == 'xs' && $vuetify.breakpoint.smAndDown
-                    ? 'height:114px;'
+                  (gallerySize == 'xs'
+                    ? 'height:90px;'
                     : gallerySize == 'sm' && $vuetify.breakpoint.smAndDown
                     ? 'height:114px;'
                     : gallerySize == 'sm' && $vuetify.breakpoint.mdAndUp
