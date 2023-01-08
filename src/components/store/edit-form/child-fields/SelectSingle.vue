@@ -275,6 +275,9 @@ export default {
       updatedVal["selected"] = this.settings;
       this.$emit("update", updatedVal);
     },
+    setValue(value) {
+      this.settings = value;
+    },
     setDefault() {
       this.parseExtraField(this.item);
       this.getDefaultField();

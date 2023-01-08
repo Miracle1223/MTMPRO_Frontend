@@ -538,16 +538,16 @@
                     cols="12"
                     class="col-sm-5 flex-row d-flex justify-end"
                     :class="$vuetify.breakpoint.xsOnly ? 'pt-0 mt-n1' : ''"
+                    v-if="isDisplaySearch(selectedChildElement)"
                   >
                     <!-- Expand gallery button -->
-                    <!-- <div class="d-flex mr-5" v-if="isGalleryItem">
+                    <div class="d-flex mr-5" v-if="isGalleryItem">
                       <v-btn icon plain @click="openGallery()"
                         ><v-icon size="32">mdi-overscan</v-icon></v-btn
                       >
-                    </div> -->
+                    </div>
                     <!-- Search Option Field -->
                     <div
-                      v-if="isDisplaySearch(selectedChildElement)"
                       :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0' : ''"
                       class="d-flex align-end h-100"
                       style="margin-bottom: -3px"
@@ -555,13 +555,21 @@
                       <v-text-field
                         :dense="$vuetify.breakpoint.xsOnly"
                         outlined
-                        :autofocus="!iOS && !isMobile"
+                        :autofocus="!isIos && !isMobile"
                         placeholder="Search Options"
                         v-model="search"
                         hide-details
                         class="search-options d-flex"
                         prepend-inner-icon="mdi-magnify"
                       ></v-text-field>
+                    </div>
+                  </v-col>
+                  <v-col v-else>
+                    <!-- Expand gallery button -->
+                    <div class="d-flex mr-5" v-if="isGalleryItem">
+                      <v-btn icon plain @click="openGallery()"
+                        ><v-icon size="32">mdi-overscan</v-icon></v-btn
+                      >
                     </div>
                   </v-col>
                 </v-row>
@@ -668,6 +676,11 @@
       ref="dialogappytemplate"
       @continueAddTemplateValues="continueAddTemplateValues"
     />
+    <dialog-gallery
+      ref="dialoggallery"
+      @update="updateItem"
+      :showManuCode="(garment && garment.showManuCode) || showManuCode"
+    />
   </v-dialog>
 </template>
 
@@ -681,6 +694,7 @@ import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/B
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
+import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
@@ -738,6 +752,7 @@ export default {
     EditDesignSelectNumeric,
     EditDesignSelectDate,
     DialogApplyTemplate,
+    DialogGallery,
     EditDesignFabricSourceInput,
     EditDesignSingleLineTextFieldUnit,
     EditDesignSelectNumericAllowance,
@@ -1438,13 +1453,20 @@ export default {
         this.showComponent = true;
       }, 0);
     },
-    updateItem(val) {
+    updateItem(val, fromGallery = false) {
       if (val && val.fabricSource) {
         if (this.selectedChildElement.header == "fabric") {
           this.fabric_unit = val.unit;
         } else {
           this.fabric_unit2 = val.unit;
         }
+      }
+
+      if (
+        fromGallery &&
+        this.selectedChildElement.inputType == "SINGLE_SELECT"
+      ) {
+        this.$refs.curComponent.setValue(this.selectedChildElement.selected);
       }
 
       if (val.fabricSource !== undefined) {
@@ -2343,7 +2365,9 @@ export default {
       const arr = (field.extra || "").split(",");
       return arr[3] == "display";
     },
-    openGallery() {},
+    openGallery() {
+      this.$refs.dialoggallery.open(this.selectedChildElement);
+    },
   },
   filters,
 };
