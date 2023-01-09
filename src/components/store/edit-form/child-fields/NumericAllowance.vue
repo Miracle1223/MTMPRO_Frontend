@@ -4,10 +4,11 @@
       <form autocomplete="off">
         <v-row>
           <v-col cols="3">
+            <!-- :autofocus="$vuetify.breakpoint.smAndUp" -->
             <v-text-field
               ref="textField1"
-              :autofocus="$vuetify.breakpoint.smAndUp"
               spellcheck="false"
+              autofocus
               v-on:keydown.enter.prevent
               v-model="numeric1"
               v-on:keypress="isNumber($event)"
