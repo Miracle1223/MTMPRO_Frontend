@@ -784,7 +784,7 @@
             @click="previousItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="28" color="primary">mdi-chevron-double-up</v-icon>
+            <v-icon size="28" color="primary">mdi-chevron-up</v-icon>
           </v-btn>
           <v-btn
             class="next"
@@ -795,7 +795,7 @@
             @click="nextItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="28" color="primary">mdi-chevron-double-down</v-icon>
+            <v-icon size="28" color="primary">mdi-chevron-down</v-icon>
           </v-btn>
         </div>
       </v-row>
