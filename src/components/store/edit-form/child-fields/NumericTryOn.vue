@@ -1,6 +1,6 @@
 <template>
-  <div class="pt-5">
-    <div :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'">
+  <div :class="$vuetify.breakpoint.xsOnly ? 'pt-0' : 'pt-3'">
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'">
       <form autocomplete="off">
         <div class="d-flex flex-row mb-10" style="max-width: 448px">
           <div class="d-flex flex-column" style="width: 130px; height: 170px">

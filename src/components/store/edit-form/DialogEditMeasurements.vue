@@ -253,7 +253,15 @@
                           v-on="on"
                           small
                           depressed
-                          class="primary--text mr-2"
+                          class="primary--text"
+                          :class="
+                            getTryonSizeTemplates(
+                              cf.manufacturer.id,
+                              cf.garmentType.id
+                            ).length
+                              ? 'mr-2'
+                              : ''
+                          "
                           style="margin-top: -7px"
                         >
                           <v-icon left color="grey darken-1">
@@ -663,11 +671,9 @@
               <v-card-title
                 class="d-flex flex-row"
                 :class="
-                  $vuetify.breakpoint.smAndUp
-                    ? 'headline pb-0 px-2'
-                    : $vuetify.breakpoint.xs
-                    ? 'headline pt-4 pb-0 px-5'
-                    : ''
+                  $vuetify.breakpoint.xs
+                    ? 'headline pt-4 pb-1 px-5'
+                    : 'headline pb-0 px-2'
                 "
               >
                 <v-row>
@@ -687,7 +693,7 @@
                     v-if="isDisplaySearch(selectedChildElement)"
                     cols="12"
                     class="col-sm-5"
-                    :class="$vuetify.breakpoint.xsOnly ? 'pt-0 mt-n1' : ''"
+                    :class="$vuetify.breakpoint.xs ? 'pt-0 mt-n1' : ''"
                   >
                     <!-- Search Option Field -->
                     <div
@@ -709,9 +715,14 @@
                   </v-col>
                 </v-row>
               </v-card-title>
-
+              <!-- manf code -->
               <v-card-subtitle
-                class="pt-4 pb-5 px-3 manf-code"
+                :class="
+                  $vuetify.breakpoint.xsOnly
+                    ? 'pt-2 pb-2 px-6'
+                    : 'pt-4 pb-5 px-3'
+                "
+                class="manf-code"
                 v-if="showManuCode && selectedChildElement.mfCode"
               >
                 {{ selectedChildElement.mfCode }}
