@@ -429,7 +429,7 @@
                         class="text-capitalize label"
                         :class="
                           cfsubitem.inputType == 'SECTION'
-                            ? 'v-card__subtitle caps pt-5 pl-0 pb-0 pr-0 mb-n1'
+                            ? 'v-card__subtitle caps pt-7 pl-0 pb-0 pr-0 mb-n1'
                             : ''
                         "
                       >
