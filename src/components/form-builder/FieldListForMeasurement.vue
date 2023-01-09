@@ -13,6 +13,21 @@
               >mdi-eye</v-icon
             >Preview Measurement Form</v-btn
           >
+
+          <v-btn
+            depressed
+            @click="$refs.copyFieldModal.open()"
+            class="primary--orange ml-2 mb-7"
+            :block="$vuetify.breakpoint.xs"
+            outlined
+            color="orange"
+            v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+          >
+            <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+              mdi-content-duplicate
+            </v-icon>
+            Copy Measurement Form
+          </v-btn>
         </div>
       </v-fade-transition>
     </div>
@@ -743,6 +758,10 @@
         </v-list-item> -->
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
+      <copy-measurement-field-modal
+        ref="copyFieldModal"
+        @apply-measurement="applyMeasurementFields"
+      ></copy-measurement-field-modal>
       <field-modal
         ref="fieldModal"
         :fields="fields"
@@ -764,6 +783,7 @@
 <script>
 import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
+import CopyMeasurementFieldModal from "@/components/form-builder/CopyMeasurementFieldModal";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
@@ -774,6 +794,7 @@ export default {
     FieldModal,
     draggable,
     DialogDeleteItem,
+    CopyMeasurementFieldModal,
   },
   props: {
     currentStep: Number,
@@ -791,7 +812,10 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["isLogicField"]),
+    ...mapGetters(["isLogicField", "storeId", "parentGarInfo"]),
+    isGarmentTypePage() {
+      return this.$route.name == "garment-types";
+    },
   },
   // computed: {
   //   topFields: {
@@ -941,6 +965,36 @@ export default {
         el.sortOrder = index + 1;
       });
       this.$emit("updatedSortOrder");
+    },
+    async applyMeasurementFields(formId, isCopyTopFields) {
+      const vm = this;
+      try {
+        const ids = vm.fields.map((field) => field.id);
+        if (isCopyTopFields) {
+          ids.push(...vm.topFields.map((field) => field.id));
+        }
+        let globalStatus = true;
+        if (vm.$route.name === "admin-settings") {
+          globalStatus = false;
+        }
+        const payload = {
+          ids,
+          formId,
+          storeId: vm.storeId,
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+          globalStatus,
+          isCopyTopFields,
+        };
+        await vm.$http.post("/forms/apply-measurement", payload);
+        vm.$emit("fetch-fields");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     // resetHideField() {
     //   this.hint.hideFieldHint = false;
