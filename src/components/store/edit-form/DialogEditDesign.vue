@@ -416,7 +416,17 @@
                   :key="cfsubitem.id + cfsubitem.name"
                   v-ripple="{ class: `primary--text` }"
                   :disabled="cfsubitem.inputType == 'SECTION'"
+                  :style="
+                    cfsubitem.inputType == 'SECTION'
+                      ? 'background: #f9f9f9'
+                      : ''
+                  "
                 >
+                  <!-- :style="
+                    cfsubitem.inputType == 'SECTION'
+                      ? 'background: #f9f9f9'
+                      : ''
+                  " -->
                   <div
                     class="scroll-target"
                     :ref="'scroll-to-' + cfsubitem.tid"

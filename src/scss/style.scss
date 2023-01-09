@@ -1173,6 +1173,10 @@ nav.v-navigation-drawer {
   width: 100%;
   background-color: var(--v-primary-base);
   opacity: 0.05;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 
 .v-btn--disabled.v-btn--outlined {

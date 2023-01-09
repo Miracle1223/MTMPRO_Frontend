@@ -734,7 +734,7 @@
                   $vuetify.breakpoint.smAndUp
                     ? 'ma-0 px-3 pt-3'
                     : $vuetify.breakpoint.xs
-                    ? 'px-6 pt-6'
+                    ? 'px-6 pt-0'
                     : ''
                 "
               >
