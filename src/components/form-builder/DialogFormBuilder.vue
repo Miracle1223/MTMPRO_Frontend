@@ -124,6 +124,7 @@
                     @updateSortOrder="updateMeasurementOrder"
                     @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
+                    @fetch-fields="fetchFields"
                     :fields="measurementFields"
                     :topFields="topFields"
                   ></field-list-for-measurement>

@@ -283,6 +283,7 @@
 </template>
 
 <script lang="ts">
+import { isNotNullish } from "@/utils/utils";
 export default {
   props: {
     activator: String,
@@ -322,8 +323,16 @@ export default {
       this.gallerySize = arr[1] || "md";
       if (field.inputType == "MULTI_SELECT") {
         this.settings = this.field.selected || [];
+        if (this.settings.length) {
+          this.mode = false;
+          this.gallerySize = "lg";
+        }
       } else {
         this.settings = this.field.selected;
+        if (isNotNullish(this.settings)) {
+          this.mode = false;
+          this.gallerySize = "lg";
+        }
       }
       this.isOpen = true;
     },
