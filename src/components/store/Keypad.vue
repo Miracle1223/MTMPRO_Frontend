@@ -82,7 +82,7 @@
           v-ripple="{ center: true, class: 'error--text' }"
           class="number-button"
         >
-          <v-icon size="18">mdi-backspace-outline</v-icon>
+          <v-icon size="19" color="error">mdi-backspace-outline</v-icon>
         </v-card>
         <v-card
           @click="emitEvent('enter')"
@@ -118,11 +118,7 @@
           >¾</v-card
         >
       </div>
-      <div
-        :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'd-flex'"
-        class="flex-wrap flex-column"
-        style="width: 66px"
-      >
+      <div class="flex-wrap flex-column d-flex" style="width: 66px">
         <v-card
           @click="emitEvent(1)"
           v-ripple="{ center: true, class: 'black--text' }"
@@ -217,6 +213,12 @@ export default {
     left: -3px;
     width: 68px;
     height: 64px;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .number-button {
+    height: 50px;
   }
 }
 </style>

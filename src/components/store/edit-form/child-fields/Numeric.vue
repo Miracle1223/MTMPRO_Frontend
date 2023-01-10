@@ -1,17 +1,14 @@
 <template>
-  <div class="pt-3">
+  <div :class="$vuetify.breakpoint.xsOnly ? 'pt-0' : 'pt-3'">
     <div
-      :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'mb-7'"
+      :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'"
       :style="$vuetify.breakpoint.mdAndUp ? 'max-width:380px' : ''"
       style="position: relative"
     >
       <form autocomplete="off">
         <v-text-field
           ref="textField"
-          :autofocus="$vuetify.breakpoint.smAndUp"
-          :class="
-            $vuetify.breakpoint.xsOnly ? 'd-none grey--text text--darken-1' : ''
-          "
+          autofocus
           spellcheck="false"
           v-on:keydown.enter.prevent
           v-model="numeric"
@@ -64,7 +61,7 @@
       </form>
     </div>
 
-    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
