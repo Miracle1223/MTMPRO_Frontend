@@ -416,6 +416,11 @@
                   :key="cfsubitem.id + cfsubitem.name"
                   v-ripple="{ class: `primary--text` }"
                   :disabled="cfsubitem.inputType == 'SECTION'"
+                  :style="
+                    cfsubitem.inputType == 'SECTION'
+                      ? 'background: #f9f9f9'
+                      : ''
+                  "
                 >
                   <div
                     class="scroll-target"
@@ -426,10 +431,10 @@
                   <div class="d-flex">
                     <v-list-item-content class="align-self-start">
                       <div
-                        class="text-capitalize label"
+                        class="text-capitalize label d-flex"
                         :class="
                           cfsubitem.inputType == 'SECTION'
-                            ? 'v-card__subtitle caps pt-5 pl-0 pb-0 pr-0 mb-n1'
+                            ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
                             : ''
                         "
                       >
@@ -446,6 +451,15 @@
                         >
                           *
                         </span>
+                        <!-- <div
+                          v-if="cfsubitem.inputType == 'SECTION'"
+                          class="d-flex ml-auto"
+                        >
+                          <v-icon color="grey lighten-1" size="20"
+                            >mdi-plus</v-icon
+                          >
+                          <v-icon color="grey ">mdi-chevron-up</v-icon>
+                        </div> -->
                       </div>
                     </v-list-item-content>
                     <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
@@ -511,51 +525,99 @@
                   : 'mt-6 mx-10'
               "
             >
-              <v-card-title
-                class="d-flex flex-row"
-                :class="
-                  $vuetify.breakpoint.smAndUp
-                    ? 'headline pb-0 px-2'
-                    : $vuetify.breakpoint.xs
-                    ? 'headline pt-4 pb-0 px-5'
-                    : ''
-                "
-              >
-                <v-row>
-                  <v-col
-                    cols="12"
+              <v-row>
+                <v-col
+                  cols="12"
+                  :class="
+                    isDisplaySearch(selectedChildElement)
+                      ? 'col-sm-7'
+                      : isGalleryItem
+                      ? 'col-sm-11'
+                      : 'col-sm-12'
+                  "
+                >
+                  <!-- title -->
+                  <v-card-title
+                    class="headline"
                     :class="
-                      isDisplaySearch(selectedChildElement)
-                        ? 'col-sm-7'
-                        : 'col-sm-12'
+                      $vuetify.breakpoint.xs ? 'pt-4 pb-1 px-5' : 'pb-0 px-2'
                     "
                   >
                     <div class="text-capitalize">
                       {{ selectedChildElement.name }}
                     </div>
-                  </v-col>
-                  <v-col
-                    cols="12"
-                    class="col-sm-5 flex-row d-flex justify-end"
-                    :class="$vuetify.breakpoint.xsOnly ? 'pt-0 mt-n1' : ''"
+                  </v-card-title>
+                  <!-- manf code -->
+                  <v-card-subtitle
+                    :class="
+                      $vuetify.breakpoint.xs
+                        ? 'pt-2 pb-0 px-5'
+                        : 'pt-4 pb-0 px-2'
+                    "
+                    class="manf-code"
+                    v-if="(garment && garment.showManuCode) || showManuCode"
+                  >
+                    <div style="margin-left: 3px">
+                      {{ selectedChildElement.mfCode }}
+                    </div>
+                  </v-card-subtitle>
+                </v-col>
+                <v-col
+                  v-if="
+                    isDisplaySearch(selectedChildElement) ||
+                    (isGalleryItem && vuetify.breakpoint.smAndUp)
+                  "
+                  cols="12"
+                  class="flex-row d-flex"
+                  :class="
+                    isDisplaySearch(selectedChildElement) &&
+                    $vuetify.breakpoint.xs
+                      ? 'pt-0 mt-n2 pb-5'
+                      : isDisplaySearch(selectedChildElement) &&
+                        $vuetify.breakpoint.smAndUp
+                      ? 'col-sm-5'
+                      : isGalleryItem && $vuetify.breakpoint.smAndUp
+                      ? 'col-sm-1'
+                      : ''
+                  "
+                >
+                  <v-card-text
+                    class="py-0"
+                    :class="$vuetify.breakpoint.xs ? 'px-5' : 'px-2'"
                   >
                     <!-- Expand gallery button -->
-                    <!-- <div class="d-flex mr-5" v-if="isGalleryItem">
+                    <!-- <div
+                      v-if="isGalleryItem && $vuetify.breakpoint.smAndUp"
+                      class="d-flex"
+                      :class="
+                        isDisplaySearch(selectedChildElement) ? 'mr-5' : ''
+                      "
+                    >
                       <v-btn icon plain @click="openGallery()"
                         ><v-icon size="32">mdi-overscan</v-icon></v-btn
                       >
                     </div> -->
                     <!-- Search Option Field -->
                     <div
-                      v-if="isDisplaySearch(selectedChildElement)"
-                      :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0' : ''"
-                      class="d-flex align-end h-100"
-                      style="margin-bottom: -3px"
+                      :class="
+                        $vuetify.breakpoint.xsOnly
+                          ? 'pt-4 pb-0'
+                          : $vuetify.breakpoint.smAndUp &&
+                            selectedChildElement.mfCode != ''
+                          ? 'justify-end pb-3'
+                          : 'justify-end pb-0'
+                      "
+                      class="d-flex align-end h-100 w-100"
                     >
                       <v-text-field
                         :dense="$vuetify.breakpoint.xsOnly"
+                        :style="
+                          $vuetify.breakpoint.xs
+                            ? 'min-width:100%'
+                            : 'max-width:180px'
+                        "
                         outlined
-                        :autofocus="!iOS && !isMobile"
+                        :autofocus="!isIos && !isMobile"
                         placeholder="Search Options"
                         v-model="search"
                         hide-details
@@ -563,25 +625,19 @@
                         prepend-inner-icon="mdi-magnify"
                       ></v-text-field>
                     </div>
-                  </v-col>
-                </v-row>
-              </v-card-title>
+                  </v-card-text>
+                </v-col>
+              </v-row>
 
-              <v-card-subtitle
-                class="pt-4 pb-5 px-3 manf-code"
-                v-if="(garment && garment.showManuCode) || showManuCode"
-              >
-                {{ selectedChildElement.mfCode }}
-              </v-card-subtitle>
               <!-- Hint -->
               <v-card-text
                 v-if="
                   selectedChildElement.hint && isShowHint(selectedChildElement)
                 "
                 :class="
-                  $vuetify.breakpoint.xsOnly
-                    ? 'pt-4 pl-7 pb-0'
-                    : 'pt-7 pl-3 pb-0 mb-n1'
+                  $vuetify.breakpoint.xs
+                    ? 'pt-1 px-5 pb-4'
+                    : 'pt-7 px-3 pb-0 mb-n1'
                 "
                 ><v-icon size="18" class="mr-2" style="margin-top: -2px"
                   >mdi-information-outline</v-icon
@@ -589,13 +645,7 @@
               >
               <!-- Child Field -->
               <v-card-text
-                :class="
-                  $vuetify.breakpoint.smAndUp
-                    ? 'ma-0 px-3 pt-3'
-                    : $vuetify.breakpoint.xs
-                    ? 'px-6 pt-6'
-                    : ''
-                "
+                :class="$vuetify.breakpoint.xs ? 'px-6 pt-0' : 'ma-0 px-3 pt-3'"
               >
                 <component
                   v-if="showComponent"
@@ -648,7 +698,7 @@
             @click="previousItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="28" color="primary">mdi-chevron-double-up</v-icon>
+            <v-icon size="28" color="primary">mdi-chevron-up</v-icon>
           </v-btn>
           <v-btn
             class="next"
@@ -659,7 +709,7 @@
             @click="nextItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="28" color="primary">mdi-chevron-double-down</v-icon>
+            <v-icon size="28" color="primary">mdi-chevron-down</v-icon>
           </v-btn>
         </div>
       </v-row>
@@ -667,6 +717,11 @@
     <dialog-apply-template
       ref="dialogappytemplate"
       @continueAddTemplateValues="continueAddTemplateValues"
+    />
+    <dialog-gallery
+      ref="dialoggallery"
+      @update="updateItem"
+      :showManuCode="(garment && garment.showManuCode) || showManuCode"
     />
   </v-dialog>
 </template>
@@ -681,6 +736,7 @@ import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/B
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
+import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
@@ -738,6 +794,7 @@ export default {
     EditDesignSelectNumeric,
     EditDesignSelectDate,
     DialogApplyTemplate,
+    DialogGallery,
     EditDesignFabricSourceInput,
     EditDesignSingleLineTextFieldUnit,
     EditDesignSelectNumericAllowance,
@@ -1438,13 +1495,20 @@ export default {
         this.showComponent = true;
       }, 0);
     },
-    updateItem(val) {
+    updateItem(val, fromGallery = false) {
       if (val && val.fabricSource) {
         if (this.selectedChildElement.header == "fabric") {
           this.fabric_unit = val.unit;
         } else {
           this.fabric_unit2 = val.unit;
         }
+      }
+
+      if (
+        fromGallery &&
+        this.selectedChildElement.inputType == "SINGLE_SELECT"
+      ) {
+        this.$refs.curComponent.setValue(this.selectedChildElement.selected);
       }
 
       if (val.fabricSource !== undefined) {
@@ -2343,7 +2407,9 @@ export default {
       const arr = (field.extra || "").split(",");
       return arr[3] == "display";
     },
-    openGallery() {},
+    openGallery() {
+      this.$refs.dialoggallery.open(this.selectedChildElement);
+    },
   },
   filters,
 };

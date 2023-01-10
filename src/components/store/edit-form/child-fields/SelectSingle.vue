@@ -111,7 +111,7 @@
       <v-list
         flat
         class="pb-0 pt-3"
-        :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8'"
+        :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8'"
       >
         <v-list-item-group v-model="settings" :multiple="false" class="options">
           <v-list-item
@@ -274,6 +274,9 @@ export default {
       let updatedVal = this.item;
       updatedVal["selected"] = this.settings;
       this.$emit("update", updatedVal);
+    },
+    setValue(value) {
+      this.settings = value;
     },
     setDefault() {
       this.parseExtraField(this.item);
