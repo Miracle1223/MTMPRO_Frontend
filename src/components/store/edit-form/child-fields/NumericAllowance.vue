@@ -46,7 +46,7 @@
           <v-col cols="3">
             <!-- sum field -->
             <v-text-field
-              style="border-bottom: none; opacity: 0.7"
+              style="border-bottom: none; opacity: 0.7; min-width: 70px"
               spellcheck="false"
               v-on:keydown.enter.prevent
               :value="sumValue"

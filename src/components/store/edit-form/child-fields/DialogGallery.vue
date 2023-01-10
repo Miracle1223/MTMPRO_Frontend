@@ -3,12 +3,12 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="1185"
-    :fullscreen="$vuetify.breakpoint.smAndDown"
+    fullscreen
+    content-class="overflow"
   >
-    <v-card v-if="field">
+    <v-card v-if="field" color="secondary">
       <v-card-title
-        class="d-flex flex-row justify-space-between"
+        class="title d-flex flex-row justify-space-between"
         :class="
           $vuetify.breakpoint.smAndUp
             ? 'headline pb-0 px-2'
@@ -28,9 +28,9 @@
           <v-btn depressed dark color="primary" @click="cancel">Done</v-btn>
         </v-row>
       </v-card-title>
-      <v-card-subtitle class="pt-4 pb-5 px-3 manf-code" v-if="showManuCode">
+      <!-- <v-card-subtitle class="pt-4 pb-5 px-3 manf-code" v-if="showManuCode">
         {{ field.mfCode }}
-      </v-card-subtitle>
+      </v-card-subtitle> -->
       <v-card-text class="custom-scroll">
         <v-row>
           <v-col class="col-4">
@@ -138,7 +138,20 @@
               flat
               style="border: 1px solid transparent"
               class="hover-card-outline"
-              :class="{ 'gallery-selected': index === settings }"
+              :class="
+                ({ 'gallery-selected': index === settings },
+                gallerySize == 'xs'
+                  ? 'pa-2'
+                  : gallerySize == 'sm' && $vuetify.breakpoint.smAndDown
+                  ? 'pa-5'
+                  : gallerySize == 'sm' && $vuetify.breakpoint.mdAndUp
+                  ? 'pa-7'
+                  : gallerySize == 'md'
+                  ? 'pa-10'
+                  : gallerySize == 'lg'
+                  ? 'pa-12'
+                  : '')
+              "
               :ripple="false"
             >
               <div
@@ -174,7 +187,7 @@
                       : gallerySize == 'md'
                       ? 'height: 220px;'
                       : gallerySize == 'lg'
-                      ? 'height: 400px;'
+                      ? 'height: 500px;'
                       : '') +
                     'background-image: url(' +
                     op.image +
@@ -375,6 +388,9 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.overflow {
+  overflow: scroll;
+}
 .card_select {
   outline: 2px var(--v-primary-base) solid !important;
   outline-offset: -1px;
