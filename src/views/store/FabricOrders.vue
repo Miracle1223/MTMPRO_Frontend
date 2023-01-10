@@ -218,6 +218,16 @@
                   </v-list-item>
                   <v-list-item
                     class="pl-4 pr-10"
+                    @click="showEditQuantityModal(item)"
+                    v-if="item.status == 'Pending'"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-plus-minus-variant</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Adjust quantity</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item
+                    class="pl-4 pr-10"
                     @click="placeHold(item)"
                     v-if="item.status == 'Hold' || item.status == 'Pending'"
                   >
@@ -282,12 +292,17 @@
       @remove="doDeleteFabricSource()"
       ref="removeModal"
     />
+    <dialog-edit-fabric-quantity
+      ref="editFabricQuantityModal"
+      @updated="fetchFabricPOs"
+    />
   </v-container>
 </template>
 
 <script>
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+import DialogEditFabricQuantity from "@/components/store/DialogEditFabricQuantity.vue";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
@@ -295,6 +310,7 @@ export default {
   components: {
     AddNoteModal,
     DialogDeleteItem,
+    DialogEditFabricQuantity,
   },
   filters,
   created() {
@@ -473,6 +489,9 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    showEditQuantityModal(item) {
+      this.$refs.editFabricQuantityModal.open(item);
     },
     deletePurchasedFabric(item) {
       this.curPurchasedFabric = item;

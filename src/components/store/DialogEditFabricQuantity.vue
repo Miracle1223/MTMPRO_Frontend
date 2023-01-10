@@ -1,0 +1,147 @@
+<template>
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+    <v-card>
+      <v-card-title>Adjust Quantity</v-card-title>
+      <v-card-text class="pt-0">
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <div class="d-flex align-end">
+            <v-text-field
+              label="Quantity"
+              hide-details
+              tabindex="4"
+              v-model="quantity"
+              v-on:keypress="isNumber($event)"
+              inputmode="decimal"
+              pattern="[0-9]*"
+            >
+            </v-text-field>
+            <!-- :suffix="unit ? 'meters' : 'yards'" -->
+            <v-btn
+              x-small
+              icon
+              depressed
+              class="ml-4 my-1"
+              @click="handleClickMinus"
+              tabindex="5"
+              outlined
+            >
+              <v-icon>mdi-minus</v-icon>
+            </v-btn>
+            <v-btn
+              x-small
+              icon
+              depressed
+              class="ml-2 my-1"
+              @click="handleClickPlus"
+              tabindex="6"
+              outlined
+            >
+              <v-icon>mdi-plus</v-icon>
+            </v-btn>
+          </div>
+        </v-form>
+      </v-card-text>
+      <v-card-actions class="pt-0">
+        <v-spacer></v-spacer>
+        <v-btn
+          color="primary"
+          depressed
+          @click="updateQuantity()"
+          :loading="savingQuantity"
+        >
+          Save
+        </v-btn>
+        <v-btn
+          depressed
+          @click="
+            resetForm();
+            dialog = false;
+          "
+        >
+          Cancel
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts">
+import { mapGetters } from "vuex";
+import { formatFabricLength } from "@/utils/utils";
+
+export default {
+  props: {
+    activator: String,
+  },
+  data() {
+    return {
+      dialog: false,
+      quantity: "",
+      purchasedFabricId: null,
+      valid: false,
+      savingQuantity: false,
+    };
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  methods: {
+    open(item) {
+      this.dialog = true;
+      this.quantity = item.quantity;
+      this.purchasedFabricId = item.id;
+      this.resetForm();
+    },
+    resetForm() {
+      this.savingQuantity = false;
+    },
+    async updateQuantity() {
+      const vm = this;
+      try {
+        vm.savingQuantity = true;
+        await vm.$http.put(`/fabric-po/quantity/${vm.purchasedFabricId}`, {
+          quantity: vm.quantity,
+        });
+        const obj = {
+          message: "Quantity updated!",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.resetForm();
+        this.$emit("updated");
+        vm.dialog = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    isNumber(evt) {
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46 &&
+        charCode !== 45
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
+    },
+    handleEnter() {
+      this.createTag();
+    },
+    handleClickPlus() {
+      this.quantity = formatFabricLength(this.quantity, false, false);
+    },
+    handleClickMinus() {
+      this.quantity = formatFabricLength(this.quantity, false, true);
+    },
+  },
+};
+</script>
+<style scoped lang="scss"></style>
