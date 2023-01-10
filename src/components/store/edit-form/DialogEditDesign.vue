@@ -565,7 +565,7 @@
                 <v-col
                   v-if="
                     isDisplaySearch(selectedChildElement) ||
-                    (isGalleryItem && vuetify.breakpoint.smAndUp)
+                    (isGalleryItem && $vuetify.breakpoint.smAndUp)
                   "
                   cols="12"
                   class="flex-row d-flex"
