@@ -765,7 +765,7 @@ export default {
       this.ticket = ticket;
       this.notes = ticket.note;
       this.expectedBy = ticket.dueDate;
-      this.defaultFormatDate = filters.normalDate(ticket.dueDate);
+      this.defaultFormatDate = filters.normalDate2(ticket.dueDate);
       this.isRush = this.ticket.isRush;
       this.selectedAlterations = ticket.fields.map((field) => {
         return {

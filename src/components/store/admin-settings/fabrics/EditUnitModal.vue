@@ -7,7 +7,7 @@
     @keydown.enter="updateUnit"
   >
     <v-card>
-      <v-card-title>Edit Unit</v-card-title>
+      <v-card-title>Manage Fabric Source</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -22,6 +22,18 @@
             </v-radio-group>
           </div>
         </v-form>
+      </v-card-text>
+      <v-card-text class="pb-4">
+        <div>An Active status will display the fabric source.</div>
+        <v-switch
+          v-model="status"
+          dense
+          inset
+          color="success"
+          :label="true ? 'Active' : 'Inactive'"
+          class="pt-0"
+          hide-details
+        ></v-switch>
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
@@ -63,6 +75,7 @@ export default {
       dialog: false,
       valid: false,
       updatingUnit: false,
+      status: false,
       fabricSourceToStoreId: 0,
       unit: 0,
     };
@@ -75,6 +88,7 @@ export default {
       this.dialog = true;
       this.fabricSourceToStoreId = item.fabricSourceToStoreId;
       this.unit = item.unit;
+      this.status = item.status;
     },
     resetForm() {
       this.updatingUnit = false;
@@ -83,13 +97,14 @@ export default {
     },
     async updateUnit() {
       const vm = this;
-      if (vm.$refs.form.validate() && this.fabricSourceToStoreId) {
+      if (vm.$refs.form.validate() && vm.fabricSourceToStoreId) {
         const payload = {
-          fabricSourceToStoreId: this.fabricSourceToStoreId,
-          unit: this.unit,
+          fabricSourceToStoreId: vm.fabricSourceToStoreId,
+          unit: vm.unit,
+          status: vm.status,
         };
         try {
-          this.updatingUnit = true;
+          vm.updatingUnit = true;
           const resp = await vm.$http.post(`/fabric-sources/unit`, payload);
           if (resp.data == "failed") {
             const obj = {
@@ -105,7 +120,7 @@ export default {
           };
           vm.$root.openSnackbar(obj);
           vm.resetForm();
-          this.$emit("updated");
+          vm.$emit("updated");
           vm.dialog = false;
         } catch (error) {
           const obj = {

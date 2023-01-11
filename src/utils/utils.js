@@ -424,6 +424,11 @@ const filters = {
 
     return `${month}/${day}/${year}`;
   },
+  normalDate2(date) {
+    if (!date) return null;
+    const [month, day, year] = date.split("/");
+    return `${year}-${month}-${day}`;
+  },
   twoformatyear(date) {
     if (!date) return null;
     try {
