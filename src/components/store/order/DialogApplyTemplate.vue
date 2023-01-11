@@ -22,7 +22,7 @@
           class="px-4"
           @click="continueAddTemplateValues"
         >
-          Apply Template
+          Apply {{ isTryonSize ? "Try-on Size" : "Template" }}
         </v-btn>
         <v-btn text @click="cancel"> Cancel </v-btn>
       </v-card-actions>
@@ -43,6 +43,7 @@ export default {
     return {
       isOpen: false,
       selected: true,
+      isTryonSize: false,
       choosedTemplate: {
         name: "",
         garmentType: {
@@ -63,9 +64,10 @@ export default {
         this.continueAddTemplateValues();
       } else return;
     },
-    open(val) {
+    open(val, isTryonSize = false) {
       // this.choosedTemplate = {};
       this.choosedTemplate = val;
+      this.isTryonSize = isTryonSize;
       this.isOpen = true;
     },
     cancel() {
