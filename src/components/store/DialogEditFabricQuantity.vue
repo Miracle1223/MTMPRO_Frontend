@@ -1,11 +1,12 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card>
-      <v-card-title>Adjust Quantity</v-card-title>
+      <v-card-title class="title">Adjust Quantity</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div class="d-flex align-end">
             <v-text-field
+              autofocus
               label="Quantity"
               hide-details
               tabindex="4"
@@ -13,6 +14,7 @@
               v-on:keypress="isNumber($event)"
               inputmode="decimal"
               pattern="[0-9]*"
+              :suffix="unit ? 'meters' : 'yards'"
             >
             </v-text-field>
             <!-- :suffix="unit ? 'meters' : 'yards'" -->
@@ -41,7 +43,7 @@
           </div>
         </v-form>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
@@ -49,10 +51,10 @@
           @click="updateQuantity()"
           :loading="savingQuantity"
         >
-          Save
+          Update
         </v-btn>
         <v-btn
-          depressed
+          text
           @click="
             resetForm();
             dialog = false;
@@ -72,14 +74,20 @@ import { formatFabricLength } from "@/utils/utils";
 export default {
   props: {
     activator: String,
+    fsUnits: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
       dialog: false,
+      unit: 0,
       quantity: "",
       purchasedFabricId: null,
       valid: false,
       savingQuantity: false,
+      item: null,
     };
   },
   computed: {
@@ -90,6 +98,11 @@ export default {
       this.dialog = true;
       this.quantity = item.quantity;
       this.purchasedFabricId = item.id;
+      this.item = item;
+      const data = this.fsUnits.find((el) => el.id == item.fabricSourceId);
+      if (data) {
+        this.unit = data.unit;
+      }
       this.resetForm();
     },
     resetForm() {

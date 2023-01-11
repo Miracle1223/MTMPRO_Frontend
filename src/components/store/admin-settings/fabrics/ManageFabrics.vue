@@ -57,6 +57,9 @@
           <template v-slot:[`item.unit`]="{ item }">
             {{ item.unit ? "Meters" : "Yards" }}
           </template>
+          <template v-slot:[`item.status`]="{ item }">
+            {{ item.status ? "Active" : "Inactive" }}
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
@@ -65,8 +68,8 @@
               class="mr-2 primary--text"
               @click="editUnit(item)"
             >
-              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-              Edit Unit
+              <v-icon size="15" class="mr-2" color="primary">mdi-cog</v-icon>
+              Manage
             </v-btn>
             <v-btn
               small
@@ -113,7 +116,6 @@ export default {
   },
   async created() {
     await this.fetchSelectedFabricSourcesForUnit();
-    await this.fetchForms();
   },
   data() {
     return {
@@ -121,6 +123,7 @@ export default {
       headers: [
         { text: "Fabric Source", value: "name" },
         { text: "Unit", value: "unit" },
+        { text: "Status", value: "status" },
         { value: "action", align: "right", sortable: false },
       ],
       headersForDefaultQuantity: [
@@ -144,28 +147,6 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
-    garmentTypesForStore() {
-      this.forms.forEach((el) => {
-        if (el.garmentType) {
-          el.garmentName = el.garmentType.name;
-        } else {
-          el.garmentName = el.compositeGarmentType.name;
-        }
-      });
-      return this.forms;
-    },
-    dataforTable() {
-      this.forms.forEach((el) => {
-        if (el.garmentType) {
-          el.garmentName = el.garmentType.name;
-        } else {
-          el.garmentName = el.compositeGarmentType.name;
-        }
-      });
-      return this.forms.filter((el) => {
-        return el.default_quantity != -1;
-      });
-    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -204,9 +185,6 @@ export default {
     editUnit(item) {
       this.$refs.editUnitModal.open(item);
     },
-    editDefaultQuantity(item) {
-      this.$refs.editDefaultQuantityModal.open(item);
-    },
     async doRemoveSelectedFabricSource() {
       const vm = this;
       vm.loadingRemove = true;
@@ -229,61 +207,6 @@ export default {
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
       await vm.fetchSelectedFabricSourcesForUnit();
-    },
-    async doRemoveDefaultQuantity() {
-      const vm = this;
-      vm.loadingRemove = true;
-      try {
-        const resp = await vm.$http.delete(
-          `/forms/default-quantity/${vm.curDefaultQuantity.id}`
-        );
-        const obj = {
-          message: `${resp.data}`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.loadingRemove = false;
-      vm.$refs.removeModalForDQ.cancel();
-      await vm.fetchForms();
-    },
-    async fetchForms() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/forms/all?storeId=${vm.storeId}`);
-        // vm.forms = resp.data.filter((el) => el.garmentType);
-        vm.forms = resp.data;
-        vm.forms.forEach((el) => {
-          el["action"] = false;
-          if (
-            el.manufacturer.displayName &&
-            el.manufacturer.displayName.length
-          ) {
-            el.manufacturer.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                el.manufacturer["showName"] = ele.displayName;
-              }
-            });
-          } else {
-            el.manufacturer["showName"] = el.manufacturer.name;
-          }
-          if (!el.manufacturer.showName) {
-            el.manufacturer["showName"] = el.manufacturer.name;
-          }
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
     },
   },
 };

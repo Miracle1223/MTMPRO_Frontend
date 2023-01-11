@@ -231,7 +231,9 @@
               :loading="creating"
               class="mr-2"
               :disabled="
-                !manufacturerId || (!isVerified && !garmentTypeId.length)
+                !manufacturerId ||
+                (!isVerified && !garmentTypeId.length) ||
+                !isMfrLimited
               "
             >
               Add Order Forms
@@ -278,7 +280,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isMfrLimited"]),
     sortedArray() {
       function compare(a, b) {
         if (a.name < b.name) return -1;

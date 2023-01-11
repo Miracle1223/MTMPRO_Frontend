@@ -1848,7 +1848,7 @@ export default {
         );
       });
       this.showTryonSize[index] = false;
-      this.$refs.dialogappytemplate.open(tryonTemplate);
+      this.$refs.dialogappytemplate.open(tryonTemplate, true);
     },
   },
   filters,
