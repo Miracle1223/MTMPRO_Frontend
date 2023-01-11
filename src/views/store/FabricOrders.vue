@@ -294,6 +294,7 @@
     />
     <dialog-edit-fabric-quantity
       ref="editFabricQuantityModal"
+      :fsUnits="fsUnits"
       @updated="fetchFabricPOs"
     />
   </v-container>
@@ -313,13 +314,15 @@ export default {
     DialogEditFabricQuantity,
   },
   filters,
-  created() {
-    this.fetchFabricPOs();
+  async created() {
+    await this.fetchFabricPOs();
+    await this.fetchFsUnits();
   },
   data() {
     return {
       fabricPOs: [],
       purchasedFabrics: [],
+      fsUnits: [],
       poHeaders: [
         { text: "Generated", value: "createdDate" },
         { text: "PO #", value: "aliasId" },
@@ -420,6 +423,7 @@ export default {
               " " +
               purchasedFabric.garment.order.customer.lastName;
             purchasedFabric.fabric_source = fabricPO.fabricSource.name;
+            purchasedFabric.fabricSourceId = fabricPO.fabricSource.id;
           });
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
@@ -431,6 +435,29 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchFsUnits() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/fabric-sources/select-for-unit/${vm.storeId}`
+        );
+        resp.data.sort((fs1, fs2) => {
+          if (fs1.name > fs2.name) {
+            return -1;
+          } else if (fs1.name < fs2.name) {
+            return 1;
+          }
+          return 0;
+        });
+        vm.fsUnits = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     showAddNoteModal(item) {
