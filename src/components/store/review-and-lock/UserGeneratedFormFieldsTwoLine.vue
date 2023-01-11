@@ -151,7 +151,9 @@
                   <br />
                   <span
                     class="locked-field"
-                    v-html="$options.filters.allowance(item.selectedItem)"
+                    v-html="
+                      $options.filters.allowance(getLastLockedField(item))
+                    "
                   ></span>
                 </template>
                 <span
@@ -171,7 +173,7 @@
                   <br />
                   <span
                     class="locked-field"
-                    v-html="$options.filters.tryon(item.selectedItem)"
+                    v-html="$options.filters.tryon(getLastLockedField(item))"
                   ></span>
                 </template>
                 <span
