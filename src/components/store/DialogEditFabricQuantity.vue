@@ -1,11 +1,12 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card>
-      <v-card-title>Adjust Quantity</v-card-title>
+      <v-card-title class="title">Adjust Quantity</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div class="d-flex align-end">
             <v-text-field
+              autofocus
               label="Quantity"
               hide-details
               tabindex="4"
@@ -41,7 +42,7 @@
           </div>
         </v-form>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
@@ -49,10 +50,10 @@
           @click="updateQuantity()"
           :loading="savingQuantity"
         >
-          Save
+          Update
         </v-btn>
         <v-btn
-          depressed
+          text
           @click="
             resetForm();
             dialog = false;
