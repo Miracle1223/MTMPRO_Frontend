@@ -64,6 +64,7 @@ export default new Vuex.Store({
     isCalendarEnabled: (state) => state.store && state.store.isCalendarEnabled,
     isLogicField: (state) =>
       (state.store && state.store.isLogicField) || !state.store,
+    isMfrLimited: (state) => state.store && state.store.isMfrLimited,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,
