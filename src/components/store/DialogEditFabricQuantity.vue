@@ -13,6 +13,7 @@
               v-on:keypress="isNumber($event)"
               inputmode="decimal"
               pattern="[0-9]*"
+              :suffix="unit ? 'meters' : 'yards'"
             >
             </v-text-field>
             <!-- :suffix="unit ? 'meters' : 'yards'" -->
@@ -72,14 +73,20 @@ import { formatFabricLength } from "@/utils/utils";
 export default {
   props: {
     activator: String,
+    fsUnits: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
       dialog: false,
+      unit: 0,
       quantity: "",
       purchasedFabricId: null,
       valid: false,
       savingQuantity: false,
+      item: null,
     };
   },
   computed: {
@@ -90,6 +97,11 @@ export default {
       this.dialog = true;
       this.quantity = item.quantity;
       this.purchasedFabricId = item.id;
+      this.item = item;
+      const data = this.fsUnits.find((el) => el.id == item.fabricSourceId);
+      if (data) {
+        this.unit = data.unit;
+      }
       this.resetForm();
     },
     resetForm() {
