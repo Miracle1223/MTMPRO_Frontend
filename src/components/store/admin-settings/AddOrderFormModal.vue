@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
     <v-card class="pt-3 pl-3 pr-5 pb-5">
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <v-btn
@@ -200,6 +200,8 @@
               :key="index"
               class="py-0"
             >
+              <!-- <div v-if="garmentArray[5]" :key="`${i}-divider`">hiiii</div> -->
+
               <div class="garment-item d-inline-block">
                 <v-checkbox
                   v-if="alreadyExist(gt)"
@@ -281,6 +283,7 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isMfrLimited"]),
+    //manufacturer list array
     sortedArray() {
       function compare(a, b) {
         if (a.name < b.name) return -1;
@@ -297,6 +300,66 @@ export default {
         );
       }
       return searchResult.slice(0, 4).sort(compare);
+    },
+    garmentArray() {
+      const gta = this.garmentTypes;
+      if (!this.$auth.isGlobalAdmin) {
+        return {
+          //Suits
+          0: gta[0], // Jacket
+          1: gta[1], // Vest
+          2: gta[2], // Pants
+
+          //Shirts
+          3: gta[3], // Shirt
+          4: gta[4], // Shirt Jacket
+
+          //Outerwear
+          5: gta[5], // Overcoat
+          6: gta[42], // Topcoat
+          7: gta[7], // Leather Jacket
+          8: gta[41], // Raincoat
+          9: gta[6], // Outerwear
+
+          //Womens Suits
+          10: gta[13], //Womens Jacket
+          11: gta[14], //Womens Vest
+          12: gta[15], //Womens Pants
+          13: gta[16], //Womens Skirt
+
+          //Womens Specialty
+          14: gta[17], // Womens Dress
+          15: gta[44], // Womens Couture
+          16: gta[22], // Womens Custom
+
+          //Womens Shirts
+          17: gta[18], // Womens Shirt
+          18: gta[19], // Womens Blouse
+
+          //Womens Outerwear
+          19: gta[20], // Womens Overcoat
+          20: gta[21], // Womens Outerwear
+
+          //Casualwear
+          21: gta[24], // Polo
+          22: gta[43], // T-Shirt
+          23: gta[8], // Knitwear
+          24: gta[9], // Jeans
+          25: gta[29], // Chinos
+          26: gta[25], // Casual Pants
+          27: gta[30], // Shorts
+
+          //Accessories
+          28: gta[23], // Neckwear
+          29: gta[35], // Pocket Square
+          30: gta[11], // Gloves
+          31: gta[12], // Hat
+          32: gta[10], // Shoes
+          33: gta[34], // Accessory
+        };
+      } else {
+        return this.garmentTypes;
+      }
     },
   },
   methods: {
@@ -466,9 +529,9 @@ export default {
   }
 }
 .garment-list {
-  -webkit-columns: 3;
-  -moz-columns: 3;
-  columns: 3;
+  -webkit-columns: 4;
+  -moz-columns: 4;
+  columns: 4;
   -webkit-column-gap: 0;
   -moz-column-gap: 0;
   column-gap: 0;
