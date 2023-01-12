@@ -519,8 +519,8 @@ $divider: #f1f1f1;
     .next {
       margin-left: 12px;
       float: right;
-      outline: 2px solid var(--v-primary-base);
-      outline-offset: -2px;
+      border: 2px solid var(--v-primary-base);
+      box-sizing: border-box;
     }
   }
 }
