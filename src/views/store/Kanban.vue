@@ -123,7 +123,12 @@
 
             <!-- User -->
             <v-select
-              v-if="!UserFilter || $auth.isGlobalAdmin || $auth.isStoreAdmin"
+              v-if="
+                !UserFilter ||
+                $auth.isGlobalAdmin ||
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner
+              "
               :items="users"
               item-text="name"
               item-value="id"
