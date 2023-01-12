@@ -122,6 +122,11 @@ export default {
             obj.type = "Admin";
           } else if (
             el.app_metadata.roles &&
+            el.app_metadata.roles[0] === "mtmproStoreOwner"
+          ) {
+            obj.type = "Owner";
+          } else if (
+            el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreUser"
           ) {
             obj.type = "Associate";
