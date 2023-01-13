@@ -31,6 +31,7 @@
                 color="success"
                 class="d-flex ml-auto"
                 depressed
+                @click="$refs.modal.open()"
               >
                 <v-icon left size="18">mdi-rocket-launch</v-icon>New
                 Account</v-btn
@@ -53,7 +54,6 @@
         </v-data-table>
 
         <create-store-modal
-          activator="#create-store-button"
           :editingManu="editingManu"
           @storeCreated="addStore"
           @storeUpdated="storeUpdated"

@@ -14,6 +14,17 @@ const getParsedJson = function (v) {
   }
 };
 
+const checkLastSectionField = (cols) => {
+  for (let i = 0; i < cols.length - 1; i++) {
+    const col = cols[i];
+    const nextCol = cols[i + 1];
+    const lastField = col[col.length - 1];
+    if (lastField && lastField.inputType === "SECTION") {
+      nextCol.unshift(col.pop());
+    }
+  }
+};
+
 const convertMeasurementTemplates = (templates) => {
   for (const template of templates) {
     if (template.hasOwnProperty("name")) {
@@ -1218,6 +1229,7 @@ const alterationActions = [
 ];
 
 export {
+  checkLastSectionField,
   convertMeasurementTemplates,
   isNotNullish,
   isNullish,
