@@ -1363,7 +1363,11 @@ export default {
   },
   methods: {
     mfrShowName(item) {
-      if ($auth.isStoreAdmin || $auth.isGlobalAdmin) {
+      if (
+        this.$auth.isStoreAdmin ||
+        this.$auth.isGlobalAdmin ||
+        this.$auth.isStoreOwner
+      ) {
         return item.form.manufacturer.showName;
       } else return item.form.manufacturer.name;
     },

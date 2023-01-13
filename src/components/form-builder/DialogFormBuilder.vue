@@ -39,7 +39,9 @@
                   :block="$vuetify.breakpoint.xs"
                   elevation="0"
                   v-if="
-                    ($auth.isGlobalAdmin || $auth.isStoreAdmin) &&
+                    ($auth.isGlobalAdmin ||
+                      $auth.isStoreAdmin ||
+                      $auth.isStoreOwner) &&
                     !isGarmentTypePage
                   "
                 >
