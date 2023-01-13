@@ -3,6 +3,82 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-4">1/13/23</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Try-on Sizes
+        </div>
+        Added new Try-on Size module in the Settings. Try-on garments function
+        as templates, and are designed to work together with the new "Try-on +
+        Adjustment" field type. Applying a try-on size is done from the
+        measurements form. This action will load the desired template and
+        automatically display the selected size in the order form, as well as
+        the printable PDF.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Small Size Image Gallery
+        </div>
+        Added smaller image size to the image gallery options. There are now 4
+        size options total. The small size will display 4 columns across instead
+        of 3. This is designed for smaller trimming options such as thread
+        colors.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Account Owner
+        </div>
+        Added new user type "Owner" for account owners, which is displayed in
+        the Team Member settings. Additional functionality for this user type
+        coming soon.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Available Seats Remaining
+        </div>
+        Added available seats in Settings > Team Members, which is connected to
+        the account subscription.<br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Adjust Pending Fabric Quantitity
+        </div>
+        Users can adjust the desired fabric quantity for CMT fabric orders that
+        are pending and have not yet been submitted. The adjustment is made with
+        the menu on the pending fabric line-item (as indicated by an orange
+        circle) in the Fabric Orders screen. Updating the quantity will
+        automatically update the pending purchase order, as well as the garment
+        on file, even if the garment has been previously locked.<br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Disable Fabric Source
+        </div>
+        Users can now disable any unwanted fabric source in the settings under
+        Settings > Fabric Sources > Manage. Making a fabric source inactive will
+        disable it when creating new garments. If a fabric source was used on a
+        previous garment and is later made inactive, then the garment record
+        will not be effected.<br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >Mobile Phone UI
+        </div>
+        Improvements to mobile phone interface for entering orders and capturing
+        measurements.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >Garment List for Custom Forms
+        </div>
+        When adding new custom forms for a manufacturer, the garment list has
+        been reorganized and given relevant header sections for faster
+        reference.
+      </v-card-text>
+    </div>
+    <v-divider class="mt-4"></v-divider>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-4">12/26/22</v-card-subtitle>
       <v-card-text class="pt-0">
         <div class="font-weight-bold grey--text text--darken-3">

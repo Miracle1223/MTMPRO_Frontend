@@ -1,66 +1,67 @@
 <template>
-  <v-card outlined>
-    <v-card-title class="headline">
-      <v-row>
-        <v-col> Stores </v-col>
-        <v-col class="text-end">
-          <v-btn id="create-store-button" color="primary">
-            <v-icon left size="17">mdi-plus</v-icon>New Store</v-btn
-          >
-        </v-col></v-row
-      >
-    </v-card-title>
-    <v-card-text>
-      <v-data-table
-        :headers="headers"
-        :items="stores ? stores : []"
-        :items-per-page="-1"
-        sort-by="id"
-        :sort-desc="true"
-        :loading="stores === null"
-        no-data-text="No stores exist"
-        :search="search"
-      >
-        <template v-slot:top>
-          <v-text-field
-            autofocus
-            v-model="search"
-            prepend-inner-icon="mdi-magnify"
-            style="max-width: 400px"
-            outlined
-            dense
-          ></v-text-field>
-        </template>
+  <v-container>
+    <v-card flat>
+      <v-card-title class="headline"> Retail Accounts </v-card-title>
+      <v-card-text class="pt-5">
+        <v-data-table
+          :headers="headers"
+          :items="stores ? stores : []"
+          :items-per-page="-1"
+          sort-by="id"
+          :sort-desc="true"
+          :loading="stores === null"
+          no-data-text="No stores exist"
+          :search="search"
+          hide-default-footer
+        >
+          <template v-slot:top>
+            <div class="d-flex flex-row">
+              <div class="d-flex">
+                <v-text-field
+                  autofocus
+                  v-model="search"
+                  prepend-inner-icon="mdi-magnify"
+                  style="width: 280px"
+                  outlined
+                  dense
+                ></v-text-field>
+              </div>
+              <v-btn
+                id="create-store-button"
+                color="success"
+                class="d-flex ml-auto"
+                depressed
+                @click="$refs.modal.open()"
+              >
+                <v-icon left size="18">mdi-rocket-launch</v-icon>New
+                Account</v-btn
+              >
+            </div>
+          </template>
 
-        <template v-slot:[`item.action`]="{ item }">
-          <div class="float-right">
-            <v-btn small depressed @click="editManu(item)" class="mr-3">
-              <v-icon left small> mdi-pencil </v-icon>
-              Edit
-            </v-btn>
-            <v-btn
-              small
-              depressed
-              color="primary"
-              dark
-              @click="navToStore(item)"
-            >
-              <v-icon small left dark> mdi-open-in-new </v-icon>
-              Manage
-            </v-btn>
-          </div>
-        </template>
-      </v-data-table>
+          <template v-slot:[`item.action`]="{ item }">
+            <div class="float-right">
+              <v-btn small depressed @click="editManu(item)" class="mr-2">
+                <v-icon left size="15" color="grey darken-1"> mdi-cog </v-icon>
+                Settings
+              </v-btn>
+              <v-btn small depressed @click="navToStore(item)">
+                <v-icon small left color="grey darken-1"> mdi-login </v-icon>
+                Manage
+              </v-btn>
+            </div>
+          </template>
+        </v-data-table>
 
-      <create-store-modal
-        activator="#create-store-button"
-        :editingManu="editingManu"
-        @storeCreated="addStore"
-        @storeUpdated="storeUpdated"
-        ref="modal"
-      ></create-store-modal>
-    </v-card-text>
-  </v-card>
+        <create-store-modal
+          :editingManu="editingManu"
+          @storeCreated="addStore"
+          @storeUpdated="storeUpdated"
+          ref="modal"
+        ></create-store-modal>
+      </v-card-text>
+    </v-card>
+  </v-container>
 </template>
 
 <script lang="ts">
@@ -81,6 +82,7 @@ export default {
         { text: "Store Name", value: "name" },
         { text: "New Garments", value: "newGarments" },
         { text: "Garment Submitted", value: "submittedGarments" },
+        { text: "Permitted Users", value: "permittedUsers" },
         // { text: "City", value: "city" },
         // { text: "State", value: "state" },
         { value: "edit", sortable: false },

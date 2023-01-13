@@ -1,27 +1,27 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="700">
     <v-card>
-      <v-card-title class="headline"
-        >{{ editing ? "Edit" : "New" }} Store</v-card-title
+      <v-card-title class="title"
+        >{{ editing ? "Edit" : "New" }} Retail Account</v-card-title
       >
-      <v-card-text>
+      <v-card-text class="pt-1">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-row>
-            <v-col cols="12" class="py-0">
+            <v-col cols="6" class="pt-5">
               <v-text-field
-                label="Name"
+                label="Account Name"
                 :rules="[rules.required]"
                 v-model="form.name"
                 required
+                outlined
               ></v-text-field>
-            </v-col>
-            <!-- <v-col cols="12" md="4" class='py-0'>
+              <!-- <v-col cols="12" md="4" class='py-0'>
                 <v-text-field
                 label="Email"
                 :rules="[rules.required, rules.email]"
                 v-model="form.email"
                 ></v-text-field>
-            </v-col> -->
+            </v-col>
             <v-col cols="12" class="py-0">
               <v-text-field
                 label="Address "
@@ -40,8 +40,7 @@
             </v-col>
             <v-col cols="12" md="2" sm="6" class="py-0">
               <v-text-field label="Zip" v-model="form.zip"></v-text-field>
-            </v-col>
-            <v-col cols="12" md="12" sm="12" class="py-0">
+            </v-col> -->
               <v-menu
                 clearable
                 ref="expiringDateMenu"
@@ -57,84 +56,104 @@
                     data-private
                     v-model="form.expirationDate"
                     label="Trial Expiration Date"
-                    prepend-icon="mdi-calendar-clock"
                     readonly
                     v-on="on"
                     clearable
-                    class="pt-0"
+                    outlined
                   ></v-text-field>
                 </template>
                 <v-date-picker
                   ref="picker"
                   v-model="defaultFormatDate"
                   color="accent"
-                  no-title
                   scrollable
                 >
+                  <!-- :month-format="" -->
                   <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="expiringDateMenu = false"
-                    >Cancel</v-btn
-                  >
                   <v-btn
                     depressed
                     color="primary"
                     @click="$refs.expiringDateMenu.save(form.expirationDate)"
                     >OK</v-btn
                   >
+                  <v-btn text color="primary" @click="expiringDateMenu = false"
+                    >Cancel</v-btn
+                  >
                 </v-date-picker>
               </v-menu>
+              <div>
+                <v-text-field
+                  outlined
+                  type="number"
+                  v-model="form.permittedUsers"
+                  label="Permitted Users"
+                ></v-text-field>
+              </div>
             </v-col>
-            <v-col cols="12" md="12" sm="12" class="py-0">
+            <!-- <div><v-divider vertical></v-divider></div> -->
+            <v-col cols="12" md="6" sm="6" class="pl-7">
               <v-switch
                 label="Fabric Purchase Ordering"
                 v-model="form.isPOEnabled"
+                hide-details
+                dense
+                inset
+                class="mt-0"
               ></v-switch>
-            </v-col>
-            <v-col cols="12" md="12" sm="12" class="py-0">
               <v-switch
                 label="Gallery View"
                 v-model="form.isGalleryEnabled"
+                hide-details
+                dense
+                inset
               ></v-switch>
-            </v-col>
-            <v-col cols="12" md="12" sm="12" class="py-0">
               <v-switch
                 label="Linked Measurement"
                 v-model="form.isLinkedEnabled"
+                hide-details
+                dense
+                inset
               ></v-switch>
-            </v-col>
-            <v-col cols="12" md="12" sm="12" class="py-0">
               <v-switch
                 label="Alterations"
                 v-model="form.isAltsEnabled"
+                hide-details
+                dense
+                inset
               ></v-switch>
-            </v-col>
-            <v-col cols="12" md="12" sm="12" class="py-0">
               <v-switch
                 label="Calendar and Settings"
                 v-model="form.isCalendarEnabled"
+                hide-details
+                dense
+                inset
               ></v-switch>
-            </v-col>
-            <v-col cols="12" md="12" sm="12" class="py-0">
               <v-switch
-                label="Form logic"
+                label="Order Form Logic"
                 v-model="form.isLogicField"
+                hide-details
+                dense
+                inset
               ></v-switch>
-            </v-col>
-            <v-col cols="12" md="12" sm="12" class="py-0">
               <v-switch
                 label="Can Add Manufacturers"
                 v-model="form.isMfrLimited"
+                hide-details
+                dense
+                inset
               ></v-switch>
             </v-col>
           </v-row>
         </v-form>
       </v-card-text>
-      <ModalButtons
-        @cancel="resetForm"
-        @save="editing ? saveStore() : createStore()"
-        :saveText="editing ? 'Save' : 'Add Store'"
-        :loading="crudStore"
-      />
+      <v-card-actions
+        ><v-spacer></v-spacer>
+        <ModalButtons
+          @cancel="resetForm"
+          @save="editing ? saveStore() : createStore()"
+          :saveText="editing ? 'Update Account' : 'Create Account'"
+          :loading="crudStore"
+      /></v-card-actions>
     </v-card>
   </v-dialog>
 </template>
@@ -163,6 +182,7 @@ export default {
       isCalendarEnabled: false,
       isLogicField: false,
       isMfrLimited: false,
+      permittedUsers: 1,
     });
     return {
       isOpen: false,
@@ -207,9 +227,9 @@ export default {
       const vm = this;
       if (vm.$refs.form.validate()) {
         vm.crudStore = true;
-        if (!vm.form.expirationDate) {
-          vm.form.expirationDate = "not available";
-        }
+        // if (!vm.form.expirationDate) {
+        //   vm.form.expirationDate = "None";
+        // }
         const options = {
           headers: {
             "Content-Type": "application/json",
@@ -254,7 +274,7 @@ export default {
             zip: vm.form.zip,
             expirationDate: vm.form.expirationDate
               ? vm.form.expirationDate
-              : "not available",
+              : null,
             isPOEnabled: vm.form.isPOEnabled,
             isGalleryEnabled: vm.form.isGalleryEnabled,
             isLinkedEnabled: vm.form.isLinkedEnabled,
@@ -262,6 +282,7 @@ export default {
             isCalendarEnabled: vm.form.isCalendarEnabled,
             isLogicField: vm.form.isLogicField,
             isMfrLimited: vm.form.isMfrLimited,
+            permittedUsers: +vm.form.permittedUsers,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

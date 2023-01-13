@@ -41,7 +41,7 @@
         </v-card-text>
         </v-card> -->
         <v-divider></v-divider>
-        <template v-if="$auth.isStoreAdmin">
+        <template v-if="$auth.isStoreAdmin || $auth.isStoreOwner">
           <v-card-title>Administrators</v-card-title>
           <v-card-text class="hover-links">
             <ul>
