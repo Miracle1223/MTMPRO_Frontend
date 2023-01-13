@@ -27,6 +27,11 @@
       </v-btn>
     </v-card-text> -->
     <v-card-text class="pt-0">
+      <div class="mt-3 mb-2 d-flex flex-row align-center">
+        <v-btn large class="mr-2">Disable me when 0 remaining.</v-btn>
+        <v-icon class="mr-1">mdi-account-multiple</v-icon>3 seats available. 0
+        remaining.
+      </div>
       <v-data-table
         :headers="headers"
         :items="users"
