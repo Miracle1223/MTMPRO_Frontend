@@ -82,6 +82,7 @@ export default {
         { text: "Store Name", value: "name" },
         { text: "New Garments", value: "newGarments" },
         { text: "Garment Submitted", value: "submittedGarments" },
+        { text: "Permitted Users", value: "permittedUsers" },
         // { text: "City", value: "city" },
         // { text: "State", value: "state" },
         { value: "edit", sortable: false },
