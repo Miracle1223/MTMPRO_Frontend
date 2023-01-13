@@ -11,10 +11,10 @@
         </div>
         Added new Try-on Size module in the Settings. Try-on garments function
         as templates, and are designed to work together with the new "Try-on +
-        Adjstment" field type. Applying a try-on size is done from the
-        measurements form. This action will load the desired template, and
-        automatically display the selected size in the order form, and the
-        printable PDF.
+        Adjustment" field type. Applying a try-on size is done from the
+        measurements form. This action will load the desired template and
+        automatically display the selected size in the order form, as well as
+        the printable PDF.
         <br /><br />
         <div class="font-weight-bold grey--text text--darken-3">
           <v-chip x-small color="success" dark class="new-chip">New</v-chip
