@@ -310,7 +310,12 @@
 
 <script>
 // import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
-import { filters, isVisibleField, checkVisibleFields } from "@/utils/utils";
+import {
+  filters,
+  isVisibleField,
+  checkVisibleFields,
+  checkLastSectionField,
+} from "@/utils/utils";
 import { mapGetters } from "vuex";
 export default {
   data: function () {
@@ -449,6 +454,7 @@ export default {
       for (let col = 0; col < this.cols; col++) {
         columns.push(childFields.slice(col * mid, col * mid + mid));
       }
+      checkLastSectionField(columns);
       return columns;
     },
     bookend_measurement_top() {
