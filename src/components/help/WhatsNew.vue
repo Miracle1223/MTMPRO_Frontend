@@ -61,6 +61,14 @@
         <div class="font-weight-bold grey--text text--darken-3">
           <v-chip x-small color="purple darken-2" dark class="new-chip"
             >Update</v-chip
+          >Mobile Phone UI
+        </div>
+        Improvements to mobile phone interface for entering orders and capturing
+        measurements.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
           >Garment List for Custom Forms
         </div>
         When adding new custom forms for a manufacturer, the garment list has
