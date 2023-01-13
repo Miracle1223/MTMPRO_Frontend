@@ -67,8 +67,8 @@
                   v-model="defaultFormatDate"
                   color="accent"
                   scrollable
-                  month-format
                 >
+                  <!-- :month-format="" -->
                   <v-spacer></v-spacer>
                   <v-btn
                     depressed
@@ -85,7 +85,7 @@
                 <v-text-field
                   outlined
                   type="number"
-                  v-model="users"
+                  v-model="form.permittedUsers"
                   label="Permitted Users"
                 ></v-text-field>
               </div>
@@ -182,6 +182,7 @@ export default {
       isCalendarEnabled: false,
       isLogicField: false,
       isMfrLimited: false,
+      permittedUsers: 1,
     });
     return {
       isOpen: false,
@@ -197,7 +198,6 @@ export default {
       states: stateAbbrs,
       expiringDateMenu: false,
       defaultFormatDate: "",
-      users: "1",
     };
   },
   watch: {
@@ -282,6 +282,7 @@ export default {
             isCalendarEnabled: vm.form.isCalendarEnabled,
             isLogicField: vm.form.isLogicField,
             isMfrLimited: vm.form.isMfrLimited,
+            permittedUsers: +vm.form.permittedUsers,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
