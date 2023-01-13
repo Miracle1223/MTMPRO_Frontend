@@ -196,31 +196,35 @@
           <v-row class="garment-list d-block mt-3 mb-7" v-if="!isVerified">
             <v-col
               col="12"
-              v-for="(gt, index) in garmentTypes"
+              v-for="(gt, index) in garmentArray"
               :key="index"
               class="py-0"
             >
               <!-- <div v-if="garmentArray[5]" :key="`${i}-divider`">hiiii</div> -->
-
-              <div class="garment-item d-inline-block">
-                <v-checkbox
-                  v-if="alreadyExist(gt)"
-                  dense
-                  v-model="selected"
-                  :label="gt.name"
-                  :disabled="!manufacturerId || alreadyExist(gt)"
-                  hide-details
-                  color="accent"
-                ></v-checkbox>
-                <v-checkbox
-                  v-else
-                  dense
-                  v-model="garmentTypeId"
-                  :value="gt.id"
-                  :label="gt.name"
-                  hide-details
-                  color="accent"
-                ></v-checkbox>
+              <div class="garment-item d-inline-block" v-if="gt">
+                <template v-if="gt.separator">
+                  <div>{{ gt.name }}</div>
+                </template>
+                <template v-else>
+                  <v-checkbox
+                    v-if="alreadyExist(gt)"
+                    dense
+                    v-model="selected"
+                    :label="gt.name"
+                    :disabled="!manufacturerId || alreadyExist(gt)"
+                    hide-details
+                    color="accent"
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-else
+                    dense
+                    v-model="garmentTypeId"
+                    :value="gt.id"
+                    :label="gt.name"
+                    hide-details
+                    color="accent"
+                  ></v-checkbox>
+                </template>
               </div>
             </v-col>
           </v-row>
@@ -303,60 +307,73 @@ export default {
     },
     garmentArray() {
       const gta = this.garmentTypes;
-      if (!this.$auth.isGlobalAdmin) {
-        return {
+      if (this.$auth.isGlobalAdmin) {
+        if (!gta.length) {
+          return [];
+        }
+
+        return [
           //Suits
-          0: gta[0], // Jacket
-          1: gta[1], // Vest
-          2: gta[2], // Pants
+          { separator: true, name: "Suits" },
+          gta[0], // Jacket
+          gta[1], // Vest
+          gta[2], // Pants
 
           //Shirts
-          3: gta[3], // Shirt
-          4: gta[4], // Shirt Jacket
+          { separator: true, name: "Shirts" },
+          gta[3], // Shirt
+          gta[4], // Shirt Jacket
 
           //Outerwear
-          5: gta[5], // Overcoat
-          6: gta[42], // Topcoat
-          7: gta[7], // Leather Jacket
-          8: gta[41], // Raincoat
-          9: gta[6], // Outerwear
+          { separator: true, name: "Outwear" },
+          gta[5], // Overcoat
+          gta[42], // Topcoat
+          gta[7], // Leather Jacket
+          gta[41], // Raincoat
+          gta[6], // Outerwear
 
           //Womens Suits
-          10: gta[13], //Womens Jacket
-          11: gta[14], //Womens Vest
-          12: gta[15], //Womens Pants
-          13: gta[16], //Womens Skirt
+          { separator: true, name: "Womens Suits" },
+          gta[13], //Womens Jacket
+          gta[14], //Womens Vest
+          gta[15], //Womens Pants
+          gta[16], //Womens Skirt
 
           //Womens Specialty
-          14: gta[17], // Womens Dress
-          15: gta[44], // Womens Couture
-          16: gta[22], // Womens Custom
+          { separator: true, name: "Womens Specialty" },
+          gta[17], // Womens Dress
+          gta[44], // Womens Couture
+          gta[22], // Womens Custom
 
           //Womens Shirts
-          17: gta[18], // Womens Shirt
-          18: gta[19], // Womens Blouse
+          { separator: true, name: "Womens Shirts" },
+          gta[18], // Womens Shirt
+          gta[19], // Womens Blouse
 
           //Womens Outerwear
-          19: gta[20], // Womens Overcoat
-          20: gta[21], // Womens Outerwear
+          { separator: true, name: "Womens Outerwear" },
+          gta[20], // Womens Overcoat
+          gta[21], // Womens Outerwear
 
           //Casualwear
-          21: gta[24], // Polo
-          22: gta[43], // T-Shirt
-          23: gta[8], // Knitwear
-          24: gta[9], // Jeans
-          25: gta[29], // Chinos
-          26: gta[25], // Casual Pants
-          27: gta[30], // Shorts
+          { separator: true, name: "Casualwear" },
+          gta[24], // Polo
+          gta[43], // T-Shirt
+          gta[8], // Knitwear
+          gta[9], // Jeans
+          gta[29], // Chinos
+          gta[25], // Casual Pants
+          gta[30], // Shorts
 
           //Accessories
-          28: gta[23], // Neckwear
-          29: gta[35], // Pocket Square
-          30: gta[11], // Gloves
-          31: gta[12], // Hat
-          32: gta[10], // Shoes
-          33: gta[34], // Accessory
-        };
+          { separator: true, name: "Accessories" },
+          gta[23], // Neckwear
+          gta[35], // Pocket Square
+          gta[11], // Gloves
+          gta[12], // Hat
+          gta[10], // Shoes
+          gta[34], // Accessory
+        ];
       } else {
         return this.garmentTypes;
       }
