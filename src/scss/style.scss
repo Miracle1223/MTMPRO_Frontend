@@ -214,8 +214,8 @@ html {
 // dense item height
 .v-list-item--dense,
 .v-list--dense .v-list-item {
-  min-height: 36px !important;
-  height: 36px !important;
+  min-height: 36px;
+  height: 36px;
 
   i {
     margin-top: -5px;
