@@ -203,7 +203,9 @@
               <!-- <div v-if="garmentArray[5]" :key="`${i}-divider`">hiiii</div> -->
               <div class="garment-item d-inline-block" v-if="gt">
                 <template v-if="gt.separator">
-                  <div>{{ gt.name }}</div>
+                  <v-card-subtitle class="caps pa-0">{{
+                    gt.name
+                  }}</v-card-subtitle>
                 </template>
                 <template v-else>
                   <v-checkbox
@@ -307,7 +309,7 @@ export default {
     },
     garmentArray() {
       const gta = this.garmentTypes;
-      if (this.$auth.isGlobalAdmin) {
+      if (!this.$auth.isGlobalAdmin) {
         if (!gta.length) {
           return [];
         }
@@ -554,9 +556,9 @@ export default {
   column-gap: 0;
 }
 .garment-item {
-  &:hover {
-    background: rgba(0, 0, 0, 0.05);
-  }
+  // &:hover {
+  //   background: rgba(0, 0, 0, 0.05);
+  // }
   border-radius: $border-radius-root;
   min-height: 26px;
   overflow: visible;
