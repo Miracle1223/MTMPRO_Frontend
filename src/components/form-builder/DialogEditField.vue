@@ -969,7 +969,8 @@ export default {
             vm.field,
             options
           );
-          vm.$emit("fieldUpdated", resp.data);
+          const { field, changes } = resp.data;
+          vm.$emit("fieldUpdated", field, changes);
           const obj = {
             message: "Field updated",
             color: "success",
