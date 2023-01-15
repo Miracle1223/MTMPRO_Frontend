@@ -143,10 +143,10 @@
                     v-if="
                       status.name == 'New' ||
                       status.name == 'Submitted' ||
+                      (status.name == 'Fabric Ordered' && isPOEnabled) ||
                       (status.name == 'Alterations' && isAltsEnabled)
                     "
                   >
-                    <!-- (status.name == 'Fabric Ordered' && isPOEnabled) || -->
                     <!-- Info - New -->
                     <div
                       v-if="status.name == 'New'"
