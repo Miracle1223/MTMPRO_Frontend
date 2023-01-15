@@ -54,7 +54,7 @@
         </v-sheet>
         <v-spacer></v-spacer>
         <!-- Options Menu -->
-        <!--<v-menu
+        <v-menu
           :close-on-content-click="false"
           left
           offset-y
@@ -66,15 +66,17 @@
               ><v-icon left>mdi-menu-down</v-icon>Options</v-btn
             >
           </template>
-          <v-list dense class="py-0">
+          <v-list class="py-0">
             <v-list-item
               ><v-switch
                 color="primary darken-1"
                 dense
                 inset
-                label="Progress on select option"
+                label="Auto next on select"
+                class="ma-0 pa-0"
+                hide-details
               ></v-switch></v-list-item></v-list
-        ></v-menu>-->
+        ></v-menu>
         <!-- Autosave Icon -->
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">

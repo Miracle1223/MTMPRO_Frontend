@@ -38,13 +38,44 @@
                   v-if="index === settings"
                   style="position: absolute; top: 4px; left: 4px; z-index: 2"
                 >
-                  <v-icon size="26" color="primary">mdi-check-circle </v-icon>
-                  <v-icon
-                    size="24"
-                    color="white"
-                    style="position: absolute; left: 1px; top 1px; margin-top: 2px; z-index: -1"
-                    >mdi-circle
-                  </v-icon>
+                  <div class="d-flex align-center justify-center">
+                    <v-icon
+                      class="d-flex"
+                      size="26"
+                      color="primary"
+                      style="left: 5px; margin-top: 5px; z-index: 2"
+                      >mdi-check-circle
+                    </v-icon>
+                    <v-icon
+                      size="23"
+                      color="white"
+                      style="
+                        position: absolute;
+                        left: 6px;
+                        margin-top: 6px;
+                        z-index: 1;
+                      "
+                      >mdi-circle
+                    </v-icon>
+
+                    <v-progress-circular
+                      v-if="index === settings"
+                      class="d-flex"
+                      size="37"
+                      width="9"
+                      color="black"
+                      value="75"
+                      rotate="270"
+                      style="
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        margin-top: 0;
+                        z-index: 0;
+                      "
+                    >
+                    </v-progress-circular>
+                  </div>
                 </div>
               </v-slide-y-reverse-transition>
               <!-- Adjust imge height based on sm md lg -->
@@ -124,7 +155,26 @@
           >
             <template v-slot:default="{ active }">
               <v-list-item-action>
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+                <div class="d-flex align-center justify-center">
+                  <v-checkbox
+                    class="d-flex"
+                    :input-value="active"
+                    color="primary"
+                    style="z-index: 2; position: relative"
+                  ></v-checkbox>
+                  <div class="d-flex" style="position: absolute">
+                    <v-progress-circular
+                      v-if="index === settings"
+                      size="37"
+                      width="9"
+                      color="black"
+                      value="25"
+                      rotate="270"
+                      style="top: 0; margin-top: -1px"
+                    >
+                    </v-progress-circular>
+                  </div>
+                </div>
               </v-list-item-action>
               <v-list-item-content>
                 <div>{{ op.value }}</div>
@@ -467,6 +517,11 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.progress-check {
+  position: absolute;
+
+  // left: 30px;
+}
 .gallery-selected {
   border-color: transparent !important;
 }
