@@ -889,7 +889,7 @@ export default {
       field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
       this.$refs.fieldModal.openForSave(field);
     },
-    fieldUpdate(field) {
+    fieldUpdate(field, changes) {
       let fields = field.isTopField ? [...this.topFields] : [...this.fields];
       fields.forEach((el) => {
         if (el.id == field.id) {
@@ -901,6 +901,10 @@ export default {
           el.hint = field.hint;
           el.required = field.required;
           el.logic = field.logic;
+        }
+        const change = changes.find((f) => f.fieldId == el.id);
+        if (change) {
+          el.logic = change.logic;
         }
       });
     },
