@@ -63,7 +63,7 @@
                       class="d-flex timer-progress"
                       size="37"
                       width="9"
-                      color="black"
+                      color="custom"
                       :value="rProgress"
                       rotate="270"
                       style="
@@ -169,7 +169,7 @@
                       class="timer-progress"
                       size="37"
                       width="9"
-                      color="black"
+                      color="custom"
                       rotate="270"
                       style="top: 0; margin-top: -1px"
                       :value="rProgress"
@@ -569,7 +569,16 @@ export default {
   content: "\F0766";
   font-size: 24px;
 }
-.v-progress-circular::v-deep .v-progress-circular__overlay {
-  transition: none;
+.v-progress-circular::v-deep {
+  &.custom--text {
+    color: rgba(215, 215, 209, 0.7) !important;
+    caret-color: rgba(215, 215, 209, 0.7) !important;
+  }
+  .v-progress-circular__overlay {
+    transition: none;
+  }
+  .v-progress-circular__underlay {
+    stroke: rgba(158, 158, 158, 0); //.04 default opacity
+  }
 }
 </style>
