@@ -38,13 +38,44 @@
                   v-if="index === settings"
                   style="position: absolute; top: 4px; left: 4px; z-index: 2"
                 >
-                  <v-icon size="26" color="primary">mdi-check-circle </v-icon>
-                  <v-icon
-                    size="24"
-                    color="white"
-                    style="position: absolute; left: 1px; top 1px; margin-top: 2px; z-index: -1"
-                    >mdi-circle
-                  </v-icon>
+                  <div class="d-flex align-center justify-center">
+                    <v-icon
+                      class="d-flex"
+                      size="26"
+                      color="primary"
+                      style="left: 5px; margin-top: 5px; z-index: 2"
+                      >mdi-check-circle
+                    </v-icon>
+                    <v-icon
+                      size="23"
+                      color="white"
+                      style="
+                        position: absolute;
+                        left: 6px;
+                        margin-top: 6px;
+                        z-index: 1;
+                      "
+                      >mdi-circle
+                    </v-icon>
+
+                    <v-progress-circular
+                      v-if="index === settings"
+                      class="d-flex timer-progress"
+                      size="37"
+                      width="9"
+                      color="custom"
+                      :value="rProgress"
+                      rotate="270"
+                      style="
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        margin-top: 0;
+                        z-index: 0;
+                      "
+                    >
+                    </v-progress-circular>
+                  </div>
                 </div>
               </v-slide-y-reverse-transition>
               <!-- Adjust imge height based on sm md lg -->
@@ -117,6 +148,7 @@
           <v-list-item
             v-for="(op, index) in item.options"
             v-show="isVisible(op)"
+            @click="select(index)"
             :key="index"
             tabindex="-1"
             class="pl-8 d-flex align-center"
@@ -124,7 +156,27 @@
           >
             <template v-slot:default="{ active }">
               <v-list-item-action>
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+                <div class="d-flex align-center justify-center">
+                  <v-checkbox
+                    class="d-flex"
+                    :input-value="active"
+                    color="primary"
+                    style="z-index: 2; position: relative"
+                  ></v-checkbox>
+                  <div class="d-flex" style="position: absolute">
+                    <v-progress-circular
+                      v-if="index === settings"
+                      class="timer-progress"
+                      size="37"
+                      width="9"
+                      color="custom"
+                      rotate="270"
+                      style="top: 0; margin-top: -1px"
+                      :value="rProgress"
+                    >
+                    </v-progress-circular>
+                  </div>
+                </div>
               </v-list-item-action>
               <v-list-item-content>
                 <div>{{ op.value }}</div>
@@ -223,6 +275,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    bAutoNext: {
+      type: Boolean,
+      default: true,
+    },
   },
   data() {
     return {
@@ -235,15 +291,30 @@ export default {
       curLinkedField: null,
       applied: false,
       fields: [],
+      timer: null,
+      progress: 0,
+      startTimer: false,
     };
   },
   mounted() {
     this.setDefault();
+    this.timer = setInterval(() => {
+      if (!this.bAutoNext) {
+        return;
+      }
+      if (this.startTimer) {
+        this.progress += 2;
+      }
+      if (this.progress > 100) {
+        this.$emit("next");
+      }
+    }, 50);
   },
   beforeDestroy() {
     if (typeof this.settings !== "number") {
       return;
     }
+    clearInterval(this.timer);
 
     const op = this.item.options[this.settings];
     if (
@@ -268,6 +339,9 @@ export default {
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
     }),
+    rProgress() {
+      return this.progress <= 180 ? this.progress : 180 - this.progress;
+    },
   },
   methods: {
     update() {
@@ -322,8 +396,14 @@ export default {
     select(index) {
       if (this.settings == index) {
         this.settings = undefined;
+        this.startTimer = false;
+        this.progress = 0;
       } else {
+        if (this.bAutoNext) {
+          this.startTimer = true;
+        }
         this.settings = index;
+        this.progress = 0;
       }
     },
     isVisible(opt) {
@@ -467,6 +547,11 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.progress-check {
+  position: absolute;
+
+  // left: 30px;
+}
 .gallery-selected {
   border-color: transparent !important;
 }
@@ -483,5 +568,17 @@ export default {
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
   content: "\F0766";
   font-size: 24px;
+}
+.v-progress-circular::v-deep {
+  &.custom--text {
+    color: rgba(215, 215, 209, 0.7) !important;
+    caret-color: rgba(215, 215, 209, 0.7) !important;
+  }
+  .v-progress-circular__overlay {
+    transition: none;
+  }
+  .v-progress-circular__underlay {
+    stroke: rgba(158, 158, 158, 0); //.04 default opacity
+  }
 }
 </style>

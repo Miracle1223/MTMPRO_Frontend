@@ -30,18 +30,48 @@
           </v-card-text>
         </v-sheet>
         <v-spacer></v-spacer>
-        <!-- Auto Link -->
-        <v-switch
-          dark
-          dense
-          inset
-          label="Auto Link"
-          class="title-switch"
-          :class="$vuetify.breakpoint.xsOnly ? 'pr-3' : 'pr-9'"
-          v-model="bAutoLink"
-          @change="saveAutoLink"
-          v-if="isLinkedEnabled && !previewMode"
-        ></v-switch>
+        <!-- Options Menu -->
+        <v-menu
+          :close-on-content-click="false"
+          left
+          offset-y
+          transition="slide-y-transition"
+          max-width="300px"
+        >
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn dark v-bind="attrs" v-on="on" text class="toolbar-btn mr-4"
+              ><v-icon left>mdi-menu-down</v-icon>Options</v-btn
+            >
+          </template>
+          <v-list dense>
+            <v-list-item
+              ><v-switch
+                class="ma-0 pa-0"
+                color="primary darken-1"
+                dense
+                inset
+                label="Auto next on select"
+                hide-details
+                v-model="bAutoNextMeasurement"
+                @change="saveAutoNextMeasurement"
+              ></v-switch
+            ></v-list-item>
+            <v-list-item
+              ><v-switch
+                class="ma-0 pa-0"
+                color="primary darken-1"
+                dense
+                inset
+                label="Auto link measurements"
+                v-model="bAutoLink"
+                @change="saveAutoLink"
+                v-if="isLinkedEnabled && !previewMode"
+                hide-details
+              ></v-switch
+            ></v-list-item>
+          </v-list>
+        </v-menu>
+
         <!-- Autosave Icon -->
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">
@@ -783,6 +813,7 @@
                   :linked="linkedMeasurements"
                   :garmentId="garmentId"
                   :bAutoLink="bAutoLink"
+                  :bAutoNext="bAutoNextMeasurement"
                   @linked-applied="
                     bDisableSetDefault = true;
                     $emit('linked-applied', garment);
@@ -934,6 +965,7 @@ export default {
       search: "",
       linkedMeasurements: [],
       bAutoLink: false,
+      bAutoNextMeasurement: true,
       lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
       length: "",
       sizeIndex: -1,
@@ -1753,7 +1785,30 @@ export default {
         const resp = await vm.$http.get(
           `/stores/auto-link/${vm.$auth.user.sub}`
         );
-        vm.bAutoLink = resp.data;
+        vm.bAutoLink = resp.data.bAutoLink;
+        vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAutoNextMeasurement() {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/stores/auto-next-measurement/${vm.$auth.user.sub}`,
+          {
+            value: vm.bAutoNextMeasurement,
+          }
+        );
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1856,12 +1911,6 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.title-switch::v-deep {
-  margin-top: 19px;
-  .v-label {
-    margin-left: -12px;
-  }
-}
 .manf-name {
   width: fit-content;
   margin-bottom: -7px;
