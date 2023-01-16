@@ -75,6 +75,8 @@
                 label="Auto next on select"
                 class="ma-0 pa-0"
                 hide-details
+                v-model="bAutoNextStyle"
+                @change="saveAutoNextStyle"
               ></v-switch></v-list-item></v-list
         ></v-menu>
         <!-- Autosave Icon -->
@@ -666,6 +668,7 @@
                   :showManuCode="
                     (garment && garment.showManuCode) || showManuCode
                   "
+                  @next="nextItem()"
                   :showName="
                     garment && garment.form && garment.form.manufacturer
                       ? garment.form.manufacturer.showName
@@ -673,6 +676,7 @@
                   "
                   :search="search"
                   :bTemplate="templateMode"
+                  :bAutoNext="bAutoNextStyle"
                 />
               </v-card-text>
             </v-card>
@@ -833,6 +837,7 @@ export default {
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       hasFocus: false,
       showManuCode: true,
+      bAutoNextStyle: true,
       search: "",
     };
   },
@@ -1363,6 +1368,7 @@ export default {
       if (this.storeId) {
         await this.fetchFabricSourceInfo();
       }
+      this.fetchAutoNextStyle();
       this.isOpen = true;
       if (manuId) {
         this.getShowManuCode(manuId);
@@ -2411,6 +2417,40 @@ export default {
     },
     openGallery() {
       this.$refs.dialoggallery.open(this.selectedChildElement);
+    },
+    async fetchAutoNextStyle() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.bAutoNextStyle = resp.data.bAutoNextStyle;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAutoNextStyle() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/auto-next-style/${vm.$auth.user.sub}`, {
+          value: vm.bAutoNextStyle,
+        });
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   filters,

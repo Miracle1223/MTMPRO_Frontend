@@ -60,11 +60,11 @@
 
                     <v-progress-circular
                       v-if="index === settings"
-                      class="d-flex"
+                      class="d-flex timer-progress"
                       size="37"
                       width="9"
                       color="black"
-                      value="75"
+                      :value="rProgress"
                       rotate="270"
                       style="
                         position: absolute;
@@ -148,6 +148,7 @@
           <v-list-item
             v-for="(op, index) in item.options"
             v-show="isVisible(op)"
+            @click="select(index)"
             :key="index"
             tabindex="-1"
             class="pl-8 d-flex align-center"
@@ -165,12 +166,13 @@
                   <div class="d-flex" style="position: absolute">
                     <v-progress-circular
                       v-if="index === settings"
+                      class="timer-progress"
                       size="37"
                       width="9"
                       color="black"
-                      value="25"
                       rotate="270"
                       style="top: 0; margin-top: -1px"
+                      :value="rProgress"
                     >
                     </v-progress-circular>
                   </div>
@@ -273,6 +275,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    bAutoNext: {
+      type: Boolean,
+      default: true,
+    },
   },
   data() {
     return {
@@ -285,15 +291,30 @@ export default {
       curLinkedField: null,
       applied: false,
       fields: [],
+      timer: null,
+      progress: 0,
+      startTimer: false,
     };
   },
   mounted() {
     this.setDefault();
+    this.timer = setInterval(() => {
+      if (!this.bAutoNext) {
+        return;
+      }
+      if (this.startTimer) {
+        this.progress += 2;
+      }
+      if (this.progress > 100) {
+        this.$emit("next");
+      }
+    }, 50);
   },
   beforeDestroy() {
     if (typeof this.settings !== "number") {
       return;
     }
+    clearInterval(this.timer);
 
     const op = this.item.options[this.settings];
     if (
@@ -318,6 +339,9 @@ export default {
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
     }),
+    rProgress() {
+      return this.progress <= 180 ? this.progress : 180 - this.progress;
+    },
   },
   methods: {
     update() {
@@ -372,8 +396,14 @@ export default {
     select(index) {
       if (this.settings == index) {
         this.settings = undefined;
+        this.startTimer = false;
+        this.progress = 0;
       } else {
+        if (this.bAutoNext) {
+          this.startTimer = true;
+        }
         this.settings = index;
+        this.progress = 0;
       }
     },
     isVisible(opt) {
@@ -538,5 +568,8 @@ export default {
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
   content: "\F0766";
   font-size: 24px;
+}
+.v-progress-circular::v-deep .v-progress-circular__overlay {
+  transition: none;
 }
 </style>
