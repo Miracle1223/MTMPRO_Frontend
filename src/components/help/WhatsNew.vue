@@ -41,7 +41,7 @@
         the account subscription.<br /><br />
         <div class="font-weight-bold grey--text text--darken-3">
           <v-chip x-small color="success" dark class="new-chip">New</v-chip
-          >Adjust Pending Fabric Quantitity
+          >Adjust Pending Fabric Quantity
         </div>
         Users can adjust the desired fabric quantity for CMT fabric orders that
         are pending and have not yet been submitted. The adjustment is made with
