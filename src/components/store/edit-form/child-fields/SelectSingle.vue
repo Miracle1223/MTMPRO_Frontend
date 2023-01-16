@@ -539,4 +539,13 @@ export default {
   content: "\F0766";
   font-size: 24px;
 }
+.v-progress-circular::v-deep {
+  &.custom--text {
+    color: rgba(215, 215, 209, 0.7) !important;
+    caret-color: rgba(215, 215, 209, 0.7) !important;
+  }
+  .v-progress-circular__underlay {
+    stroke: rgba(158, 158, 158, 0); //.04 default opacity
+  }
+}
 </style>
