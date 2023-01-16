@@ -52,6 +52,8 @@
                 inset
                 label="Auto next on select"
                 hide-details
+                v-model="bAutoNextMeasurement"
+                @change="saveAutoNextMeasurement"
               ></v-switch
             ></v-list-item>
             <v-list-item
@@ -811,6 +813,7 @@
                   :linked="linkedMeasurements"
                   :garmentId="garmentId"
                   :bAutoLink="bAutoLink"
+                  :bAutoNext="bAutoNextMeasurement"
                   @linked-applied="
                     bDisableSetDefault = true;
                     $emit('linked-applied', garment);
@@ -962,6 +965,7 @@ export default {
       search: "",
       linkedMeasurements: [],
       bAutoLink: false,
+      bAutoNextMeasurement: true,
       lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
       length: "",
       sizeIndex: -1,
@@ -1781,7 +1785,30 @@ export default {
         const resp = await vm.$http.get(
           `/stores/auto-link/${vm.$auth.user.sub}`
         );
-        vm.bAutoLink = resp.data;
+        vm.bAutoLink = resp.data.bAutoLink;
+        vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAutoNextMeasurement() {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/stores/auto-next-measurement/${vm.$auth.user.sub}`,
+          {
+            value: vm.bAutoNextMeasurement,
+          }
+        );
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
