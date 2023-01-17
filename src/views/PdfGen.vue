@@ -752,6 +752,12 @@
                       <template v-else>{{ item.value | boolean }}</template>
                     </v-list-item-content>
 
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'FIXED_VALUE'"
+                    >
+                      {{ item.value }}
+                    </v-list-item-content>
                     <!-- all other field types -->
                     <v-list-item-content class="field-value" v-else>
                       <template v-if="hasLastLockedField(item)">
@@ -1416,6 +1422,13 @@
                           v-html="$options.filters.tryon(item.value)"
                           v-else
                         ></span>
+                      </v-list-item-content>
+
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'FIXED_VALUE'"
+                      >
+                        {{ item.value }}
                       </v-list-item-content>
 
                       <!-- all other fields -->
