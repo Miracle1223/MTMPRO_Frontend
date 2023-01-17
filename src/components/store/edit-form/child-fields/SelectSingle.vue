@@ -303,7 +303,7 @@ export default {
         return;
       }
       if (this.startTimer) {
-        this.progress += 2;
+        this.progress += 2.5;
       }
       if (this.progress > 100) {
         this.$emit("next");
