@@ -89,8 +89,30 @@
               ></v-text-field>
             </form>
           </v-col>
+          <!-- fixed value for field -->
+          <v-col
+            class="cols-12 cols-md-5"
+            v-if="field.inputType == 'FIXED_VALUE'"
+          >
+            <form autocomplete="off">
+              <v-text-field
+                @keydown.enter.prevent
+                v-model="field.hint"
+                label="Field Value"
+                color="primary"
+                hide-details
+                tabindex="2"
+                required
+              ></v-text-field>
+            </form>
+          </v-col>
           <!-- manufacturer code for field -->
-          <v-col class="cols-12 cols-md-5" v-if="field.inputType != 'SECTION'">
+          <v-col
+            class="cols-12 cols-md-5"
+            v-if="
+              field.inputType != 'SECTION' && field.inputType != 'FIXED_VALUE'
+            "
+          >
             <form autocomplete="off">
               <v-text-field
                 @keydown.enter.prevent
@@ -170,7 +192,11 @@
         <div
           class="mt-7"
           style="max-width: fit-content"
-          v-if="field.inputType != 'BOOLEAN' && field.inputType != 'SECTION'"
+          v-if="
+            field.inputType != 'BOOLEAN' &&
+            field.inputType != 'SECTION' &&
+            field.inputType != 'FIXED_VALUE'
+          "
         >
           <v-switch
             class="ma-0"
@@ -206,7 +232,9 @@
         <div
           class="mt-3 mb-2"
           style="max-width: fit-content"
-          v-if="field.inputType != 'SECTION'"
+          v-if="
+            field.inputType != 'SECTION' && field.inputType != 'FIXED_VALUE'
+          "
         >
           <v-switch
             class="ma-0"
@@ -249,7 +277,11 @@
             tabindex="6"
             hide-details
             v-model="field.hint"
-            v-if="isShowHint && field.inputType != 'SECTION'"
+            v-if="
+              isShowHint &&
+              field.inputType != 'SECTION' &&
+              field.inputType != 'FIXED_VALUE'
+            "
           ></v-text-field>
         </v-slide-x-transition>
         <!-- Search Bar -->
@@ -820,6 +852,12 @@ export default {
           hint: "Display a section header that helps to better organize the order form",
           icon: "mdi-format-size",
         },
+        {
+          name: "Fixed Value",
+          type: "FIXED_VALUE",
+          hint: "Display a custom fixed value that cannot be edited",
+          icon: "mdi-form-textbox-lock",
+        },
       ],
       option: {
         name: "",
@@ -947,7 +985,9 @@ export default {
       } catch (err) {
         console.log(err.message);
       }
-      vm.field.extra = vm.generateExtraField();
+      if (vm.field.inputType != "FIXED_VALUE") {
+        vm.field.extra = vm.generateExtraField();
+      }
       if (vm.editing) {
         vm.field.options = vm.field.options
           ? vm.field.options.map((o, i) => {

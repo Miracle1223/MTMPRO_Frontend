@@ -75,6 +75,8 @@
                 label="Auto next on select"
                 class="ma-0 pa-0"
                 hide-details
+                v-model="bAutoNextStyle"
+                @change="saveAutoNextStyle"
               ></v-switch></v-list-item></v-list
         ></v-menu>
         <!-- Autosave Icon -->
@@ -417,9 +419,13 @@
                   v-for="cfsubitem in cf.form"
                   :key="cfsubitem.id + cfsubitem.name"
                   v-ripple="{ class: `primary--text` }"
-                  :disabled="cfsubitem.inputType == 'SECTION'"
+                  :disabled="
+                    cfsubitem.inputType == 'SECTION' ||
+                    cfsubitem.inputType == 'FIXED_VALUE'
+                  "
                   :style="
-                    cfsubitem.inputType == 'SECTION'
+                    cfsubitem.inputType == 'SECTION' ||
+                    cfsubitem.inputType == 'FIXED_VALUE'
                       ? 'background: #f9f9f9'
                       : ''
                   "
@@ -435,7 +441,8 @@
                       <div
                         class="text-capitalize label d-flex"
                         :class="
-                          cfsubitem.inputType == 'SECTION'
+                          cfsubitem.inputType == 'SECTION' ||
+                          cfsubitem.inputType == 'FIXED_VALUE'
                             ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
                             : ''
                         "
@@ -471,7 +478,11 @@
                       :style="
                         $vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''
                       "
-                      class="align-self-start"
+                      :class="
+                        cfsubitem.inputType == 'FIXED_VALUE'
+                          ? 'align-self-end'
+                          : 'align-self-start'
+                      "
                     >
                       <span
                         v-if="
@@ -493,6 +504,12 @@
                         "
                         v-html="$options.filters.isSelected(cfsubitem)"
                       ></span>
+                      <span
+                        class="form-value"
+                        v-else-if="cfsubitem.inputType == 'FIXED_VALUE'"
+                      >
+                        {{ cfsubitem | isSelected }}
+                      </span>
                       <span
                         class="form-value"
                         v-else-if="cfsubitem.inputType != 'TEXT'"
@@ -666,6 +683,7 @@
                   :showManuCode="
                     (garment && garment.showManuCode) || showManuCode
                   "
+                  @next="nextItem()"
                   :showName="
                     garment && garment.form && garment.form.manufacturer
                       ? garment.form.manufacturer.showName
@@ -673,6 +691,7 @@
                   "
                   :search="search"
                   :bTemplate="templateMode"
+                  :bAutoNext="bAutoNextStyle"
                 />
               </v-card-text>
             </v-card>
@@ -833,6 +852,7 @@ export default {
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       hasFocus: false,
       showManuCode: true,
+      bAutoNextStyle: true,
       search: "",
     };
   },
@@ -1053,7 +1073,7 @@ export default {
         // }
         aoutput.forEach((el) => {
           el.form.map((el) => {
-            if (el.inputType == "SECTION") {
+            if (el.inputType == "SECTION" || el.inputType == "FIXED_VALUE") {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
@@ -1266,7 +1286,7 @@ export default {
         // }
         aoutput.forEach((el) => {
           el.form.map((el) => {
-            if (el.inputType == "SECTION") {
+            if (el.inputType == "SECTION" || el.inputType == "FIXED_VALUE") {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
@@ -1363,6 +1383,7 @@ export default {
       if (this.storeId) {
         await this.fetchFabricSourceInfo();
       }
+      this.fetchAutoNextStyle();
       this.isOpen = true;
       if (manuId) {
         this.getShowManuCode(manuId);
@@ -2411,6 +2432,40 @@ export default {
     },
     openGallery() {
       this.$refs.dialoggallery.open(this.selectedChildElement);
+    },
+    async fetchAutoNextStyle() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.bAutoNextStyle = resp.data.bAutoNextStyle;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAutoNextStyle() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/auto-next-style/${vm.$auth.user.sub}`, {
+          value: vm.bAutoNextStyle,
+        });
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   filters,

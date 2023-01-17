@@ -651,7 +651,6 @@ export default Vue.extend({
     },
     addNewCustomer(cust) {
       if (!cust.isUserDeActive) {
-        this.customers.push(cust);
         this.$router.push("/customers/" + cust.id + "?tab=orders");
       } else {
         const obj = {
@@ -785,7 +784,7 @@ export default Vue.extend({
     filteredStoreLinks() {
       let links = [...this.storeLinks];
 
-      if (!this.isPOEnabled) {
+      if (!this.isPOEnabled || this.$auth.isStoreUser) {
         links = links.filter((link) => link.path != "/fabric-orders");
       }
       if (!this.isCalendarEnabled) {

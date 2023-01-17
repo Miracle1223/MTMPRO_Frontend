@@ -52,6 +52,8 @@
                 inset
                 label="Auto next on select"
                 hide-details
+                v-model="bAutoNextMeasurement"
+                @change="saveAutoNextMeasurement"
               ></v-switch
             ></v-list-item>
             <v-list-item
@@ -513,7 +515,8 @@
                           :class="[
                             cfsubitem.tid === item &&
                             cfsubitem.inputType != 'SECTION' &&
-                            cfsubitem.inputType != 'TRY_ON_SIZE'
+                            cfsubitem.inputType != 'TRY_ON_SIZE' &&
+                            cfsubitem.inputType != 'FIXED_VALUE'
                               ? 'active-form-item'
                               : (!cfsubitem.selected ||
                                   (Array.isArray(cfsubitem.selected) &&
@@ -553,7 +556,8 @@
                           v-ripple="{ class: `primary--text` }"
                           :disabled="
                             cfsubitem.inputType == 'SECTION' ||
-                            cfsubitem.inputType == 'TRY_ON_SIZE'
+                            cfsubitem.inputType == 'TRY_ON_SIZE' ||
+                            cfsubitem.inputType == 'FIXED_VALUE'
                           "
                           :style="
                             cfsubitem.inputType == 'SECTION'
@@ -573,7 +577,8 @@
                                 class="text-capitalize label"
                                 :class="
                                   cfsubitem.inputType == 'SECTION' ||
-                                  cfsubitem.inputType == 'TRY_ON_SIZE'
+                                  cfsubitem.inputType == 'TRY_ON_SIZE' ||
+                                  cfsubitem.inputType == 'FIXED_VALUE'
                                     ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
                                     : ''
                                 "
@@ -591,7 +596,8 @@
                             <v-list-item-content
                               v-if="
                                 cfsubitem.inputType !== 'SECTION' &&
-                                cfsubitem.inputType !== 'TRY_ON_SIZE'
+                                cfsubitem.inputType !== 'TRY_ON_SIZE' &&
+                                cfsubitem.inputType !== 'FIXED_VALUE'
                               "
                               :style="
                                 $vuetify.breakpoint.smOnly
@@ -655,7 +661,13 @@
                               "
                             >
                               <span
+                                v-html="cfsubitem.hint"
+                                v-if="cfsubitem.inputType == 'FIXED_VALUE'"
+                                class="form-value"
+                              ></span>
+                              <span
                                 v-html="cfsubitem.selected"
+                                v-else
                                 class="form-value"
                               ></span>
                             </v-list-item-content>
@@ -811,6 +823,7 @@
                   :linked="linkedMeasurements"
                   :garmentId="garmentId"
                   :bAutoLink="bAutoLink"
+                  :bAutoNext="bAutoNextMeasurement"
                   @linked-applied="
                     bDisableSetDefault = true;
                     $emit('linked-applied', garment);
@@ -962,6 +975,7 @@ export default {
       search: "",
       linkedMeasurements: [],
       bAutoLink: false,
+      bAutoNextMeasurement: true,
       lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
       length: "",
       sizeIndex: -1,
@@ -1215,7 +1229,8 @@ export default {
               // }
               if (
                 field.inputType == "SECTION" ||
-                field.inputType == "TRY_ON_SIZE"
+                field.inputType == "TRY_ON_SIZE" ||
+                field.inputType == "FIXED_VALUE"
               ) {
                 field.toShow = true;
                 field.tid = 0;
@@ -1248,7 +1263,8 @@ export default {
               // }
               if (
                 field.inputType == "SECTION" ||
-                field.inputType == "TRY_ON_SIZE"
+                field.inputType == "TRY_ON_SIZE" ||
+                field.inputType == "FIXED_VALUE"
               ) {
                 field.toShow = true;
                 field.tid = 0;
@@ -1781,7 +1797,30 @@ export default {
         const resp = await vm.$http.get(
           `/stores/auto-link/${vm.$auth.user.sub}`
         );
-        vm.bAutoLink = resp.data;
+        vm.bAutoLink = resp.data.bAutoLink;
+        vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveAutoNextMeasurement() {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/stores/auto-next-measurement/${vm.$auth.user.sub}`,
+          {
+            value: vm.bAutoNextMeasurement,
+          }
+        );
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
