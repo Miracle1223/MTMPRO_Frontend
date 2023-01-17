@@ -231,6 +231,9 @@
                         <div v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'">
                           Try-on ± Adjustment
                         </div>
+                        <div v-else-if="field.inputType == 'FIXED_VALUE'">
+                          Fixed Value
+                        </div>
                       </template>
                       <!-- <div v-if="field.logic && isLogicField" class="ml-5">
                         <v-icon left size="20">mdi-call-merge</v-icon>
@@ -597,6 +600,9 @@
                       </div>
                       <div v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'">
                         Try-on ± Adjustment
+                      </div>
+                      <div v-else-if="field.inputType == 'FIXED_VALUE'">
+                        Fixed Value
                       </div>
                     </template>
                     <!-- <div v-if="field.logic && isLogicField" class="ml-5">

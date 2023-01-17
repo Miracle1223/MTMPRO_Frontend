@@ -289,6 +289,9 @@
                       <div v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'">
                         Try-on ± Adjustment
                       </div>
+                      <div v-else-if="field.inputType == 'FIXED_VALUE'">
+                        Fixed Value
+                      </div>
                     </template>
                   </v-card-text></v-list-item-content
                 >

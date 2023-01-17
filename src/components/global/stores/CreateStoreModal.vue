@@ -236,7 +236,14 @@ export default {
           },
         };
         try {
-          const resp = await vm.$http.post("/stores", vm.form, options);
+          const resp = await vm.$http.post(
+            "/stores",
+            {
+              ...vm.form,
+              permittedUsers: +vm.form.permittedUsers,
+            },
+            options
+          );
           const obj = {
             message: "Store created",
             color: "info",
