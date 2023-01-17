@@ -131,7 +131,7 @@ export default {
             el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreOwner"
           ) {
-            obj.type = "Owner";
+            obj.type = "Account Owner";
           } else if (
             el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreUser"
