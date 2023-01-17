@@ -515,7 +515,8 @@
                           :class="[
                             cfsubitem.tid === item &&
                             cfsubitem.inputType != 'SECTION' &&
-                            cfsubitem.inputType != 'TRY_ON_SIZE'
+                            cfsubitem.inputType != 'TRY_ON_SIZE' &&
+                            cfsubitem.inputType != 'FIXED_VALUE'
                               ? 'active-form-item'
                               : (!cfsubitem.selected ||
                                   (Array.isArray(cfsubitem.selected) &&
@@ -555,7 +556,8 @@
                           v-ripple="{ class: `primary--text` }"
                           :disabled="
                             cfsubitem.inputType == 'SECTION' ||
-                            cfsubitem.inputType == 'TRY_ON_SIZE'
+                            cfsubitem.inputType == 'TRY_ON_SIZE' ||
+                            cfsubitem.inputType == 'FIXED_VALUE'
                           "
                           :style="
                             cfsubitem.inputType == 'SECTION'
@@ -575,7 +577,8 @@
                                 class="text-capitalize label"
                                 :class="
                                   cfsubitem.inputType == 'SECTION' ||
-                                  cfsubitem.inputType == 'TRY_ON_SIZE'
+                                  cfsubitem.inputType == 'TRY_ON_SIZE' ||
+                                  cfsubitem.inputType == 'FIXED_VALUE'
                                     ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
                                     : ''
                                 "
@@ -593,7 +596,8 @@
                             <v-list-item-content
                               v-if="
                                 cfsubitem.inputType !== 'SECTION' &&
-                                cfsubitem.inputType !== 'TRY_ON_SIZE'
+                                cfsubitem.inputType !== 'TRY_ON_SIZE' &&
+                                cfsubitem.inputType !== 'FIXED_VALUE'
                               "
                               :style="
                                 $vuetify.breakpoint.smOnly
@@ -657,7 +661,13 @@
                               "
                             >
                               <span
+                                v-html="cfsubitem.hint"
+                                v-if="cfsubitem.inputType == 'FIXED_VALUE'"
+                                class="form-value"
+                              ></span>
+                              <span
                                 v-html="cfsubitem.selected"
+                                v-else
                                 class="form-value"
                               ></span>
                             </v-list-item-content>
@@ -1219,7 +1229,8 @@ export default {
               // }
               if (
                 field.inputType == "SECTION" ||
-                field.inputType == "TRY_ON_SIZE"
+                field.inputType == "TRY_ON_SIZE" ||
+                field.inputType == "FIXED_VALUE"
               ) {
                 field.toShow = true;
                 field.tid = 0;
@@ -1252,7 +1263,8 @@ export default {
               // }
               if (
                 field.inputType == "SECTION" ||
-                field.inputType == "TRY_ON_SIZE"
+                field.inputType == "TRY_ON_SIZE" ||
+                field.inputType == "FIXED_VALUE"
               ) {
                 field.toShow = true;
                 field.tid = 0;

@@ -1518,7 +1518,9 @@ export default {
             foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
           }
           obj["value"] = "";
-          if (el.inputType === "MULTI_SELECT") {
+          if (el.inputType === "FIXED_VALUE") {
+            obj["value"] = el.hint;
+          } else if (el.inputType === "MULTI_SELECT") {
             obj.value = el.selectedItem ? JSON.stringify(el.selectedItem) : "";
           } else if (
             el.inputType === "SINGLE_SELECT" &&
@@ -1593,7 +1595,9 @@ export default {
             obj["parentManufacturer"] = el.parentManufacturer;
             obj["name"] = el.name ? el.name : null;
             obj["value"] = "";
-            if (el.inputType === "MULTI_SELECT") {
+            if (el.inputType === "FIXED_VALUE") {
+              obj["value"] = el.hint;
+            } else if (el.inputType === "MULTI_SELECT") {
               obj.value = el.selectedItem
                 ? JSON.stringify(el.selectedItem)
                 : "";
@@ -1735,6 +1739,9 @@ export default {
           } else {
             el.value = el.value.toString();
           }
+        }
+        if (el.inputType && el.inputType === "FIXED_VALUE") {
+          el.value = el.hint;
         }
       });
 

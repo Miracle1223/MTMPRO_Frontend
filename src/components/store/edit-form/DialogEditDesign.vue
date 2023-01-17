@@ -419,9 +419,13 @@
                   v-for="cfsubitem in cf.form"
                   :key="cfsubitem.id + cfsubitem.name"
                   v-ripple="{ class: `primary--text` }"
-                  :disabled="cfsubitem.inputType == 'SECTION'"
+                  :disabled="
+                    cfsubitem.inputType == 'SECTION' ||
+                    cfsubitem.inputType == 'FIXED_VALUE'
+                  "
                   :style="
-                    cfsubitem.inputType == 'SECTION'
+                    cfsubitem.inputType == 'SECTION' ||
+                    cfsubitem.inputType == 'FIXED_VALUE'
                       ? 'background: #f9f9f9'
                       : ''
                   "
@@ -437,7 +441,8 @@
                       <div
                         class="text-capitalize label d-flex"
                         :class="
-                          cfsubitem.inputType == 'SECTION'
+                          cfsubitem.inputType == 'SECTION' ||
+                          cfsubitem.inputType == 'FIXED_VALUE'
                             ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
                             : ''
                         "
@@ -473,7 +478,11 @@
                       :style="
                         $vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''
                       "
-                      class="align-self-start"
+                      :class="
+                        cfsubitem.inputType == 'FIXED_VALUE'
+                          ? 'align-self-end'
+                          : 'align-self-start'
+                      "
                     >
                       <span
                         v-if="
@@ -495,6 +504,12 @@
                         "
                         v-html="$options.filters.isSelected(cfsubitem)"
                       ></span>
+                      <span
+                        class="form-value"
+                        v-else-if="cfsubitem.inputType == 'FIXED_VALUE'"
+                      >
+                        {{ cfsubitem | isSelected }}
+                      </span>
                       <span
                         class="form-value"
                         v-else-if="cfsubitem.inputType != 'TEXT'"
@@ -1058,7 +1073,7 @@ export default {
         // }
         aoutput.forEach((el) => {
           el.form.map((el) => {
-            if (el.inputType == "SECTION") {
+            if (el.inputType == "SECTION" || el.inputType == "FIXED_VALUE") {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
@@ -1271,7 +1286,7 @@ export default {
         // }
         aoutput.forEach((el) => {
           el.form.map((el) => {
-            if (el.inputType == "SECTION") {
+            if (el.inputType == "SECTION" || el.inputType == "FIXED_VALUE") {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
