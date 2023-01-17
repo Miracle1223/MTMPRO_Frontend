@@ -100,6 +100,14 @@
                 </template>
               </v-list-item-content>
 
+              <!--Fixed Value-->
+              <v-list-item-content
+                class="field-value"
+                v-if="item.inputType === 'FIXED_VALUE'"
+              >
+                {{ item.hint || item.value }}
+              </v-list-item-content>
+
               <!--Boolean Value-->
               <v-list-item-content
                 class="field-value"

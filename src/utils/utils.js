@@ -531,6 +531,10 @@ const filters = {
       return value.selected_name;
     }
 
+    if (value && inputType == "FIXED_VALUE") {
+      return value.hint;
+    }
+
     if (value && value.selected) {
       switch (inputType) {
         case "BOOLEAN":
