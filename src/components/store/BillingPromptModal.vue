@@ -15,8 +15,7 @@
       <v-card-text class="pt-0"
         ><p>
           The billing portal can be used to review your current subscription and
-          update billing information. Access is only available to Account
-          Owners.
+          update payment methods. Access is only available to Account Owners.
         </p>
         <p>
           When logging into the portal, you must use the email address of the
