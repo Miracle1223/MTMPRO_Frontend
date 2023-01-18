@@ -3,6 +3,49 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-4">1/17/23</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Automatically Updated Fabric Ordered Status
+        </div>
+        When CMT a fabric order is submitted through MTMPRO,
+        <b>
+          the system will automatically update the garment status to "Fabric
+          Ordered" </b
+        >. If there are 2 fabrics on a garment, the system will only update the
+        status to "Fabric Ordered" if both fabric orders have been submitted.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip>Auto
+          Next on Select
+        </div>
+        When selecting measurement or style options on new orders, the system
+        will automatically move you to the next item for any Single Select field
+        type. The transition is on a brief timer, which will give you time to
+        double check, deselect, or change your selection. This feature can be
+        toggled off in the new "Options" menu in the upper right corner. Note
+        that settings will save independently for each user, and can be saved
+        separately for style and measurement forms.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Billing Portal
+        </div>
+        Added a billing portal to view the account's subscription tier and
+        update payment methods. This is visible to Account Owners only.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >Profile Menu
+        </div>
+        Update the profile menu to contain the permission level of the user.
+      </v-card-text>
+    </div>
+    <v-divider class="mt-4"></v-divider>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-4">1/13/23</v-card-subtitle>
       <v-card-text class="pt-0">
         <div class="font-weight-bold grey--text text--darken-3">

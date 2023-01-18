@@ -270,6 +270,7 @@
           offset-y
           v-if="$auth.isAuthenticated"
           nudge-bottom="12"
+          min-width="220"
         >
           <!-- transition="slide-y-transition" -->
 
@@ -286,12 +287,10 @@
           </template>
 
           <v-list dense class="py-0">
-            <v-list-item to="/profile" style="height: fit-content !important">
-              <v-list-item-icon class="mr-1">
-                <v-avatar>
-                  <v-avatar size="36" class="ml-n2 mt-n1">
-                    <img :src="$auth.user.picture" class="img-optimize user" />
-                  </v-avatar>
+            <v-list-item style="height: fit-content !important">
+              <v-list-item-icon class="mr-2 pt-1 pr-1">
+                <v-avatar size="44">
+                  <img :src="$auth.user.picture" class="img-optimize user" />
                 </v-avatar>
               </v-list-item-icon>
               <v-list-item-content class="py-3 pr-3" style="width: min-content">
@@ -301,10 +300,54 @@
                     $auth.user["https://api.mtmpro.com/lastName"]
                   }}</v-list-item-title
                 >
-                <v-list-item-subtitle>Edit profile</v-list-item-subtitle>
+                <v-list-item-subtitle class="pt-1"
+                  ><v-chip
+                    x-small
+                    color="grey lighten-3"
+                    v-html="
+                      $auth.isStoreOwner
+                        ? 'Account Owner'
+                        : $auth.isStoreAdmin
+                        ? 'Admin'
+                        : $auth.isStoreUser
+                        ? 'Associate'
+                        : $auth.isGlobalAdmin
+                        ? 'Global Admin'
+                        : ''
+                    "
+                  ></v-chip>
+                </v-list-item-subtitle>
               </v-list-item-content>
             </v-list-item>
-            <v-divider></v-divider>
+            <v-divider class="my-1"></v-divider>
+            <v-list-item to="/profile" class="pl-4 pr-4">
+              <v-list-item-icon class="mr-2">
+                <v-icon size="18">mdi-account-edit</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>My Profile </v-list-item-title></v-list-item
+            >
+            <v-list-item
+              v-if="$auth.isStoreOwner"
+              @click="$refs.BillingPrompt.open()"
+              target="_blank"
+              class="pl-4 pr-4"
+            >
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-credit-card-outline </v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Account Billing </v-list-item-title>
+            </v-list-item>
+            <v-list-item
+              v-if="$auth.isStoreAdmin || $auth.isStoreOwner"
+              href="https://mtmpro.slack.com"
+              target="_blank"
+              class="pl-4 pr-4"
+            >
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-slack</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Slack Community </v-list-item-title>
+            </v-list-item>
             <v-list-item
               @click="$router.push('/help/new')"
               class="mt-1 pl-4 pr-10"
@@ -313,27 +356,6 @@
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Help</v-list-item-title>
-            </v-list-item>
-            <v-list-item
-              v-if="$auth.isStoreAdmin"
-              href="https://mtmpro.slack.com"
-              target="_blank"
-              class="pl-4 pr-4"
-            >
-              <v-list-item-icon class="mr-2">
-                <v-icon size="17">mdi-slack</v-icon>
-              </v-list-item-icon>
-              <v-list-item-title
-                >Slack Community
-                <v-chip
-                  x-small
-                  label
-                  color="grey lighten-4"
-                  class="ml-1"
-                  style=""
-                  >Admin</v-chip
-                ></v-list-item-title
-              >
             </v-list-item>
             <!-- <v-list-item @click="logout" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
@@ -467,10 +489,12 @@
       @customerCreated="addNewCustomer"
     />
     <DialogAddOrder ref="DialogAddOrder" />
+    <BillingPrompt ref="BillingPrompt" />
   </div>
 </template>
 
 <script lang="ts">
+import BillingPrompt from "@/components/store/BillingPromptModal.vue";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
 import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
 import VSnackbars from "v-snackbars";
@@ -503,6 +527,7 @@ export default Vue.extend({
     VSnackbars,
     DialogCustomerInfo,
     DialogAddOrder,
+    BillingPrompt,
   },
   data: () => ({
     snackbarVisible: false,

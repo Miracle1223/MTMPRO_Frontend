@@ -805,7 +805,7 @@
                           margin-left: 120px !important;
                         "
                         v-if="!isStandAlone"
-                        @click="
+                        @click.stop="
                           navToOrderDetailNewTab(item.order, item.customer_id)
                         "
                         icon
