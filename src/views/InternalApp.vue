@@ -320,7 +320,7 @@
               </v-list-item-content>
             </v-list-item>
             <v-divider class="my-1"></v-divider>
-            <v-list-item to="/profile" target="_blank" class="pl-4 pr-4">
+            <v-list-item to="/profile" class="pl-4 pr-4">
               <v-list-item-icon class="mr-2">
                 <v-icon size="18">mdi-account-edit</v-icon>
               </v-list-item-icon>
