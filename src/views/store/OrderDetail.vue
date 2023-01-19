@@ -101,6 +101,13 @@
                         </div>
                       </div>
                     </div>
+                    <!-- Multi-store Location -->
+                    <div class="mt-0 mb-5">
+                      <v-icon>mdi-map-marker</v-icon>
+                      <span class="mr-1"><b>Store:</b></span>
+                      <span>UsersSavedLocation</span>
+                      <v-btn depressed small class="ml-1">Change</v-btn>
+                    </div>
                   </div>
                 </div>
 
