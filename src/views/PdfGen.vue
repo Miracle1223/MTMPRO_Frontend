@@ -1594,6 +1594,7 @@
 import {
   filters,
   getParsedJson,
+  getTryonValues,
   isVisibleField,
   checkVisibleFields,
 } from "@/utils/utils";
@@ -2523,6 +2524,19 @@ export default {
         });
       }
 
+      if (field.inputType == "TRY_ON_ADJUSTMENT") {
+        const newV = getTryonValues(field.value);
+        return this.lockedFields.some((lockedField) => {
+          if (
+            lockedField.name != field.name ||
+            lockedField.inputType != field.inputType
+          ) {
+            return false;
+          }
+          const oldV = getTryonValues(lockedField.value);
+          return newV[0] != oldV[0] || newV[1] != oldV[1];
+        });
+      }
       return lockedFields.some(
         (lockedField) =>
           lockedField.name == field.name && lockedField.value != field.value
