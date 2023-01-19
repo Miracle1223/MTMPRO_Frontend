@@ -306,6 +306,24 @@ const getValues = function (value) {
   return [a, b];
 };
 
+const getTryonValues = (value) => {
+  if (!value || value == "#") {
+    return [0, 0];
+  }
+  const a = getValues(value);
+  if (!a[0]) {
+    a[0] = 0;
+  } else {
+    a[0] = +a[0];
+  }
+  if (!a[1]) {
+    a[1] = 0;
+  } else {
+    a[1] = +a[1];
+  }
+  return a;
+};
+
 const inputTypeMap = {
   NUMERIC: "Number",
   ALPHA_NUM: "Text",
@@ -1238,6 +1256,7 @@ export {
   isNotNullish,
   isNullish,
   getParsedJson,
+  getTryonValues,
   inputTypeMap,
   formInputRules,
   filters,
