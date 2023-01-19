@@ -65,6 +65,8 @@ export default new Vuex.Store({
     isLogicField: (state) =>
       (state.store && state.store.isLogicField) || !state.store,
     isMfrLimited: (state) => state.store && state.store.isMfrLimited,
+    isMultiStoreEnabled: (state) =>
+      state.store && state.store.isMultiStoreEnabled,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,

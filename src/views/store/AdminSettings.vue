@@ -77,6 +77,9 @@
                 >User Management</v-card-text
               >
               <v-tab href="#users">Team Members</v-tab>
+              <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
+                Multi-Stores
+              </v-tab>
             </v-card>
           </template>
           <template v-else>
@@ -94,6 +97,9 @@
             <v-tab href="#status">Garment Status</v-tab>
             <v-tab href="#users">Team Members</v-tab>
             <v-tab href="#tags">Tags</v-tab>
+            <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
+              Multi-Stores
+            </v-tab>
           </template>
           <v-tabs-items :value="tab">
             <v-tab-item value="forms" class="mb-10" :transition="false">
@@ -167,6 +173,14 @@
             >
               <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
             </v-tab-item>
+            <v-tab-item
+              value="multi_stores"
+              class="mb-10"
+              :transition="false"
+              v-if="isMultiStoreEnabled"
+            >
+              <multi-stores ref="multiStores"></multi-stores>
+            </v-tab-item>
           </v-tabs-items>
         </v-tabs>
       </v-card-text>
@@ -191,6 +205,7 @@ import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
+import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -211,6 +226,7 @@ export default {
     Tags,
     ManageMeasurementTemplates,
     Alterations,
+    MultiStores,
   },
   data() {
     return {
@@ -224,7 +240,12 @@ export default {
     }, 1000);
   },
   computed: {
-    ...mapGetters(["isLinkedEnabled", "isAltsEnabled", "isPOEnabled"]),
+    ...mapGetters([
+      "isLinkedEnabled",
+      "isAltsEnabled",
+      "isPOEnabled",
+      "isMultiStoreEnabled",
+    ]),
     tab: {
       set(tab) {
         if (tab === "manufacturers" && this.$refs.manufacturer) {
