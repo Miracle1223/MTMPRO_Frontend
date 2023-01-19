@@ -102,7 +102,7 @@
                       </div>
                     </div>
                     <!-- Multi-store Location -->
-                    <div class="mt-0 mb-5">
+                    <div class="mt-0 mb-5" v-if="isMultiStoreEnabled">
                       <v-icon>mdi-map-marker</v-icon>
                       <span class="mr-1"><b>Store:</b></span>
                       <span>UsersSavedLocation</span>
@@ -466,10 +466,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters({
-      ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId",
-    }),
+    ...mapGetters(["ongoingCustomer", "storeId", "isMultiStoreEnabled"]),
   },
   methods: {
     openSupportSite,
