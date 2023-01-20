@@ -42,6 +42,16 @@
 
               <v-list-item>
                 <v-list-item-content class="field-name">
+                  Ship To</v-list-item-content
+                >
+
+                <v-list-item-content class="field-value">
+                  {{ storeLocationName }}
+                </v-list-item-content>
+              </v-list-item>
+
+              <v-list-item>
+                <v-list-item-content class="field-name">
                   Created</v-list-item-content
                 >
                 <v-list-item-content class="field-value">
@@ -1594,6 +1604,7 @@
 import {
   filters,
   getParsedJson,
+  getTryonValues,
   isVisibleField,
   checkVisibleFields,
 } from "@/utils/utils";
@@ -1627,6 +1638,11 @@ export default {
   },
   filters,
   computed: {
+    storeLocationName() {
+      return this.garment.order && this.garment.order.storeLocation
+        ? this.garment.order.storeLocation.location
+        : "";
+    },
     garmentName() {
       if (
         this.garment &&
@@ -2480,7 +2496,7 @@ export default {
       // if (this.garment.garmentStatus != "locked") {
       //   return false;
       // }
-      if (field.type != "MEASUREMENT") {
+      if (field.type != "MEASUREMENT" || !this.garment.showHighlight) {
         return false;
       }
       let lockedFields = this.lockedFields;
@@ -2523,6 +2539,19 @@ export default {
         });
       }
 
+      if (field.inputType == "TRY_ON_ADJUSTMENT") {
+        const newV = getTryonValues(field.value);
+        return this.lockedFields.some((lockedField) => {
+          if (
+            lockedField.name != field.name ||
+            lockedField.inputType != field.inputType
+          ) {
+            return false;
+          }
+          const oldV = getTryonValues(lockedField.value);
+          return newV[0] != oldV[0] || newV[1] != oldV[1];
+        });
+      }
       return lockedFields.some(
         (lockedField) =>
           lockedField.name == field.name && lockedField.value != field.value

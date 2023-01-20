@@ -321,6 +321,7 @@
 import {
   filters,
   isVisibleField,
+  getTryonValues,
   checkVisibleFields,
   checkLastSectionField,
 } from "@/utils/utils";
@@ -362,6 +363,10 @@ export default {
       default: () => [],
     },
     composite: {
+      type: Boolean,
+      default: false,
+    },
+    showHighlight: {
       type: Boolean,
       default: false,
     },
@@ -521,7 +526,7 @@ export default {
       this.$emit("update");
     },
     hasLastLockedField(field) {
-      if (this.section != "Measurements") {
+      if (this.section != "Measurements" || !this.showHighlight) {
         return false;
       }
       if (field.inputType == "SINGLE_SELECT") {
@@ -554,6 +559,25 @@ export default {
           );
         });
       }
+      if (field.inputType == "TRY_ON_ADJUSTMENT") {
+        const newV = getTryonValues(field.selectedItem);
+        return this.lockedFields.some((lockedField) => {
+          if (
+            lockedField.name != field.name ||
+            lockedField.inputType != field.inputType
+          ) {
+            return false;
+          }
+          const oldV = getTryonValues(lockedField.value);
+          return newV[0] != oldV[0] || newV[1] != oldV[1];
+        });
+      }
+
+      return this.lockedFields.some(
+        (lockedField) =>
+          lockedField.name == field.name &&
+          lockedField.value != field.selectedItem
+      );
     },
     getLastLockedField(field) {
       let curLockedField = this.lockedFields.find(

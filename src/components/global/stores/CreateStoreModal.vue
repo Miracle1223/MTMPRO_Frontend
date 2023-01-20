@@ -142,6 +142,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Multi-Store Capability"
+                v-model="form.isMultiStoreEnabled"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -183,6 +190,7 @@ export default {
       isLogicField: false,
       isMfrLimited: false,
       permittedUsers: 1,
+      isMultiStoreEnabled: false,
     });
     return {
       isOpen: false,
@@ -290,6 +298,7 @@ export default {
             isLogicField: vm.form.isLogicField,
             isMfrLimited: vm.form.isMfrLimited,
             permittedUsers: +vm.form.permittedUsers,
+            isMultiStoreEnabled: vm.form.isMultiStoreEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

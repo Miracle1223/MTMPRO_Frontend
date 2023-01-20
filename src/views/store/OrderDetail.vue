@@ -102,11 +102,20 @@
                       </div>
                     </div>
                     <!-- Multi-store Location -->
-                    <div class="mt-0 mb-5">
+                    <div class="mt-0 mb-5" v-if="isMultiStoreEnabled">
                       <v-icon>mdi-map-marker</v-icon>
                       <span class="mr-1"><b>Store:</b></span>
-                      <span>UsersSavedLocation</span>
-                      <v-btn depressed small class="ml-1">Change</v-btn>
+                      <span v-if="storeLocation">
+                        {{ storeLocation.location }}
+                      </span>
+                      <v-btn
+                        depressed
+                        small
+                        class="ml-1"
+                        @click="changeStoreLocation"
+                      >
+                        Change
+                      </v-btn>
                     </div>
                   </div>
                 </div>
@@ -363,6 +372,11 @@
         ref="addMeasurementsModal"
       />
     </v-container>
+    <store-location-modal
+      ref="storeLocationModal"
+      :locations="locations"
+      @updated="updateStoreLocation"
+    ></store-location-modal>
   </div>
 </template>
 
@@ -380,6 +394,7 @@ import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import { openSupportSite } from "@/utils/supportSite";
 import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
+import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
 import {
   TiptapVuetify,
   Heading,
@@ -410,6 +425,7 @@ export default {
     draggable,
     SubmitOrderModal,
     TiptapVuetify,
+    StoreLocationModal,
   },
   created() {
     this.fetchAllDetails();
@@ -434,6 +450,7 @@ export default {
       customerFullName: null,
       customer: null,
       order: {},
+      storeLocation: null,
       garmentCards: [],
       submitOrderData: [],
       garForMeasurement: [],
@@ -463,13 +480,11 @@ export default {
       fabricSources: [],
       measurementTemplates: [],
       curSel: [],
+      locations: [],
     };
   },
   computed: {
-    ...mapGetters({
-      ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId",
-    }),
+    ...mapGetters(["ongoingCustomer", "storeId", "isMultiStoreEnabled"]),
   },
   methods: {
     openSupportSite,
@@ -548,6 +563,11 @@ export default {
         vm.customerFullName =
           vm.customer.firstName + " " + vm.customer.lastName;
         vm.order = resp.data;
+        if (vm.order.storeLocation) {
+          vm.storeLocation = vm.order.storeLocation;
+        } else {
+          vm.storeLocation = null;
+        }
         vm.orderId = vm.order.id;
         vm.notes = vm.order.note;
         vm.loadCards = false;
@@ -649,6 +669,7 @@ export default {
       if (shouldContinue) {
         await this.fetchGarmentCards();
       }
+      await this.getStoreLocations();
       this.setLoading(false);
     },
     async setAvailableMM() {
@@ -1469,6 +1490,28 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    async getStoreLocations() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/store-location/${this.storeId}`
+        );
+        this.locations = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    changeStoreLocation() {
+      this.$refs.storeLocationModal.open(this.storeLocation, this.order.id);
+    },
+    updateStoreLocation(storeLocation) {
+      this.order.storeLocation = storeLocation;
+      this.storeLocation = storeLocation;
     },
     // callMultipleLock(ids) {
     //   this.lockMultipleIds = ids;

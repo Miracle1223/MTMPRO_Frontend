@@ -99,6 +99,16 @@
                       </v-list-item-content>
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
+                    <!-- Store -->
+                    <v-list-item>
+                      <v-list-item-content class="field-name">
+                        Ship To</v-list-item-content
+                      >
+                      <v-list-item-content class="field-value">
+                        {{ storeLocationName }}
+                      </v-list-item-content>
+                      <!-- <v-list-item-action></v-list-item-action> -->
+                    </v-list-item>
                     <!-- Created Date -->
                     <v-list-item>
                       <v-list-item-content class="field-name">
@@ -315,6 +325,7 @@
                   :garmentType="garment.form.garmentType.name"
                   :status="garment.garmentStatus"
                   :section="section.design"
+                  :showHighlight="garment.showHighlight"
                 />
               </v-col>
               <v-col class="col-12 col-sm-5 col-md-5">
@@ -326,6 +337,7 @@
                   :section="section.measurements"
                   :whFields="measurementsBookendBasicInfo"
                   :lockedFields="lastLockedMeasurementFields"
+                  :showHighlight="garment.showHighlight"
                 />
               </v-col>
             </v-row>
@@ -346,23 +358,13 @@
                     :garmentType="n.gType"
                     :status="garment.garmentStatus"
                     :section="section.design"
+                    :showHighlight="garment.showHighlight"
                   />
                 </template>
               </v-col>
               <v-col class="col-12 col-sm-5 col-md-5">
                 <!--MEASUREMENTS-->
                 <template v-if="garment.form && !garment.form.garmentType">
-                  <!-- <user-generated-form-fields
-                    v-for="(n, i) in parentArray.measurement"
-                    :key="'b' + i"
-                    :childField="n.form"
-                    :garmentType="n.gType"
-                    :status="garment.garmentStatus"
-                    :section="section.measurements"
-                    :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
-                    :lockedFields="getLastLockedFieldForGarment(n.gType)"
-                    :composite="true"
-                  /> -->
                   <user-generated-form-fields-two-line
                     v-for="(n, i) in parentArray.measurement"
                     :key="'b' + i"
@@ -373,43 +375,13 @@
                     :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
                     :lockedFields="getLastLockedFieldForGarment(n.gType)"
                     :composite="true"
+                    :showHighlight="garment.showHighlight"
                   />
                 </template>
               </v-col>
             </v-row>
           </template>
           <!-- Form Delete Garment -->
-          <!-- Single Garment -->
-          <!-- <template
-              v-if="
-                showCLI && !garment.form && garment.garmentType === 'single'
-              "
-            >
-              <user-generated-form-fields
-                :childField="userGeneratedFormFieldsMeasurement"
-                :garmentType="garment.garmentTypeName"
-                @update="shakeCLI"
-                :edit="edit"
-                :status="garment.garmentStatus"
-              />
-            </template> -->
-
-          <!-- Composite Garment -->
-          <!-- <template
-              v-if="
-                showCLI && !garment.form && garment.garmentType === 'composite'
-              "
-            >
-              <user-generated-form-fields
-                v-for="(n, i) in userGeneratedFormFieldsMeasurement"
-                :key="i"
-                :childField="n.form"
-                :garmentType="n.gType"
-                @update="shakeCLI"
-                :edit="edit"
-                :status="garment.garmentStatus"
-              />
-            </template> -->
           <!-- DESIGN PHOTOS -->
           <template
             v-if="backBookendDesign.length && backBookendDesign[0].selectedItem"
@@ -626,6 +598,11 @@ export default {
         }
       }
       return compositeParentArray;
+    },
+    storeLocationName() {
+      return this.garment.order && this.garment.order.storeLocation
+        ? this.garment.order.storeLocation.location
+        : "";
     },
     ...mapGetters({
       storeId: "storeId",
