@@ -153,6 +153,66 @@
           </v-col>
         </v-row>
       </v-card-text>
+      <v-divider></v-divider>
+      <!-- Fractions -->
+      <v-card-title class="title pt-8 pb-2"
+        >Highlight Measurement Changes</v-card-title
+      >
+      <v-card-text class="pt-0 mb-12">
+        <div class="pb-0">
+          Optionally strike-out the old measurements and highlight the updated
+          values, when the customers measurements have been modified since the
+          previous order was submitted.
+        </div>
+        <v-switch
+          inset
+          class="mt-5"
+          color="primary darken-1"
+          dense
+          :true-value="true"
+          :false-value="false"
+          label="Highlight measurement changes"
+        ></v-switch>
+      </v-card-text>
+
+      <!-- Fractions -->
+      <!-- <v-card-title class="title pt-8 pb-2"
+        >Decimal or Fraction Format</v-card-title
+      >
+      <v-card-text class="pt-0 mb-12">
+        <div class="pb-0">
+          Optionally display fractions by default, and automatically convert .25
+          and .125 decimal increments to fractions. This preference applies to
+          all values when entering orders, and on submitted PDFs.
+        </div>
+        <v-radio-group dense hide-details class="mt-5 pt-0">
+          <v-radio :value="true" label="Display decimal format"></v-radio>
+          <v-radio
+            :value="false"
+            label="Display fraction format, and convert decimals to fractions"
+          ></v-radio>
+        </v-radio-group>
+      </v-card-text> -->
+
+      <!-- <v-divider></v-divider> -->
+
+      <!-- Fractions -->
+      <!-- <v-card-title class="title pt-8 pb-2"
+        >Customer Height Format</v-card-title
+      >
+      <v-card-text class="pt-0 mb-12">
+        <div class="pb-0"></div>
+        <v-radio-group dense hide-details class="mt-3 pt-0">
+          <v-radio
+            :value="true"
+            label="Show height input as blank field"
+          ></v-radio>
+          <v-radio
+            :value="false"
+            label="Show height input as feet and inches"
+          ></v-radio>
+        </v-radio-group>
+      </v-card-text> -->
     </v-card>
 
     <create-form-modal
