@@ -98,7 +98,7 @@ export default {
           );
 
           const obj = {
-            message: "Changed the store",
+            message: "Shipping location updated",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
