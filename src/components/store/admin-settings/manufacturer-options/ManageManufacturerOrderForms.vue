@@ -171,6 +171,8 @@
           dense
           :true-value="true"
           :false-value="false"
+          v-model="showHighlight"
+          @click="updateManufacturer(true)"
           label="Highlight measurement changes"
         ></v-switch>
       </v-card-text>
@@ -282,6 +284,7 @@ export default {
       manufacturer: null,
       garmentType: null,
       showManuCode: true,
+      showHighlight: true,
     };
   },
   computed: {
@@ -410,22 +413,33 @@ export default {
     update() {
       this.$forceUpdate();
     },
-    async updateManufacturer() {
+    async updateManufacturer(isHighlight = false) {
       const vm = this;
       try {
         const payload = {
           showManuCode: vm.showManuCode,
+          showHighlight: vm.showHighlight,
           storeId: vm.storeId,
         };
         vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
 
-        const obj = {
-          message: vm.showManuCode
-            ? "Manufacturer code activated"
-            : "Manufacturer code deactivated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (isHighlight) {
+          const obj = {
+            message: vm.showHighlight
+              ? "Highlighting measurement changes activated"
+              : "Highlighting measurement changes deactivated",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        } else {
+          const obj = {
+            message: vm.showManuCode
+              ? "Manufacturer code activated"
+              : "Manufacturer code deactivated",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
