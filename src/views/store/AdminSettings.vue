@@ -74,11 +74,11 @@
                 >Tasks</v-tab
               > -->
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >User Management</v-card-text
+                >Account Management</v-card-text
               >
               <v-tab href="#users">Team Members</v-tab>
               <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-                Multi-Stores
+                Multi-Store
               </v-tab>
             </v-card>
           </template>
@@ -98,7 +98,7 @@
             <v-tab href="#users">Team Members</v-tab>
             <v-tab href="#tags">Tags</v-tab>
             <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-              Multi-Stores
+              Multi-Store
             </v-tab>
           </template>
           <v-tabs-items :value="tab">
