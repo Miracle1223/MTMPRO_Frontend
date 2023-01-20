@@ -576,14 +576,24 @@
                               <div
                                 class="text-capitalize label"
                                 :class="
-                                  cfsubitem.inputType == 'SECTION' ||
-                                  cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                                  cfsubitem.inputType == 'FIXED_VALUE'
+                                  cfsubitem.inputType == 'SECTION'
                                     ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
+                                    : cfsubitem.inputType == 'TRY_ON_SIZE' ||
+                                      cfsubitem.inputType == 'FIXED_VALUE'
+                                    ? 'grey--text'
                                     : ''
                                 "
                               >
-                                {{ cfsubitem.name }}
+                                <v-icon
+                                  v-if="cfsubitem.inputType == 'TRY_ON_SIZE'"
+                                  style="position: absolute; margin-top: -1px"
+                                  color="grey"
+                                  >mdi-hanger</v-icon
+                                ><span
+                                  v-if="cfsubitem.inputType == 'TRY_ON_SIZE'"
+                                  class="mr-6"
+                                ></span
+                                >{{ cfsubitem.name }}
                                 <span
                                   v-if="cfsubitem.required"
                                   class="asterisk"
