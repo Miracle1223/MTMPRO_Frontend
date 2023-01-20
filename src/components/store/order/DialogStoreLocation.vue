@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title>Change Store</v-card-title>
+      <v-card-title class="title">Change Shipping Location</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -98,7 +98,7 @@ export default {
           );
 
           const obj = {
-            message: "Changed the store",
+            message: "Shipping location updated",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
