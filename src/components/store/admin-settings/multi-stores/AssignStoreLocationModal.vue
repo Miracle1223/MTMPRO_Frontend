@@ -97,7 +97,7 @@ export default {
           );
 
           const obj = {
-            message: "Store Assigned!",
+            message: "User assigned to store",
             color: "success",
           };
           vm.$root.openSnackbar(obj);

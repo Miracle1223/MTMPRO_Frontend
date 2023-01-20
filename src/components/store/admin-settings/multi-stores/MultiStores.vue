@@ -1,7 +1,8 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Multi-Stores</v-card-title>
-    <v-card-text>Manage multi-stores.</v-card-text>
+    <v-card-title class="headline pb-4">Multi-Store</v-card-title>
+    <!-- <v-card-text>Manage multi-stores.</v-card-text> -->
+    <v-card-title class="title">Store Locations</v-card-title>
     <v-card-text
       class="pb-3"
       :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
@@ -14,15 +15,16 @@
         :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
         elevation="0"
       >
-        <v-icon left size="16" dark>mdi-plus</v-icon>Add Store
+        <v-icon left size="16" dark>mdi-storefront-plus-outline</v-icon>Add
+        Store
       </v-btn>
     </v-card-text>
-    <v-card-text class="pt-0">
+    <v-card-text class="pt-0 mb-8">
       <v-data-table
         :headers="headers"
         :items="locations"
         :items-per-page="-1"
-        :sort-by="['location']"
+        :sort-by="['Store Name']"
         :sort-desc="[false]"
         no-data-text="No stores found"
         :mobile-breakpoint="200"
@@ -44,7 +46,12 @@
         </template>
       </v-data-table>
     </v-card-text>
-    <v-card-text>Assign stores to users.</v-card-text>
+    <v-divider></v-divider>
+    <v-card-title class="title mt-3">Assign Users</v-card-title>
+    <v-card-text
+      >Each users must be assigned to a specific store to track orders and
+      customers by store location.</v-card-text
+    >
     <v-card-text class="pt-0">
       <v-data-table
         :headers="headers1"
@@ -115,7 +122,7 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Location", value: "location" },
+        { text: "Store Name", value: "location" },
         { value: "action", align: "right", sortable: false },
       ],
       headers1: [

@@ -103,19 +103,20 @@
                     </div>
                     <!-- Multi-store Location -->
                     <div class="mt-0 mb-5" v-if="isMultiStoreEnabled">
-                      <v-icon>mdi-map-marker</v-icon>
-                      <span class="mr-1"><b>Store:</b></span>
+                      <v-icon style="margin-right: 2px">mdi-map-marker</v-icon>
+                      <span style="margin-right: 2px"><b>Ship To:</b></span>
                       <span v-if="storeLocation">
                         {{ storeLocation.location }}
                       </span>
-                      <v-btn
+                      <a
+                        href="#"
                         depressed
                         small
-                        class="ml-1"
+                        class="ml-2"
                         @click="changeStoreLocation"
                       >
                         Change
-                      </v-btn>
+                      </a>
                     </div>
                   </div>
                 </div>
