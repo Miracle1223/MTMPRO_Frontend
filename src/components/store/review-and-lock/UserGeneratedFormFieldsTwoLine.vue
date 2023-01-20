@@ -377,6 +377,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    showHighlight: {
+      type: Boolean,
+      default: false,
+    },
   },
   // components: {
   // 	EditPopupReviewLock,
@@ -555,7 +559,7 @@ export default {
       this.$emit("update");
     },
     hasLastLockedField(field) {
-      if (this.section != "Measurements") {
+      if (this.section != "Measurements" || !this.showHighlight) {
         return false;
       }
       if (field.inputType == "SINGLE_SELECT") {

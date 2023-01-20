@@ -2481,7 +2481,7 @@ export default {
       // if (this.garment.garmentStatus != "locked") {
       //   return false;
       // }
-      if (field.type != "MEASUREMENT") {
+      if (field.type != "MEASUREMENT" || !this.garment.showHighlight) {
         return false;
       }
       let lockedFields = this.lockedFields;
