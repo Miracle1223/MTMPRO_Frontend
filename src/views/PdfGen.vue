@@ -42,7 +42,7 @@
 
               <v-list-item>
                 <v-list-item-content class="field-name">
-                  Store</v-list-item-content
+                  Ship To</v-list-item-content
                 >
 
                 <v-list-item-content class="field-value">
