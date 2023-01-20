@@ -97,7 +97,6 @@ export default {
       ],
       users: [],
       access: null,
-      apiusers: [],
     };
   },
   mounted() {
@@ -109,7 +108,6 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
         let filteredData = [];
-        this.apiusers = resp.data;
 
         resp.data.forEach((el) => {
           let obj = {};
