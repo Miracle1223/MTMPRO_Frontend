@@ -10,10 +10,12 @@
               :items="locations"
               item-text="location"
               item-value="id"
-              v-model="locationId"
+              v-model="locationIds"
               outlined
               dense
               hide-details
+              multiple
+              @change="handleChange"
             ></v-select>
           </div>
         </v-form>
@@ -58,7 +60,8 @@ export default {
       dialog: false,
       valid: false,
       savingLocation: false,
-      locationId: null,
+      locationIds: [],
+      prev: [],
       orderId: null,
     };
   },
@@ -71,18 +74,20 @@ export default {
       this.orderId = orderId;
       this.resetForm();
       if (storeLocation) {
-        this.locationId = storeLocation.id;
+        this.locationIds = [storeLocation.id];
+        this.prev = [storeLocation.id];
       }
     },
     resetForm() {
       this.savingLocation = false;
-      this.locationId = null;
+      this.locationIds = [];
+      this.prev = [];
     },
     async assignLocation() {
       const vm = this;
-      if (vm.locationId) {
+      if (vm.locationIds.length) {
         const payload = {
-          locationId: vm.locationId,
+          locationId: vm.locationIds[0],
         };
         try {
           vm.savingLocation = true;
@@ -113,6 +118,14 @@ export default {
     },
     handleEnter() {
       this.createLocation();
+    },
+    handleChange() {
+      if (this.prev.length == 1 && this.locationIds.length == 2) {
+        const set = new Set(this.locationIds);
+        set.delete(this.prev[0]);
+        this.locationIds = [...set.values()];
+      }
+      this.prev = [...this.locationIds];
     },
   },
 };
