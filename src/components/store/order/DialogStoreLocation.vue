@@ -4,7 +4,25 @@
       <v-card-title class="title">Change Shipping Location</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <div>
+          <v-list flat>
+            <v-list-item-group v-model="location" color="primary">
+              <v-list-item v-for="(item, i) in locations" :key="i">
+                <v-list-item-icon class="my-0">
+                  <v-checkbox
+                    :input-value="i == location"
+                    class="mt-0"
+                    hide-details
+                    color="black"
+                  ></v-checkbox>
+                </v-list-item-icon>
+                <v-list-item-content class="pt-0">
+                  <v-list-item-title v-text="item.location"></v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list-item-group>
+          </v-list>
+          <!-- <div>
+            
             <v-select
               class="mx-2 chosen-select"
               :items="locations"
@@ -17,7 +35,7 @@
               multiple
               @change="handleChange"
             ></v-select>
-          </div>
+          </div> -->
         </v-form>
       </v-card-text>
       <v-card-actions class="pt-0">
@@ -45,6 +63,7 @@
 </template>
 
 <script lang="ts">
+import { isNotNullish } from "@/utils/utils";
 import { mapGetters } from "vuex";
 
 export default {
@@ -60,8 +79,7 @@ export default {
       dialog: false,
       valid: false,
       savingLocation: false,
-      locationIds: [],
-      prev: [],
+      location: null,
       orderId: null,
     };
   },
@@ -74,20 +92,25 @@ export default {
       this.orderId = orderId;
       this.resetForm();
       if (storeLocation) {
-        this.locationIds = [storeLocation.id];
-        this.prev = [storeLocation.id];
+        const index = this.locations.findIndex(
+          (location) => location.id == storeLocation.id
+        );
+        if (index != -1) {
+          this.location = index;
+        } else {
+          this.location = undefined;
+        }
       }
     },
     resetForm() {
       this.savingLocation = false;
-      this.locationIds = [];
-      this.prev = [];
+      this.locationId = null;
     },
     async assignLocation() {
       const vm = this;
-      if (vm.locationIds.length) {
+      if (isNotNullish(vm.location)) {
         const payload = {
-          locationId: vm.locationIds[0],
+          locationId: vm.locations[vm.location].id,
         };
         try {
           vm.savingLocation = true;
@@ -118,14 +141,6 @@ export default {
     },
     handleEnter() {
       this.createLocation();
-    },
-    handleChange() {
-      if (this.prev.length == 1 && this.locationIds.length == 2) {
-        const set = new Set(this.locationIds);
-        set.delete(this.prev[0]);
-        this.locationIds = [...set.values()];
-      }
-      this.prev = [...this.locationIds];
     },
   },
 };
