@@ -1,8 +1,13 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title>{{ editing ? "Edit" : "Add" }} Store Location</v-card-title>
+      <v-card-title class="title"
+        >{{ editing ? "Edit" : "Add" }} Store</v-card-title
+      >
       <v-card-text class="pt-0">
+        <div class="mb-3">
+          Add a store to track users, customers, and orders.
+        </div>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             <v-text-field
@@ -10,14 +15,14 @@
               hide-details
               dense
               outlined
-              placeholder="Store Location"
+              placeholder="Example 'New York' or 'West Avenue'"
               v-model="location"
               @keydown.enter.prevent="handleEnter"
             ></v-text-field>
           </div>
         </v-form>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
@@ -25,7 +30,7 @@
           @click="editing ? updateLocation() : createLocation()"
           :loading="savingLocation"
         >
-          Save
+          {{ editing ? "Update Store" : "Add Store" }}
         </v-btn>
         <v-btn
           depressed
