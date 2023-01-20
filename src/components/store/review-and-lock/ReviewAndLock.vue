@@ -99,6 +99,16 @@
                       </v-list-item-content>
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
+                    <!-- Store -->
+                    <v-list-item>
+                      <v-list-item-content class="field-name">
+                        Ship To</v-list-item-content
+                      >
+                      <v-list-item-content class="field-value">
+                        {{ storeLocationName }}
+                      </v-list-item-content>
+                      <!-- <v-list-item-action></v-list-item-action> -->
+                    </v-list-item>
                     <!-- Created Date -->
                     <v-list-item>
                       <v-list-item-content class="field-name">
@@ -588,6 +598,11 @@ export default {
         }
       }
       return compositeParentArray;
+    },
+    storeLocationName() {
+      return this.garment.order && this.garment.order.storeLocation
+        ? this.garment.order.storeLocation.location
+        : "";
     },
     ...mapGetters({
       storeId: "storeId",

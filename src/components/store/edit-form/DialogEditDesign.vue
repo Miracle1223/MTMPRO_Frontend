@@ -424,8 +424,7 @@
                     cfsubitem.inputType == 'FIXED_VALUE'
                   "
                   :style="
-                    cfsubitem.inputType == 'SECTION' ||
-                    cfsubitem.inputType == 'FIXED_VALUE'
+                    cfsubitem.inputType == 'SECTION'
                       ? 'background: #f9f9f9'
                       : ''
                   "
@@ -441,9 +440,10 @@
                       <div
                         class="text-capitalize label d-flex"
                         :class="
-                          cfsubitem.inputType == 'SECTION' ||
-                          cfsubitem.inputType == 'FIXED_VALUE'
+                          cfsubitem.inputType == 'SECTION'
                             ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
+                            : cfsubitem.inputType == 'FIXED_VALUE'
+                            ? 'grey--text'
                             : ''
                         "
                       >

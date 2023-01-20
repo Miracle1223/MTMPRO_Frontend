@@ -42,6 +42,16 @@
 
               <v-list-item>
                 <v-list-item-content class="field-name">
+                  Ship To</v-list-item-content
+                >
+
+                <v-list-item-content class="field-value">
+                  {{ storeLocationName }}
+                </v-list-item-content>
+              </v-list-item>
+
+              <v-list-item>
+                <v-list-item-content class="field-name">
                   Created</v-list-item-content
                 >
                 <v-list-item-content class="field-value">
@@ -1628,6 +1638,11 @@ export default {
   },
   filters,
   computed: {
+    storeLocationName() {
+      return this.garment.order && this.garment.order.storeLocation
+        ? this.garment.order.storeLocation.location
+        : "";
+    },
     garmentName() {
       if (
         this.garment &&
