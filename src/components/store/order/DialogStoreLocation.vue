@@ -120,8 +120,6 @@ export default {
       this.createLocation();
     },
     handleChange() {
-      console.log(this.prev);
-      console.log(this.locationIds);
       if (this.prev.length == 1 && this.locationIds.length == 2) {
         const set = new Set(this.locationIds);
         set.delete(this.prev[0]);
