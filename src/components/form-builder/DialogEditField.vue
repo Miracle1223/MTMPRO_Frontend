@@ -409,7 +409,7 @@
           <div class="mt-5">
             <v-slide-y-reverse-transition>
               <!-- Alterations (Conditional div below) -->
-              <div>
+              <!-- <div>
                 <v-card-title class="title pt-8 pl-0 pr-0 pb-0"
                   >Alteration Type</v-card-title
                 >
@@ -421,7 +421,7 @@
                   <v-radio :value="true" label="Raise / Deepen "></v-radio>
                   <v-radio :value="true" label="Narrow / Widen"></v-radio>
                 </v-radio-group>
-              </div>
+              </div> -->
 
               <!-- Options and Gallery-->
               <div
