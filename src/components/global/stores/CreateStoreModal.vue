@@ -223,6 +223,24 @@ export default {
       if (editingManu) {
         this.editing = true;
         this.form = editingManu;
+      } else {
+        if (this.$refs.form) {
+          this.$refs.form.reset();
+        }
+        this.form.name = "";
+        this.form.address = "";
+        this.form.state = "";
+        this.form.zip = "";
+        this.form.expirationDate = "";
+        this.form.isPOEnabled = false;
+        this.form.isGalleryEnabled = false;
+        this.form.isLinkedEnabled = false;
+        this.form.isAltsEnabled = false;
+        this.form.isCalendarEnabled = false;
+        this.form.isLogicField = false;
+        this.form.isMfrLimited = false;
+        this.form.permittedUsers = 1;
+        this.form.isMultiStoreEnabled = false;
       }
       this.isOpen = true;
     },
