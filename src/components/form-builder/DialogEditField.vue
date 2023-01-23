@@ -28,27 +28,25 @@
                 }}</v-card-subtitle>
               </template>
               <template v-else>
-                <v-list-item
-                  selectable
-                  class="pl-1 py-0"
-                  style="height: 58px; min-height: 58px"
-                >
+                <v-list-item selectable class="pl-1 py-0">
                   <v-list-item-icon
-                    class="mr-5 d-flex justify-center align-center"
+                    class="mr-5 d-flex justify-center align-start"
                   >
-                    <v-icon size="24">{{ inputType.icon }}</v-icon>
-                    <span v-if="inputType.type == 'NUMERIC_ALLOWANCE'"
-                      ><v-icon size="14" style="margin: -6px -8px 0 -2px"
-                        >mdi-plus</v-icon
-                      ></span
-                    >
-                    <span v-else-if="inputType.type == 'TRY_ON_ADJUSTMENT'"
-                      ><v-icon size="14" style="margin: -6px -8px 0 -2px"
-                        >mdi-plus-minus</v-icon
-                      ></span
-                    >
+                    <div class="d-flex" style="margin-top: -3px">
+                      <v-icon size="24">{{ inputType.icon }}</v-icon>
+                      <span v-if="inputType.type == 'NUMERIC_ALLOWANCE'"
+                        ><v-icon size="14" style="margin: -6px -8px 0 -2px"
+                          >mdi-plus</v-icon
+                        ></span
+                      >
+                      <span v-else-if="inputType.type == 'TRY_ON_ADJUSTMENT'"
+                        ><v-icon size="14" style="margin: -6px -8px 0 -2px"
+                          >mdi-plus-minus</v-icon
+                        ></span
+                      >
+                    </div>
                   </v-list-item-icon>
-                  <v-list-item-title style="margin-top: 3px">
+                  <v-list-item-title style="padding: 12px 0">
                     <div style="font-size: 0.875rem">
                       {{ inputType.name }}
                     </div>
@@ -119,7 +117,7 @@
             Load Field
           </v-btn>
         </v-card-title>
-        <v-card-text class="pt-2">
+        <v-card-text class="pt-0">
           <v-row class="mb-5">
             <!-- Field Name -->
             <v-col
@@ -370,7 +368,6 @@
               <v-btn
                 tabindex="14"
                 elevation="0"
-                class="mt-2"
                 primary
                 color="primary"
                 outlined
@@ -396,7 +393,7 @@
             </template>
           </div>
           <!-- fixed value for field -->
-          <div class="mt-5" v-if="field.inputType == 'FIXED_VALUE'">
+          <div class="mt-8" v-if="field.inputType == 'FIXED_VALUE'">
             <form autocomplete="off">
               <v-text-field
                 @keydown.enter.prevent
@@ -411,6 +408,22 @@
           </div>
           <div class="mt-5">
             <v-slide-y-reverse-transition>
+              <!-- Alterations (Conditional div below) -->
+              <div>
+                <v-card-title class="title pt-8 pl-0 pr-0 pb-0"
+                  >Alteration Type</v-card-title
+                >
+                <v-radio-group dense hide-details>
+                  <v-radio :value="false" label="Take In / Let Out"></v-radio>
+                  <v-radio :value="true" label="Shorten / Lengthen"></v-radio>
+                  <v-radio :value="true" label="Increase / Decrease"></v-radio>
+                  <v-radio :value="true" label="Raise / Lower"></v-radio>
+                  <v-radio :value="true" label="Raise / Deepen "></v-radio>
+                  <v-radio :value="true" label="Narrow / Widen"></v-radio>
+                </v-radio-group>
+              </div>
+
+              <!-- Options and Gallery-->
               <div
                 v-if="
                   field.inputType === 'SINGLE_SELECT' ||
@@ -856,8 +869,8 @@ export default {
         {
           name: "Fixed Value",
           type: "FIXED_VALUE",
-          hint: "Displays a custom fixed value that cannot be edited",
-          icon: "mdi-form-textbox-lock",
+          hint: "Displays a fixed value that cannot be edited",
+          icon: "mdi-pencil-lock-outline",
         },
         { separator: true, name: "Measurements" },
         {
@@ -877,6 +890,12 @@ export default {
           type: "TRY_ON_ADJUSTMENT",
           hint: "Base size with ability to increase or decrease. Only works together with try-on size templates.",
           icon: "mdi-numeric",
+        },
+        {
+          name: "Alteration",
+          // type: "TRY_ON_ADJUSTMENT",
+          hint: "Ability to take-in/let-out, short/lengthen, etc., accompanied by a value ",
+          icon: "mdi-arrow-expand-horizontal",
         },
         { separator: true, name: "Text Fields" },
         {
