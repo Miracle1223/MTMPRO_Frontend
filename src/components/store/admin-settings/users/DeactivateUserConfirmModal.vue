@@ -1,0 +1,50 @@
+<template>
+  <v-row justify="center">
+    <v-dialog v-model="dialog" max-width="300">
+      <v-card>
+        <v-card-title class="headline"
+          >Deactivate User (VLAD --Put User First and Last name
+          here)?</v-card-title
+        >
+        <v-card-text
+          >Deactivating this user will prevent them from accessing MTMPRO, and
+          remove them from your account. The user name may still be visible on
+          their previous orders and garment histories.</v-card-text
+        >
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="error">Deactivate User</v-btn
+          ><v-btn text @click="close()">Go Back</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+  </v-row>
+</template>
+
+<script>
+export default {
+  props: {
+    title: {
+      type: String,
+      default: "Woah!",
+    },
+    message: {
+      type: String,
+      default: "—check it out!",
+    },
+  },
+  data() {
+    return {
+      dialog: false,
+    };
+  },
+  methods: {
+    open() {
+      this.dialog = true;
+    },
+    close() {
+      this.dialog = false;
+    },
+  },
+};
+</script>

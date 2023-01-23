@@ -424,6 +424,14 @@
                               placeholder="Search Sizes"
                             ></v-text-field>
                           </form>
+                          <!-- only show btn below if try-on size is applied -->
+                          <!-- <v-btn
+                            text
+                            block
+                            small
+                            class="mt-2 error--text justify-center"
+                            >Remove Try-on Size</v-btn
+                          > -->
                         </div>
                         <v-divider></v-divider>
                         <div class="d-flex flex-row">

@@ -15,7 +15,7 @@
               hide-details
               dense
               outlined
-              placeholder="Example 'New York' or 'West Avenue'"
+              placeholder="Example 'Los Angeles' or 'West Street'"
               v-model="location"
               @keydown.enter.prevent="handleEnter"
             ></v-text-field>
