@@ -285,7 +285,7 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         let [n1, n2] = getValues(this.item.selected);
-        this.numeric1 = n1;
+        this.numeric1 = n1 || "0";
         if (n2 > 0) {
           this.isIncrease = 1;
         } else if (n2 < 0) {
