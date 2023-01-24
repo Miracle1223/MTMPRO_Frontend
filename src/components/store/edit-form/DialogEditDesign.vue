@@ -500,7 +500,8 @@
                         class="form-value"
                         v-else-if="
                           cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
-                          cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                          cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
+                          cfsubitem.inputType === 'ALTERATION_TYPE'
                         "
                         v-html="$options.filters.isSelected(cfsubitem)"
                       ></span>
@@ -757,6 +758,7 @@ import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/B
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
+import EditDesignAlterationField from "@/components/store/edit-form/child-fields/AlterationType.vue";
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import EditDesignSelectDate from "@/components/store/edit-form/child-fields/Date.vue";
 import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fields/FabricSourceInput.vue";
@@ -806,6 +808,7 @@ export default {
     },
   },
   components: {
+    EditDesignAlterationField,
     EditDesignSelectField,
     EditDesignMultipleSelectField,
     EditDesignSingleLineTextField,
@@ -981,7 +984,8 @@ export default {
                 field.selected !== 0) ||
               (field.selected && field.selected.length === 0) ||
               ((field.inputType == "NUMERIC_ALLOWANCE" ||
-                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.inputType == "TRY_ON_ADJUSTMENT" ||
+                field.inputType == "ALTERATION_TYPE") &&
                 field.selected == "#")
           );
         }
@@ -1154,7 +1158,8 @@ export default {
                 field.selected !== "0" &&
                 field.selected !== 0) ||
               ((field.inputType == "NUMERIC_ALLOWANCE" ||
-                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.inputType == "TRY_ON_ADJUSTMENT" ||
+                field.inputType == "ALTERATION_TYPE") &&
                 field.selected == "#")
           );
         }
@@ -1192,7 +1197,8 @@ export default {
                   field.selected !== 0) ||
                 (field.selected && field.selected.length === 0) ||
                 ((field.inputType == "NUMERIC_ALLOWANCE" ||
-                  field.inputType == "TRY_ON_ADJUSTMENT") &&
+                  field.inputType == "TRY_ON_ADJUSTMENT" ||
+                  field.inputType == "ALTERATION_TYPE") &&
                   field.selected == "#")
             );
           }
@@ -1261,7 +1267,8 @@ export default {
                 field.selected !== "0" &&
                 field.selected !== 0) ||
               ((field.inputType == "NUMERIC_ALLOWANCE" ||
-                field.inputType == "TRY_ON_ADJUSTMENT") &&
+                field.inputType == "TRY_ON_ADJUSTMENT" ||
+                field.inputType == "ALTERATION_TYPE") &&
                 field.selected == "#")
           );
         }
@@ -1508,6 +1515,9 @@ export default {
             break;
           case "TRY_ON_ADJUSTMENT":
             this.isComponent = "EditDesignSelectNumericTryOn";
+            break;
+          case "ALTERATION_TYPE":
+            this.isComponent = "EditDesignAlterationField";
             break;
           default:
             this.isComponent = null;

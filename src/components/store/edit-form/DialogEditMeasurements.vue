@@ -648,7 +648,8 @@
                                 class="form-value"
                                 v-else-if="
                                   cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
-                                  cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                                  cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
+                                  cfsubitem.inputType === 'ALTERATION_TYPE'
                                 "
                                 v-html="$options.filters.isSelected(cfsubitem)"
                               ></span>
@@ -907,6 +908,7 @@ import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/B
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
+import EditDesignAlterationField from "@/components/store/edit-form/child-fields/AlterationType.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
@@ -959,6 +961,7 @@ export default {
     DialogApplyTemplate,
     EditDesignSelectNumericAllowance,
     EditDesignSelectNumericTryOn,
+    EditDesignAlterationField,
   },
   data() {
     return {
@@ -1235,7 +1238,8 @@ export default {
                 vm.checkForm &&
                 (field.selected || field.selected === 0) &&
                 ((field.inputType != "NUMERIC_ALLOWANCE" &&
-                  field.inputType != "TRY_ON_ADJUSTMENT") ||
+                  field.inputType != "TRY_ON_ADJUSTMENT" &&
+                  field.inputType != "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
                 field.toShow = false;
@@ -1269,7 +1273,8 @@ export default {
                 vm.checkForm &&
                 (field.selected || field.selected === 0) &&
                 ((field.inputType != "NUMERIC_ALLOWANCE" &&
-                  field.inputType != "TRY_ON_ADJUSTMENT") ||
+                  field.inputType != "TRY_ON_ADJUSTMENT" &&
+                  field.inputType != "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
                 field.toShow = false;
@@ -1570,6 +1575,9 @@ export default {
           break;
         case "TRY_ON_ADJUSTMENT":
           this.isComponent = "EditDesignSelectNumericTryOn";
+          break;
+        case "ALTERATION_TYPE":
+          this.isComponent = "EditDesignAlterationField";
           break;
         default:
           this.isComponent = null;

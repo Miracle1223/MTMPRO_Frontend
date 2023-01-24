@@ -15,46 +15,51 @@
         <div v-if="showInputTypes" class="px-5 pb-7" style="position: relative">
           <v-btn
             @click="showInputTypes = !showInputTypes"
-            style="position: absolute; right: 10px; top: 6px"
+            style="position: absolute; right: 10px; top: 6px; z-index: 10000"
             icon
           >
             <v-icon>mdi-close</v-icon>
           </v-btn>
           <v-list class="py-0 mt-n1">
-            <div v-for="(inputType, i) in inputTypes" :key="i">
-              <template v-if="inputType.separator">
-                <v-card-subtitle class="caps pt-5 pl-0 pr-0 pb-1">{{
-                  inputType.name
-                }}</v-card-subtitle>
-              </template>
-              <template v-else>
-                <v-list-item selectable class="pl-1 py-0">
-                  <v-list-item-icon
-                    class="mr-5 d-flex justify-center align-start"
-                  >
-                    <div class="d-flex" style="margin-top: -3px">
-                      <v-icon size="24">{{ inputType.icon }}</v-icon>
-                      <span v-if="inputType.type == 'NUMERIC_ALLOWANCE'"
-                        ><v-icon size="14" style="margin: -6px -8px 0 -2px"
-                          >mdi-plus</v-icon
-                        ></span
-                      >
-                      <span v-else-if="inputType.type == 'TRY_ON_ADJUSTMENT'"
-                        ><v-icon size="14" style="margin: -6px -8px 0 -2px"
-                          >mdi-plus-minus</v-icon
-                        ></span
-                      >
-                    </div>
-                  </v-list-item-icon>
-                  <v-list-item-title style="padding: 12px 0">
-                    <div style="font-size: 0.875rem">
-                      {{ inputType.name }}
-                    </div>
-                    <div class="caption">{{ inputType.hint }}</div>
-                  </v-list-item-title>
-                </v-list-item>
-              </template>
-            </div>
+            <v-list-item-group
+              v-model="curInputTypeIndex"
+              @change="handleClickInputType"
+            >
+              <div v-for="(inputType, i) in inputTypes" :key="i">
+                <template v-if="inputType.separator">
+                  <v-card-subtitle class="caps pt-5 pl-0 pr-0 pb-1">{{
+                    inputType.name
+                  }}</v-card-subtitle>
+                </template>
+                <template v-else>
+                  <v-list-item selectable class="pl-1 py-0">
+                    <v-list-item-icon
+                      class="mr-5 d-flex justify-center align-start"
+                    >
+                      <div class="d-flex" style="margin-top: -3px">
+                        <v-icon size="24">{{ inputType.icon }}</v-icon>
+                        <span v-if="inputType.type == 'NUMERIC_ALLOWANCE'"
+                          ><v-icon size="14" style="margin: -6px -8px 0 -2px"
+                            >mdi-plus</v-icon
+                          ></span
+                        >
+                        <span v-else-if="inputType.type == 'TRY_ON_ADJUSTMENT'"
+                          ><v-icon size="14" style="margin: -6px -8px 0 -2px"
+                            >mdi-plus-minus</v-icon
+                          ></span
+                        >
+                      </div>
+                    </v-list-item-icon>
+                    <v-list-item-title style="padding: 12px 0">
+                      <div style="font-size: 0.875rem">
+                        {{ inputType.name }}
+                      </div>
+                      <div class="caption">{{ inputType.hint }}</div>
+                    </v-list-item-title>
+                  </v-list-item>
+                </template>
+              </div>
+            </v-list-item-group>
           </v-list>
         </div>
       </v-slide-y-reverse-transition>
@@ -185,7 +190,7 @@
           <!-- Field Type -->
           <v-select
             v-model="field.inputType"
-            items=""
+            :items="filteredInputTypes"
             item-text="name"
             item-value="type"
             label="Field Type*"
@@ -409,19 +414,19 @@
           <div class="mt-5">
             <v-slide-y-reverse-transition>
               <!-- Alterations (Conditional div below) -->
-              <!-- <div>
+              <div v-if="field.inputType == 'ALTERATION_TYPE'">
                 <v-card-title class="title pt-8 pl-0 pr-0 pb-0"
                   >Alteration Type</v-card-title
                 >
-                <v-radio-group dense hide-details>
-                  <v-radio :value="false" label="Take In / Let Out"></v-radio>
-                  <v-radio :value="true" label="Shorten / Lengthen"></v-radio>
-                  <v-radio :value="true" label="Increase / Decrease"></v-radio>
-                  <v-radio :value="true" label="Raise / Lower"></v-radio>
-                  <v-radio :value="true" label="Raise / Deepen "></v-radio>
-                  <v-radio :value="true" label="Narrow / Widen"></v-radio>
+                <v-radio-group v-model="altType" dense hide-details>
+                  <v-radio
+                    v-for="value in altTypes"
+                    :value="value"
+                    :key="value"
+                    :label="value"
+                  ></v-radio>
                 </v-radio-group>
-              </div> -->
+              </div>
 
               <!-- Options and Gallery-->
               <div
@@ -810,7 +815,7 @@ import EditLogicModal from "@/components/form-builder/EditLogicModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
-import { filters, parseLogicString } from "@/utils/utils";
+import { filters, isNotNullish, parseLogicString } from "@/utils/utils";
 
 export default {
   components: {
@@ -893,7 +898,7 @@ export default {
         },
         {
           name: "Alteration",
-          // type: "TRY_ON_ADJUSTMENT",
+          type: "ALTERATION_TYPE",
           hint: "Ability to take-in/let-out, short/lengthen, etc., accompanied by a value ",
           icon: "mdi-arrow-expand-horizontal",
         },
@@ -911,6 +916,15 @@ export default {
           icon: "mdi-form-textarea",
         },
       ],
+      altTypes: [
+        "Take In / Let Out",
+        "Shorten / Lengthen",
+        "Increase / Decrease",
+        "Raise / Lower",
+        "Raise / Deepen",
+        "Narrow / Widen",
+      ],
+      curInputTypeIndex: 1,
       option: {
         name: "",
         mfCode: "",
@@ -925,6 +939,7 @@ export default {
         fieldId: 0,
         optionName: "",
       },
+      altType: 0,
     };
   },
   mounted() {
@@ -934,6 +949,11 @@ export default {
     document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
+    handleClickInputType() {
+      if (isNotNullish(this.curInputTypeIndex)) {
+        this.showInputTypes = false;
+      }
+    },
     saveKey(e) {
       if (e.key == "s" && e.ctrlKey && this.isOpen) {
         e.preventDefault();
@@ -1176,7 +1196,7 @@ export default {
       const display = this.isDisplaySearch ? "display" : "none";
       const showHint = this.isShowHint ? "display" : "none";
 
-      return `${gallery},${size},${display},${showHint}`;
+      return `${gallery},${size},${display},${showHint},${this.altType}`;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
@@ -1187,6 +1207,7 @@ export default {
       this.gallerySize = arr[1] || "md";
       this.isDisplaySearch = arr[2] == "display";
       this.isShowHint = arr[3] == "display";
+      this.altType = arr[4] || "Take In / Let Out";
     },
     loadTemplate() {
       this.$refs.loadTemplateModal.open();
@@ -1222,6 +1243,21 @@ export default {
         }
       }
     },
+    showInputTypes(v) {
+      if (v) {
+        const index = this.inputTypes.findIndex(
+          (el) => el.inputType == this.field.inputType
+        );
+        if (index != -1) {
+          this.curInputTypeIndex = index;
+        } else {
+          this.curInputTypeIndex = undefined;
+        }
+      } else if (isNotNullish(this.curInputTypeIndex)) {
+        this.field.inputType =
+          this.filteredInputTypes[this.curInputTypeIndex].type;
+      }
+    },
   },
   computed: {
     ...mapGetters({
@@ -1249,6 +1285,9 @@ export default {
       }
 
       return obj;
+    },
+    filteredInputTypes() {
+      return this.inputTypes.filter((el) => el.type);
     },
   },
 };

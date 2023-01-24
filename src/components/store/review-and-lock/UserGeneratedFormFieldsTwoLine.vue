@@ -190,6 +190,28 @@
                 ></span>
               </v-list-item-content>
               <v-list-item-content
+                class="field-value"
+                v-else-if="item.inputType === 'ALTERATION_TYPE'"
+              >
+                <template v-if="hasLastLockedField(item)">
+                  <span
+                    class="highlighted-field"
+                    v-html="$options.filters.alteration(item.selectedItem)"
+                  ></span>
+                  <br />
+                  <span
+                    class="locked-field"
+                    v-html="
+                      $options.filters.alteration(getLastLockedField(item))
+                    "
+                  ></span>
+                </template>
+                <span
+                  v-html="$options.filters.alteration(item.selectedItem)"
+                  v-else
+                ></span>
+              </v-list-item-content>
+              <v-list-item-content
                 class="field-value multi-select-content"
                 v-else-if="item.inputType === 'MULTI_SELECT'"
               >
@@ -592,7 +614,10 @@ export default {
           );
         });
       }
-      if (field.inputType == "TRY_ON_ADJUSTMENT") {
+      if (
+        field.inputType == "TRY_ON_ADJUSTMENT" ||
+        field.inputType == "ALTERATION_TYPE"
+      ) {
         const newV = getTryonValues(field.selectedItem);
         return this.lockedFields.some((lockedField) => {
           if (
