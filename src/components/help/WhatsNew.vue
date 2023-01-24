@@ -10,9 +10,9 @@
           >Alterations Field Type
         </div>
         Added a new field specifically for alterations. The field allows you to
-        select an option to take in/let out, increase/decrease, etc. and also
-        add an accompanying measurement increment. Some manufacturers that use
-        this type of field include Hickey Freeman, Castangia, others.
+        select options to take in/let out, increase/decrease, etc. along with an
+        measurement increment. Some manufacturers that use this type of field
+        include Hickey Freeman, Castangia.
         <br /><br />
         <div class="font-weight-bold grey--text text--darken-3">
           <v-chip x-small color="success" dark class="new-chip">New</v-chip>Hide
