@@ -978,7 +978,7 @@ export default {
           );
         }
         singleGarmentFields = singleGarmentFields.filter(
-          (field) => field.inputType != "FIXED_VALUE" || isHideFixed(field)
+          (field) => field.inputType != "FIXED_VALUE" || !isHideFixed(field)
         );
         if (vm.checkForm) {
           singleGarmentFields = singleGarmentFields.filter(
@@ -1168,7 +1168,7 @@ export default {
           );
         }
         filteredBT = filteredBT.filter(
-          (field) => field.inputType != "FIXED_VALUE" || isHideFixed(field)
+          (field) => field.inputType != "FIXED_VALUE" || !isHideFixed(field)
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex((t) => t.header == curr.header);
