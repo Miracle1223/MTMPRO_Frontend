@@ -1331,7 +1331,10 @@ export default {
 
             el.form.forEach((field) => {
               const curField = vm.templateData.find((data) => {
-                return data.field.name == field.name;
+                return (
+                  data.field.name == field.name &&
+                  data.field.inputType == field.inputType
+                );
               });
 
               if (!curField) {
