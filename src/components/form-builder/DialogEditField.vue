@@ -410,6 +410,21 @@
                 required
               ></v-text-field>
             </form>
+            <v-switch
+              class="ma-0 mt-2"
+              color="primary darken-1"
+              dense
+              inset
+              hide-details
+              tabindex="7"
+              v-model="isHideFixed"
+            >
+              <template v-slot:label>
+                <div>
+                  Hide this field when editing orders, but always show on PDF
+                </div>
+              </template>
+            </v-switch>
           </div>
           <div class="mt-5">
             <v-slide-y-reverse-transition>
@@ -839,6 +854,7 @@ export default {
       gallerySize: "md",
       isDisplaySearch: false,
       isShowHint: false,
+      isHideFixed: false,
       drag: false,
       dragItem: false,
       isOpen: false,
@@ -1057,9 +1073,9 @@ export default {
       } catch (err) {
         console.log(err.message);
       }
-      if (vm.field.inputType != "FIXED_VALUE") {
-        vm.field.extra = vm.generateExtraField();
-      }
+      // if (vm.field.inputType != "FIXED_VALUE") {
+      vm.field.extra = vm.generateExtraField();
+      // }
       if (vm.editing) {
         vm.field.options = vm.field.options
           ? vm.field.options.map((o, i) => {
@@ -1196,7 +1212,7 @@ export default {
       const display = this.isDisplaySearch ? "display" : "none";
       const showHint = this.isShowHint ? "display" : "none";
 
-      return `${gallery},${size},${display},${showHint},${this.altType}`;
+      return `${gallery},${size},${display},${showHint},${this.altType},${this.isHideFixed}`;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
@@ -1208,6 +1224,11 @@ export default {
       this.isDisplaySearch = arr[2] == "display";
       this.isShowHint = arr[3] == "display";
       this.altType = arr[4] || "Take In / Let Out";
+      if (arr[5] === "true") {
+        this.isHideFixed = true;
+      } else {
+        this.isHideFixed = false;
+      }
     },
     loadTemplate() {
       this.$refs.loadTemplateModal.open();

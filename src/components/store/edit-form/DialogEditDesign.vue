@@ -772,6 +772,7 @@ import {
   checkVisibleFields,
   isVisibleFieldForForm,
   SECOND_FABRIC,
+  isHideFixed,
 } from "@/utils/utils";
 import _ from "lodash";
 import { mapGetters } from "vuex";
@@ -976,6 +977,9 @@ export default {
               field.inputType != "SECTION"
           );
         }
+        singleGarmentFields = singleGarmentFields.filter(
+          (field) => field.inputType != "FIXED_VALUE" || isHideFixed(field)
+        );
         if (vm.checkForm) {
           singleGarmentFields = singleGarmentFields.filter(
             (field) =>
@@ -1163,6 +1167,9 @@ export default {
                 field.selected == "#")
           );
         }
+        filteredBT = filteredBT.filter(
+          (field) => field.inputType != "FIXED_VALUE" || isHideFixed(field)
+        );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex((t) => t.header == curr.header);
           if (te < 0) {

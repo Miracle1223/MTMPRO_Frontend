@@ -24,7 +24,7 @@
                   depressed
                   block
                   :color="curIndex == 1 ? 'grey darken-3' : ''"
-                  :class="curIndex == 1 ? 'mb-2 white--text' : 'primary--text'"
+                  :class="curIndex == 1 ? 'white--text' : 'primary--text'"
                   class="mt-1"
                   :disabled="bTemplate"
                   @mousedown="handleClick(1)"
@@ -222,7 +222,7 @@ export default {
         let [n1, n2] = getValues(this.item.selected);
         if (n1 == this.altItems[0]) {
           this.curIndex = 0;
-        } else if (n2 == this.altItems[1]) {
+        } else if (n1 == this.altItems[1]) {
           this.curIndex = 1;
         } else {
           this.curIndex = -1;
@@ -427,7 +427,11 @@ export default {
       return numeric;
     },
     handleClick(index) {
-      this.curIndex = index;
+      if (this.curIndex == index) {
+        this.curIndex = -1;
+      } else {
+        this.curIndex = index;
+      }
     },
     resetField() {
       this.curIndex = -1;

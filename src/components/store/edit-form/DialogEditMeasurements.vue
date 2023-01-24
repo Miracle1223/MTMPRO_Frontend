@@ -916,6 +916,7 @@ import {
   filters,
   isVisibleFieldForForm,
   checkVisibleFields,
+  isHideFixed,
 } from "@/utils/utils";
 import { mapGetters } from "vuex";
 
@@ -1298,7 +1299,11 @@ export default {
               }
             });
           }
-
+          el.form.forEach((field) => {
+            if (field.inputType == "FIXED_VALUE" && isHideFixed(field)) {
+              field.toShow = false;
+            }
+          });
           if (this.isLogicField) {
             let fields = [...el.form];
             for (const field of fields) {
