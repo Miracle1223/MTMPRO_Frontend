@@ -3,6 +3,48 @@
     <v-card-title class="title headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-4">1/24/23</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Alterations Field Type
+        </div>
+        Added a new field specifically for alterations. The field allows you to
+        select options to take in/let out, increase/decrease, etc. along with an
+        measurement increment. Some manufacturers that use this type of field
+        include Hickey Freeman, Castangia.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip>Hide
+          Fixed Value Fields
+        </div>
+        Added the ability to hide the Fixed Value field type when entering
+        orders, but always display them on PDFs. This allows you to add fixed
+        values to order forms, toggle them with logic, and optionally hide them
+        on the form when creating a garment.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Toggle Off Measurement Change Highlighting
+        </div>
+        Added toggle to prevent MTMPRO from automatically highlighting
+        measurements when a customers measurements change from a previously
+        submitted order. We have also refined the functionality of this feature
+        for greater accuracy when enabled. The toggle switch can be found in
+        <b>Settings > Manufacturer Settings > Ordfer Forms Tab</b> at the bottom
+        of the screen. <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >Field Type Menu
+        </div>
+        In the form builder when selecting a field type, a new menu will display
+        with the field types categorized, with updated descriptions.
+      </v-card-text>
+    </div>
+    <v-divider class="mt-4"></v-divider>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-4">1/17/23</v-card-subtitle>
       <v-card-text class="pt-0">
         <div class="font-weight-bold grey--text text--darken-3">
