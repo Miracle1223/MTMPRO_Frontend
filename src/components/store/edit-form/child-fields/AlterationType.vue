@@ -428,7 +428,9 @@ export default {
     },
     handleClick(index) {
       if (this.curIndex == index) {
-        this.curIndex = -1;
+        if (!this.numeric) {
+          this.curIndex = -1;
+        }
       } else {
         this.curIndex = index;
       }
