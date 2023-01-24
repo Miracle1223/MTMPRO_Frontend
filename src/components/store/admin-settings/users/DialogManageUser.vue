@@ -5,15 +5,8 @@
       <div class="scrollable">
         <v-card-title class="title pt-2 pb-1">Client Access</v-card-title>
         <v-card-text>
-          <div v-if="userTypeAdmin" class="mb-7">
-            <!-- <v-icon size="19" class="mr-1" style="margin-top: -3px"
-              >mdi-information-outline</v-icon
-            > -->
+          <div v-if="userTypeAdmin">
             Administrator accounts have full access to customers.
-            <!-- <a href="https://my.mtmpro.com/support-site#/108" target="_blank"
-              >Learn more</a
-            >
-            <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
           </div>
           <div v-else>
             <v-radio-group v-model="value" dense class="mt-2">
@@ -31,15 +24,6 @@
               >
               </v-radio>
             </v-radio-group>
-            <!-- <v-switch
-              v-model="value"
-              class="mt-0"
-              label="Restrict access to assigned customers only"
-              :disabled="userTypeAdmin"
-              dense
-              inset
-            ></v-switch> -->
-            <div></div>
           </div>
         </v-card-text>
         <v-card-title class="title pt-2 pb-1">Order Submission</v-card-title>
@@ -56,6 +40,18 @@
               v-model="isOrderSubmission"
             ></v-switch></div
         ></v-card-text>
+        <!-- Deactivate User Account -->
+        <!-- <v-card-text v-if="$auth.isStoreOwner || $auth.isGlobalAdmin">
+          <v-btn outlined color="error"
+            ><v-icon left>mdi-account-cancel</v-icon>Deactivate User
+            Account</v-btn
+          >
+          <div class="caption mt-1">
+            <v-icon size="16" class="mr-2" style="margin-top: -1px"
+              >mdi-information-outline</v-icon
+            >Only Account Owners have the ability to deactivate user accounts
+          </div>
+        </v-card-text> -->
       </div>
       <v-card-actions class="pb-5">
         <v-spacer></v-spacer>

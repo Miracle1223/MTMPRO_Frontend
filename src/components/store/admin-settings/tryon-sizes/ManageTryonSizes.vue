@@ -201,7 +201,7 @@ export default {
       this.forms.forEach((el) => {
         el.garmentName = el.garmentType.name;
       });
-      return this.forms;
+      return this.forms.filter((form) => form.manufacturer.active);
     },
     dataforTable() {
       this.items.forEach((el) => {
@@ -213,8 +213,7 @@ export default {
   methods: {
     AddTemplate(val) {
       let newTemplate;
-      this.items = val.response;
-      this.items.forEach((el) => {
+      val.response.forEach((el) => {
         if (el.manufacturer.displayName && el.manufacturer.displayName.length) {
           el.manufacturer.displayName.forEach((ele) => {
             if (ele.storeId === this.storeId) {
@@ -230,7 +229,17 @@ export default {
         if (el.size == val.size && el.length == val.length) {
           newTemplate = JSON.parse(JSON.stringify(el));
         }
+
+        const showObj = el.manufacturer.shows.find(
+          (show) => show.storeId == this.storeId
+        );
+        if (showObj) {
+          el.manufacturer["active"] = showObj.isShow;
+        } else {
+          el.manufacturer["active"] = true;
+        }
       });
+      this.items = val.response.filter((el) => el.manufacturer.active);
       this.EditTemplate(newTemplate);
     },
     async EditTemplate(val) {
@@ -349,8 +358,7 @@ export default {
         resp.data.forEach((el) => {
           el.name = `${el.size} ${el.length}`;
         });
-        vm.items = resp.data;
-        vm.items.forEach((el) => {
+        resp.data.forEach((el) => {
           if (
             el.manufacturer.displayName &&
             el.manufacturer.displayName.length
@@ -366,7 +374,17 @@ export default {
           if (!el.manufacturer.showName) {
             el.manufacturer["showName"] = el.manufacturer.name;
           }
+
+          const showObj = el.manufacturer.shows.find(
+            (show) => show.storeId == vm.storeId
+          );
+          if (showObj) {
+            el.manufacturer["active"] = showObj.isShow;
+          } else {
+            el.manufacturer["active"] = true;
+          }
         });
+        vm.items = resp.data.filter((el) => el.manufacturer.active);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -379,8 +397,8 @@ export default {
       const vm = this;
       try {
         const resp = await this.$http.get(`/forms?storeId=${vm.storeId}`);
-        vm.forms = resp.data.filter((el) => el.garmentType);
-        vm.forms.forEach((el) => {
+        resp.data = resp.data.filter((el) => el.garmentType);
+        resp.data.forEach((el) => {
           el["action"] = false;
           if (
             el.manufacturer.displayName &&
@@ -397,7 +415,17 @@ export default {
           if (!el.manufacturer.showName) {
             el.manufacturer["showName"] = el.manufacturer.name;
           }
+
+          const showObj = el.manufacturer.shows.find(
+            (show) => show.storeId == vm.storeId
+          );
+          if (showObj) {
+            el.manufacturer["active"] = showObj.isShow;
+          } else {
+            el.manufacturer["active"] = true;
+          }
         });
+        vm.forms = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

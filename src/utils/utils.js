@@ -5,6 +5,15 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const isHideFixed = function (field) {
+  const arr = (field.extra || "").split(",");
+  if (arr[5] === "true") {
+    return true;
+  } else {
+    return false;
+  }
+};
+
 const getParsedJson = function (v) {
   try {
     return JSON.parse(v);
@@ -517,6 +526,20 @@ const filters = {
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
   },
+  alteration(value) {
+    if (!value || value == "#") {
+      return "";
+    }
+    const a = getValues(value);
+    if (!a[0]) {
+      a[0] = "";
+    }
+    if (!a[1]) {
+      a[1] = "";
+    }
+    // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
+    return `<span style="margin-right: 10px;">${a[0]}</span>${a[1]}`;
+  },
   tryon(value) {
     if (!value || value == "#") {
       return "";
@@ -599,6 +622,18 @@ const filters = {
             const sum = +a[0] + +a[1];
             const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
             returnVal = `<span style="margin-right: 14px;">${str}</span>Final ${sum}`;
+          }
+          break;
+        case "ALTERATION_TYPE":
+          {
+            const a = getValues(value.selected);
+            if (!a[0]) {
+              a[0] = "";
+            }
+            if (!a[1]) {
+              a[1] = "";
+            }
+            returnVal = `<span style="margin-right: 10px;">${a[0]}</span>${a[1]}`;
           }
           break;
         default:
@@ -1257,6 +1292,7 @@ export {
   isNullish,
   getParsedJson,
   getTryonValues,
+  isHideFixed,
   inputTypeMap,
   formInputRules,
   filters,

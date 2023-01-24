@@ -92,7 +92,7 @@ html {
 }
 
 .caption {
-  opacity: 0.6;
+  color: rgba(0, 0, 0, 0.6) !important;
   line-height: 1.5rem !important;
 }
 
@@ -126,8 +126,7 @@ html {
     font-weight: 600;
     letter-spacing: .12rem !important;
     word-spacing: 0.2rem;
-    color: rgba(0, 0, 0, 0.4) !important;
-    // color: rgba(0, 0, 0, 0.46) !important;
+    color: rgba(0, 0, 0, 0.48) !important;
     // font-family: 'Montserrat';
   }
 }
