@@ -414,19 +414,19 @@
           <div class="mt-5">
             <v-slide-y-reverse-transition>
               <!-- Alterations (Conditional div below) -->
-              <!-- <div>
+              <div v-if="field.inputType == 'ALTERATION_TYPE'">
                 <v-card-title class="title pt-8 pl-0 pr-0 pb-0"
                   >Alteration Type</v-card-title
                 >
-                <v-radio-group dense hide-details>
-                  <v-radio :value="false" label="Take In / Let Out"></v-radio>
-                  <v-radio :value="true" label="Shorten / Lengthen"></v-radio>
-                  <v-radio :value="true" label="Increase / Decrease"></v-radio>
-                  <v-radio :value="true" label="Raise / Lower"></v-radio>
-                  <v-radio :value="true" label="Raise / Deepen "></v-radio>
-                  <v-radio :value="true" label="Narrow / Widen"></v-radio>
+                <v-radio-group v-model="altType" dense hide-details>
+                  <v-radio
+                    v-for="value in altTypes"
+                    :value="value"
+                    :key="value"
+                    :label="value"
+                  ></v-radio>
                 </v-radio-group>
-              </div> -->
+              </div>
 
               <!-- Options and Gallery-->
               <div
@@ -898,7 +898,7 @@ export default {
         },
         {
           name: "Alteration",
-          // type: "TRY_ON_ADJUSTMENT",
+          type: "ALTERATION_TYPE",
           hint: "Ability to take-in/let-out, short/lengthen, etc., accompanied by a value ",
           icon: "mdi-arrow-expand-horizontal",
         },
@@ -916,6 +916,14 @@ export default {
           icon: "mdi-form-textarea",
         },
       ],
+      altTypes: [
+        "Take In / Let Out",
+        "Shorten / Lengthen",
+        "Increase / Decrease",
+        "Raise / Lower",
+        "Raise / Deepen",
+        "Narrow / Widen",
+      ],
       curInputTypeIndex: 1,
       option: {
         name: "",
@@ -931,6 +939,7 @@ export default {
         fieldId: 0,
         optionName: "",
       },
+      altType: 0,
     };
   },
   mounted() {
@@ -1187,7 +1196,7 @@ export default {
       const display = this.isDisplaySearch ? "display" : "none";
       const showHint = this.isShowHint ? "display" : "none";
 
-      return `${gallery},${size},${display},${showHint}`;
+      return `${gallery},${size},${display},${showHint},${this.altType}`;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
@@ -1198,6 +1207,7 @@ export default {
       this.gallerySize = arr[1] || "md";
       this.isDisplaySearch = arr[2] == "display";
       this.isShowHint = arr[3] == "display";
+      this.altType = arr[4] || "Take In / Let Out";
     },
     loadTemplate() {
       this.$refs.loadTemplateModal.open();

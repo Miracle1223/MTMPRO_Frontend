@@ -292,6 +292,9 @@
                       <div v-else-if="field.inputType == 'FIXED_VALUE'">
                         Fixed Value
                       </div>
+                      <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
+                        Alteration
+                      </div>
                     </template>
                   </v-card-text></v-list-item-content
                 >
