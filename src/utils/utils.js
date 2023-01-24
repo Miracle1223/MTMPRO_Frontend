@@ -5,6 +5,15 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const isHideFixed = function (field) {
+  const arr = (field.extra || "").split(",");
+  if (arr[5] === "true") {
+    return true;
+  } else {
+    return false;
+  }
+};
+
 const getParsedJson = function (v) {
   try {
     return JSON.parse(v);
@@ -526,7 +535,7 @@ const filters = {
       a[0] = "";
     }
     if (!a[1]) {
-      a[1] = 0;
+      a[1] = "";
     }
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `<span style="margin-right: 10px;">${a[0]}</span>${a[1]}`;
@@ -622,7 +631,7 @@ const filters = {
               a[0] = "";
             }
             if (!a[1]) {
-              a[1] = 0;
+              a[1] = "";
             }
             returnVal = `<span style="margin-right: 10px;">${a[0]}</span>${a[1]}`;
           }
@@ -1283,6 +1292,7 @@ export {
   isNullish,
   getParsedJson,
   getTryonValues,
+  isHideFixed,
   inputTypeMap,
   formInputRules,
   filters,
