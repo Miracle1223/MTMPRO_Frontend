@@ -576,7 +576,10 @@ const filters = {
       return value.hint;
     }
 
-    if (value && value.selected) {
+    if (
+      (value && value.selected) ||
+      (value && value.inputType == "TRY_ON_ADJUSTMENT")
+    ) {
       switch (inputType) {
         case "BOOLEAN":
           returnVal = value.selected ? "Yes" : "No";
