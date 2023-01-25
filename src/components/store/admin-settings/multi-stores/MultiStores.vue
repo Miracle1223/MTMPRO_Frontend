@@ -83,7 +83,9 @@
             class="primary--text"
             @click="$refs.assignStoreLocationModal.open(item)"
           >
-            <v-icon size="15" class="mr-2" color="primary">mdi-cog</v-icon>
+            <v-icon size="15" class="mr-2" color="primary"
+              >mdi-account-arrow-right</v-icon
+            >
             Assign
           </v-btn>
         </template>
