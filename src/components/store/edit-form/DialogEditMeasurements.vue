@@ -1157,7 +1157,12 @@ export default {
         let measurementData = [];
         this.garment.forEach((el) => {
           const arr = [...el.form];
-          if (!this.previewMode && this.ongoingCustomer && el.manufacturer.id) {
+          if (
+            !this.previewMode &&
+            this.ongoingCustomer &&
+            el.manufacturer &&
+            el.manufacturer.id
+          ) {
             const tryonSizeField = this.tryonSizeFields.find((field) => {
               return (
                 field.customerId == this.ongoingCustomer.id &&
