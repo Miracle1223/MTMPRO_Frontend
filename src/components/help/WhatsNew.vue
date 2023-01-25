@@ -10,7 +10,7 @@
           >Alterations Field Type
         </div>
         Added a new field specifically for alterations. The field allows you to
-        select options to take in/let out, increase/decrease, etc. along with an
+        select options to take in/let out, increase/decrease, etc. along with a
         measurement increment. Some manufacturers that use this type of field
         include Hickey Freeman, Castangia.
         <br /><br />
@@ -20,8 +20,8 @@
         </div>
         Added the ability to hide the Fixed Value field type when entering
         orders, but always display them on PDFs. This allows you to add fixed
-        values to order forms, toggle them with logic, and optionally hide them
-        on the form when creating a garment.
+        values to order forms that can be toggled with logic, and hidden from
+        view when editing a garment.
         <br /><br />
         <div class="font-weight-bold grey--text text--darken-3">
           <v-chip x-small color="success" dark class="new-chip">New</v-chip
@@ -39,7 +39,7 @@
           >Field Type Menu
         </div>
         In the form builder when selecting a field type, a new menu will display
-        with the field types categorized, with updated descriptions.
+        with the field types categorized, and updated descriptions.
       </v-card-text>
     </div>
     <v-divider class="mt-4"></v-divider>
