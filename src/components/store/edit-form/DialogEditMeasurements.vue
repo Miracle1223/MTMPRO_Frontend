@@ -648,7 +648,8 @@
                                 class="form-value"
                                 v-else-if="
                                   cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
-                                  cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                                  cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
+                                  cfsubitem.inputType === 'ALTERATION_TYPE'
                                 "
                                 v-html="$options.filters.isSelected(cfsubitem)"
                               ></span>
@@ -907,6 +908,7 @@ import EditDesignSelectBoolean from "@/components/store/edit-form/child-fields/B
 import EditDesignSelectNumeric from "@/components/store/edit-form/child-fields/Numeric.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
+import EditDesignAlterationField from "@/components/store/edit-form/child-fields/AlterationType.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
@@ -914,6 +916,7 @@ import {
   filters,
   isVisibleFieldForForm,
   checkVisibleFields,
+  isHideFixed,
 } from "@/utils/utils";
 import { mapGetters } from "vuex";
 
@@ -959,6 +962,7 @@ export default {
     DialogApplyTemplate,
     EditDesignSelectNumericAllowance,
     EditDesignSelectNumericTryOn,
+    EditDesignAlterationField,
   },
   data() {
     return {
@@ -1235,7 +1239,8 @@ export default {
                 vm.checkForm &&
                 (field.selected || field.selected === 0) &&
                 ((field.inputType != "NUMERIC_ALLOWANCE" &&
-                  field.inputType != "TRY_ON_ADJUSTMENT") ||
+                  field.inputType != "TRY_ON_ADJUSTMENT" &&
+                  field.inputType != "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
                 field.toShow = false;
@@ -1269,7 +1274,8 @@ export default {
                 vm.checkForm &&
                 (field.selected || field.selected === 0) &&
                 ((field.inputType != "NUMERIC_ALLOWANCE" &&
-                  field.inputType != "TRY_ON_ADJUSTMENT") ||
+                  field.inputType != "TRY_ON_ADJUSTMENT" &&
+                  field.inputType != "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
                 field.toShow = false;
@@ -1293,7 +1299,11 @@ export default {
               }
             });
           }
-
+          el.form.forEach((field) => {
+            if (field.inputType == "FIXED_VALUE" && isHideFixed(field)) {
+              field.toShow = false;
+            }
+          });
           if (this.isLogicField) {
             let fields = [...el.form];
             for (const field of fields) {
@@ -1321,7 +1331,10 @@ export default {
 
             el.form.forEach((field) => {
               const curField = vm.templateData.find((data) => {
-                return data.field.name == field.name;
+                return (
+                  data.field.name == field.name &&
+                  data.field.inputType == field.inputType
+                );
               });
 
               if (!curField) {
@@ -1570,6 +1583,9 @@ export default {
           break;
         case "TRY_ON_ADJUSTMENT":
           this.isComponent = "EditDesignSelectNumericTryOn";
+          break;
+        case "ALTERATION_TYPE":
+          this.isComponent = "EditDesignAlterationField";
           break;
         default:
           this.isComponent = null;

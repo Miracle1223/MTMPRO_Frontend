@@ -604,6 +604,9 @@
                       <div v-else-if="field.inputType == 'FIXED_VALUE'">
                         Fixed Value
                       </div>
+                      <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
+                        Alteration
+                      </div>
                     </template>
                     <!-- <div v-if="field.logic && isLogicField" class="ml-5">
                       <v-icon left size="20">mdi-call-merge</v-icon>
