@@ -41,8 +41,8 @@
             ></v-switch></div
         ></v-card-text>
         <!-- Deactivate User Account -->
-        <!-- <v-card-text v-if="$auth.isStoreOwner || $auth.isGlobalAdmin">
-          <v-btn outlined color="error"
+        <v-card-text v-if="canDeactivated">
+          <v-btn outlined color="error" @click="$refs.confirmModal.open()"
             ><v-icon left>mdi-account-cancel</v-icon>Deactivate User
             Account</v-btn
           >
@@ -51,7 +51,7 @@
               >mdi-information-outline</v-icon
             >Only Account Owners have the ability to deactivate user accounts
           </div>
-        </v-card-text> -->
+        </v-card-text>
       </div>
       <v-card-actions class="pb-5">
         <v-spacer></v-spacer>
@@ -61,11 +61,40 @@
         <v-btn text @click="close()"> Cancel </v-btn>
       </v-card-actions>
     </v-card>
+    <deactivate-user-confirm-modal
+      ref="confirmModal"
+      @deactivate="deactivateUser"
+    ></deactivate-user-confirm-modal>
   </v-dialog>
 </template>
 
 <script>
+import DeactivateUserConfirmModal from "@/components/store/admin-settings/users/DeactivateUserConfirmModal";
+
 export default {
+  components: {
+    DeactivateUserConfirmModal,
+  },
+  computed: {
+    canDeactivated() {
+      if (!this.data) {
+        return false;
+      }
+      if (this.$auth.isGlobalAdmin) {
+        return true;
+      }
+      if (!this.$auth.isStoreOwner) {
+        return false;
+      }
+      if (this.$auth.user.sub == this.data.id) {
+        return false;
+      }
+      if (this.data.type == "Account Owner") {
+        return false;
+      }
+      return true;
+    },
+  },
   data() {
     return {
       isOpen: false,
@@ -96,29 +125,51 @@ export default {
       this.isOpen = false;
     },
     async togglePermission() {
+      const vm = this;
       const payload = {
-        status: this.value,
-        isOrderSubmission: this.isOrderSubmission,
+        status: vm.value,
+        isOrderSubmission: vm.isOrderSubmission,
       };
       try {
-        const resp = await this.$http.post(
-          `/customers/user/${this.data.id}`,
+        const resp = await vm.$http.post(
+          `/customers/user/${vm.data.id}`,
           payload
         );
         const obj = {
           message: `${resp.data}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
-      this.close();
-      this.$emit("updateData");
+      vm.close();
+      vm.$emit("updateData");
+    },
+    async deactivateUser() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.put(
+          `/stores/users/deactivate/${vm.data.id}`
+        );
+        const obj = {
+          message: `The user has deactivated.`,
+          color: "error",
+        };
+        vm.$refs.confirmModal.close();
+        vm.$root.openSnackbar(obj);
+        location.reload();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
