@@ -2,8 +2,7 @@
   <v-dialog v-model="dialog" max-width="430">
     <v-card>
       <v-card-title class="headline"
-        >Deactivate User (VLAD --Put User First and Last name
-        here)?</v-card-title
+        >Deactivate User {{ fullName }}?</v-card-title
       >
       <v-card-text
         >Deactivating this user will prevent them from accessing MTMPRO, and
@@ -35,11 +34,21 @@ export default {
   data() {
     return {
       dialog: false,
+      user: null,
     };
   },
+  computed: {
+    fullName() {
+      if (this.user) {
+        return this.user.name;
+      }
+      return "";
+    },
+  },
   methods: {
-    open() {
+    open(user) {
       this.dialog = true;
+      this.user = user;
     },
     close() {
       this.dialog = false;

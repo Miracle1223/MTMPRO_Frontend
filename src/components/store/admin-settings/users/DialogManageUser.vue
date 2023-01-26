@@ -42,7 +42,7 @@
         ></v-card-text>
         <!-- Deactivate User Account -->
         <v-card-text v-if="canDeactivated">
-          <v-btn outlined color="error" @click="$refs.confirmModal.open()"
+          <v-btn outlined color="error" @click="$refs.confirmModal.open(data)"
             ><v-icon left>mdi-account-cancel</v-icon>Deactivate User
             Account</v-btn
           >
