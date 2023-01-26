@@ -106,7 +106,6 @@ export default {
   },
   methods: {
     open(param) {
-      console.log(this.$auth.user);
       this.isOpen = true;
       this.data = param;
       if (param.type === "Associate") {
@@ -126,47 +125,50 @@ export default {
       this.isOpen = false;
     },
     async togglePermission() {
+      const vm = this;
       const payload = {
-        status: this.value,
-        isOrderSubmission: this.isOrderSubmission,
+        status: vm.value,
+        isOrderSubmission: vm.isOrderSubmission,
       };
       try {
-        const resp = await this.$http.post(
-          `/customers/user/${this.data.id}`,
+        const resp = await vm.$http.post(
+          `/customers/user/${vm.data.id}`,
           payload
         );
         const obj = {
           message: `${resp.data}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
-      this.close();
-      this.$emit("updateData");
+      vm.close();
+      vm.$emit("updateData");
     },
     async deactivateUser() {
       const vm = this;
       try {
-        const resp = await this.$http.put(
-          `/stores/user/deactivate/${this.data.id}`
+        const resp = await vm.$http.put(
+          `/stores/users/deactivate/${vm.data.id}`
         );
         const obj = {
-          message: `${resp.data}`,
+          message: `The user has deactivated.`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$refs.confirmModal.close();
+        vm.$root.openSnackbar(obj);
+        location.reload();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
     },
   },

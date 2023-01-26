@@ -230,11 +230,12 @@ export default {
           obj["isActive"] =
             obj.type !== "Associate" ? true : el.isActive ? true : false;
           obj.isOrderSubmission = el.isOrderSubmission;
+          obj.blocked = el.blocked ? true : false;
           obj.userLocation = null;
           filteredData.push(obj);
         });
 
-        this.users = filteredData;
+        this.users = filteredData.filter((el) => !el.blocked);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

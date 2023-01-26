@@ -1700,9 +1700,10 @@ export default {
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
           obj["id"] = el.user_id;
+          obj.blocked = el.blocked ? true : false;
           filteredData.push(obj);
         });
-        vm.users = filteredData;
+        vm.users = filteredData.filter((el) => !el.blocked);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
