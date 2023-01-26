@@ -11,7 +11,7 @@
   >
     <v-card flat class="pa-3">
       <!-- show menu -->
-      <v-slide-y-reverse-transition>
+      <v-slide-y-reverse-transition leave-absolute>
         <div v-if="showInputTypes" class="px-5 pb-7" style="position: relative">
           <v-btn
             @click="showInputTypes = !showInputTypes"
