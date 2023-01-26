@@ -208,7 +208,7 @@ export default {
       this.getManufacturers();
       item.forEach((item) => {
         this.forms.push(item);
-        this.formsfortable.push(item);
+        // this.formsfortable.push(item);
       });
       const list = this.forms.map((el) => el.manufacturer.name);
       const dupl = list.reduce((list, item, index, array) => {
