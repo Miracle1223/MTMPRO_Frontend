@@ -425,13 +425,15 @@
                             ></v-text-field>
                           </form>
                           <!-- only show btn below if try-on size is applied -->
-                          <!-- <v-btn
+                          <v-btn
                             text
                             block
                             small
                             class="mt-2 error--text justify-center"
+                            v-if="cf.form.some((el) => el.tryonSizeField)"
+                            @click="removeTryonSize(cf, index)"
                             >Remove Try-on Size</v-btn
-                          > -->
+                          >
                         </div>
                         <v-divider></v-divider>
                         <div class="d-flex flex-row">
@@ -1932,7 +1934,7 @@ export default {
           size: tryonTemplate.size,
           length: tryonTemplate.length,
         });
-        vm.fetchTryonFields();
+        await vm.fetchTryonFields();
       } catch (e) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1955,6 +1957,59 @@ export default {
       });
       this.showTryonSize[index] = false;
       this.$refs.dialogappytemplate.open(tryonTemplate, true);
+    },
+    async removeTryonSize(cf, index) {
+      const vm = this;
+
+      try {
+        const manufacturerId = cf.manufacturer.id;
+        const garmentTypeId = cf.garmentType.id;
+        const tryonSizeField = vm.tryonSizeFields.find(
+          (field) =>
+            field.garmentTypeId == garmentTypeId &&
+            field.manufacturerId == manufacturerId
+        );
+        vm.showTryonSize[index] = false;
+        if (!tryonSizeField) {
+          return false;
+        }
+
+        await vm.$http.delete(
+          `/tryon-size-template/field/${tryonSizeField.id}`
+        );
+        const tryonSizeTemplate = vm.tryonSizeTemplates.find(
+          (el) =>
+            el.manufacturer.id == manufacturerId &&
+            el.garmentType.id == garmentTypeId &&
+            el.size == tryonSizeField.size &&
+            el.length == tryonSizeField.length
+        );
+        if (tryonSizeTemplate) {
+          const resp = await vm.$http.get(
+            `/tryon-size-template/single/${tryonSizeTemplate.id}`
+          );
+          for (const curField of resp.data) {
+            const data = curField.field;
+            if (!curField.value) {
+              continue;
+            }
+            const field = cf.form.find(
+              (el) => el.name == data.name && el.inputType == data.inputType
+            );
+            field.selected = "";
+          }
+        }
+        cf.form = cf.form.filter((el) => !el.tryonSizeField);
+        vm.saveData();
+        vm.$forceUpdate();
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   filters,

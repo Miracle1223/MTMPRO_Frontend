@@ -8,7 +8,7 @@
           All available garments are displayed below.
         </div>
 
-        <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 550px">
+        <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 600px">
           <v-data-table
             hide-default-header
             :headers="headers"

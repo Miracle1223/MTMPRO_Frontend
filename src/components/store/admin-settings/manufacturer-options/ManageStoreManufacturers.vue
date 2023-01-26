@@ -33,7 +33,18 @@
         hide-default-footer
       >
         <template v-slot:[`item.active`]="{ item }">
-          {{ item.active ? "Active" : "Inactive" }}
+          <div class="d-flex align-center">
+            <div v-if="item.active">
+              <v-icon color="success lighten-1" size="8" class="mr-2"
+                >mdi-circle</v-icon
+              >Active
+            </div>
+            <div v-else>
+              <v-icon color="grey lighten-2" size="8" class="mr-2"
+                >mdi-circle</v-icon
+              >Inactive
+            </div>
+          </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-btn
@@ -197,7 +208,7 @@ export default {
       this.getManufacturers();
       item.forEach((item) => {
         this.forms.push(item);
-        this.formsfortable.push(item);
+        // this.formsfortable.push(item);
       });
       const list = this.forms.map((el) => el.manufacturer.name);
       const dupl = list.reduce((list, item, index, array) => {

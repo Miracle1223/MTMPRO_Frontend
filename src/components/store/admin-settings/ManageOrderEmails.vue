@@ -1,8 +1,8 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Order Emails</v-card-title>
+    <v-card-title class="headline pb-4">Order Submission</v-card-title>
     <v-card-text>
-      Select your preferences for sending orders by email through MTMPRO
+      Select your preferences for sending orders through MTMPRO
       <!-- <a href="https://my.mtmpro.com/support-site#/109" target="_blank"
         >Learn more</a
       >
