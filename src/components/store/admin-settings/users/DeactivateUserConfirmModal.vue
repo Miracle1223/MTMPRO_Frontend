@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialog" max-width="300">
+  <v-dialog v-model="dialog" max-width="430">
     <v-card>
       <v-card-title class="headline"
         >Deactivate User {{ fullName }}?</v-card-title
@@ -11,7 +11,8 @@
       >
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn color="error" @click="deactivate()">Deactivate User</v-btn
+        <v-btn depressed color="error" @click="deactivate()"
+          >Confirm Deactivation</v-btn
         ><v-btn text @click="close()">Go Back</v-btn>
       </v-card-actions>
     </v-card>
