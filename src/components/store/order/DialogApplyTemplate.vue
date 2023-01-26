@@ -4,17 +4,36 @@
     persistent
     :activator="activator"
     scrollable
-    max-width="400"
+    max-width="450"
   >
     <v-card>
       <v-card-title class="title"
         >Apply {{ choosedTemplate.name }}?</v-card-title
       >
       <v-card-text class="scrollable pt-0 notice"
-        >This will overwrite any existing values for the selected
-        {{ choosedTemplate.garmentType.name }}.</v-card-text
+        >This will apply values for the '{{ choosedTemplate.name }}' template.
+        <div>
+          <v-switch dense inset color="primary darken-1">
+            <template v-slot:label>
+              <div>
+                Clear all existing
+                <span style="text-transform: lowercase">{{
+                  choosedTemplate.garmentType.name
+                }}</span>
+                values
+              </div>
+            </template></v-switch
+          >
+        </div>
+        <div class="notice-alert mt-5">
+          <!-- <v-icon class="mr-1" style="margin-top: -2px; opacity: 0.7"
+            >mdi-alert</v-icon
+          > -->
+          This action will overwrite 2 existing values.
+        </div></v-card-text
       >
-      <v-card-actions>
+
+      <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
         <v-btn
           elevation="0"

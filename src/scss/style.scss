@@ -319,6 +319,8 @@ html {
 .notice-alert {
   border-radius: 6px;
   background-color: #f8f2f2;
+  padding: 8px 12px;
+  color: var(--v-error-darken1);
 
   i {
     color: var(--v-error-base) !important;
