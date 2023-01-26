@@ -371,6 +371,14 @@
                 <div id="updateGarmentInfo" ref="updateGarmentDiv">
                   <v-card-text class="pb-1 pt-3">
                     <form autocomplete="off">
+                      <!-- Sale Type -->
+                      <v-select
+                        hide-details
+                        class="mb-1"
+                        label="Sale Type"
+                        tabindex="2"
+                        :menu-props="{ offsetY: true }"
+                      ></v-select>
                       <v-text-field
                         v-model="garmentNumber"
                         label="Garment #"
@@ -386,6 +394,7 @@
                         label="Previous Garment #"
                         tabindex="2"
                       ></v-text-field>
+                      <!-- Client Need-By Date -->
                       <v-menu
                         ref="expectedBymenu"
                         v-model="expectedBymenu"
@@ -395,7 +404,6 @@
                         offset-y
                       >
                         <template v-slot:activator="{ on }">
-                          <!-- prepend-inner-icon="mdi-calendar-star" -->
                           <v-text-field
                             v-model="expectedBy"
                             label="Client Need-By Date"

@@ -5,7 +5,7 @@
       <v-tab href="#general" id="general"> General Settings </v-tab>
       <v-tab href="#orderForms" id="order-forms"> Order Forms </v-tab>
       <v-tab href="#emailManagement" id="email-management">
-        Order Emails
+        Order Submission
       </v-tab>
       <v-tab-item value="general" :transition="false">
         <GeneralSetting :manu="manu"></GeneralSetting>

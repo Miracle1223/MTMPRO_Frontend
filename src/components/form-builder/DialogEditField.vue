@@ -428,7 +428,7 @@
           </div>
           <div class="mt-5">
             <v-slide-y-reverse-transition>
-              <!-- Alterations (Conditional div below) -->
+              <!-- Alterations -->
               <div v-if="field.inputType == 'ALTERATION_TYPE'">
                 <v-card-title class="title pt-8 pl-0 pr-0 pb-0"
                   >Alteration Type</v-card-title

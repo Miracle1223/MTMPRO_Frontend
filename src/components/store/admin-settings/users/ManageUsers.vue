@@ -106,7 +106,7 @@ export default {
     async getStoreUsers() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(`/stores/users/${this.storeId}`);
+        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
         let filteredData = [];
 
         resp.data.forEach((el) => {
@@ -141,10 +141,11 @@ export default {
           obj["isActive"] =
             obj.type !== "Associate" ? true : el.isActive ? true : false;
           obj.isOrderSubmission = el.isOrderSubmission;
+          obj.blocked = el.blocked ? true : false;
           filteredData.push(obj);
         });
 
-        this.users = filteredData;
+        vm.users = filteredData.filter((el) => !el.blocked);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
