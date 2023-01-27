@@ -1243,7 +1243,7 @@ export default {
       }
     },
     generateExtraField() {
-      if (!this.isShowHint) {
+      if (!this.isShowHint && this.field.inputType != "FIXED_VALUE") {
         this.field.hint = "";
       }
       const gallery = this.gallery ? "gallery" : "list";
