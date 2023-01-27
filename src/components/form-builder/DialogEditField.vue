@@ -401,7 +401,7 @@
               </router-link>
             </template>
           </div>
-
+          <!-- MANAGE OPTIONS Section -->
           <div class="mt-8">
             <v-slide-y-reverse-transition>
               <!-- Measurement + Allowance -->
@@ -417,8 +417,25 @@
                 >
                   <template v-slot:label>
                     <div>
-                      Edit the allowance in template mode and make it read-only
-                      when creating new garments
+                      Edit the allowance when creating templates, but show
+                      allowance as read-only when editing garments.
+                      <v-tooltip bottom max-width="350">
+                        <template v-slot:activator="{ on }">
+                          <v-icon
+                            v-on="on"
+                            size="15"
+                            color="grey"
+                            style="margin-top: -3px; margin-left: 4px"
+                            >mdi-information-outline</v-icon
+                          >
+                        </template>
+                        <span
+                          >This function can be used to apply fit sizes, such as
+                          'Slim', 'Loose', etc. with a Measurement Template.
+                          Allowances are added in the template, and cannot be
+                          edited when applied to a customer's measurements.
+                        </span>
+                      </v-tooltip>
                     </div>
                   </template>
                 </v-switch>
@@ -450,22 +467,6 @@
                     <div>
                       Hide this field when editing orders, but always show on
                       finished order form.
-                      <v-tooltip slot="append" bottom max-width="200">
-                        <template v-slot:activator="{ on }">
-                          <v-icon
-                            v-on="on"
-                            size="15"
-                            color="grey"
-                            style="margin-top: 4px"
-                            >mdi-information-outline</v-icon
-                          >
-                        </template>
-                        <span
-                          >This function is often used when using Measurement
-                          Templates to apply fit sizes, such as 'Slim', 'Loose',
-                          etc.
-                        </span>
-                      </v-tooltip>
                     </div>
                   </template>
                 </v-switch>
