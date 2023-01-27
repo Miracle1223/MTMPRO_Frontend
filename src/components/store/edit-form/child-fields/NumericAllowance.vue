@@ -3,7 +3,7 @@
     <div :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'">
       <form autocomplete="off">
         <v-row>
-          <v-col cols="3">
+          <v-col cols="3" style="position: relative">
             <!-- :autofocus="$vuetify.breakpoint.smAndUp" -->
             <v-text-field
               ref="textField1"
@@ -20,6 +20,15 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
             />
+            <v-btn
+              text
+              class="link-button"
+              large
+              style="position: absolute; margin-top: -46px; right: 0"
+            >
+              <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
+              <v-icon size="19">mdi-diversify</v-icon>
+            </v-btn>
           </v-col>
           <v-col class="d-flex justify-center align-center">
             <span class="grey--text" style="font-size: 36px">+</span>
