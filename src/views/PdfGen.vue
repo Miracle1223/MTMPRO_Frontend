@@ -96,7 +96,7 @@
               <!-- Dynamic List Items -->
 
               <v-list-item
-                v-for="(bdt, index) in bookend_design_top"
+                v-for="(bdt, index) in filteredDesignTopItems"
                 :key="index"
               >
                 <!--Field Name-->
@@ -2368,6 +2368,26 @@ export default {
       } else {
         return [];
       }
+    },
+    hasSaleType() {
+      return (
+        this.garment.form.manufacturer.name == "Hickey Freeman" ||
+        this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
+      );
+    },
+    filteredDesignTopItems() {
+      if (!this.garment) {
+        return [];
+      }
+      if (!this.hasSaleType) {
+        return this.bookend_design_top;
+      }
+      const items = [...this.bookend_design_top];
+      items.push({
+        name: "Sale Type",
+        value: this.garment.saleType,
+      });
+      return items;
     },
   },
   methods: {
