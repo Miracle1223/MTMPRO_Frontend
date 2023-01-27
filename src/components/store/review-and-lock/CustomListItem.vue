@@ -2,7 +2,7 @@
   <div>
     <!--Highlight Red-->
     <v-list-item
-      v-for="(item, index) in items"
+      v-for="(item, index) in filteredItems"
       :key="index"
       :class="{ highlighter: !item.selectedItem && item.name !== 'priority' }"
     >
@@ -92,6 +92,25 @@ export default {
   },
   beforeUpdate() {
     this.updateFabricInfo();
+  },
+  computed: {
+    hasSaleType() {
+      return (
+        this.garment.form.manufacturer.name == "Hickey Freeman" ||
+        this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
+      );
+    },
+    filteredItems() {
+      if (!this.hasSaleType) {
+        return this.items;
+      }
+      const items = [...this.items];
+      items.push({
+        name: "Sale Type",
+        selectedItem: this.garment.saleType,
+      });
+      return items;
+    },
   },
   methods: {
     updateFabricInfo() {
