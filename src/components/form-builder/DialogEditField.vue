@@ -404,6 +404,25 @@
 
           <div class="mt-8">
             <v-slide-y-reverse-transition>
+              <!-- Measurement + Allowance -->
+              <div v-if="field.inputType == 'NUMERIC_ALLOWANCE'">
+                <v-card-title class="title px-0">Manage Options</v-card-title>
+                <v-switch
+                  class="ma-0 mt-3"
+                  color="primary darken-1"
+                  dense
+                  inset
+                  hide-details
+                  tabindex="7"
+                >
+                  <template v-slot:label>
+                    <div>
+                      Edit the allowance in template mode and make it read-only
+                      when creating new garments
+                    </div>
+                  </template>
+                </v-switch>
+              </div>
               <!-- Fixed Value -->
               <div v-if="field.inputType == 'FIXED_VALUE'">
                 <v-card-title class="title px-0">Edit Value</v-card-title>
@@ -431,6 +450,22 @@
                     <div>
                       Hide this field when editing orders, but always show on
                       finished order form.
+                      <v-tooltip slot="append" bottom max-width="200">
+                        <template v-slot:activator="{ on }">
+                          <v-icon
+                            v-on="on"
+                            size="15"
+                            color="grey"
+                            style="margin-top: 4px"
+                            >mdi-information-outline</v-icon
+                          >
+                        </template>
+                        <span
+                          >This function is often used when using Measurement
+                          Templates to apply fit sizes, such as 'Slim', 'Loose',
+                          etc.
+                        </span>
+                      </v-tooltip>
                     </div>
                   </template>
                 </v-switch>
