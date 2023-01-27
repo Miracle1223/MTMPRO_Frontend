@@ -1269,8 +1269,8 @@ export default {
     },
     showInputTypes(v) {
       if (v) {
-        const index = this.inputTypes.findIndex(
-          (el) => el.inputType == this.field.inputType
+        const index = this.filteredInputTypes.findIndex(
+          (el) => el.type == this.field.inputType
         );
         if (index != -1) {
           this.curInputTypeIndex = index;

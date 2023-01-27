@@ -499,14 +499,9 @@ export default {
         if (open) {
           vm.loading = true;
           const gtReq = vm.$http.get(`/garment-types`);
-          let manuReq;
-          if (this.$auth.isGlobalAdmin) {
-            manuReq = vm.$http.get(`/manufacturers`);
-          } else {
-            manuReq = vm.$http.get(
-              `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
-            );
-          }
+          const manuReq = vm.$http.get(
+            `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
+          );
           Axios.all([gtReq, manuReq])
             .then(
               Axios.spread((gtResp, manuResp) => {
