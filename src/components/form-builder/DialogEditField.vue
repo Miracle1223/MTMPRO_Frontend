@@ -1,7 +1,7 @@
 <template>
   <v-navigation-drawer
     v-model="isOpen"
-    width="600"
+    width="620"
     class="elevation-10"
     temporary
     right
@@ -11,11 +11,11 @@
   >
     <v-card flat class="pa-3">
       <!-- show menu -->
-      <v-slide-y-reverse-transition>
+      <v-slide-y-reverse-transition hide-on-leave>
         <div v-if="showInputTypes" class="px-5 pb-7" style="position: relative">
           <v-btn
             @click="showInputTypes = !showInputTypes"
-            style="position: absolute; right: 10px; top: 6px; z-index: 10000"
+            style="position: absolute; right: 10px; top: 6px; z-index: 999"
             icon
           >
             <v-icon>mdi-close</v-icon>
@@ -54,7 +54,9 @@
                       <div style="font-size: 0.875rem">
                         {{ inputType.name }}
                       </div>
-                      <div class="caption">{{ inputType.hint }}</div>
+                      <div class="caption type-caption">
+                        {{ inputType.hint }}
+                      </div>
                     </v-list-item-title>
                   </v-list-item>
                 </template>
@@ -123,12 +125,12 @@
           </v-btn>
         </v-card-title>
         <v-card-text class="pt-0">
-          <v-row class="mb-5">
+          <v-row class="mb-2">
             <!-- Field Name -->
             <v-col
               class="col-12"
               :class="
-                field.inputType == 'SECTION || FIXED_VALUE'
+                field.inputType == 'SECTION' || field.inputType == 'FIXED_VALUE'
                   ? 'col-md-12'
                   : 'col-md-7'
               "
@@ -152,7 +154,7 @@
             </v-col>
             <!-- manufacturer code for field -->
             <v-col
-              class="cols-12 cols-md-5"
+              class="col-12 col-md-5"
               v-if="
                 field.inputType != 'SECTION' && field.inputType != 'FIXED_VALUE'
               "
@@ -160,7 +162,7 @@
               <form autocomplete="off">
                 <v-text-field
                   @keydown.enter.prevent
-                  label="Manufacturer Field Code"
+                  label="Manufacturer Code"
                   v-model="field.mfCode"
                   color="primary"
                   hide-details
@@ -179,14 +181,13 @@
                     </template>
                     <span
                       >Additional code or information that is displayed next to
-                      the field name when reviewing and submitting orders</span
+                      the field name on the order form.</span
                     >
                   </v-tooltip>
                 </v-text-field>
               </form></v-col
             >
           </v-row>
-
           <!-- Field Type -->
           <v-select
             v-model="field.inputType"
@@ -194,7 +195,7 @@
             item-text="name"
             item-value="type"
             label="Field Type*"
-            class="field-type mb-7"
+            class="field-type mb-4"
             tabindex="4"
             hide-details
             @click="showInputTypes = !showInputTypes"
@@ -202,7 +203,7 @@
           </v-select>
           <!-- Required Switch -->
           <div
-            class="mt-7"
+            class="mt-7 mb-2 ml-n1"
             style="max-width: fit-content"
             v-if="
               field.inputType != 'BOOLEAN' &&
@@ -242,7 +243,7 @@
 
           <!-- Show Instructions -->
           <div
-            class="mt-3 mb-2"
+            class="mb-2 ml-n1"
             style="max-width: fit-content"
             v-if="
               field.inputType != 'SECTION' && field.inputType != 'FIXED_VALUE'
@@ -274,16 +275,17 @@
                     <span
                       >Add instructions or reminders to be displayed when
                       filling in this field. Instructions are not displayed on
-                      the finished order PDF.</span
+                      the finished order form.</span
                     >
                   </v-tooltip>
                 </div>
               </template>
             </v-switch>
           </div>
-          <!-- Field Hint -->
-          <v-slide-x-transition>
+          <!-- Field Hint Text Field -->
+          <v-slide-y-transition>
             <v-text-field
+              class="mb-3"
               @keydown.enter.prevent
               label="Instructions"
               tabindex="6"
@@ -295,10 +297,10 @@
                 field.inputType != 'FIXED_VALUE'
               "
             ></v-text-field>
-          </v-slide-x-transition>
+          </v-slide-y-transition>
           <!-- Add Search Bar -->
           <div
-            class="mt-3 mb-2"
+            class="ml-n1"
             style="max-width: fit-content"
             v-if="
               field.inputType == 'SINGLE_SELECT' ||
@@ -346,28 +348,29 @@
               }}
             </div>
             <template v-if="field.logic">
-              <v-btn
-                tabindex="14"
-                elevation="0"
-                class="mt-2"
-                primary
-                color="primary"
-                outlined
-                @click="$refs.editLogicModal.open(field)"
-                :disabled="!isLogicField"
-              >
-                Edit Logic
-              </v-btn>
-              <v-btn
-                tabindex="14"
-                elevation="0"
-                class="mt-2 ml-2 error--text"
-                text
-                @click="field.logic = ''"
-                :disabled="!isLogicField"
-              >
-                Remove Logic
-              </v-btn>
+              <div class="mt-4">
+                <v-btn
+                  tabindex="14"
+                  elevation="0"
+                  primary
+                  color="primary"
+                  outlined
+                  @click="$refs.editLogicModal.open(field)"
+                  :disabled="!isLogicField"
+                >
+                  Edit Logic
+                </v-btn>
+                <v-btn
+                  tabindex="14"
+                  elevation="0"
+                  class="ml-2 error--text"
+                  text
+                  @click="field.logic = ''"
+                  :disabled="!isLogicField"
+                >
+                  Remove Logic
+                </v-btn>
+              </div>
             </template>
             <template v-else>
               <v-btn
@@ -378,6 +381,7 @@
                 outlined
                 @click="$refs.editLogicModal.open(field)"
                 :disabled="!isLogicField"
+                class="mt-2"
               >
                 Add Logic
               </v-btn>
@@ -397,40 +401,43 @@
               </router-link>
             </template>
           </div>
-          <!-- fixed value for field -->
-          <div class="mt-8" v-if="field.inputType == 'FIXED_VALUE'">
-            <form autocomplete="off">
-              <v-text-field
-                @keydown.enter.prevent
-                v-model="field.hint"
-                label="Field Value"
-                color="primary"
-                hide-details
-                tabindex="2"
-                required
-              ></v-text-field>
-            </form>
-            <v-switch
-              class="ma-0 mt-2"
-              color="primary darken-1"
-              dense
-              inset
-              hide-details
-              tabindex="7"
-              v-model="isHideFixed"
-            >
-              <template v-slot:label>
-                <div>
-                  Hide this field when editing orders, but always show on PDF
-                </div>
-              </template>
-            </v-switch>
-          </div>
-          <div class="mt-5">
+
+          <div class="mt-8">
             <v-slide-y-reverse-transition>
+              <!-- Fixed Value -->
+              <div v-if="field.inputType == 'FIXED_VALUE'">
+                <v-card-title class="title px-0">Edit Value</v-card-title>
+                <form autocomplete="off">
+                  <v-text-field
+                    @keydown.enter.prevent
+                    v-model="field.hint"
+                    label="Field Value"
+                    color="primary"
+                    hide-details
+                    tabindex="2"
+                    required
+                  ></v-text-field>
+                </form>
+                <v-switch
+                  class="ma-0 mt-3"
+                  color="primary darken-1"
+                  dense
+                  inset
+                  hide-details
+                  tabindex="7"
+                  v-model="isHideFixed"
+                >
+                  <template v-slot:label>
+                    <div>
+                      Hide this field when editing orders, but always show on
+                      finished order form.
+                    </div>
+                  </template>
+                </v-switch>
+              </div>
               <!-- Alterations -->
               <div v-if="field.inputType == 'ALTERATION_TYPE'">
-                <v-card-title class="title pt-8 pl-0 pr-0 pb-0"
+                <v-card-title class="title pb-0 px-0"
                   >Alteration Type</v-card-title
                 >
                 <v-radio-group v-model="altType" dense hide-details>
@@ -442,7 +449,6 @@
                   ></v-radio>
                 </v-radio-group>
               </div>
-
               <!-- Options and Gallery-->
               <div
                 v-if="
@@ -450,9 +456,7 @@
                   field.inputType === 'MULTI_SELECT'
                 "
               >
-                <v-card-title class="title pt-7 px-0"
-                  >Manage Options</v-card-title
-                >
+                <v-card-title class="title px-0">Manage Options</v-card-title>
 
                 <!-- Gallery Option -->
                 <v-row>
@@ -557,7 +561,7 @@
                             <v-text-field
                               tabindex="12"
                               @keydown.enter.prevent
-                              label="Mnfr Option Code"
+                              label="Manufacturer Code"
                               v-model="option.mfCode"
                               hide-details
                             >
@@ -573,8 +577,7 @@
                           </template>
                           <span
                             >Additional code or information that is displayed
-                            next to the selected option when reviewing and
-                            submitting orders</span
+                            next to the selected option on the order form</span
                           >
                         </v-tooltip>
                       </form></v-col
@@ -1266,8 +1269,8 @@ export default {
     },
     showInputTypes(v) {
       if (v) {
-        const index = this.inputTypes.findIndex(
-          (el) => el.inputType == this.field.inputType
+        const index = this.filteredInputTypes.findIndex(
+          (el) => el.type == this.field.inputType
         );
         if (index != -1) {
           this.curInputTypeIndex = index;
@@ -1316,7 +1319,7 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style lang="scss" scoped>
-.caption {
+.type-caption {
   line-height: 1.25rem !important;
   white-space: break-spaces;
 }

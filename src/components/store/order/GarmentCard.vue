@@ -376,8 +376,11 @@
                         hide-details
                         class="mb-1"
                         label="Sale Type"
+                        :items="saleTypes"
                         tabindex="2"
+                        v-model="garment.saleType"
                         :menu-props="{ offsetY: true }"
+                        v-if="hasSaleType"
                       ></v-select>
                       <v-text-field
                         v-model="garmentNumber"
@@ -1349,6 +1352,7 @@ export default {
         fabric_length: 0,
         fabric_unit: 0,
       },
+      saleTypes: ["Standard", "Winter Sale", "Trunk Show", "Employee Order"],
     };
   },
   mounted() {
@@ -1535,6 +1539,12 @@ export default {
       }
       return isready;
     },
+    hasSaleType() {
+      return (
+        this.garment.form.manufacturer.name == "Hickey Freeman" ||
+        this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
+      );
+    },
   },
   watch: {
     defaultFormatDate(value) {
@@ -1685,7 +1695,12 @@ export default {
           value: vm.shipToClient,
           garmentId: vm.garment.id,
         });
-        await vm.$http.post("garment/designFields/add", payload);
+        await vm.$http.post("/garment/designFields/add", payload);
+        if (vm.hasSaleType) {
+          await vm.$http.put(`/garment/saleType/${vm.garment.id}`, {
+            saleType: vm.garment.saleType,
+          });
+        }
         vm.garment.garmentNumber = vm.garmentNumber;
         vm.garment.priority = vm.priority ? "rush" : "standard";
         vm.garment.expected_by = vm.expectedBy;
