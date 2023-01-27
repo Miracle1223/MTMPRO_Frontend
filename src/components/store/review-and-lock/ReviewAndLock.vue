@@ -172,6 +172,7 @@
                     <!-- Dynamic List Items -->
                     <custom-list-item
                       :items="designBookendGarmentInfoAndGeneralInfo"
+                      :garment="garment"
                     />
                   </v-list>
                 </v-col> </v-row
