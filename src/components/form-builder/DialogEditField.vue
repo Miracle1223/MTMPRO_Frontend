@@ -203,7 +203,7 @@
           </v-select>
           <!-- Required Switch -->
           <div
-            class="mt-6 mb-2 ml-n1"
+            class="mt-7 mb-2 ml-n1"
             style="max-width: fit-content"
             v-if="
               field.inputType != 'BOOLEAN' &&
