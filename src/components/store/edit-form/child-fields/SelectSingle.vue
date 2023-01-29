@@ -203,7 +203,7 @@
                     <v-icon v-if="applied" size="24" right
                       >mdi-checkbox-multiple-marked</v-icon
                     >
-                    <v-icon v-else size="28" right>mdi-link-box-variant</v-icon>
+                    <v-icon v-else size="26" right>mdi-link-box-variant</v-icon>
                   </v-btn>
                 </v-list-item-action>
               </v-list-item-content>

@@ -39,7 +39,7 @@
               <v-icon v-if="applied" size="24"
                 >mdi-checkbox-multiple-marked</v-icon
               >
-              <v-icon v-else size="28">mdi-link-box-variant</v-icon>
+              <v-icon v-else size="26">mdi-link-box-variant</v-icon>
             </v-btn>
             <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
           </v-col>

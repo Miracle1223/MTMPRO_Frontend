@@ -22,7 +22,7 @@
           @blur="setFocus"
         />
         <v-btn
-          style="position: absolute; right: 0; margin-top: -46px"
+          style="position: absolute; right: 0; margin-top: -42px"
           text
           class="link-button"
           @click="checkLinked"
@@ -36,7 +36,7 @@
           <v-icon v-if="applied" size="24" right
             >mdi-checkbox-multiple-marked</v-icon
           >
-          <v-icon v-else size="28" right>mdi-link-box-variant</v-icon>
+          <v-icon v-else size="26" right>mdi-link-box-variant</v-icon>
         </v-btn>
         <!-- <v-btn
           icon
