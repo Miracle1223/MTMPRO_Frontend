@@ -19,15 +19,23 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
+              :readonly="!bTemplate && item.isEditableOnTemplate"
             />
-            <!-- <v-btn
+            <v-btn
               text
               class="link-button"
               large
               style="position: absolute; margin-top: -46px; right: 0"
+              @click="checkLinked"
+              v-if="isLinkedField"
+              :disabled="!curValue"
+              :color="applied ? 'success' : ''"
             >
-              <v-icon size="19">mdi-diversify</v-icon>
-            </v-btn> -->
+              <v-icon v-if="applied" size="18" right
+                >mdi-checkbox-multiple-marked-outline</v-icon
+              >
+              <v-icon v-else size="19" right>mdi-diversify</v-icon>
+            </v-btn>
             <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
           </v-col>
           <v-col class="d-flex justify-center align-center">
@@ -47,6 +55,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
+              :readonly="!bTemplate && item.isEditableOnTemplate"
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
@@ -69,7 +78,7 @@
             />
           </v-col>
         </v-row>
-        <v-btn
+        <!-- <v-btn
           style="position: absolute; right: 12px; margin-top: -46px"
           text
           class="link-button"
@@ -85,7 +94,7 @@
             >mdi-checkbox-multiple-marked-outline</v-icon
           >
           <v-icon v-else size="19" right>mdi-diversify</v-icon>
-        </v-btn>
+        </v-btn> -->
       </form>
     </div>
 
@@ -145,6 +154,10 @@ export default {
       default: 0,
     },
     bAutoLink: {
+      type: Boolean,
+      default: false,
+    },
+    bTemplate: {
       type: Boolean,
       default: false,
     },

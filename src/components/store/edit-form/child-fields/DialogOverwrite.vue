@@ -11,8 +11,14 @@
           :items-per-page="-1"
           hide-default-footer
         >
-          <template v-slot:[`item.type`]="{ item }">
-            <span class="text-capitalize">{{ item.type }}</span>
+          <template v-slot:[`item.value`]="{ item }">
+            <span
+              v-if="item.field.inputType == 'NUMERIC_ALLOWANCE'"
+              v-html="$options.filters.allowance(item.value)"
+            ></span>
+            <span v-else>
+              {{ item.value }}
+            </span>
           </template>
         </v-data-table>
       </v-card-text>
@@ -28,6 +34,8 @@
 </template>
 
 <script lang="ts">
+import { filters } from "@/utils/utils";
+
 export default {
   props: {
     activator: String,
@@ -36,6 +44,7 @@ export default {
       default: () => [],
     },
   },
+  filters,
   data() {
     return {
       isOpen: false,

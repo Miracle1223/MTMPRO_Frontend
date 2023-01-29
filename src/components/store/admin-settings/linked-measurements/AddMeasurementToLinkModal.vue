@@ -286,7 +286,7 @@ export default {
         vm.fields = resp.data.filter(
           (f) =>
             f.type === "MEASUREMENT" &&
-            f.inputType == "NUMERIC" &&
+            (f.inputType == "NUMERIC" || f.inputType == "NUMERIC_ALLOWANCE") &&
             f.parentGarmentType
         );
         vm.fields.sort((a, b) => a.sortOrder - b.sortOrder > 0);
