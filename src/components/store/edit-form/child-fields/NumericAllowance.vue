@@ -19,6 +19,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
+              :readonly="!bTemplate && item.isEditableOnTemplate"
             />
             <v-btn
               text
@@ -54,6 +55,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
+              :readonly="!bTemplate && item.isEditableOnTemplate"
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
@@ -152,6 +154,10 @@ export default {
       default: 0,
     },
     bAutoLink: {
+      type: Boolean,
+      default: false,
+    },
+    bTemplate: {
       type: Boolean,
       default: false,
     },

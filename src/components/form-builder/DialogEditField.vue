@@ -413,6 +413,7 @@
                   dense
                   inset
                   hide-details
+                  v-model="field.isEditableOnTemplate"
                   tabindex="7"
                 >
                   <template v-slot:label>
