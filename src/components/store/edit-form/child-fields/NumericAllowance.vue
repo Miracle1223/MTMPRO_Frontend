@@ -24,16 +24,22 @@
               text
               class="link-button"
               large
-              style="position: absolute; margin-top: -46px; right: 0"
+              style="
+                position: absolute;
+                margin-top: -42px;
+                right: 12px;
+                min-width: 38px;
+                padding: 0 8px;
+              "
               @click="checkLinked"
               v-if="isLinkedField"
               :disabled="!numeric1"
               :color="applied ? 'success' : ''"
             >
-              <v-icon v-if="applied" size="18" right
-                >mdi-checkbox-multiple-marked-outline</v-icon
+              <v-icon v-if="applied" size="24"
+                >mdi-checkbox-multiple-marked</v-icon
               >
-              <v-icon v-else size="19" right>mdi-diversify</v-icon>
+              <v-icon v-else size="28">mdi-link-box-variant</v-icon>
             </v-btn>
             <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
           </v-col>
@@ -54,7 +60,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
-              :style="isReadonly ? 'border-bottom: none; opacity: 0.7;' : ''"
+              :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
               :readonly="isReadonly"
             />
           </v-col>
@@ -64,7 +70,7 @@
           <v-col cols="3">
             <!-- sum field -->
             <v-text-field
-              style="border-bottom: none; opacity: 0.7; min-width: 70px"
+              style="border-bottom: none; opacity: 0.54; min-width: 70px"
               spellcheck="false"
               v-on:keydown.enter.prevent
               :value="sumValue"

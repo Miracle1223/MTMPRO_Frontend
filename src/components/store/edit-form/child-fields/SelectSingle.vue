@@ -200,10 +200,10 @@
                   >
                     <span v-if="applied">Link Applied</span>
                     <span v-else>Apply Link</span>
-                    <v-icon v-if="applied" size="18" right
-                      >mdi-checkbox-multiple-marked-outline</v-icon
+                    <v-icon v-if="applied" size="24" right
+                      >mdi-checkbox-multiple-marked</v-icon
                     >
-                    <v-icon v-else size="19" right>mdi-diversify</v-icon>
+                    <v-icon v-else size="28" right>mdi-link-box-variant</v-icon>
                   </v-btn>
                 </v-list-item-action>
               </v-list-item-content>
