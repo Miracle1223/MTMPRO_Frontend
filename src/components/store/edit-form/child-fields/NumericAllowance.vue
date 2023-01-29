@@ -44,7 +44,7 @@
             <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
           </v-col>
           <v-col class="d-flex justify-center align-center">
-            <span class="grey--text" style="font-size: 36px">+</span>
+            <span style="font-size: 36px; opacity: 0.54">+</span>
           </v-col>
           <v-col cols="3">
             <v-text-field
@@ -65,7 +65,7 @@
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
-            <span class="grey--text" style="font-size: 36px">=</span>
+            <span style="font-size: 36px; opacity: 0.54">=</span>
           </v-col>
           <v-col cols="3">
             <!-- sum field -->
