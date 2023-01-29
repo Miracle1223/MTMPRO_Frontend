@@ -401,9 +401,46 @@
               </router-link>
             </template>
           </div>
-
+          <!-- MANAGE OPTIONS Section -->
           <div class="mt-8">
             <v-slide-y-reverse-transition>
+              <!-- Measurement + Allowance -->
+              <div v-if="field.inputType == 'NUMERIC_ALLOWANCE'">
+                <v-card-title class="title px-0">Manage Options</v-card-title>
+                <v-switch
+                  class="ma-0 mt-3"
+                  color="primary darken-1"
+                  dense
+                  inset
+                  hide-details
+                  v-model="field.isEditableOnTemplate"
+                  tabindex="7"
+                >
+                  <template v-slot:label>
+                    <div>
+                      Edit the allowance when creating templates, but show
+                      allowance as read-only when editing garments.
+                      <v-tooltip bottom max-width="350">
+                        <template v-slot:activator="{ on }">
+                          <v-icon
+                            v-on="on"
+                            size="15"
+                            color="grey"
+                            style="margin-top: -3px; margin-left: 4px"
+                            >mdi-information-outline</v-icon
+                          >
+                        </template>
+                        <span
+                          >This function can be used to apply fit sizes, such as
+                          'Slim', 'Loose', etc. with a Measurement Template.
+                          Allowances are added in the template, and cannot be
+                          edited when applied to a customer's measurements.
+                        </span>
+                      </v-tooltip>
+                    </div>
+                  </template>
+                </v-switch>
+              </div>
               <!-- Fixed Value -->
               <div v-if="field.inputType == 'FIXED_VALUE'">
                 <v-card-title class="title px-0">Edit Value</v-card-title>
