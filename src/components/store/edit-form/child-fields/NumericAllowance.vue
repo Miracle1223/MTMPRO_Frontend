@@ -19,7 +19,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
-              :readonly="!bTemplate && item.isEditableOnTemplate"
+              :readonly="isReadonly"
             />
             <v-btn
               text
@@ -28,7 +28,7 @@
               style="position: absolute; margin-top: -46px; right: 0"
               @click="checkLinked"
               v-if="isLinkedField"
-              :disabled="!curValue"
+              :disabled="!numeric1"
               :color="applied ? 'success' : ''"
             >
               <v-icon v-if="applied" size="18" right
@@ -55,7 +55,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
-              :readonly="!bTemplate && item.isEditableOnTemplate"
+              :readonly="isReadonly"
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
@@ -177,14 +177,14 @@ export default {
     this.setDefault();
   },
   beforeDestroy() {
-    if (
-      this.bAutoLink &&
-      this.initialVal != this.curValue &&
-      !this.applied &&
-      this.curValue
-    ) {
-      this.applyToEmpty(true);
-    }
+    // if (
+    //   this.bAutoLink &&
+    //   this.initialVal != this.curValue &&
+    //   !this.applied &&
+    //   this.curValue
+    // ) {
+    //   this.applyToEmpty(true);
+    // }
   },
   watch: {
     curValue() {
@@ -197,6 +197,9 @@ export default {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);
       });
+    },
+    isReadonly() {
+      return !this.bTemplate && this.item.isEditableOnTemplate;
     },
     sumValue() {
       const v1 = +this.numeric1;
@@ -374,6 +377,9 @@ export default {
       }
     },
     handleKeyPad(key) {
+      if (this.isReadonly) {
+        return;
+      }
       let numeric = "";
       if (this.curInput == this.$refs.textField1) {
         numeric = this.numeric1;
@@ -411,6 +417,14 @@ export default {
       }
       if (this.curInput == this.$refs.textField1) {
         this.$nextTick(() => {
+          if (
+            this.bAutoLink &&
+            this.initialVal != this.curValue &&
+            !this.applied &&
+            this.curValue
+          ) {
+            this.applyToEmpty(true);
+          }
           this.$refs.textField2.$refs.input.focus();
         });
       }
