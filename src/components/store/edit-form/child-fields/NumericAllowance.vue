@@ -20,18 +20,31 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
             />
-            <!-- <v-btn
+            <v-btn
               text
               class="link-button"
               large
-              style="position: absolute; margin-top: -46px; right: 0"
+              style="
+                position: absolute;
+                margin-top: -42px;
+                right: 12px;
+                min-width: 38px;
+                padding: 0 8px;
+              "
+              @click="checkLinked"
+              v-if="isLinkedField"
+              :disabled="!numeric1"
+              :color="applied ? 'success' : ''"
             >
-              <v-icon size="19">mdi-diversify</v-icon>
-            </v-btn> -->
+              <v-icon v-if="applied" size="24"
+                >mdi-checkbox-multiple-marked</v-icon
+              >
+              <v-icon v-else size="26">mdi-link-box-variant</v-icon>
+            </v-btn>
             <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
           </v-col>
           <v-col class="d-flex justify-center align-center">
-            <span class="grey--text" style="font-size: 36px">+</span>
+            <span style="font-size: 36px; opacity: 0.54">+</span>
           </v-col>
           <v-col cols="3">
             <v-text-field
@@ -47,15 +60,17 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
+              :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
+              :readonly="isReadonly"
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
-            <span class="grey--text" style="font-size: 36px">=</span>
+            <span style="font-size: 36px; opacity: 0.54">=</span>
           </v-col>
           <v-col cols="3">
             <!-- sum field -->
             <v-text-field
-              style="border-bottom: none; opacity: 0.7; min-width: 70px"
+              style="border-bottom: none; opacity: 0.54; min-width: 70px"
               spellcheck="false"
               v-on:keydown.enter.prevent
               :value="sumValue"
@@ -69,7 +84,7 @@
             />
           </v-col>
         </v-row>
-        <v-btn
+        <!-- <v-btn
           style="position: absolute; right: 12px; margin-top: -46px"
           text
           class="link-button"
@@ -85,7 +100,7 @@
             >mdi-checkbox-multiple-marked-outline</v-icon
           >
           <v-icon v-else size="19" right>mdi-diversify</v-icon>
-        </v-btn>
+        </v-btn> -->
       </form>
     </div>
 
@@ -148,6 +163,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    bTemplate: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -164,14 +183,14 @@ export default {
     this.setDefault();
   },
   beforeDestroy() {
-    if (
-      this.bAutoLink &&
-      this.initialVal != this.curValue &&
-      !this.applied &&
-      this.curValue
-    ) {
-      this.applyToEmpty(true);
-    }
+    // if (
+    //   this.bAutoLink &&
+    //   this.initialVal != this.curValue &&
+    //   !this.applied &&
+    //   this.curValue
+    // ) {
+    //   this.applyToEmpty(true);
+    // }
   },
   watch: {
     curValue() {
@@ -184,6 +203,9 @@ export default {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);
       });
+    },
+    isReadonly() {
+      return !this.bTemplate && this.item.isEditableOnTemplate;
     },
     sumValue() {
       const v1 = +this.numeric1;
@@ -368,7 +390,9 @@ export default {
         numeric = this.numeric2;
       }
       if (key == "enter") {
-        if (this.next()) {
+        if (this.isReadonly) {
+          this.$emit("next");
+        } else if (this.next()) {
           this.$emit("next");
         }
         return;
@@ -397,6 +421,17 @@ export default {
         return true;
       }
       if (this.curInput == this.$refs.textField1) {
+        if (this.isReadonly) {
+          if (
+            this.bAutoLink &&
+            this.initialVal != this.curValue &&
+            !this.applied &&
+            this.curValue
+          ) {
+            this.applyToEmpty(true);
+          }
+          return true;
+        }
         this.$nextTick(() => {
           this.$refs.textField2.$refs.input.focus();
         });
