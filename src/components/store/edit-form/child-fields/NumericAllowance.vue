@@ -19,7 +19,6 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
-              :readonly="isReadonly"
             />
             <v-btn
               text
@@ -55,6 +54,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
+              :style="isReadonly ? 'border-bottom: none; opacity: 0.7;' : ''"
               :readonly="isReadonly"
             />
           </v-col>
@@ -377,9 +377,6 @@ export default {
       }
     },
     handleKeyPad(key) {
-      if (this.isReadonly) {
-        return;
-      }
       let numeric = "";
       if (this.curInput == this.$refs.textField1) {
         numeric = this.numeric1;
@@ -387,7 +384,9 @@ export default {
         numeric = this.numeric2;
       }
       if (key == "enter") {
-        if (this.next()) {
+        if (this.isReadonly) {
+          this.$emit("next");
+        } else if (this.next()) {
           this.$emit("next");
         }
         return;
@@ -416,7 +415,7 @@ export default {
         return true;
       }
       if (this.curInput == this.$refs.textField1) {
-        this.$nextTick(() => {
+        if (this.isReadonly) {
           if (
             this.bAutoLink &&
             this.initialVal != this.curValue &&
@@ -425,6 +424,9 @@ export default {
           ) {
             this.applyToEmpty(true);
           }
+          return true;
+        }
+        this.$nextTick(() => {
           this.$refs.textField2.$refs.input.focus();
         });
       }
