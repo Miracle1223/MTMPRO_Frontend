@@ -849,6 +849,8 @@
                     bDisableSetDefault = true;
                     $emit('linked-applied', garment);
                   "
+                  :isMobile="isMobile"
+                  :isIos="isIos"
                 />
               </v-card-text>
             </v-card>
