@@ -739,7 +739,7 @@
       </v-row>
     </v-card>
     <dialog-apply-template
-      ref="dialogappytemplate"
+      ref="dialogapplytemplate"
       @continueAddTemplateValues="continueAddTemplateValues"
     />
     <dialog-gallery
@@ -859,6 +859,7 @@ export default {
       hasFocus: false,
       showManuCode: true,
       bAutoNextStyle: true,
+      isClearAll: false,
       search: "",
     };
   },
@@ -1023,6 +1024,12 @@ export default {
           filteredCf.map((mapel) => {
             vm.templateData.forEach((tempsel) => {
               if (tempsel.field.id === mapel.id) {
+                if (
+                  !this.isClearAll &&
+                  (!tempsel.value || tempel.value == "#")
+                ) {
+                  return;
+                }
                 if (mapel.inputType === "MULTI_SELECT") {
                   const gtfselArray = tempsel.value.split(",");
                   let selectedArray = [];
@@ -1357,8 +1364,8 @@ export default {
     keyNav(event) {
       const vm = this;
       if (
-        this.$refs.dialogappytemplate &&
-        !this.$refs.dialogappytemplate.isOpen
+        this.$refs.dialogapplytemplate &&
+        !this.$refs.dialogapplytemplate.isOpen
       ) {
         if (event.keyCode == 40 && !vm.istaf) {
           vm.nextItem();
@@ -2202,9 +2209,10 @@ export default {
       this.isComponent = null;
       this.$emit("closePreviewMode");
     },
-    async continueAddTemplateValues(param) {
+    async continueAddTemplateValues(param, isClearAll = false) {
       const vm = this;
       try {
+        vm.isClearAll = isClearAll;
         const resp = await vm.$http.get(`/template/single/${param.id}`);
         vm.templateData = resp.data;
         vm.useTemplate = true;
@@ -2219,7 +2227,7 @@ export default {
       }
     },
     selectedTemplate(param) {
-      this.$refs.dialogappytemplate.open(param);
+      this.$refs.dialogapplytemplate.open(param);
       setTimeout(() => {
         this.searchTemplates = "";
       }, 200);
