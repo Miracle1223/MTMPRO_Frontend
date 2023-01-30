@@ -357,7 +357,10 @@
                 <v-list-item
                   class="px-7 d-block"
                   :class="[
-                    cfsubitem.tid === item && cfsubitem.inputType != 'SECTION'
+                    cfsubitem.tid === item &&
+                    cfsubitem.inputType != 'SECTION' &&
+                    cfsubitem.inputType != 'TRY_ON_SIZE' &&
+                    cfsubitem.inputType != 'FIXED_VALUE'
                       ? 'active-form-item'
                       : (!cfsubitem.selected ||
                           (Array.isArray(cfsubitem.selected) &&
@@ -372,7 +375,11 @@
                   v-for="cfsubitem in cf.form"
                   :key="cfsubitem.id + cfsubitem.name"
                   v-ripple="{ class: `primary--text` }"
-                  :disabled="cfsubitem.inputType == 'SECTION'"
+                  :disabled="
+                    cfsubitem.inputType == 'SECTION' ||
+                    cfsubitem.inputType == 'TRY_ON_SIZE' ||
+                    cfsubitem.inputType == 'FIXED_VALUE'
+                  "
                 >
                   <div
                     class="scroll-target"
@@ -387,6 +394,9 @@
                         :class="
                           cfsubitem.inputType == 'SECTION'
                             ? 'v-card__subtitle caps pl-0 pb-0 pr-0'
+                            : cfsubitem.inputType == 'TRY_ON_SIZE' ||
+                              cfsubitem.inputType == 'FIXED_VALUE'
+                            ? 'grey--text'
                             : ''
                         "
                       >
@@ -402,7 +412,10 @@
                     </v-list-item-content>
                     <v-list-item-content
                       class="align-self-start"
-                      v-if="cfsubitem.inputType !== 'SECTION'"
+                      v-if="
+                        cfsubitem.inputType !== 'SECTION' &&
+                        cfsubitem.inputType !== 'TRY_ON_SIZE'
+                      "
                     >
                       <span
                         v-if="
@@ -423,6 +436,11 @@
                           cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
                         "
                         v-html="$options.filters.isSelected(cfsubitem)"
+                      ></span>
+                      <span
+                        v-html="cfsubitem.hint"
+                        v-else-if="cfsubitem.inputType == 'FIXED_VALUE'"
+                        class="form-value"
                       ></span>
                       <span class="form-value" v-else>{{
                         cfsubitem | isSelected
@@ -533,6 +551,7 @@ import EditDesignFabricSourceInput from "@/components/store/edit-form/child-fiel
 import EditDesignSingleLineTextFieldUnit from "@/components/store/edit-form/child-fields/TextSingleLineUnit.vue";
 import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child-fields/NumericAllowance.vue";
 import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
+import EditDesignAlterationField from "@/components/store/edit-form/child-fields/AlterationType.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import mixin from "@/utils/mixin";
 import {
@@ -587,6 +606,7 @@ export default {
     EditDesignSingleLineTextFieldUnit,
     EditDesignSelectNumericAllowance,
     EditDesignSelectNumericTryOn,
+    EditDesignAlterationField,
   },
   data() {
     return {
@@ -781,7 +801,11 @@ export default {
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach((el) => {
           el.form.map((el) => {
-            if (el.inputType == "SECTION") {
+            if (
+              el.inputType == "SECTION" ||
+              el.inputType == "TRY_ON_SIZE" ||
+              el.inputType == "FIXED_VALUE"
+            ) {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
@@ -957,7 +981,11 @@ export default {
         let aoutput = actualBT.concat(actualCf, actualBB);
         aoutput.forEach((el) => {
           el.form.map((el) => {
-            if (el.inputType == "SECTION") {
+            if (
+              el.inputType == "SECTION" ||
+              el.inputType == "TRY_ON_SIZE" ||
+              el.inputType == "FIXED_VALUE"
+            ) {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
@@ -1125,9 +1153,6 @@ export default {
           case "TEXT":
             this.isComponent = "EditDesignTextArea";
             break;
-          case "DATE":
-            this.isComponent = "EditDesignSelectDate";
-            break;
           case "ALPHA_NUM":
             this.isComponent = "EditDesignSingleLineTextField";
             break;
@@ -1142,6 +1167,9 @@ export default {
             break;
           case "TRY_ON_ADJUSTMENT":
             this.isComponent = "EditDesignSelectNumericTryOn";
+            break;
+          case "ALTERATION_TYPE":
+            this.isComponent = "EditDesignAlterationField";
             break;
           default:
             this.isComponent = null;
@@ -1859,7 +1887,7 @@ export default {
           data.push(obj);
         });
       }
-      data = data.filter((el) => el.value);
+      // data = data.filter((el) => el.value);
       const payload = {
         data: data,
       };
