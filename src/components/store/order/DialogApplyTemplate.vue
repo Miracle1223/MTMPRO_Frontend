@@ -13,7 +13,7 @@
       <v-card-text class="scrollable pt-0 notice"
         >This will apply values for the '{{ choosedTemplate.name }}' template.
         <div>
-          <v-switch dense inset color="primary darken-1">
+          <v-switch dense inset color="primary darken-1" v-model="isClearAll">
             <template v-slot:label>
               <div>
                 Clear all existing
@@ -29,7 +29,16 @@
           <!-- <v-icon class="mr-1" style="margin-top: -2px; opacity: 0.7"
             >mdi-alert</v-icon
           > -->
-          This action will overwrite 2 existing values.
+          This action will overwrite {{ diffCount.count }} existing values.
+          <li
+            v-for="(val, index) in diffCount.fieldNames"
+            :key="index"
+            style="margin-left: 5px"
+          >
+            <span style="margin-left: -3px">
+              <span class="d-inline mr-1">{{ val }}</span>
+            </span>
+          </li>
         </div></v-card-text
       >
       <v-card-actions class="pt-0">
@@ -49,6 +58,7 @@
 </template>
 
 <script lang="ts">
+import { getAllowance } from "@/utils/utils";
 export default {
   props: {
     activator: String,
@@ -56,18 +66,24 @@ export default {
       type: Boolean,
       default: false,
     },
+    garmentData: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
       isOpen: false,
-      selected: true,
+      // selected: true,
       isTryonSize: false,
+      isClearAll: false,
       choosedTemplate: {
         name: "",
         garmentType: {
           name: "",
         },
       },
+      templateData: [],
     };
   },
   mounted() {
@@ -75,6 +91,59 @@ export default {
   },
   beforeDestroy() {
     document.removeEventListener("keydown", this.saveKey);
+  },
+  computed: {
+    diffCount() {
+      let count = 0;
+      const fieldNames = [];
+      const garmentFields = [];
+      for (const data of this.garmentData) {
+        if (data.form) {
+          garmentFields.push(...data.form);
+        }
+      }
+      for (const templateField of this.templateData) {
+        const field = templateField.field;
+        const curField = garmentFields.find((el) => el.id == field.id);
+        if (!curField) {
+          continue;
+        }
+        if (
+          !this.isClearAll &&
+          (!templateField.value || templateField.value == "#")
+        ) {
+          continue;
+        }
+        if (field.inputType == "NUMERIC_ALLOWANCE") {
+          const arr1 = getAllowance(templateField.value);
+          const arr2 = getAllowance(curField.selected);
+          if (arr1[0] != arr2[0]) {
+            count++;
+            fieldNames.push(field.name + " Measurement Value");
+          }
+          if (arr1[1] != arr2[1]) {
+            count++;
+            fieldNames.push(field.name + " Allowance Value");
+          }
+        } else if (field.inputType == "TRY_ON_ADJUSTMENT") {
+          const arr1 = getAllowance(templateField.value);
+          const arr2 = getAllowance(curField.selected);
+          if (arr1[0] != arr2[0]) {
+            count++;
+            fieldNames.push(field.name);
+          }
+        } else {
+          if (templateField.value != curField.selected) {
+            count++;
+            fieldNames.push(field.name);
+          }
+        }
+      }
+      return {
+        count,
+        fieldNames,
+      };
+    },
   },
   methods: {
     saveKey(e) {
@@ -87,6 +156,33 @@ export default {
       this.choosedTemplate = val;
       this.isTryonSize = isTryonSize;
       this.isOpen = true;
+      this.templateData = [];
+      if (this.isMeasurement) {
+        this.fetchTemplate();
+      }
+    },
+    async fetchTemplate() {
+      const vm = this;
+      try {
+        if (vm.choosedTemplate.tid.startsWith("tryon")) {
+          const resp = await vm.$http.get(
+            `/tryon-size-template/single/${vm.choosedTemplate.id}`
+          );
+          vm.templateData = resp.data;
+        } else {
+          const resp = await vm.$http.get(
+            `/measurement-template/single/${vm.choosedTemplate.id}`
+          );
+          vm.templateData = resp.data;
+        }
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     cancel() {
       this.isOpen = false;
@@ -96,7 +192,7 @@ export default {
       this.$emit(
         "continueAddTemplateValues",
         this.choosedTemplate,
-        this.selected
+        this.isClearAll
       );
       this.cancel();
     },

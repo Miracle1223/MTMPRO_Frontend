@@ -532,7 +532,7 @@
       </v-row>
     </v-card>
     <dialog-apply-template
-      ref="dialogappytemplate"
+      ref="dialogapplytemplate"
       @continueAddTemplateValues="continueAddTemplateValues"
     />
   </v-dialog>
@@ -1020,8 +1020,8 @@ export default {
     keyNav(event) {
       const vm = this;
       if (
-        this.$refs.dialogappytemplate &&
-        !this.$refs.dialogappytemplate.isOpen
+        this.$refs.dialogapplytemplate &&
+        !this.$refs.dialogapplytemplate.isOpen
       ) {
         if (event.keyCode == 40 && !vm.istaf) {
           vm.nextItem();
@@ -1849,7 +1849,7 @@ export default {
       }
     },
     selectedTemplate(param) {
-      this.$refs.dialogappytemplate.open(param);
+      this.$refs.dialogapplytemplate.open(param);
       setTimeout(() => {
         this.searchTemplates = "";
       }, 200);
