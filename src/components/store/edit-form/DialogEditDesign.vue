@@ -693,6 +693,8 @@
                   :search="search"
                   :bTemplate="templateMode"
                   :bAutoNext="bAutoNextStyle"
+                  :isMobile="isMobile"
+                  :isIos="isIos"
                 />
               </v-card-text>
             </v-card>
@@ -2255,7 +2257,7 @@ export default {
           data.push(obj);
         });
       }
-      data = data.filter((el) => el.value);
+      // data = data.filter((el) => el.value);
       const payload = {
         data: data,
       };

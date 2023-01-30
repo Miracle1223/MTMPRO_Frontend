@@ -85,7 +85,11 @@
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
-      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
+      <Keypad
+        ref="keypad"
+        @key-pressed="handleKeyPad"
+        v-if="!isMobile && !isIos"
+      />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
@@ -144,6 +148,14 @@ export default {
       default: false,
     },
     bTemplate: {
+      type: Boolean,
+      default: false,
+    },
+    isMobile: {
+      type: Boolean,
+      default: false,
+    },
+    isIos: {
       type: Boolean,
       default: false,
     },
