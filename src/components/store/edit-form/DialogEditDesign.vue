@@ -693,6 +693,8 @@
                   :search="search"
                   :bTemplate="templateMode"
                   :bAutoNext="bAutoNextStyle"
+                  :isMobile="isMobile"
+                  :isIos="isIos"
                 />
               </v-card-text>
             </v-card>
