@@ -2257,7 +2257,7 @@ export default {
           data.push(obj);
         });
       }
-      data = data.filter((el) => el.value);
+      // data = data.filter((el) => el.value);
       const payload = {
         data: data,
       };
