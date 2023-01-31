@@ -126,7 +126,8 @@ export default {
           if (
             (this.isClearAll || isNotNullish(index)) &&
             index != curField.selected &&
-            isNotNullish(curField.selected)
+            isNotNullish(curField.selected) &&
+            curField.selected !== ""
           ) {
             count++;
             fieldNames.push(field.name);
