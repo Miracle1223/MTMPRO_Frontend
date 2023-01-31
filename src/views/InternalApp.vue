@@ -573,6 +573,11 @@ export default Vue.extend({
         path: "/alterations",
         icon: "mdi-tag",
       },
+      {
+        title: "Manufacturer Portals",
+        path: "/portals",
+        icon: "mdi-factory",
+      },
     ],
     storeLinks: [
       {
