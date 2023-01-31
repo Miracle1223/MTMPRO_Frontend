@@ -739,7 +739,8 @@
       </v-row>
     </v-card>
     <dialog-apply-template
-      ref="dialogappytemplate"
+      ref="dialogapplytemplate"
+      :garmentData="childFields"
       @continueAddTemplateValues="continueAddTemplateValues"
     />
     <dialog-gallery
@@ -771,6 +772,7 @@ import checkApp from "@/utils/checkApp";
 import {
   filters,
   isNullish,
+  getAllowance,
   checkVisibleFields,
   isVisibleFieldForForm,
   SECOND_FABRIC,
@@ -859,6 +861,7 @@ export default {
       hasFocus: false,
       showManuCode: true,
       bAutoNextStyle: true,
+      isClearAll: false,
       search: "",
     };
   },
@@ -1023,6 +1026,12 @@ export default {
           filteredCf.map((mapel) => {
             vm.templateData.forEach((tempsel) => {
               if (tempsel.field.id === mapel.id) {
+                if (
+                  !this.isClearAll &&
+                  (!tempsel.value || tempsel.value == "#")
+                ) {
+                  return;
+                }
                 if (mapel.inputType === "MULTI_SELECT") {
                   const gtfselArray = tempsel.value.split(",");
                   let selectedArray = [];
@@ -1047,6 +1056,16 @@ export default {
                     }
                   });
                   mapel.selected = selectedArray[0];
+                } else if (mapel.inputType == "NUMERIC_ALLOWANCE") {
+                  const arr = getAllowance(tempsel.value);
+                  const org = getAllowance(mapel.selected);
+                  if (arr[0] || this.isClearAll) {
+                    org[0] = arr[0];
+                  }
+                  if (arr[1] || this.isClearAll) {
+                    org[1] = arr[1];
+                  }
+                  mapel.selected = `${org[0]}#${org[1]}`;
                 } else {
                   mapel.selected = tempsel.value;
                 }
@@ -1357,8 +1376,8 @@ export default {
     keyNav(event) {
       const vm = this;
       if (
-        this.$refs.dialogappytemplate &&
-        !this.$refs.dialogappytemplate.isOpen
+        this.$refs.dialogapplytemplate &&
+        !this.$refs.dialogapplytemplate.isOpen
       ) {
         if (event.keyCode == 40 && !vm.istaf) {
           vm.nextItem();
@@ -1702,7 +1721,7 @@ export default {
         }
       }
     },
-    async handleDone(status) {
+    async handleDone(status, bTemplate = false) {
       const anyRequiredEmpty = await this.checkRequiredEmpty();
       const { loading } = status;
       const vm = this;
@@ -1710,7 +1729,9 @@ export default {
         vm.handleDoneLoading = true;
       }
 
-      await this.saveSecondFabricSourceInfo();
+      if (!bTemplate) {
+        await this.saveSecondFabricSourceInfo();
+      }
 
       let payload = [];
       const garmentId = vm.garment.id;
@@ -2175,6 +2196,10 @@ export default {
             vm.$root.openSnackbar(obj);
             vm.close();
           }
+          if (bTemplate) {
+            obj.message = "Style template applied";
+            vm.$root.openSnackbar(obj);
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -2202,14 +2227,15 @@ export default {
       this.isComponent = null;
       this.$emit("closePreviewMode");
     },
-    async continueAddTemplateValues(param) {
+    async continueAddTemplateValues(param, isClearAll = false) {
       const vm = this;
       try {
+        vm.isClearAll = isClearAll;
         const resp = await vm.$http.get(`/template/single/${param.id}`);
         vm.templateData = resp.data;
         vm.useTemplate = true;
         vm.templateGarmentName = param.garmentType.name;
-        vm.handleDone({ loading: false });
+        vm.handleDone({ loading: false }, true);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2219,7 +2245,7 @@ export default {
       }
     },
     selectedTemplate(param) {
-      this.$refs.dialogappytemplate.open(param);
+      this.$refs.dialogapplytemplate.open(param);
       setTimeout(() => {
         this.searchTemplates = "";
       }, 200);

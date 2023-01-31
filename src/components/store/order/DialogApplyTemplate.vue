@@ -4,17 +4,53 @@
     persistent
     :activator="activator"
     scrollable
-    max-width="400"
+    max-width="450"
   >
     <v-card>
       <v-card-title class="title"
         >Apply {{ choosedTemplate.name }}?</v-card-title
       >
       <v-card-text class="scrollable pt-0 notice"
-        >This will overwrite any existing values for the selected
-        {{ choosedTemplate.garmentType.name }}.</v-card-text
+        >This will apply values for the '{{ choosedTemplate.name }}' template.
+        <div class="mt-3">
+          <v-switch
+            v-model="isClearAll"
+            dense
+            inset
+            color="primary darken-1"
+            class="mt-0"
+          >
+            <template v-slot:label>
+              <div>
+                Clear all existing
+                <span style="text-transform: lowercase">{{
+                  choosedTemplate.garmentType.name
+                }}</span>
+                values
+              </div>
+            </template></v-switch
+          >
+        </div>
+        <!-- Overwrite Notice -->
+        <div v-if="diffCount.count >= 1" class="notice-error mt-4 mb-3">
+          This action will overwrite {{ diffCount.count }} existing values.
+          <div
+            class="mt-2 custom-scroll"
+            style="max-height: 250px; overflow-y: auto"
+          >
+            <li
+              v-for="(val, index) in diffCount.fieldNames"
+              :key="index"
+              style="margin-left: 5px"
+            >
+              <span style="margin-left: -3px">
+                <span class="d-inline mr-1">{{ val }}</span>
+              </span>
+            </li>
+          </div>
+        </div></v-card-text
       >
-      <v-card-actions>
+      <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
         <v-btn
           elevation="0"
@@ -31,6 +67,9 @@
 </template>
 
 <script lang="ts">
+import { getAllowance, isNotNullish } from "@/utils/utils";
+import _ from "lodash";
+
 export default {
   props: {
     activator: String,
@@ -38,18 +77,24 @@ export default {
       type: Boolean,
       default: false,
     },
+    garmentData: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
       isOpen: false,
-      selected: true,
+      // selected: true,
       isTryonSize: false,
+      isClearAll: false,
       choosedTemplate: {
         name: "",
         garmentType: {
           name: "",
         },
       },
+      templateData: [],
     };
   },
   mounted() {
@@ -57,6 +102,90 @@ export default {
   },
   beforeDestroy() {
     document.removeEventListener("keydown", this.saveKey);
+  },
+  computed: {
+    diffCount() {
+      let count = 0;
+      const fieldNames = [];
+      const garmentFields = [];
+      for (const data of this.garmentData) {
+        if (data.form) {
+          garmentFields.push(...data.form);
+        }
+      }
+      for (const templateField of this.templateData) {
+        const field = templateField.field;
+        const curField = garmentFields.find((el) => el.id == field.id);
+        if (!curField) {
+          continue;
+        }
+        if (
+          !this.isClearAll &&
+          (!templateField.value || templateField.value == "#")
+        ) {
+          continue;
+        }
+        if (field.inputType == "SINGLE_SELECT") {
+          let index = field.options.findIndex(
+            (opt) => opt.value == templateField.value
+          );
+          if (index == -1) {
+            index = null;
+          }
+          if (
+            (this.isClearAll || isNotNullish(index)) &&
+            index != curField.selected &&
+            isNotNullish(curField.selected) &&
+            curField.selected !== "" &&
+            !isNaN(curField.selected)
+          ) {
+            count++;
+            fieldNames.push(field.name);
+          }
+        } else if (field.inputType == "MULTI_SELECT") {
+          let vals = (templateField.value || "").split(",");
+          let indices = vals
+            .map((v) => field.options.findIndex((opt) => opt.value == v))
+            .filter((v) => v != -1);
+
+          if (
+            (this.isClearAll || indices.length) &&
+            !_.isEqual(indices, curField.selected) &&
+            curField.selected.length
+          ) {
+            count++;
+            fieldNames.push(field.name);
+          }
+        } else if (field.inputType == "NUMERIC_ALLOWANCE") {
+          const arr1 = getAllowance(templateField.value);
+          const arr2 = getAllowance(curField.selected);
+          // if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
+          //   count++;
+          //   fieldNames.push(field.name + " Measurement");
+          // }
+          if ((this.isClearAll || arr1[1]) && arr1[1] != arr2[1] && arr2[1]) {
+            count++;
+            fieldNames.push(field.name + " Allowance");
+          }
+        } else if (field.inputType == "TRY_ON_ADJUSTMENT") {
+          const arr1 = getAllowance(templateField.value);
+          const arr2 = getAllowance(curField.selected);
+          if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
+            count++;
+            fieldNames.push(field.name);
+          }
+        } else {
+          if (templateField.value != curField.selected && curField.selected) {
+            count++;
+            fieldNames.push(field.name);
+          }
+        }
+      }
+      return {
+        count,
+        fieldNames,
+      };
+    },
   },
   methods: {
     saveKey(e) {
@@ -69,6 +198,39 @@ export default {
       this.choosedTemplate = val;
       this.isTryonSize = isTryonSize;
       this.isOpen = true;
+      this.isClearAll = false;
+      this.templateData = [];
+      this.fetchTemplate();
+    },
+    async fetchTemplate() {
+      const vm = this;
+      try {
+        if (this.isMeasurement) {
+          if (vm.choosedTemplate.tid.startsWith("tryon")) {
+            const resp = await vm.$http.get(
+              `/tryon-size-template/single/${vm.choosedTemplate.id}`
+            );
+            vm.templateData = resp.data;
+          } else {
+            const resp = await vm.$http.get(
+              `/measurement-template/single/${vm.choosedTemplate.id}`
+            );
+            vm.templateData = resp.data;
+          }
+        } else {
+          const resp = await vm.$http.get(
+            `/template/single/${vm.choosedTemplate.id}`
+          );
+          vm.templateData = resp.data;
+        }
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     cancel() {
       this.isOpen = false;
@@ -78,11 +240,15 @@ export default {
       this.$emit(
         "continueAddTemplateValues",
         this.choosedTemplate,
-        this.selected
+        this.isClearAll
       );
       this.cancel();
     },
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.notice-error {
+  padding-right: 4px !important;
+}
+</style>

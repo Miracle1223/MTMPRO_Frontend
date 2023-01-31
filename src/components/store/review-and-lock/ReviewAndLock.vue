@@ -1616,6 +1616,8 @@ export default {
               (el) =>
                 el.name === val.name &&
                 el.inputType === el.inputType &&
+                el.parentGarmentType &&
+                el.parentManufacturer &&
                 el.parentGarmentType.id === val.parentGarmentType.id &&
                 el.parentManufacturer.id === val.parentManufacturer.id
             );
