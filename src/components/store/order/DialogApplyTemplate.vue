@@ -58,7 +58,9 @@
 </template>
 
 <script lang="ts">
-import { getAllowance } from "@/utils/utils";
+import { getAllowance, isNotNullish } from "@/utils/utils";
+import _ from "lodash";
+
 export default {
   props: {
     activator: String,
@@ -114,21 +116,48 @@ export default {
         ) {
           continue;
         }
-        if (field.inputType == "NUMERIC_ALLOWANCE") {
+        if (field.inputType == "SINGLE_SELECT") {
+          let index = field.options.findIndex(
+            (opt) => opt.value == templateField.value
+          );
+          if (index == -1) {
+            index = null;
+          }
+          if (
+            (this.isClearAll || isNotNullish(index)) &&
+            index != curField.selected
+          ) {
+            count++;
+            fieldNames.push(field.name);
+          }
+        } else if (field.inputType == "MULTI_SELECT") {
+          let vals = (templateField.value || "").split(",");
+          let indices = vals.map((v) =>
+            field.options.findIndex((opt) => opt.value == v)
+          );
+
+          if (
+            (this.isClearAll || indices.length) &&
+            !_.isEqual(indices, curField.selected)
+          ) {
+            count++;
+            fieldNames.push(field.name);
+          }
+        } else if (field.inputType == "NUMERIC_ALLOWANCE") {
           const arr1 = getAllowance(templateField.value);
           const arr2 = getAllowance(curField.selected);
-          if (arr1[0] != arr2[0]) {
+          if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0]) {
             count++;
             fieldNames.push(field.name + " Measurement Value");
           }
-          if (arr1[1] != arr2[1]) {
+          if ((this.isClearAll || arr1[1]) && arr1[1] != arr2[1]) {
             count++;
             fieldNames.push(field.name + " Allowance Value");
           }
         } else if (field.inputType == "TRY_ON_ADJUSTMENT") {
           const arr1 = getAllowance(templateField.value);
           const arr2 = getAllowance(curField.selected);
-          if (arr1[0] != arr2[0]) {
+          if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0]) {
             count++;
             fieldNames.push(field.name);
           }
@@ -156,6 +185,7 @@ export default {
       this.choosedTemplate = val;
       this.isTryonSize = isTryonSize;
       this.isOpen = true;
+      this.isClearAll = false;
       this.templateData = [];
       if (this.isMeasurement) {
         this.fetchTemplate();
