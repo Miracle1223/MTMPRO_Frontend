@@ -2384,6 +2384,10 @@ export default {
       }
       const items = [...this.bookend_design_top];
       items.push({
+        name: "Order Type",
+        value: this.garment.orderType,
+      });
+      items.push({
         name: "Sale Type",
         value: this.garment.saleType,
       });

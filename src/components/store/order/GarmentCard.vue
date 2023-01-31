@@ -367,6 +367,7 @@
                     label="Order Type"
                     :items="orderTypes"
                     tabindex="2"
+                    v-model="garment.orderType"
                     :menu-props="{ offsetY: true }"
                     v-if="hasSaleType"
                   ></v-select>
@@ -1681,6 +1682,7 @@ export default {
         await vm.$http.post("/garment/designFields/add", payload);
         if (vm.hasSaleType) {
           await vm.$http.put(`/garment/saleType/${vm.garment.id}`, {
+            orderType: vm.garment.orderType,
             saleType: vm.garment.saleType,
           });
         }
