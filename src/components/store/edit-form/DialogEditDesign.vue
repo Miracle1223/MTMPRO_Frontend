@@ -1721,7 +1721,7 @@ export default {
         }
       }
     },
-    async handleDone(status) {
+    async handleDone(status, bTemplate = false) {
       const anyRequiredEmpty = await this.checkRequiredEmpty();
       const { loading } = status;
       const vm = this;
@@ -1729,7 +1729,9 @@ export default {
         vm.handleDoneLoading = true;
       }
 
-      await this.saveSecondFabricSourceInfo();
+      if (!bTemplate) {
+        await this.saveSecondFabricSourceInfo();
+      }
 
       let payload = [];
       const garmentId = vm.garment.id;
@@ -2194,6 +2196,10 @@ export default {
             vm.$root.openSnackbar(obj);
             vm.close();
           }
+          if (bTemplate) {
+            obj.message = "Style template applied";
+            vm.$root.openSnackbar(obj);
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -2229,7 +2235,7 @@ export default {
         vm.templateData = resp.data;
         vm.useTemplate = true;
         vm.templateGarmentName = param.garmentType.name;
-        vm.handleDone({ loading: false });
+        vm.handleDone({ loading: false }, true);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
