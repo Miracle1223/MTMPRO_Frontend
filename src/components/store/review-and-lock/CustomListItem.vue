@@ -101,10 +101,14 @@ export default {
       );
     },
     filteredItems() {
-      if (!this.hasSaleType) {
+      if (!this.hasSaleType || this.isFabricFields) {
         return this.items;
       }
       const items = [...this.items];
+      items.push({
+        name: "Order Type",
+        selectedItem: this.garment.orderType,
+      });
       items.push({
         name: "Sale Type",
         selectedItem: this.garment.saleType,

@@ -5,6 +5,21 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const getAllowance = function (val) {
+  if (!val || val == "#") {
+    return ["", ""];
+  }
+
+  const arr = val.split("#");
+  if (!arr[0]) {
+    arr[0] = "";
+  }
+  if (!arr[1]) {
+    arr[1] = "";
+  }
+  return arr;
+};
+
 const isHideFixed = function (field) {
   const arr = (field.extra || "").split(",");
   if (arr[5] === "true") {
@@ -1295,6 +1310,7 @@ export {
   isNullish,
   getParsedJson,
   getTryonValues,
+  getAllowance,
   isHideFixed,
   inputTypeMap,
   formInputRules,

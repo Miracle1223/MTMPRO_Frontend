@@ -895,8 +895,9 @@
       </v-row>
     </v-card>
     <dialog-apply-template
-      ref="dialogappytemplate"
+      ref="dialogapplytemplate"
       @continueAddTemplateValues="continueAddTemplateValues"
+      :garmentData="childFields"
       :is-measurement="true"
     />
   </v-dialog>
@@ -921,6 +922,7 @@ import {
   isVisibleFieldForForm,
   checkVisibleFields,
   isHideFixed,
+  getAllowance,
 } from "@/utils/utils";
 import { mapGetters } from "vuex";
 
@@ -1008,6 +1010,7 @@ export default {
       lengthIndex: -1,
       manuId: null,
       tryonSizeFields: [],
+      isClearAll: false,
     };
   },
   watch: {
@@ -1350,6 +1353,13 @@ export default {
                 return;
               }
 
+              if (
+                !this.isClearAll &&
+                (!curField.value || curField.value == "#")
+              ) {
+                return;
+              }
+
               if (field.inputType == "SINGLE_SELECT") {
                 field.selected = field.options.findIndex(
                   (op) => op.value == curField.value
@@ -1362,6 +1372,16 @@ export default {
                 field.selected = values.map((v) => {
                   return field.options.findIndex((op) => op.value == v);
                 });
+              } else if (field.inputType == "NUMERIC_ALLOWANCE") {
+                const arr = getAllowance(curField.value);
+                const org = getAllowance(field.selected);
+                if (arr[0] || this.isClearAll) {
+                  org[0] = arr[0];
+                }
+                if (arr[1] || this.isClearAll) {
+                  org[1] = arr[1];
+                }
+                field.selected = `${org[0]}#${org[1]}`;
               } else {
                 field.selected = curField.value;
               }
@@ -1420,7 +1440,7 @@ export default {
     },
     keyNav(event) {
       const vm = this;
-      // if (!this.$refs.dialogappytemplate.isOpen) {
+      // if (!this.$refs.dialogapplytemplate.isOpen) {
       if (event.keyCode == 40 && !vm.istaf) {
         vm.nextItem();
       } else if (event.keyCode == 38 && !vm.istaf) {
@@ -1444,7 +1464,7 @@ export default {
     selectedTemplate(param, index) {
       // debugger;
       setTimeout(() => {
-        this.$refs.dialogappytemplate.open(param);
+        this.$refs.dialogapplytemplate.open(param);
       }, 0);
     },
     requiredShakeIcon(item) {
@@ -1661,9 +1681,10 @@ export default {
       this.isComponent = null;
       this.$emit("closePreviewMode");
     },
-    async continueAddTemplateValues(param, enableDeviation) {
+    async continueAddTemplateValues(param, isClearAll = false) {
       const vm = this;
       try {
+        vm.isClearAll = isClearAll;
         if (param.tid.startsWith("tryon")) {
           const resp = await vm.$http.get(
             `/tryon-size-template/single/${param.id}`
@@ -1958,7 +1979,7 @@ export default {
         );
       });
       this.showTryonSize[index] = false;
-      this.$refs.dialogappytemplate.open(tryonTemplate, true);
+      this.$refs.dialogapplytemplate.open(tryonTemplate, true);
     },
     async removeTryonSize(cf, index) {
       const vm = this;
