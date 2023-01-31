@@ -1375,10 +1375,10 @@ export default {
               } else if (field.inputType == "NUMERIC_ALLOWANCE") {
                 const arr = getAllowance(curField.value);
                 const org = getAllowance(field.selected);
-                if (arr[0]) {
+                if (arr[0] || this.isClearAll) {
                   org[0] = arr[0];
                 }
-                if (arr[1]) {
+                if (arr[1] || this.isClearAll) {
                   org[1] = arr[1];
                 }
                 field.selected = `${org[0]}#${org[1]}`;
