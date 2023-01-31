@@ -740,6 +740,7 @@
     </v-card>
     <dialog-apply-template
       ref="dialogapplytemplate"
+      :garmentData="childFields"
       @continueAddTemplateValues="continueAddTemplateValues"
     />
     <dialog-gallery
@@ -771,6 +772,7 @@ import checkApp from "@/utils/checkApp";
 import {
   filters,
   isNullish,
+  getAllowance,
   checkVisibleFields,
   isVisibleFieldForForm,
   SECOND_FABRIC,
@@ -1026,7 +1028,7 @@ export default {
               if (tempsel.field.id === mapel.id) {
                 if (
                   !this.isClearAll &&
-                  (!tempsel.value || tempel.value == "#")
+                  (!tempsel.value || tempsel.value == "#")
                 ) {
                   return;
                 }
@@ -1054,6 +1056,16 @@ export default {
                     }
                   });
                   mapel.selected = selectedArray[0];
+                } else if (mapel.inputType == "NUMERIC_ALLOWANCE") {
+                  const arr = getAllowance(tempsel.value);
+                  const org = getAllowance(mapel.selected);
+                  if (arr[0] || this.isClearAll) {
+                    org[0] = arr[0];
+                  }
+                  if (arr[1] || this.isClearAll) {
+                    org[1] = arr[1];
+                  }
+                  mapel.selected = `${org[0]}#${org[1]}`;
                 } else {
                   mapel.selected = tempsel.value;
                 }

@@ -125,20 +125,22 @@ export default {
           }
           if (
             (this.isClearAll || isNotNullish(index)) &&
-            index != curField.selected
+            index != curField.selected &&
+            isNotNullish(curField.selected)
           ) {
             count++;
             fieldNames.push(field.name);
           }
         } else if (field.inputType == "MULTI_SELECT") {
           let vals = (templateField.value || "").split(",");
-          let indices = vals.map((v) =>
-            field.options.findIndex((opt) => opt.value == v)
-          );
+          let indices = vals
+            .map((v) => field.options.findIndex((opt) => opt.value == v))
+            .filter((v) => v != -1);
 
           if (
             (this.isClearAll || indices.length) &&
-            !_.isEqual(indices, curField.selected)
+            !_.isEqual(indices, curField.selected) &&
+            curField.selected.length
           ) {
             count++;
             fieldNames.push(field.name);
@@ -146,23 +148,23 @@ export default {
         } else if (field.inputType == "NUMERIC_ALLOWANCE") {
           const arr1 = getAllowance(templateField.value);
           const arr2 = getAllowance(curField.selected);
-          if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0]) {
+          if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
             count++;
             fieldNames.push(field.name + " Measurement Value");
           }
-          if ((this.isClearAll || arr1[1]) && arr1[1] != arr2[1]) {
+          if ((this.isClearAll || arr1[1]) && arr1[1] != arr2[1] && arr2[1]) {
             count++;
             fieldNames.push(field.name + " Allowance Value");
           }
         } else if (field.inputType == "TRY_ON_ADJUSTMENT") {
           const arr1 = getAllowance(templateField.value);
           const arr2 = getAllowance(curField.selected);
-          if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0]) {
+          if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
             count++;
             fieldNames.push(field.name);
           }
         } else {
-          if (templateField.value != curField.selected) {
+          if (templateField.value != curField.selected && curField.selected) {
             count++;
             fieldNames.push(field.name);
           }
@@ -187,21 +189,26 @@ export default {
       this.isOpen = true;
       this.isClearAll = false;
       this.templateData = [];
-      if (this.isMeasurement) {
-        this.fetchTemplate();
-      }
+      this.fetchTemplate();
     },
     async fetchTemplate() {
       const vm = this;
       try {
-        if (vm.choosedTemplate.tid.startsWith("tryon")) {
-          const resp = await vm.$http.get(
-            `/tryon-size-template/single/${vm.choosedTemplate.id}`
-          );
-          vm.templateData = resp.data;
+        if (this.isMeasurement) {
+          if (vm.choosedTemplate.tid.startsWith("tryon")) {
+            const resp = await vm.$http.get(
+              `/tryon-size-template/single/${vm.choosedTemplate.id}`
+            );
+            vm.templateData = resp.data;
+          } else {
+            const resp = await vm.$http.get(
+              `/measurement-template/single/${vm.choosedTemplate.id}`
+            );
+            vm.templateData = resp.data;
+          }
         } else {
           const resp = await vm.$http.get(
-            `/measurement-template/single/${vm.choosedTemplate.id}`
+            `/template/single/${vm.choosedTemplate.id}`
           );
           vm.templateData = resp.data;
         }
