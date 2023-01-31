@@ -70,41 +70,6 @@
         <v-card-title class="title d-flex justify-space-between align-center">
           <span>{{ editing ? "Edit Field" : "Add Field" }}</span>
           <!-- template menu -->
-          <!-- <v-menu
-          left
-          offset-y
-          transition="slide-y-transition"
-          max-width="300px"
-          v-if="storeId"
-        >
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              v-bind="attrs"
-              v-on="on"
-              small
-              depressed
-              class="primary--text"
-              style="margin-top: -7px"
-            >
-              <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
-              Save Field As
-            </v-btn>
-          </template>
-          <v-sheet>
-            <v-list dense>
-              <v-list-item
-                class="pl-4 py-0"
-                @click="saveTemplate()"
-                v-if="editing"
-              >
-                <v-list-item-title>Save Field</v-list-item-title>
-              </v-list-item>
-              <v-list-item class="pl-4 py-0" @click="loadTemplate()">
-                <v-list-item-title>Load Saved Field</v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-sheet>
-        </v-menu> -->
           <v-btn
             @click="saveTemplate()"
             v-if="field.name && field.inputType"
@@ -203,7 +168,7 @@
           </v-select>
           <!-- Required Switch -->
           <div
-            class="mt-7 mb-2 ml-n1"
+            class="mt-7 ml-n1 mb-1"
             style="max-width: fit-content"
             v-if="
               field.inputType != 'BOOLEAN' &&
@@ -243,7 +208,7 @@
 
           <!-- Show Instructions -->
           <div
-            class="mb-2 ml-n1"
+            class="mb-1 ml-n1"
             style="max-width: fit-content"
             v-if="
               field.inputType != 'SECTION' && field.inputType != 'FIXED_VALUE'
@@ -300,7 +265,7 @@
           </v-slide-y-transition>
           <!-- Add Search Bar -->
           <div
-            class="ml-n1"
+            class="ml-n1 mb-1"
             style="max-width: fit-content"
             v-if="
               field.inputType == 'SINGLE_SELECT' ||
@@ -319,8 +284,55 @@
             >
             </v-switch>
           </div>
+          <!-- Hide on PDF if Empty -->
+          <!-- <div
+            class="ml-n1 mb-1"
+            style="max-width: fit-content"
+            v-if="
+              field.inputType == 'SINGLE_SELECT' ||
+              field.inputType == 'MULTI_SELECT' ||
+              field.inputType == 'NUMERIC' ||
+              field.inputType == 'NUMERIC_ALLOWANCE' ||
+              field.inputType == 'ALTERATION' ||
+              field.inputType == 'ALPHA_NUM' ||
+              field.inputType == 'TEXT'
+            "
+          >
+            <v-switch
+              class="ma-0"
+              color="primary darken-1"
+              dense
+              inset
+              hide-details
+              tabindex="7"
+            >
+              <template v-slot:label>
+                <div>
+                  Hide on finished order if empty
+                  <v-tooltip bottom max-width="250">
+                    <template v-slot:activator="{ on }">
+                      <v-icon
+                        v-on="on"
+                        class="ml-1"
+                        size="15"
+                        color="grey"
+                        style="margin-top: -1px"
+                        >mdi-information-outline</v-icon
+                      >
+                    </template>
+                    <span
+                      >If no value is present, the field will not be displayed
+                      on the finished order. Use with caution: some
+                      manufacturers prefer to see an empty field than no field
+                      at all.</span
+                    >
+                  </v-tooltip>
+                </div>
+              </template>
+            </v-switch>
+          </div> -->
           <!-- Logic -->
-          <div class="mt-8">
+          <div class="mt-7">
             <v-card-title class="title px-0">Logic </v-card-title>
 
             <div v-if="field.logic">
@@ -348,7 +360,7 @@
               }}
             </div>
             <template v-if="field.logic">
-              <div class="mt-4">
+              <div class="mt-2">
                 <v-btn
                   tabindex="14"
                   elevation="0"
