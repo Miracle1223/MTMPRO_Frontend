@@ -101,7 +101,7 @@ export default {
       );
     },
     filteredItems() {
-      if (!this.hasSaleType) {
+      if (!this.hasSaleType || this.isFabricFields) {
         return this.items;
       }
       const items = [...this.items];
