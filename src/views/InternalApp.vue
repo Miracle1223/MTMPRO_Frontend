@@ -384,20 +384,30 @@
           class="transparent"
         >
           <!-- main progress bar -->
+          <v-img
+            class="d-flex"
+            :src="storeLogo"
+            max-height="100px"
+            max-width="150px"
+            style="margin-top: -4px"
+            v-if="storeLogo"
+          ></v-img>
           <v-progress-circular
             indeterminate
             color="#f5f5f5"
             size="62"
             width="2"
             class="d-flex align-center justify-center"
-            ><v-img
+            v-else
+          >
+            <v-img
               class="d-flex"
               src="../assets/imgs/load_ico.png"
               max-height="18px"
               max-width="24px"
               style="margin-top: -4px"
-            ></v-img
-          ></v-progress-circular>
+            ></v-img>
+          </v-progress-circular>
         </v-overlay>
       </v-main>
       <download-popup></download-popup>
@@ -607,7 +617,6 @@ export default Vue.extend({
       // },
     ],
     drawer: false,
-    storeName: localStorage.getItem("storeName") || "",
     messages: [],
     objects: [],
   }),
@@ -615,9 +624,9 @@ export default Vue.extend({
     this.resetSnackbar();
   },
   async mounted() {
-    window.addEventListener("storeName-ls", (event) => {
-      this.storeName = event["detail"].storage;
-    });
+    // window.addEventListener("storeName-ls", (event) => {
+    //   this.storeName = event["detail"].storage;
+    // });
     if (this.storeId) {
       this.setStore(await this.fetchStore());
     }
@@ -777,7 +786,9 @@ export default Vue.extend({
   computed: {
     ...mapGetters([
       "storeId",
+      "storeLogo",
       "isPOEnabled",
+      "storeName",
       "curStoreName",
       "isCalendarEnabled",
     ]),
