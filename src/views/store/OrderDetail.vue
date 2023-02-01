@@ -108,15 +108,7 @@
                       <span v-if="storeLocation">
                         {{ storeLocation.location }}
                       </span>
-                      <a
-                        href="#"
-                        depressed
-                        small
-                        class="ml-2"
-                        @click="changeStoreLocation"
-                      >
-                        Change
-                      </a>
+                      <a class="ml-2" @click="changeStoreLocation">Change</a>
                     </div>
                   </div>
                 </div>
