@@ -378,7 +378,7 @@
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
 
         <router-view v-show="!$store.getters.isLoading"></router-view>
-        <v-fade-transition>
+        <v-fade-transition hide-on-leave>
           <v-overlay
             v-show="$store.getters.isLoading"
             opacity="0"
