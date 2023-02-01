@@ -76,6 +76,12 @@
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Account Management</v-card-text
               >
+              <v-tab
+                href="#account_options"
+                v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
+              >
+                Account Options
+              </v-tab>
               <v-tab href="#users">Team Members</v-tab>
               <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
                 Multi-Store
@@ -95,6 +101,12 @@
             <v-tab href="#fabric_quantities">Quantities</v-tab>
             <v-tab href="#fabric_pos">Fabric Ordering</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
+            <v-tab
+              href="#account_options"
+              v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
+            >
+              Account Options
+            </v-tab>
             <v-tab href="#users">Team Members</v-tab>
             <v-tab href="#tags">Tags</v-tab>
             <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
@@ -181,6 +193,16 @@
             >
               <multi-stores ref="multiStores"></multi-stores>
             </v-tab-item>
+            <v-tab-item
+              value="account_options"
+              class="mb-10"
+              :transition="false"
+              v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
+            >
+              <manage-account-option
+                ref="accountOptions"
+              ></manage-account-option>
+            </v-tab-item>
           </v-tabs-items>
         </v-tabs>
       </v-card-text>
@@ -206,6 +228,7 @@ import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabri
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
+import ManageAccountOption from "@/components/store/admin-settings/account-options/ManageAccountOption";
 import { openSupportSite } from "@/utils/supportSite";
 
 export default {
@@ -227,6 +250,7 @@ export default {
     ManageMeasurementTemplates,
     Alterations,
     MultiStores,
+    ManageAccountOption,
   },
   data() {
     return {
