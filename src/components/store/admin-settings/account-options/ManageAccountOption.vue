@@ -35,13 +35,17 @@
       </v-card-text>
       <v-divider></v-divider>
       <v-card-title class="title mt-8 pb-0">Account Logo</v-card-title>
-      <upload-logo v-if="store" :item="store" class="mx-5 mt-2"></upload-logo>
+      <upload-logo
+        v-if="store"
+        :item="store"
+        class="mx-5 mt-2"
+        style="max-width: 500px"
+      ></upload-logo>
       <v-btn
         depressed
         @click="updateLogo"
         elevation="0"
-        class="ml-5 primary--text"
-        style="margin-top: 5px"
+        class="mt-5 ml-5 primary--text"
       >
         Save
       </v-btn>
