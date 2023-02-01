@@ -5,9 +5,7 @@
         <v-col> Manufacturer Portals </v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
-          <v-btn id="create-fabric-source-button" color="primary">
-            Add Portal
-          </v-btn>
+          <v-btn id="create-portal-btn" color="primary">Add Portal</v-btn>
         </v-col>
       </v-row>
     </v-card-title>
@@ -47,38 +45,38 @@
           v-slot:[`item.action`]="{ item }"
           v-if="this.$auth.isGlobalAdmin"
         >
-          <v-btn @click="editFabricSource(item)" small depressed>
-            <v-icon left> mdi-pencil </v-icon>
-            Edit
+          <v-btn small depressed>
+            <v-icon small left color="grey darken-1"> mdi-login </v-icon>
+            Manage
           </v-btn>
         </template>
       </v-data-table>
 
-      <fabric-source-modal
-        activator="#create-fabric-source-button"
-        :selectedStores="allStores"
-        @newFabricSourceCreated="newFabricSourceCreated"
-        @fabricSourceUpdated="fabricSourceUpdated"
+      <add-portal-modal
+        activator="#create-portal-btn"
+        :manufacturers="manufacturers"
+        @created="getPortals"
         ref="modal"
-      ></fabric-source-modal>
+      ></add-portal-modal>
     </v-card-text>
   </v-card>
 </template>
 
 <script lang="ts">
-import FabricSourceModal from "@/components/global/fabric-sources/FabricSourceModal.vue";
+import AddPortalModal from "@/components/global/manufacturer-portals/AddPortalModal.vue";
 
 export default {
   components: {
-    FabricSourceModal,
+    AddPortalModal,
   },
   data() {
     return {
       portals: null,
       headers: [
-        { text: "Name", value: "name" },
+        { text: "Name", value: "manufacturer.name" },
         { text: "", value: "action", align: "right" },
       ],
+      manufacturers: [],
       search: "",
       editedIndex: -1,
       allStores: null,
@@ -86,6 +84,7 @@ export default {
   },
   created() {
     this.getPortals();
+    this.getManufacturers();
   },
   methods: {
     async getPortals() {
@@ -102,36 +101,17 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    newFabricSourceCreated(fabricSource) {
-      this.fabricSources.push(fabricSource);
-    },
-    fabricSourceUpdated(fabricSource) {
-      const fabricSourceObj = {
-        id: fabricSource.id,
-        name: fabricSource.name,
-        isGlobal: fabricSource.isGlobal,
-      };
-      Object.assign(this.fabricSources[this.editedIndex], fabricSourceObj);
-      this.getData();
-    },
-    async editFabricSource(fabricSource) {
-      this.editedIndex = this.fabricSources.indexOf(fabricSource);
-      const editingFabricSource = Object.assign({}, fabricSource);
-      await this.getAllStores(fabricSource.id);
-      this.$refs.modal.open(editingFabricSource);
-    },
-    async getAllStores(fabricSourceId) {
+    async getManufacturers() {
+      const vm = this;
       try {
-        const resp = await this.$http.get(
-          `fabric-sources/stores/${fabricSourceId}`
-        );
-        this.allStores = resp.data;
+        const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
+        vm.manufacturers = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
     },
   },
