@@ -5,12 +5,8 @@
         <v-col> Manufacturer Portals </v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
-          <v-btn
-            id="create-fabric-source-button"
-            color="primary"
-            @click="allStores = []"
-          >
-            Add Manufacturer Portal
+          <v-btn id="create-fabric-source-button" color="primary">
+            Add Portal
           </v-btn>
         </v-col>
       </v-row>
@@ -18,11 +14,10 @@
     <v-card-text>
       <v-data-table
         :headers="headers"
-        :items="fabricSources ? fabricSources : []"
+        :items="portals ? portals : []"
         :items-per-page="-1"
-        sort-by="name"
-        :loading="fabricSources === null"
-        no-data-text="No fabric sources exist"
+        :loading="portals === null"
+        no-data-text="No portals exist"
         :search="search"
         :mobile-breakpoint="200"
       >
@@ -79,7 +74,7 @@ export default {
   },
   data() {
     return {
-      fabricSources: null,
+      portals: null,
       headers: [
         { text: "Name", value: "name" },
         { text: "", value: "action", align: "right" },
@@ -89,16 +84,16 @@ export default {
       allStores: null,
     };
   },
-  async created() {
-    await this.getData();
+  created() {
+    this.getPortals();
   },
   methods: {
-    async getData() {
-      this.fabricSources = null;
+    async getPortals() {
+      this.portals = null;
       const vm = this;
       try {
-        const resp = await vm.$http.get("/fabric-sources?fromGlobal=1");
-        this.fabricSources = resp.data;
+        const resp = await vm.$http.get("/m/portals");
+        vm.portals = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
