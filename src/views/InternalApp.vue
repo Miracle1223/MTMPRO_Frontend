@@ -839,7 +839,7 @@ export default Vue.extend({
   .v-image__image {
     background-size: contain;
     filter: saturate(0);
-    opacity: 0.2;
+    opacity: 0.12;
     image-rendering: -webkit-optimize-contrast;
   }
 }
