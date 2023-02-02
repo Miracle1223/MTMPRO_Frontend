@@ -90,6 +90,12 @@ export default new Vuex.Store({
     isMultiStoreEnabled: (state) =>
       state.store && state.store.isMultiStoreEnabled,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
+    curPortalName: (state) =>
+      state.portal && state.portal.manufacturer
+        ? state.portal.manufacturer.name :
+        "Global",
+    portalName: (state) =>
+      (state.portal && state.portal.manufacturer ? state.portal.manufacturer.name : ""),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,
 

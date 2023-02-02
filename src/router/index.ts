@@ -72,7 +72,7 @@ const newR = [
   },
   {
     path: "/",
-    component: () => import("@/views/InternalApp.vue"),
+    component: () => import("@/views/apps/InternalApp.vue"),
     children: routes,
   },
   {
