@@ -12,6 +12,7 @@ import { multiguard } from "../auth/multiguard";
 Vue.use(VueRouter);
 import { globalRoutes } from "./globalRoutes";
 import { storeRoutes } from "./storeRoutes";
+import { manufacturerRoutes } from "./manufacturerRoutes";
 const localRoutes = [
   {
     path: "/",
@@ -46,7 +47,12 @@ const localRoutes = [
   },
 ];
 
-const routes = [...localRoutes, ...globalRoutes, ...storeRoutes];
+const routes = [
+  ...localRoutes,
+  ...globalRoutes,
+  ...storeRoutes,
+  ...manufacturerRoutes,
+];
 // import InternalApp from "@/views/InternalApp.vue";
 // import PdfGen from "@/views/PdfGen.vue";
 import { supportSiteGuard } from "@/utils/supportSite";

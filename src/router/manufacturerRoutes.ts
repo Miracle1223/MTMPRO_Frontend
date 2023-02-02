@@ -1,0 +1,26 @@
+import { manufacturerAdminGuard } from "../auth/manufacturerAdminGuard";
+import { authGuard } from "../auth/authGuard";
+import { nullManufacturerGuard } from "../auth/nullManufacturerGuard";
+import { multiguard } from "../auth/multiguard";
+export const manufacturerRoutes = [
+  {
+    path: "/m/receiving",
+    name: "home-manufacturer",
+    component: () => import("../views/manufacturer/Receiving.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      manufacturerAdminGuard,
+      nullManufacturerGuard,
+    ]),
+  },
+  {
+    path: "/m/:path?",
+    name: "/home-manufacturer-redirect",
+    component: () => import("../views/manufacturer/Receiving.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      manufacturerAdminGuard,
+      nullManufacturerGuard,
+    ]),
+  },
+];

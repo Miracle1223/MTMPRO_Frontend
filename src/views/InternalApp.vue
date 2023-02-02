@@ -198,7 +198,7 @@
           right
           bottom
           offset-y
-          v-if="$auth.isAuthenticated"
+          v-if="$auth.isAuthenticated && storeId"
           nudge-bottom="12"
           transition="slide-y-transition"
         >
@@ -630,7 +630,6 @@ export default Vue.extend({
     LogRocket.identify(this.getLogRocketName(), {
       storeId: this.storeId,
     });
-
     // @ts-ignore
     window.usetifulTags = {
       userId: this.getFullName(),

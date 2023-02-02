@@ -28,11 +28,7 @@
 
 <script lang="ts">
 import { formInputRules } from "@/utils/utils";
-const defaultForm = Object.freeze({
-  name: "",
-  isGlobal: true,
-  storeId: [],
-});
+
 export default {
   props: {
     activator: String,

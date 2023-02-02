@@ -1,71 +1,74 @@
 <template>
-  <v-card>
-    <v-card-title class="headline">
-      <v-row>
-        <v-col> Manufacturer Portals </v-col>
-        <v-spacer></v-spacer>
-        <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
-          <v-btn id="create-portal-btn" color="primary">Add Portal</v-btn>
-        </v-col>
-      </v-row>
-    </v-card-title>
-    <v-card-text>
-      <v-data-table
-        :headers="headers"
-        :items="portals ? portals : []"
-        :items-per-page="-1"
-        :loading="portals === null"
-        no-data-text="No portals exist"
-        :search="search"
-        :mobile-breakpoint="200"
-      >
-        <template v-slot:top>
-          <v-toolbar flat color="white">
-            <v-col class="pa-0">
-              <v-text-field
-                v-model="search"
-                label="Search"
-                hide-details
-                outlined
-                single-line
-                dense
-              ></v-text-field>
-            </v-col>
-          </v-toolbar>
-        </template>
-
-        <!-- <template v-slot:[`item.name`]="{ item }">
-        <v-avatar size="36px">
-          <img alt="Avatar" :src="item.imgUrl" />
-        </v-avatar>
-        <div class="ml-5 d-inline-block">{{ item.name }}</div>
-      </template> -->
-
-        <template
-          v-slot:[`item.action`]="{ item }"
-          v-if="this.$auth.isGlobalAdmin"
+  <v-container>
+    <v-card flat>
+      <v-card-title class="headline"> Manufacturer Portals </v-card-title>
+      <v-card-text class="pt-5">
+        <v-data-table
+          :headers="headers"
+          :items="portals ? portals : []"
+          :items-per-page="-1"
+          sort-by="id"
+          :sort-desc="true"
+          :loading="portals === null"
+          no-data-text="No Manufacturer portals exist"
+          :search="search"
+          hide-default-footer
         >
-          <v-btn small depressed>
-            <v-icon small left color="grey darken-1"> mdi-login </v-icon>
-            Manage
-          </v-btn>
-        </template>
-      </v-data-table>
+          <template v-slot:top>
+            <div class="d-flex flex-row">
+              <div class="d-flex">
+                <v-text-field
+                  autofocus
+                  v-model="search"
+                  prepend-inner-icon="mdi-magnify"
+                  style="width: 280px"
+                  outlined
+                  dense
+                ></v-text-field>
+              </div>
+              <v-btn
+                color="success"
+                class="d-flex ml-auto"
+                depressed
+                @click="$refs.modal.open()"
+              >
+                <v-icon left size="18">mdi-rocket-launch</v-icon>New
+                Portal</v-btn
+              >
+            </div>
+          </template>
 
-      <add-portal-modal
-        activator="#create-portal-btn"
-        :manufacturers="manufacturers"
-        @created="getPortals"
-        ref="modal"
-      ></add-portal-modal>
-    </v-card-text>
-  </v-card>
+          <template v-slot:[`item.action`]="{ item }">
+            <div class="float-right">
+              <v-btn small depressed class="mr-2">
+                <v-icon left size="15" color="grey darken-1"> mdi-cog </v-icon>
+                Settings
+              </v-btn>
+              <v-btn small depressed @click="navToPortal(item)">
+                <v-icon small left color="grey darken-1"> mdi-login </v-icon>
+                Manage
+              </v-btn>
+            </div>
+          </template>
+        </v-data-table>
+
+        <add-portal-modal
+          :manufacturers="manufacturers"
+          @created="getPortals"
+          ref="modal"
+        ></add-portal-modal>
+      </v-card-text>
+    </v-card>
+  </v-container>
 </template>
 
 <script lang="ts">
 import AddPortalModal from "@/components/global/manufacturer-portals/AddPortalModal.vue";
+import { mapActions } from "vuex";
+import mixin from "@/utils/mixin";
 
 export default {
+  mixins: [mixin],
   components: {
     AddPortalModal,
   },
@@ -73,6 +76,7 @@ export default {
     return {
       portals: null,
       headers: [
+        { text: "ID", value: "id" },
         { text: "Name", value: "manufacturer.name" },
         { text: "", value: "action", align: "right" },
       ],
@@ -87,6 +91,7 @@ export default {
     this.getManufacturers();
   },
   methods: {
+    ...mapActions(["setPortalId"]),
     async getPortals() {
       this.portals = null;
       const vm = this;
@@ -113,6 +118,11 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    navToPortal(portal) {
+      this.setPortalId(portal.id);
+      localStorage.setItem("portalIdLocal", portal.id);
+      this.$router.push("/m/receiving");
     },
   },
 };

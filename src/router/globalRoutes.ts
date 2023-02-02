@@ -55,7 +55,7 @@ export const globalRoutes = [
   },
   {
     path: "/portals",
-    name: "portals",
+    name: "manage-portals",
     component: () => import("@/views/global/ManageManufacturerPortals.vue"),
     beforeEnter: multiguard([authGuard, globalAdminGuard, resetStoreIdGuard]),
   },
