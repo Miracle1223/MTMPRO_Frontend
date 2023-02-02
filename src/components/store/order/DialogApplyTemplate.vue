@@ -12,8 +12,14 @@
       >
       <v-card-text class="scrollable pt-0 notice"
         >This will apply values for the '{{ choosedTemplate.name }}' template.
-        <div>
-          <v-switch dense inset color="primary darken-1" v-model="isClearAll">
+        <div class="mt-3">
+          <v-switch
+            v-model="isClearAll"
+            dense
+            inset
+            color="primary darken-1"
+            class="mt-0"
+          >
             <template v-slot:label>
               <div>
                 Clear all existing
@@ -25,20 +31,23 @@
             </template></v-switch
           >
         </div>
-        <div class="notice-alert mt-5">
-          <!-- <v-icon class="mr-1" style="margin-top: -2px; opacity: 0.7"
-            >mdi-alert</v-icon
-          > -->
+        <!-- Overwrite Notice -->
+        <div v-if="diffCount.count >= 1" class="notice-error mt-4 mb-3">
           This action will overwrite {{ diffCount.count }} existing values.
-          <li
-            v-for="(val, index) in diffCount.fieldNames"
-            :key="index"
-            style="margin-left: 5px"
+          <div
+            class="mt-2 custom-scroll"
+            style="max-height: 250px; overflow-y: auto"
           >
-            <span style="margin-left: -3px">
-              <span class="d-inline mr-1">{{ val }}</span>
-            </span>
-          </li>
+            <li
+              v-for="(val, index) in diffCount.fieldNames"
+              :key="index"
+              style="margin-left: 5px"
+            >
+              <span style="margin-left: -3px">
+                <span class="d-inline mr-1">{{ val }}</span>
+              </span>
+            </li>
+          </div>
         </div></v-card-text
       >
       <v-card-actions class="pt-0">
@@ -127,7 +136,8 @@ export default {
             (this.isClearAll || isNotNullish(index)) &&
             index != curField.selected &&
             isNotNullish(curField.selected) &&
-            curField.selected !== ""
+            curField.selected !== "" &&
+            !isNaN(curField.selected)
           ) {
             count++;
             fieldNames.push(field.name);
@@ -149,13 +159,13 @@ export default {
         } else if (field.inputType == "NUMERIC_ALLOWANCE") {
           const arr1 = getAllowance(templateField.value);
           const arr2 = getAllowance(curField.selected);
-          if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
-            count++;
-            fieldNames.push(field.name + " Measurement Value");
-          }
+          // if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
+          //   count++;
+          //   fieldNames.push(field.name + " Measurement");
+          // }
           if ((this.isClearAll || arr1[1]) && arr1[1] != arr2[1] && arr2[1]) {
             count++;
-            fieldNames.push(field.name + " Allowance Value");
+            fieldNames.push(field.name + " Allowance");
           }
         } else if (field.inputType == "TRY_ON_ADJUSTMENT") {
           const arr1 = getAllowance(templateField.value);
@@ -237,4 +247,8 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.notice-error {
+  padding-right: 4px !important;
+}
+</style>

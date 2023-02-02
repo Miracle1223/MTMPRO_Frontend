@@ -1,41 +1,31 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="350">
     <v-card>
       <v-card-title class="title">Change Shipping Location</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <v-list flat>
+          <v-list dense class="pt-0">
             <v-list-item-group v-model="location" color="primary">
-              <v-list-item v-for="(item, i) in locations" :key="i">
-                <v-list-item-icon class="my-0">
+              <v-list-item
+                selectable
+                v-for="(item, i) in locations"
+                :key="i"
+                class="pl-0"
+              >
+                <v-list-item-icon class="pl-2 mr-2">
                   <v-checkbox
                     :input-value="i == location"
-                    class="mt-0"
+                    class="my-0 py-0"
                     hide-details
-                    color="black"
+                    color="primary"
                   ></v-checkbox>
                 </v-list-item-icon>
-                <v-list-item-content class="pt-0">
+                <v-list-item-content class="py-0">
                   <v-list-item-title v-text="item.location"></v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list-item-group>
           </v-list>
-          <!-- <div>
-            
-            <v-select
-              class="mx-2 chosen-select"
-              :items="locations"
-              item-text="location"
-              item-value="id"
-              v-model="locationIds"
-              outlined
-              dense
-              hide-details
-              multiple
-              @change="handleChange"
-            ></v-select>
-          </div> -->
         </v-form>
       </v-card-text>
       <v-card-actions class="pt-0">
@@ -145,4 +135,21 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-list-item::v-deep {
+  border-radius: 3px;
+  &::before {
+    border-radius: 3px !important;
+  }
+  &.v-item--active {
+    background: $highlight-background-color !important;
+    outline: thin solid var(--v-primary-base);
+
+    &::before {
+      background: transparent !important;
+      opacity: 0 !important;
+      border-radius: 3px !important;
+    }
+  }
+}
+</style>

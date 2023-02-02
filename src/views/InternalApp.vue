@@ -376,29 +376,52 @@
       <!--Content-->
       <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
+
         <router-view v-show="!$store.getters.isLoading"></router-view>
-        <v-overlay
-          v-show="$store.getters.isLoading"
-          opacity="0"
-          z-index="0"
-          class="transparent"
-        >
-          <!-- main progress bar -->
-          <v-progress-circular
-            indeterminate
-            color="#f5f5f5"
-            size="62"
-            width="2"
-            class="d-flex align-center justify-center"
-            ><v-img
-              class="d-flex"
-              src="../assets/imgs/load_ico.png"
-              max-height="18px"
-              max-width="24px"
-              style="margin-top: -4px"
-            ></v-img
-          ></v-progress-circular>
-        </v-overlay>
+        <v-fade-transition hide-on-leave>
+          <v-overlay
+            v-show="$store.getters.isLoading"
+            opacity="0"
+            z-index="0"
+            class="transparent"
+          >
+            <!-- page loader -->
+            <div v-if="storeLogo" class="text-center">
+              <v-img
+                class="img-loader"
+                :src="storeLogo"
+                max-height="180px"
+                max-width="400px"
+                contain
+              ></v-img>
+              <!-- <v-progress-circular
+                indeterminate
+                color="black"
+                style="opacity: 0.1"
+                size="30"
+                width="2"
+                class="mt-4"
+              /> -->
+            </div>
+            <v-progress-circular
+              v-if="!storeLogo"
+              indeterminate
+              color="#e8e8e8"
+              size="62"
+              width="2"
+              class="d-flex align-center justify-center"
+            >
+              <v-img
+                class="d-flex"
+                src="../assets/imgs/load_ico.png"
+                max-height="23px"
+                max-width="28px"
+                contain
+                style="margin-top: -2px; margin-left: 1px"
+              ></v-img>
+            </v-progress-circular>
+          </v-overlay>
+        </v-fade-transition>
       </v-main>
       <download-popup></download-popup>
     </template>
@@ -612,7 +635,6 @@ export default Vue.extend({
       // },
     ],
     drawer: false,
-    storeName: localStorage.getItem("storeName") || "",
     messages: [],
     objects: [],
   }),
@@ -620,9 +642,9 @@ export default Vue.extend({
     this.resetSnackbar();
   },
   async mounted() {
-    window.addEventListener("storeName-ls", (event) => {
-      this.storeName = event["detail"].storage;
-    });
+    // window.addEventListener("storeName-ls", (event) => {
+    //   this.storeName = event["detail"].storage;
+    // });
     if (this.storeId) {
       this.setStore(await this.fetchStore());
     }
@@ -781,7 +803,9 @@ export default Vue.extend({
   computed: {
     ...mapGetters([
       "storeId",
+      "storeLogo",
       "isPOEnabled",
+      "storeName",
       "curStoreName",
       "isCalendarEnabled",
     ]),
@@ -815,6 +839,14 @@ export default Vue.extend({
 });
 </script>
 <style lang="scss" scoped>
+.img-loader::v-deep {
+  .v-image__image {
+    background-size: contain;
+    filter: saturate(0);
+    opacity: 0.15;
+    image-rendering: -webkit-optimize-contrast;
+  }
+}
 .primary-menu::v-deep {
   i {
     opacity: 0.45;

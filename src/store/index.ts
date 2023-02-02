@@ -31,6 +31,9 @@ export default new Vuex.Store({
     },
     setStore(state, store) {
       state.store = store;
+      if (!localStorage.getItem("storeName")) {
+        localStorage.setItem("storeName", store.name);
+      }
     },
     setPortalId(state, portalId) {
       state.portalId = portalId;
@@ -74,6 +77,8 @@ export default new Vuex.Store({
     // store
     storeId: (state) => state.storeId,
     store: (state) => state.store,
+    storeName: (state) => (state.store ? state.store.name : ""),
+    storeLogo: (state) => (state.store ? state.store.logo : ""),
     isPOEnabled: (state) => state.store && state.store.isPOEnabled,
     isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
