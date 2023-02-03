@@ -92,10 +92,12 @@ export default new Vuex.Store({
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     curPortalName: (state) =>
       state.portal && state.portal.manufacturer
-        ? state.portal.manufacturer.name :
-        "Global",
+        ? state.portal.manufacturer.name
+        : "Global",
     portalName: (state) =>
-      (state.portal && state.portal.manufacturer ? state.portal.manufacturer.name : ""),
+      state.portal && state.portal.manufacturer
+        ? state.portal.manufacturer.name
+        : "",
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,
 
