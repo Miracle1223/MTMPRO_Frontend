@@ -58,6 +58,7 @@
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
+                  virtualkeyboardpolicy="manual"
                 />
               </div>
             </div>

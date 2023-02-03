@@ -29,6 +29,7 @@
               pattern="[0-9]*"
               style="flex-grow: 0; width: 70px"
               @focus="curInput = $refs.textField1"
+              virtualkeyboardpolicy="manual"
             />
           </div>
           <div class="mr-5"><v-divider vertical></v-divider></div>
@@ -90,6 +91,7 @@
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
+                  virtualkeyboardpolicy="manual"
                 />
               </div>
             </div>

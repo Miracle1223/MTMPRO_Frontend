@@ -22,7 +22,6 @@
           @blur="setFocus"
           virtualkeyboardpolicy="manual"
         />
-        <!-- @focus="checkVirtualKeyboard" -->
         <v-btn
           style="position: absolute; right: 0; margin-top: -42px"
           text
@@ -167,18 +166,6 @@ export default {
     },
   },
   methods: {
-    checkVirtualKeyboard() {
-      // if ("virtualKeyboard" in navigator) {
-      //   alert("supported");
-      // }
-      // // if (this.isIos || this.isMobile) {
-      // if (window.navigator && window.navigator.virtualKeyboard) {
-      //   setTimeout(() => {
-      //     window.navigator.virtualKeyboard.hide();
-      //   }, 500);
-      // }
-      // }
-    },
     setFocus(e) {
       if (this.$el.contains(e.relatedTarget)) {
         this.$refs.textField.$refs.input.focus();
