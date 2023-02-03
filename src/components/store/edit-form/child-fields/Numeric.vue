@@ -20,6 +20,7 @@
           inputmode="decimal"
           pattern="[0-9]*"
           @blur="setFocus"
+          @focus="checkVirtualKeyboard"
         />
         <v-btn
           style="position: absolute; right: 0; margin-top: -42px"
@@ -62,11 +63,7 @@
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
-      <Keypad
-        ref="keypad"
-        @key-pressed="handleKeyPad"
-        v-if="!isMobile && !isIos"
-      />
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
@@ -169,6 +166,13 @@ export default {
     },
   },
   methods: {
+    checkVirtualKeyboard() {
+      if (this.isIos || this.isMobile) {
+        if (window.navigator && window.navigator.virtualKeyboard) {
+          window.navigator.virtualKeyboard.hide();
+        }
+      }
+    },
     setFocus(e) {
       if (this.$el.contains(e.relatedTarget)) {
         this.$refs.textField.$refs.input.focus();
