@@ -167,14 +167,13 @@ export default {
   },
   methods: {
     checkVirtualKeyboard() {
-      if (this.isIos || this.isMobile) {
-        if (window.navigator && window.navigator.virtualKeyboard) {
-          setTimeout(() => {
-            window.navigator.virtualKeyboard.hide();
-            alert();
-          }, 500);
-        }
+      // if (this.isIos || this.isMobile) {
+      if (window.navigator && window.navigator.virtualKeyboard) {
+        setTimeout(() => {
+          window.navigator.virtualKeyboard.hide();
+        }, 500);
       }
+      // }
     },
     setFocus(e) {
       if (this.$el.contains(e.relatedTarget)) {
