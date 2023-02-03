@@ -169,7 +169,10 @@ export default {
     checkVirtualKeyboard() {
       if (this.isIos || this.isMobile) {
         if (window.navigator && window.navigator.virtualKeyboard) {
-          window.navigator.virtualKeyboard.hide();
+          setTimeout(() => {
+            window.navigator.virtualKeyboard.hide();
+            alert();
+          }, 500);
         }
       }
     },
