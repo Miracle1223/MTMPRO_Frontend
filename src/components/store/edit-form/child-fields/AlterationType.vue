@@ -85,11 +85,7 @@
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
-      <Keypad
-        ref="keypad"
-        @key-pressed="handleKeyPad"
-        v-if="!isMobile && !isIos"
-      />
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
