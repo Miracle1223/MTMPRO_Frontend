@@ -507,7 +507,7 @@ $divider: #f1f1f1;
   }
 
   &.xs {
-    bottom: calc(46vh - 28px);
+    bottom: calc(48vh - 28px);
     right: 22px;
 
     &.v-btn--fab {
@@ -583,7 +583,7 @@ $divider: #f1f1f1;
   .container-left {
     margin-top: 0px;
     padding-top: 0px;
-    height: calc(54vh - 46px);
+    height: calc(52vh - 46px);
     min-width: 100% !important;
 
     .stickyHeader {
@@ -629,7 +629,7 @@ $divider: #f1f1f1;
   }
 
   .container-right {
-    height: 46vh;
+    height: 48vh;
     z-index: 2;
     overflow-y: auto;
     position: fixed;
