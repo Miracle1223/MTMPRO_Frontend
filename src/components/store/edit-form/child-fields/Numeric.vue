@@ -167,6 +167,9 @@ export default {
   },
   methods: {
     checkVirtualKeyboard() {
+      if ("virtualKeyboard" in navigator) {
+        alert("supported");
+      }
       // if (this.isIos || this.isMobile) {
       if (window.navigator && window.navigator.virtualKeyboard) {
         setTimeout(() => {
