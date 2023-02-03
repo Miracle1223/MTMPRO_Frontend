@@ -19,6 +19,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
+              virtualkeyboardpolicy="manual"
             />
             <v-btn
               text
@@ -62,6 +63,7 @@
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
               :readonly="isReadonly"
+              virtualkeyboardpolicy="manual"
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
