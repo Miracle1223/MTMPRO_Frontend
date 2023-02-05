@@ -12,9 +12,7 @@
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
               :class="[
-                $vuetify.breakpoint.xsOnly
-                  ? 'd-none grey--text text--darken-1'
-                  : '',
+                $vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : '',
                 bTemplate ? 'input-border show-focus' : '',
               ]"
               :style="!bTemplate ? 'opacity: .54' : ''"
@@ -71,7 +69,7 @@
                   ref="textField2"
                   :class="
                     $vuetify.breakpoint.xsOnly
-                      ? 'd-none grey--text text--darken-1'
+                      ? 'grey--text text--darken-1'
                       : ''
                   "
                   spellcheck="false"
@@ -102,9 +100,7 @@
             <!-- sum field -->
             <v-text-field
               :class="
-                $vuetify.breakpoint.xsOnly
-                  ? 'd-none grey--text text--darken-1'
-                  : ''
+                $vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''
               "
               style="border-bottom: none; opacity: 0.54; width: 72px"
               spellcheck="false"

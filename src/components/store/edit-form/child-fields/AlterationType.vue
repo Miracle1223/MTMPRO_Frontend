@@ -38,7 +38,7 @@
                   ref="textField2"
                   :class="
                     $vuetify.breakpoint.xsOnly
-                      ? 'd-none grey--text text--darken-1'
+                      ? 'grey--text text--darken-1'
                       : ''
                   "
                   spellcheck="false"
