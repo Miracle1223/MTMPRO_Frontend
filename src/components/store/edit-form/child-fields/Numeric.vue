@@ -20,6 +20,7 @@
           inputmode="decimal"
           pattern="[0-9]*"
           @blur="setFocus"
+          virtualkeyboardpolicy="manual"
         />
         <v-btn
           style="position: absolute; right: 0; margin-top: -42px"
@@ -58,15 +59,21 @@
         >
           <v-icon>mdi-plus</v-icon>
         </v-btn> -->
+        <!-- <v-btn
+          icon
+          depressed
+          class="ml-2 my-1"
+          @click="focus"
+          tabindex="6"
+          outlined
+        >
+          Focus
+        </v-btn> -->
       </form>
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
-      <Keypad
-        ref="keypad"
-        @key-pressed="handleKeyPad"
-        v-if="!isMobile && !isIos"
-      />
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
@@ -174,6 +181,14 @@ export default {
         this.$refs.textField.$refs.input.focus();
       }
     },
+    // focus() {
+    //   const activeEl = this.$refs.textField.$refs.input;
+    //   console.log("sssssss");
+    //   activeEl.blur();
+    //   setTimeout(() => {
+    //     activeEl.focus();
+    //   }, 0);
+    // },
     isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;

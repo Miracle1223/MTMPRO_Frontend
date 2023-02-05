@@ -38,7 +38,7 @@
                   ref="textField2"
                   :class="
                     $vuetify.breakpoint.xsOnly
-                      ? 'd-none grey--text text--darken-1'
+                      ? 'grey--text text--darken-1'
                       : ''
                   "
                   spellcheck="false"
@@ -58,6 +58,7 @@
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
+                  virtualkeyboardpolicy="manual"
                 />
               </div>
             </div>
@@ -85,11 +86,7 @@
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
-      <Keypad
-        ref="keypad"
-        @key-pressed="handleKeyPad"
-        v-if="!isMobile && !isIos"
-      />
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">

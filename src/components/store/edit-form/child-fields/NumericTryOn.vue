@@ -12,9 +12,7 @@
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
               :class="[
-                $vuetify.breakpoint.xsOnly
-                  ? 'd-none grey--text text--darken-1'
-                  : '',
+                $vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : '',
                 bTemplate ? 'input-border show-focus' : '',
               ]"
               :style="!bTemplate ? 'opacity: .54' : ''"
@@ -29,6 +27,7 @@
               pattern="[0-9]*"
               style="flex-grow: 0; width: 70px"
               @focus="curInput = $refs.textField1"
+              virtualkeyboardpolicy="manual"
             />
           </div>
           <div class="mr-5"><v-divider vertical></v-divider></div>
@@ -70,7 +69,7 @@
                   ref="textField2"
                   :class="
                     $vuetify.breakpoint.xsOnly
-                      ? 'd-none grey--text text--darken-1'
+                      ? 'grey--text text--darken-1'
                       : ''
                   "
                   spellcheck="false"
@@ -90,6 +89,7 @@
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
+                  virtualkeyboardpolicy="manual"
                 />
               </div>
             </div>
@@ -100,9 +100,7 @@
             <!-- sum field -->
             <v-text-field
               :class="
-                $vuetify.breakpoint.xsOnly
-                  ? 'd-none grey--text text--darken-1'
-                  : ''
+                $vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''
               "
               style="border-bottom: none; opacity: 0.54; width: 72px"
               spellcheck="false"
@@ -140,11 +138,7 @@
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
-      <Keypad
-        ref="keypad"
-        @key-pressed="handleKeyPad"
-        v-if="!isMobile && isIos"
-      />
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
