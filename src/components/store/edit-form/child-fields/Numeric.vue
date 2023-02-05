@@ -59,7 +59,7 @@
         >
           <v-icon>mdi-plus</v-icon>
         </v-btn> -->
-        <v-btn
+        <!-- <v-btn
           icon
           depressed
           class="ml-2 my-1"
@@ -68,7 +68,7 @@
           outlined
         >
           Focus
-        </v-btn>
+        </v-btn> -->
       </form>
     </div>
 
@@ -181,14 +181,14 @@ export default {
         this.$refs.textField.$refs.input.focus();
       }
     },
-    focus() {
-      const activeEl = this.$refs.textField.$refs.input;
-      console.log("sssssss");
-      activeEl.blur();
-      setTimeout(() => {
-        activeEl.focus();
-      }, 0);
-    },
+    // focus() {
+    //   const activeEl = this.$refs.textField.$refs.input;
+    //   console.log("sssssss");
+    //   activeEl.blur();
+    //   setTimeout(() => {
+    //     activeEl.focus();
+    //   }, 0);
+    // },
     isNumber(evt) {
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
