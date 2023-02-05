@@ -59,6 +59,16 @@
         >
           <v-icon>mdi-plus</v-icon>
         </v-btn> -->
+        <v-btn
+          icon
+          depressed
+          class="ml-2 my-1"
+          @click="focus"
+          tabindex="6"
+          outlined
+        >
+          Focus
+        </v-btn>
       </form>
     </div>
 
@@ -170,6 +180,14 @@ export default {
       if (this.$el.contains(e.relatedTarget)) {
         this.$refs.textField.$refs.input.focus();
       }
+    },
+    focus() {
+      const activeEl = this.$refs.textField.$refs.input;
+      console.log("sssssss");
+      activeEl.blur();
+      setTimeout(() => {
+        activeEl.focus();
+      }, 0);
     },
     isNumber(evt) {
       evt = evt ? evt : window.event;
