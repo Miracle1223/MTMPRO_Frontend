@@ -17,7 +17,7 @@ const localRoutes = [
   {
     path: "/",
     name: "home",
-    redirect: "/home",
+    // redirect: "/home",
     // component: Landing,
     // beforeEnter: checkLoginGuard
     beforeEnter: authGuard,
@@ -50,8 +50,8 @@ const localRoutes = [
 const routes = [
   ...localRoutes,
   ...globalRoutes,
-  ...storeRoutes,
   ...manufacturerRoutes,
+  ...storeRoutes,
 ];
 // import InternalApp from "@/views/InternalApp.vue";
 // import PdfGen from "@/views/PdfGen.vue";

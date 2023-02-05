@@ -209,7 +209,7 @@
         </template>
         <!--Manufacturer Menu-->
         <template
-          v-if="($auth.isGlobalAdmin && portalId) || $auth.isManufAdmin"
+          v-else-if="($auth.isGlobalAdmin && portalId) || $auth.isManufAdmin"
         >
           <v-toolbar-items
             v-if="$vuetify.breakpoint.smAndUp"
