@@ -731,6 +731,7 @@ export default Vue.extend({
         returnTo: window.location.origin,
       });
       localStorage.removeItem("storeIdLocal");
+      localStorage.removeItem("portalIdLocal");
       localStorage.removeItem("storeName");
       localStorage.removeItem("orderId");
     },
