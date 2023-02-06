@@ -85,7 +85,7 @@
       </form>
     </div>
 
-    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
