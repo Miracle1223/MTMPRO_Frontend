@@ -24,6 +24,7 @@
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
+              @blur="checkLinkedMeasurement"
               virtualkeyboardpolicy="manual"
               :readonly="isIos"
             />
@@ -442,15 +443,15 @@ export default {
         return true;
       }
       if (this.curInput == this.$refs.textField1) {
+        if (
+          this.bAutoLink &&
+          this.initialVal != this.curValue &&
+          !this.applied &&
+          this.curValue
+        ) {
+          this.applyToEmpty(true);
+        }
         if (this.isReadonly) {
-          if (
-            this.bAutoLink &&
-            this.initialVal != this.curValue &&
-            !this.applied &&
-            this.curValue
-          ) {
-            this.applyToEmpty(true);
-          }
           return true;
         }
         this.$nextTick(() => {
@@ -482,6 +483,16 @@ export default {
         numeric = fractions[key];
       }
       return numeric;
+    },
+    checkLinkedMeasurement() {
+      if (
+        this.bAutoLink &&
+        this.initialVal != this.curValue &&
+        !this.applied &&
+        this.curValue
+      ) {
+        this.applyToEmpty(true);
+      }
     },
   },
 };
