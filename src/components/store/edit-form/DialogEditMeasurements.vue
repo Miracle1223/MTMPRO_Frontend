@@ -740,6 +740,8 @@
                   :class="
                     isDisplaySearch(selectedChildElement)
                       ? 'col-sm-7'
+                      : isGalleryItem
+                      ? 'col-sm-11'
                       : 'col-sm-12'
                   "
                 >
@@ -775,17 +777,46 @@
                 <!-- Search -->
                 <v-fade-transition hide-on-leave>
                   <v-col
-                    v-if="isDisplaySearch(selectedChildElement)"
+                    v-if="
+                      isDisplaySearch(selectedChildElement) ||
+                      (isGalleryItem && $vuetify.breakpoint.smAndUp)
+                    "
                     cols="12"
                     class="flex-row d-flex"
                     :class="
-                      $vuetify.breakpoint.xs ? 'pt-0 mt-n2 pb-5' : 'col-sm-5'
+                      isDisplaySearch(selectedChildElement) &&
+                      $vuetify.breakpoint.xs
+                        ? 'pt-0 mt-n2 pb-5'
+                        : isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndUp
+                        ? 'col-sm-5'
+                        : isDisplaySearch(selectedChildElement) &&
+                          isGalleryItem &&
+                          $vuetify.breakpoint.smAndUp
+                        ? 'col-sm-5'
+                        : isGalleryItem &&
+                          !isDisplaySearch(selectedChildElement) &&
+                          !$vuetify.breakpoint.smAndUp
+                        ? 'col-sm-1'
+                        : ''
                     "
                   >
                     <v-card-text
-                      class="py-0"
+                      class="py-0 d-flex flex-row align-center"
                       :class="$vuetify.breakpoint.xs ? 'px-5' : 'px-2'"
                     >
+                      <!-- Expand gallery button -->
+                      <div
+                        v-if="isGalleryItem && $vuetify.breakpoint.smAndUp"
+                        class="d-flex mt-3"
+                        :class="
+                          isDisplaySearch(selectedChildElement) ? 'mr-5' : ''
+                        "
+                      >
+                        <v-btn icon plain @click="openGallery()"
+                          ><v-icon size="32">mdi-overscan</v-icon></v-btn
+                        >
+                      </div>
                       <!-- Search Option Field -->
                       <div
                         :class="
@@ -1108,6 +1139,7 @@ export default {
       "isLinkedEnabled",
       "isLogicField",
       "ongoingCustomer",
+      "isGalleryEnabled",
     ]),
     filteredLengths() {
       // const searchLength = this.searchLength.toLowerCase();
@@ -1138,6 +1170,20 @@ export default {
             disabled: false,
           };
         });
+    },
+    isGalleryItem() {
+      const field = this.selectedChildElement;
+      if (!field || !this.isGalleryEnabled) {
+        return false;
+      }
+      if (
+        field.inputType != "SINGLE_SELECT" &&
+        field.inputType != "MULTI_SELECT"
+      ) {
+        return false;
+      }
+      const arr = (field.extra || "").split(",");
+      return arr[0] == "gallery";
     },
     checkFormRequired() {
       this.refreshRequired;
