@@ -309,7 +309,7 @@
                           ).length
                         "
                       >
-                        <div class="py-1">
+                        <div class="pa-2">
                           <form autocomplete="off">
                             <v-text-field
                               v-model="searchTemplates[index]"
@@ -317,14 +317,13 @@
                               dense
                               clearable
                               hide-details
-                              solo
-                              flat
+                              outlined
                               prepend-inner-icon="mdi-magnify"
                               placeholder="Search Templates"
                             ></v-text-field>
                           </form>
                         </div>
-                        <v-divider></v-divider>
+                        <!-- <v-divider></v-divider> -->
                         <v-list
                           dense
                           class="scrollable custom-scroll"
