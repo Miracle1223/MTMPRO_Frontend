@@ -538,6 +538,9 @@ export default {
           lockGarmentIds.push(obj.garmentId);
         }
         garments.push(obj);
+        if (el.manufacturer.portals && el.manufacturer.portals.length) {
+          return;
+        }
         const getEmail = this.manufMails.filter(
           (ele) => ele.manu.id === el.manufacturer.id
         );
@@ -582,6 +585,7 @@ export default {
 
       const uniqueManu = [...new Set(toEmails.map((item) => item.manufId))]; // [ 'A', 'B']
 
+      console.log(uniqueManu);
       for (const data of uniqueManu) {
         let filteredGarments = [];
         garments.forEach((garment) => {

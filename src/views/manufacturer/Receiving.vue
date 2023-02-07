@@ -965,7 +965,7 @@ import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.
 
 export default {
   mixins: [mixin, checkApp],
-  name: "Garments",
+  name: "Receiving",
   components: {
     GarmentStatusTimeline,
     GarmentStatusList,

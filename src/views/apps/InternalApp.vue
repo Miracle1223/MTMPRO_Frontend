@@ -705,8 +705,15 @@ export default Vue.extend({
     if (this.storeId) {
       this.setStore(await this.fetchStore());
     }
+    if (this.portalId) {
+      this.setPortal(await this.fetchPortal());
+    }
 
-    if (!this.$auth.isManufAdmin) {
+    if (this.$auth.isManufAdmin) {
+      LogRocket.identify(this.getLogRocketName(), {
+        portalId: this.portalId,
+      });
+    } else {
       LogRocket.identify(this.getLogRocketName(), {
         storeId: this.storeId,
       });
@@ -720,7 +727,7 @@ export default Vue.extend({
     this.detectAdblocker();
   },
   methods: {
-    ...mapActions(["setStore"]),
+    ...mapActions(["setStore", "setPortal"]),
     openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
@@ -810,6 +817,15 @@ export default Vue.extend({
         return null;
       }
     },
+    async fetchPortal() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/${vm.portalId}`);
+        return resp.data;
+      } catch (error) {
+        return null;
+      }
+    },
     getLogRocketName() {
       return (
         this.curStoreName +
@@ -827,11 +843,15 @@ export default Vue.extend({
       );
     },
     getRole() {
-      return this.$auth.user["https://api.mtmpro.com/roles"].includes(
-        "mtmproStoreAdmin"
-      )
-        ? "admin"
-        : "non-admin";
+      if (this.$auth.isGlobalAdmin) {
+        return "global-admin";
+      } else if (this.$auth.isStoreAdmin || this.$auth.isStoreOwner) {
+        return "store-admin";
+      } else if (this.$auth.isManufAdmin) {
+        return "manufacturer-admin";
+      } else {
+        return "non-admin";
+      }
     },
     loadUsetifulScript() {
       (function (w, d, s) {
@@ -896,6 +916,13 @@ export default Vue.extend({
         this.setStore(null);
       } else {
         this.setStore(await this.fetchStore());
+      }
+    },
+    async portalId(v) {
+      if (v == null) {
+        this.setPortal(null);
+      } else {
+        this.setPortal(await this.fetchPortal());
       }
     },
   },
