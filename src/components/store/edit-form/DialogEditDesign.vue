@@ -60,6 +60,7 @@
           offset-y
           transition="slide-y-transition"
           max-width="300px"
+          open-on-hover
         >
           <template v-slot:activator="{ on, attrs }">
             <v-btn dark v-bind="attrs" v-on="on" text class="toolbar-btn mr-4"
@@ -541,8 +542,8 @@
                 $vuetify.breakpoint.xs
                   ? 'ma-0 rounded-0'
                   : $vuetify.breakpoint.sm
-                  ? 'mt-5 mx-5'
-                  : 'mt-6 mx-10'
+                  ? 'mt-5 mx-5 pl-6'
+                  : 'mt-6 mx-10 pl-4'
               "
             >
               <v-row>
@@ -563,142 +564,165 @@
                       $vuetify.breakpoint.xs ? 'pt-4 pb-1 px-5' : 'pb-0 px-2'
                     "
                   >
-                    <div class="text-capitalize">
+                    <div
+                      class="text-capitalize"
+                      v-if="selectedChildElement.name"
+                    >
                       {{ selectedChildElement.name }}
                     </div>
                   </v-card-title>
                   <!-- manf code -->
-                  <v-card-subtitle
-                    :class="
-                      $vuetify.breakpoint.xs
-                        ? 'pt-2 pb-0 px-5'
-                        : 'pt-4 pb-0 px-2'
+                  <v-fade-transition hide-on-leave>
+                    <v-card-subtitle
+                      v-if="(garment && garment.showManuCode) || showManuCode"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-2 pb-0 px-5'
+                          : 'pt-4 pb-0 px-2'
+                      "
+                      class="manf-code"
+                    >
+                      <div style="margin-left: 3px">
+                        {{ selectedChildElement.mfCode }}
+                      </div>
+                    </v-card-subtitle>
+                  </v-fade-transition>
+                </v-col>
+
+                <!-- search -->
+                <v-fade-transition hide-on-leave>
+                  <v-col
+                    v-if="
+                      isDisplaySearch(selectedChildElement) ||
+                      (isGalleryItem && $vuetify.breakpoint.smAndUp)
                     "
-                    class="manf-code"
-                    v-if="(garment && garment.showManuCode) || showManuCode"
+                    cols="12"
+                    class="flex-row d-flex"
+                    :class="
+                      isDisplaySearch(selectedChildElement) &&
+                      $vuetify.breakpoint.xs
+                        ? 'pt-0 mt-n2 pb-5'
+                        : isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndUp
+                        ? 'col-sm-5'
+                        : isDisplaySearch(selectedChildElement) &&
+                          isGalleryItem &&
+                          $vuetify.breakpoint.smAndUp
+                        ? 'col-sm-5'
+                        : isGalleryItem &&
+                          !isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndUp
+                        ? 'col-sm-1'
+                        : ''
+                    "
                   >
-                    <div style="margin-left: 3px">
-                      {{ selectedChildElement.mfCode }}
-                    </div>
-                  </v-card-subtitle>
-                </v-col>
-                <v-col
-                  v-if="
-                    isDisplaySearch(selectedChildElement) ||
-                    (isGalleryItem && $vuetify.breakpoint.smAndUp)
-                  "
-                  cols="12"
-                  class="flex-row d-flex"
-                  :class="
-                    isDisplaySearch(selectedChildElement) &&
-                    $vuetify.breakpoint.xs
-                      ? 'pt-0 mt-n2 pb-5'
-                      : isDisplaySearch(selectedChildElement) &&
-                        $vuetify.breakpoint.smAndUp
-                      ? 'col-sm-5'
-                      : isGalleryItem && $vuetify.breakpoint.smAndUp
-                      ? 'col-sm-1'
-                      : ''
-                  "
-                >
-                  <v-card-text
-                    class="py-0"
-                    :class="$vuetify.breakpoint.xs ? 'px-5' : 'px-2'"
-                  >
-                    <!-- Expand gallery button -->
-                    <!-- <div
-                      v-if="isGalleryItem && $vuetify.breakpoint.smAndUp"
-                      class="d-flex"
-                      :class="
-                        isDisplaySearch(selectedChildElement) ? 'mr-5' : ''
-                      "
+                    <v-card-text
+                      class="py-0 d-flex flex-row align-center"
+                      :class="$vuetify.breakpoint.xs ? 'px-5' : 'px-2'"
                     >
-                      <v-btn icon plain @click="openGallery()"
-                        ><v-icon size="32">mdi-overscan</v-icon></v-btn
-                      >
-                    </div> -->
-                    <!-- Search Option Field -->
-                    <div
-                      :class="
-                        $vuetify.breakpoint.xsOnly
-                          ? 'pt-4 pb-0'
-                          : $vuetify.breakpoint.smAndUp &&
-                            selectedChildElement.mfCode != ''
-                          ? 'justify-end pb-3'
-                          : 'justify-end pb-0'
-                      "
-                      class="d-flex align-end h-100 w-100"
-                    >
-                      <v-text-field
-                        :dense="$vuetify.breakpoint.xsOnly"
-                        :style="
-                          $vuetify.breakpoint.xs
-                            ? 'min-width:100%'
-                            : 'max-width:180px'
+                      <!-- Expand gallery button -->
+                      <div
+                        v-if="isGalleryItem && $vuetify.breakpoint.smAndUp"
+                        class="d-flex mt-3"
+                        :class="
+                          isDisplaySearch(selectedChildElement) ? 'mr-5' : ''
                         "
-                        outlined
-                        :autofocus="!isIos && !isMobile"
-                        placeholder="Search Options"
-                        v-model="search"
-                        hide-details
-                        class="search-options d-flex"
-                        prepend-inner-icon="mdi-magnify"
-                      ></v-text-field>
-                    </div>
-                  </v-card-text>
-                </v-col>
+                      >
+                        <v-btn icon plain @click="openGallery()"
+                          ><v-icon size="32">mdi-overscan</v-icon></v-btn
+                        >
+                      </div>
+                      <!-- Search Option Field -->
+                      <div
+                        :class="
+                          $vuetify.breakpoint.xsOnly
+                            ? 'pt-4 pb-0'
+                            : $vuetify.breakpoint.smAndUp &&
+                              selectedChildElement.mfCode != ''
+                            ? 'justify-end pb-3'
+                            : 'justify-end pb-0'
+                        "
+                        class="d-flex align-end h-100 w-100"
+                        v-if="isDisplaySearch(selectedChildElement)"
+                      >
+                        <v-text-field
+                          :dense="$vuetify.breakpoint.xsOnly"
+                          :style="
+                            $vuetify.breakpoint.xs
+                              ? 'min-width:100%'
+                              : 'max-width:180px'
+                          "
+                          outlined
+                          :autofocus="!isIos && !isMobile"
+                          placeholder="Search Options"
+                          v-model="search"
+                          hide-details
+                          class="search-options d-flex"
+                          prepend-inner-icon="mdi-magnify"
+                        ></v-text-field>
+                      </div>
+                    </v-card-text>
+                  </v-col>
+                </v-fade-transition>
               </v-row>
 
               <!-- Hint -->
-              <v-card-text
-                v-if="
-                  selectedChildElement.hint && isShowHint(selectedChildElement)
-                "
-                :class="
-                  $vuetify.breakpoint.xs
-                    ? 'pt-1 px-5 pb-4'
-                    : 'pt-7 px-3 pb-0 mb-n1'
-                "
-                ><v-icon size="18" class="mr-2" style="margin-top: -2px"
-                  >mdi-information-outline</v-icon
-                >{{ selectedChildElement.hint }}</v-card-text
-              >
+              <v-fade-transition hide-on-leave>
+                <v-card-text
+                  v-if="
+                    selectedChildElement.hint &&
+                    isShowHint(selectedChildElement)
+                  "
+                  :class="
+                    $vuetify.breakpoint.xs
+                      ? 'pt-1 px-5 pb-4'
+                      : 'pt-7 px-3 pb-0 mb-n1'
+                  "
+                  ><v-icon size="18" class="mr-2" style="margin-top: -2px"
+                    >mdi-information-outline</v-icon
+                  >{{ selectedChildElement.hint }}</v-card-text
+                >
+              </v-fade-transition>
+
               <!-- Child Field -->
               <v-card-text
                 :class="$vuetify.breakpoint.xs ? 'px-6 pt-0' : 'ma-0 px-3 pt-3'"
               >
-                <component
-                  v-if="showComponent"
-                  ref="curComponent"
-                  :is="isComponent"
-                  :item="selectedChildElement"
-                  :unit="
-                    selectedChildElement.header == 'fabric'
-                      ? fabric_unit
-                      : fabric_unit2
-                  "
-                  @update="updateItem"
-                  @beforeExit="saveIndividual"
-                  @focus="istaf = true"
-                  @blur="istaf = false"
-                  :showManuCode="
-                    (garment && garment.showManuCode) || showManuCode
-                  "
-                  @next="nextItem()"
-                  :showName="
-                    garment && garment.form && garment.form.manufacturer
-                      ? garment.form.manufacturer.showName
-                      : ''
-                  "
-                  :search="search"
-                  :bTemplate="templateMode"
-                  :bAutoNext="bAutoNextStyle"
-                  :isMobile="isMobile"
-                  :isIos="isIos"
-                />
+                <v-fade-transition leave-absolute>
+                  <component
+                    v-if="showComponent"
+                    ref="curComponent"
+                    :is="isComponent"
+                    :item="selectedChildElement"
+                    :unit="
+                      selectedChildElement.header == 'fabric'
+                        ? fabric_unit
+                        : fabric_unit2
+                    "
+                    @update="updateItem"
+                    @beforeExit="saveIndividual"
+                    @focus="istaf = true"
+                    @blur="istaf = false"
+                    :showManuCode="
+                      (garment && garment.showManuCode) || showManuCode
+                    "
+                    @next="nextItem()"
+                    :showName="
+                      garment && garment.form && garment.form.manufacturer
+                        ? garment.form.manufacturer.showName
+                        : ''
+                    "
+                    :search="search"
+                    :bTemplate="templateMode"
+                    :bAutoNext="bAutoNextStyle"
+                    :isMobile="isMobile"
+                    :isIos="isIos"
+                  />
+                </v-fade-transition>
               </v-card-text>
             </v-card>
           </div>
+
           <div v-else>Please select an item</div>
         </v-col>
 
@@ -715,25 +739,23 @@
         >
           <v-btn
             class="prev"
-            fab
             large
             color="white"
-            elevation="3"
+            elevation="1"
             @click="previousItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="28" color="primary">mdi-chevron-up</v-icon>
+            <v-icon size="28">mdi-chevron-up</v-icon>
           </v-btn>
           <v-btn
             class="next"
-            fab
             large
             color="white"
-            elevation="3"
+            elevation="1"
             @click="nextItem()"
             v-ripple="{ class: `primary--text`, center: true }"
           >
-            <v-icon size="28" color="primary">mdi-chevron-down</v-icon>
+            <v-icon size="28">mdi-chevron-down</v-icon>
           </v-btn>
         </div>
       </v-row>
@@ -914,6 +936,12 @@ export default {
     isGalleryItem() {
       const field = this.selectedChildElement;
       if (!field || !this.isGalleryEnabled) {
+        return false;
+      }
+      if (
+        field.inputType != "SINGLE_SELECT" &&
+        field.inputType != "MULTI_SELECT"
+      ) {
         return false;
       }
       const arr = (field.extra || "").split(",");

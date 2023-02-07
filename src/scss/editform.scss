@@ -448,6 +448,10 @@ $divider: #f1f1f1;
   position: absolute;
   touch-action: manipulation; //disables zoom on double-tap
 
+  i {
+    color: #d3d3d3 !important;
+  }
+
   &::after {
     //prevents actions from tapping surrounding area
     content: "";
@@ -463,51 +467,67 @@ $divider: #f1f1f1;
   }
 
   &.lg {
-    // bottom: 40px;
-    // left: calc(41.6666666667% + 34px);
-    // display: block;
-
-    // &.v-btn--fab {
-    //   height: 60px;
-    //   width: 60px;
-    // }
-    // &.next {
-    // margin-left: 16px;
-    // float: left;
-    // }
-    bottom: 100px;
-    right: 30px;
+    top: 170px;
+    left: calc(41.6666666667% - 6px);
+    display: block;
+    top: 200px;
     display: flex;
     flex-direction: column;
+    width: fit-content;
 
-    &.v-btn--fab {
-      height: 56px;
-      width: 56px;
+    >.next,
+    .prev {
+      height: 40px !important;
+      width: 38px !important;
+      border-radius: 6px !important;
+      box-shadow: #fff !important;
+      min-width: 38px;
     }
 
     .prev {
-      margin-bottom: 20px;
+      margin-bottom: 10px;
     }
   }
 
+  // &.sm {
+  //   bottom: 250px;
+  //   right: 30px;
+  //   display: flex;
+  //   flex-direction: column;
+
+  //   &.v-btn--fab {
+  //     height: 56px;
+  //     width: 56px;
+  //   }
+
+  //   .prev {
+  //     margin-bottom: 20px;
+  //   }
   &.sm {
-    bottom: 250px;
-    right: 30px;
+    top: 170px;
+    left: calc(41.6666666667% - 6px);
+    display: block;
+    top: 200px;
     display: flex;
     flex-direction: column;
+    width: fit-content;
 
-    &.v-btn--fab {
-      height: 56px;
-      width: 56px;
+    >.next,
+    .prev {
+      height: 40px !important;
+      width: 38px !important;
+      border-radius: 6px !important;
+      box-shadow: #fff !important;
+      min-width: 38px;
     }
 
     .prev {
-      margin-bottom: 20px;
+      margin-bottom: 10px;
     }
   }
 
   &.xs {
-    bottom: calc(46vh - 28px);
+    bottom: calc(48vh - 28px);
     right: 22px;
 
     &.v-btn--fab {
@@ -583,7 +603,7 @@ $divider: #f1f1f1;
   .container-left {
     margin-top: 0px;
     padding-top: 0px;
-    height: calc(54vh - 46px);
+    height: calc(52vh - 46px);
     min-width: 100% !important;
 
     .stickyHeader {
@@ -629,7 +649,7 @@ $divider: #f1f1f1;
   }
 
   .container-right {
-    height: 46vh;
+    height: 48vh;
     z-index: 2;
     overflow-y: auto;
     position: fixed;

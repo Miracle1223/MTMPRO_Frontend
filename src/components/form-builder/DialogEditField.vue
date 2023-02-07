@@ -430,8 +430,7 @@
                 >
                   <template v-slot:label>
                     <div>
-                      Edit the allowance when creating templates, but show
-                      allowance as read-only when editing garments.
+                      Apply the allowance with a template, and make it read-only
                       <v-tooltip bottom max-width="350">
                         <template v-slot:activator="{ on }">
                           <v-icon
@@ -443,10 +442,11 @@
                           >
                         </template>
                         <span
-                          >This function can be used to apply fit sizes, such as
-                          'Slim', 'Loose', etc. with a Measurement Template.
-                          Allowances are added in the template, and cannot be
-                          edited when applied to a customer's measurements.
+                          >This is helpful when applying fit sizes with a
+                          template, such as 'Slim', 'Loose', etc. Allowances are
+                          created and saved in the template, and when the
+                          template is applied, the allowance value cannot be
+                          edited.
                         </span>
                       </v-tooltip>
                     </div>

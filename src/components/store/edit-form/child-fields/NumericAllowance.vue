@@ -16,9 +16,16 @@
               flat
               hide-details
               class="input-border show-focus"
+              :class="
+                isIos && curInput == $refs.textField1
+                  ? 'v-input--is-focused'
+                  : ''
+              "
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
+              virtualkeyboardpolicy="manual"
+              :readonly="isIos"
             />
             <v-btn
               text
@@ -61,7 +68,13 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
-              :readonly="isReadonly"
+              :readonly="isReadonly || isIos"
+              :class="
+                isIos && curInput == $refs.textField2
+                  ? 'v-input--is-focused'
+                  : ''
+              "
+              virtualkeyboardpolicy="manual"
             />
           </v-col>
           <v-col class="d-flex justify-center align-center">
@@ -105,11 +118,7 @@
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
-      <Keypad
-        ref="keypad"
-        @key-pressed="handleKeyPad"
-        v-if="!isMobile && !isIos"
-      />
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
