@@ -1,5 +1,5 @@
 <template>
-  <div style="z-index: 2">
+  <div style="z-index: 2" class="ml-1">
     <v-checkbox
       id="checkbox"
       v-model="switchToggle"

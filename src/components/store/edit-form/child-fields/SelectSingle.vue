@@ -33,51 +33,51 @@
               :class="$vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2'"
             >
               <!-- checkmark -->
-              <v-slide-y-reverse-transition>
-                <div
-                  v-if="index === settings"
-                  style="position: absolute; top: 4px; left: 4px; z-index: 2"
-                >
-                  <div class="d-flex align-center justify-center">
-                    <v-icon
-                      class="d-flex"
-                      size="26"
-                      color="primary"
-                      style="left: 5px; margin-top: 5px; z-index: 2"
-                      >mdi-check-circle
-                    </v-icon>
-                    <v-icon
-                      size="23"
-                      color="white"
-                      style="
-                        position: absolute;
-                        left: 6px;
-                        margin-top: 6px;
-                        z-index: 1;
-                      "
-                      >mdi-circle
-                    </v-icon>
-
-                    <v-progress-circular
-                      v-if="index === settings"
-                      class="d-flex timer-progress"
-                      size="37"
-                      width="9"
-                      color="custom"
-                      :value="rProgress"
-                      rotate="270"
-                      style="
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        margin-top: 0;
-                        z-index: 0;
-                      "
-                    >
-                    </v-progress-circular>
-                  </div>
+              <!-- <v-slide-y-reverse-transition> -->
+              <div
+                v-if="index === settings"
+                style="position: absolute; top: 4px; left: 4px; z-index: 2"
+              >
+                <div class="d-flex align-center justify-center">
+                  <v-icon
+                    class="d-flex"
+                    size="26"
+                    color="primary"
+                    style="left: 5px; margin-top: 5px; z-index: 2"
+                    >mdi-check-circle
+                  </v-icon>
+                  <v-icon
+                    size="23"
+                    color="white"
+                    style="
+                      position: absolute;
+                      left: 6px;
+                      margin-top: 6px;
+                      z-index: 1;
+                    "
+                    >mdi-circle
+                  </v-icon>
+                  <!-- Circular Progress -->
+                  <!-- <v-progress-circular
+                    v-if="index === settings"
+                    class="d-flex timer-progress"
+                    size="37"
+                    width="9"
+                    color="custom"
+                    :value="rProgress"
+                    rotate="270"
+                    style="
+                      position: absolute;
+                      top: 0;
+                      left: 0;
+                      margin-top: 0;
+                      z-index: 0;
+                    "
+                  >
+                  </v-progress-circular> -->
                 </div>
-              </v-slide-y-reverse-transition>
+              </div>
+              <!-- </v-slide-y-reverse-transition> -->
               <!-- Adjust imge height based on sm md lg -->
               <div
                 style="background-size: contain; background-position: center"
@@ -122,13 +122,13 @@
                     <span v-if="applied">Link Applied</span>
                     <span v-else>Apply Link</span>
                     <v-icon v-if="applied" size="17" right
-                      >mdi-checkbox-multiple-marked-outline</v-icon
+                      >mdi-checkbox-multiple-marked</v-icon
                     >
                     <v-icon
                       v-else-if="!$vuetify.breakpoint.smOnly"
                       size="17"
                       right
-                      >mdi-diversify</v-icon
+                      >mdi-link-box-variant</v-icon
                     >
                   </v-btn>
                 </div>
@@ -163,7 +163,8 @@
                     color="primary"
                     style="z-index: 2; position: relative"
                   ></v-checkbox>
-                  <div class="d-flex" style="position: absolute">
+                  <!-- Circular Progress -->
+                  <!-- <div class="d-flex" style="position: absolute">
                     <v-progress-circular
                       v-if="index === settings"
                       class="timer-progress"
@@ -175,7 +176,7 @@
                       :value="rProgress"
                     >
                     </v-progress-circular>
-                  </div>
+                  </div> -->
                 </div>
               </v-list-item-action>
               <v-list-item-content>
@@ -298,17 +299,18 @@ export default {
   },
   mounted() {
     this.setDefault();
+    //TIMER
     this.timer = setInterval(() => {
       if (!this.bAutoNext) {
         return;
       }
       if (this.startTimer) {
-        this.progress += 2.5;
+        this.progress += 15; //2.5
       }
       if (this.progress > 100) {
         this.$emit("next");
       }
-    }, 50);
+    }, 50); //3.8actual timer
   },
   beforeDestroy() {
     if (typeof this.settings !== "number") {
