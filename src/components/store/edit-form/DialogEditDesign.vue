@@ -611,7 +611,7 @@
                         ? 'col-sm-5'
                         : isGalleryItem &&
                           !isDisplaySearch(selectedChildElement) &&
-                          !$vuetify.breakpoint.smAndUp
+                          $vuetify.breakpoint.smAndUp
                         ? 'col-sm-1'
                         : ''
                     "
@@ -643,6 +643,7 @@
                             : 'justify-end pb-0'
                         "
                         class="d-flex align-end h-100 w-100"
+                        v-if="isDisplaySearch(selectedChildElement)"
                       >
                         <v-text-field
                           :dense="$vuetify.breakpoint.xsOnly"
