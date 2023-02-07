@@ -39,7 +39,7 @@ export const useAuth0 = ({
       };
     },
     methods: {
-      ...mapActions(["setStoreId"]),
+      ...mapActions(["setStoreId", "setPortalId"]),
 
       /** Authenticates the user using a popup window */
       async loginWithPopup(o) {

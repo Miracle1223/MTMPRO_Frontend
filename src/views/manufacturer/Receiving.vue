@@ -874,11 +874,11 @@
         multiple
         @lock-confirm="lockSelectedGarment"
       />
-      <GarmentStatusTimeline
+      <!-- <GarmentStatusTimeline
         ref="garmentStatusTimeline"
         :lockGarment="lockGarmentForTimeline"
         @fetch-data="fetchGarment"
-      />
+      /> -->
       <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
       <!-- full screen dialog for Review And Lock -->
       <review-and-lock
@@ -912,7 +912,7 @@ import {
   invalidStatus,
   LONG_TAP_TIMEOUT,
 } from "@/utils/utils";
-import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+// import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
@@ -932,7 +932,7 @@ export default {
   mixins: [mixin, checkApp],
   name: "Receiving",
   components: {
-    GarmentStatusTimeline,
+    // GarmentStatusTimeline,
     GarmentStatusList,
     CustomerPreviewCard,
     DialogUpdateStatus,
@@ -1509,7 +1509,7 @@ export default {
       try {
         vm.isLoading = true;
         const resp = await vm.$http.post(
-          "/garment/store/" + parseInt(vm.storeId),
+          "/garment/portal/" + parseInt(vm.storeId),
           {
             options: vm.options,
             extra: vm.extraOptions,
