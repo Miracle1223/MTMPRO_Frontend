@@ -21,6 +21,7 @@
           pattern="[0-9]*"
           @blur="setFocus"
           virtualkeyboardpolicy="manual"
+          :readonly="isIos"
         />
         <v-btn
           style="position: absolute; right: 0; margin-top: -42px"

@@ -20,6 +20,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
               virtualkeyboardpolicy="manual"
+              :readonly="isIos"
             />
             <v-btn
               text
@@ -62,7 +63,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
-              :readonly="isReadonly"
+              :readonly="isReadonly || isIos"
               virtualkeyboardpolicy="manual"
             />
           </v-col>

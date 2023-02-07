@@ -7,7 +7,7 @@
             <v-card-subtitle class="caps pa-0">Try-on</v-card-subtitle>
             <v-text-field
               class="mt-9"
-              :readonly="!bTemplate"
+              :readonly="!bTemplate || isIos"
               :disabled="!bTemplate"
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
@@ -84,7 +84,7 @@
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
                   style="max-width: 84px"
-                  :readonly="bTemplate"
+                  :readonly="bTemplate || isIos"
                   :disabled="bTemplate"
                   clearable
                   @blur="setFocus"
