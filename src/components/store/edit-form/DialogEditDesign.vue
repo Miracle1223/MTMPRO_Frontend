@@ -550,11 +550,9 @@
                 <v-col
                   cols="12"
                   :class="
-                    isGalleryItem && isDisplaySearch(selectedChildElement)
+                    isDisplaySearch(selectedChildElement)
                       ? 'col-sm-7'
-                      : !isGalleryItem && isDisplaySearch(selectedChildElement)
-                      ? 'col-sm-7'
-                      : isGalleryItem && !isDisplaySearch(selectedChildElement)
+                      : isGalleryItem
                       ? 'col-sm-11'
                       : 'col-sm-12'
                   "
@@ -937,6 +935,12 @@ export default {
     isGalleryItem() {
       const field = this.selectedChildElement;
       if (!field || !this.isGalleryEnabled) {
+        return false;
+      }
+      if (
+        field.inputType != "SINGLE_SELECT" &&
+        field.inputType != "MULTI_SELECT"
+      ) {
         return false;
       }
       const arr = (field.extra || "").split(",");
