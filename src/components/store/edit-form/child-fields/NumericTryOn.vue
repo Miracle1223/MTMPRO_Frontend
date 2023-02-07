@@ -1,21 +1,26 @@
 <template>
-  <div :class="$vuetify.breakpoint.xsOnly ? 'pt-0' : 'pt-3'">
+  <div :class="$vuetify.breakpoint.xsOnly ? 'pt-5' : 'pt-3'">
     <div :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'">
       <form autocomplete="off">
         <div class="d-flex flex-row mb-10" style="max-width: 448px">
-          <div class="d-flex flex-column" style="width: 130px; height: 170px">
+          <div
+            class="d-flex flex-column"
+            style="width: 130px"
+            :style="
+              $vuetify.breakpoint.xsOnly ? 'height: 110px' : 'height: 170px'
+            "
+          >
             <v-card-subtitle class="caps pa-0">Try-on</v-card-subtitle>
             <v-text-field
               class="mt-9"
-              :readonly="!bTemplate"
+              :readonly="!bTemplate || isIos"
               :disabled="!bTemplate"
               ref="textField1"
               :autofocus="$vuetify.breakpoint.smAndUp"
               :class="[
-                $vuetify.breakpoint.xsOnly
-                  ? 'd-none grey--text text--darken-1'
-                  : '',
+                $vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : '',
                 bTemplate ? 'input-border show-focus' : '',
+                isIos ? 'v-input--is-focused' : '',
               ]"
               :style="!bTemplate ? 'opacity: .54' : ''"
               spellcheck="false"
@@ -29,9 +34,12 @@
               pattern="[0-9]*"
               style="flex-grow: 0; width: 70px"
               @focus="curInput = $refs.textField1"
+              virtualkeyboardpolicy="manual"
             />
           </div>
-          <div class="mr-5"><v-divider vertical></v-divider></div>
+          <div :class="$vuetify.breakpoint.xsOnly ? 'mx-2' : 'mx-5'">
+            <v-divider vertical></v-divider>
+          </div>
           <div class="d-flex flex-column px-2" style="width: 300px">
             <v-card-subtitle class="caps pa-0 pb-5">Adjust</v-card-subtitle>
             <div class="d-flex" :style="bTemplate ? 'opacity: .5' : ''">
@@ -47,7 +55,10 @@
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
                 >
-                  <v-icon left>mdi-plus</v-icon>Increase</v-btn
+                  <v-icon :left="$vuetify.breakpoint.smAndUp">mdi-plus</v-icon
+                  ><span v-if="$vuetify.breakpoint.smAndUp"
+                    >Increase</span
+                  ></v-btn
                 >
                 <v-btn
                   large
@@ -61,18 +72,20 @@
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"
                 >
-                  <v-icon left>mdi-minus</v-icon>Decrease
+                  <v-icon :left="$vuetify.breakpoint.smAndUp">mdi-minus</v-icon
+                  ><span v-if="$vuetify.breakpoint.smAndUp">Decrease</span>
                 </v-btn>
               </div>
               <div class="mt-4 ml-4">
                 <v-text-field
                   autofocus
                   ref="textField2"
-                  :class="
+                  :class="[
                     $vuetify.breakpoint.xsOnly
-                      ? 'd-none grey--text text--darken-1'
-                      : ''
-                  "
+                      ? 'grey--text text--darken-1'
+                      : '',
+                    isIos ? 'v-input--is-focused' : '',
+                  ]"
                   spellcheck="false"
                   v-on:keydown.enter.prevent
                   v-model="numeric2"
@@ -85,24 +98,25 @@
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
                   style="max-width: 84px"
-                  :readonly="bTemplate"
+                  :readonly="bTemplate || isIos"
                   :disabled="bTemplate"
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
+                  virtualkeyboardpolicy="manual"
                 />
               </div>
             </div>
           </div>
-          <div class="mr-5"><v-divider vertical></v-divider></div>
-          <div class="d-flex flex-column ml-1" style="hieght: 100%">
+          <div :class="$vuetify.breakpoint.xsOnly ? 'mx-2' : 'mx-5'">
+            <v-divider vertical></v-divider>
+          </div>
+          <div class="d-flex flex-column ml-1" style="height: 100%">
             <v-card-subtitle class="caps pa-0">Final</v-card-subtitle>
             <!-- sum field -->
             <v-text-field
               :class="
-                $vuetify.breakpoint.xsOnly
-                  ? 'd-none grey--text text--darken-1'
-                  : ''
+                $vuetify.breakpoint.xsOnly ? 'grey--text text--darken-1' : ''
               "
               style="border-bottom: none; opacity: 0.54; width: 72px"
               spellcheck="false"
@@ -139,12 +153,8 @@
       </form>
     </div>
 
-    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
-      <Keypad
-        ref="keypad"
-        @key-pressed="handleKeyPad"
-        v-if="!isMobile && isIos"
-      />
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
+      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">

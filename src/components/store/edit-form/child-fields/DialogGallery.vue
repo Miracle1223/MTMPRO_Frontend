@@ -6,7 +6,7 @@
     fullscreen
     content-class="overflow"
   >
-    <v-card v-if="field" color="secondary">
+    <v-card v-if="field">
       <v-card-title
         class="title d-flex flex-row justify-space-between"
         :class="
