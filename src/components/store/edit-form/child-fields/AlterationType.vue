@@ -36,11 +36,12 @@
                 <v-text-field
                   autofocus
                   ref="textField2"
-                  :class="
+                  :class="[
                     $vuetify.breakpoint.xsOnly
                       ? 'grey--text text--darken-1'
-                      : ''
-                  "
+                      : '',
+                    isIos ? 'v-input--is-focused' : '',
+                  ]"
                   spellcheck="false"
                   v-on:keydown.enter.prevent
                   v-model="numeric"

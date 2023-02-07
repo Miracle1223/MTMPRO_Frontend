@@ -1204,7 +1204,7 @@ export default {
                 selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
                 sortOrder: 0,
                 store: null,
-                tid: 0,
+                tid: -1,
                 toShow: true,
                 type: "MEASUREMENT",
               });
@@ -1303,7 +1303,7 @@ export default {
                 field.inputType == "FIXED_VALUE"
               ) {
                 field.toShow = true;
-                field.tid = 0;
+                field.tid = -1;
               } else if (field.toShow) {
                 sectionContainsRequiredFields = true;
                 field.tid = tcounter;

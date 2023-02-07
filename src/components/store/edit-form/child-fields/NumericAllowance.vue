@@ -16,6 +16,11 @@
               flat
               hide-details
               class="input-border show-focus"
+              :class="
+                isIos && curInput == $refs.textField1
+                  ? 'v-input--is-focused'
+                  : ''
+              "
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
@@ -64,6 +69,11 @@
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
               :readonly="isReadonly || isIos"
+              :class="
+                isIos && curInput == $refs.textField2
+                  ? 'v-input--is-focused'
+                  : ''
+              "
               virtualkeyboardpolicy="manual"
             />
           </v-col>

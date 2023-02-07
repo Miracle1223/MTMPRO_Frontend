@@ -17,6 +17,7 @@
           flat
           hide-details
           class="input-border show-focus"
+          :class="isIos ? 'v-input--is-focused' : ''"
           inputmode="decimal"
           pattern="[0-9]*"
           @blur="setFocus"
