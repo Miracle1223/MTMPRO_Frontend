@@ -274,8 +274,10 @@ export default {
       this.isInit = true;
       if (this.isChosen == 3) {
         if (Array.isArray(obj.optionName)) {
-          this.curOptionIndex = this.curOptions
-            .map((option) => obj.optionName.indexOf(option.value))
+          this.curOptionIndex = obj.optionName
+            .map((option) =>
+              this.curOptions.findIndex((op) => op.value == option)
+            )
             .filter((el) => el != -1);
         }
       } else {
