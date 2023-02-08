@@ -377,7 +377,10 @@
       <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
 
-        <router-view v-show="!$store.getters.isLoading"></router-view>
+        <router-view
+          v-show="!$store.getters.isLoading"
+          :key="$route.path"
+        ></router-view>
         <v-fade-transition hide-on-leave>
           <v-overlay
             v-show="$store.getters.isLoading"
