@@ -114,9 +114,6 @@
             </v-tab>
           </template>
           <v-tabs-items :value="tab">
-            <v-tab-item value="forms" class="mb-10" :transition="false">
-              <Forms></Forms>
-            </v-tab-item>
             <v-tab-item value="email" class="mb-10" :transition="false">
               <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
             </v-tab-item>
@@ -212,7 +209,6 @@
 
 <script>
 import { mapGetters } from "vuex";
-import Forms from "@/components/store/admin-settings/ManageForms";
 import LinkedMeasurements from "@/components/store/admin-settings/linked-measurements/LinkedMeasurements";
 import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
 import ManageManufacturerSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerSetting";
@@ -234,7 +230,6 @@ import { openSupportSite } from "@/utils/supportSite";
 export default {
   name: "AdminSettings",
   components: {
-    Forms,
     LinkedMeasurements,
     ManageStoreManufacturers,
     ManageManufacturerSetting,

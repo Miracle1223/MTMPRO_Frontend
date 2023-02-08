@@ -608,6 +608,9 @@ export default {
     } else {
       this.getCustomer();
     }
+    this.$root.$on("fetch-order", () => {
+      this.getCustomerOrder();
+    });
   },
 
   methods: {
