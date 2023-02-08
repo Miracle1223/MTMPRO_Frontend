@@ -93,6 +93,7 @@
                     :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
+                    :showManuCode="showManuCode"
                   ></field-list>
                 </v-row>
                 <v-row v-else>
@@ -129,6 +130,7 @@
                     @fetch-fields="fetchFields"
                     :fields="measurementFields"
                     :topFields="topFields"
+                    :showManuCode="showManuCode"
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -197,6 +199,10 @@ export default {
     garmentType: {
       type: String,
       default: null,
+    },
+    showManuCode: {
+      type: Boolean,
+      default: true,
     },
   },
   data() {

@@ -235,6 +235,7 @@
       :manufacturer="manufacturer"
       :garmentType="garmentType"
       ref="mt"
+      :showManuCode="showManuCode"
       @closed="$router.push('/admin-settings?tab=manufacturers')"
     />
   </div>

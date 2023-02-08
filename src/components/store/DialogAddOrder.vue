@@ -161,10 +161,10 @@ export default {
           orderDate: createdDate,
         });
         this.loading = false;
-        this.cancel();
         if (resp.status === 201) {
           this.navToOrderDetail(resp.data);
         }
+        this.cancel();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -176,7 +176,14 @@ export default {
 
     navToOrderDetail(order) {
       // localStorage.setItem("orderId", order.id);
-      this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      if (
+        this.$route.name == "customer-detail" &&
+        this.$route.params.id == this.customerId
+      ) {
+        this.$root.$emit("fetch-order");
+      } else {
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      }
     },
 
     formatDate(date) {
