@@ -156,7 +156,9 @@
                         <span>Logic Enabled</span>
                       </v-tooltip>
                       <v-card-text class="pa-0 black--text">
-                        <div :class="field.mfCode ? 'mt-1' : ''">
+                        <div
+                          :class="field.mfCode && showManuCode ? 'mt-1' : ''"
+                        >
                           <span
                             class="font-weight-bold"
                             v-if="field.inputType == 'SECTION'"
@@ -171,7 +173,7 @@
                         <div
                           class="caption"
                           style="margin-top: -2px"
-                          v-if="field.mfCode"
+                          v-if="field.mfCode && showManuCode"
                         >
                           {{ field.mfCode }}
                         </div>
@@ -526,7 +528,7 @@
                       <span>Logic Enabled</span>
                     </v-tooltip>
                     <v-card-text class="pa-0 black--text">
-                      <div :class="field.mfCode ? 'mt-1' : ''">
+                      <div :class="field.mfCode && showManuCode ? 'mt-1' : ''">
                         <span
                           class="font-weight-bold"
                           v-if="field.inputType == 'SECTION'"
@@ -541,7 +543,7 @@
                       <div
                         class="caption"
                         style="margin-top: -2px"
-                        v-if="field.mfCode"
+                        v-if="field.mfCode && showManuCode"
                       >
                         {{ field.mfCode }}
                       </div>
@@ -818,6 +820,10 @@ export default {
     newFieldObject: {
       type: Object,
       default: () => {},
+    },
+    showManuCode: {
+      type: Boolean,
+      default: true,
     },
   },
   computed: {

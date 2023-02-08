@@ -301,7 +301,9 @@ export default {
       }
       vm.btnloader = false;
       setTimeout(() => {
-        vm.$refs.editManageTemplates.open();
+        vm.$refs.editManageTemplates.open(
+          val.manufacturer && val.manufacturer.id
+        );
       }, 0);
     },
     updateData() {
