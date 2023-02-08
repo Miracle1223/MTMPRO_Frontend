@@ -379,7 +379,7 @@
 
         <router-view
           v-show="!$store.getters.isLoading"
-          :key="$route.path"
+          :key="routerKey"
         ></router-view>
         <v-fade-transition hide-on-leave>
           <v-overlay
@@ -808,6 +808,12 @@ export default Vue.extend({
       "curStoreName",
       "isCalendarEnabled",
     ]),
+    routerKey() {
+      if (this.$route.name === "orders-details") {
+        return this.$route.path;
+      }
+      return "router-view";
+    },
     filteredStoreLinks() {
       let links = [...this.storeLinks];
 
