@@ -871,6 +871,24 @@ const garmentStatuses = [
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
 
+const orderStatuses = [
+  { name: "New", color: "#c5c5c5", icon: "mdi-octagram" }, //cdcdcd
+  {
+    name: "Awaiting Fabric",
+    color: "#42719e", //386a99
+    icon: "$fabricIconLight", //mdi-sticker-check-outline
+  },
+  // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
+  { name: "Production", color: "#5988b5", icon: "mdi-scissors-cutting" },
+  {
+    name: "Rush Production",
+    color: "#672635",
+    icon: "mdi-clock-alert-outline",
+  },
+  { name: "Shipped", color: "#39417e", icon: "mdi-airplane" },
+  { name: "Issue", color: "#82041a", icon: "mdi-alert" },
+];
+
 const invalidStatus = {
   name: "Select Status",
   color: "#333333",
@@ -1318,6 +1336,7 @@ export {
   fractions,
   stateAbbrs,
   garmentStatuses,
+  orderStatuses,
   importantStatuses,
   invalidStatus,
   alterationActions,

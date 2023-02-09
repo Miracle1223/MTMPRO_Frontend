@@ -509,144 +509,78 @@ export default {
       }
     },
     async continueSending() {
-      if (this.selectedCountPO) {
-        await this.sendToFabricPO();
-        this.cancel();
-      }
-      if (!this.selectedCount) {
-        return;
-      }
-      this.$refs.orderConfirmation.open();
-      this.cancel();
-      const filteredArray = this.submitOrderData.filter((el) => el.action);
-      let garments = [];
-      let toEmails = [];
-      let lockGarmentIds = [];
-      filteredArray.forEach((el) => {
-        let obj = {};
-        obj["garmentId"] = el.id ? el.id : "--";
-        obj["garmentName"] = el.garmentTypeName ? el.garmentTypeName : "--";
-        obj["priority"] = el.priority ? el.priority : "--";
-        obj["needBy"] = el.needBy ? filters.twoformatyear(el.needBy) : "--";
-        obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
-        obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
-        obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
-        obj["fabricQty"] = el.fabric_quantity ? el.fabric_quantity : "--";
-        obj["manufacturerID"] = el.manufacturer.id ? el.manufacturer.id : "--";
-        // send only unlocked garment to lock
-        if (el.garmentStatus !== "locked") {
-          lockGarmentIds.push(obj.garmentId);
+      try {
+        if (this.selectedCountPO) {
+          await this.sendToFabricPO();
+          this.cancel();
         }
-        garments.push(obj);
-        if (el.manufacturer.portals && el.manufacturer.portals.length) {
+        if (!this.selectedCount) {
           return;
         }
-        const getEmail = this.manufMails.filter(
-          (ele) => ele.manu.id === el.manufacturer.id
-        );
-        if (getEmail && getEmail.length) {
-          getEmail.forEach((mail) => {
-            if (
-              !toEmails.find(
-                (element) =>
-                  element.manufId === mail.manu.id &&
-                  element.email === mail.email
-              )
-            ) {
-              toEmails.push({
-                email: mail.email,
-                manufId: mail.manu.id,
-                carbonType: mail.carbonType,
-              });
-            }
-          });
-        }
-      });
-      const customerName =
-        this.customer.firstName + " " + this.customer.lastName;
-      const currentDate = new Date().toISOString().substr(0, 10);
-
-      try {
-        if (lockGarmentIds.length) {
-          await this.$http.post(`garment/lock-multiple`, {
-            custId: this.customer.id,
-            storeId: this.storeId,
-            garments: lockGarmentIds,
-            createdBy: this.$auth.user.picture,
-          });
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-
-      const uniqueManu = [...new Set(toEmails.map((item) => item.manufId))]; // [ 'A', 'B']
-
-      console.log(uniqueManu);
-      for (const data of uniqueManu) {
-        let filteredGarments = [];
-        garments.forEach((garment) => {
-          if (garment.manufacturerID === data) {
-            filteredGarments.push(garment);
+        this.$refs.orderConfirmation.open();
+        this.cancel();
+        const filteredArray = this.submitOrderData.filter((el) => el.action);
+        let garments = [];
+        let toEmails = [];
+        let lockGarmentIds = [];
+        filteredArray.forEach((el) => {
+          let obj = {};
+          obj["garmentId"] = el.id ? el.id : "--";
+          obj["garmentName"] = el.garmentTypeName ? el.garmentTypeName : "--";
+          obj["priority"] = el.priority ? el.priority : "--";
+          obj["needBy"] = el.needBy ? filters.twoformatyear(el.needBy) : "--";
+          obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
+          obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
+          obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
+          obj["fabricQty"] = el.fabric_quantity ? el.fabric_quantity : "--";
+          obj["manufacturerID"] = el.manufacturer.id
+            ? el.manufacturer.id
+            : "--";
+          // send only unlocked garment to lock
+          if (el.garmentStatus !== "locked") {
+            lockGarmentIds.push(obj.garmentId);
           }
-        });
-        let filteredToEmails = [];
-        let filteredOnlyEmails = [];
-        toEmails.forEach((mail) => {
-          if (mail.manufId === data) {
-            filteredToEmails.push(mail);
-            filteredOnlyEmails.push(mail.email);
+          garments.push(obj);
+          const hasPortal =
+            el.manufacturer.portals && el.manufacturer.portals.length;
+          if (hasPortal && el.submittedDate) {
+            return;
           }
-        });
-
-        const checkBCC = (obj) => obj.carbonType === "bcc";
-
-        if (filteredToEmails.some(checkBCC)) this.carbonType = "bcc";
-        else this.carbonType = "cc";
-
-        let hasMeasurements = false;
-        if (filteredGarments.length) {
-          const garmentId =
-            filteredGarments[filteredGarments.length - 1].garmentId;
-          const resp1 = await this.$http.get(
-            `garment/check-image-pdf-data/${this.storeId}/${garmentId}`
+          const getEmail = this.manufMails.filter(
+            (ele) => ele.manu.id === el.manufacturer.id
           );
-          hasMeasurements = resp1.data;
-        }
+          if (getEmail && getEmail.length) {
+            getEmail.forEach((mail) => {
+              if (
+                !toEmails.find(
+                  (element) =>
+                    element.manufId === mail.manu.id &&
+                    element.email === mail.email
+                )
+              ) {
+                toEmails.push({
+                  email: mail.email,
+                  manufId: mail.manu.id,
+                  carbonType: mail.carbonType,
+                  hasPortal,
+                });
+              }
+            });
+          }
+        });
+        const customerName =
+          this.customer.firstName + " " + this.customer.lastName;
+        const currentDate = new Date().toISOString().substr(0, 10);
 
-        const payload = {
-          location: window.location.origin,
-          to: filteredOnlyEmails,
-          carbonType: this.carbonType,
-          adminEmail: this.companyMails ? this.companyMails.email : "--",
-          storeId: this.storeId,
-          storeName: this.storeName,
-          customerName: customerName,
-          date: filters.filteredDate(currentDate),
-          garments: filteredGarments, //,
-          hasMeasurements,
-          clothier:
-            this.$auth.user["https://api.mtmpro.com/firstName"] +
-            " " +
-            this.$auth.user["https://api.mtmpro.com/lastName"],
-          //token: "Bearer " + this.$auth.accessToken,
-          //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
-        };
-        const headers = {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + this.$auth.accessToken,
-        };
         try {
-          this.updateGarmentStatus(garments);
-
-          await this.$http.post(
-            `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-            payload,
-            { headers: headers }
-          );
+          if (lockGarmentIds.length) {
+            await this.$http.post(`garment/lock-multiple`, {
+              custId: this.customer.id,
+              storeId: this.storeId,
+              garments: lockGarmentIds,
+              createdBy: this.$auth.user.picture,
+            });
+          }
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -654,6 +588,85 @@ export default {
           };
           this.$root.openSnackbar(obj);
         }
+
+        const uniqueManu = [...new Set(toEmails.map((item) => item.manufId))]; // [ 'A', 'B']
+
+        for (const data of uniqueManu) {
+          const isPortalManufacturer = toEmails.some(
+            (el) => el.manufId == data && el.hasPortal
+          );
+          let filteredGarments = [];
+          garments.forEach((garment) => {
+            if (garment.manufacturerID === data) {
+              filteredGarments.push(garment);
+            }
+          });
+          let filteredToEmails = [];
+          let filteredOnlyEmails = [];
+          toEmails.forEach((mail) => {
+            if (mail.manufId === data) {
+              filteredToEmails.push(mail);
+              filteredOnlyEmails.push(mail.email);
+            }
+          });
+
+          const checkBCC = (obj) => obj.carbonType === "bcc";
+
+          if (filteredToEmails.some(checkBCC)) this.carbonType = "bcc";
+          else this.carbonType = "cc";
+
+          let hasMeasurements = false;
+          if (filteredGarments.length) {
+            const garmentId =
+              filteredGarments[filteredGarments.length - 1].garmentId;
+            const resp1 = await this.$http.get(
+              `garment/check-image-pdf-data/${this.storeId}/${garmentId}`
+            );
+            hasMeasurements = resp1.data;
+          }
+
+          const payload = {
+            location: window.location.origin,
+            to: filteredOnlyEmails,
+            carbonType: this.carbonType,
+            adminEmail: this.companyMails ? this.companyMails.email : "--",
+            storeId: this.storeId,
+            storeName: this.storeName,
+            customerName: customerName,
+            date: filters.filteredDate(currentDate),
+            garments: filteredGarments, //,
+            hasMeasurements,
+            clothier:
+              this.$auth.user["https://api.mtmpro.com/firstName"] +
+              " " +
+              this.$auth.user["https://api.mtmpro.com/lastName"],
+            //token: "Bearer " + this.$auth.accessToken,
+            //apiUrl: `${process.env.VUE_APP_BASE_API_URL}`
+          };
+          const headers = {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + this.$auth.accessToken,
+          };
+          try {
+            this.updateGarmentStatus(garments);
+
+            if (!isPortalManufacturer) {
+              await this.$http.post(
+                `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+                payload,
+                { headers: headers }
+              );
+            }
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error",
+            };
+            this.$root.openSnackbar(obj);
+          }
+        }
+      } catch (error) {
+        console.log(error);
       }
     },
     checkHeaderBox(param) {
