@@ -16,10 +16,17 @@
               flat
               hide-details
               class="input-border show-focus"
+              :class="
+                isIos && curInput == $refs.textField1
+                  ? 'v-input--is-focused'
+                  : ''
+              "
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
+              @blur="checkLinkedMeasurement"
               virtualkeyboardpolicy="manual"
+              :readonly="isIos"
             />
             <v-btn
               text
@@ -62,7 +69,12 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
-              :readonly="isReadonly"
+              :readonly="isReadonly || isIos"
+              :class="
+                isIos && curInput == $refs.textField2
+                  ? 'v-input--is-focused'
+                  : ''
+              "
               virtualkeyboardpolicy="manual"
             />
           </v-col>
@@ -431,15 +443,15 @@ export default {
         return true;
       }
       if (this.curInput == this.$refs.textField1) {
+        if (
+          this.bAutoLink &&
+          this.initialVal != this.curValue &&
+          !this.applied &&
+          this.curValue
+        ) {
+          this.applyToEmpty(true);
+        }
         if (this.isReadonly) {
-          if (
-            this.bAutoLink &&
-            this.initialVal != this.curValue &&
-            !this.applied &&
-            this.curValue
-          ) {
-            this.applyToEmpty(true);
-          }
           return true;
         }
         this.$nextTick(() => {
@@ -471,6 +483,16 @@ export default {
         numeric = fractions[key];
       }
       return numeric;
+    },
+    checkLinkedMeasurement() {
+      if (
+        this.bAutoLink &&
+        this.initialVal != this.curValue &&
+        !this.applied &&
+        this.curValue
+      ) {
+        this.applyToEmpty(true);
+      }
     },
   },
 };

@@ -36,11 +36,12 @@
                 <v-text-field
                   autofocus
                   ref="textField2"
-                  :class="
+                  :class="[
                     $vuetify.breakpoint.xsOnly
                       ? 'grey--text text--darken-1'
-                      : ''
-                  "
+                      : '',
+                    isIos ? 'v-input--is-focused' : '',
+                  ]"
                   spellcheck="false"
                   v-on:keydown.enter.prevent
                   v-model="numeric"
@@ -53,7 +54,7 @@
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
                   style="max-width: 84px"
-                  :readonly="bTemplate"
+                  :readonly="bTemplate || isIos"
                   :disabled="bTemplate"
                   clearable
                   @blur="setFocus"
@@ -85,7 +86,7 @@
       </form>
     </div>
 
-    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-n1' : ''">
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>

@@ -426,7 +426,10 @@
       <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
 
-        <router-view v-show="!$store.getters.isLoading"></router-view>
+        <router-view
+          v-show="!$store.getters.isLoading"
+          :key="routerKey"
+        ></router-view>
         <v-fade-transition hide-on-leave>
           <v-overlay
             v-show="$store.getters.isLoading"
@@ -892,6 +895,12 @@ export default Vue.extend({
       "portalName",
       "curPortalName",
     ]),
+    routerKey() {
+      if (this.$route.name === "orders-details") {
+        return this.$route.path;
+      }
+      return "router-view";
+    },
     filteredStoreLinks() {
       let links = [...this.storeLinks];
 

@@ -81,14 +81,14 @@ const checkCondition = (curField, obj) => {
   }
 
   if (Array.isArray(index)) {
-    const options = index.map((i) => curField.options[i]).filter((o) => o);
+    const options = index;
     if (obj.isChosen == 3) {
       return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
     } else {
       return options.some((opt) => opt.value == obj.optionName);
     }
   } else {
-    const option = curField.options[index];
+    const option = index;
     if (!option) {
       return false;
     }
