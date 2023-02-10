@@ -688,6 +688,7 @@
                       :ref="'garmentStatusList' + item.id"
                       :garmentId="item.garmentId"
                       :statuses="statuses"
+                      isManufacturer
                       @fetch-data="fetchGarment(item.garmentId)"
                       @prompt="
                         garment = item;
@@ -846,11 +847,10 @@
         multiple
         @lock-confirm="lockSelectedGarment"
       />
-      <!-- <GarmentStatusTimeline
+      <GarmentStatusTimelineForManufacturer
         ref="garmentStatusTimeline"
-        :lockGarment="lockGarmentForTimeline"
         @fetch-data="fetchGarment"
-      /> -->
+      />
       <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
       <!-- full screen dialog for Review And Lock -->
       <review-and-lock
@@ -880,11 +880,12 @@ import {
   garmentStatuses,
   updateDisplayName,
   importantStatuses,
+  orderStatuses,
   filters,
   invalidStatus,
   LONG_TAP_TIMEOUT,
 } from "@/utils/utils";
-// import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
+import GarmentStatusTimelineForManufacturer from "@/components/manufacturer/status/GarmentStatusTimelineForManufacturer";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
@@ -904,7 +905,7 @@ export default {
   mixins: [mixin, checkApp],
   name: "Receiving",
   components: {
-    // GarmentStatusTimeline,
+    GarmentStatusTimelineForManufacturer,
     GarmentStatusList,
     CustomerPreviewCard,
     DialogUpdateStatus,
@@ -989,7 +990,7 @@ export default {
       selectedStatuses: [],
       garmentStatuses,
       importantStatuses,
-      statuses: [],
+      statuses: orderStatuses,
       ReviewLockParam: {
         openModal: true,
         action: "",

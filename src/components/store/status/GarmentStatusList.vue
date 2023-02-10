@@ -10,6 +10,7 @@
           class="d-flex align-center px-0 py-0"
           dark
           :color="status.color"
+          :disabled="isManufacturer && status.name == 'New'"
         >
           <v-list-item-content class="d-flex align-center">
             <v-chip label dark :color="status.color" class="rounded-0 pointer">
@@ -48,6 +49,10 @@ export default {
     statuses: {
       type: Array,
       default: () => [],
+    },
+    isManufacturer: {
+      type: Boolean,
+      default: false,
     },
   },
   created() {
