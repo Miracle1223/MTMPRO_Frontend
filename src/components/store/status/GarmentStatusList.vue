@@ -37,8 +37,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { isEmptyNote, importantStatuses } from "@/utils/utils";
-import { garmentStatuses } from "@/utils/utils";
+import { garmentStatuses, isEmptyNote, importantStatuses } from "@/utils/utils";
 
 export default {
   props: {
@@ -158,6 +157,7 @@ export default {
             submittedUser: this.$auth.user.sub,
             historyId: 0,
             statusWorkflow: status.name,
+            isManufacturer: this.isManufacturer,
           }
         );
         this.$emit("fetch-data", this.garmentId);

@@ -687,7 +687,7 @@
                     <GarmentStatusList
                       :ref="'garmentStatusList' + item.id"
                       :garmentId="item.garmentId"
-                      :statuses="statuses"
+                      :statuses="orderStatuses"
                       isManufacturer
                       @fetch-data="fetchGarment(item.garmentId)"
                       @prompt="
@@ -988,9 +988,9 @@ export default {
       UserFilter: true,
       selected: [],
       selectedStatuses: [],
+      orderStatuses,
       garmentStatuses,
       importantStatuses,
-      statuses: orderStatuses,
       ReviewLockParam: {
         openModal: true,
         action: "",
@@ -1517,9 +1517,7 @@ export default {
       const vm = this;
       // vm.setLoading(true);
       try {
-        const resp = await vm.$http.get(
-          "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
-        );
+        const resp = await vm.$http.get(`/garment/portal/${garmentId}`);
         vm.replaceGarment(resp.data);
       } catch (error) {
         const obj = {
@@ -1670,9 +1668,14 @@ export default {
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.status = item.statusWorkflow;
-      obj.statuses = this.garmentStatuses.find(
-        (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
-      );
+      let statusWorkflow = item.statusWorkflow.toUpperCase();
+      if (statusWorkflow == "SUBMITTED") {
+        obj.statuses = this.orderStatuses[0];
+      } else {
+        obj.statuses = this.orderStatuses.find(
+          (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+        );
+      }
       if (!obj.statuses) {
         obj.statuses = { ...invalidStatus };
       }

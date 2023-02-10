@@ -114,7 +114,7 @@
           <!-- Status -->
           <transition-group name="fade-transition" tag="div">
             <v-timeline-item
-              v-for="(workflowStatus, i) in workflowStatuses"
+              v-for="(workflowStatus, i) in filteredHistories"
               :key="workflowStatus.transitionKey"
               class="mb-9"
             >
@@ -311,7 +311,7 @@ export default {
         OrderedList,
         History,
       ],
-      garmentStatuses,
+      garmentStatuses: [...garmentStatuses, ...orderStatuses],
       statuses: orderStatuses,
       importantStatuses,
       lastHistoryId: null,
@@ -331,6 +331,14 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
+    filteredHistories() {
+      return this.workflowStatuses.filter((workflow) => {
+        if (workflow.isManufacturer || workflow.statusWorkflow == "Submitted") {
+          return true;
+        }
+        return false;
+      });
+    },
   },
   methods: {
     isEmptyNote,
@@ -393,6 +401,7 @@ export default {
           historyId: statusWorkflow.historyId,
           statusWorkflow: statusWorkflow.statusWorkflow,
           originalDate: statusWorkflow.originalDate.toISOString(),
+          isManufacturer: statusWorkflow.isManufacturer,
         });
       }
 
@@ -481,6 +490,7 @@ export default {
             daysPassed: daysPassed,
             originalDate: new Date(workflowStatus.createdDate),
             isManualAction: workflowStatus.isManualAction,
+            isManufacturer: workflowStatus.isManufacturer,
             transitionKey:
               moment(String(new Date(workflowStatus.createdDate))).format(
                 "MM/DD/YYYY hh:mma"

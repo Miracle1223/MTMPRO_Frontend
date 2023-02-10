@@ -5,6 +5,18 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const convertSpecialStatus = function (v) {
+  switch (v) {
+    case "Shipped":
+      return "Shipped from mfr";
+    case "Received":
+      return "Order Received";
+    case "New":
+      return "Submitted";
+  }
+  return v;
+};
+
 const getAllowance = function (val) {
   if (!val || val == "#") {
     return ["", ""];
@@ -1340,6 +1352,7 @@ export {
   importantStatuses,
   invalidStatus,
   alterationActions,
+  convertSpecialStatus,
   updateDisplayName,
   isEmptyNote,
   formatFabricLength,
