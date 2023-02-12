@@ -796,6 +796,7 @@ import {
   isNullish,
   getAllowance,
   checkVisibleFields,
+  filterSectionFields,
   isVisibleFieldForForm,
   SECOND_FABRIC,
   isHideFixed,
@@ -1006,8 +1007,8 @@ export default {
           const lowerSearch = vm.searchFields.toLowerCase();
           singleGarmentFields = singleGarmentFields.filter(
             (field) =>
-              field.name.toLowerCase().includes(lowerSearch) &&
-              field.inputType != "SECTION"
+              field.name.toLowerCase().includes(lowerSearch) ||
+              field.inputType == "SECTION"
           );
         }
         singleGarmentFields = singleGarmentFields.filter(
@@ -1151,6 +1152,9 @@ export default {
             });
             checkVisibleFields(fields);
             el.form = el.form.filter((field) => field.isVisible);
+            if (this.searchFields || this.checkForm) {
+              el.form = filterSectionFields(el.form);
+            }
           }
         });
 
@@ -1191,8 +1195,8 @@ export default {
               el.name != "expected by" &&
               el.name != "priority" &&
               el.name != "last order" &&
-              el.name.toLowerCase().includes(lowerSearch) &&
-              el.inputType != "SECTION"
+              (el.name.toLowerCase().includes(lowerSearch) ||
+                el.inputType == "SECTION")
           );
         } else {
           filteredBT = filteredBT.filter(
@@ -1239,8 +1243,8 @@ export default {
             val = el.childFields.filter(
               (fel) =>
                 fel.type === "DESIGN_OPTION" &&
-                fel.name.toLowerCase().includes(lowerSearch) &&
-                fel.inputType != "SECTION"
+                (fel.name.toLowerCase().includes(lowerSearch) ||
+                  fel.inputType == "SECTION")
             );
           } else {
             val = el.childFields.filter((fel) => fel.type === "DESIGN_OPTION");
@@ -1370,6 +1374,9 @@ export default {
             });
             checkVisibleFields(fields);
             el.form = el.form.filter((field) => field.isVisible);
+            if (this.searchFields || this.checkForm) {
+              el.form = filterSectionFields(el.form);
+            }
           }
         });
 

@@ -1,5 +1,8 @@
 <template>
-  <v-card flat>
+  <v-card flat v-if="isConnectedToPortal">
+    Your account is connected directly to the manufacturer.
+  </v-card>
+  <v-card flat v-else>
     <v-card-title class="title pt-5 pb-2">Order Recipients</v-card-title>
     <v-card-text>
       <div>
@@ -190,6 +193,13 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    isConnectedToPortal() {
+      const manufacturer = this.manufacturers[0];
+      if (manufacturer && manufacturer.portals.length) {
+        return true;
+      }
+      return false;
+    },
   },
   methods: {
     async saveCompanyMail() {

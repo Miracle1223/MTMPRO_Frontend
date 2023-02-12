@@ -39,7 +39,7 @@ export const useAuth0 = ({
       };
     },
     methods: {
-      ...mapActions(["setStoreId"]),
+      ...mapActions(["setStoreId", "setPortalId"]),
 
       /** Authenticates the user using a popup window */
       async loginWithPopup(o) {
@@ -170,6 +170,14 @@ export const useAuth0 = ({
           `${process.env.VUE_APP_AUDIENCE}/roles`
         ].includes("mtmproStoreUser");
       },
+      isManufAdmin() {
+        if (!this.accessTokenClaims) {
+          return false;
+        }
+        return this.accessTokenClaims[
+          `${process.env.VUE_APP_AUDIENCE}/roles`
+        ].includes("mtmproManufAdmin");
+      },
     },
     watch: {
       isStoreOwner(val) {
@@ -190,6 +198,13 @@ export const useAuth0 = ({
         if (val) {
           this.setStoreId(
             this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/storeId`]
+          );
+        }
+      },
+      isManufAdmin(val) {
+        if (val) {
+          this.setPortalId(
+            this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/portalId`]
           );
         }
       },

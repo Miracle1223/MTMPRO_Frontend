@@ -130,6 +130,7 @@
             { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin },
             { 'app-bar-hamburger-store-admin': $auth.isStoreOwner },
             { 'app-bar-hamburger-store-admin': $auth.isStoreUser },
+            { 'app-bar-hamburger-store-admin': $auth.isManufAdmin },
           ]"
         >
           <v-icon size="21">mdi-menu</v-icon>
@@ -144,17 +145,31 @@
           small
           >Managing #{{ storeId }}</v-chip
         >
+        <!-- Portal Name -->
+        <v-chip
+          v-else-if="$auth.isGlobalAdmin && portalId !== null"
+          color="orange darken-4"
+          class="mr-3"
+          label
+          small
+          >Managing Portal #{{ portalId }}</v-chip
+        >
         <div
           class="store-name"
           v-if="$vuetify.breakpoint.mdAndUp && storeId !== null"
         >
           {{ storeName }}
         </div>
-
+        <div
+          class="store-name"
+          v-else-if="$vuetify.breakpoint.mdAndUp && portalId !== null"
+        >
+          {{ portalName }}
+        </div>
         <!--Store Menu-->
         <template
           v-if="
-            $auth.isGlobalAdmin ||
+            ($auth.isGlobalAdmin && storeId) ||
             $auth.isStoreOwner ||
             $auth.isStoreAdmin ||
             $auth.isStoreUser
@@ -192,13 +207,47 @@
             </template>
           </v-toolbar-items>
         </template>
+        <!--Manufacturer Menu-->
+        <template
+          v-else-if="($auth.isGlobalAdmin && portalId) || $auth.isManufAdmin"
+        >
+          <v-toolbar-items
+            v-if="$vuetify.breakpoint.smAndUp"
+            :class="
+              [
+                { 'app-bar-store-menu': $auth.isGlobalAdmin },
+                { 'app-bar-store-menu-store-admin': $auth.isManufAdmin },
+              ] && $vuetify.breakpoint.mdAndUp
+                ? 'ml-9'
+                : 'ml-n4'
+            "
+          >
+            <template>
+              <v-btn
+                v-for="link in manufacturerLinks"
+                text
+                depressed
+                class="primary-menu px-4"
+                :key="'portal-' + link.title"
+                :to="link.path"
+                :disabled="portalId === null"
+                :ripple="false"
+              >
+                <!-- <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
+                  link.icon
+                }}</v-icon> -->
+                {{ link.title }}
+              </v-btn>
+            </template>
+          </v-toolbar-items>
+        </template>
         <v-spacer></v-spacer>
         <!-- Add New Button -->
         <v-menu
           right
           bottom
           offset-y
-          v-if="$auth.isAuthenticated"
+          v-if="$auth.isAuthenticated && storeId"
           nudge-bottom="12"
           transition="slide-y-transition"
         >
@@ -416,7 +465,7 @@
             >
               <v-img
                 class="d-flex"
-                src="../assets/imgs/load_ico.png"
+                src="../../assets/imgs/load_ico.png"
                 max-height="23px"
                 max-width="28px"
                 contain
@@ -434,7 +483,7 @@
         <div class="d-flex align-center justify-center">
           <div class="load-ico d-flex">
             <v-img
-              src="../assets/imgs/load_ico.png"
+              src="../../assets/imgs/load_ico.png"
               max-height="18px"
               max-width="24px"
             ></v-img>
@@ -520,6 +569,7 @@
 </template>
 
 <script lang="ts">
+// import ManufacturerApp from "@/views/apps/ManufacturerApp.vue";
 import BillingPrompt from "@/components/store/BillingPromptModal.vue";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
 import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
@@ -554,6 +604,7 @@ export default Vue.extend({
     DialogCustomerInfo,
     DialogAddOrder,
     BillingPrompt,
+    // ManufacturerApp,
   },
   data: () => ({
     snackbarVisible: false,
@@ -599,6 +650,11 @@ export default Vue.extend({
         path: "/alterations",
         icon: "mdi-tag",
       },
+      {
+        title: "Manufacturer Portals",
+        path: "/portals",
+        icon: "mdi-factory",
+      },
     ],
     storeLinks: [
       {
@@ -632,6 +688,12 @@ export default Vue.extend({
       //   icon: "mdi-tag",
       // },
     ],
+    manufacturerLinks: [
+      {
+        title: "Home",
+        path: "/m/receiving",
+      },
+    ],
     drawer: false,
     messages: [],
     objects: [],
@@ -646,11 +708,19 @@ export default Vue.extend({
     if (this.storeId) {
       this.setStore(await this.fetchStore());
     }
+    if (this.portalId) {
+      this.setPortal(await this.fetchPortal());
+    }
 
-    LogRocket.identify(this.getLogRocketName(), {
-      storeId: this.storeId,
-    });
-
+    if (this.$auth.isManufAdmin) {
+      LogRocket.identify(this.getLogRocketName(), {
+        portalId: this.portalId,
+      });
+    } else {
+      LogRocket.identify(this.getLogRocketName(), {
+        storeId: this.storeId,
+      });
+    }
     // @ts-ignore
     window.usetifulTags = {
       userId: this.getFullName(),
@@ -660,7 +730,7 @@ export default Vue.extend({
     this.detectAdblocker();
   },
   methods: {
-    ...mapActions(["setStore"]),
+    ...mapActions(["setStore", "setPortal"]),
     openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
@@ -671,6 +741,7 @@ export default Vue.extend({
         returnTo: window.location.origin,
       });
       localStorage.removeItem("storeIdLocal");
+      localStorage.removeItem("portalIdLocal");
       localStorage.removeItem("storeName");
       localStorage.removeItem("orderId");
     },
@@ -749,6 +820,15 @@ export default Vue.extend({
         return null;
       }
     },
+    async fetchPortal() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/${vm.portalId}`);
+        return resp.data;
+      } catch (error) {
+        return null;
+      }
+    },
     getLogRocketName() {
       return (
         this.curStoreName +
@@ -766,11 +846,15 @@ export default Vue.extend({
       );
     },
     getRole() {
-      return this.$auth.user["https://api.mtmpro.com/roles"].includes(
-        "mtmproStoreAdmin"
-      )
-        ? "admin"
-        : "non-admin";
+      if (this.$auth.isGlobalAdmin) {
+        return "global-admin";
+      } else if (this.$auth.isStoreAdmin || this.$auth.isStoreOwner) {
+        return "store-admin";
+      } else if (this.$auth.isManufAdmin) {
+        return "manufacturer-admin";
+      } else {
+        return "non-admin";
+      }
     },
     loadUsetifulScript() {
       (function (w, d, s) {
@@ -807,6 +891,9 @@ export default Vue.extend({
       "storeName",
       "curStoreName",
       "isCalendarEnabled",
+      "portalId",
+      "portalName",
+      "curPortalName",
     ]),
     routerKey() {
       if (this.$route.name === "orders-details") {
@@ -838,6 +925,13 @@ export default Vue.extend({
         this.setStore(null);
       } else {
         this.setStore(await this.fetchStore());
+      }
+    },
+    async portalId(v) {
+      if (v == null) {
+        this.setPortal(null);
+      } else {
+        this.setPortal(await this.fetchPortal());
       }
     },
   },
