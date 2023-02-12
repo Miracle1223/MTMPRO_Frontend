@@ -5,6 +5,28 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const filterSectionFields = function (arr, isMeasurement = false) {
+  return arr.filter((el, index) => {
+    if (el.inputType != "SECTION") {
+      return true;
+    }
+    if (isMeasurement) {
+      for (let i = index + 1; i < arr.length; i++) {
+        const field = arr[i];
+        if (field.toShow && field.inputType != "SECTION") {
+          return true;
+        }
+      }
+      return false;
+    } else {
+      const next = arr[index + 1];
+      if ((next && next.inputType == "SECTION") || index == arr.length - 1) {
+        return false;
+      }
+    }
+  });
+};
+
 const convertSpecialStatus = function (v) {
   switch (v) {
     case "Shipped":
@@ -1365,6 +1387,7 @@ export {
   isVisibleFieldForForm,
   getLogicFieldId,
   checkVisibleFields,
+  filterSectionFields,
   times,
   am_pm,
   timezones,

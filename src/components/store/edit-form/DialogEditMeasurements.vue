@@ -962,8 +962,9 @@ import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import {
   filters,
-  isVisibleFieldForForm,
   checkVisibleFields,
+  filterSectionFields,
+  isVisibleFieldForForm,
   isHideFixed,
   getAllowance,
 } from "@/utils/utils";
@@ -1390,6 +1391,9 @@ export default {
             });
             checkVisibleFields(fields);
             el.form = el.form.filter((field) => field.isVisible);
+            if (this.searchFields || this.checkForm) {
+              el.form = filterSectionFields(el.form, true);
+            }
           }
 
           el.sectionContainsRequiredFields = sectionContainsRequiredFields;
