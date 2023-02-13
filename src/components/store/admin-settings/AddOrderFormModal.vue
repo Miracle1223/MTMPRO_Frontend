@@ -309,7 +309,7 @@ export default {
     },
     garmentArray() {
       const gta = this.garmentTypes;
-      if (!this.$auth.isGlobalAdmin) {
+      if (!this.$auth.isGlobalAdmin && !this.$auth.isStoreOwner) {
         if (!gta.length) {
           return [];
         }

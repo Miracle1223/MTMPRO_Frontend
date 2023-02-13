@@ -1402,6 +1402,7 @@ export default {
           obj["priority"] = el.priority;
           obj["action"] = false;
           obj["action_po"] = false;
+          obj["submittedDate"] = el.submittedDate;
 
           obj["is_stock_1"] = this.fabricSources.some(
             (fs) => fs.isStockFabric && fs.id == el.fabric_source_id

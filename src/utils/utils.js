@@ -5,6 +5,40 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const filterSectionFields = function (arr, isMeasurement = false) {
+  return arr.filter((el, index) => {
+    if (el.inputType != "SECTION") {
+      return true;
+    }
+    if (isMeasurement) {
+      for (let i = index + 1; i < arr.length; i++) {
+        const field = arr[i];
+        if (field.toShow && field.inputType != "SECTION") {
+          return true;
+        }
+      }
+      return false;
+    } else {
+      const next = arr[index + 1];
+      if ((next && next.inputType == "SECTION") || index == arr.length - 1) {
+        return false;
+      }
+    }
+  });
+};
+
+const convertSpecialStatus = function (v) {
+  switch (v) {
+    case "Shipped":
+      return "Shipped from mfr";
+    case "Received":
+      return "Order Received";
+    case "New":
+      return "Submitted";
+  }
+  return v;
+};
+
 const getAllowance = function (val) {
   if (!val || val == "#") {
     return ["", ""];
@@ -871,6 +905,24 @@ const garmentStatuses = [
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
 
+const orderStatuses = [
+  { name: "New", color: "#c5c5c5", icon: "mdi-octagram" }, //cdcdcd
+  {
+    name: "Awaiting Fabric",
+    color: "#42719e", //386a99
+    icon: "$fabricIconLight", //mdi-sticker-check-outline
+  },
+  // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
+  { name: "Production", color: "#5988b5", icon: "mdi-scissors-cutting" },
+  {
+    name: "Rush Production",
+    color: "#672635",
+    icon: "mdi-clock-alert-outline",
+  },
+  { name: "Shipped", color: "#39417e", icon: "mdi-airplane" },
+  { name: "Issue", color: "#82041a", icon: "mdi-alert" },
+];
+
 const invalidStatus = {
   name: "Select Status",
   color: "#333333",
@@ -1318,9 +1370,11 @@ export {
   fractions,
   stateAbbrs,
   garmentStatuses,
+  orderStatuses,
   importantStatuses,
   invalidStatus,
   alterationActions,
+  convertSpecialStatus,
   updateDisplayName,
   isEmptyNote,
   formatFabricLength,
@@ -1333,6 +1387,7 @@ export {
   isVisibleFieldForForm,
   getLogicFieldId,
   checkVisibleFields,
+  filterSectionFields,
   times,
   am_pm,
   timezones,
