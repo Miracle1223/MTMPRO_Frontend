@@ -10,6 +10,7 @@
           class="d-flex align-center px-0 py-0"
           dark
           :color="status.color"
+          :disabled="isManufacturer && status.name == 'New'"
         >
           <v-list-item-content class="d-flex align-center">
             <v-chip label dark :color="status.color" class="rounded-0 pointer">
@@ -36,8 +37,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { isEmptyNote, importantStatuses } from "@/utils/utils";
-import { garmentStatuses } from "@/utils/utils";
+import { garmentStatuses, isEmptyNote, importantStatuses } from "@/utils/utils";
 
 export default {
   props: {
@@ -48,6 +48,10 @@ export default {
     statuses: {
       type: Array,
       default: () => [],
+    },
+    isManufacturer: {
+      type: Boolean,
+      default: false,
     },
   },
   created() {
@@ -153,6 +157,7 @@ export default {
             submittedUser: this.$auth.user.sub,
             historyId: 0,
             statusWorkflow: status.name,
+            isManufacturer: this.isManufacturer,
           }
         );
         this.$emit("fetch-data", this.garmentId);

@@ -100,7 +100,7 @@
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
                     <!-- Store -->
-                    <v-list-item>
+                    <v-list-item v-if="isMultiStoreEnabled">
                       <v-list-item-content class="field-name">
                         Ship To</v-list-item-content
                       >
@@ -608,6 +608,7 @@ export default {
     ...mapGetters({
       storeId: "storeId",
       ongoingCustomer: "ongoingCustomer",
+      isMultiStoreEnabled: "isMultiStoreEnabled",
     }),
   },
   methods: {

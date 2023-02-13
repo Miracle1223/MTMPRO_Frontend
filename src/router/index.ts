@@ -12,11 +12,12 @@ import { multiguard } from "../auth/multiguard";
 Vue.use(VueRouter);
 import { globalRoutes } from "./globalRoutes";
 import { storeRoutes } from "./storeRoutes";
+import { manufacturerRoutes } from "./manufacturerRoutes";
 const localRoutes = [
   {
     path: "/",
     name: "home",
-    redirect: "/home",
+    // redirect: "/home",
     // component: Landing,
     // beforeEnter: checkLoginGuard
     beforeEnter: authGuard,
@@ -46,7 +47,12 @@ const localRoutes = [
   },
 ];
 
-const routes = [...localRoutes, ...globalRoutes, ...storeRoutes];
+const routes = [
+  ...localRoutes,
+  ...globalRoutes,
+  ...manufacturerRoutes,
+  ...storeRoutes,
+];
 // import InternalApp from "@/views/InternalApp.vue";
 // import PdfGen from "@/views/PdfGen.vue";
 import { supportSiteGuard } from "@/utils/supportSite";
@@ -66,7 +72,7 @@ const newR = [
   },
   {
     path: "/",
-    component: () => import("@/views/InternalApp.vue"),
+    component: () => import("@/views/apps/InternalApp.vue"),
     children: routes,
   },
   {

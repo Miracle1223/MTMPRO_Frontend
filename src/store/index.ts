@@ -15,6 +15,9 @@ export default new Vuex.Store({
     storeId: parseInt(localStorage.getItem("storeIdLocal")) || null,
     store: null,
 
+    portalId: parseInt(localStorage.getItem("portalIdLocal")) || null,
+    portal: null,
+
     ongoingCustomer: null,
 
     parentGarInfo: null,
@@ -31,6 +34,12 @@ export default new Vuex.Store({
       if (!localStorage.getItem("storeName")) {
         localStorage.setItem("storeName", store.name);
       }
+    },
+    setPortalId(state, portalId) {
+      state.portalId = portalId;
+    },
+    setPortal(state, portal) {
+      state.portal = portal;
     },
     setOngoingCustomer(state, customer) {
       state.ongoingCustomer = customer;
@@ -55,9 +64,17 @@ export default new Vuex.Store({
     setParentGarInfo(context, item) {
       context.commit("setParentGarInfo", item);
     },
+    setPortalId(context, portalId) {
+      context.commit("setPortalId", portalId);
+    },
+    setPortal(context, portal) {
+      context.commit("setPortal", portal);
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
+
+    // store
     storeId: (state) => state.storeId,
     store: (state) => state.store,
     storeName: (state) => (state.store ? state.store.name : ""),
@@ -73,8 +90,20 @@ export default new Vuex.Store({
     isMultiStoreEnabled: (state) =>
       state.store && state.store.isMultiStoreEnabled,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
+    curPortalName: (state) =>
+      state.portal && state.portal.manufacturer
+        ? state.portal.manufacturer.name
+        : "Global",
+    portalName: (state) =>
+      state.portal && state.portal.manufacturer
+        ? state.portal.manufacturer.name
+        : "",
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,
+
+    // manufacturer
+    portalId: (state) => state.portalId,
+    portal: (state) => state.portal,
   },
   modules: {
     customer,
