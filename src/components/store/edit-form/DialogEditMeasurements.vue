@@ -1064,7 +1064,9 @@ export default {
 
       if (!this.clickedSelected) {
         dataArray.forEach((element) => {
-          let founditem = element.form.find((el) => el.tid === index);
+          let founditem = element.form.find(
+            (el) => el.toShow && el.tid === index
+          );
           if (founditem) {
             if (
               founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
@@ -1329,7 +1331,7 @@ export default {
                 field.inputType == "FIXED_VALUE"
               ) {
                 field.toShow = true;
-                field.tid = 0;
+                field.tid = -1;
               } else if (field.toShow) {
                 sectionContainsRequiredFields = true;
                 field.tid = tcounter;
@@ -1615,7 +1617,7 @@ export default {
     },
     hasItem(index) {
       return this.childFields.some((element) => {
-        return element.form.some((el) => el.tid === index);
+        return element.form.some((el) => el.toShow && el.tid === index);
       });
     },
     previousItem() {
