@@ -863,11 +863,11 @@ const garmentStatuses = [
   // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
   { name: "Production Basted", color: "#5988b5", icon: "mdi-scissors-cutting" },
   { name: "Production", color: "#5988b5", icon: "mdi-content-cut" }, //507eab
-  {
-    name: "Rush Production",
-    color: "#672635",
-    icon: "mdi-clock-alert-outline",
-  },
+  // {
+  //   name: "Rush Production",
+  //   color: "#672635",
+  //   icon: "mdi-clock-alert-outline",
+  // },
   { name: "Shipped from Mfr", color: "#39417e", icon: "mdi-airplane" },
   {
     name: "Received at Store",
