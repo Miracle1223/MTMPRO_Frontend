@@ -147,12 +147,12 @@
         <v-list-item-group v-model="settings" :multiple="false" class="options">
           <v-list-item
             v-for="(op, index) in item.options"
-            v-show="isVisible(op)"
             @click="select(index)"
             :key="index"
             tabindex="-1"
             class="pl-8 d-flex align-center"
             v-ripple="{ class: `primary--text`, center: true }"
+            :style="!isVisible(op) ? 'display: none !important' : ''"
           >
             <template v-slot:default="{ active }">
               <v-list-item-action>

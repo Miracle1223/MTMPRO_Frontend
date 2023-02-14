@@ -864,7 +864,7 @@ const garmentStatuses = [
   { name: "Production Basted", color: "#5988b5", icon: "mdi-scissors-cutting" },
   { name: "Production", color: "#5988b5", icon: "mdi-content-cut" }, //507eab
   // {
-  //   name: "In Rush Production",
+  //   name: "Rush Production",
   //   color: "#672635",
   //   icon: "mdi-clock-alert-outline",
   // },
