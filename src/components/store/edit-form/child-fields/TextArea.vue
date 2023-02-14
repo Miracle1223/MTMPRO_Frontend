@@ -1,13 +1,12 @@
 <template>
   <div class="pt-5">
     <tiptap-vuetify
-      placeholder="Add notes..."
       v-model="textarea"
-      :extensions="extensions"
       @focus="(isFocused = true), $emit('focus')"
       @blur="(isFocused = false), $emit('blur')"
       :class="{ 'tiptap-focus': isFocused }"
       @keydown="onKeyDown"
+      :extensions="extensions"
     />
   </div>
 </template>
@@ -59,7 +58,8 @@ export default {
   methods: {
     update() {
       let updatedVal = this.item;
-      updatedVal["selected"] = this.textarea[4] != "/" ? this.textarea : "";
+      updatedVal["selected"] =
+        this.textarea[4] != "<p></p>" ? this.textarea : "";
       this.$emit("update", updatedVal);
     },
     setDefault() {
