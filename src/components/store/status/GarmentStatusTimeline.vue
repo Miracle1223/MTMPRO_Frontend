@@ -140,7 +140,13 @@
               </div> -->
               </div>
               <!-- delete button -->
-              <div v-if="workflowStatus.isManualAction" class="status-action">
+              <div
+                v-if="
+                  workflowStatus.isManualAction &&
+                  !workflowStatus.isManufacturer
+                "
+                class="status-action"
+              >
                 <v-btn icon small @click="onClickDelete(workflowStatus)">
                   <v-icon size="16">mdi-trash-can-outline</v-icon>
                 </v-btn>
@@ -258,7 +264,11 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { filters, isEmptyNote, importantStatuses } from "@/utils/utils";
+import {
+  isEmptyNote,
+  importantStatuses,
+  convertSpecialStatus,
+} from "@/utils/utils";
 import moment from "moment";
 import {
   TiptapVuetify,
@@ -280,7 +290,7 @@ import {
 } from "tiptap-vuetify";
 import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
-import { garmentStatuses } from "@/utils/utils";
+import { garmentStatuses, orderStatuses } from "@/utils/utils";
 
 export default {
   props: ["lockGarment"],
@@ -319,6 +329,7 @@ export default {
         History,
       ],
       garmentStatuses,
+      orderStatuses,
       statuses: [],
       importantStatuses,
       lastHistoryId: null,
@@ -441,6 +452,7 @@ export default {
           historyId: statusWorkflow.historyId,
           statusWorkflow: statusWorkflow.statusWorkflow,
           originalDate: statusWorkflow.originalDate.toISOString(),
+          isManufacturer: false,
         });
       }
 
@@ -493,6 +505,14 @@ export default {
               o.name.toUpperCase() ===
               workflowStatus.statusWorkflow.toUpperCase()
           );
+          if (!status && workflowStatus.isManufacturer) {
+            status = vm.orderStatuses.find(
+              (o) =>
+                o.name.toUpperCase() ===
+                workflowStatus.statusWorkflow.toUpperCase()
+            );
+            status.workflowStatus = convertSpecialStatus(status.workflowStatus);
+          }
 
           let daysPassed = 0;
           if (vm.workflowStatuses.length) {
@@ -529,6 +549,7 @@ export default {
             daysPassed: daysPassed,
             originalDate: new Date(workflowStatus.createdDate),
             isManualAction: workflowStatus.isManualAction,
+            isManufacturer: workflowStatus.isManufacturer,
             transitionKey:
               moment(String(new Date(workflowStatus.createdDate))).format(
                 "MM/DD/YYYY hh:mma"

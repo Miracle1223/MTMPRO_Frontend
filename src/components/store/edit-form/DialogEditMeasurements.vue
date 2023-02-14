@@ -271,6 +271,7 @@
                         !previewMode &&
                         !searchFields &&
                         cf.manufacturer &&
+                        cf.garmentType &&
                         getMeasurementTemplates(
                           cf.manufacturer.id,
                           cf.garmentType.id
@@ -303,6 +304,7 @@
                       <v-sheet
                         v-if="
                           cf.manufacturer &&
+                          cf.garmentType &&
                           getMeasurementTemplates(
                             cf.manufacturer.id,
                             cf.garmentType.id
@@ -380,6 +382,7 @@
                         !previewMode &&
                         !searchFields &&
                         cf.manufacturer &&
+                        cf.garmentType &&
                         getTryonSizeTemplates(
                           cf.manufacturer.id,
                           cf.garmentType.id
@@ -405,6 +408,7 @@
                       <v-sheet
                         v-if="
                           cf.manufacturer &&
+                          cf.garmentType &&
                           getTryonSizeTemplates(
                             cf.manufacturer.id,
                             cf.garmentType.id
@@ -958,8 +962,9 @@ import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import {
   filters,
-  isVisibleFieldForForm,
   checkVisibleFields,
+  filterSectionFields,
+  isVisibleFieldForForm,
   isHideFixed,
   getAllowance,
 } from "@/utils/utils";
@@ -1222,6 +1227,8 @@ export default {
             !this.previewMode &&
             this.ongoingCustomer &&
             el.manufacturer &&
+            el.garmentType &&
+            el.garmentType.id &&
             el.manufacturer.id
           ) {
             const tryonSizeField = this.tryonSizeFields.find((field) => {
@@ -1384,6 +1391,9 @@ export default {
             });
             checkVisibleFields(fields);
             el.form = el.form.filter((field) => field.isVisible);
+            if (this.searchFields || this.checkForm) {
+              el.form = filterSectionFields(el.form, true);
+            }
           }
 
           el.sectionContainsRequiredFields = sectionContainsRequiredFields;
@@ -1977,7 +1987,12 @@ export default {
           const manufacturer = data.manufacturer;
           const garmentType = data.garmentType;
 
-          if (!manufacturer.id) {
+          if (
+            manufacturer ||
+            !manufacturer.id ||
+            !garmentType ||
+            !garmentType.id
+          ) {
             continue;
           }
           manufacturerIds.push(manufacturer.id);
@@ -1989,7 +2004,7 @@ export default {
           manufacturerIds,
           garmentTypeIds,
         });
-        this.tryonSizeFields = resp.data;
+        vm.tryonSizeFields = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

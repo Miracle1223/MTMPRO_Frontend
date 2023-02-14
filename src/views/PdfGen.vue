@@ -40,7 +40,7 @@
                 </v-list-item-content>
               </v-list-item>
 
-              <v-list-item>
+              <v-list-item v-if="store.isMultiStoreEnabled">
                 <v-list-item-content class="field-name">
                   Ship To</v-list-item-content
                 >
