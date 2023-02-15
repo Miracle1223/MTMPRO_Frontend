@@ -51,7 +51,7 @@ Vue.use(Auth0Plugin, {
         ) {
           if (appState && appState.targetUrl && appState.targetUrl === "/") {
             // next({ name: "store-dashboard" });
-            return router.push({ name: "home" });
+            return router.push({ name: "home-store" });
           }
         } else if ($auth.isManufAdmin) {
           if (appState && appState.targetUrl && appState.targetUrl === "/") {
