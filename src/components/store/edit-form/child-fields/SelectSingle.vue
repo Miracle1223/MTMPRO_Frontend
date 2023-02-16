@@ -313,10 +313,10 @@ export default {
     }, 50); //3.8actual timer
   },
   beforeDestroy() {
+    clearInterval(this.timer);
     if (typeof this.settings !== "number") {
       return;
     }
-    clearInterval(this.timer);
 
     const op = this.item.options[this.settings];
     if (
@@ -396,7 +396,7 @@ export default {
       // this.hint = arr[2] == "display";
     },
     select(index) {
-      if (this.settings == index) {
+      if (this.settings === index) {
         this.settings = undefined;
         this.startTimer = false;
         this.progress = 0;
