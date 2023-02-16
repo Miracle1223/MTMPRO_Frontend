@@ -61,16 +61,21 @@
                 </v-toolbar>
                 <!--  Add Timer PRODUCTION-->
                 <template
-                  v-if="status.name == 'Production' && isCalendarEnabled"
+                  v-if="
+                    (status.name == 'Production' ||
+                      status.name == 'Rush Production') &&
+                    isCalendarEnabled
+                  "
                 >
                   <v-expansion-panels
                     accordion
                     :disabled="!status.isVisible"
                     class="prod-timers"
+                    v-if="timerStatuses[status.name]"
                   >
                     <v-expansion-panel
-                      v-for="manu in manufacturers"
-                      :key="manu.id"
+                      v-for="(manu, index) in timerStatuses[status.name]"
+                      :key="index"
                     >
                       <v-expansion-panel-header class="px-5">
                         <div>
@@ -336,6 +341,7 @@ export default {
       garmentStatuses,
       importantStatuses,
       // isCalendarEnabled: false,
+      timerStatuses: {},
     };
   },
   computed: {
@@ -501,6 +507,27 @@ export default {
             el.showName = el.name;
           }
         });
+        vm.timerStatuses["Production"] = vm.manufacturers.map((manu) => {
+          return {
+            name: manu.name,
+            manuId: manu.id,
+            isTimer: false,
+            isHighlight: false,
+            timer: 0,
+            status: "Production",
+          };
+        });
+        vm.timerStatuses["Rush Production"] = vm.manufacturers.map((manu) => {
+          return {
+            name: manu.name,
+            manuId: manu.id,
+            isTimer: false,
+            isHighlight: false,
+            timer: 0,
+            status: "Rush Production",
+          };
+        });
+        vm.$forceUpdate();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -541,6 +568,7 @@ export default {
       } else {
         manu.timer = 5;
       }
+      this.$forceUpdate();
       this.onChangeSettingForProduction(manu);
     },
     onChangeTimerForProduction(manu) {
@@ -548,6 +576,7 @@ export default {
         manu.isTimer = true;
         manu.isHighlight = false;
       }
+      this.$forceUpdate();
       this.onChangeSettingForProduction(manu);
     },
     onChangeHighlightForProduction(manu) {
@@ -560,8 +589,10 @@ export default {
           isTimer: manu.isTimer,
           isHighlight: manu.isHighlight,
           timer: manu.timer,
+          name: manu.name,
           storeId: vm.storeId,
           manuId: manu.id,
+          status: manu.status,
         };
         const resp = await vm.$http.put("/manufacturers/timer/" + vm.storeId, {
           payload,
@@ -583,20 +614,21 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get("/manufacturers/timer/" + vm.storeId);
-        vm.manufacturers.forEach((manu) => {
-          const timer = resp.data.find((item) => item.manuId == manu.id);
-          if (!timer) {
+        resp.data.forEach((item) => {
+          const timerStatusArr = vm.timerStatuses[item.status];
+          if (!timerStatusArr) {
             return;
           }
-          manu.isTimer = timer.isTimer;
-          manu.isHighlight = timer.isHighlight;
-          manu.timer = timer.timer;
+          const timerStatus = timerStatusArr.find(
+            (el) => el.manuId == item.manuId
+          );
+          if (timerStatus) {
+            timerStatus.isTimer = item.isTimer;
+            timerStatus.isHighlight = item.isHighlight;
+            timerStatus.timer = item.timer;
+          }
         });
-        // const visible = {
-        //   message: "Status info updated",
-        //   color: "info",
-        // };
-        // this.$root.openSnackbar(visible);
+        vm.$forceUpdate();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
