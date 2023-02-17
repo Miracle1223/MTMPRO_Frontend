@@ -909,6 +909,11 @@ nav.v-navigation-drawer {
 }
 
 //FORMS
+// pointer on dropdown for autocomplete
+.v-autocomplete .v-input__append-inner {
+  cursor: pointer !important;
+}
+
 //backgroudn color grey on disabled fields
 .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-input--is-disabled>.v-input__control>.v-input__slot {
   background-color: #f7f7f7;

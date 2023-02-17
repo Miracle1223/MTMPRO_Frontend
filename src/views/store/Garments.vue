@@ -16,20 +16,9 @@
               :close-on-content-click="false"
             >
               <template v-slot:activator="{ on: onMenu }">
-                <v-btn v-on="onMenu" outlined color="primary" class="mr-6">
+                <v-btn v-on="onMenu" outlined color="primary">
                   <v-icon left>mdi-filter-menu-outline</v-icon>
-                  <!-- <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon> -->
                   Filters
-                </v-btn>
-                <v-btn
-                  v-show="selectedGarments.length"
-                  depressed
-                  class="ml-3 primary--text"
-                  :disabled="!selectedGarments.length"
-                  @click="selectedGarments = []"
-                >
-                  <v-icon size="16" class="ml-n1 pr-1">mdi-close</v-icon>
-                  Clear Filters
                 </v-btn>
               </template>
               <v-card flat>
@@ -51,7 +40,7 @@
                           dense
                           clearable
                           tabindex="1"
-                          class="mb-4"
+                          class="mb-5"
                         >
                           <template v-slot:no-data>
                             <v-list-item>
@@ -73,7 +62,7 @@
                           dense
                           clearable
                           tabindex="1"
-                          class="mb-4"
+                          class="mb-5"
                         >
                           <template v-slot:no-data>
                             <v-list-item>
@@ -95,7 +84,7 @@
                           dense
                           clearable
                           tabindex="1"
-                          class="mb-4"
+                          class="mb-5"
                         >
                           <template v-slot:no-data>
                             <v-list-item>
@@ -107,7 +96,7 @@
                         </v-autocomplete>
 
                         <!-- User -->
-                        <v-select
+                        <v-autocomplete
                           v-if="
                             !UserFilter ||
                             $auth.isGlobalAdmin ||
@@ -124,13 +113,13 @@
                           dense
                           clearable
                           :menu-props="{ offsetY: true }"
-                          class="mb-4"
+                          class="mb-5"
                           append-icon="mdi-menu-down"
-                        ></v-select>
+                        ></v-autocomplete>
 
                         <!-- Tag -->
                         <v-autocomplete
-                          label="Client Tag"
+                          label="Customer Tag"
                           :items="tags"
                           item-text="tag_name"
                           item-value="id"
@@ -139,7 +128,7 @@
                           dense
                           clearable
                           tabindex="1"
-                          class="mb-4"
+                          class="mb-5"
                         >
                           <template v-slot:no-data>
                             <v-list-item>
@@ -158,7 +147,7 @@
                         >
                           <template v-slot:activator="{ on }">
                             <v-text-field
-                              class="mb-4"
+                              class="mb-5"
                               clearable
                               dense
                               v-model="dateRangeText"
@@ -206,7 +195,7 @@
                         >
                           <template v-slot:activator="{ on }">
                             <v-text-field
-                              class="mb-4"
+                              class="mb-5"
                               clearable
                               dense
                               v-model="dateRangeText1"
@@ -253,11 +242,11 @@
                           color="primary"
                           inset
                           hide-details
-                          class="mt-0"
+                          class="mt-0 mb-1 ml-n1 status-check"
                         >
                           <template v-slot:label>
                             Not submitted
-                            <v-tooltip bottom max-width="20">
+                            <v-tooltip bottom max-width="200">
                               <template v-slot:activator="{ on }">
                                 <v-icon
                                   v-on="on"
@@ -283,7 +272,7 @@
                           hide-details
                           label="Rush"
                           value="Rush"
-                          class="mt-0 pt-0"
+                          class="mt-0 pt-0 mb-1 ml-n1 status-check"
                         ></v-checkbox>
                         <v-checkbox
                           v-model="selected"
@@ -294,7 +283,7 @@
                           hide-details
                           label="Ship To Client"
                           value="Ship To Client"
-                          class="mt-0 pt-0"
+                          class="mt-0 pt-0 mb-1 ml-n1 status-check"
                         ></v-checkbox>
                         <v-checkbox
                           v-model="selected"
@@ -305,7 +294,7 @@
                           hide-details
                           label="Unlocked"
                           value="Unlocked"
-                          class="mt-0 pt-0"
+                          class="mt-0 pt-0 mb-1 ml-n1 status-check"
                         ></v-checkbox>
                       </div>
                     </v-card-text>
@@ -313,19 +302,19 @@
                   <div><v-divider vertical /></div>
                   <div style="min-width: 280px">
                     <!-- <v-card-subtitle class="caps"> Status </v-card-subtitle> -->
-                    <v-card-text>
+                    <v-card-text class="pt-6">
                       <!-- status filters -->
                       <div v-for="(status, i) in statuses" :key="i">
                         <div style="width: 100%" class="d-flex align-center">
                           <v-checkbox
-                            class="mt-0 pt-0 status-check pl-2 pr-3"
+                            class="mt-0 pt-0 status-check pl-2 pr-3 hover-checkmark"
                             dense
                             flat
                             inset
                             hide-details
                             :value="status.name"
                             v-model="selectedStatuses"
-                            style="width: 100%; height: 32px"
+                            style="width: 100%; height: 30px"
                             color="grey darken-4"
                           >
                             <template v-slot:label>
@@ -342,7 +331,7 @@
                                 dark
                                 class="status-chip"
                                 :color="status.color"
-                                style="min-width: 118px; cursor: pointer"
+                                style="min-width: 122px; cursor: pointer"
                               >
                                 {{ status.name }}
                               </v-chip>
@@ -358,11 +347,14 @@
                 </div>
               </v-card></v-menu
             >
-
+            <v-btn depressed class="ml-2 primary--text">
+              <v-icon size="16" class="ml-n1 pr-1">mdi-close</v-icon>
+              Clear Filters
+            </v-btn>
             <!-- Search -->
             <div class="d-flex">
               <v-text-field
-                class="mr-10"
+                class="ml-5 mr-10"
                 outlined
                 placeholder="Search"
                 prepend-inner-icon="mdi-magnify"
@@ -2626,7 +2618,6 @@ export default {
   max-width: 240px;
 }
 .hover-check {
-  border-radius: 5px;
   &:hover {
     background-color: rgba(0, 0, 0, 0.03);
   }
