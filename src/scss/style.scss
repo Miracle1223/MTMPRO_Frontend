@@ -244,7 +244,7 @@ html {
 
 //table loading
 .v-progress-linear__buffer {
-  height: 3px !important;
+  height: 2px !important;
   border-bottom: none;
 }
 
@@ -260,9 +260,9 @@ html {
   -webkit-box-shadow: none;
 }
 
-.v-data-table__progress .v-progress-linear {
-  position: relative !important;
-}
+// .v-data-table__progress .v-progress-linear {
+//   position: relative !important;
+// }
 
 //background for fabric on order cards and wardrobe
 .fabric-gradient {
@@ -765,7 +765,7 @@ nav.v-navigation-drawer {
   position: inherit;
 
   .v-progress-linear {
-    height: 3px !important;
+    height: 2px !important;
   }
 
 }
