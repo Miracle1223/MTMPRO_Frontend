@@ -678,17 +678,15 @@
             </template>
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
-                <v-menu offset-y eager transition="slide-y-transition">
-                  <template v-slot:activator="{ on: onMenu }">
-                    <v-chip
-                      class="px-0 status-chip"
-                      dark
-                      small
-                      label
-                      :color="item.statuses.color"
-                      v-if="item.statuses"
-                    >
-                      <!-- <v-icon
+                <v-chip
+                  class="px-0 status-chip"
+                  dark
+                  small
+                  label
+                  :color="item.statuses.color"
+                  v-if="item.statuses"
+                >
+                  <!-- <v-icon
                   class="mr-1"
                   size="14"
                   style="opacity: 0.5"
@@ -707,47 +705,58 @@
                 >
                   {{ item.statuses.prependIcon }}
                 </v-icon> -->
-
+                  <v-menu offset-y eager transition="slide-y-transition">
+                    <template v-slot:activator="{ on: onMenu }">
                       <div class="status-dropdown" v-on="onMenu">
                         <v-icon color="white" size="15">mdi-menu-down</v-icon>
                       </div>
-                      <div
-                        class="status-button d-flex align-center"
-                        @click="
-                          $refs.garmentStatusTimeline.open(
-                            item.garmentId,
-                            item.submittedUser,
-                            item.createdBy,
-                            item.garmentType,
-                            item.fabric.fabricImage,
-                            item.garmentNumber,
-                            item.form &&
-                              item.form.manufacturer &&
-                              item.form.manufacturer.showName,
-                            item.garmentStatus
-                          )
+                    </template>
+                    <v-card>
+                      <GarmentStatusList
+                        :ref="'garmentStatusList' + item.id"
+                        :garmentId="item.garmentId"
+                        :statuses="statuses"
+                        @fetch-data="fetchGarment(item.garmentId)"
+                        @prompt="
+                          garment = item;
+                          curGarmentStatusList =
+                            $refs['garmentStatusList' + item.id];
+                          garment.garmentStatus != 'locked'
+                            ? $refs.submitPromptModal.open()
+                            : curGarmentStatusList.selectUpdateStatus();
                         "
-                      >
-                        {{ item.statuses.name }}
-                      </div>
-                    </v-chip>
-                  </template>
-                  <v-card>
-                    <GarmentStatusList
-                      :ref="'garmentStatusList' + item.id"
-                      :garmentId="item.garmentId"
-                      :statuses="statuses"
-                      @fetch-data="fetchGarment(item.garmentId)"
-                      @prompt="
-                        garment = item;
-                        curGarmentStatusList =
-                          $refs['garmentStatusList' + item.id];
-                        garment.garmentStatus != 'locked'
-                          ? $refs.submitPromptModal.open()
-                          : curGarmentStatusList.selectUpdateStatus();
-                      "
-                  /></v-card>
-                </v-menu>
+                    /></v-card>
+                  </v-menu>
+                  <!-- timeline menu -->
+
+                  <div
+                    class="status-button d-flex align-center"
+                    @click="
+                      $refs.garmentStatusTimeline.open(
+                        item.garmentId,
+                        item.submittedUser,
+                        item.createdBy,
+                        item.customerName,
+                        item.garmentType,
+                        item.fabric.fabricImage,
+                        item.garmentNumber,
+                        item.form &&
+                          item.form.manufacturer &&
+                          item.form.manufacturer.showName,
+                        item.garmentStatus
+                      )
+                    "
+                  >
+                    {{ item.statuses.name }}
+                    <div
+                      :style="'background:' + item.statuses.color"
+                      class="status-hover-icon pl-3 pr-2"
+                    >
+                      <v-icon dark size="16">mdi-clock-outline</v-icon>
+                    </div>
+                  </div>
+                </v-chip>
+
                 <v-icon
                   color="error"
                   size="16"
@@ -2590,16 +2599,38 @@ export default {
     background: rgba(255, 255, 255, 0.2);
     cursor: pointer;
     &:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.3);
     }
   }
   .status-button {
+    position: relative;
     height: -webkit-fill-available;
     padding: 1px 8px 0 8px;
     cursor: pointer;
     min-width: 116px;
+
+    .status-hover-icon {
+      display: none;
+      position: absolute;
+      right: 0;
+      height: -webkit-fill-available;
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+      }
+    }
+
     &:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.15);
+
+      .status-hover-icon {
+        display: block;
+      }
     }
   }
 }
