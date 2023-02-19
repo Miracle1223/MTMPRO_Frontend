@@ -408,33 +408,33 @@
               <v-card>
                 <v-list dense class="py-0">
                   <v-list-item @click="updateStatus()">
-                    <v-list-item-icon class="mr-2">
-                      <!-- <v-icon size="16" color="grey darken-1"
+                    <!-- <v-list-item-icon class="mr-2">
+                      <v-icon size="16" color="grey darken-1"
                         >mdi-timeline-text</v-icon
-                      > -->
-                    </v-list-item-icon>
+                      >
+                    </v-list-item-icon> -->
                     <v-list-item-content>
                       <v-list-item-title> Status </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
                   <!-- Need-by date -->
                   <v-list-item @click="openDatePickerModal1()">
-                    <v-list-item-icon class="mr-2">
-                      <!-- <v-icon size="16" color="grey darken-1"
+                    <!-- <v-list-item-icon class="mr-2">
+                      <v-icon size="16" color="grey darken-1"
                         >mdi-calendar-alert</v-icon
-                      > -->
-                    </v-list-item-icon>
+                      >
+                    </v-list-item-icon> -->
                     <v-list-item-content>
                       <v-list-item-title> Need-By Date </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
                   <!-- Est shipping date -->
                   <v-list-item @click="openDatePickerModal2()">
-                    <v-list-item-icon class="mr-2">
-                      <!-- <v-icon size="16" color="grey darken-1"
+                    <!-- <v-list-item-icon class="mr-2">
+                      <v-icon size="16" color="grey darken-1"
                         >mdi-airplane-clock</v-icon
-                      > -->
-                    </v-list-item-icon>
+                      >
+                    </v-list-item-icon> -->
                     <v-list-item-content>
                       <v-list-item-title>
                         Est. Shipping Date
@@ -443,38 +443,39 @@
                   </v-list-item>
                   <!-- Garment Number -->
                   <v-list-item @click="openEditGarmentNumberModal()">
-                    <v-list-item-icon class="mr-2">
-                      <!-- <v-icon size="16" color="grey darken-1">mdi-pound</v-icon> -->
-                    </v-list-item-icon>
+                    <!-- <v-list-item-icon class="mr-2">
+                      <v-icon size="16" color="grey darken-1">mdi-pound</v-icon>
+                    </v-list-item-icon> -->
                     <v-list-item-content>
                       <v-list-item-title> Garment Number </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
-                  <!-- Ship to Customer -->
-                  <v-list-item @click="openShipToClientModal()">
-                    <v-list-item-icon class="mr-2">
-                      <!-- <v-icon size="16" color="grey darken-1">mdi-truck</v-icon> -->
-                    </v-list-item-icon>
-                    <v-list-item-content>
-                      <v-list-item-title> Ship to Customer </v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
+                  <!-- Rush -->
                   <v-list-item @click="openRushStatusModal()">
-                    <v-list-item-icon class="mr-2">
-                      <!-- <v-icon size="16" color="grey darken-1"
+                    <!-- <v-list-item-icon class="mr-2">
+                      <v-icon size="16" color="grey darken-1"
                         >mdi-timer-alert</v-icon
-                      > -->
-                    </v-list-item-icon>
+                      >
+                    </v-list-item-icon> -->
                     <v-list-item-content>
                       <v-list-item-title> Rush Status </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
-                  <v-list-item @click="openLockModal()">
-                    <v-list-item-icon class="mr-2">
-                      <v-icon size="16" color="grey darken-1">mdi-lock</v-icon>
-                    </v-list-item-icon>
+                  <!-- Ship to Customer -->
+                  <v-list-item @click="openShipToClientModal()">
+                    <!-- <v-list-item-icon class="mr-2">
+                      <v-icon size="16" color="grey darken-1">mdi-truck</v-icon>
+                    </v-list-item-icon> -->
                     <v-list-item-content>
-                      <v-list-item-title> Lock Selected </v-list-item-title>
+                      <v-list-item-title> Ship to Customer </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <v-list-item @click="openLockModal()">
+                    <!-- <v-list-item-icon class="mr-2">
+                      <v-icon size="16" color="grey darken-1">mdi-lock</v-icon>
+                    </v-list-item-icon> -->
+                    <v-list-item-content>
+                      <v-list-item-title> Lock Garments </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
                 </v-list>
