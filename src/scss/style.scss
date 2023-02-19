@@ -216,9 +216,9 @@ html {
   min-height: 36px;
   height: 36px;
 
-  i {
-    margin-top: -5px;
-  }
+  // i {
+  //   margin-top: -5px;
+  // }
 }
 
 // ELEMENTS
@@ -244,7 +244,7 @@ html {
 
 //table loading
 .v-progress-linear__buffer {
-  height: 3px !important;
+  height: 2px !important;
   border-bottom: none;
 }
 
@@ -260,9 +260,9 @@ html {
   -webkit-box-shadow: none;
 }
 
-.v-data-table__progress .v-progress-linear {
-  position: relative !important;
-}
+// .v-data-table__progress .v-progress-linear {
+//   position: relative !important;
+// }
 
 //background for fabric on order cards and wardrobe
 .fabric-gradient {
@@ -765,7 +765,7 @@ nav.v-navigation-drawer {
   position: inherit;
 
   .v-progress-linear {
-    height: 3px !important;
+    height: 2px !important;
   }
 
 }
@@ -909,6 +909,11 @@ nav.v-navigation-drawer {
 }
 
 //FORMS
+// pointer on dropdown for autocomplete
+.v-autocomplete .v-input__append-inner {
+  cursor: pointer !important;
+}
+
 //backgroudn color grey on disabled fields
 .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-input--is-disabled>.v-input__control>.v-input__slot {
   background-color: #f7f7f7;

@@ -837,7 +837,7 @@
               v-on="{ ...onTooltip }"
               style="margin-left: 4px; margin-right: 8px"
             >
-              <v-icon size="20">mdi-file-document-outline</v-icon>
+              <v-icon size="20">mdi-file-eye-outline</v-icon>
             </v-btn>
           </template>
           <span>Preview PDF</span>
@@ -969,6 +969,7 @@
                   garment.id,
                   garment.submittedUser,
                   garment.createdBy,
+                  garment.customer,
                   garment.garmentType,
                   garment.garmentImage,
                   garment.garmentNumber,

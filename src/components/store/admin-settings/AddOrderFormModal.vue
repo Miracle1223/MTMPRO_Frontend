@@ -200,7 +200,6 @@
               :key="index"
               class="py-0"
             >
-              <!-- <div v-if="garmentArray[5]" :key="`${i}-divider`">hiiii</div> -->
               <div class="garment-item d-inline-block" v-if="gt">
                 <template v-if="gt.separator">
                   <v-card-subtitle class="caps pa-0">{{

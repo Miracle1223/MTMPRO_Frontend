@@ -13,14 +13,19 @@
           :disabled="isManufacturer && status.name == 'New'"
         >
           <v-list-item-content class="d-flex align-center">
-            <v-chip label dark :color="status.color" class="rounded-0 pointer">
-              <v-icon
+            <v-chip
+              label
+              dark
+              :color="status.color"
+              class="rounded-0 pointer px-4"
+            >
+              <!-- <v-icon
                 size="17"
                 color="white"
                 class="mr-4"
                 style="opacity: 0.6"
                 >{{ status.icon }}</v-icon
-              >
+              > -->
               {{ status.name }}
             </v-chip>
           </v-list-item-content>
