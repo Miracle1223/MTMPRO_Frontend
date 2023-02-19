@@ -40,7 +40,10 @@
                 >
                   <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
                   Filters
-                  <span class="filters-indicator d-flex justify-center">
+                  <span
+                    class="filters-indicator d-flex justify-center"
+                    v-if="numberOfConditions"
+                  >
                     {{ numberOfConditions }}
                   </span>
                 </v-btn>
@@ -384,7 +387,12 @@
                 </div>
               </v-card></v-menu
             >
-            <v-btn class="ml-2 primary--text" depressed @click="clearFilters">
+            <v-btn
+              class="ml-2 primary--text"
+              depressed
+              @click="clearFilters"
+              v-if="numberOfConditions"
+            >
               <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>Clear
               Filter
             </v-btn>

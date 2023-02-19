@@ -555,14 +555,14 @@ export default {
             textFocusStatus: false,
             createdDate: moment(
               String(new Date(workflowStatus.createdDate))
-            ).format("MM/DD/YYYY hh:mma"),
+            ).format("M/D/YY h:mma"),
             daysPassed: daysPassed,
             originalDate: new Date(workflowStatus.createdDate),
             isManualAction: workflowStatus.isManualAction,
             isManufacturer: workflowStatus.isManufacturer,
             transitionKey:
               moment(String(new Date(workflowStatus.createdDate))).format(
-                "MM/DD/YYYY hh:mma"
+                "M/D/YY h:mma"
               ) +
               "-" +
               workflowStatus.id,
