@@ -969,6 +969,7 @@
                   garment.id,
                   garment.submittedUser,
                   garment.createdBy,
+                  garment.customer,
                   garment.garmentType,
                   garment.garmentImage,
                   garment.garmentNumber,

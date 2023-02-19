@@ -1020,6 +1020,13 @@ export default {
     handleClickInputType() {
       if (isNotNullish(this.curInputTypeIndex)) {
         this.showInputTypes = false;
+        if (
+          this.field.required &&
+          (this.field.inputType == "SECTION" ||
+            this.field.inputType == "FIXED_VALUE")
+        ) {
+          this.field.required = false;
+        }
       }
     },
     saveKey(e) {
