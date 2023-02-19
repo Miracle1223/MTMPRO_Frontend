@@ -1125,7 +1125,7 @@ export default {
       options: {
         groupBy: [],
         groupDesc: [],
-        itemsPerPage: 100,
+        itemsPerPage: 80,
         multiSort: false,
         mustSort: false,
         page: 1,
