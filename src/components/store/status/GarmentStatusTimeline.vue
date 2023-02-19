@@ -30,9 +30,7 @@
           v-else
         ></v-avatar>
         <div class="d-flex flex-column">
-          <v-card-text class="ml-4 mb-1 pa-0"
-            >Customer Name {{ customerName }}</v-card-text
-          >
+          <v-card-text class="ml-4 mb-1 pa-0">{{ customerName }}</v-card-text>
           <v-card-title class="title ml-4 pa-0">
             {{ garmentType }}
           </v-card-title>
