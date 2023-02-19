@@ -7,7 +7,7 @@
     app
     temporary
     hide-overlay
-    left
+    right
   >
     <!-- Prepend top area -->
     <template v-slot:prepend>
@@ -15,9 +15,9 @@
         <v-avatar
           v-if="fabricImage"
           tile
-          size="56"
+          size="72"
           class="swatch rounded img-optimized"
-          style="margin-top: 6px"
+          style="margin-top: 5px"
         >
           <img :src="UpdateFabricURL(fabricImage)" />
         </v-avatar>
@@ -34,7 +34,7 @@
           <v-card-title class="title ml-4 pa-0">
             {{ garmentType }}
           </v-card-title>
-          <v-card-text class="ml-4 pa-0">
+          <v-card-text class="ml-4 pa-0 mt-n1">
             {{ manufacturer
             }}<span v-if="garmentNumber" class="text-sep">·</span
             >{{ garmentNumber }}
@@ -122,8 +122,7 @@
             >
               <!-- :small="!workflowStatus.isManualAction" -->
               <template v-slot:icon>
-                <v-avatar class="elevation-0" size="36">
-                  <!-- v-if="workflowStatus.isManualAction" -->
+                <v-avatar class="elevation-3" size="36">
                   <img v-bind:src="workflowStatus.createdBy" />
                 </v-avatar>
               </template>
@@ -170,7 +169,7 @@
               <!-- timeline card -->
               <v-card
                 :color="workflowStatus.statusColor"
-                elevation="0"
+                outlined
                 class="status-card"
               >
                 <v-card-text
@@ -249,7 +248,7 @@
                   small
                   depressed
                   class="text primary--text"
-                  >Add Note</v-btn
+                  ><v-icon size="15" left>mdi-plus</v-icon> Note</v-btn
                 >
               </div>
               <v-spacer></v-spacer>
@@ -684,8 +683,15 @@ function diffDate(arg0: Date, arg1: Date = null) {
   .v-timeline-item__dot {
     -webkit-box-shadow: none;
     box-shadow: none;
-    height: 34px;
-    width: 34px;
+    // height: 34px !important;
+    // width: 34px !important;
+    // margin: 0 !important;
+    .v-timeline-item__inner-dot {
+      // height: auto;
+      // width: auto;
+      // margin: 0;
+    }
+
     &.v-timeline-item__dot--small .v-timeline-item__inner-dot {
       height: 12px;
       margin: 12px;
@@ -697,11 +703,19 @@ function diffDate(arg0: Date, arg1: Date = null) {
     min-width: 80px;
   }
   .v-timeline-item__body {
-    margin-top: 5px;
-    max-width: calc(100% - 87px);
+    margin-top: 4px;
+    max-width: calc(100% - 88px);
 
     .status-card {
       width: calc(100% - 34px);
+
+      &::before {
+        display: none;
+      }
+      &::after {
+        left: -9px !important;
+        top: 8px !important;
+      }
     }
   }
 }
@@ -734,7 +748,7 @@ function diffDate(arg0: Date, arg1: Date = null) {
   }
 }
 .status-overline {
-  margin: -32px 0 4px 2px !important;
+  margin: -30px 0 3px 14px !important;
   // color: #909090;
   // font-size: 0.85rem;
 }
