@@ -197,6 +197,7 @@ export default {
       initialVal: null,
       delta: 0.25,
       applied: false,
+      applying: false,
       fields: [],
       curInput: null,
     };
@@ -270,6 +271,9 @@ export default {
     },
     async checkLinked() {
       const vm = this;
+      if (vm.applying) {
+        return;
+      }
 
       try {
         let linkedField = null;
@@ -326,6 +330,10 @@ export default {
     },
     async applyToLinked() {
       const vm = this;
+      if (vm.applying) {
+        return;
+      }
+      vm.applying = true;
 
       try {
         let linkedField = null;
@@ -334,6 +342,7 @@ export default {
           return linkedField;
         });
         if (!linked || !linkedField) {
+          vm.applying = false;
           return;
         }
         const payload = {
@@ -360,9 +369,13 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.applying = false;
     },
     async applyToEmpty(bAutoLink = false) {
       const vm = this;
+      if (vm.applying) {
+        return;
+      }
 
       try {
         let linkedField = null;
@@ -371,6 +384,7 @@ export default {
           return linkedField;
         });
         if (!linked || !linkedField) {
+          vm.applying = false;
           return;
         }
         const payload = {
@@ -403,6 +417,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.applying = false;
     },
     handleKeyPad(key) {
       let numeric = "";

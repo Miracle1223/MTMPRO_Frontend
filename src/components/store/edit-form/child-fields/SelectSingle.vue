@@ -291,6 +291,7 @@ export default {
       active: "",
       curLinkedField: null,
       applied: false,
+      applying: false,
       fields: [],
       timer: null,
       progress: 0,
@@ -416,6 +417,9 @@ export default {
     },
     async checkLinked() {
       const vm = this;
+      if (vm.applying) {
+        return;
+      }
 
       try {
         let linkedField = null;
@@ -508,6 +512,9 @@ export default {
     },
     async applyToEmpty(bAutoLink = false) {
       const vm = this;
+      if (vm.applying) {
+        return;
+      }
 
       try {
         let linkedField = null;
@@ -516,6 +523,7 @@ export default {
           return linkedField;
         });
         if (!linked || !linkedField) {
+          vm.applying = false;
           return;
         }
         const payload = {
@@ -542,6 +550,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.applying = false;
     },
   },
 };

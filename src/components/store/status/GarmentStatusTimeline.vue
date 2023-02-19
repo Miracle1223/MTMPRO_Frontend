@@ -149,8 +149,9 @@
               <!-- delete button -->
               <div
                 v-if="
-                  workflowStatus.isManualAction &&
-                  !workflowStatus.isManufacturer
+                  $auth.isGlobalAdmin ||
+                  $auth.isStoreOwner ||
+                  $auth.isStoreAdmin
                 "
                 class="status-action"
               >
@@ -158,7 +159,7 @@
                   <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
                 </v-btn>
               </div>
-              <div v-else class="status-action" style="right: 4px">
+              <!-- <div v-else class="status-action" style="right: 4px">
                 <v-tooltip slot="append" top max-width="160">
                   <template v-slot:activator="{ on }">
                     <v-icon size="20" color="orange" v-on="on"
@@ -167,7 +168,7 @@
                   </template>
                   <span>System generated status</span>
                 </v-tooltip>
-              </div>
+              </div> -->
               <!-- timeline card -->
               <v-card
                 :color="workflowStatus.statusColor"
@@ -346,6 +347,7 @@ export default {
       importantStatuses,
       lastHistoryId: null,
       garmentStatus: "",
+      isDeleted: false,
     };
   },
   mounted() {
@@ -434,18 +436,14 @@ export default {
     },
     handleClickDone() {
       if (!this.workflowStatuses.length) {
+        this.isOpen = false;
         return;
       }
       const lastStatus = this.workflowStatuses[0];
-      if (
-        this.garmentStatus != "locked" &&
-        (!lastStatus.historyId || lastStatus.historyId != this.lastHistoryId) &&
-        (lastStatus.statusWorkflow == "Submitted" ||
-          lastStatus.statusWorkflow == "Production")
-      ) {
-        this.$refs.submitPromptModal.open();
-      } else {
+      if (this.isDeleted) {
         this.saveCard();
+      } else {
+        this.isOpen = false;
       }
     },
     async saveCard() {
@@ -602,6 +600,7 @@ export default {
       this.manufacturer = manufacturer;
       this.lastStatusWorkflow = "";
       this.garmentStatus = garmentStatus;
+      this.isDeleted = false;
       this.fetchAllWorkflowStatuses(garmentId);
     },
     closeModal() {},
@@ -637,6 +636,7 @@ export default {
         if (deleted.historyId) {
           this.deleteWorkflowStatus(deleted.historyId);
         }
+        this.isDeleted = true;
       }
 
       this.$refs.deleteModal.cancel();

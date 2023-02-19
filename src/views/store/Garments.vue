@@ -28,7 +28,8 @@
               offset-y
               transition="slide-y-transition"
               :close-on-content-click="false"
-              :value="showFilters"
+              v-model="showFilters"
+              lazy
             >
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
@@ -39,7 +40,9 @@
                 >
                   <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
                   Filters
-                  <span class="filters-indicator d-flex justify-center">2</span>
+                  <span class="filters-indicator d-flex justify-center">
+                    {{ numberOfConditions }}
+                  </span>
                 </v-btn>
               </template>
               <v-card flat>
@@ -381,7 +384,7 @@
                 </div>
               </v-card></v-menu
             >
-            <v-btn class="ml-2 primary--text" depressed>
+            <v-btn class="ml-2 primary--text" depressed @click="clearFilters">
               <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>Clear
               Filter
             </v-btn>
@@ -736,7 +739,7 @@
                         item.garmentId,
                         item.submittedUser,
                         item.createdBy,
-                        item.customerName,
+                        item.customer,
                         item.garmentType,
                         item.fabric.fabricImage,
                         item.garmentNumber,
@@ -1389,8 +1392,73 @@ export default {
         ? "calc(100vh - 115px)"
         : "100%";
     },
+    numberOfConditions() {
+      if (!this.extraOptions) {
+        return 0;
+      }
+      let count = 0;
+      if (this.extraOptions.length) {
+        count++;
+      }
+      if (this.extraOptions.dates.length) {
+        count++;
+      }
+      if (this.extraOptions.manuId) {
+        count++;
+      }
+      if (this.extraOptions.garmentType) {
+        count++;
+      }
+      if (this.extraOptions.fabricSourceId) {
+        count++;
+      }
+      if (this.extraOptions.userId) {
+        count++;
+      }
+      if (this.extraOptions.tagId) {
+        count++;
+      }
+      if (this.extraOptions.tagId) {
+        count++;
+      }
+      if (this.extraOptions.dates1.length) {
+        count++;
+      }
+      if (this.extraOptions.selected.length) {
+        count++;
+      }
+      if (this.extraOptions.statuses.length) {
+        count++;
+      }
+      return count;
+    },
   },
   methods: {
+    clearFilters() {
+      this.extraOptions = {
+        statuses: [],
+        manuId: null,
+        garmentType: null,
+        fabricSourceId: null,
+        userId: null,
+        tagId: null,
+        dates: [],
+        dates1: [],
+        selected: [],
+        search: "",
+        orderId: null,
+      };
+
+      this.selectedStatuses = [];
+      this.curManufacturer = null;
+      this.curGarmentType = null;
+      this.curFabricSource = null;
+      this.expectedBymenu = null;
+      this.dates = [];
+      this.dates1 = [];
+      this.selected = [];
+      this.selectedGarments = [];
+    },
     mfrShowName(item) {
       if (
         this.$auth.isStoreAdmin ||
@@ -1829,6 +1897,7 @@ export default {
         "storeUserName",
         "storeUserNickName",
         "storeUserPicture",
+        "form",
       ];
       for (const attr of skippedAttrs) {
         garment[attr] = oldGarment[attr];
