@@ -598,8 +598,8 @@ export default {
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach((el) => {
           el.createdBy = el.storeUserPicture;
-          el.customer =
-            el.order.customer.firstName + " " + el.order.customer.lastName;
+          // el.customer =
+          //   el.order.customer.firstName + " " + el.order.customer.lastName;
           el.garmentType = el.form
             ? el.form.garmentType
               ? el.form.garmentType.name
