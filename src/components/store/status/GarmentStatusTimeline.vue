@@ -2,47 +2,56 @@
   <v-navigation-drawer
     v-model="isOpen"
     :activator="activator"
-    width="500"
+    width="450"
     class="elevation-10 custom-scroll"
     app
     temporary
-    stateless
-    right
+    hide-overlay
+    left
   >
     <!-- Prepend top area -->
     <template v-slot:prepend>
-      <v-card-title class="d-flex w-100">
-        <v-avatar tile size="48" class="swatch rounded" v-if="fabricImage">
+      <v-sheet class="d-flex pt-5 pb-4 px-6">
+        <v-avatar
+          v-if="fabricImage"
+          tile
+          size="56"
+          class="swatch rounded img-optimized"
+          style="margin-top: 6px"
+        >
           <img :src="UpdateFabricURL(fabricImage)" />
         </v-avatar>
         <v-avatar
           tile
-          size="48"
+          size="56"
           color="grey lighten-2"
           class="swatch rounded"
+          style="margin-top: 6px"
           v-else
-          ><img class="img-optimize"
-        /></v-avatar>
-        <div id="title  d-flex flex-column">
-          <div class="ml-3">
+        ></v-avatar>
+        <div class="d-flex flex-column">
+          <v-card-text class="ml-4 mb-1 pa-0"
+            >Customer Name {{ customerName }}</v-card-text
+          >
+          <v-card-title class="title ml-4 pa-0">
             {{ garmentType }}
-          </div>
-          <div class="ml-3 text-subtitle-2 grey--text">
+          </v-card-title>
+          <v-card-text class="ml-4 pa-0">
             {{ manufacturer
             }}<span v-if="garmentNumber" class="text-sep">·</span
             >{{ garmentNumber }}
-          </div>
+          </v-card-text>
         </div>
 
         <v-btn
           depressed
-          color="primary"
-          class="ml-auto align-self-start"
+          class="ml-auto align-self-start primary--text"
           @click="handleClickDone()"
           >Done</v-btn
         >
-      </v-card-title>
-      <div class="px-6 pb-3">
+      </v-sheet>
+      <v-divider />
+      <!-- <div class="px-6 pb-3">
         <v-btn
           outlined
           block
@@ -53,11 +62,11 @@
           <v-icon right v-if="selectStatus">mdi-menu-up </v-icon>
           <v-icon right v-else>mdi-menu-down </v-icon></v-btn
         >
-      </div>
+      </div> -->
     </template>
 
     <!-- Select List -->
-    <v-slide-y-transition mode="in-out" leave-absolute>
+    <!-- <v-slide-y-transition mode="in-out" leave-absolute>
       <div v-show="selectStatus">
         <v-card flat class="ml-7 mr-3">
           <v-list dense class="py-0 rounded-md">
@@ -95,21 +104,17 @@
                   </v-chip>
                 </v-list-item-content>
               </v-list-item>
-              <!-- <v-divider
-              v-if="status.name == 'Delivered to Client'"
-              :key="`${i}-divider`"
-              class="my-3"
-            ></v-divider> -->
+            
             </template>
           </v-list>
         </v-card>
       </div>
-    </v-slide-y-transition>
+    </v-slide-y-transition> -->
 
     <!-- Timeline -->
     <div v-show="!selectStatus" ref="timeline">
-      <v-sheet v-if="workflowStatuses.length" class="pt-7 pr-3">
-        <v-timeline dense align-top>
+      <v-sheet v-if="workflowStatuses.length" class="pt-6">
+        <v-timeline dense align-top class="ml-n2">
           <!-- Status -->
           <transition-group name="fade-transition" tag="div">
             <v-timeline-item
@@ -125,7 +130,9 @@
                 </v-avatar>
               </template>
               <div class="status-overline d-flex align-center">
-                <div class="d-flex">{{ workflowStatus.createdDate }}</div>
+                <v-card-text class="d-flex pa-0">
+                  {{ workflowStatus.createdDate }}
+                </v-card-text>
                 <!-- Timer -->
                 <!-- <div class="d-flex ml-auto mt-n2">
                 <v-progress-circular
@@ -148,7 +155,7 @@
                 class="status-action"
               >
                 <v-btn icon small @click="onClickDelete(workflowStatus)">
-                  <v-icon size="16">mdi-trash-can-outline</v-icon>
+                  <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
                 </v-btn>
               </div>
               <div v-else class="status-action" style="right: 4px">
@@ -164,19 +171,22 @@
               <!-- timeline card -->
               <v-card
                 :color="workflowStatus.statusColor"
-                elevation="3"
+                elevation="0"
                 class="status-card"
               >
-                <v-card-text class="white--text py-2 align-center d-flex">
+                <v-card-text
+                  class="white--text align-center d-flex"
+                  style="padding: 6px 16px"
+                >
                   <div>{{ workflowStatus.statusWorkflow }}</div>
                   <v-spacer></v-spacer>
 
                   <div class="d-inline" v-if="workflowStatus.daysPassed != -1">
                     {{ workflowStatus.daysPassed }} days
                   </div>
-                  <v-icon color="white" class="status-icon">{{
+                  <!-- <v-icon color="white" class="status-icon">{{
                     workflowStatus.statusIcon
-                  }}</v-icon>
+                  }}</v-icon> -->
                 </v-card-text>
                 <v-card-text
                   v-if="workflowStatus.textFocusStatus"
@@ -229,7 +239,8 @@
                   !workflowStatus.textFocusStatus &&
                   isEmptyNote(workflowStatus.note)
                 "
-                class="pt-2 pl-5 d-inline-block"
+                class="pl-0 d-inline-block"
+                style="margin-top: 6px"
               >
                 <v-btn
                   @click="
@@ -238,7 +249,7 @@
                   "
                   small
                   depressed
-                  class="textprimary--text"
+                  class="text primary--text"
                   >Add Note</v-btn
                 >
               </div>
@@ -309,6 +320,7 @@ export default {
       textFocusComment: false,
       // noteAdded: false,
       isOpen: false,
+      customerName: "",
       garmentType: "",
       fabricImage: "",
       manufacturer: "",
@@ -473,11 +485,11 @@ export default {
               "/" +
               parseInt(this.garmentId)
           );
-          const obj = {
-            message: "Workflow history updated",
-            color: "info",
-          };
-          this.$root.openSnackbar(obj);
+          // const obj = {
+          //   message: "Workflow history updated",
+          //   color: "info",
+          // };
+          // this.$root.openSnackbar(obj);
         }
       } catch (error) {
         const obj = {
@@ -572,6 +584,7 @@ export default {
       garmentId,
       submittedUser,
       createdBy,
+      customerName,
       garmentType,
       fabricImage,
       garmentNumber,
@@ -582,6 +595,7 @@ export default {
       this.lastHistoryId = null;
       this.submittedUser = this.$auth.user.sub;
       this.createdBy = this.$auth.user.picture;
+      this.customerName = customerName;
       this.garmentType = garmentType;
       this.fabricImage = fabricImage;
       this.garmentNumber = garmentNumber;
@@ -672,8 +686,8 @@ function diffDate(arg0: Date, arg1: Date = null) {
   .v-timeline-item__dot {
     -webkit-box-shadow: none;
     box-shadow: none;
-    height: 36px;
-    width: 36px;
+    height: 34px;
+    width: 34px;
     &.v-timeline-item__dot--small .v-timeline-item__inner-dot {
       height: 12px;
       margin: 12px;
@@ -681,9 +695,12 @@ function diffDate(arg0: Date, arg1: Date = null) {
       background: #ccc !important;
     }
   }
-
+  .v-timeline-item__divider {
+    min-width: 80px;
+  }
   .v-timeline-item__body {
     margin-top: 5px;
+    max-width: calc(100% - 87px);
 
     .status-card {
       width: calc(100% - 34px);
@@ -719,9 +736,9 @@ function diffDate(arg0: Date, arg1: Date = null) {
   }
 }
 .status-overline {
-  margin: -30px 0 4px 24px !important;
-  color: #909090;
-  font-size: 0.85rem;
+  margin: -32px 0 4px 2px !important;
+  // color: #909090;
+  // font-size: 0.85rem;
 }
 .v-progress-circular::v-deep {
   .v-progress-circular__info {

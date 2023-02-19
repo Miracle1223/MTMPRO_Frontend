@@ -16,17 +16,15 @@
         </v-btn> -->
       </v-card-title>
       <v-card-text class="pt-0 pb-10">
-        Would you like to lock the garments that you are placing into
-        'Production' || 'Submitted'? Locking the garment will ensure that your
-        order is preserved the same way you submitted it to your manufacturer.
+        This garment must be locked before the status can be updated. This
+        ensures that the garment is not modified after it has been submitted.
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn color="primary" @click="confirmLock" depressed class="pr-3 pl-2">
-          <v-icon size="16" left>mdi-lock</v-icon>
-          Lock
+          Lock Garment and Continue
         </v-btn>
-        <v-btn text @click="close()" class="px-4">Cancel</v-btn>
+        <v-btn text @click="close()" class="px-4">Go Back</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
