@@ -2676,6 +2676,13 @@ export default {
     padding: 0 4px 0 5px;
     background: rgba(255, 255, 255, 0.2);
     cursor: pointer;
+    -webkit-box-align: center !important;
+    -ms-flex-align: center !important;
+    align-items: center !important;
+    display: -webkit-box !important;
+    display: -ms-flexbox !important;
+    display: flex !important;
+
     &:hover {
       background: rgba(255, 255, 255, 0.3);
     }
@@ -2692,6 +2699,10 @@ export default {
       position: absolute;
       right: 0;
       height: -webkit-fill-available;
+      -webkit-box-align: center !important;
+      -ms-flex-align: center !important;
+      align-items: center !important;
+
       &::before {
         content: "";
         position: absolute;
@@ -2707,7 +2718,9 @@ export default {
       background: rgba(255, 255, 255, 0.15);
 
       .status-hover-icon {
-        display: block;
+        display: -webkit-box !important;
+        display: -ms-flexbox !important;
+        display: flex !important;
       }
     }
   }
