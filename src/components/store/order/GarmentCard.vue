@@ -969,7 +969,9 @@
                   garment.id,
                   garment.submittedUser,
                   garment.createdBy,
-                  garment.customer,
+                  order && order.customer
+                    ? order.customer.firstName + ' ' + order.customer.lastName
+                    : '',
                   garment.garmentType,
                   garment.garmentImage,
                   garment.garmentNumber,
