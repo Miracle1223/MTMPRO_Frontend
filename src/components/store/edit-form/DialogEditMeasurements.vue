@@ -943,6 +943,11 @@
       :garmentData="childFields"
       :is-measurement="true"
     />
+    <dialog-gallery
+      ref="dialoggallery"
+      @update="updateItem"
+      :showManuCode="(garment && garment.showManuCode) || showManuCode"
+    />
   </v-dialog>
 </template>
 
@@ -958,6 +963,7 @@ import EditDesignSelectNumericAllowance from "@/components/store/edit-form/child
 import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fields/NumericTryOn.vue";
 import EditDesignAlterationField from "@/components/store/edit-form/child-fields/AlterationType.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
+import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import {
@@ -1010,6 +1016,7 @@ export default {
     EditDesignSelectNumeric,
     EditDesignTextArea,
     DialogApplyTemplate,
+    DialogGallery,
     EditDesignSelectNumericAllowance,
     EditDesignSelectNumericTryOn,
     EditDesignAlterationField,
@@ -1488,6 +1495,9 @@ export default {
     },
   },
   methods: {
+    openGallery() {
+      this.$refs.dialoggallery.open(this.selectedChildElement);
+    },
     getMeasurementTemplates(manufacturerId, garmentTypeId) {
       return this.measurementTemplates.filter((el) => {
         return (
@@ -1696,7 +1706,7 @@ export default {
     saveData() {
       this.$emit("done", this.garment, true);
     },
-    updateItem(val) {
+    updateItem(val, fromGallery = false) {
       if (val && val.bookendType === "BOOKEND_MEASUREMENT_BOTTOM") {
         if (val.name === "Photo 1 (Front)") {
           val.url = val.selected ? val.url : "";
@@ -1721,6 +1731,13 @@ export default {
           });
         }
       });
+      if (
+        fromGallery &&
+        (this.selectedChildElement.inputType == "SINGLE_SELECT" ||
+          this.selectedChildElement.inputType == "MULTI_SELECT")
+      ) {
+        this.$refs.curComponent.setValue(this.selectedChildElement.selected);
+      }
       this.refreshRequired = !this.refreshRequired;
       this.$forceUpdate();
     },
