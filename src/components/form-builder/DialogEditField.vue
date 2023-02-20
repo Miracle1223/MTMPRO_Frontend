@@ -291,6 +291,7 @@
             v-if="
               field.inputType == 'SINGLE_SELECT' ||
               field.inputType == 'MULTI_SELECT' ||
+              field.inputType == 'BOOLEAN' ||
               field.inputType == 'NUMERIC' ||
               field.inputType == 'NUMERIC_ALLOWANCE' ||
               field.inputType == 'ALTERATION' ||
@@ -321,9 +322,9 @@
                       >
                     </template>
                     <span
-                      >If no value is present, the field will not be displayed
-                      on the finished order. Use with caution: some
-                      manufacturers prefer to see an empty field than no field
+                      >This field will not be displayed
+                      on the finished order if no value is present. Use with caution: some
+                      manufacturers prefer to see an empty field rather than no field
                       at all.</span
                     >
                   </v-tooltip>
