@@ -330,6 +330,7 @@ export default {
       if (vm.applying) {
         return;
       }
+      vm.applying = true;
 
       try {
         let linkedField = null;
