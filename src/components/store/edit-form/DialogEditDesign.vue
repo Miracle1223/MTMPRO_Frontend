@@ -1602,7 +1602,8 @@ export default {
 
       if (
         fromGallery &&
-        this.selectedChildElement.inputType == "SINGLE_SELECT"
+        (this.selectedChildElement.inputType == "SINGLE_SELECT" ||
+          this.selectedChildElement.inputType == "MULTI_SELECT")
       ) {
         this.$refs.curComponent.setValue(this.selectedChildElement.selected);
       }
