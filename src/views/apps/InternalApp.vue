@@ -569,7 +569,6 @@
 </template>
 
 <script lang="ts">
-// import ManufacturerApp from "@/views/apps/ManufacturerApp.vue";
 import BillingPrompt from "@/components/store/BillingPromptModal.vue";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
 import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
@@ -604,7 +603,6 @@ export default Vue.extend({
     DialogCustomerInfo,
     DialogAddOrder,
     BillingPrompt,
-    // ManufacturerApp,
   },
   data: () => ({
     snackbarVisible: false,
