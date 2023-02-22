@@ -870,6 +870,7 @@
         @closeDownloadModal="closeDownloadModal"
         ref="reviewAndLock"
         @modalhide="$emit('softreset')"
+        hide-download-button
       />
       <submit-prompt-modal
         ref="submitPromptModal"
@@ -1834,7 +1835,7 @@ export default {
         }
         const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
-        vm.fields = [];
+        vm.fields = {};
         vm.gtfsData = [];
       } else {
         const data = await vm.getFieldsData(item.form.manufacturer);
