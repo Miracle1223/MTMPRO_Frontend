@@ -47,6 +47,7 @@
           @click="print"
           class="mr-3"
           color="grey--text text--lighten-3"
+          v-if="!hideDownloadButton"
         >
           <v-icon left size="18">mdi-tray-arrow-down</v-icon>
           Download PDF
@@ -492,6 +493,10 @@ export default {
       default: () => [],
     },
     loading: {
+      type: Boolean,
+      default: false,
+    },
+    hideDownloadButton: {
       type: Boolean,
       default: false,
     },
