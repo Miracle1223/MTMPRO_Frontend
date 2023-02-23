@@ -763,6 +763,12 @@
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
+                    <v-list-item @click="viewForm(item)">
+                      <v-list-item-icon class="mr-3">
+                        <v-icon size="19">mdi-file-document-outline</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>Preview PDF</v-list-item-title>
+                    </v-list-item>
                     <!-- Standalone opens in same tab -->
                     <v-list-item @click="downloadPdf(item, false)">
                       <v-list-item-icon class="mr-3">
@@ -864,6 +870,7 @@
         @closeDownloadModal="closeDownloadModal"
         ref="reviewAndLock"
         @modalhide="$emit('softreset')"
+        hide-download-button
       />
       <submit-prompt-modal
         ref="submitPromptModal"
@@ -1136,7 +1143,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["portalId"]),
+    ...mapGetters(["portalId", "ongoingCustomer"]),
     // items() {
     //   let items = [];
     //   if (
@@ -1326,7 +1333,8 @@ export default {
       setLoading: "setLoading",
       fetchGarmentType: "customer/fetchGarmentType",
       fetchCustomer: "customer/fetchCustomer",
-      fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
+      fetchCustomerWithNoLoadingOnPortal:
+        "customer/fetchCustomerWithNoLoadingOnPortal",
     }),
     normalDate(date) {
       if (!date) return null;
@@ -1564,7 +1572,9 @@ export default {
       ) {
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       } else {
-        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
+        await this.fetchCustomerWithNoLoadingOnPortal({
+          customerId: customer_id,
+        });
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
       }
     },
@@ -1580,7 +1590,9 @@ export default {
       ) {
         window.open(ntLink.href, "_blank");
       } else {
-        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
+        await this.fetchCustomerWithNoLoadingOnPortal({
+          customerId: customer_id,
+        });
         window.open(ntLink.href, "_blank");
       }
     },
@@ -1823,7 +1835,7 @@ export default {
         }
         const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
-        vm.fields = [];
+        vm.fields = {};
         vm.gtfsData = [];
       } else {
         const data = await vm.getFieldsData(item.form.manufacturer);
@@ -1864,7 +1876,7 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(
-          `/garment/form/${this.storeId}/${vm.garment.id}/${param.id}`
+          `/m/portals/garment/form/${vm.garment.id}/${param.id}`
         );
         return resp.data;
       } catch (error) {
@@ -1917,7 +1929,7 @@ export default {
       this.$refs.downloadPdfSnack.close();
     },
     async handleUpdateOngoingCustomer(customerId) {
-      await this.fetchCustomerWithNoLoading({ customerId });
+      await this.fetchCustomerWithNoLoadingOnPortal({ customerId });
       await this.setAvailableMM();
 
       // await this.fetchGarmentType();
@@ -1945,7 +1957,7 @@ export default {
       let availableMMBookend = [];
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `/m/portals/measurement/master/${this.ongoingCustomer.id}`
         );
         if (vm.garment) {
           const setData = (gCardEl) => {
