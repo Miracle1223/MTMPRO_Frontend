@@ -306,6 +306,7 @@
               inset
               hide-details
               tabindex="7"
+              v-model="field.isHideEmpty"
             >
               <template v-slot:label>
                 <div>
@@ -321,12 +322,11 @@
                         >mdi-information-outline</v-icon
                       >
                     </template>
-                    <span
-                      >This field will not be displayed
-                      on the finished order if no value is present. Use with caution: some
-                      manufacturers prefer to see an empty field rather than no field
-                      at all.</span
-                    >
+                    <span>
+                      This field will not be displayed on the finished order if
+                      no value is present. Use with caution: some manufacturers
+                      prefer to see an empty field rather than no field at all.
+                    </span>
                   </v-tooltip>
                 </div>
               </template>
@@ -1027,6 +1027,7 @@ export default {
             this.field.inputType == "FIXED_VALUE")
         ) {
           this.field.required = false;
+          this.field.isHideEmpty = false;
         }
       }
     },

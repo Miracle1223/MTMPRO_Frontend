@@ -1619,20 +1619,21 @@ export default {
         for (let val of data) {
           if (val.parentGarmentType && val.parentManufacturer) {
             const exist = multipleFieldsData.find(
-              (el) =>
-                el.name === val.name &&
-                el.inputType === el.inputType &&
-                el.parentGarmentType &&
-                el.parentManufacturer &&
-                el.parentGarmentType.id === val.parentGarmentType.id &&
-                el.parentManufacturer.id === val.parentManufacturer.id
+              (el) => el.id === val.id
+              // el.name === val.name &&
+              // el.inputType === el.inputType &&
+              // el.parentGarmentType &&
+              // el.parentManufacturer &&
+              // el.parentGarmentType.id === val.parentGarmentType.id &&
+              // el.parentManufacturer.id === val.parentManufacturer.id
             );
             if (!exist) {
               multipleFieldsData.push(val);
             }
           } else {
             const exist = multipleFieldsData.find(
-              (el) => el.name === val.name && el.inputType === el.inputType
+              // (el) => el.name === val.name && el.inputType === el.inputType
+              (el) => el.id === val.id
             );
             if (!exist) {
               multipleFieldsData.push(val);
