@@ -260,6 +260,7 @@ export default {
   },
   async created() {
     this.showManuCode = this.manu.showManuCode;
+    this.showHighlight = this.manu.showHighlight;
     await this.fetchForms();
     if (this.$route.path != "/admin-settings") {
       this.$router.push("/admin-settings?tab=manufacturers");

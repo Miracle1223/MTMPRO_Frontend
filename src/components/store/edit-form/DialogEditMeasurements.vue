@@ -2105,7 +2105,8 @@ export default {
               continue;
             }
             const field = cf.form.find(
-              (el) => el.name == data.name && el.inputType == data.inputType
+              // (el) => el.name == data.name && el.inputType == data.inputType
+              (el) => el.id === data.id
             );
             field.selected = "";
           }
