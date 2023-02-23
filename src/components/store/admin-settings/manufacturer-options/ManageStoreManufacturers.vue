@@ -194,11 +194,12 @@ export default {
       return null;
     },
     async manageManu(item) {
-      let { prefix, isAutomatic, showManuCode } =
+      let { prefix, isAutomatic, showManuCode, showHighlight } =
         await this.getManufacturerPrefixes(item.id);
       item.prefix = prefix;
       item.isAutomatic = isAutomatic;
       item.showManuCode = showManuCode;
+      item.showHighlight = showHighlight;
       this.$emit("manage-manu", item);
     },
     update() {

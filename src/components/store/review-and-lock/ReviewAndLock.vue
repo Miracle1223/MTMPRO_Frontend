@@ -47,6 +47,7 @@
           @click="print"
           class="mr-3"
           color="grey--text text--lighten-3"
+          v-if="!hideDownloadButton"
         >
           <v-icon left size="18">mdi-tray-arrow-down</v-icon>
           Download PDF
@@ -492,6 +493,10 @@ export default {
       default: () => [],
     },
     loading: {
+      type: Boolean,
+      default: false,
+    },
+    hideDownloadButton: {
       type: Boolean,
       default: false,
     },
@@ -1570,6 +1575,7 @@ export default {
             if (!foundId) {
               foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
             }
+            obj["designTopField"] = el.type === "BOOKEND_DESIGN_TOP";
             obj["parentGarmentType"] = el.parentGarmentType;
             obj["parentManufacturer"] = el.parentManufacturer;
             obj["name"] = el.name ? el.name : null;
@@ -1615,19 +1621,28 @@ export default {
           if (val.parentGarmentType && val.parentManufacturer) {
             const exist = multipleFieldsData.find(
               (el) =>
-                el.name === val.name &&
-                el.inputType === el.inputType &&
-                el.parentGarmentType &&
-                el.parentManufacturer &&
-                el.parentGarmentType.id === val.parentGarmentType.id &&
-                el.parentManufacturer.id === val.parentManufacturer.id
+                (el.fieldId === val.fieldId && !el.designTopField) ||
+                (el.designTopField &&
+                  val.designTopField &&
+                  el.name === val.name &&
+                  el.inputType === el.inputType &&
+                  el.parentGarmentType &&
+                  el.parentManufacturer &&
+                  el.parentGarmentType.id === val.parentGarmentType.id &&
+                  el.parentManufacturer.id === val.parentManufacturer.id)
             );
             if (!exist) {
               multipleFieldsData.push(val);
             }
           } else {
             const exist = multipleFieldsData.find(
-              (el) => el.name === val.name && el.inputType === el.inputType
+              // (el) => el.name === val.name && el.inputType === el.inputType
+              (el) =>
+                (el.fieldId === val.fieldId && !el.designTopField) ||
+                (el.designTopField &&
+                  val.designTopField &&
+                  el.name === val.name &&
+                  el.inputType === el.inputType)
             );
             if (!exist) {
               multipleFieldsData.push(val);
@@ -1718,7 +1733,7 @@ export default {
                 ? `${el.value.value}->${el.value.mfCode}`
                 : el.value.value;
           } else {
-            el.value = el.value.toString();
+            el.value = (el.value || "").toString();
           }
         }
         if (el.inputType && el.inputType === "FIXED_VALUE") {

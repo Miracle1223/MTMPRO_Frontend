@@ -740,6 +740,9 @@ const filters = {
     if (typeof value == "string") {
       try {
         let obj = JSON.parse(value);
+        if (typeof obj === "number") {
+          return obj;
+        }
         return obj.value;
       } catch (err) {
         if (value.includes("->")) {
