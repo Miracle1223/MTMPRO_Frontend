@@ -5,6 +5,21 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const checkEmpty = function (field) {
+  const value = field.selectedItem;
+  if (
+    (!value && value !== "0" && value !== 0) ||
+    (value && value.length === 0) ||
+    ((field.inputType == "NUMERIC_ALLOWANCE" ||
+      field.inputType == "TRY_ON_ADJUSTMENT" ||
+      field.inputType == "ALTERATION_TYPE") &&
+      value == "#")
+  ) {
+    return true;
+  }
+  return false;
+};
+
 const filterSectionFields = function (arr, isMeasurement = false) {
   return arr.filter((el, index) => {
     if (el.inputType != "SECTION") {
@@ -1391,6 +1406,7 @@ export {
   getLogicFieldId,
   checkVisibleFields,
   filterSectionFields,
+  checkEmpty,
   times,
   am_pm,
   timezones,

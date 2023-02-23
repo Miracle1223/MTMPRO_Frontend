@@ -910,6 +910,7 @@ export default {
           el.hint = field.hint;
           el.required = field.required;
           el.logic = field.logic;
+          el.isHideEmpty = field.isHideEmpty;
         }
         const change = changes.find((f) => f.fieldId == el.id);
         if (change) {

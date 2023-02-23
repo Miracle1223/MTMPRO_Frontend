@@ -346,6 +346,7 @@ import {
   getTryonValues,
   checkVisibleFields,
   checkLastSectionField,
+  checkEmpty,
 } from "@/utils/utils";
 import { mapGetters } from "vuex";
 export default {
@@ -484,6 +485,14 @@ export default {
         });
         checkVisibleFields(fields, true);
         childFields = childFields.filter((field) => field.isVisible);
+      }
+      if (this.status === "locked") {
+        childFields = childFields.filter((field) => {
+          if (field.isHideEmpty && checkEmpty(field)) {
+            return false;
+          }
+          return true;
+        });
       }
       let mid = Math.ceil(childFields.length / this.cols);
       for (let col = 0; col < this.cols; col++) {
