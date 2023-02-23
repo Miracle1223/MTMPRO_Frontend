@@ -992,6 +992,7 @@ export default {
         "Raise / Lower",
         "Raise / Deepen",
         "Narrow / Widen",
+        "Right / Left",
       ],
       curInputTypeIndex: 1,
       option: {
