@@ -1668,6 +1668,7 @@
 <script>
 import {
   filters,
+  checkEmpty,
   getParsedJson,
   getTryonValues,
   isVisibleField,
@@ -1882,6 +1883,14 @@ export default {
           });
           checkVisibleFields(fields, true);
           newUDT = newUDT.filter((field) => field.isVisible);
+          if (this.garment.garmentStatus === "locked") {
+            newUDT = newUDT.filter((field) => {
+              if (field.isHideEmpty && checkEmpty(field)) {
+                return false;
+              }
+              return true;
+            });
+          }
         }
         let mid = Math.ceil(newUDT.length / this.cols);
         for (let col = 0; col < this.cols; col++) {
@@ -2031,6 +2040,14 @@ export default {
             });
             checkVisibleFields(fields, true);
             el.childField = el.childField.filter((field) => field.isVisible);
+            if (this.garment.garmentStatus === "locked") {
+              el.childField = el.childField.filter((field) => {
+                if (field.isHideEmpty && checkEmpty(field)) {
+                  return false;
+                }
+                return true;
+              });
+            }
           }
           // const fields = el.childField.filter((field) =>
           //   isVisibleField(this.store.isLogicField, field, el.childField)
@@ -2699,6 +2716,14 @@ export default {
         });
         checkVisibleFields(fields, true);
         childFields = childFields.filter((field) => field.isVisible);
+        if (this.garment.garmentStatus === "locked") {
+          childFields = childFields.filter((field) => {
+            if (field.isHideEmpty && checkEmpty(field)) {
+              return false;
+            }
+            return true;
+          });
+        }
       }
       return childFields;
       // return [...topFields, ...nonTopFields].filter((field, index, _self) =>
