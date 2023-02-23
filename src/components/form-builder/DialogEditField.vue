@@ -285,7 +285,7 @@
             </v-switch>
           </div>
           <!-- Hide on PDF if Empty -->
-          <!-- <div
+          <div
             class="ml-n1 mb-1"
             style="max-width: fit-content"
             v-if="
@@ -331,7 +331,7 @@
                 </div>
               </template>
             </v-switch>
-          </div> -->
+          </div>
           <!-- Logic -->
           <div class="mt-7">
             <v-card-title class="title px-0">Logic </v-card-title>
