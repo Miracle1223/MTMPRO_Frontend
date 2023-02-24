@@ -294,7 +294,7 @@
               field.inputType == 'BOOLEAN' ||
               field.inputType == 'NUMERIC' ||
               field.inputType == 'NUMERIC_ALLOWANCE' ||
-              field.inputType == 'ALTERATION' ||
+              field.inputType == 'ALTERATION_TYPE' ||
               field.inputType == 'ALPHA_NUM' ||
               field.inputType == 'TEXT'
             "
