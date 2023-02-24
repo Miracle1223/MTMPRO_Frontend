@@ -674,11 +674,6 @@ nav.v-navigation-drawer {
 //status chip
 .v-chip.status-chip {
   border: none !important;
-
-  &::before {
-    //uses outlined prop
-    opacity: 0.09 !important;
-  }
 }
 
 // Avatar
@@ -689,6 +684,13 @@ nav.v-navigation-drawer {
 
 .v-avatar>img {
   width: auto;
+}
+
+// No fabric image icon
+.no-image {
+  position: absolute;
+  left: 2px;
+  opacity: 0.3;
 }
 
 .user {
