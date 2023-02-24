@@ -526,7 +526,7 @@
             class="d-flex ml-auto"
             style="margin-top: -2px"
             indeterminate
-            color="white"
+            color="success lighten-3"
             size="19"
             width="1"
           ></v-progress-circular>
@@ -649,7 +649,7 @@ export default Vue.extend({
         icon: "mdi-tag",
       },
       {
-        title: "Manufacturer Portals",
+        title: "Mfr Portals",
         path: "/portals",
         icon: "mdi-factory",
       },
@@ -688,7 +688,7 @@ export default Vue.extend({
     ],
     manufacturerLinks: [
       {
-        title: "Home",
+        title: "Processing",
         path: "/m/receiving",
       },
     ],
