@@ -434,6 +434,20 @@
             </div>
           </div></v-card-text
         >
+        <!-- Div for horizontal status chips -->
+        <div>
+          <!-- <div v-for="(status, i) in statuses" :key="i">
+            <v-chip
+              small
+              label
+              class="mx-2"
+              :color="status.color"
+              :class="{ active: selected }"
+              >{{ status.name }} {{ status.noItemsInStatus }}</v-chip
+            >
+            
+          </div>show only garments in sected status in table when clicked ( like filter), add active class to chip when selected -->
+        </div>
         <v-card-text class="pa-0">
           <v-data-table
             ref="dataTable"
@@ -465,6 +479,7 @@
             <template v-slot:expanded-item="{ headers, item }">
               <td :colspan="headers.length">More info about {{ item.name }}</td>
             </template>
+
             <!-- table select checkbox -->
             <template
               v-slot:item.data-table-select="{
@@ -505,60 +520,14 @@
                 indeterminate-icon="mdi-checkbox-marked"
               ></v-simple-checkbox>
             </template>
-            <template v-slot:[`item.customer`]="{ item }">
-              <div class="d-flex align-center">
-                <v-menu
-                  right
-                  open-on-hover
-                  offset-x
-                  transition="slide-y-reverse-transition"
-                  nudge-top="4"
-                  min-width="300"
-                  close-on-click
-                  :close-on-content-click="false"
-                  v-model="item.showCustomerPreviewCard"
-                >
-                  <template v-slot:activator="{ on: onMenu }">
-                    <!-- <v-icon  size="16" color="grey lighten-1" v-on="onMenu" class="mr-2"
-                        >mdi-account-circle</v-icon
-                      > -->
-                    <!-- show preview on hover -->
-                    <div
-                      v-if="$vuetify.breakpoint.mdAndUp"
-                      v-on="onMenu"
-                      class="customer-name"
-                    >
-                      <router-link
-                        class="hover-links"
-                        :to="
-                          '/customers/' + item.customerObj.id + '?tab=orders'
-                        "
-                      >
-                        {{ item.customer }}
-                      </router-link>
-                    </div>
-                    <!-- else smAndDown do not show on hover -->
-                    <div v-else class="customer-name">
-                      <router-link
-                        class="hover-links"
-                        :to="
-                          '/customers/' + item.customerObj.id + '?tab=orders'
-                        "
-                      >
-                        {{ item.customer }}
-                      </router-link>
-                    </div>
-                  </template>
-                  <customer-preview-card
-                    :customer="item.customerObj"
-                    :tags="tags"
-                    @close="item.showCustomerPreviewCard = false"
-                  />
-                </v-menu>
-              </div>
+            <template v-slot:[`item.created`]="{ item }">
+              {{ item.created | twoformatyear1 }}
             </template>
             <template v-slot:[`item.store`]="{ item }">
               {{ storeName(item) }}
+            </template>
+            <template v-slot:[`item.customer`]="{ item }">
+              {{ item.customer }}
             </template>
             <template v-slot:[`item.priority`]="{ item }">
               <span class="text-capitalize">{{ item.priority }}</span>
@@ -629,96 +598,66 @@
             </template>
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
-                <v-menu offset-y eager transition="slide-y-transition">
-                  <template v-slot:activator="{ on: onMenu }">
-                    <v-chip
-                      class="px-0"
-                      dark
-                      small
-                      label
-                      :color="item.statuses.color"
-                      v-if="item.statuses"
-                    >
-                      <!-- <v-icon
-                  class="mr-1"
-                  size="14"
-                  style="opacity: 0.5"
+                <v-chip
+                  class="px-0 status-chip"
+                  dark
+                  small
+                  label
+                  :color="item.statuses.color"
                   v-if="item.statuses"
-                  >{{ item.statuses.icon }}</v-icon
                 >
-                <v-icon
-                  size="13"
-                  style="
-                    position: absolute;
-                    margin-left: 3px;
-                    margin-top: -4px;
-                    opacity: 0.6;
-                  "
-                  v-if="item.statuses.prependIcon"
-                >
-                  {{ item.statuses.prependIcon }}
-                </v-icon> -->
-
+                  <v-menu offset-y eager transition="slide-y-transition">
+                    <template v-slot:activator="{ on: onMenu }">
                       <div class="status-dropdown" v-on="onMenu">
                         <v-icon color="white" size="15">mdi-menu-down</v-icon>
-                      </div>
-                      <div
-                        class="status-button d-flex align-center"
-                        @click="
-                          $refs.garmentStatusTimeline.open(
-                            item.garmentId,
-                            item.submittedUser,
-                            item.createdBy,
-                            item.garmentType,
-                            item.fabric.fabricImage,
-                            item.garmentNumber,
-                            item.form &&
-                              item.form.manufacturer &&
-                              item.form.manufacturer.showName,
-                            item.garmentStatus
-                          )
-                        "
-                      >
-                        {{ item.statuses.name }}
-                      </div>
-                    </v-chip>
-                  </template>
-                  <v-card>
-                    <GarmentStatusList
-                      :ref="'garmentStatusList' + item.id"
-                      :garmentId="item.garmentId"
-                      :statuses="orderStatuses"
-                      isManufacturer
-                      @fetch-data="fetchGarment(item.garmentId)"
-                      @prompt="
-                        garment = item;
-                        curGarmentStatusList =
-                          $refs['garmentStatusList' + item.id];
-                        garment.garmentStatus != 'locked'
-                          ? $refs.submitPromptModal.open()
-                          : curGarmentStatusList.selectUpdateStatus();
-                      "
-                  /></v-card>
-                </v-menu>
-                <!-- <v-icon
-                  color="error"
-                  size="16"
-                  class="ml-1"
-                  v-if="item.priority == 'rush'"
-                >
-                  mdi-timer-alert
-                </v-icon>
-                <v-icon
-                  color="#585858"
-                  size="16"
-                  class="ml-1"
-                  v-if="item.shipToClient"
-                >
-                  mdi-truck
-                </v-icon> -->
+                      </div></template
+                    >
+                    <v-card>
+                      <GarmentStatusList
+                        :ref="'garmentStatusList' + item.id"
+                        :garmentId="item.garmentId"
+                        :statuses="orderStatuses"
+                        isManufacturer
+                        @fetch-data="fetchGarment(item.garmentId)"
+                        @prompt="
+                          garment = item;
+                          curGarmentStatusList =
+                            $refs['garmentStatusList' + item.id];
+                          garment.garmentStatus != 'locked'
+                            ? $refs.submitPromptModal.open()
+                            : curGarmentStatusList.selectUpdateStatus();
+                        " /></v-card
+                  ></v-menu>
+                  <!-- timeline menu -->
+                  <div
+                    class="status-button d-flex align-center"
+                    @click="
+                      $refs.garmentStatusTimeline.open(
+                        item.garmentId,
+                        item.submittedUser,
+                        item.createdBy,
+                        item.garmentType,
+                        item.fabric.fabricImage,
+                        item.garmentNumber,
+                        item.form &&
+                          item.form.manufacturer &&
+                          item.form.manufacturer.showName,
+                        item.garmentStatus
+                      )
+                    "
+                  >
+                    {{ item.statuses.name }}
+                    <div
+                      :style="'background:' + item.statuses.color"
+                      class="status-hover-icon pl-3 pr-2"
+                    >
+                      <v-icon dark size="16">mdi-clock-outline</v-icon>
+                    </div>
+                  </div>
+                </v-chip>
               </div>
             </template>
-            <template v-slot:[`item.createdBy`]="{ item }">
+            <!-- <template v-slot:[`item.createdBy`]="{ item }">
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
                   <v-avatar size="24" v-on="on">
@@ -731,10 +670,8 @@
                 </template>
                 <span>{{ item.createdByName }}</span>
               </v-tooltip>
-            </template>
-            <template v-slot:[`item.created`]="{ item }">
-              {{ item.created | twoformatyear1 }}
-            </template>
+            </template> -->
+
             <template v-slot:[`item.expectedBy`]="{ item }">
               {{ item.expectedBy | twoformatyear1 }}
             </template>
@@ -744,7 +681,30 @@
               </div>
               <div v-else>{{ diffDate(item.status_date) }}</div>
             </template>
+            <!-- Actions -->
             <template v-slot:[`item.action`]="{ item }">
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-btn icon @click="downloadPdf(item, false)" v-on="on">
+                    <v-icon size="19">mdi-tray-arrow-down</v-icon>
+                  </v-btn> </template
+                ><span>Download</span></v-tooltip
+              >
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-btn icon @click="viewForm(item)" v-on="on">
+                    <v-icon size="19">mdi-eye-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>Preview</span></v-tooltip
+              >
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-btn icon @click="downloadPdf(item, true)" v-on="on">
+                    <v-icon size="19">mdi-camera-outline</v-icon>
+                  </v-btn></template
+                ><span>Customer Photos</span></v-tooltip
+              >
               <v-menu
                 offset-x
                 left
@@ -758,16 +718,16 @@
                     class="float-right"
                     v-on="onMenu"
                   >
-                    <v-icon size="20">mdi-dots-vertical</v-icon>
-                  </v-btn>
-                </template>
+                    <v-icon size="20">mdi-dots-vertical</v-icon></v-btn
+                  ></template
+                >
                 <v-card>
                   <v-list dense class="py-0">
                     <v-list-item @click="viewForm(item)">
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-file-document-outline</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Preview PDF</v-list-item-title>
+                      <v-list-item-title>Preview</v-list-item-title>
                     </v-list-item>
                     <!-- Standalone opens in same tab -->
                     <v-list-item @click="downloadPdf(item, false)">
@@ -789,9 +749,9 @@
                   </v-list>
                 </v-card>
               </v-menu>
-            </template>
-
-            <!-- <template v-slot:[`item.status`]="{ item }">
+            </template></v-data-table
+          >
+          <!-- <template v-slot:[`item.status`]="{ item }">
                 <v-chip
                   outlined
                   small
@@ -801,8 +761,8 @@
                 >
                   Status Label
                 </v-chip>
-              </template> -->
-          </v-data-table>
+              </template> 
+         
           <div
             v-if="lookupMode"
             class="mt-n5 pl-6"
@@ -812,7 +772,7 @@
               <v-icon left>mdi-arrow-left</v-icon>
               Back to all garments
             </v-btn>
-          </div>
+          </div>-->
         </v-card-text>
       </v-card>
       <DialogUpdateStatus
@@ -894,7 +854,6 @@ import {
 } from "@/utils/utils";
 import GarmentStatusTimelineForManufacturer from "@/components/manufacturer/status/GarmentStatusTimelineForManufacturer";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
-import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
@@ -914,7 +873,6 @@ export default {
   components: {
     GarmentStatusTimelineForManufacturer,
     GarmentStatusList,
-    CustomerPreviewCard,
     DialogUpdateStatus,
     ReviewAndLock,
     DownloadPdfSnack,
@@ -947,10 +905,10 @@ export default {
       panel: 0,
       modelPlaceholder: null,
       header: [
-        { text: "Date", value: "created", width: 60 },
+        { text: "Submitted", value: "created", width: 60 },
         // { text: "", value: "createdBy", width: 40, sortable: false },
         {
-          text: "Store",
+          text: "Account",
           value: "store",
           cellClass: "store-name",
           // width: "180px",
@@ -976,7 +934,7 @@ export default {
           width: 20,
           sortable: false,
         },
-        { text: false, value: "action", sortable: false, width: 24 },
+        { text: "Actions", value: "action", sortable: false, width: 148 },
       ],
       orders: [],
       garments: [],
@@ -2353,7 +2311,8 @@ export default {
     },
     async lockSelectedGarment() {
       const vm = this;
-      const lockGarmentIds = this.selectedGarments.map((garment) => garment.id);
+      const lockGarmentIds =
+        this.selestatus - chipctedGarments.map((garment) => garment.id);
       try {
         await vm.$http.post(`garment/lock-multiple-garments`, {
           storeId: vm.storeId,
@@ -2378,21 +2337,62 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.status-dropdown {
-  height: -webkit-fill-available;
-  padding: 0 3px 0 3px;
-  background: rgba(255, 255, 255, 0.1);
-  cursor: pointer;
-  &:hover {
+.status-chip::v-deep {
+  border-radius: 5px;
+  height: 26px;
+
+  .status-dropdown {
+    height: -webkit-fill-available;
+    padding: 0 4px 0 5px;
     background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    -webkit-box-align: center !important;
+    -ms-flex-align: center !important;
+    align-items: center !important;
+    display: -webkit-box !important;
+    display: -ms-flexbox !important;
+    display: flex !important;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
   }
-}
-.status-button {
-  height: -webkit-fill-available;
-  padding: 0 8px 0 8px;
-  cursor: pointer;
-  &:hover {
-    background: rgba(255, 255, 255, 0.2);
+  .status-button {
+    position: relative;
+    height: -webkit-fill-available;
+    padding: 1px 8px 0 8px;
+    cursor: pointer;
+    min-width: 116px;
+
+    .status-hover-icon {
+      display: none;
+      position: absolute;
+      right: 0;
+      height: -webkit-fill-available;
+      -webkit-box-align: center !important;
+      -ms-flex-align: center !important;
+      align-items: center !important;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+      }
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+
+      .status-hover-icon {
+        display: -webkit-box !important;
+        display: -ms-flexbox !important;
+        display: flex !important;
+      }
+    }
   }
 }
 .v-expansion-panel::v-deep {
