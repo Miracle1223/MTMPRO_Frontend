@@ -58,8 +58,7 @@ export default {
   methods: {
     update() {
       let updatedVal = this.item;
-      updatedVal["selected"] =
-        this.textarea[4] != "<p></p>" ? this.textarea : "";
+      updatedVal["selected"] = this.textarea != "<p></p>" ? this.textarea : "";
       this.$emit("update", updatedVal);
     },
     setDefault() {
