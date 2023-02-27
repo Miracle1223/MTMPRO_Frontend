@@ -545,10 +545,10 @@ export default {
       if (
         this.garment.form &&
         !this.garment.form.garmentType &&
-        this.userGeneratedFormFieldsDesign &&
+        this.sortedDesignFields &&
         this.userGeneratedFormFieldsMeasurement
       ) {
-        const design = this.userGeneratedFormFieldsDesign;
+        const design = this.sortedDesignFields;
         const measurement = this.userGeneratedFormFieldsMeasurement;
         design.forEach((el, index) => {
           let findGarmentmatch = measurement.filter(
@@ -615,6 +615,18 @@ export default {
       ongoingCustomer: "ongoingCustomer",
       isMultiStoreEnabled: "isMultiStoreEnabled",
     }),
+    sortedDesignFields() {
+      const arr = [...this.userGeneratedFormFieldsDesign];
+      arr.sort((a, b) => {
+        if (a.gTypeId > b.gTypeId) {
+          return 1;
+        } else if (a.gTypeId < b.gTypeId) {
+          return -1;
+        }
+        return 0;
+      });
+      return arr;
+    },
   },
   methods: {
     //Expand Image
@@ -766,6 +778,7 @@ export default {
             } else if (el.parentGarmentType) {
               el["garmentName"] = el.parentGarmentType.name;
               el["gType"] = el.parentGarmentType.name;
+              el["gTypeId"] = el.parentGarmentType.id;
               el["selected"] = el.value;
               el["selectedItem"] = el.value;
               el["form"] = [el];
@@ -803,6 +816,7 @@ export default {
           } else {
             el["garmentName"] = el.parentGarmentType.name;
             el["gType"] = el.parentGarmentType.name;
+            el["gTypeId"] = el.parentGarmentType.id;
             el["selected"] = el.value;
             el["selectedItem"] = el.value;
             el["form"] = [el];
@@ -1127,6 +1141,7 @@ export default {
                 ? element.value[0]
                 : element.name;
               el["gType"] = element.name;
+              el["gTypeId"] = element.id;
               childFields_UGF.push(el);
             }
           });
@@ -1142,6 +1157,7 @@ export default {
                   ? element.value[0]
                   : element.name;
                 el["gType"] = element.name;
+                el["gTypeId"] = element.id;
                 return el;
               });
             childFields_UGF = childFields_UGF.concat(lockedMeasurements);
