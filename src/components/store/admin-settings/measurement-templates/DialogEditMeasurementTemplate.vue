@@ -625,6 +625,7 @@
                     "
                     :isMobile="isMobile"
                     :isIos="isIos"
+                    bTemplate
                   />
                 </v-fade-transition>
               </v-card-text>

@@ -1447,7 +1447,7 @@ export default {
       }
       const vm = this;
       vm.isFocused = false;
-      if (vm.notes && vm.notes[3] === "<" && vm.notes[4] === "/") {
+      if (vm.notes && vm.notes === "<p></p>") {
         vm.notes = null;
       }
       const payload = {
