@@ -195,7 +195,10 @@
                       depressed
                       small
                       class="mb-3"
-                      @click="workflowStatus.textFocusStatus = false"
+                      @click="
+                        workflowStatus.textFocusStatus = false;
+                        noteChanged = true;
+                      "
                       >Save</v-btn
                     >
                     <v-btn
@@ -310,6 +313,7 @@ export default {
       textFocusComment: false,
       // noteAdded: false,
       isOpen: false,
+      noteChanged: false,
       customerName: "",
       garmentType: "",
       fabricImage: "",
@@ -429,7 +433,7 @@ export default {
         return;
       }
       const lastStatus = this.workflowStatuses[0];
-      if (this.isDeleted) {
+      if (this.isDeleted || this.noteChanged) {
         this.saveCard();
       } else {
         this.isOpen = false;
@@ -590,6 +594,7 @@ export default {
       this.lastStatusWorkflow = "";
       this.garmentStatus = garmentStatus;
       this.isDeleted = false;
+      this.noteChanged = false;
       this.fetchAllWorkflowStatuses(garmentId);
     },
     closeModal() {},
