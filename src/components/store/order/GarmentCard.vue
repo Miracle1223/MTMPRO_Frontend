@@ -2182,7 +2182,7 @@ export default {
             }
             obj["fieldId"] = formEl.id;
             obj["value"] =
-              formEl.selected[3] != "<" ? formEl.selected.toString() : "";
+              formEl.selected != "<p></p>" ? formEl.selected.toString() : "";
           } else if (typeOF !== "number" && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;
