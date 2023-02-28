@@ -925,7 +925,7 @@ const garmentStatuses = [
 
 const orderStatuses = [
   { name: "New", color: "#c5c5c5", icon: "mdi-octagram" }, //cdcdcd
-  // { name: "Received", color: "#705c94", icon: "mdi-package-variant-closed" },
+  { name: "Received", color: "#705c94", icon: "mdi-package-variant-closed" },
   {
     name: "Awaiting Fabric",
     color: "#42719e", //386a99
