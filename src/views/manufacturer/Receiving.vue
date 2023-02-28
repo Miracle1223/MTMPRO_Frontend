@@ -435,18 +435,22 @@
           </div></v-card-text
         >
         <!-- Div for horizontal status chips -->
-        <div>
-          <!-- <div v-for="(status, i) in statuses" :key="i">
+        <div class="d-flex">
+          <div v-for="(status, i) in orderStatuses" :key="i">
             <v-chip
               small
               label
               class="mx-2"
               :color="status.color"
-              :class="{ active: selected }"
-              >{{ status.name }} {{ status.noItemsInStatus }}</v-chip
+              :class="{ active: selected.indexOf(status) != -1 }"
+              :text-color="
+                selected.indexOf(status) != -1 ? 'white' : status.color
+              "
+              @click="handleClickStatus(status)"
+              :outlined="selected.indexOf(status) == -1"
+              >{{ status.name }} {{ getNumberOfGarments(status) }}</v-chip
             >
-            
-          </div>show only garments in sected status in table when clicked ( like filter), add active class to chip when selected -->
+          </div>
         </div>
         <v-card-text class="pa-0">
           <v-data-table
@@ -998,8 +1002,8 @@ export default {
         // tagId: null,
         // dates: [],
         // dates1: [],
-        // selected: [],
         search: "",
+        selected: [],
         // orderId: null,
         offset: 1,
       },
@@ -1081,13 +1085,13 @@ export default {
     //   }
     //   this.fetchAllOrders();
     // },
-    // selected() {
-    //   this.extraOptions.selected = this.selected;
-    //   if (this.initingOptions) {
-    //     return;
-    //   }
-    //   this.fetchAllOrders();
-    // },
+    selected() {
+      this.extraOptions.selected = this.selected;
+      if (this.initingOptions) {
+        return;
+      }
+      this.fetchAllOrders();
+    },
     search() {
       this.extraOptions.search = this.search;
       if (this.initingOptions) {
@@ -2331,6 +2335,23 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleClickStatus(status) {
+      const index = this.selected.indexOf(status);
+      if (index == -1) {
+        this.selected.push(status);
+      } else {
+        this.selected.splice(index, 1);
+      }
+    },
+    getNumberOfGarments(status) {
+      const count = this.garments.reduce((count, garment) => {
+        if (status.name != "New") {
+          return count + (garment.status == status.name);
+        }
+        return count + (garment.status == "Submitted");
+      }, 0);
+      return count ? count : "";
     },
   },
 };
