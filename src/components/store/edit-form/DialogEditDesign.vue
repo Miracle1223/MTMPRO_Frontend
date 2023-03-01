@@ -473,6 +473,7 @@
                       </div>
                     </v-list-item-content>
                     <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
+
                     <!-- Field Value -->
                     <v-list-item-content
                       v-if="cfsubitem.inputType !== 'SECTION'"
@@ -524,6 +525,21 @@
                         class="form-value"
                       ></span>
                     </v-list-item-content>
+                    <v-list-item-action
+                      class="my-0 ml-1 mr-n4"
+                      v-if="
+                        templateMode &&
+                        cfsubitem.inputType !== 'SECTION' &&
+                        cfsubitem.inputType !== 'FIXED_VALUE'
+                      "
+                    >
+                      <v-btn icon small
+                        ><v-icon size="16" color="grey lighten-1"
+                          >mdi-lock-open-outline</v-icon
+                        >
+                        <!-- <v-icon size="16">mdi-lock</v-icon> -->
+                      </v-btn>
+                    </v-list-item-action>
                   </div>
                 </v-list-item>
               </transition-group>
@@ -564,12 +580,14 @@
                       $vuetify.breakpoint.xs ? 'pt-4 pb-1 px-5' : 'pb-0 px-2'
                     "
                   >
-                    <div
-                      class="text-capitalize"
-                      v-if="selectedChildElement.name"
-                    >
-                      {{ selectedChildElement.name }}
-                    </div>
+                    <v-fade-transition hide-on-leave>
+                      <div
+                        class="text-capitalize"
+                        :key="selectedChildElement.name"
+                      >
+                        {{ selectedChildElement.name }}
+                      </div>
+                    </v-fade-transition>
                   </v-card-title>
                   <!-- manf code -->
                   <v-fade-transition hide-on-leave>

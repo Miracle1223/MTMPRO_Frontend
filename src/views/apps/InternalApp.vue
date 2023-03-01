@@ -297,6 +297,22 @@
           </template>
           <span>Help</span>
         </v-tooltip>
+        <!-- <v-tooltip bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              icon
+              small
+              :to="'/admin-settings'"
+              v-bind="attrs"
+              v-on="on"
+              :disabled="storeId === null"
+              class="toolbar-btn"
+            >
+              <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
+            </v-btn>
+          </template>
+          Messages
+        </v-tooltip> -->
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
