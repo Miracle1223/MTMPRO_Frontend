@@ -297,7 +297,7 @@
           </template>
           <span>Help</span>
         </v-tooltip>
-        <v-tooltip bottom>
+        <!-- <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
             <v-btn
               icon
@@ -312,7 +312,7 @@
             </v-btn>
           </template>
           Messages
-        </v-tooltip>
+        </v-tooltip> -->
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
