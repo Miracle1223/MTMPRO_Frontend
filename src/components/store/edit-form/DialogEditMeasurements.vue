@@ -756,9 +756,14 @@
                       $vuetify.breakpoint.xs ? 'pt-4 pb-1 px-5' : 'pb-0 px-2'
                     "
                   >
-                    <div class="text-capitalize">
-                      {{ selectedChildElement.name }}
-                    </div>
+                    <v-fade-transition hide-on-leave>
+                      <div
+                        class="text-capitalize"
+                        :key="selectedChildElement.name"
+                      >
+                        {{ selectedChildElement.name }}
+                      </div>
+                    </v-fade-transition>
                   </v-card-title>
                   <!-- manf code -->
                   <v-fade-transition hide-on-leave>
