@@ -40,7 +40,6 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 ></v-tab
               >
-              <v-tab href="#tags">Customer Tags</v-tab>
 
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Templates</v-card-text
@@ -68,6 +67,7 @@
                 >Workflow</v-card-text
               >
               <v-tab href="#status">Statuses & Timers</v-tab>
+              <v-tab href="#tags">Customer Tags</v-tab>
               <!-- <v-tab href="#tasks"
                 ><v-icon left size="17"
                   >mdi-checkbox-marked-circle-outline</v-icon
