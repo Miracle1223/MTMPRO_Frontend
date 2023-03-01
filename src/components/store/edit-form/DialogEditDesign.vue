@@ -422,7 +422,8 @@
                   v-ripple="{ class: `primary--text` }"
                   :disabled="
                     cfsubitem.inputType == 'SECTION' ||
-                    cfsubitem.inputType == 'FIXED_VALUE'
+                    cfsubitem.inputType == 'FIXED_VALUE' ||
+                    cfsubitem.isReadonlyField
                   "
                   :style="
                     cfsubitem.inputType == 'SECTION'
@@ -533,11 +534,21 @@
                         cfsubitem.inputType !== 'FIXED_VALUE'
                       "
                     >
-                      <v-btn icon small
-                        ><v-icon size="16" color="grey lighten-1"
-                          >mdi-lock-open-outline</v-icon
+                      <v-btn
+                        icon
+                        small
+                        @click.stop="
+                          cfsubitem.isReadonlyField = !cfsubitem.isReadonlyField
+                        "
+                      >
+                        <v-icon
+                          v-if="cfsubitem.isReadonlyField"
+                          size="16"
+                          color="grey lighten-1"
                         >
-                        <!-- <v-icon size="16">mdi-lock</v-icon> -->
+                          mdi-lock
+                        </v-icon>
+                        <v-icon v-else size="16">mdi-lock-open-outline</v-icon>
                       </v-btn>
                     </v-list-item-action>
                   </div>
@@ -875,7 +886,7 @@ export default {
       checkForm: false,
       requiredShake: false,
       isOpen: false,
-      item: 0,
+      item: null,
       selectedChildElement: null,
       isComponent: null,
       handleDoneLoading: false,
@@ -936,7 +947,7 @@ export default {
     },
   },
   mounted() {
-    this.setDefault();
+    // this.setDefault();
     document.addEventListener("keydown", this.focusSearch);
     document.addEventListener("keydown", this.keyNav);
   },
@@ -1073,6 +1084,7 @@ export default {
           filteredCf.map((mapel) => {
             vm.templateData.forEach((tempsel) => {
               if (tempsel.field.id === mapel.id) {
+                mapel.isReadonlyField = tempsel.isReadonlyField;
                 if (
                   !this.isClearAll &&
                   (!tempsel.value || tempsel.value == "#")
@@ -1149,7 +1161,11 @@ export default {
         // }
         aoutput.forEach((el) => {
           el.form.map((el) => {
-            if (el.inputType == "SECTION" || el.inputType == "FIXED_VALUE") {
+            if (
+              el.inputType == "SECTION" ||
+              el.inputType == "FIXED_VALUE" ||
+              el.isReadonlyField
+            ) {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
@@ -1290,6 +1306,13 @@ export default {
               el.form.map((mapel) => {
                 vm.templateData.forEach((tempsel) => {
                   if (tempsel.field.id === mapel.id) {
+                    mapel.isReadonlyField = tempsel.isReadonlyField;
+                    if (
+                      !this.isClearAll &&
+                      (!tempsel.value || tempsel.value == "#")
+                    ) {
+                      return;
+                    }
                     if (mapel.inputType === "MULTI_SELECT") {
                       const gtfselArray = tempsel.value.split(",");
                       let selectedArray = [];
@@ -1371,7 +1394,11 @@ export default {
         // }
         aoutput.forEach((el) => {
           el.form.map((el) => {
-            if (el.inputType == "SECTION" || el.inputType == "FIXED_VALUE") {
+            if (
+              el.inputType == "SECTION" ||
+              el.inputType == "FIXED_VALUE" ||
+              el.isReadonlyField
+            ) {
               el["tid"] = -1;
             } else {
               el["tid"] = tcounter++;
@@ -1538,11 +1565,12 @@ export default {
       }
     },
     setDefault() {
-      this.selectedChildElement = null;
-      if (this.childFields && this.childFields.length) {
-        this.selectedChildElement = this.childFields[0].form[0];
-        this.setComponent();
-      }
+      this.item = 0;
+      // this.selectedChildElement = null;
+      // if (this.childFields && this.childFields.length) {
+      //   this.selectedChildElement = this.childFields[0].form[0];
+      //   this.setComponent();
+      // }
     },
     async getGTFS() {
       const vm = this;
@@ -1850,6 +1878,7 @@ export default {
                 ? element.selected.toString()
                 : "";
             }
+            obj["isReadonlyField"] = element.isReadonlyField;
             payload.push(obj);
           }
           // for NUMBERS with index 0
@@ -1909,6 +1938,7 @@ export default {
                 ? element.selected.toString()
                 : "";
             }
+            obj["isReadonlyField"] = element.isReadonlyField;
             payload.push(obj);
           }
           // for status --DRAFT
@@ -1964,6 +1994,7 @@ export default {
                 ? element.selected.toString()
                 : "";
             }
+            obj["isReadonlyField"] = element.isReadonlyField;
             payload.push(obj);
           }
         }
@@ -2033,6 +2064,7 @@ export default {
                   ? element.selected.toString()
                   : "";
               }
+              obj["isReadonlyField"] = element.isReadonlyField;
               payload.push(obj);
             }
             // for NUMBERS with index 0
@@ -2093,6 +2125,7 @@ export default {
                   ? element.selected.toString()
                   : "";
               }
+              obj["isReadonlyField"] = element.isReadonlyField;
               payload.push(obj);
             }
 
@@ -2148,6 +2181,7 @@ export default {
                   ? element.selected.toString()
                   : "";
               }
+              obj["isReadonlyField"] = element.isReadonlyField;
               payload.push(obj);
             }
           }
@@ -2313,7 +2347,7 @@ export default {
       let data = [];
       if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
         vm.fields.garmentType.childFields.forEach((el) => {
-          let obj = { value: "", id: "" };
+          let obj = { value: "", id: "", isReadonlyField: el.isReadonlyField };
           if (el.inputType === "MULTI_SELECT") {
             let selectedItem = [];
             if (el.selected) {

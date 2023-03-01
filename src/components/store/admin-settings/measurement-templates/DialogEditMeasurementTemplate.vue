@@ -378,7 +378,8 @@
                   :disabled="
                     cfsubitem.inputType == 'SECTION' ||
                     cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                    cfsubitem.inputType == 'FIXED_VALUE'
+                    cfsubitem.inputType == 'FIXED_VALUE' ||
+                    cfsubitem.isReadonlyField
                   "
                 >
                   <div
@@ -446,6 +447,31 @@
                         cfsubitem | isSelected
                       }}</span>
                     </v-list-item-content>
+                    <v-list-item-action
+                      class="my-0 ml-1 mr-n4"
+                      v-if="
+                        templateMode &&
+                        cfsubitem.inputType !== 'SECTION' &&
+                        cfsubitem.inputType !== 'FIXED_VALUE'
+                      "
+                    >
+                      <v-btn
+                        icon
+                        small
+                        @click.stop="
+                          cfsubitem.isReadonlyField = !cfsubitem.isReadonlyField
+                        "
+                      >
+                        <v-icon
+                          v-if="cfsubitem.isReadonlyField"
+                          size="16"
+                          color="grey lighten-1"
+                        >
+                          mdi-lock
+                        </v-icon>
+                        <v-icon v-else size="16">mdi-lock-open-outline</v-icon>
+                      </v-btn>
+                    </v-list-item-action>
                   </div>
                 </v-list-item>
               </transition-group>
@@ -782,8 +808,15 @@ export default {
           this.selectedChildElement = founditem;
         }
       });
+      if (!this.selectedChildElement) {
+        return;
+      }
       this.setComponent();
-      if (index < this.tcounter - 1 && this.$refs[`scroll-to-${index}`]) {
+      if (
+        index < this.tcounter - 1 &&
+        this.$refs[`scroll-to-${index}`] &&
+        this.$refs[`scroll-to-${index}`][0]
+      ) {
         this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
           // container: ".scrollbox",
           container: vm.$refs.scrollbox,
@@ -801,7 +834,7 @@ export default {
     },
   },
   mounted() {
-    this.setDefault();
+    // this.setDefault();
     document.addEventListener("keydown", this.focusSearch);
     document.addEventListener("keydown", this.keyNav);
   },
@@ -959,7 +992,8 @@ export default {
             if (
               el.inputType == "SECTION" ||
               el.inputType == "TRY_ON_SIZE" ||
-              el.inputType == "FIXED_VALUE"
+              el.inputType == "FIXED_VALUE" ||
+              el.isReadonlyField
             ) {
               el["tid"] = -1;
             } else {
@@ -1139,7 +1173,8 @@ export default {
             if (
               el.inputType == "SECTION" ||
               el.inputType == "TRY_ON_SIZE" ||
-              el.inputType == "FIXED_VALUE"
+              el.inputType == "FIXED_VALUE" ||
+              el.isReadonlyField
             ) {
               el["tid"] = -1;
             } else {
@@ -1220,9 +1255,6 @@ export default {
     open(manuId) {
       this.isOpen = true;
       this.setDefault();
-      this.$nextTick(() => {
-        this.item = 0;
-      });
       this.templateData = [];
       this.templateGarmentName = null;
       this.showManuCode = true;
@@ -1273,8 +1305,13 @@ export default {
       ) {
         return;
       }
-      if (this.item < this.tcounter - 1) {
-        this.item++;
+      let item = this.item;
+      while (item < this.tcounter - 1) {
+        item++;
+        if (this.hasItem(item)) {
+          this.item = item;
+          break;
+        }
       }
     },
     previousItem() {
@@ -1286,16 +1323,34 @@ export default {
       ) {
         return;
       }
-      if (this.item > 0) {
-        this.item--;
+      let item = this.item;
+      while (item > 0) {
+        item--;
+        if (this.hasItem(item)) {
+          this.item = item;
+          break;
+        }
       }
     },
+    hasItem(item) {
+      return this.childFields.some((element) =>
+        element.form.some((el) => el.tid === item)
+      );
+    },
     setDefault() {
-      this.selectedChildElement = null;
-      if (this.childFields && this.childFields.length) {
-        this.selectedChildElement = this.childFields[0].form[0];
-        this.setComponent();
+      let item = 0;
+      while (item < this.tcounter - 1) {
+        item++;
+        if (this.hasItem(item)) {
+          this.item = item;
+          break;
+        }
       }
+      // this.selectedChildElement = null;
+      // if (this.childFields && this.childFields.length) {
+      //   this.selectedChildElement = this.childFields[0].form[0];
+      //   this.setComponent();
+      // }
     },
     async getGTFS() {
       const vm = this;
@@ -2001,9 +2056,6 @@ export default {
       vm.handleDoneLoading = false;
     },
     closeModalPreview() {
-      setTimeout(() => {
-        this.item = 0;
-      }, 100);
       this.isOpen = false;
       this.isComponent = null;
       this.$emit("closePreviewMode");
@@ -2041,7 +2093,7 @@ export default {
       let data = [];
       if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
         vm.fields.garmentType.childFields.forEach((el) => {
-          let obj = { value: "", id: "" };
+          let obj = { value: "", id: "", isReadonlyField: el.isReadonlyField };
           if (el.inputType === "MULTI_SELECT") {
             let selectedItem = [];
             if (el.selected) {

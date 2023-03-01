@@ -50,6 +50,7 @@
         />
         <!-- full screen dialog for editing Master Measurements -->
         <edit-measurement-modal
+          :customerName="customerFullName"
           :loading="loadingEMModal"
           :garment="childFields"
           @done="addMasterMeasurements"
@@ -128,6 +129,12 @@ export default {
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
     }),
+    customerFullName() {
+      if (!this.ongoingCustomer) {
+        return "";
+      }
+      return `${this.ongoingCustomer.firstName} ${this.ongoingCustomer.lastName}`;
+    },
     itemsForMeasurements() {
       const vm = this;
       if (vm.garmentTypes && vm.garmentTypes.length) {

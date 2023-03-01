@@ -571,7 +571,8 @@
                           :disabled="
                             cfsubitem.inputType == 'SECTION' ||
                             cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                            cfsubitem.inputType == 'FIXED_VALUE'
+                            cfsubitem.inputType == 'FIXED_VALUE' ||
+                            cfsubitem.isReadonlyField
                           "
                           :style="
                             cfsubitem.inputType == 'SECTION'
@@ -1340,7 +1341,8 @@ export default {
               if (
                 field.inputType == "SECTION" ||
                 field.inputType == "TRY_ON_SIZE" ||
-                field.inputType == "FIXED_VALUE"
+                field.inputType == "FIXED_VALUE" ||
+                field.isReadonlyField
               ) {
                 field.toShow = true;
                 field.tid = -1;
@@ -1375,7 +1377,8 @@ export default {
               if (
                 field.inputType == "SECTION" ||
                 field.inputType == "TRY_ON_SIZE" ||
-                field.inputType == "FIXED_VALUE"
+                field.inputType == "FIXED_VALUE" ||
+                field.isReadonlyField
               ) {
                 field.toShow = true;
                 field.tid = -1;
@@ -1431,6 +1434,7 @@ export default {
                 return;
               }
 
+              field.isReadonlyField = curField.isReadonlyField;
               if (
                 !this.isClearAll &&
                 (!curField.value || curField.value == "#")
