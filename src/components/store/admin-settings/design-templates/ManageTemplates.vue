@@ -248,6 +248,7 @@ export default {
           resp.data.forEach((el) => {
             const fieldId = el.field.id;
             el.field["selected"] = el.value;
+            el.field["isReadonlyField"] = el.isReadonlyField;
             el.field.mid = el.id;
             el.field["templateDetail"] = el.templateDetail;
 

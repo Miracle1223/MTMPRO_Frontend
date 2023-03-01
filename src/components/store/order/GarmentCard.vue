@@ -1915,6 +1915,7 @@ export default {
                   mapel["selected"] = gtfsel.value;
                 }
                 mapel["gtfsId"] = gtfsel.id;
+                mapel["isReadonlyField"] = gtfsel.isReadonlyField;
                 return mapel;
               }
             });
@@ -1973,6 +1974,7 @@ export default {
                     mapel["selected"] = gtfsel.value;
                   }
                   mapel["gtfsId"] = gtfsel.id;
+                  mapel["isReadonlyField"] = gtfsel.isReadonlyField;
                   return mapel;
                 }
               });
@@ -2177,7 +2179,7 @@ export default {
         const customerId = this.ongoingCustomer.id;
         for (const formEl of itemEl.form) {
           const typeOF = typeof formEl.selected;
-          let obj = {};
+          let obj = { isReadonlyField: formEl.isReadonlyField };
           if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;
@@ -2467,6 +2469,7 @@ export default {
                   ele.gtfsId = item.gtfs.id;
                   ele.selected = item.gtfs.value;
                 }
+                ele.isReadonlyField = item.gtfs.isReadonlyField;
               }
               return ele;
             });
@@ -2564,6 +2567,7 @@ export default {
                     ele.selected = item.gtfs.value;
                     ele.gtfsId = item.gtfs.id;
                   }
+                  ele.isReadonlyField = item.gtfs.isReadonlyField;
                 }
                 return ele;
               });
