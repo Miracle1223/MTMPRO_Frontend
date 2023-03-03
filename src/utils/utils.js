@@ -309,13 +309,18 @@ const parseLogicString = function (str) {
 
   if (res.isChosen == 3) {
     let data = [];
-    try {
-      data = JSON.parse(obj[4]);
-      if (!Array.isArray(data)) {
+    debugger;
+    if (Array.isArray(obj[4])) {
+      data = obj[4];
+    } else {
+      try {
+        data = JSON.parse(obj[4]);
+        if (!Array.isArray(data)) {
+          data = [];
+        }
+      } catch (err) {
         data = [];
       }
-    } catch (err) {
-      data = [];
     }
 
     res.optionName = data;
