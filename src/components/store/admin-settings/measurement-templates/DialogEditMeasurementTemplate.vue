@@ -396,7 +396,8 @@
                           cfsubitem.inputType == 'SECTION'
                             ? 'v-card__subtitle caps pl-0 pb-0 pr-0'
                             : cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                              cfsubitem.inputType == 'FIXED_VALUE'
+                              cfsubitem.inputType == 'FIXED_VALUE' ||
+                              cfsubitem.isReadonlyField
                             ? 'grey--text'
                             : ''
                         "
@@ -459,13 +460,17 @@
                         icon
                         small
                         @click.stop="
-                          cfsubitem.isReadonlyField = !cfsubitem.isReadonlyField
+                          cfsubitem.isReadonlyField =
+                            !cfsubitem.isReadonlyField;
+                          cfsubitem.isReadonlyField &&
+                            setCurrentComponent(cfsubitem.tid, true);
                         "
                       >
                         <v-icon
                           v-if="cfsubitem.isReadonlyField"
                           size="16"
                           color="grey lighten-1"
+                          style="pointer-events: all"
                         >
                           mdi-lock
                         </v-icon>
@@ -801,29 +806,8 @@ export default {
   },
   watch: {
     item(index) {
-      const vm = this;
-      this.childFields.forEach((element) => {
-        let founditem = element.form.find((el) => el.tid === index);
-        if (founditem) {
-          this.selectedChildElement = founditem;
-        }
-      });
-      if (!this.selectedChildElement) {
-        return;
-      }
-      this.setComponent();
-      if (
-        index < this.tcounter - 1 &&
-        this.$refs[`scroll-to-${index}`] &&
-        this.$refs[`scroll-to-${index}`][0]
-      ) {
-        this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-          // container: ".scrollbox",
-          container: vm.$refs.scrollbox,
-          easing: "easeOutQuad",
-        });
-        // this.$refs.scrollbox.scrollTop = 57.5 * index;
-      }
+      console.log(index);
+      this.setCurrentComponent(index);
     },
     isOpen(isOpened) {
       if (isOpened) {
@@ -1206,6 +1190,36 @@ export default {
     },
   },
   methods: {
+    setCurrentComponent(index, fromReadonly = false) {
+      if (fromReadonly) {
+        if (this.item != index) {
+          this.item = index;
+          return;
+        }
+      }
+      this.childFields.forEach((element) => {
+        let founditem = element.form.find((el) => el.tid === index);
+        if (founditem) {
+          this.selectedChildElement = founditem;
+        }
+      });
+      if (!this.selectedChildElement) {
+        return;
+      }
+      this.setComponent();
+      if (
+        index < this.tcounter - 1 &&
+        this.$refs[`scroll-to-${index}`] &&
+        this.$refs[`scroll-to-${index}`][0]
+      ) {
+        this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+          // container: ".scrollbox",
+          container: this.$refs.scrollbox,
+          easing: "easeOutQuad",
+        });
+        // this.$refs.scrollbox.scrollTop = 57.5 * index;
+      }
+    },
     isDisplaySearch(field) {
       const arr = (field.extra || "").split(",");
       return arr[2] == "display";
