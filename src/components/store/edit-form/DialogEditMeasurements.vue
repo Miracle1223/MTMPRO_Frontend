@@ -594,7 +594,8 @@
                                   cfsubitem.inputType == 'SECTION'
                                     ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
                                     : cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                                      cfsubitem.inputType == 'FIXED_VALUE'
+                                      cfsubitem.inputType == 'FIXED_VALUE' ||
+                                      cfsubitem.isReadonlyField
                                     ? 'grey--text'
                                     : ''
                                 "
