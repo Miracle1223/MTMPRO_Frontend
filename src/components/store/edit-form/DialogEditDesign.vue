@@ -548,12 +548,13 @@
                         <v-icon
                           v-if="cfsubitem.isReadonlyField"
                           size="16"
-                          color="grey lighten-1"
                           style="pointer-events: all"
                         >
                           mdi-lock
                         </v-icon>
-                        <v-icon v-else size="16">mdi-lock-open-outline</v-icon>
+                        <v-icon v-else size="16" color="grey lighten-1"
+                          >mdi-lock-open-outline</v-icon
+                        >
                       </v-btn>
                     </v-list-item-action>
                   </div>
