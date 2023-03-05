@@ -957,7 +957,7 @@
             dark
             small
             label
-            :color="getColor(garment.statusWorkflow)"
+            :color="getStatus(garment.statusWorkflow).color"
           >
             <div class="status-dropdown" v-on="onMenu">
               <v-icon color="white" size="15">mdi-menu-down</v-icon>
@@ -1228,7 +1228,9 @@ import {
   formatFabricLength,
   invalidStatus,
   importantStatuses,
+  orderStatuses,
   garmentStatuses,
+  convertSpecialStatus,
   convertMeasurementTemplates,
 } from "@/utils/utils";
 import mixin from "@/utils/mixin";
@@ -1913,6 +1915,7 @@ export default {
                   mapel["selected"] = gtfsel.value;
                 }
                 mapel["gtfsId"] = gtfsel.id;
+                mapel["isReadonlyField"] = gtfsel.isReadonlyField;
                 return mapel;
               }
             });
@@ -1971,6 +1974,7 @@ export default {
                     mapel["selected"] = gtfsel.value;
                   }
                   mapel["gtfsId"] = gtfsel.id;
+                  mapel["isReadonlyField"] = gtfsel.isReadonlyField;
                   return mapel;
                 }
               });
@@ -2175,7 +2179,7 @@ export default {
         const customerId = this.ongoingCustomer.id;
         for (const formEl of itemEl.form) {
           const typeOF = typeof formEl.selected;
-          let obj = {};
+          let obj = { isReadonlyField: formEl.isReadonlyField };
           if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;
@@ -2465,6 +2469,7 @@ export default {
                   ele.gtfsId = item.gtfs.id;
                   ele.selected = item.gtfs.value;
                 }
+                ele.isReadonlyField = item.gtfs.isReadonlyField;
               }
               return ele;
             });
@@ -2562,6 +2567,7 @@ export default {
                     ele.selected = item.gtfs.value;
                     ele.gtfsId = item.gtfs.id;
                   }
+                  ele.isReadonlyField = item.gtfs.isReadonlyField;
                 }
                 return ele;
               });
@@ -2760,28 +2766,36 @@ export default {
         (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
       );
       if (!status) {
-        return { ...invalidStatus };
+        const orderStatus = orderStatuses.find(
+          (o) => o.name.toUpperCase() === workflowStatus.toUpperCase()
+        );
+        if (orderStatus) {
+          status = { ...orderStatus };
+          status.name = convertSpecialStatus(status.name);
+        } else {
+          return { ...invalidStatus };
+        }
       }
       return status;
     },
-    getColor(workflowStatus) {
-      let status = garmentStatuses.find(
-        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
-      );
-      if (!status) {
-        return "#333333";
-      }
-      return status.color;
-    },
-    getIcon(workflowStatus) {
-      let status = garmentStatuses.find(
-        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
-      );
-      if (!status) {
-        return "";
-      }
-      return status.icon;
-    },
+    // getColor(workflowStatus) {
+    //   let status = garmentStatuses.find(
+    //     (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+    //   );
+    //   if (!status) {
+    //     return "#333333";
+    //   }
+    //   return status.color;
+    // },
+    // getIcon(workflowStatus) {
+    //   let status = garmentStatuses.find(
+    //     (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+    //   );
+    //   if (!status) {
+    //     return "";
+    //   }
+    //   return status.icon;
+    // },
     diffDate(arg0) {
       if (!arg0) {
         return 0;

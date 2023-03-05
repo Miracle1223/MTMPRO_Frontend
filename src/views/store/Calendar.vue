@@ -167,6 +167,8 @@ import {
   importantStatuses,
   filters,
   invalidStatus,
+  orderStatuses,
+  convertSpecialStatus,
 } from "@/utils/utils";
 import { mapGetters } from "vuex";
 import moment from "moment";
@@ -366,12 +368,7 @@ export default {
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.status = item.statusWorkflow;
-      obj.statuses = this.garmentStatuses.find(
-        (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
-      );
-      if (!obj.statuses) {
-        obj.statuses = { ...invalidStatus };
-      }
+      obj.statuses = this.getStatus(item.statusWorkflow);
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
@@ -424,6 +421,23 @@ export default {
     },
     allowedDates(val) {
       return this.availableDates.includes(val);
+    },
+    getStatus(workflowStatus) {
+      let status = garmentStatuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
+      if (!status) {
+        const orderStatus = orderStatuses.find(
+          (o) => o.name.toUpperCase() === workflowStatus.toUpperCase()
+        );
+        if (orderStatus) {
+          status = { ...orderStatus };
+          status.name = convertSpecialStatus(status.name);
+        } else {
+          return { ...invalidStatus };
+        }
+      }
+      return status;
     },
   },
 };

@@ -309,13 +309,18 @@ const parseLogicString = function (str) {
 
   if (res.isChosen == 3) {
     let data = [];
-    try {
-      data = JSON.parse(obj[4]);
-      if (!Array.isArray(data)) {
+    debugger;
+    if (Array.isArray(obj[4])) {
+      data = obj[4];
+    } else {
+      try {
+        data = JSON.parse(obj[4]);
+        if (!Array.isArray(data)) {
+          data = [];
+        }
+      } catch (err) {
         data = [];
       }
-    } catch (err) {
-      data = [];
     }
 
     res.optionName = data;
@@ -925,7 +930,7 @@ const garmentStatuses = [
 
 const orderStatuses = [
   { name: "New", color: "#c5c5c5", icon: "mdi-octagram" }, //cdcdcd
-  // { name: "Received", color: "#705c94", icon: "mdi-package-variant-closed" },
+  { name: "Received", color: "#705c94", icon: "mdi-package-variant-closed" },
   {
     name: "Awaiting Fabric",
     color: "#42719e", //386a99

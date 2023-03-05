@@ -470,12 +470,17 @@ export default {
             this.workflowStatuses.length > 0
               ? this.workflowStatuses[0].statusWorkflow
               : "New";
-          await this.$http.put(
-            "/garment/garmentworkflow/" +
-              this.lastStatusWorkflow +
-              "/" +
-              parseInt(this.garmentId)
-          );
+          if (
+            this.workflowStatuses.length == 0 ||
+            !this.workflowStatuses[0].isManufacturer
+          ) {
+            await this.$http.put(
+              "/garment/garmentworkflow/" +
+                this.lastStatusWorkflow +
+                "/" +
+                parseInt(this.garmentId)
+            );
+          }
           // const obj = {
           //   message: "Workflow history updated",
           //   color: "info",
@@ -509,12 +514,17 @@ export default {
               workflowStatus.statusWorkflow.toUpperCase()
           );
           if (!status && workflowStatus.isManufacturer) {
-            status = vm.orderStatuses.find(
+            const orderStatus = vm.orderStatuses.find(
               (o) =>
                 o.name.toUpperCase() ===
                 workflowStatus.statusWorkflow.toUpperCase()
             );
-            status.workflowStatus = convertSpecialStatus(status.workflowStatus);
+            if (orderStatus) {
+              status = { ...orderStatus };
+              workflowStatus.statusWorkflow = convertSpecialStatus(
+                workflowStatus.statusWorkflow
+              );
+            }
           }
 
           let daysPassed = 0;

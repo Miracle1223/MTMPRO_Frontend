@@ -571,7 +571,8 @@
                           :disabled="
                             cfsubitem.inputType == 'SECTION' ||
                             cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                            cfsubitem.inputType == 'FIXED_VALUE'
+                            cfsubitem.inputType == 'FIXED_VALUE' ||
+                            cfsubitem.isReadonlyField
                           "
                           :style="
                             cfsubitem.inputType == 'SECTION'
@@ -593,7 +594,8 @@
                                   cfsubitem.inputType == 'SECTION'
                                     ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
                                     : cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                                      cfsubitem.inputType == 'FIXED_VALUE'
+                                      cfsubitem.inputType == 'FIXED_VALUE' ||
+                                      cfsubitem.isReadonlyField
                                     ? 'grey--text'
                                     : ''
                                 "
@@ -1340,7 +1342,8 @@ export default {
               if (
                 field.inputType == "SECTION" ||
                 field.inputType == "TRY_ON_SIZE" ||
-                field.inputType == "FIXED_VALUE"
+                field.inputType == "FIXED_VALUE" ||
+                field.isReadonlyField
               ) {
                 field.toShow = true;
                 field.tid = -1;
@@ -1375,7 +1378,8 @@ export default {
               if (
                 field.inputType == "SECTION" ||
                 field.inputType == "TRY_ON_SIZE" ||
-                field.inputType == "FIXED_VALUE"
+                field.inputType == "FIXED_VALUE" ||
+                field.isReadonlyField
               ) {
                 field.toShow = true;
                 field.tid = -1;
@@ -1431,6 +1435,7 @@ export default {
                 return;
               }
 
+              field.isReadonlyField = curField.isReadonlyField;
               if (
                 !this.isClearAll &&
                 (!curField.value || curField.value == "#")
