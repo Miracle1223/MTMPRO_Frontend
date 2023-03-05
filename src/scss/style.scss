@@ -327,6 +327,21 @@ html {
     color: var(--v-error-base) !important;
   }
 }
+.notify-badge {
+  &:before {
+    position: absolute;
+    z-index: 10;
+    content: '';
+    height: 6px;
+    width: 6px;
+    background: red;
+    outline: 3px solid #222;
+    border-radius: 50%;
+    right:4px;
+    top:4px;
+  }
+
+}
 
 //button counter
 .item-count {

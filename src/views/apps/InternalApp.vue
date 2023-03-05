@@ -297,22 +297,41 @@
           </template>
           <span>Help</span>
         </v-tooltip>
-        <v-tooltip bottom>
+        <v-menu
+          left
+          bottom
+          offset-y
+          v-if="$auth.isAuthenticated"
+          nudge-bottom="12"
+          min-width="350"
+        >
+          <!-- <v-tooltip bottom> -->
           <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              icon
-              small
-              :to="'/admin-settings'"
-              v-bind="attrs"
-              v-on="on"
-              :disabled="storeId === null"
-              class="toolbar-btn"
-            >
-              <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
+            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-2">
+              <span class="notify-badge">
+                <v-icon size="17" style="margin-top: 0.1em" class=""
+                  >mdi-bell</v-icon
+                >
+              </span>
             </v-btn>
           </template>
-          Messages
-        </v-tooltip>
+          <v-card max-width="350" class="px-6">
+            <div>
+              <v-card-text class="pa-0 justify-space-between"
+                ><div class="font-bold black--text">Ready for Review</div>
+                <div class="grey--text text-lighten-1">
+                  2/27/23
+                </div></v-card-text
+              >
+              <div class="d-flex flex-row">
+                <v-card-text class="pa-0"
+                  >Jonathan Smith has marked order 251 Jonathan Hudson for
+                  review. <a href="#">View it here</a></v-card-text
+                >
+              </div>
+            </div>
+          </v-card>
+        </v-menu>
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
