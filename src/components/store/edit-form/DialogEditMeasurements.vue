@@ -9,21 +9,26 @@
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
         <v-toolbar-title
-          v-if="$vuetify.breakpoint.smAndUp"
+          v-if="!templateMode && $vuetify.breakpoint.smAndUp"
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
         >
           <div v-if="previewMode">Measurements Preview</div>
           <div v-else>Measurements</div>
         </v-toolbar-title>
-
+        <v-toolbar-title
+          class="white--text"
+          :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+          v-if="templateMode && templateDetail"
+          >Template: {{ templateDetail.name }}</v-toolbar-title
+        >
         <!-- Toolbar Customer Info -->
         <v-sheet
           flat
           class="py-0"
           :class="$vuetify.breakpoint.xsOnly ? 'px-0' : 'px-5'"
           style="background: transparent"
-          v-if="!previewMode"
+          v-if="!templateMode && !previewMode"
         >
           <v-card-text class="pa-0 customerDetailDesign"
             ><div>{{ customerName }}</div>
@@ -78,7 +83,7 @@
           <template v-slot:activator="{ on }">
             <v-fade-transition>
               <v-icon
-                v-if="!previewMode && $vuetify.breakpoint.smAndUp"
+                v-if="!templateMode && !previewMode && $vuetify.breakpoint.smAndUp"
                 class="mr-4"
                 size="21"
                 v-show="linearLoading == 0"
@@ -91,7 +96,7 @@
           <span>Autosave On</span>
         </v-tooltip>
         <v-btn
-          v-if="!previewMode"
+          v-if="!previewMode && !templateMode"
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="loading"
@@ -99,8 +104,17 @@
         >
           Done
         </v-btn>
-        <v-btn v-else depressed color="primary" @click="closeModalPreview">
+        <v-btn v-if="previewMode" depressed color="primary" @click="closeModalPreview">
           Exit Preview
+        </v-btn>
+        <v-btn
+          v-if="templateMode"
+          color="primary"
+          @click="closeModalTemplate({ loading: true })"
+          :loading="handleDoneLoading"
+          depressed
+        >
+          Save Template
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>
@@ -161,6 +175,7 @@
 
             <!-- Check Missing Fields Button -->
             <v-btn
+              v-if="!templateMode"
               style="margin-top: 8px"
               :style="checkForm ? 'margin-left:-2px' : ''"
               :outlined="checkForm"
@@ -245,6 +260,7 @@
                         cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
+                        !templateMode &&
                         !previewMode &&
                         !searchFields &&
                         templates &&
@@ -268,6 +284,7 @@
                         cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
+                        !templateMode &&
                         !previewMode &&
                         !searchFields &&
                         cf.manufacturer &&
@@ -714,6 +731,36 @@
                                 </span>
                               </template>
                             </v-list-item-content>
+                            <v-list-item-action
+                              class="my-0 ml-1 mr-n4"
+                              v-if="
+                                templateMode &&
+                                cfsubitem.inputType !== 'SECTION' &&
+                                cfsubitem.inputType !== 'FIXED_VALUE'
+                              "
+                            >
+                              <v-btn
+                                icon
+                                small
+                                @click.stop="
+                                  cfsubitem.isReadonlyField =
+                                    !cfsubitem.isReadonlyField;
+                                  cfsubitem.isReadonlyField &&
+                                    setCurrentComponent(cfsubitem.tid, true);
+                                "
+                              >
+                                <v-icon
+                                  v-if="cfsubitem.isReadonlyField"
+                                  size="16"
+                                  style="pointer-events: all"
+                                >
+                                  mdi-lock
+                                </v-icon>
+                                <v-icon v-else size="16" color="grey lighten-1"
+                                  >mdi-lock-open-outline</v-icon
+                                >
+                              </v-btn>
+                            </v-list-item-action>
                           </div>
                         </v-list-item>
                       </template>
@@ -1012,6 +1059,14 @@ export default {
     garmentId: {
       type: Number,
       default: 0,
+    },
+    templateMode: {
+      type: Boolean,
+      default: false,
+    },
+    templateDetail: {
+      type: Object,
+      default: () => {},
     },
   },
   components: {
