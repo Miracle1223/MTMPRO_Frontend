@@ -55,7 +55,6 @@
                   @focus="curInput = $refs.textField2"
                   style="max-width: 84px"
                   :readonly="bTemplate || isIos"
-                  :disabled="bTemplate"
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
