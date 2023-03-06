@@ -1,22 +1,12 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Mills and Distributors</v-card-title>
-
-      <!-- <v-card-text>
-        Manage fabric stuff!
-        <a
-          href="https://my.mtmpro.com/support-site#/103"
-          target="_blank"
-          class="ml-2"
-          >Learn more</a
-        >
-        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
-      </v-card-text> -->
+      <v-card-title class="headline pb-4">Fabric Sources</v-card-title>
       <v-card-text class="pb-5 pt-0">
         <div class="pb-7">
-          Referred to as 'Fabric Sources' in MTMPRO, you can add your preferred
-          mills or distributors here.
+          Add your preferred mills or distributors to be selected when ordering
+          garments. Fabrics can be ordered automatically with
+          <a href="?tab=fabric_pos" class="hover-link">CMT fabric ordering</a>.
         </div>
         <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
           <v-btn
@@ -29,16 +19,6 @@
           >
             <v-icon left size="17" dark>mdi-plus</v-icon>Fabric Source
           </v-btn>
-          <!-- <v-text-field
-            placeholder="Search Fabric Source"
-            v-model="search"
-            solo
-            flat
-            dense
-            hide-details
-            prepend-inner-icon="mdi-magnify"
-            :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
-          ></v-text-field> -->
         </div>
       </v-card-text>
 
@@ -58,7 +38,18 @@
             {{ item.unit ? "Meters" : "Yards" }}
           </template>
           <template v-slot:[`item.status`]="{ item }">
-            {{ item.status ? "Active" : "Inactive" }}
+            <div class="d-flex align-center">
+              <div v-if="item.status">
+                <v-icon color="success lighten-1" size="8" class="mr-2"
+                  >mdi-circle</v-icon
+                >Active
+              </div>
+              <div v-else>
+                <v-icon color="grey lighten-2" size="8" class="mr-2"
+                  >mdi-circle</v-icon
+                >Inactive
+              </div>
+            </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
@@ -122,19 +113,10 @@ export default {
       fabricSources: [],
       headers: [
         { text: "Fabric Source", value: "name" },
+
         { text: "Unit", value: "unit" },
         { text: "Status", value: "status" },
-        { value: "action", align: "right", sortable: false },
-      ],
-      headersForDefaultQuantity: [
-        {
-          text: "Manufacturer",
-          value: "manufacturer.name",
-          width: "40%",
-        },
-        { text: "Garment", value: "garmentName", width: "30%" },
-        { text: "Default Quantity", value: "default_quantity", width: "30%" },
-        { value: "action", sortable: false, align: "right", width: "270px" },
+        { value: "action", align: "right", sortable: false, width: "156px" },
       ],
       search: "",
       loadingRemove: false,

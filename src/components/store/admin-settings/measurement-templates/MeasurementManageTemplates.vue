@@ -30,7 +30,7 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
       </v-card-text>
-      <v-card-text class="pt-0">
+      <v-card-text class="pt-0 pb-12">
         <v-data-table
           :headers="headers"
           :items="dataforTable"
@@ -46,9 +46,9 @@
         >
           <template v-slot:[`group.header`]="{ group }">
             <td>
-              <v-card-title class="title pt-4 pl-0 pr-0 pb-2">{{
+              <v-card-subtitle class="caps pt-7 pl-0 pr-0 pb-2">{{
                 group
-              }}</v-card-title>
+              }}</v-card-subtitle>
             </td>
             <td></td>
             <td></td>
@@ -108,6 +108,67 @@
           ref="addTemplateModal"
         />
       </v-card-text>
+      <v-divider />
+      <v-card-title class="title pt-8 pb-2"
+        >Automatically Apply Default Template</v-card-title
+      >
+      <v-card-text class="pt-0">
+        Include your manufacturers shipping address, email, or other important
+        information to be incuded on your fabric POs. The field is required to
+        send POs.
+      </v-card-text>
+      <v-card-text class="pt-0">
+        <v-data-table
+          :headers="defaultHeaders"
+          :items="dataforTable"
+          :loading="false"
+          no-data-text="There are currently no templates. Click 'Add Template' to get started."
+          :search="search"
+          :items-per-page="-1"
+          hide-default-footer
+          group-by="manufacturer.name"
+          :group-desc="false"
+          :sort-by="['garmentName', 'name']"
+          :sort-desc="[false, false]"
+        >
+          <template v-slot:[`group.header`]="{ group }">
+            <td>
+              <v-card-subtitle class="caps pt-7 pl-0 pr-0 pb-2">{{
+                group
+              }}</v-card-subtitle>
+            </td>
+            <td></td>
+            <td></td>
+          </template>
+
+          <template v-slot:[`item.garmentName`]="{ item }">
+            <span> {{ item.garmentType.name }}</span>
+          </template>
+
+          <template v-slot:[`item.action`]="{ item }">
+            <div class="float-right">
+              <v-btn small depressed class="mr-2 primary--text">
+                <v-icon size="15" class="mr-2" color="primary">mdi-plus</v-icon>
+                Add Default
+              </v-btn>
+              <v-btn small text class="error--text"
+                ><v-icon size="16" left>mdi-close</v-icon>Remove
+              </v-btn>
+
+              <v-btn
+                small
+                v-if="item.garmentType"
+                @click="deleteTemplate(item)"
+                color="error"
+                icon
+              >
+                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+              </v-btn>
+            </div>
+          </template>
+        </v-data-table></v-card-text
+      >
+
       <measurement-edit-template-name-modal
         activator="#manage-Template-Name"
         @updateData="updateData"
@@ -162,6 +223,11 @@ export default {
         { text: "Garment", value: "garmentName", width: "50%" },
         { text: "Template Name", value: "name", width: "50%" },
         { value: "action", sortable: false, align: "right", width: "300px" },
+      ],
+      defaultHeaders: [
+        { text: "Garment", value: "garmentName", width: "50%" },
+        { text: "Template Name", value: "name", width: "50%" },
+        { value: "action", sortable: false, align: "right", width: "400px" },
       ],
       loadingModal: false,
       forms: [],
@@ -246,6 +312,7 @@ export default {
         if (resp && resp.data && resp.data.length) {
           resp.data.forEach((el) => {
             el.field["selected"] = el.value;
+            el.field["isReadonlyField"] = el.isReadonlyField;
             el.field.mid = el.id;
             // el.field.id = el.id;
             el.field["templateDetail"] = el.templateDetail;

@@ -905,6 +905,7 @@ export default {
                     ele.selected = item.gtfs.value;
                     ele.gtfsId = item.gtfs.id;
                   }
+                  ele.isReadonlyField = item.gtfs.isReadonlyField;
                 }
                 return ele;
               });
@@ -1022,7 +1023,7 @@ export default {
       const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
       const customerId = this.ongoingCustomer.id;
       const typeOF = typeof formEl.selected;
-      let obj = {};
+      let obj = { isReadonlyField: formEl.isReadonlyField };
       if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();

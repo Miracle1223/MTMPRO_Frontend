@@ -7,23 +7,8 @@
     @keydown.enter="updateUnit"
   >
     <v-card>
-      <v-card-title>Manage Fabric Source</v-card-title>
-      <v-card-text class="pt-0">
-        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <div>
-            Fabric quantities are measured in:
-            <v-radio-group dense class="mt-1" v-model="unit">
-              <v-radio label="Yards" color="grey darken-4" :value="0"></v-radio>
-              <v-radio
-                label="Meters"
-                color="grey darken-4"
-                :value="1"
-              ></v-radio>
-            </v-radio-group>
-          </div>
-        </v-form>
-      </v-card-text>
-      <v-card-text class="pb-4">
+      <v-card-title class="title">Manage Fabric Source</v-card-title>
+      <v-card-text class="pt-0 pb-6">
         <div>An Active status will display the fabric source.</div>
         <v-switch
           v-model="status"
@@ -35,6 +20,24 @@
           hide-details
         ></v-switch>
       </v-card-text>
+      <v-divider />
+      <v-card-title class="title">Measurement Units</v-card-title>
+      <v-card-text class="pt-0">
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <div>
+            Fabric quantities for this fabric source are measured in:
+            <v-radio-group dense class="mt-1" v-model="unit">
+              <v-radio label="Yards" color="grey darken-4" :value="0"></v-radio>
+              <v-radio
+                label="Meters"
+                color="grey darken-4"
+                :value="1"
+              ></v-radio>
+            </v-radio-group>
+          </div>
+        </v-form>
+      </v-card-text>
+
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
         <v-btn
