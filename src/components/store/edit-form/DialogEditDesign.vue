@@ -527,7 +527,7 @@
                         class="form-value"
                       ></span>
                     </v-list-item-content>
-                    <v-list-item-action
+                    <!-- <v-list-item-action
                       class="my-0 ml-1 mr-n4"
                       v-if="
                         templateMode &&
@@ -556,7 +556,7 @@
                           >mdi-lock-open-outline</v-icon
                         >
                       </v-btn>
-                    </v-list-item-action>
+                    </v-list-item-action> -->
                   </div>
                 </v-list-item>
               </transition-group>
