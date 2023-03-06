@@ -50,6 +50,7 @@
         />
         <!-- full screen dialog for editing Master Measurements -->
         <edit-measurement-modal
+          :customerName="customerFullName"
           :loading="loadingEMModal"
           :garment="childFields"
           @done="addMasterMeasurements"
@@ -128,6 +129,12 @@ export default {
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
     }),
+    customerFullName() {
+      if (!this.ongoingCustomer) {
+        return "";
+      }
+      return `${this.ongoingCustomer.firstName} ${this.ongoingCustomer.lastName}`;
+    },
     itemsForMeasurements() {
       const vm = this;
       if (vm.garmentTypes && vm.garmentTypes.length) {
@@ -296,6 +303,7 @@ export default {
                     ele.selected = item.gtfs.value;
                     ele.gtfsId = item.gtfs.id;
                   }
+                  ele.isReadonlyField = item.gtfs.isReadonlyField;
                 }
                 return ele;
               });
@@ -439,7 +447,7 @@ export default {
       const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
       const customerId = this.ongoingCustomer.id;
       const typeOF = typeof formEl.selected;
-      let obj = {};
+      let obj = { isReadonlyField: formEl.isReadonlyField };
       if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();
@@ -562,7 +570,7 @@ export default {
         const customerId = parseInt(vm.$router.currentRoute.params.id);
         for (const formEl of itemEl.form) {
           const typeOF = typeof formEl.selected;
-          let obj = {};
+          let obj = { isReadonlyField: formEl.isReadonlyField };
           if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;

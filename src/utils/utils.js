@@ -6,7 +6,7 @@ const isNullish = function (v) {
 };
 
 const checkEmpty = function (field) {
-  const value = field.selectedItem;
+  const value = field.selectedItem || field.value;
   if (
     (!value && value !== "0" && value !== 0) ||
     (value && value.length === 0) ||
@@ -309,13 +309,18 @@ const parseLogicString = function (str) {
 
   if (res.isChosen == 3) {
     let data = [];
-    try {
-      data = JSON.parse(obj[4]);
-      if (!Array.isArray(data)) {
+    debugger;
+    if (Array.isArray(obj[4])) {
+      data = obj[4];
+    } else {
+      try {
+        data = JSON.parse(obj[4]);
+        if (!Array.isArray(data)) {
+          data = [];
+        }
+      } catch (err) {
         data = [];
       }
-    } catch (err) {
-      data = [];
     }
 
     res.optionName = data;
