@@ -55,7 +55,6 @@
                   @focus="curInput = $refs.textField2"
                   style="max-width: 84px"
                   :readonly="bTemplate || isIos"
-                  :disabled="bTemplate"
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
@@ -118,7 +117,7 @@ import { fractions, getValues } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
 
 export default {
-  name: "EditDesignSelectNumericTryOn",
+  name: "EditDesignAlterationField",
   components: {
     OverwriteModal,
     Keypad,
