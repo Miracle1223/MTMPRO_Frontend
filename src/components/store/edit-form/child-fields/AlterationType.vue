@@ -4,7 +4,7 @@
       <form autocomplete="off">
         <div class="d-flex flex-row mb-10" style="max-width: 448px">
           <div class="d-flex flex-column px-2" style="width: 300px">
-            <div class="d-flex" :style="bTemplate ? 'opacity: .5' : ''">
+            <div class="d-flex">
               <div class="d-flex flex-column" style="width: 100px">
                 <v-btn
                   large
@@ -14,7 +14,6 @@
                   :class="
                     curIndex == 0 ? 'mb-2 white--text' : 'mb-2 primary--text'
                   "
-                  :disabled="bTemplate"
                   @mousedown="handleClick(0)"
                 >
                   {{ altItems[0] }}</v-btn
@@ -26,7 +25,6 @@
                   :color="curIndex == 1 ? 'grey darken-3' : ''"
                   :class="curIndex == 1 ? 'white--text' : 'primary--text'"
                   class="mt-1"
-                  :disabled="bTemplate"
                   @mousedown="handleClick(1)"
                 >
                   {{ altItems[1] }}
@@ -54,7 +52,7 @@
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
                   style="max-width: 84px"
-                  :readonly="bTemplate || isIos"
+                  :readonly="isIos"
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
@@ -70,7 +68,7 @@
           text
           class="link-button"
           @click="checkLinked"
-          v-if="isLinkedField"
+          v-if="isLinkedField && !bTemplate"
           :disabled="!curValue"
           large
           :color="applied ? 'success' : ''"

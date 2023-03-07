@@ -29,7 +29,7 @@
           text
           class="link-button"
           @click="checkLinked"
-          v-if="isLinkedField"
+          v-if="isLinkedField && !bTemplate"
           :disabled="!numeric"
           large
           :color="applied ? 'success' : ''"

@@ -138,7 +138,7 @@
           text
           class="link-button"
           @click="checkLinked"
-          v-if="isLinkedField"
+          v-if="isLinkedField && !bTemplate"
           :disabled="!curValue"
           large
           :color="applied ? 'success' : ''"
