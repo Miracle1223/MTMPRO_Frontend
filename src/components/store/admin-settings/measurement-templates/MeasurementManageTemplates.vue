@@ -108,7 +108,7 @@
           ref="addTemplateModal"
         />
       </v-card-text>
-      <v-divider />
+      <!-- <v-divider />
       <v-card-title class="title pt-8 pb-2"
         >Automatically Apply Default Template</v-card-title
       >
@@ -162,12 +162,11 @@
                 color="error"
                 icon
               >
-                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
               </v-btn>
             </div>
           </template>
         </v-data-table></v-card-text
-      >
+      > -->
 
       <measurement-edit-template-name-modal
         activator="#manage-Template-Name"
