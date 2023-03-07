@@ -1537,7 +1537,6 @@ export default {
       this.setComponent();
     },
     nextItem() {
-      console.log("nextItem");
       if (
         this.isComponent == "EditDesignSelectNumericAllowance" &&
         this.$refs.curComponent &&

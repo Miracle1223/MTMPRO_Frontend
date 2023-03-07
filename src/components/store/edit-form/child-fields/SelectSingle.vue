@@ -280,6 +280,10 @@ export default {
       type: Boolean,
       default: true,
     },
+    bTemplate: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
