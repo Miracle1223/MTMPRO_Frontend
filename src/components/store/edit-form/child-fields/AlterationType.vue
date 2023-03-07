@@ -117,7 +117,7 @@ import { fractions, getValues } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
 
 export default {
-  name: "EditDesignSelectNumericTryOn",
+  name: "EditDesignAlterationField",
   components: {
     OverwriteModal,
     Keypad,

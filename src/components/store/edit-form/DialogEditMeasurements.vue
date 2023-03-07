@@ -38,6 +38,7 @@
         <!-- Options Menu -->
         <v-menu
           :close-on-content-click="false"
+          v-if="!previewMode && !templateMode"
           left
           offset-y
           transition="slide-y-transition"
@@ -62,7 +63,7 @@
                 @change="saveAutoNextMeasurement"
               ></v-switch
             ></v-list-item>
-            <v-list-item
+            <v-list-item v-if="isLinkedEnabled"
               ><v-switch
                 class="ma-0 pa-0"
                 color="primary darken-1"
@@ -71,7 +72,6 @@
                 label="Auto link measurements"
                 v-model="bAutoLink"
                 @change="saveAutoLink"
-                v-if="isLinkedEnabled && !previewMode"
                 hide-details
               ></v-switch
             ></v-list-item>
@@ -83,7 +83,9 @@
           <template v-slot:activator="{ on }">
             <v-fade-transition>
               <v-icon
-                v-if="!templateMode && !previewMode && $vuetify.breakpoint.smAndUp"
+                v-if="
+                  !templateMode && !previewMode && $vuetify.breakpoint.smAndUp
+                "
                 class="mr-4"
                 size="21"
                 v-show="linearLoading == 0"
@@ -104,7 +106,12 @@
         >
           Done
         </v-btn>
-        <v-btn v-if="previewMode" depressed color="primary" @click="closeModalPreview">
+        <v-btn
+          v-if="previewMode"
+          depressed
+          color="primary"
+          @click="closeModalPreview"
+        >
           Exit Preview
         </v-btn>
         <v-btn
@@ -949,6 +956,7 @@
                     "
                     :isMobile="isMobile"
                     :isIos="isIos"
+                    :bTemplate="templateMode"
                   />
                 </v-fade-transition>
               </v-card-text>
@@ -1068,6 +1076,10 @@ export default {
       type: Object,
       default: () => {},
     },
+    tryonTemplate: {
+      type: Boolean,
+      default: false,
+    },
   },
   components: {
     EditDesignSelectField,
@@ -1124,51 +1136,12 @@ export default {
       manuId: null,
       tryonSizeFields: [],
       isClearAll: false,
+      handleDoneLoading: false,
     };
   },
   watch: {
     item(index) {
-      // let dataArray = JSON.parse(JSON.stringify(this.garment));
-      let dataArray = this.childFields;
-
-      if (!this.clickedSelected) {
-        dataArray.forEach((element) => {
-          let founditem = element.form.find(
-            (el) => el.toShow && el.tid === index
-          );
-          if (founditem) {
-            if (
-              founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
-              founditem.selected
-            ) {
-              founditem.selected = founditem.selected.filter(
-                (value) => !Number.isNaN(value)
-              );
-            }
-            this.selectedChildElement = founditem;
-          }
-        });
-        this.setComponent();
-        if (index < this.tcounter - 1) {
-          if (this.$refs[`scroll-to-${index}`]) {
-            this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-              // container: ".scrollbox",
-              container: this.$refs.scrollbox,
-              easing: "easeOutQuad",
-            });
-            // this.$refs.scrollbox.scrollTop = 57.5 * index;
-          }
-        }
-      } else {
-        if (index < this.tcounter - 1) {
-          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-            container: ".scrollbox",
-            easing: "easeOutQuad",
-          });
-          //     this.$refs.scrollbox.scrollTop = 57.5 * index;
-        }
-        this.clickedSelected = false;
-      }
+      this.setCurrentComponent(index);
     },
     garment() {
       this.setDefault();
@@ -1296,6 +1269,7 @@ export default {
           const arr = [...el.form];
           if (
             !this.previewMode &&
+            !this.templateMode &&
             this.ongoingCustomer &&
             el.manufacturer &&
             el.garmentType &&
@@ -1608,6 +1582,114 @@ export default {
         this.$refs.dialogapplytemplate.open(param);
       }, 0);
     },
+    setCurrentComponent(index, fromReadonly = false) {
+      if (fromReadonly) {
+        if (this.item != index) {
+          this.item = index;
+          return;
+        }
+      }
+      let dataArray = this.childFields;
+
+      if (!this.clickedSelected) {
+        dataArray.forEach((element) => {
+          let founditem = element.form.find(
+            (el) => el.toShow && el.tid === index && !el.isReadonlyField
+          );
+          if (founditem) {
+            if (
+              founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
+              founditem.selected
+            ) {
+              founditem.selected = founditem.selected.filter(
+                (value) => !Number.isNaN(value)
+              );
+            }
+            this.selectedChildElement = founditem;
+          }
+        });
+        this.setComponent();
+        if (index < this.tcounter - 1) {
+          if (this.$refs[`scroll-to-${index}`]) {
+            this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+              // container: ".scrollbox",
+              container: this.$refs.scrollbox,
+              easing: "easeOutQuad",
+            });
+            // this.$refs.scrollbox.scrollTop = 57.5 * index;
+          }
+        }
+      } else {
+        if (index < this.tcounter - 1) {
+          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+            container: ".scrollbox",
+            easing: "easeOutQuad",
+          });
+          //     this.$refs.scrollbox.scrollTop = 57.5 * index;
+        }
+        this.clickedSelected = false;
+      }
+    },
+    async closeModalTemplate(status) {
+      const vm = this;
+      const { loading } = status;
+      if (loading) {
+        vm.handleDoneLoading = true;
+      }
+      let data = [];
+      if (vm.garment && vm.garment[0] && vm.garment[0].form) {
+        vm.garment[0].form.forEach((el) => {
+          let obj = { value: "", id: "", isReadonlyField: el.isReadonlyField };
+          if (el.inputType === "MULTI_SELECT") {
+            let selectedItem = [];
+            if (el.selected) {
+              for (let i of el.selected) {
+                selectedItem.push(el.options[i].value);
+              }
+              obj.value = selectedItem.toString();
+            } else {
+              obj.value = "";
+            }
+          } else if (el.inputType === "SINGLE_SELECT") {
+            if (el.selected || el.selected === 0) {
+              obj.value = el.options[el.selected].value.toString();
+            } else {
+              obj.value = "";
+            }
+          } else {
+            obj.value = el.selected ? el.selected.toString() : "";
+          }
+          obj.id = el.mid;
+          data.push(obj);
+        });
+      }
+      // data = data.filter((el) => el.value);
+      const payload = {
+        data: data,
+      };
+      try {
+        let resp;
+        if (vm.tryonTemplate) {
+          resp = await vm.$http.put("/tryon-size-template/field", payload);
+        } else {
+          resp = await vm.$http.put("/measurement-template/field", payload);
+        }
+        const obj = {
+          message: `${resp.data}`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.close();
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.handleDoneLoading = false;
+    },
     requiredShakeIcon(item) {
       //cfsubitem
       item.requiredShake = true;
@@ -1649,7 +1731,7 @@ export default {
       }
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
-      if (!this.previewMode && this.ongoingCustomer) {
+      if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
         this.fetchTryonFields();
       }
     },
@@ -1807,7 +1889,7 @@ export default {
       this.$forceUpdate();
     },
     saveIndividual(val) {
-      if (!this.previewMode) {
+      if (!this.previewMode && !this.templateMode) {
         if (!this.isOpen) return;
         const res = this.garment.find((el) => {
           if (el.form && el.form.length) {

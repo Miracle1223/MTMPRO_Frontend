@@ -174,8 +174,8 @@
         @updateData="updateData"
         ref="editTemplateNameModal"
       ></measurement-edit-template-name-modal>
-      <dialog-edit-measurement-template
-        :fields="fields"
+      <dialog-edit-measurement
+        :garment="garment"
         :templateDetail="templateDetail"
         :templateMode="templateMode"
         @close="close"
@@ -202,7 +202,7 @@
 <script>
 import MeasurementAddTemplateModal from "@/components/store/admin-settings/measurement-templates/MeasurementAddTemplateModal.vue";
 import MeasurementEditTemplateNameModal from "@/components/store/admin-settings/measurement-templates/MeasurementEditTemplateNameModal.vue";
-import DialogEditMeasurementTemplate from "@/components/store/admin-settings/measurement-templates/DialogEditMeasurementTemplate.vue";
+import DialogEditMeasurement from "@/components/store/edit-form/DialogEditMeasurements";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
@@ -213,7 +213,7 @@ export default {
   components: {
     MeasurementAddTemplateModal,
     MeasurementEditTemplateNameModal,
-    DialogEditMeasurementTemplate,
+    DialogEditMeasurement,
     DialogDeleteItem,
   },
   data() {
@@ -233,7 +233,7 @@ export default {
       forms: [],
       items: [],
       search: "",
-      fields: null,
+      garment: null,
       templateDetail: {},
       templateMode: false,
       btnloader: false,
@@ -296,12 +296,10 @@ export default {
       const vm = this;
       vm.btnloader = val.id;
       vm.templateMode = true;
-      vm.fields = {
-        compositeGarmentType: null,
-        garmentType: {
-          name: null,
-          childFields: [],
-        },
+      const obj = {
+        emFor: "master-set",
+        name: val.garmentName,
+        form: [],
       };
       vm.templateDetail = val;
       try {
@@ -350,8 +348,8 @@ export default {
           vm.btnloader = false;
           return;
         }
-        vm.fields.garmentType.childFields = childFields;
-        vm.fields.garmentType.name = val.garmentType.name;
+        obj.form = childFields;
+        vm.garment = [obj];
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -362,6 +360,7 @@ export default {
       vm.btnloader = false;
       setTimeout(() => {
         vm.$refs.editManageTemplates.open(
+          true,
           val.manufacturer && val.manufacturer.id
         );
       }, 0);
