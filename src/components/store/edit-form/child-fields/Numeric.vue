@@ -29,7 +29,7 @@
           text
           class="link-button"
           @click="checkLinked"
-          v-if="isLinkedField"
+          v-if="isLinkedField && !bTemplate"
           :disabled="!numeric"
           large
           :color="applied ? 'success' : ''"
@@ -138,6 +138,10 @@ export default {
       default: false,
     },
     isIos: {
+      type: Boolean,
+      default: false,
+    },
+    bTemplate: {
       type: Boolean,
       default: false,
     },
