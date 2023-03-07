@@ -758,6 +758,9 @@ export default {
       this.fabricAndButton = {};
       let childFields_FAB = [];
       this.viewReport.forEach((el) => {
+        if (el.field) {
+          el["logic"] = el.field.logic;
+        }
         if (el.type === "MEASUREMENT") {
           if (el.inputType === "IMAGE") {
             el["field"] = {};
