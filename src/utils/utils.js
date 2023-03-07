@@ -6,7 +6,7 @@ const isNullish = function (v) {
 };
 
 const checkEmpty = function (field) {
-  const value = field.selectedItem;
+  const value = field.selectedItem || field.value;
   if (
     (!value && value !== "0" && value !== 0) ||
     (value && value.length === 0) ||
