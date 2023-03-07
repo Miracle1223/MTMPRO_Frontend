@@ -309,7 +309,6 @@ const parseLogicString = function (str) {
 
   if (res.isChosen == 3) {
     let data = [];
-    debugger;
     if (Array.isArray(obj[4])) {
       data = obj[4];
     } else {
