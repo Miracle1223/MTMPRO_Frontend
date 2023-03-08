@@ -199,7 +199,7 @@ const checkVisibleFields = (fields, isPreview = false) => {
   }
   fields.forEach((field, index) => {
     field.isVisible = nodes[index][2];
-    if (!field.isVisible) {
+    if (!field.isVisible && !field.isReadonlyField) {
       if (isPreview) {
         field.selectedItem = "";
       } else {
