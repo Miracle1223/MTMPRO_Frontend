@@ -6,10 +6,12 @@ const isNullish = function (v) {
 };
 
 const checkEmpty = function (field) {
-  const value = field.selectedItem || field.value;
+  const value =
+    field.selectedItem || (field.inputType != "MULTI_SELECT" && field.value);
   if (
     (!value && value !== "0" && value !== 0) ||
     (value && value.length === 0) ||
+    (value && !value.value && field.inputType == "SINGLE_SELECT") ||
     ((field.inputType == "NUMERIC_ALLOWANCE" ||
       field.inputType == "TRY_ON_ADJUSTMENT" ||
       field.inputType == "ALTERATION_TYPE") &&
@@ -111,7 +113,9 @@ const convertMeasurementTemplates = (templates) => {
 };
 
 const checkCondition = (curField, obj) => {
-  const index = curField.selectedItem;
+  const index =
+    curField.selectedItem ||
+    (curField.inputType != "MULTI_SELECT" && curField.value);
   if (curField.inputType == "BOOLEAN") {
     const value = index == "true" || index == true ? "Yes" : "No";
     return value == obj.optionName;
@@ -199,7 +203,7 @@ const checkVisibleFields = (fields, isPreview = false) => {
   }
   fields.forEach((field, index) => {
     field.isVisible = nodes[index][2];
-    if (!field.isVisible) {
+    if (!field.isVisible && !field.isReadonlyField) {
       if (isPreview) {
         field.selectedItem = "";
       } else {
