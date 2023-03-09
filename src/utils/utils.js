@@ -151,7 +151,13 @@ const isVisibleField = function (isLogicField, field, fields) {
     return true;
   }
 
-  const curField = fields.find((f) => f.id == obj.fieldId);
+  const curField = fields.find((f) => {
+    if (f.locked) {
+      return f.fieldId == obj.fieldId;
+    } else {
+      return f.id == obj.fieldId;
+    }
+  });
   if (curField) {
     const bCondition = checkCondition(curField, obj);
 
@@ -174,10 +180,11 @@ const isVisibleField = function (isLogicField, field, fields) {
 
 const getLogicFieldId = (field) => {
   const obj = parseLogicString(field.logic);
+  const fieldId = field.locked ? field.fieldId : field.id;
   if (!obj.fieldId) {
-    return [obj.fieldId, field.id];
+    return [obj.fieldId, fieldId];
   }
-  return [obj.fieldId, field.id];
+  return [obj.fieldId, fieldId];
 };
 
 function setInvisible(fieldId, nodes) {

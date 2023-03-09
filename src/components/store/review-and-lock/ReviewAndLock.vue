@@ -760,6 +760,8 @@ export default {
       this.viewReport.forEach((el) => {
         if (el.field) {
           el["logic"] = el.field.logic;
+          el["fieldId"] = el.field.id;
+          el["locked"] = true;
         }
         if (el.type === "MEASUREMENT") {
           if (el.inputType === "IMAGE") {

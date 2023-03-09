@@ -2424,6 +2424,8 @@ export default {
         this.lockedData.forEach((el) => {
           if (el.field) {
             el["logic"] = el.field.logic;
+            el["fieldId"] = el.field.id;
+            el["locked"] = true;
           }
         });
         this.fabricSourceName = this.garment.fabric_source;
