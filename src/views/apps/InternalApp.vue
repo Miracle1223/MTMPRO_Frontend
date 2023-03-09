@@ -315,22 +315,7 @@
               </span>
             </v-btn>
           </template>
-          <v-card max-width="350" class="px-6">
-            <div>
-              <v-card-text class="pa-0 justify-space-between"
-                ><div class="font-bold black--text">Ready for Review</div>
-                <div class="grey--text text-lighten-1">
-                  2/27/23
-                </div></v-card-text
-              >
-              <div class="d-flex flex-row">
-                <v-card-text class="pa-0"
-                  >Jonathan Smith has marked order 251 Jonathan Hudson for
-                  review. <a href="#">View it here</a></v-card-text
-                >
-              </div>
-            </div>
-          </v-card>
+          <Notifications ref="notifications" />
         </v-menu>
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
@@ -607,6 +592,7 @@
 import BillingPrompt from "@/components/store/BillingPromptModal.vue";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
 import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
+import Notifications from "@/components/store/Notifications.vue";
 import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
@@ -638,6 +624,7 @@ export default Vue.extend({
     DialogCustomerInfo,
     DialogAddOrder,
     BillingPrompt,
+    Notifications,
   },
   data: () => ({
     snackbarVisible: false,
