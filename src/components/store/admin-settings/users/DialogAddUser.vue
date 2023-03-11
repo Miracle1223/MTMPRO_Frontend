@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="500">
     <v-card ref="options">
-      <v-card-title class="title">Add User</v-card-title>
+      <v-card-title>Add User</v-card-title>
       <v-card-text>
         <v-row>
           <!-- <v-col class="col-12">

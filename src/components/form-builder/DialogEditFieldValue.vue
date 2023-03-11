@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
-      <!-- <v-card-title class="title">Edit Option</v-card-title> -->
+      <!-- <v-card-title >Edit Option</v-card-title> -->
       <v-card-text class="py-7">
         <form autocomplete="off">
           <v-text-field

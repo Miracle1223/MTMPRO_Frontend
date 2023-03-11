@@ -88,7 +88,7 @@
           <v-col cols="12" md="6">
             <!-- Card Left -->
             <v-card flat class="mr-12 pr-8">
-              <v-card-title class="title">Business</v-card-title>
+              <v-card-title>Business</v-card-title>
               <!-- <v-card-text class="pt-0 d-flex align-center"
                 ><v-icon size="16" class="mr-1">mdi-factory</v-icon
                 >{{ basicManfs[value] }}</v-card-text
@@ -223,7 +223,7 @@
           <v-col cols="12" md="6">
             <!-- Card Left -->
             <v-card elevation="5">
-              <v-card-title class="title">Professional</v-card-title>
+              <v-card-title>Professional</v-card-title>
               <!-- Price -->
               <div v-if="users < 6" class="px-6 d-flex flex-row align-end">
                 <div>$</div>

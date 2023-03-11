@@ -3,7 +3,8 @@
     :id="garment.id"
     class="mx-auto mx-2 hover-card"
     style="margin: -1px -1px !important"
-    elevation="3"
+    elevation="0"
+    outlined
   >
     <v-img
       height="78px"

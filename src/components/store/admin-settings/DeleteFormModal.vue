@@ -4,7 +4,7 @@
       <!-- if unlocked garments are using this form -->
 
       <template v-if="!deleteForm && activeData === 'Active Forms'">
-        <v-card-title class="title">You cannot delete this form</v-card-title>
+        <v-card-title>You cannot delete this form</v-card-title>
         <v-card-text class="pt-0">
           There are currently unlocked garments that use this form. You must
           delete or lock all garments that use this form before it can be
@@ -19,7 +19,7 @@
       <!-- if have active templates -->
 
       <template v-if="!deleteForm && activeData === 'Active Templates'">
-        <v-card-title class="title">You cannot delete this form</v-card-title>
+        <v-card-title>You cannot delete this form</v-card-title>
         <v-card-text class="pt-0">
           There are currently templates that use this form. You must delete all
           templates that use this form before it can be deleted.

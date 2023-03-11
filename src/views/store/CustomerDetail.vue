@@ -353,7 +353,7 @@
                     <!-- First column -->
                     <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
                       <v-card outlined class="contact-card-height"
-                        ><v-card-title class="title">Contact Info</v-card-title
+                        ><v-card-title>Contact Info</v-card-title
                         ><v-card-text class="px-0">
                           <v-row no-gutters class="hover-row py-2 px-6">
                             <v-col cols="5">
@@ -448,7 +448,7 @@
                     <!--Second Column-->
                     <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
                       <v-card outlined class="contact-card-height"
-                        ><v-card-title class="title">Address</v-card-title
+                        ><v-card-title>Address</v-card-title
                         ><v-card-text class="px-0">
                           <v-row no-gutters class="hover-row py-2 px-6">
                             <v-col cols="5">
@@ -501,7 +501,7 @@
                   <v-row class="mt-2">
                     <v-col>
                       <v-card outlined>
-                        <v-card-title class="title">Notes</v-card-title>
+                        <v-card-title>Notes</v-card-title>
                         <v-card-text class="px-6">
                           <!-- <span v-if="customer.dob" class="d-block mt-3">
                             Birthday:{{ customer.dob }}

@@ -12,7 +12,7 @@
         class="scrollable custom-scroll px-1"
         style="max-height: calc(90vh - 63px); min-width: fit-content"
       >
-        <v-card-title class="title">
+        <v-card-title>
           {{ editing ? "Edit" : "Add" }} Customer
           <v-btn
             small

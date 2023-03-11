@@ -1,9 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="700">
     <v-card>
-      <v-card-title class="title"
-        >{{ editing ? "Edit" : "New" }} Retail Account</v-card-title
-      >
+      <v-card-title>{{ editing ? "Edit" : "New" }} Retail Account</v-card-title>
       <v-card-text class="pt-1">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-row>

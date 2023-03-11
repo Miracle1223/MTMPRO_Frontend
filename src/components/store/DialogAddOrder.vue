@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="370">
     <v-card>
-      <v-card-title class="title">Add Order</v-card-title>
+      <v-card-title>Add Order</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-3">Please select a customer to continue</div>
         <v-autocomplete

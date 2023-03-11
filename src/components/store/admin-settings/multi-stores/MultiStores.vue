@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Multi-Store</v-card-title>
     <!-- <v-card-text>Manage multi-stores.</v-card-text> -->
-    <v-card-title class="title">Store Locations</v-card-title>
+    <v-card-title>Store Locations</v-card-title>
     <v-card-text
       class="pb-3"
       :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"

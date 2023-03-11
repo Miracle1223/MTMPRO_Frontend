@@ -7,7 +7,7 @@
     scrollable
   >
     <v-card>
-      <v-card-title class="title">Edit Linked Measurements</v-card-title>
+      <v-card-title>Edit Linked Measurements</v-card-title>
       <v-card-text class="pt-3 pb-0 scrollable custom-scroll">
         <v-row>
           <v-col class="col-md-5 col-sm-5 col-xs-12 col-12">

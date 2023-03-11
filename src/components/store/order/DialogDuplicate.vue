@@ -1,7 +1,17 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="300">
     <v-card>
-      <v-card-text>How many?</v-card-text>
+      <v-card-title></v-card-title>
+      <v-card-text>
+        <v-radio-group dense class="mt-0" hide-details>
+          <v-radio
+            tabindex="1"
+            label="Different Fabric"
+            :value="true"
+          ></v-radio>
+          <v-radio tabindex="2" label="Same Fabric" :value="false"></v-radio>
+        </v-radio-group>
+      </v-card-text>
       <v-card-text class="py-0">
         <div class="d-flex align-center justify-center border py-5">
           <v-btn

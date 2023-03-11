@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="760">
     <v-card>
-      <v-card-title class="title">Add Logic</v-card-title>
+      <v-card-title>Add Logic</v-card-title>
       <v-card-text>
         <v-row>
           <v-col class="col-12 col-md-6 d-flex align-center">

@@ -18,7 +18,7 @@
       >
         <v-icon>mdi-close</v-icon>
       </v-btn> -->
-      <v-card-title class="title">Copy Try-on Size</v-card-title>
+      <v-card-title>Copy Try-on Size</v-card-title>
       <v-card-text class="pt-0 mb-5">
         <div class="mb-3">Please enter the new size and length.</div>
 
