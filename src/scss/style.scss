@@ -1,5 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700&family=Montserrat:wght@100;200;300;400;500;600;700&display=swap');
 
+//SHORTCUTS
+.absolute {
+  position: absolute !important;
+}
+
+.relative {
+  position: relative !important;
+}
+
+.cursor-pointer {
+  cursor: pointer !important;
+}
+
 //LAYOUT
 html,
 body,
@@ -327,6 +340,7 @@ html {
     color: var(--v-error-base) !important;
   }
 }
+
 .notify-badge {
   &:before {
     position: absolute;
@@ -337,8 +351,8 @@ html {
     background: red;
     outline: 3px solid #222;
     border-radius: 50%;
-    right:4px;
-    top:4px;
+    right: 4px;
+    top: 4px;
   }
 
 }

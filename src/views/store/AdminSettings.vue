@@ -67,6 +67,7 @@
                 >Workflow</v-card-text
               >
               <v-tab href="#status">Statuses & Timers</v-tab>
+              <v-tab href="#review">Review Process</v-tab>
               <v-tab href="#tags">Customer Tags</v-tab>
               <!-- <v-tab href="#tasks"
                 ><v-icon left size="17"
@@ -148,6 +149,9 @@
             <v-tab-item value="status" class="mb-10" :transition="false">
               <Status ref="status"></Status>
             </v-tab-item>
+            <v-tab-item value="review" class="mb-10" :transition="false">
+              <ManageReview ref="review"></ManageReview>
+            </v-tab-item>
             <v-tab-item value="users" class="mb-10" :transition="false">
               <Users ref="users"></Users>
             </v-tab-item>
@@ -218,6 +222,7 @@ import ManageMeasurementTemplates from "@/components/store/admin-settings/measur
 import ManageTryonSizes from "@/components/store/admin-settings/tryon-sizes/ManageTryonSizes";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Status from "@/components/store/admin-settings/ManageStatus";
+import ManageReview from "@/components/store/admin-settings/review/ManageReview";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
@@ -246,6 +251,7 @@ export default {
     Alterations,
     MultiStores,
     ManageAccountOption,
+    ManageReview,
   },
   data() {
     return {
