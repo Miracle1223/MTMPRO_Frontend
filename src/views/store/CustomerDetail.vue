@@ -171,7 +171,7 @@
                   $vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2 mb-5'
                 "
               >
-                <div class="d-flex">
+                <div class="d-flex flex-column">
                   <div>
                     <v-card-subtitle class="ml-3 caps pa-0">
                       Permission Visibility
@@ -227,6 +227,32 @@
                           </div>
                         </template></v-select
                       >
+                    </div>
+                  </div>
+                  <div class="mt-5">
+                    <v-card-subtitle class="ml-3 caps pa-0">
+                      Origin Store
+                    </v-card-subtitle>
+                    <div style="max-width: 280px">
+                      <v-select
+                        dense
+                        color="grey darken-4"
+                        :menu-props="{
+                          offsetY: true,
+                          transition: 'slide-y-transition',
+                          nudgeBottom: 2,
+                        }"
+                        multiple
+                        class="assign-input px-0"
+                        solo
+                        flat
+                        :append-icon="
+                          $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                        "
+                        hide-details
+                      >
+                        <!-- append-icon="" -->
+                      </v-select>
                     </div>
                   </div>
                 </div>

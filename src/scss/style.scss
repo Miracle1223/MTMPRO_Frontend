@@ -118,9 +118,11 @@ html {
   border-color: var(--v-link-base);
   border-bottom: 1px dotted;
   transition: all 0.3s ease;
+  cursor: pointer;
 
   &:hover {
     border-bottom: 1px solid;
+    border-color: var(--v-link-darken4);
   }
 }
 
@@ -236,6 +238,11 @@ html {
 
 // ELEMENTS
 
+//btn icons make square not round
+.v-btn.v-btn--icon {
+  border-radius: $border-radius-root !important;
+}
+
 //glow icons
 .glow-green {
   text-shadow: 0 0 4px #2fb84d;
@@ -248,7 +255,7 @@ html {
 // Hover card outline
 
 .hover-card-outline {
-  transition: all 0.3s ease;
+  // transition: all 0.3s ease;
 
   &:hover {
     border: 1px solid rgba(0, 0, 0, .5) !important;
