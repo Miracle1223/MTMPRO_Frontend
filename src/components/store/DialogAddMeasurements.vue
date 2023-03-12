@@ -9,7 +9,7 @@
   >
     <v-card>
       <template v-if="filteredMeasurements.length !== 0">
-        <v-card-title class="title pb-3">Add Measurements</v-card-title>
+        <v-card-title class="pb-3">Add Measurements</v-card-title>
         <v-card-text class="pb-5 pt-0">
           <!-- <v-icon size="16" class="mr-2" style="margin-top: -3px"
             >mdi-information-outline</v-icon

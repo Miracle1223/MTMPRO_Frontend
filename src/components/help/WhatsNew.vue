@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card-title class="title headline"> What's New </v-card-title>
+    <v-card-title class="headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
       <v-card-subtitle class="caps pb-4">1/24/23</v-card-subtitle>

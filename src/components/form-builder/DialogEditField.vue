@@ -67,7 +67,7 @@
       </v-slide-y-reverse-transition>
       <template v-if="!showInputTypes">
         <!-- without menu -->
-        <v-card-title class="title d-flex justify-space-between align-center">
+        <v-card-title class="d-flex justify-space-between align-center">
           <span>{{ editing ? "Edit Field" : "Add Field" }}</span>
           <!-- template menu -->
           <v-btn
@@ -334,7 +334,7 @@
           </div>
           <!-- Logic -->
           <div class="mt-7">
-            <v-card-title class="title px-0">Logic </v-card-title>
+            <v-card-title class="px-0">Logic </v-card-title>
 
             <div v-if="field.logic">
               <b>{{ logicObj.isVisible | visible }}</b> by default.
@@ -419,7 +419,7 @@
             <v-slide-y-reverse-transition>
               <!-- Measurement + Allowance -->
               <div v-if="field.inputType == 'NUMERIC_ALLOWANCE'">
-                <v-card-title class="title px-0">Manage Options</v-card-title>
+                <v-card-title class="px-0">Manage Options</v-card-title>
                 <v-switch
                   class="ma-0 mt-3"
                   color="primary darken-1"
@@ -456,7 +456,7 @@
               </div>
               <!-- Fixed Value -->
               <div v-if="field.inputType == 'FIXED_VALUE'">
-                <v-card-title class="title px-0">Edit Value</v-card-title>
+                <v-card-title class="px-0">Edit Value</v-card-title>
                 <form autocomplete="off">
                   <v-text-field
                     @keydown.enter.prevent
@@ -487,9 +487,7 @@
               </div>
               <!-- Alterations -->
               <div v-if="field.inputType == 'ALTERATION_TYPE'">
-                <v-card-title class="title pb-0 px-0"
-                  >Alteration Type</v-card-title
-                >
+                <v-card-title class="pb-0 px-0">Alteration Type</v-card-title>
                 <v-radio-group v-model="altType" dense hide-details>
                   <v-radio
                     v-for="value in altTypes"
@@ -506,7 +504,7 @@
                   field.inputType === 'MULTI_SELECT'
                 "
               >
-                <v-card-title class="title px-0">Manage Options</v-card-title>
+                <v-card-title class="px-0">Manage Options</v-card-title>
 
                 <!-- Gallery Option -->
                 <v-row>

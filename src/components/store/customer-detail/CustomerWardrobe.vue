@@ -5,7 +5,7 @@
         <v-row v-for="(wardobeData, index) in customerWardobe" :key="index">
           <v-col sm="12" md="12" lg="12" class="pb-0">
             <v-card-title
-              class="pa-0 title"
+              class="pa-0"
               v-if="wardobeData && wardobeData.garmentTypeName"
               >{{ wardobeData.garmentTypeName }}</v-card-title
             >

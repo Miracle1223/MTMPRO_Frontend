@@ -914,10 +914,7 @@
     <!-- <v-divider class="grey lighten-3"></v-divider> -->
     <!-- Card Header -->
     <!--Garment Type-->
-    <v-card-title
-      class="title pt-2"
-      style="line-height: 1.3; padding-bottom: 2px"
-    >
+    <v-card-title class="pt-2" style="line-height: 1.3; padding-bottom: 2px">
       <span v-if="garment.form && garment.form.garmentType">
         {{ garment.form.garmentType.name }}
       </span>

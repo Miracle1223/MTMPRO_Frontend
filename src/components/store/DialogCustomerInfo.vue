@@ -101,7 +101,7 @@
 
               <!-- Contact Info -->
               <v-col cols="12">
-                <!-- <v-card-title class="pl-0 pb-2 title"
+                <!-- <v-card-title class="pl-0 pb-2"
                   >Contact Info</v-card-title
                 > -->
               </v-col>
@@ -208,7 +208,7 @@
                 </v-col>-->
 
               <v-col cols="12">
-                <!-- <v-card-title class="pl-0 pb-2 title">Address</v-card-title> -->
+                <!-- <v-card-title class="pl-0 pb-2">Address</v-card-title> -->
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field

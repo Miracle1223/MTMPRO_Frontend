@@ -102,7 +102,7 @@
         </v-data-table>
       </v-card-text>
       <v-divider />
-      <v-card-title class="title pt-8 pb-2"
+      <v-card-title class="pt-8 pb-2"
         >Automatically Apply Default Template</v-card-title
       >
       <v-card-text class="pt-0">

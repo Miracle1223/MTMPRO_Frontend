@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="550">
     <v-card>
-      <v-card-title class="title pb-3">Overwrite?</v-card-title>
+      <v-card-title class="pb-3">Overwrite?</v-card-title>
       <v-card-text>
         <v-data-table
           :headers="headers"

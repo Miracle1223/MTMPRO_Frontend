@@ -45,7 +45,7 @@
         </div>
       </v-card-text>
       <v-card flat :disabled="!isPOEnabled">
-        <v-card-title class="title pb-2">Order Sending Schedule</v-card-title>
+        <v-card-title class="pb-2">Order Sending Schedule</v-card-title>
         <v-card-text class="pt-0">
           <div class="pb-0">
             Select times when fabric orders will automatically be sent from
@@ -155,7 +155,7 @@
           </v-form>
         </v-card-text>
         <v-divider></v-divider>
-        <v-card-title class="title mt-8 pb-0">Email Recipients</v-card-title>
+        <v-card-title class="mt-8 pb-0">Email Recipients</v-card-title>
         <v-card-text class="pt-0 pb-14">
           <div class="pb-6">
             Enter the email addresses where you would like to send your fabric
@@ -269,7 +269,7 @@
           </v-expansion-panels>
         </v-card-text>
         <v-divider></v-divider>
-        <v-card-title class="title mt-8 pb-2">Reply Email</v-card-title>
+        <v-card-title class="mt-8 pb-2">Reply Email</v-card-title>
         <v-card-text class="pt-0 pb-8">
           <div class="pb-6">
             Enter an email address that all fabric sources will be instructed to
@@ -300,7 +300,7 @@
           </div>
         </v-card-text>
         <v-divider></v-divider>
-        <v-card-title class="title pt-7 pb-0"
+        <v-card-title class="pt-7 pb-0"
           >Manufacturer Shipping Address</v-card-title
         >
         <v-card-text class="pt-3 pb-7">

@@ -64,7 +64,7 @@
         </div>
       </v-col></v-row
     > -->
-    <v-card-title class="title headline pb-0"
+    <v-card-title class="headline pb-0"
       >Good {{ timeOfDay }},
       {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}</v-card-title
     >

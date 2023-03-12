@@ -52,7 +52,7 @@
         >
           <template v-slot:[`group.header`]="{ group }">
             <td>
-              <v-card-title class="title pt-4 pl-0 pr-0 pb-2">{{
+              <v-card-title class="pt-4 pl-0 pr-0 pb-2">{{
                 group
               }}</v-card-title>
             </td>

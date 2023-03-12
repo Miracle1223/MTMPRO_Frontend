@@ -60,7 +60,7 @@
                   ></v-switch>
                 </div>
                 <div class="d-flex flex-column">
-                  <v-card-title class="title pa-0"
+                  <v-card-title class="pa-0"
                     >Automatic CMT Fabric Ordering</v-card-title
                   ><v-card-text class="pa-0"
                     >Automatically batch and send fabric purchase orders to your
@@ -70,9 +70,7 @@
                 <!-- Price -->
                 <div class="ml-auto d-flex flex-row align-end">
                   <div>$</div>
-                  <v-card-title class="title headline d-flex pa-0">
-                    50
-                  </v-card-title>
+                  <v-card-title class="headline d-flex pa-0"> 50 </v-card-title>
                   <div>/mo</div>
                 </div></v-card-text
               >
@@ -91,7 +89,7 @@
               <!-- Price -->
               <div v-if="users < 6" class="px-6 d-flex flex-row align-end">
                 <div>$</div>
-                <v-card-title class="title headline d-flex pa-0">{{
+                <v-card-title class="headline d-flex pa-0">{{
                   lowTierFinal
                 }}</v-card-title>
                 <div>/mo</div>
@@ -100,7 +98,7 @@
                 </div>
               </div>
               <div v-else>
-                <v-card-title class="title py-0">Contact Us</v-card-title>
+                <v-card-title class="py-0">Contact Us</v-card-title>
               </div>
               <v-divider class="mt-5"></v-divider>
               <!-- List -->
@@ -222,7 +220,7 @@
               <!-- Price -->
               <div v-if="users < 6" class="px-6 d-flex flex-row align-end">
                 <div>$</div>
-                <v-card-title class="title headline d-flex pa-0">{{
+                <v-card-title class="headline d-flex pa-0">{{
                   highTierFinal
                 }}</v-card-title>
                 <div>/mo</div>
@@ -231,7 +229,7 @@
                 </div>
               </div>
               <div v-else>
-                <v-card-title class="title py-0">Contact Us</v-card-title>
+                <v-card-title class="py-0">Contact Us</v-card-title>
               </div>
               <v-divider class="mt-5"></v-divider>
               <!-- List -->
@@ -421,7 +419,7 @@
     <v-bottom-sheet v-model="contactUs" hide-overlay>
       <v-card class="rounded-0 text-center py-7">
         <v-icon size="54" class="mt-4">mdi-phone-in-talk</v-icon>
-        <v-card-title class="title d-flex justify-center"
+        <v-card-title class="d-flex justify-center"
           >Contact us at (202) 833-8881 to upgrade your account
           today.</v-card-title
         >

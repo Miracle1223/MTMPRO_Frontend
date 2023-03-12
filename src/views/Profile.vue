@@ -125,7 +125,7 @@
 
       <v-divider></v-divider>
 
-      <v-card-title class="title pt-8">Update Password</v-card-title>
+      <v-card-title class="pt-8">Update Password</v-card-title>
       <v-card-text class="pt-5">
         <v-form
           autocomplete="off"

@@ -267,7 +267,7 @@
               :key="index"
             >
               <!--sticky header-->
-              <v-card-title class="stickyHeader title pl-7">
+              <v-card-title class="stickyHeader pl-7">
                 {{ cf.header }}
                 <v-spacer></v-spacer>
 

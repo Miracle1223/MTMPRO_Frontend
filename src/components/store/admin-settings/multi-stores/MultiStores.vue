@@ -47,7 +47,7 @@
       </v-data-table>
     </v-card-text>
     <v-divider></v-divider>
-    <v-card-title class="title mt-3">Assign Users</v-card-title>
+    <v-card-title class="mt-3">Assign Users</v-card-title>
     <v-card-text
       >Each users must be assigned to a specific store to track orders and
       customers by store location.</v-card-text

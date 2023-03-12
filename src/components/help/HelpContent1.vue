@@ -1,8 +1,6 @@
 <template>
   <div>
-    <v-card-title class="title headline"
-      >Customizing your order forms</v-card-title
-    >
+    <v-card-title class="headline">Customizing your order forms</v-card-title>
     <v-card-text>
       <div class="my-6">
         <vueVimeoPlayer

@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card>
-      <v-card-title class="title pb-0"
+      <v-card-title class="pb-0"
         >{{ bEditing ? "Rename" : "Add" }} Item</v-card-title
       >
       <v-card-text class="pt-0">

@@ -331,7 +331,7 @@
           <v-tab-item value="details" :transition="false">
             <v-container class="py-0">
               <v-card flat>
-                <v-card-title class="title pt-6">
+                <v-card-title class="pt-6">
                   <v-row class="align-center">
                     <v-col
                       class="col-12 col-sm-4 col-md-12 mr-auto pb-0 mobile-pad-title"
