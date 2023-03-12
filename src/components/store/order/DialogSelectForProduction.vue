@@ -8,7 +8,7 @@
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card>
-      <v-card-title class="title justify-space-between"
+      <v-card-title class="justify-space-between"
         >Select Garments for Production
         <v-btn icon @click="cancel" small class="ml-3 grey lighten-4">
           <v-icon size="22">mdi-close</v-icon>
