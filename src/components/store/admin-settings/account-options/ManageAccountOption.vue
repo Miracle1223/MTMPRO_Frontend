@@ -2,7 +2,7 @@
   <div>
     <v-card flat>
       <v-card-title class="headline">Account Options</v-card-title>
-      <v-card-title class="title mt-8 pb-2">Store Name</v-card-title>
+      <v-card-title class="mt-8 pb-2">Store Name</v-card-title>
       <v-card-text class="pt-0 pb-8">
         <!-- <div class="pb-6">
           Enter an email address that all fabric sources will be instructed to
@@ -34,7 +34,7 @@
         </div>
       </v-card-text>
       <v-divider></v-divider>
-      <v-card-title class="title mt-8 pb-0">Account Logo</v-card-title>
+      <v-card-title class="mt-8 pb-0">Account Logo</v-card-title>
       <upload-logo
         v-if="store"
         :item="store"

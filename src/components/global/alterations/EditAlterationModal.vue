@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
-      <v-card-title class="title"
+      <v-card-title
         >{{ garmentType ? garmentType.name : "" }} Alteration Options
       </v-card-title>
       <v-card-text>

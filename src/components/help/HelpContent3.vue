@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card-title class="title headline">Order Form Logic</v-card-title>
+    <v-card-title class="headline">Order Form Logic</v-card-title>
     <v-card-text>
       <div class="my-6">
         <vueVimeoPlayer

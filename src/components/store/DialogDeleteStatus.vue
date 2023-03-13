@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title class="title pb-3">Delete this {{ item }}?</v-card-title>
+      <v-card-title class="pb-3">Delete this {{ item }}?</v-card-title>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
 
       <v-card-actions>

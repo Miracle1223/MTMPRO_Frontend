@@ -1,5 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700&family=Montserrat:wght@100;200;300;400;500;600;700&display=swap');
 
+//SHORTCUTS
+.absolute {
+  position: absolute !important;
+}
+
+.relative {
+  position: relative !important;
+}
+
+.cursor-pointer {
+  cursor: pointer !important;
+}
+
 //LAYOUT
 html,
 body,
@@ -105,9 +118,11 @@ html {
   border-color: var(--v-link-base);
   border-bottom: 1px dotted;
   transition: all 0.3s ease;
+  cursor: pointer;
 
   &:hover {
     border-bottom: 1px solid;
+    border-color: var(--v-link-darken4);
   }
 }
 
@@ -143,20 +158,18 @@ html {
   padding: 16px 24px;
 }
 
+
 .v-card__title {
   //overwrite y-padding on dark card titles
   color: rgba(0, 0, 0, 0.9);
   word-break: break-word;
+  font-size: 1.2rem !important;
+  letter-spacing: 0;
+  font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
+  font-weight: 400;
 
-  &.title {
-    font-size: 1.2rem !important;
-    letter-spacing: 0;
-    font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
-    font-weight: 400;
-
-    &.large {
-      font-size: 1.46rem !important;
-    }
+  &.large {
+    font-size: 1.46rem !important;
   }
 
   &.headline {
@@ -223,6 +236,11 @@ html {
 
 // ELEMENTS
 
+//btn icons make square not round
+.v-btn.v-btn--icon {
+  border-radius: $border-radius-root !important;
+}
+
 //glow icons
 .glow-green {
   text-shadow: 0 0 4px #2fb84d;
@@ -235,10 +253,10 @@ html {
 // Hover card outline
 
 .hover-card-outline {
-  transition: all 0.3s ease;
+  transition: border 0 !important;
 
   &:hover {
-    border: 1px solid rgba(0, 0, 0, .5) !important;
+    border: 1px solid rgba(0, 0, 0, .7) !important;
   }
 }
 
@@ -326,6 +344,22 @@ html {
   i {
     color: var(--v-error-base) !important;
   }
+}
+
+.notify-badge {
+  &:before {
+    position: absolute;
+    z-index: 10;
+    content: '';
+    height: 6px;
+    width: 6px;
+    background: red;
+    outline: 3px solid #222;
+    border-radius: 50%;
+    right: 4px;
+    top: 4px;
+  }
+
 }
 
 //button counter
@@ -1115,8 +1149,8 @@ nav.v-navigation-drawer {
 .theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined) //required .standard-grey
 
   {
-  background-color: rgba(0, 0, 0, 0.026);
-  border: 1px solid rgba(0, 0, 0, .05);
+  background-color: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(0, 0, 0, .08); //.07
 
   &:hover {
     border: 1px solid rgba(0, 0, 0, .07);

@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title class="title pb-3">Lookup Order?</v-card-title>
+      <v-card-title class="pb-3">Lookup Order?</v-card-title>
       <v-card-text class="pt-0">
         You currently have selected {{ selectedCount }} out of
         {{ totalCount }} garments on this order, would you like to lookup the

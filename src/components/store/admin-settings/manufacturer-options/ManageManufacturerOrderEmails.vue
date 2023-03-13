@@ -3,7 +3,7 @@
     Your account is connected directly to the manufacturer.
   </v-card>
   <v-card flat v-else>
-    <v-card-title class="title pt-5 pb-2">Order Recipients</v-card-title>
+    <v-card-title class="pt-5 pb-2">Order Recipients</v-card-title>
     <v-card-text>
       <div>
         Enter the email address(es) of all recipients who will receive
@@ -99,7 +99,7 @@
           </div>
         </div>
         <v-divider></v-divider>
-        <v-card-title class="title pl-0 pt-8 pb-5">Carbon Copy</v-card-title>
+        <v-card-title class="pl-0 pt-8 pb-5">Carbon Copy</v-card-title>
         <div class="pb-7">
           <v-radio-group
             v-model="manufacturer.carbonType"
@@ -135,7 +135,7 @@
       </div>
     </v-card-text>
     <v-divider></v-divider>
-    <v-card-title class="title pt-8 pb-2"> Reply Email </v-card-title>
+    <v-card-title class="pt-8 pb-2"> Reply Email </v-card-title>
     <v-card-text>
       <div class="mb-5">
         Enter an email address that manufacturers will be instructed to reply

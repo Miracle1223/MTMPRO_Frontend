@@ -240,7 +240,7 @@
             >
               <!--sticky header-->
               <v-card-title
-                class="stickyHeader title"
+                class="stickyHeader"
                 :class="
                   $vuetify.breakpoint.xsOnly && !isIos
                     ? 'pl-6 pr-3'

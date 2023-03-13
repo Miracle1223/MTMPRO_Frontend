@@ -44,7 +44,7 @@
           Reorder
         </v-tab>
       </v-tabs>
-      <!-- <v-card-title class="title pt-7 pl-8 pb-0">Add Garments</v-card-title> -->
+      <!-- <v-card-title class=" pt-7 pl-8 pb-0">Add Garments</v-card-title> -->
     </template>
     <v-card flat class="pa-0">
       <!-- :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'" -->

@@ -2,7 +2,7 @@
   <v-card ref="options" flat>
     <!-- <v-divider></v-divider> -->
     <div class="scrollable">
-      <v-card-title class="title pt-5 pb-2">Status</v-card-title>
+      <v-card-title class="pt-5 pb-2">Status</v-card-title>
       <v-card-text class="pb-8">
         <div>
           An Active status will display the manufacturer when creating new
@@ -20,7 +20,7 @@
         ></v-switch>
       </v-card-text>
       <v-divider></v-divider>
-      <v-card-title class="title pt-8 pb-2">Custom Name</v-card-title>
+      <v-card-title class="pt-8 pb-2">Custom Name</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-5">
           Setting a custom name will replace the name '{{ manu.name }}' in
@@ -43,9 +43,7 @@
       </v-card-text>
       <v-divider></v-divider>
       <!-- Garment Numbers -->
-      <v-card-title class="title pt-8 pb-2"
-        >Automatic Garment Numbering</v-card-title
-      >
+      <v-card-title class="pt-8 pb-2">Automatic Garment Numbering</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-0">
           Automatically generate a unique garment number for each new

@@ -171,7 +171,7 @@
                   $vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2 mb-5'
                 "
               >
-                <div class="d-flex">
+                <div class="d-flex flex-column">
                   <div>
                     <v-card-subtitle class="ml-3 caps pa-0">
                       Permission Visibility
@@ -227,6 +227,32 @@
                           </div>
                         </template></v-select
                       >
+                    </div>
+                  </div>
+                  <div class="mt-5">
+                    <v-card-subtitle class="ml-3 caps pa-0">
+                      Origin Store
+                    </v-card-subtitle>
+                    <div style="max-width: 280px">
+                      <v-select
+                        dense
+                        color="grey darken-4"
+                        :menu-props="{
+                          offsetY: true,
+                          transition: 'slide-y-transition',
+                          nudgeBottom: 2,
+                        }"
+                        multiple
+                        class="assign-input px-0"
+                        solo
+                        flat
+                        :append-icon="
+                          $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                        "
+                        hide-details
+                      >
+                        <!-- append-icon="" -->
+                      </v-select>
                     </div>
                   </div>
                 </div>
@@ -305,7 +331,7 @@
           <v-tab-item value="details" :transition="false">
             <v-container class="py-0">
               <v-card flat>
-                <v-card-title class="title pt-6">
+                <v-card-title class="pt-6">
                   <v-row class="align-center">
                     <v-col
                       class="col-12 col-sm-4 col-md-12 mr-auto pb-0 mobile-pad-title"
@@ -327,7 +353,7 @@
                     <!-- First column -->
                     <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
                       <v-card outlined class="contact-card-height"
-                        ><v-card-title class="title">Contact Info</v-card-title
+                        ><v-card-title>Contact Info</v-card-title
                         ><v-card-text class="px-0">
                           <v-row no-gutters class="hover-row py-2 px-6">
                             <v-col cols="5">
@@ -422,7 +448,7 @@
                     <!--Second Column-->
                     <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
                       <v-card outlined class="contact-card-height"
-                        ><v-card-title class="title">Address</v-card-title
+                        ><v-card-title>Address</v-card-title
                         ><v-card-text class="px-0">
                           <v-row no-gutters class="hover-row py-2 px-6">
                             <v-col cols="5">
@@ -475,7 +501,7 @@
                   <v-row class="mt-2">
                     <v-col>
                       <v-card outlined>
-                        <v-card-title class="title">Notes</v-card-title>
+                        <v-card-title>Notes</v-card-title>
                         <v-card-text class="px-6">
                           <!-- <span v-if="customer.dob" class="d-block mt-3">
                             Birthday:{{ customer.dob }}

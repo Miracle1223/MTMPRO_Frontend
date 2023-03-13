@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="title">Copy Style Fields</v-card-title>
+      <v-card-title>Copy Style Fields</v-card-title>
       <v-card-text class="pt-2">
         <v-form ref="form" autocomplete="off">
           <!-- Source -->

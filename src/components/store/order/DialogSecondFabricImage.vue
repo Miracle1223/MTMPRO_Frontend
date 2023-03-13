@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="500">
     <v-card>
-      <v-card-title class="title">Add Fabric Image </v-card-title>
+      <v-card-title>Add Fabric Image </v-card-title>
       <v-card-text class="pt-0 pb-5">
         <!-- IMAGE CONTAINERS -->
         <div>

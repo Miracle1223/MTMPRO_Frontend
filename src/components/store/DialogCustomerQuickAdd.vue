@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="title pb-3">Add Mutliple Customers</v-card-title>
+      <v-card-title class="pb-3">Add Mutliple Customers</v-card-title>
       <v-card-text>
         <v-form ref="clientForm" autocomplete="off">
           <v-row

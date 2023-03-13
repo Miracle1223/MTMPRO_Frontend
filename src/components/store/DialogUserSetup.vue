@@ -104,7 +104,7 @@
             </v-form>
           </v-card-text>
           <v-divider class="mt-4"></v-divider>
-          <v-card-title class="mt-3 title"> Update Password </v-card-title>
+          <v-card-title class="mt-3"> Update Password </v-card-title>
           <v-card-text>
             <v-form
               autocomplete="off"

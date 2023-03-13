@@ -259,7 +259,7 @@
               dark
               depressed
               small
-              class="mr-3"
+              class="mr-5"
               color="grey--text text--lighten-3"
             >
               <v-icon left size="16">mdi-plus</v-icon>
@@ -297,22 +297,27 @@
           </template>
           <span>Help</span>
         </v-tooltip>
-        <!-- <v-tooltip bottom>
+        <v-menu
+          left
+          bottom
+          offset-y
+          v-if="$auth.isAuthenticated"
+          nudge-bottom="12"
+          :close-on-content-click="false"
+          transition="slide-y-transition"
+        >
+          <!-- <v-tooltip bottom> -->
           <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              icon
-              small
-              :to="'/admin-settings'"
-              v-bind="attrs"
-              v-on="on"
-              :disabled="storeId === null"
-              class="toolbar-btn"
-            >
-              <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
+            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-3">
+              <span class="notify-badge">
+                <v-icon size="17" style="margin-top: 0.1em" class=""
+                  >mdi-bell</v-icon
+                >
+              </span>
             </v-btn>
           </template>
-          Messages
-        </v-tooltip> -->
+          <Notifications ref="notifications" />
+        </v-menu>
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
@@ -322,7 +327,7 @@
               v-bind="attrs"
               v-on="on"
               :disabled="storeId === null"
-              class="toolbar-btn"
+              class="toolbar-btn mr-4"
             >
               <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
             </v-btn>
@@ -336,6 +341,7 @@
           v-if="$auth.isAuthenticated"
           nudge-bottom="12"
           min-width="220"
+          transition="slide-y-transition"
         >
           <!-- transition="slide-y-transition" -->
 
@@ -346,7 +352,6 @@
               v-bind="attrs"
               v-on="on"
               style="border: 0px white solid"
-              class="ml-3"
               ><img :src="$auth.user.picture" class="img-optimize user"
             /></v-avatar>
           </template>
@@ -588,6 +593,7 @@
 import BillingPrompt from "@/components/store/BillingPromptModal.vue";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
 import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
+import Notifications from "@/components/Notifications.vue";
 import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
@@ -619,6 +625,7 @@ export default Vue.extend({
     DialogCustomerInfo,
     DialogAddOrder,
     BillingPrompt,
+    Notifications,
   },
   data: () => ({
     snackbarVisible: false,

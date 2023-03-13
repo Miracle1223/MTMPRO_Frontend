@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Multi-Store</v-card-title>
     <!-- <v-card-text>Manage multi-stores.</v-card-text> -->
-    <v-card-title class="title">Store Locations</v-card-title>
+    <v-card-title>Store Locations</v-card-title>
     <v-card-text
       class="pb-3"
       :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
@@ -47,7 +47,7 @@
       </v-data-table>
     </v-card-text>
     <v-divider></v-divider>
-    <v-card-title class="title mt-3">Assign Users</v-card-title>
+    <v-card-title class="mt-3">Assign Users</v-card-title>
     <v-card-text
       >Each users must be assigned to a specific store to track orders and
       customers by store location.</v-card-text

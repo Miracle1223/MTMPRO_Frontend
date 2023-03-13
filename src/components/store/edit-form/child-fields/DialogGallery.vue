@@ -8,7 +8,7 @@
   >
     <v-card v-if="field">
       <v-card-title
-        class="title d-flex flex-row justify-space-between"
+        class="d-flex flex-row justify-space-between"
         :class="
           $vuetify.breakpoint.smAndUp
             ? 'headline pb-0 px-2'
