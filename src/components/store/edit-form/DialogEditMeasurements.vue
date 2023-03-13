@@ -1348,6 +1348,69 @@ export default {
           ? vm.searchFields.toLowerCase()
           : null;
         let tcounter = 0;
+
+        if (this.useTemplate) {
+          measurementData.forEach((el) => {
+            if (el.name != this.templateGarmentName) {
+              return;
+            }
+
+            el.form.forEach((field) => {
+              const curField = vm.templateData.find((data) => {
+                return data.field.id == field.id;
+                // return (
+                //   data.field.name == field.name &&
+                //   data.field.inputType == field.inputType
+                // );
+              });
+
+              if (!curField) {
+                return;
+              }
+
+              field.isReadonlyField = curField.isReadonlyField;
+              if (
+                !this.isClearAll &&
+                (!curField.value || curField.value == "#")
+              ) {
+                return;
+              }
+
+              if (field.inputType == "SINGLE_SELECT") {
+                field.selected = field.options.findIndex(
+                  (op) => op.value == curField.value
+                );
+                if (field.selected == -1) {
+                  field.selected = null;
+                }
+              } else if (field.inputType == "MULTI_SELECT") {
+                let values = (curField.value || "").split(",");
+                field.selected = values.map((v) => {
+                  return field.options.findIndex((op) => op.value == v);
+                });
+              } else if (field.inputType == "NUMERIC_ALLOWANCE") {
+                const arr = getAllowance(curField.value);
+                const org = getAllowance(field.selected);
+                if (arr[0] || this.isClearAll) {
+                  org[0] = arr[0];
+                }
+                if (arr[1] || this.isClearAll) {
+                  org[1] = arr[1];
+                }
+                field.selected = `${org[0]}#${org[1]}`;
+              } else {
+                field.selected = curField.value;
+              }
+            });
+          });
+
+          if (vm.useTemplate) {
+            this.saveData();
+            this.setComponent();
+          }
+          vm.useTemplate = false;
+        }
+
         measurementData.forEach((el) => {
           let sectionContainsRequiredFields = false;
           if (vm.searchFields) {
@@ -1445,67 +1508,6 @@ export default {
 
           el.sectionContainsRequiredFields = sectionContainsRequiredFields;
         });
-
-        if (this.useTemplate) {
-          measurementData.forEach((el) => {
-            if (el.name != this.templateGarmentName) {
-              return;
-            }
-
-            el.form.forEach((field) => {
-              const curField = vm.templateData.find((data) => {
-                return (
-                  data.field.name == field.name &&
-                  data.field.inputType == field.inputType
-                );
-              });
-
-              if (!curField) {
-                return;
-              }
-
-              field.isReadonlyField = curField.isReadonlyField;
-              if (
-                !this.isClearAll &&
-                (!curField.value || curField.value == "#")
-              ) {
-                return;
-              }
-
-              if (field.inputType == "SINGLE_SELECT") {
-                field.selected = field.options.findIndex(
-                  (op) => op.value == curField.value
-                );
-                if (field.selected == -1) {
-                  field.selected = null;
-                }
-              } else if (field.inputType == "MULTI_SELECT") {
-                let values = (curField.value || "").split(",");
-                field.selected = values.map((v) => {
-                  return field.options.findIndex((op) => op.value == v);
-                });
-              } else if (field.inputType == "NUMERIC_ALLOWANCE") {
-                const arr = getAllowance(curField.value);
-                const org = getAllowance(field.selected);
-                if (arr[0] || this.isClearAll) {
-                  org[0] = arr[0];
-                }
-                if (arr[1] || this.isClearAll) {
-                  org[1] = arr[1];
-                }
-                field.selected = `${org[0]}#${org[1]}`;
-              } else {
-                field.selected = curField.value;
-              }
-            });
-          });
-
-          if (vm.useTemplate) {
-            this.saveData();
-            this.setComponent();
-          }
-          vm.useTemplate = false;
-        }
 
         // old code -- need to delete at some point
 
@@ -1706,6 +1708,7 @@ export default {
       if (this.$refs.searchFields) inputText.select();
     },
     open(showManuCode = true, manuId) {
+      window.vm1 = this;
       this.isOpen = true;
       this.enableDeviation = false;
       this.setDefault();
@@ -2255,7 +2258,9 @@ export default {
               // (el) => el.name == data.name && el.inputType == data.inputType
               (el) => el.id === data.id
             );
-            field.selected = "";
+            if (field) {
+              field.selected = "";
+            }
           }
         }
         cf.form = cf.form.filter((el) => !el.tryonSizeField);
