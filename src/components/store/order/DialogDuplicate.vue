@@ -1,9 +1,9 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="300">
+  <v-dialog v-model="isOpen" persistent max-width="325">
     <v-card>
-      <v-card-title></v-card-title>
-      <v-card-text>
-        <v-radio-group dense class="mt-0" hide-details>
+      <v-card-title>Clone Garment</v-card-title>
+      <v-card-text class="pt-0">
+        <v-radio-group dense class="mt-0 ml-n1" hide-details>
           <v-radio
             tabindex="1"
             label="Different Fabric"
@@ -12,8 +12,9 @@
           <v-radio tabindex="2" label="Same Fabric" :value="false"></v-radio>
         </v-radio-group>
       </v-card-text>
-      <v-card-text class="py-0">
-        <div class="d-flex align-center justify-center border py-5">
+      <v-card-text class="mt-2 py-0">
+        <div>Quantity</div>
+        <div class="d-flex align-center justify-center border py-3">
           <v-btn
             icon
             @click="selectedItems > 0 ? selectedItems-- : null"
@@ -45,7 +46,7 @@
           :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-4'"
           elevation="0"
         >
-          Create Copies
+          Clone
         </v-btn>
         <v-btn
           text

@@ -28,8 +28,23 @@
                 </v-list-item>
 
                 <v-list-item>
-                  <v-list-item-content class="font-weight-bold"
-                    >Order #</v-list-item-content
+                  <v-list-item-content class="font-weight-bold">
+                    <div class="d-flex flex-row align-center">
+                      Order #
+                      <v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                            class="ml-2"
+                            size="15"
+                            color="grey lighten-1"
+                            v-on="on"
+                            v-bind="attrs"
+                            >mdi-information-outline</v-icon
+                          > </template
+                        >For internal reference only. This number not submitted
+                        to any manufacturers.</v-tooltip
+                      >
+                    </div></v-list-item-content
                   >
                   <v-list-item-content>
                     <div class="d-flex flex-row align-center">
@@ -47,10 +62,11 @@
                   <v-list-item-content class="font-weight-bold"
                     >Date</v-list-item-content
                   >
-                  <v-list-item-content class="hover-div cursor-pointer">
+                  <v-list-item-content class="">
+                    <!-- hover-div cursor-pointer -->
                     <div class="d-flex flex-row align-center">
-                      <v-icon size="20">mdi-menu-down</v-icon>
-                      <div class="ml-2">
+                      <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
+                      <div>
                         {{ order.createdDate | filteredDate1 }}
                       </div>
                     </div>
@@ -60,14 +76,14 @@
                   <v-list-item-content class="font-weight-bold">
                     <div class="d-flex flex-row align-center">
                       Sales Rep
-                      <v-icon class="ml-2" size="15" color="grey lighten-1"
+                      <!-- <v-icon class="ml-2" size="15" color="grey lighten-1"
                         >mdi-information-outline</v-icon
-                      >
+                      > -->
                     </div>
                   </v-list-item-content>
                   <v-list-item-content>
                     <div class="d-flex flex-row align-center">
-                      <v-icon size="20" class="mr-2">mdi-menu-down</v-icon>
+                      <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
                       <v-avatar
                         v-if="$vuetify.breakpoint.smAndUp"
                         size="24"
@@ -293,7 +309,7 @@
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
                 <v-icon size="18" left>mdi-progress-check</v-icon>
-                Submit
+                Submit Garments
               </v-btn>
             </div>
           </v-card-text>
@@ -307,10 +323,11 @@
       <v-data-table headers="headers" :items="items"></v-data-table>
     </v-container> -->
 
+    <!-- Card Container -->
     <v-container
       fluid
-      class="pt-0 px-0"
-      style="background: rgba(0, 0, 0, 0.07); min-height: calc(100vh - 347px)"
+      class="pt-0 px-0 pb-12"
+      style="background: rgba(0, 0, 0, 0.016); min-height: calc(100vh - 347px)"
     >
       <v-container>
         <div style="padding-top: 20px; padding-left: 18px; padding-right: 18px">
