@@ -2421,6 +2421,13 @@ export default {
         this.customer = resp.data.customer;
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
+        this.lockedData.forEach((el) => {
+          if (el.field) {
+            el["logic"] = el.field.logic;
+            el["fieldId"] = el.field.id;
+            el["locked"] = true;
+          }
+        });
         this.fabricSourceName = this.garment.fabric_source;
         this.lockedFields = resp.data.lastLockedData;
         this.tryonSizeFields = resp.data.tryonSizeFields;

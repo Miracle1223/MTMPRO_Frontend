@@ -6,10 +6,12 @@ const isNullish = function (v) {
 };
 
 const checkEmpty = function (field) {
-  const value = field.selectedItem;
+  const value =
+    field.selectedItem || (field.inputType != "MULTI_SELECT" && field.value);
   if (
     (!value && value !== "0" && value !== 0) ||
     (value && value.length === 0) ||
+    (value && !value.value && field.inputType == "SINGLE_SELECT") ||
     ((field.inputType == "NUMERIC_ALLOWANCE" ||
       field.inputType == "TRY_ON_ADJUSTMENT" ||
       field.inputType == "ALTERATION_TYPE") &&
@@ -111,7 +113,9 @@ const convertMeasurementTemplates = (templates) => {
 };
 
 const checkCondition = (curField, obj) => {
-  const index = curField.selectedItem;
+  const index =
+    curField.selectedItem ||
+    (curField.inputType != "MULTI_SELECT" && curField.value);
   if (curField.inputType == "BOOLEAN") {
     const value = index == "true" || index == true ? "Yes" : "No";
     return value == obj.optionName;
@@ -147,7 +151,13 @@ const isVisibleField = function (isLogicField, field, fields) {
     return true;
   }
 
-  const curField = fields.find((f) => f.id == obj.fieldId);
+  const curField = fields.find((f) => {
+    if (f.locked) {
+      return f.fieldId == obj.fieldId;
+    } else {
+      return f.id == obj.fieldId;
+    }
+  });
   if (curField) {
     const bCondition = checkCondition(curField, obj);
 
@@ -170,10 +180,11 @@ const isVisibleField = function (isLogicField, field, fields) {
 
 const getLogicFieldId = (field) => {
   const obj = parseLogicString(field.logic);
+  const fieldId = field.locked ? field.fieldId : field.id;
   if (!obj.fieldId) {
-    return [obj.fieldId, field.id];
+    return [obj.fieldId, fieldId];
   }
-  return [obj.fieldId, field.id];
+  return [obj.fieldId, fieldId];
 };
 
 function setInvisible(fieldId, nodes) {
@@ -199,7 +210,7 @@ const checkVisibleFields = (fields, isPreview = false) => {
   }
   fields.forEach((field, index) => {
     field.isVisible = nodes[index][2];
-    if (!field.isVisible) {
+    if (!field.isVisible && !field.isReadonlyField) {
       if (isPreview) {
         field.selectedItem = "";
       } else {
@@ -309,7 +320,6 @@ const parseLogicString = function (str) {
 
   if (res.isChosen == 3) {
     let data = [];
-    debugger;
     if (Array.isArray(obj[4])) {
       data = obj[4];
     } else {

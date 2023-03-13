@@ -126,11 +126,12 @@
         @updateData="updateData"
         ref="editTemplateNameModal"
       ></measurement-edit-template-name-modal>
-      <dialog-edit-tryon-size-template
-        :fields="fields"
+      <dialog-edit-measurement
+        :garment="garment"
         :templateDetail="templateDetail"
         :templateMode="templateMode"
         @close="close"
+        tryonTemplate
         ref="editManageTemplates"
       />
       <dialog-delete-item
@@ -155,7 +156,7 @@
 import TryonSizeAddTemplateModal from "@/components/store/admin-settings/tryon-sizes/TryonSizeAddTemplateModal.vue";
 import TryonSizeCopyTemplateModal from "@/components/store/admin-settings/tryon-sizes/TryonSizeCopyTemplateModal.vue";
 import MeasurementEditTemplateNameModal from "@/components/store/admin-settings/tryon-sizes/MeasurementEditTemplateNameModal.vue";
-import DialogEditTryonSizeTemplate from "@/components/store/admin-settings/tryon-sizes/DialogEditTryonSizeTemplate.vue";
+import DialogEditMeasurement from "@/components/store/edit-form/DialogEditMeasurements";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
@@ -167,7 +168,7 @@ export default {
     TryonSizeAddTemplateModal,
     TryonSizeCopyTemplateModal,
     MeasurementEditTemplateNameModal,
-    DialogEditTryonSizeTemplate,
+    DialogEditMeasurement,
     DialogDeleteItem,
   },
   data() {
@@ -183,7 +184,7 @@ export default {
       forms: [],
       items: [],
       search: "",
-      fields: null,
+      garment: null,
       templateDetail: {},
       templateMode: false,
       btnloader: false,
@@ -244,15 +245,12 @@ export default {
     },
     async EditTemplate(val) {
       const vm = this;
-      val.name = `${val.size} ${val.length}`;
       vm.btnloader = val.id;
       vm.templateMode = true;
-      vm.fields = {
-        compositeGarmentType: null,
-        garmentType: {
-          name: null,
-          childFields: [],
-        },
+      const obj = {
+        emFor: "master-set",
+        name: val.garmentName,
+        form: [],
       };
       vm.templateDetail = val;
       try {
@@ -263,6 +261,7 @@ export default {
         if (resp && resp.data && resp.data.length) {
           resp.data.forEach((el) => {
             el.field["selected"] = el.value;
+            el.field["isReadonlyField"] = el.isReadonlyField;
             el.field.mid = el.id;
             // el.field.id = el.id;
             el.field["templateDetail"] = el.templateDetail;
@@ -300,8 +299,8 @@ export default {
           vm.btnloader = false;
           return;
         }
-        vm.fields.garmentType.childFields = childFields;
-        vm.fields.garmentType.name = val.garmentType.name;
+        obj.form = childFields;
+        vm.garment = [obj];
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -312,6 +311,7 @@ export default {
       vm.btnloader = false;
       setTimeout(() => {
         vm.$refs.editManageTemplates.open(
+          true,
           val.manufacturer && val.manufacturer.id
         );
       }, 0);

@@ -105,7 +105,7 @@
                   {{ op.mfCode }}
                 </div>
                 <!-- link button -->
-                <div v-if="isLinkedOption(op) && isLinkedEnabled">
+                <div v-if="isLinkedOption(op) && isLinkedEnabled && !bTemplate">
                   <v-btn
                     :block="
                       $vuetify.breakpoint.smOnly &&
@@ -187,7 +187,7 @@
               </v-list-item-content>
               <v-list-item-content
                 class="d-flex align-center"
-                v-if="isLinkedOption(op)"
+                v-if="isLinkedOption(op) && !bTemplate"
               >
                 <v-list-item-action>
                   <v-btn
@@ -279,6 +279,10 @@ export default {
     bAutoNext: {
       type: Boolean,
       default: true,
+    },
+    bTemplate: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {

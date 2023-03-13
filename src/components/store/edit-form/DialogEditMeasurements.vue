@@ -9,21 +9,26 @@
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
         <v-toolbar-title
-          v-if="$vuetify.breakpoint.smAndUp"
+          v-if="!templateMode && $vuetify.breakpoint.smAndUp"
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
         >
           <div v-if="previewMode">Measurements Preview</div>
           <div v-else>Measurements</div>
         </v-toolbar-title>
-
+        <v-toolbar-title
+          class="white--text"
+          :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+          v-if="templateMode && templateDetail"
+          >Template: {{ templateDetail.name }}</v-toolbar-title
+        >
         <!-- Toolbar Customer Info -->
         <v-sheet
           flat
           class="py-0"
           :class="$vuetify.breakpoint.xsOnly ? 'px-0' : 'px-5'"
           style="background: transparent"
-          v-if="!previewMode"
+          v-if="!templateMode && !previewMode"
         >
           <v-card-text class="pa-0 customerDetailDesign"
             ><div>{{ customerName }}</div>
@@ -33,6 +38,7 @@
         <!-- Options Menu -->
         <v-menu
           :close-on-content-click="false"
+          v-if="!previewMode && !templateMode"
           left
           offset-y
           transition="slide-y-transition"
@@ -57,7 +63,7 @@
                 @change="saveAutoNextMeasurement"
               ></v-switch
             ></v-list-item>
-            <v-list-item
+            <v-list-item v-if="isLinkedEnabled"
               ><v-switch
                 class="ma-0 pa-0"
                 color="primary darken-1"
@@ -66,7 +72,6 @@
                 label="Auto link measurements"
                 v-model="bAutoLink"
                 @change="saveAutoLink"
-                v-if="isLinkedEnabled && !previewMode"
                 hide-details
               ></v-switch
             ></v-list-item>
@@ -78,7 +83,9 @@
           <template v-slot:activator="{ on }">
             <v-fade-transition>
               <v-icon
-                v-if="!previewMode && $vuetify.breakpoint.smAndUp"
+                v-if="
+                  !templateMode && !previewMode && $vuetify.breakpoint.smAndUp
+                "
                 class="mr-4"
                 size="21"
                 v-show="linearLoading == 0"
@@ -91,7 +98,7 @@
           <span>Autosave On</span>
         </v-tooltip>
         <v-btn
-          v-if="!previewMode"
+          v-if="!previewMode && !templateMode"
           color="primary"
           @click="handleDone({ loading: true })"
           :loading="loading"
@@ -99,8 +106,22 @@
         >
           Done
         </v-btn>
-        <v-btn v-else depressed color="primary" @click="closeModalPreview">
+        <v-btn
+          v-if="previewMode"
+          depressed
+          color="primary"
+          @click="closeModalPreview"
+        >
           Exit Preview
+        </v-btn>
+        <v-btn
+          v-if="templateMode"
+          color="primary"
+          @click="closeModalTemplate({ loading: true })"
+          :loading="handleDoneLoading"
+          depressed
+        >
+          Save Template
         </v-btn>
       </v-toolbar>
       <v-row no-gutters>
@@ -161,6 +182,7 @@
 
             <!-- Check Missing Fields Button -->
             <v-btn
+              v-if="!templateMode"
               style="margin-top: 8px"
               :style="checkForm ? 'margin-left:-2px' : ''"
               :outlined="checkForm"
@@ -245,6 +267,7 @@
                         cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
+                        !templateMode &&
                         !previewMode &&
                         !searchFields &&
                         templates &&
@@ -268,6 +291,7 @@
                         cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
                         cf.name !== 'customer photos' &&
+                        !templateMode &&
                         !previewMode &&
                         !searchFields &&
                         cf.manufacturer &&
@@ -714,6 +738,36 @@
                                 </span>
                               </template>
                             </v-list-item-content>
+                            <v-list-item-action
+                              class="my-0 ml-1 mr-n4"
+                              v-if="
+                                templateMode &&
+                                cfsubitem.inputType !== 'SECTION' &&
+                                cfsubitem.inputType !== 'FIXED_VALUE'
+                              "
+                            >
+                              <v-btn
+                                icon
+                                small
+                                @click.stop="
+                                  cfsubitem.isReadonlyField =
+                                    !cfsubitem.isReadonlyField;
+                                  cfsubitem.isReadonlyField &&
+                                    setCurrentComponent(cfsubitem.tid, true);
+                                "
+                              >
+                                <v-icon
+                                  v-if="cfsubitem.isReadonlyField"
+                                  size="16"
+                                  style="pointer-events: all"
+                                >
+                                  mdi-lock
+                                </v-icon>
+                                <v-icon v-else size="16" color="grey lighten-1"
+                                  >mdi-lock-open-outline</v-icon
+                                >
+                              </v-btn>
+                            </v-list-item-action>
                           </div>
                         </v-list-item>
                       </template>
@@ -902,6 +956,7 @@
                     "
                     :isMobile="isMobile"
                     :isIos="isIos"
+                    :bTemplate="templateMode"
                   />
                 </v-fade-transition>
               </v-card-text>
@@ -1013,6 +1068,18 @@ export default {
       type: Number,
       default: 0,
     },
+    templateMode: {
+      type: Boolean,
+      default: false,
+    },
+    templateDetail: {
+      type: Object,
+      default: () => {},
+    },
+    tryonTemplate: {
+      type: Boolean,
+      default: false,
+    },
   },
   components: {
     EditDesignSelectField,
@@ -1069,51 +1136,12 @@ export default {
       manuId: null,
       tryonSizeFields: [],
       isClearAll: false,
+      handleDoneLoading: false,
     };
   },
   watch: {
     item(index) {
-      // let dataArray = JSON.parse(JSON.stringify(this.garment));
-      let dataArray = this.childFields;
-
-      if (!this.clickedSelected) {
-        dataArray.forEach((element) => {
-          let founditem = element.form.find(
-            (el) => el.toShow && el.tid === index
-          );
-          if (founditem) {
-            if (
-              founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
-              founditem.selected
-            ) {
-              founditem.selected = founditem.selected.filter(
-                (value) => !Number.isNaN(value)
-              );
-            }
-            this.selectedChildElement = founditem;
-          }
-        });
-        this.setComponent();
-        if (index < this.tcounter - 1) {
-          if (this.$refs[`scroll-to-${index}`]) {
-            this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-              // container: ".scrollbox",
-              container: this.$refs.scrollbox,
-              easing: "easeOutQuad",
-            });
-            // this.$refs.scrollbox.scrollTop = 57.5 * index;
-          }
-        }
-      } else {
-        if (index < this.tcounter - 1) {
-          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-            container: ".scrollbox",
-            easing: "easeOutQuad",
-          });
-          //     this.$refs.scrollbox.scrollTop = 57.5 * index;
-        }
-        this.clickedSelected = false;
-      }
+      this.setCurrentComponent(index);
     },
     garment() {
       this.setDefault();
@@ -1241,6 +1269,7 @@ export default {
           const arr = [...el.form];
           if (
             !this.previewMode &&
+            !this.templateMode &&
             this.ongoingCustomer &&
             el.manufacturer &&
             el.garmentType &&
@@ -1319,6 +1348,69 @@ export default {
           ? vm.searchFields.toLowerCase()
           : null;
         let tcounter = 0;
+
+        if (this.useTemplate) {
+          measurementData.forEach((el) => {
+            if (el.name != this.templateGarmentName) {
+              return;
+            }
+
+            el.form.forEach((field) => {
+              const curField = vm.templateData.find((data) => {
+                return data.field.id == field.id;
+                // return (
+                //   data.field.name == field.name &&
+                //   data.field.inputType == field.inputType
+                // );
+              });
+
+              if (!curField) {
+                return;
+              }
+
+              field.isReadonlyField = curField.isReadonlyField;
+              if (
+                !this.isClearAll &&
+                (!curField.value || curField.value == "#")
+              ) {
+                return;
+              }
+
+              if (field.inputType == "SINGLE_SELECT") {
+                field.selected = field.options.findIndex(
+                  (op) => op.value == curField.value
+                );
+                if (field.selected == -1) {
+                  field.selected = null;
+                }
+              } else if (field.inputType == "MULTI_SELECT") {
+                let values = (curField.value || "").split(",");
+                field.selected = values.map((v) => {
+                  return field.options.findIndex((op) => op.value == v);
+                });
+              } else if (field.inputType == "NUMERIC_ALLOWANCE") {
+                const arr = getAllowance(curField.value);
+                const org = getAllowance(field.selected);
+                if (arr[0] || this.isClearAll) {
+                  org[0] = arr[0];
+                }
+                if (arr[1] || this.isClearAll) {
+                  org[1] = arr[1];
+                }
+                field.selected = `${org[0]}#${org[1]}`;
+              } else {
+                field.selected = curField.value;
+              }
+            });
+          });
+
+          if (vm.useTemplate) {
+            this.saveData();
+            this.setComponent();
+          }
+          vm.useTemplate = false;
+        }
+
         measurementData.forEach((el) => {
           let sectionContainsRequiredFields = false;
           if (vm.searchFields) {
@@ -1417,67 +1509,6 @@ export default {
           el.sectionContainsRequiredFields = sectionContainsRequiredFields;
         });
 
-        if (this.useTemplate) {
-          measurementData.forEach((el) => {
-            if (el.name != this.templateGarmentName) {
-              return;
-            }
-
-            el.form.forEach((field) => {
-              const curField = vm.templateData.find((data) => {
-                return (
-                  data.field.name == field.name &&
-                  data.field.inputType == field.inputType
-                );
-              });
-
-              if (!curField) {
-                return;
-              }
-
-              field.isReadonlyField = curField.isReadonlyField;
-              if (
-                !this.isClearAll &&
-                (!curField.value || curField.value == "#")
-              ) {
-                return;
-              }
-
-              if (field.inputType == "SINGLE_SELECT") {
-                field.selected = field.options.findIndex(
-                  (op) => op.value == curField.value
-                );
-                if (field.selected == -1) {
-                  field.selected = null;
-                }
-              } else if (field.inputType == "MULTI_SELECT") {
-                let values = (curField.value || "").split(",");
-                field.selected = values.map((v) => {
-                  return field.options.findIndex((op) => op.value == v);
-                });
-              } else if (field.inputType == "NUMERIC_ALLOWANCE") {
-                const arr = getAllowance(curField.value);
-                const org = getAllowance(field.selected);
-                if (arr[0] || this.isClearAll) {
-                  org[0] = arr[0];
-                }
-                if (arr[1] || this.isClearAll) {
-                  org[1] = arr[1];
-                }
-                field.selected = `${org[0]}#${org[1]}`;
-              } else {
-                field.selected = curField.value;
-              }
-            });
-          });
-
-          if (vm.useTemplate) {
-            this.saveData();
-            this.setComponent();
-          }
-          vm.useTemplate = false;
-        }
-
         // old code -- need to delete at some point
 
         // if (el.form && el.form.length) {
@@ -1553,6 +1584,114 @@ export default {
         this.$refs.dialogapplytemplate.open(param);
       }, 0);
     },
+    setCurrentComponent(index, fromReadonly = false) {
+      if (fromReadonly) {
+        if (this.item != index) {
+          this.item = index;
+          return;
+        }
+      }
+      let dataArray = this.childFields;
+
+      if (!this.clickedSelected) {
+        dataArray.forEach((element) => {
+          let founditem = element.form.find(
+            (el) => el.toShow && el.tid === index && !el.isReadonlyField
+          );
+          if (founditem) {
+            if (
+              founditem.inputType === ("MULTI_SELECT" || "SINGLE_SELECT") &&
+              founditem.selected
+            ) {
+              founditem.selected = founditem.selected.filter(
+                (value) => !Number.isNaN(value)
+              );
+            }
+            this.selectedChildElement = founditem;
+          }
+        });
+        this.setComponent();
+        if (index < this.tcounter - 1) {
+          if (this.$refs[`scroll-to-${index}`]) {
+            this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+              // container: ".scrollbox",
+              container: this.$refs.scrollbox,
+              easing: "easeOutQuad",
+            });
+            // this.$refs.scrollbox.scrollTop = 57.5 * index;
+          }
+        }
+      } else {
+        if (index < this.tcounter - 1) {
+          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+            container: ".scrollbox",
+            easing: "easeOutQuad",
+          });
+          //     this.$refs.scrollbox.scrollTop = 57.5 * index;
+        }
+        this.clickedSelected = false;
+      }
+    },
+    async closeModalTemplate(status) {
+      const vm = this;
+      const { loading } = status;
+      if (loading) {
+        vm.handleDoneLoading = true;
+      }
+      let data = [];
+      if (vm.garment && vm.garment[0] && vm.garment[0].form) {
+        vm.garment[0].form.forEach((el) => {
+          let obj = { value: "", id: "", isReadonlyField: el.isReadonlyField };
+          if (el.inputType === "MULTI_SELECT") {
+            let selectedItem = [];
+            if (el.selected) {
+              for (let i of el.selected) {
+                selectedItem.push(el.options[i].value);
+              }
+              obj.value = selectedItem.toString();
+            } else {
+              obj.value = "";
+            }
+          } else if (el.inputType === "SINGLE_SELECT") {
+            if (el.selected || el.selected === 0) {
+              obj.value = el.options[el.selected].value.toString();
+            } else {
+              obj.value = "";
+            }
+          } else {
+            obj.value = el.selected ? el.selected.toString() : "";
+          }
+          obj.id = el.mid;
+          data.push(obj);
+        });
+      }
+      // data = data.filter((el) => el.value);
+      const payload = {
+        data: data,
+      };
+      try {
+        let resp;
+        if (vm.tryonTemplate) {
+          resp = await vm.$http.put("/tryon-size-template/field", payload);
+        } else {
+          resp = await vm.$http.put("/measurement-template/field", payload);
+        }
+        const obj = {
+          message: `${resp.data}`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.close();
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.handleDoneLoading = false;
+    },
     requiredShakeIcon(item) {
       //cfsubitem
       item.requiredShake = true;
@@ -1569,6 +1708,7 @@ export default {
       if (this.$refs.searchFields) inputText.select();
     },
     open(showManuCode = true, manuId) {
+      window.vm1 = this;
       this.isOpen = true;
       this.enableDeviation = false;
       this.setDefault();
@@ -1594,7 +1734,7 @@ export default {
       }
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
-      if (!this.previewMode && this.ongoingCustomer) {
+      if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
         this.fetchTryonFields();
       }
     },
@@ -1752,7 +1892,7 @@ export default {
       this.$forceUpdate();
     },
     saveIndividual(val) {
-      if (!this.previewMode) {
+      if (!this.previewMode && !this.templateMode) {
         if (!this.isOpen) return;
         const res = this.garment.find((el) => {
           if (el.form && el.form.length) {
@@ -2118,7 +2258,9 @@ export default {
               // (el) => el.name == data.name && el.inputType == data.inputType
               (el) => el.id === data.id
             );
-            field.selected = "";
+            if (field) {
+              field.selected = "";
+            }
           }
         }
         cf.form = cf.form.filter((el) => !el.tryonSizeField);

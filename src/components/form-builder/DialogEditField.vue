@@ -1023,7 +1023,8 @@ export default {
         if (
           this.field.required &&
           (this.field.inputType == "SECTION" ||
-            this.field.inputType == "FIXED_VALUE")
+            this.field.inputType == "FIXED_VALUE" ||
+            this.field.inputType == "BOOLEAN")
         ) {
           this.field.required = false;
           this.field.isHideEmpty = false;
