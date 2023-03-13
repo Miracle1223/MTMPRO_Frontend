@@ -3,7 +3,7 @@
     :id="garment.id"
     class="mx-auto mx-2 hover-card-outline"
     style="margin: -1px -1px !important"
-    elevation="2"
+    elevation="1"
     outlined
   >
     <v-img
@@ -913,7 +913,7 @@
       </span>
     </v-card-title>
     <!--Name and Garment Number-->
-    <v-card-text class="pt-0 pb-4 mfr-number">
+    <v-card-text class="py-0 mfr-number">
       <v-fade-transition leave-absolute>
         <span v-if="garment.form && garment.form.manufacturer"
           >{{ garment.form.manufacturer.showName }}
@@ -934,7 +934,7 @@
       <span>{{ garment.garmentNumber }}</span>
     </v-card-text>
     <!-- Status Chip -->
-    <v-card-text class="pt-0 pb-3">
+    <v-card-text class="pt-2 pb-4">
       <v-menu offset-y transition="slide-y-transition">
         <template v-slot:activator="{ on: onMenu }">
           <v-chip
@@ -1010,9 +1010,9 @@
         mdi-truck
       </v-icon>
     </v-card-text>
-    <v-card-text class="pt-0 pb-5">
-      <v-row no-gutters class="mx-n1" id="edit-form-buttons">
-        <v-col cols="6" class="px-1">
+    <v-card-text class="pt-0 pb-6">
+      <v-row no-gutters class="mx-n2" id="edit-form-buttons">
+        <v-col cols="6" class="px-2">
           <v-btn
             @click="openEditDesignModal(garment)"
             block
@@ -1033,7 +1033,7 @@
             </v-icon>
             <!-- required field missing -->
             <v-icon
-              size="20"
+              size="19"
               v-else-if="
                 !(
                   garment.statusDesign === 'NEW' ||
@@ -1046,9 +1046,9 @@
             >
             <!-- details available -->
             <v-icon
-              size="23"
+              size="18"
               v-else
-              color="success lighten-2"
+              color="success lighten-1"
               style="z-index: 1"
               >mdi-check-circle
             </v-icon>
@@ -1072,7 +1072,7 @@
             <span class="ml-2">Style</span>
           </v-btn></v-col
         >
-        <v-col cols="6" class="px-1"
+        <v-col cols="6" class="px-2"
           ><v-btn
             @click="openEMModal(garment, 'master-set')"
             block
@@ -2942,11 +2942,11 @@ export default {
 }
 .edit-btn::v-deep {
   // border-color: #dadada;
-  outline: 1px solid rgba(0, 0, 0, 0.14);
+  outline: 1px solid rgba(0, 0, 0, 0.09);
 
   &:hover {
     &::before {
-      opacity: 0.02;
+      opacity: 0.04;
     }
   }
   > .v-btn__content {

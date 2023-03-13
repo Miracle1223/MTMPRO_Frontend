@@ -3,10 +3,10 @@
     <v-container>
       <v-card flat>
         <v-card-text>
-          <v-card-title class="px-0 pt-0 pb-2 headline">Order</v-card-title>
-          <v-row>
+          <v-card-title class="px-0 pt-0 headline pb-6">Order</v-card-title>
+          <v-row class="mx-n6">
             <v-col
-              class="col-12 col-xs-12"
+              class="col-12 col-xs-12 px-6"
               :class="
                 !isMultiStoreEnabled ? 'col-md-4 col-sm-6' : 'col-md-4 col-sm-4'
               "
@@ -115,7 +115,7 @@
             <!-- Middle Col -->
             <v-col
               v-if="$vuetify.breakpoint.mdAndUp"
-              class="col-12 col-xs-12"
+              class="col-12 col-xs-12 px-6"
               :class="!isMultiStoreEnabled ? 'col-md-3' : 'col-md-4 col-sm-4'"
             >
               <!-- Location -->
@@ -140,11 +140,12 @@
                     open-on-hover
                     transition="slide-y-transition"
                   >
-                    <template v-slot:activator="{ on }">
+                    <template v-slot:activator="{ on, attrs }">
                       <v-list-item-content
                         class="hover-div cursor-pointer"
                         @click="changeStoreLocation"
                         v-on="on"
+                        v-bind="attrs"
                       >
                         <div class="d-flex flex-row align-center">
                           <v-icon size="20">mdi-menu-down</v-icon>
@@ -164,7 +165,7 @@
               </v-list>
             </v-col>
             <v-col
-              class="col-12 col-xs-12 pt-2"
+              class="col-12 col-xs-12 pt-2 px-6"
               :class="
                 !isMultiStoreEnabled ? 'col-md-5 col-sm-6' : 'col-md-4 col-sm-4'
               "
@@ -222,7 +223,6 @@
         </v-card-text></v-card
       ></v-container
     >
-    <v-divider />
 
     <div style="position: sticky; top: 0; z-index: 2" class="white">
       <v-container class="py-0">
@@ -330,7 +330,7 @@
       style="background: rgba(0, 0, 0, 0.016); min-height: calc(100vh - 347px)"
     >
       <v-container>
-        <div style="padding-top: 20px; padding-left: 18px; padding-right: 18px">
+        <div style="padding-top: 32px; padding-left: 18px; padding-right: 18px">
           <div class="card-container">
             <!-- Empty card -->
             <v-col
