@@ -330,7 +330,7 @@
       style="background: rgba(0, 0, 0, 0.016); min-height: calc(100vh - 347px)"
     >
       <v-container>
-        <div style="padding-top: 32px; padding-left: 18px; padding-right: 18px">
+        <div style="padding-top: 36px; padding-left: 18px; padding-right: 18px">
           <div class="card-container">
             <!-- Empty card -->
             <v-col
