@@ -3003,7 +3003,7 @@ export default {
 .handle {
   cursor: move;
   text-shadow: black 0px 1px 0px;
-  opacity: 0.5;
+  opacity: 0.7;
   transition: all 0.2s ease;
   position: absolute;
 }
