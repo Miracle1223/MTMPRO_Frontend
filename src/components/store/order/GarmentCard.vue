@@ -2738,6 +2738,7 @@ export default {
         orderId: vm.order.id,
         noOfDuplicates: param.noOfItems,
         cardOrder: param.data.cardOrder,
+        isDifferentFabric: param.isDifferentFabric,
       };
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);

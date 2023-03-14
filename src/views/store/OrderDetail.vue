@@ -19,6 +19,7 @@
                   <v-list-item-content>
                     <div>
                       <router-link
+                        v-if="customer"
                         class="hover-link"
                         :to="'../../customers/' + customer.id"
                         >{{ customer | name }}</router-link
