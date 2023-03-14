@@ -185,7 +185,8 @@ $divider: #f1f1f1;
     }
 
     .asterisk {
-      color: #c24238;
+      color: var(--v-error-lighten2);
+      margin-left: 1px;
     }
 
     // scroll offset
