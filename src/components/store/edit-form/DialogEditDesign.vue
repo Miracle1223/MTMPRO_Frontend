@@ -199,36 +199,34 @@
                 <v-tooltip bottom>
                   <template v-slot:activator="{ on }">
                     <v-icon
-                      size="17"
-                      :color="!checkFormRequired ? 'success' : 'error'"
+                      size="15"
+                      :color="
+                        !checkFormRequired
+                          ? 'success lighten-1'
+                          : 'error lighten-1'
+                      "
                       style="z-index: 2"
                       v-on="on"
                     >
                       {{
-                        !checkFormRequired
-                          ? "mdi-check-circle"
-                          : "mdi-alert-circle"
+                        !checkFormRequired ? "mdi-check-circle" : "mdi-alert"
                       }}
                     </v-icon>
-                    <v-icon
+                    <!-- <v-icon
                       size="17"
                       color="white"
                       :class="checkFormRequired ? 'glow-red' : 'glow-green'"
                       class="glow-green"
                       style="position: absolute"
                       >mdi-circle
-                    </v-icon>
+                    </v-icon> -->
                   </template>
                   <span v-if="!checkFormRequired">Required fields filled</span>
                   <span v-else>Required fields missing</span>
                 </v-tooltip>
               </div>
-              <span class="primary--text"
-                >Check
-                <span v-if="$vuetify.breakpoint.mdAndUp">Empty </span
-                >Fields</span
-              ></v-btn
-            >
+              <span class="primary--text">Check Fields</span>
+            </v-btn>
           </div>
           <!-- List -->
           <div class="scrollbox custom-scroll" ref="scrollbox">
@@ -447,6 +445,13 @@
                             : cfsubitem.inputType == 'FIXED_VALUE' ||
                               cfsubitem.isReadonlyField
                             ? 'grey--text'
+                            : (!cfsubitem.selected ||
+                                (Array.isArray(cfsubitem.selected) &&
+                                  !cfsubitem.selected.length)) &&
+                              cfsubitem.required &&
+                              cfsubitem.selected !== 0 &&
+                              checkForm == true
+                            ? 'error--text'
                             : ''
                         "
                       >
@@ -456,11 +461,7 @@
                         <template v-else>
                           {{ cfsubitem.name }}
                         </template>
-                        <span
-                          v-if="cfsubitem.required"
-                          class="asterisk"
-                          style="margin-left: -1px"
-                        >
+                        <span v-if="cfsubitem.required" class="asterisk">
                           *
                         </span>
                         <!-- <div
