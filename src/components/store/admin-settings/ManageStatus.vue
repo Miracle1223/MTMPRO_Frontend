@@ -350,7 +350,21 @@ export default {
       "isAltsEnabled",
       "isPOEnabled",
       "isCalendarEnabled",
+      "isUseReviewProcess",
     ]),
+  },
+  watch: {
+    isUseReviewProcess(v) {
+      const status = this.statuses.find((el) => el.name === "Ready for Review");
+      if (!status) {
+        return;
+      }
+      if (v) {
+        status.isVisible = 2;
+      } else {
+        status.isVisible = true;
+      }
+    },
   },
   async created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
