@@ -1,5 +1,5 @@
 <template>
-  <v-card flat>
+  <v-card flat :disabled="!isReviewProcess">
     <v-card-title class="headline pb-4">Review Process</v-card-title>
     <v-card-text class="pb-3">
       Every garment in MTMPRO can be managed using statuses, which indicate
@@ -13,8 +13,8 @@
         An Active status will display the manufacturer when creating new orders.
       </div>
       <v-switch
-        v-model="active"
-        @click="updateManufacturerShow"
+        v-model="isUse"
+        @click="toggleReviewProcess"
         dense
         inset
         color="success"
@@ -24,22 +24,241 @@
       ></v-switch>
     </v-card-text>
     <v-divider></v-divider>
-    <v-card-title class="pt-8 pb-2">Custom Name</v-card-title>
-    <v-card-text class="pt-0">hello </v-card-text></v-card
-  >
+    <v-card-title class="pt-8 pb-2">Reviewers</v-card-title>
+    <v-card-text class="pb-5 pt-0">
+      <div class="pb-7">
+        Reviewers will review your orders before submitted.
+      </div>
+      <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
+        <v-btn
+          color="primary"
+          id="new-form"
+          @click="$refs.reviewerModal.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
+          elevation="0"
+        >
+          <v-icon left size="17" dark>mdi-plus</v-icon>Reviewer
+        </v-btn>
+      </div>
+    </v-card-text>
+
+    <v-card-text class="pt-0">
+      <v-data-table
+        :headers="headers"
+        :items="reviewers ? reviewers : []"
+        :items-per-page="-1"
+        sort-by="name"
+        :loading="reviewers === null"
+        no-data-text="Click '+ Reviewer' to add a reviewer for this account"
+        :mobile-breakpoint="200"
+        :search="search"
+        hide-default-footer
+      >
+        <template v-slot:[`item.avatar`]="{ item }">
+          <v-avatar size="30px" v-if="item.avatar">
+            <img alt="Avatar" :src="item.avatar" class="img-optimize" />
+          </v-avatar>
+          <v-avatar color="purple lighten-5" size="30" v-else>
+            {{ item.noAvatar }}
+          </v-avatar>
+        </template>
+        <template v-slot:[`item.action`]="{ item }">
+          <v-btn small @click="handleRemoveReviewer(item)" color="error" icon>
+            <v-icon size="16">mdi-trash-can-outline</v-icon>
+          </v-btn>
+        </template>
+      </v-data-table>
+    </v-card-text>
+    <add-reviewer-modal
+      ref="reviewerModal"
+      :users="filteredUsers"
+      @added="getReviewers"
+    ></add-reviewer-modal>
+    <dialog-delete-item
+      :item="'reviewer'"
+      :isLoading="loadingRemove"
+      @remove="doRemoveReviewer()"
+      ref="removeModal"
+    />
+  </v-card>
 </template>
 
 <script>
+import { mapGetters, mapActions } from "vuex";
+import AddReviewerModal from "@/components/store/admin-settings/review/AddReviewerModal";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+
 export default {
-  components: {},
+  components: {
+    AddReviewerModal,
+    DialogDeleteItem,
+  },
   data() {
     return {
-      h,
+      // h,
+      isUse: false,
+      loadingRemove: false,
+      reviewers: null,
+      users: [],
+      search: "",
+      headers: [
+        { value: "avatar", align: "left", sortable: false, width: "30px" },
+        { text: "Name", value: "name" },
+        { text: "Account Type", value: "type" },
+        { value: "action", align: "right", sortable: false },
+      ],
+      curReviewer: null,
     };
   },
-  created() {},
-  computed: {},
-  methods: {},
+  async mounted() {
+    await this.getStoreUsers();
+    await this.getReviewers();
+  },
+  computed: {
+    ...mapGetters(["storeId", "isReviewProcess", "isUseReviewProcess"]),
+    filteredUsers() {
+      return this.users.filter((user) => {
+        return !(this.reviewers || []).some(
+          (reviewer) => reviewer.userId == user.id
+        );
+      });
+    },
+  },
+  watch: {
+    isUseReviewProcess(v) {
+      this.isUse = v;
+    },
+  },
+  methods: {
+    ...mapActions(["setStore"]),
+    async toggleReviewProcess() {
+      const vm = this;
+      try {
+        await vm.$http.put(`/stores/use-review/${vm.storeId}`, {
+          isUseReviewProcess: vm.isUse,
+        });
+        vm.setStore(await vm.fetchStore());
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchStore() {
+      try {
+        const resp = await this.$http.get("/stores/" + this.storeId);
+        return resp.data;
+      } catch (error) {
+        return null;
+      }
+    },
+    async getStoreUsers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
+        let filteredData = [];
+
+        resp.data.forEach((el) => {
+          let obj = {};
+          obj["name"] =
+            el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["id"] = el.user_id;
+          obj["avatar"] = el.picture;
+          obj["noAvatar"] = el.user_metadata.firstName
+            .substring(0, 2)
+            .toUpperCase();
+          obj["type"] = "";
+          if (
+            el.app_metadata.roles &&
+            (el.app_metadata.roles[0] === "mtmproStoreAdmin" ||
+              el.app_metadata.roles[0] === "mtmproGlobalAdmin")
+          ) {
+            obj.type = "Admin";
+          } else if (
+            el.app_metadata.roles &&
+            el.app_metadata.roles[0] === "mtmproStoreOwner"
+          ) {
+            obj.type = "Account Owner";
+          } else if (
+            el.app_metadata.roles &&
+            el.app_metadata.roles[0] === "mtmproStoreUser"
+          ) {
+            obj.type = "Associate";
+          } else {
+            obj.type = "Other";
+          }
+          obj["isActive"] =
+            obj.type !== "Associate" ? true : el.isActive ? true : false;
+          obj.isOrderSubmission = el.isOrderSubmission;
+          obj.blocked = el.blocked ? true : false;
+          filteredData.push(obj);
+        });
+
+        vm.users = filteredData.filter((el) => !el.blocked);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getReviewers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/reviewer/${this.storeId}`);
+        vm.reviewers = resp.data.map((reviewer) => {
+          const user = vm.users.find((el) => el.id === reviewer.userId);
+          if (user) {
+            reviewer.name = user.name;
+            reviewer.avatar = user.avatar;
+            reviewer.noAvatar = user.noAvatar;
+            reviewer.type = user.type;
+          } else {
+            reviewer.name = "";
+            reviewer.avatar = "";
+            reviewer.noAvatar = "";
+            reviewer.type = "";
+          }
+          return reviewer;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    handleRemoveReviewer(reviewer) {
+      this.curReviewer = reviewer;
+      this.$refs.removeModal.open();
+    },
+    async doRemoveReviewer() {
+      const vm = this;
+      if (!vm.curReviewer) {
+        return;
+      }
+      vm.loadingRemove = true;
+      try {
+        await vm.$http.delete(
+          `/stores/reviewer/${vm.storeId}/${vm.curReviewer.id}`
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+      await vm.getReviewers();
+    },
+  },
 };
 </script>
 <style lang="scss" scoped></style>
