@@ -89,6 +89,9 @@ export default new Vuex.Store({
     isMfrLimited: (state) => state.store && state.store.isMfrLimited,
     isMultiStoreEnabled: (state) =>
       state.store && state.store.isMultiStoreEnabled,
+    isReviewProcess: (state) => state.store && state.store.isReviewProcess,
+    isUseReviewProcess: (state) =>
+      state.store && state.store.isUseReviewProcess,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     curPortalName: (state) =>
       state.portal && state.portal.manufacturer

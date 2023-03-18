@@ -19,6 +19,7 @@
                   <v-list-item-content>
                     <div>
                       <router-link
+                        v-if="customer"
                         class="hover-link"
                         :to="'../../customers/' + customer.id"
                         >{{ customer | name }}</router-link
@@ -279,6 +280,7 @@
               </v-btn>
               <!-- Send for Review -->
               <v-btn
+                v-if="isReviewProcess"
                 :loading="loadingsubmitOrderModal"
                 depressed
                 class="primary--text ml-auto mr-2"
@@ -528,7 +530,12 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["ongoingCustomer", "storeId", "isMultiStoreEnabled"]),
+    ...mapGetters([
+      "ongoingCustomer",
+      "storeId",
+      "isMultiStoreEnabled",
+      "isReviewProcess",
+    ]),
   },
   methods: {
     openSupportSite,
