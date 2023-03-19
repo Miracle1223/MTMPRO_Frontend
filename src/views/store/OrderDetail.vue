@@ -150,7 +150,9 @@
                       >
                         <div class="d-flex flex-row align-center">
                           <v-icon size="20">mdi-menu-down</v-icon>
-                          <div class="ml-2">{{ storeLocation.location }}</div>
+                          <div class="ml-2">
+                            {{ storeLocation && storeLocation.location }}
+                          </div>
                         </div>
                       </v-list-item-content>
                     </template>
@@ -281,10 +283,10 @@
               <!-- Send for Review -->
               <v-btn
                 v-if="isReviewProcess"
-                :loading="loadingsubmitOrderModal"
+                :loading="loadingReviewOrderModal"
                 depressed
                 class="primary--text ml-auto mr-2"
-                @click="openSOModal"
+                @click="openMarkForReviewModal"
                 :block="$vuetify.breakpoint.xs"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
@@ -432,6 +434,14 @@
         @linked-applied="openEMModal(curSel, 'master-set', true)"
         ref="addMeasurementsModal"
       />
+      <!-- mark for review modal -->
+      <mark-for-modal
+        :submitOrderData="submitOrderData"
+        :customer="customer"
+        :orderId="orderId"
+        @updateCard="updateCard"
+        ref="markForReviewModal"
+      />
     </v-container>
   </div>
 </template>
@@ -450,6 +460,7 @@ import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import { openSupportSite } from "@/utils/supportSite";
 import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
+import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
 import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
 import {
   TiptapVuetify,
@@ -474,6 +485,7 @@ export default {
   mixins: [mixin],
   components: {
     OrderCard,
+    MarkForModal,
     AddGarmentModal,
     AddOrderMeasurementsModal,
     EditMeasurementModal,
@@ -512,6 +524,7 @@ export default {
       measurementSavedData: [],
       loadingEMModal: false,
       loadingsubmitOrderModal: false,
+      loadingReviewOrderModal: false,
       hardreload: true,
       linearLoading: 0,
       loadCards: false,
@@ -1407,6 +1420,12 @@ export default {
       await this.fetchSubmitOrderModalData();
       this.loadingsubmitOrderModal = false;
       this.$refs.submitOrderModal.open();
+    },
+    async openMarkForReviewModal() {
+      this.loadingReviewOrderModal = true;
+      await this.fetchSubmitOrderModalData();
+      this.loadingReviewOrderModal = false;
+      this.$refs.markForReviewModal.open();
     },
     async fetchSubmitOrderModalData() {
       const vm = this;
