@@ -128,7 +128,7 @@
                   <v-list-item-content class="hover-div cursor-pointer">
                     <div class="d-flex flex-row align-center">
                       <v-icon size="20">mdi-menu-down</v-icon>
-                      <div class="ml-2">In Person</div>
+                      <div class="ml-2">Los Angeles</div>
                     </div>
                   </v-list-item-content>
                 </v-list-item>
@@ -282,7 +282,7 @@
               </v-btn>
               <!-- Send for Review -->
               <v-btn
-                v-if="isReviewProcess"
+                v-if="isReviewProcess && garmentCards.length"
                 :loading="loadingReviewOrderModal"
                 depressed
                 class="primary--text ml-auto mr-2"
@@ -347,11 +347,10 @@
                 flat
                 class="empty-card d-flex align-center justify-center"
                 @click="$refs.addGarmentModal.open()"
-                :ripple="{ class: 'black--text' }"
-                style="margin-left: -4px"
+                :ripple="{ class: 'primary--text text-lighten-2' }"
               >
                 <div class="d-block text-center">
-                  <v-icon size="40" color="primary lighten-3">mdi-plus</v-icon>
+                  <v-icon size="40">mdi-plus</v-icon>
                   <v-card-text class="pt-0 primary--text"
                     >Add Garments</v-card-text
                   >
@@ -1699,36 +1698,52 @@ export default {
     display: block;
     width: 100%;
     height: 100%;
-    min-height: 260px;
-    border-radius: $border-radius-root;
-    padding: 12px;
+    min-height: 292px;
+    border-radius: $card-border-radius;
+    // padding: 12px;
+
+    //ghost background
+    background: linear-gradient(
+      135deg,
+      #d5d5d5 7.14%,
+      transparent 7.14%,
+      transparent 50%,
+      #d5d5d5 50%,
+      #d5d5d5 57.14%,
+      transparent 57.14%,
+      transparent 100%
+    );
+    background-size: 9.9px 9.9px;
   }
 }
 
 .empty-card {
-  height: 260px;
-  border: 2px dashed rgba(0, 0, 0, 0.107);
+  height: 286px;
+  max-width: 330px;
+  border: 1px dashed;
+  border-color: var(--v-primary-base);
   stroke-dashoffset: 2px;
   border-radius: 6px;
   cursor: pointer;
-  background: rgba(0, 0, 0, 0.014);
-  transition: all 0.2s ease;
+  background: rgba(0, 0, 0, 0.022);
+  transition: all 0s;
 
-  // .v-icon {
-  // color: rgba(0,0,0,.014);
-  //   transition: all 0.3s ease;
-  // }
+  .v-icon {
+    color: var(--v-primary-base);
+    transition: all 0s;
+  }
   // div {
   //   color: #999;
   // }
 
   &:hover {
     // border-color: hsla(0, 0%, 0%, 0.2);
-    background: rgba(0, 0, 0, 0.04);
+    background: rgba(0, 0, 0, 0.038);
+    // border-color: var(--v-primary-lighten2);
 
-    // .v-icon {
-    //   color: rgba(0,0,0,.1);
-    // }
+    .v-icon {
+      color: var(--v-primary-base);
+    }
     // div {
     //   color: #888;
     // }

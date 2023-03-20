@@ -229,6 +229,10 @@ html {
   min-height: 36px;
   height: 36px;
 
+  .v-list-item__icon {
+    height: 20px;
+  }
+
   // i {
   //   margin-top: -5px;
   // }
@@ -284,7 +288,7 @@ html {
 
 //background for fabric on order cards and wardrobe
 .fabric-gradient {
-  background: rgba(255, 255, 255, 0.82) !important;
+  background: rgba(255, 255, 255, 0.8) !important;
   height: 28px;
   width: 100%;
 

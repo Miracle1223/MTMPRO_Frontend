@@ -418,10 +418,7 @@
               </v-list-item-icon>
               <v-list-item-title>Slack Community </v-list-item-title>
             </v-list-item>
-            <v-list-item
-              @click="$router.push('/help/new')"
-              class="mt-1 pl-4 pr-10"
-            >
+            <v-list-item @click="$router.push('/help/new')" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
