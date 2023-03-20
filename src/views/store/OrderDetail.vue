@@ -128,7 +128,7 @@
                   <v-list-item-content class="hover-div cursor-pointer">
                     <div class="d-flex flex-row align-center">
                       <v-icon size="20">mdi-menu-down</v-icon>
-                      <div class="ml-2">In Person</div>
+                      <div class="ml-2">Los Angeles</div>
                     </div>
                   </v-list-item-content>
                 </v-list-item>
