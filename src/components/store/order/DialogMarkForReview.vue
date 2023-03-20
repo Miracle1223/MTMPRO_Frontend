@@ -7,7 +7,7 @@
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card>
+    <v-card class="pa-2">
       <v-card-title class="justify-space-between"
         >Select Garments for Review
         <v-btn icon @click="cancel" small class="ml-3 grey lighten-4">
@@ -15,28 +15,44 @@
         </v-btn>
       </v-card-title>
 
-      <div>
-        <v-card-text class="py-0 my-0 mb-2">
-          Select the garments for review <br />
-          <div class="d-flex align-center mt-2" style="gap: 10px">
-            <span>This will be sent to:</span>
-            <!-- Reviewers -->
-            <div
-              v-for="(reviewer, i) in reviewers"
-              :key="i"
-              class="reviewer-item"
-            >
-              <v-avatar size="30px" v-if="reviewer.avatar">
-                <img alt="Avatar" :src="reviewer.avatar" class="img-optimize" />
-              </v-avatar>
-              <v-avatar v-else>{{ reviewer.noAvatar }}</v-avatar>
-              <span>{{ reviewer.name }}</span>
-            </div>
+      <v-card-subtitle class="caps pt-10 pb-2"
+        ><div class="d-flex align-center">
+          Notified
+          <v-tooltip bottom max-width="200">
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                style="margin-top: -1px"
+                class="ml-2"
+                size="15"
+                color="grey lighten-1"
+                v-on="on"
+                v-bind="attrs"
+                >mdi-information-outline</v-icon
+              > </template
+            >Team members that will be notified when garments are marked for
+            review.</v-tooltip
+          >
+        </div>
+      </v-card-subtitle>
+      <v-card-text class="py-0 pb-6">
+        <div class="d-flex align-center mt-2" style="gap: 12px">
+          <!-- <span>This will be sent to:</span> -->
+          <!-- Reviewers -->
+          <div
+            v-for="(reviewer, i) in reviewers"
+            :key="i"
+            class="reviewer-item"
+          >
+            <v-avatar size="30px" v-if="reviewer.avatar">
+              <img alt="Avatar" :src="reviewer.avatar" class="img-optimize" />
+            </v-avatar>
+            <v-avatar v-else>{{ reviewer.noAvatar }}</v-avatar>
+            <span>{{ reviewer.name }}</span>
           </div>
-        </v-card-text>
-      </div>
+        </div>
+      </v-card-text>
 
-      <v-card-text class="scrollable pt-0 px-7 custom-scroll">
+      <v-card-text class="scrollable mt-n2 pt-0 px-6 custom-scroll">
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
