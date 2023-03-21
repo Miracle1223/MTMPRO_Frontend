@@ -298,6 +298,8 @@ export default {
           .filter((el) => el.action)
           .map((el) => el.id);
         await vm.$http.post("/garment/mark-for-review", {
+          storeId: vm.storeId,
+          orderId: vm.orderId,
           garmentIds,
           createdBy: this.$auth.user.picture,
         });
