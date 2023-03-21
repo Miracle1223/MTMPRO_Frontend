@@ -8,16 +8,16 @@
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
     <v-card class="pa-2">
-      <v-card-title class="justify-space-between"
+      <v-card-title class="justify-space-between pb-6"
         >Select Garments for Review
         <v-btn icon @click="cancel" small class="ml-3 grey lighten-4">
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
 
-      <v-card-subtitle class="caps pt-10 pb-2"
+      <!-- <v-card-subtitle class="caps pt-10 pb-2"
         ><div class="d-flex align-center">
-          Notified
+          Notify
           <v-tooltip bottom max-width="200">
             <template v-slot:activator="{ on, attrs }">
               <v-icon
@@ -33,24 +33,29 @@
             review.</v-tooltip
           >
         </div>
-      </v-card-subtitle>
-      <v-card-text class="py-0 pb-6">
-        <div class="d-flex align-center mt-2" style="gap: 12px">
-          <!-- <span>This will be sent to:</span> -->
-          <!-- Reviewers -->
-          <div
-            v-for="(reviewer, i) in reviewers"
-            :key="i"
-            class="reviewer-item"
-          >
-            <v-avatar size="30px" v-if="reviewer.avatar">
-              <img alt="Avatar" :src="reviewer.avatar" class="img-optimize" />
-            </v-avatar>
-            <v-avatar v-else>{{ reviewer.noAvatar }}</v-avatar>
-            <span>{{ reviewer.name }}</span>
+      </v-card-subtitle> -->
+      <v-card flat class="grey lighten-4 mx-6 py-4">
+        <v-card-text class="pt-2 pb-3">
+          <div class="mb-2">
+            The following users will be notified when garments are marked for
+            review
           </div>
-        </div>
-      </v-card-text>
+          <div class="d-flex align-center mt-4" style="gap: 14px">
+            <!-- Reviewers -->
+            <div
+              v-for="(reviewer, i) in reviewers"
+              :key="i"
+              class="reviewer-item"
+            >
+              <v-avatar size="30px" v-if="reviewer.avatar">
+                <img alt="Avatar" :src="reviewer.avatar" class="img-optimize" />
+              </v-avatar>
+              <v-avatar v-else>{{ reviewer.noAvatar }}</v-avatar>
+              <span>{{ reviewer.name }}</span>
+            </div>
+          </div>
+        </v-card-text>
+      </v-card>
 
       <v-card-text class="scrollable mt-n2 pt-0 px-6 custom-scroll">
         <v-data-table
@@ -126,8 +131,8 @@
             </td>
           </template>
 
-          <template v-slot:[`item.garmentNumber`]="{ item }">
-            <span>{{ item.garmentNumber }}</span>
+          <template v-slot:[`item.garmentNumberField`]="{ item }">
+            <span>{{ item.garment_number }}</span>
           </template>
 
           <!-- Fabrics Info -->
@@ -191,7 +196,7 @@
               class="d-flex align-center"
               :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
             >
-              Mark for review
+              Mark for Review
               <span class="item-count d-flex">{{ selectedCount }}</span>
             </div>
           </div>
@@ -238,7 +243,7 @@ export default {
         },
         {
           text: "",
-          value: "garmentNumber",
+          value: "garmentNumberField",
           sortable: false,
         },
         {
@@ -458,6 +463,7 @@ export default {
 
 <style scoped lang="scss">
 .submit-button::v-deep {
+  border: none !important;
   &.mobile {
     height: fit-content;
     padding: 9px 0 10px;
@@ -470,8 +476,8 @@ export default {
     position: absolute;
     background-image: linear-gradient(
       325deg,
-      rgba(139, 188, 174, 1) 0%,
-      rgba(61, 125, 108, 1) 100%
+      rgb(220, 182, 84) 0%,
+      rgb(163, 125, 29) 100%
     ) !important;
     opacity: 0;
     transition: opacity 0.3s linear;
@@ -479,6 +485,7 @@ export default {
     right: 0;
     bottom: 0;
     left: 0;
+
     border-radius: $btn-border-radius;
     // animation: gradient 5s ease infinite;
     // background-size: 400% 100%;
