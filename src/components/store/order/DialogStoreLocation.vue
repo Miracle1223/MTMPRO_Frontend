@@ -22,15 +22,7 @@
       >
         Save
       </v-btn>
-      <v-btn
-        depressed
-        @click="
-          resetForm();
-          dialog = false;
-        "
-      >
-        Cancel
-      </v-btn>
+      <v-btn depressed @click="$emit('close')">Cancel</v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -46,33 +38,55 @@ export default {
       type: Array,
       default: () => [],
     },
+    storeLocation: {
+      type: Object,
+      default: () => {},
+    },
+    orderId: {
+      type: Number,
+      default: 0,
+    },
+    locationMenu: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
       dialog: false,
       valid: false,
       savingLocation: false,
-      location: null,
-      orderId: null,
+      location: -1,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
+  mounted() {
+    this.updateForm();
+  },
+  watch: {
+    storeLocation() {
+      if (this.storeLocation) {
+        this.updateForm();
+      }
+    },
+    locationMenu() {
+      if (this.locationMenu) {
+        this.savingLocation = false;
+        this.updateForm();
+      }
+    },
+  },
   methods: {
-    open(storeLocation, orderId) {
-      this.dialog = true;
-      this.orderId = orderId;
-      this.resetForm();
-      if (storeLocation) {
-        const index = this.locations.findIndex(
-          (location) => location.id == storeLocation.id
-        );
-        if (index != -1) {
-          this.location = index;
-        } else {
-          this.location = undefined;
-        }
+    updateForm() {
+      const index = this.locations.findIndex(
+        (location) => location.id == this.storeLocation.id
+      );
+      if (index != -1) {
+        this.location = index;
+      } else {
+        this.location = undefined;
       }
     },
     resetForm() {
