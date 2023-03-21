@@ -49,7 +49,7 @@
                   >
                   <v-list-item-content>
                     <div class="d-flex flex-row align-center">
-                      <div>2569</div>
+                      <div>{{ `${storeId}${order.aliasId}` }}</div>
                       <v-btn icon small class="ml-3" @click="copyLink">
                         <v-icon size="18" class="" color="grey"
                           >mdi-link</v-icon
@@ -139,12 +139,14 @@
                   <v-menu
                     offset-y
                     open-on-hover
+                    v-model="locationMenu"
+                    :close-on-content-click="false"
                     transition="slide-y-transition"
                   >
                     <template v-slot:activator="{ on, attrs }">
+                      <!-- @click="changeStoreLocation" -->
                       <v-list-item-content
                         class="hover-div cursor-pointer"
-                        @click="changeStoreLocation"
                         v-on="on"
                         v-bind="attrs"
                       >
@@ -159,7 +161,11 @@
                     <v-card>
                       <store-location-modal
                         ref="storeLocationModal"
+                        :orderId="order.id"
+                        :storeLocation="storeLocation"
                         :locations="locations"
+                        :locationMenu="locationMenu"
+                        @close="locationMenu = false"
                         @updated="updateStoreLocation"
                       ></store-location-modal
                     ></v-card>
@@ -539,6 +545,7 @@ export default {
       measurementTemplates: [],
       curSel: [],
       locations: [],
+      locationMenu: false,
     };
   },
   computed: {
@@ -1579,12 +1586,13 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    changeStoreLocation() {
-      this.$refs.storeLocationModal.open(this.storeLocation, this.order.id);
-    },
+    // changeStoreLocation() {
+    //   this.$refs.storeLocationModal.open();
+    // },
     updateStoreLocation(storeLocation) {
       this.order.storeLocation = storeLocation;
       this.storeLocation = storeLocation;
+      this.locationMenu = false;
     },
     // callMultipleLock(ids) {
     //   this.lockMultipleIds = ids;
