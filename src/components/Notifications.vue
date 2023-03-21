@@ -25,6 +25,13 @@
                     >mdi-circle</v-icon
                   >
                   <v-icon
+                    v-else-if="notie.isRead && notie.readHover"
+                    size="10"
+                    color="grey lighten-2"
+                    style="transition: none"
+                    >mdi-circle</v-icon
+                  >
+                  <v-icon
                     v-else-if="!notie.isRead && notie.readHover"
                     size="16"
                     color="blue"
@@ -37,8 +44,7 @@
                 @click="setRead(notie)"
                 @mouseenter="setHover(notie, true)"
                 @mouseleave="setHover(notie, false)"
-                class="black--text ml-n5 pl-5 cursor-pointer"
-                :class="{ 'font-weight-bold': !notie.isRead }"
+                class="black--text font-weight-bold ml-n5 pl-5 cursor-pointer"
               >
                 {{ notie.type | notieTitle }}
               </div>
@@ -95,6 +101,9 @@
       </div>
 
       <v-divider v-if="notifications.length != i + 1" />
+      <div v-if="!notifications.length">
+        <v-card-text>No notifications</v-card-text>
+      </div>
     </div>
   </v-card>
 </template>

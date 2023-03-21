@@ -314,7 +314,7 @@
                   >mdi-bell</v-icon
                 >
               </span>
-              <v-icon v-else size="17" style="margin-top: 0.1em" class=""
+              <v-icon v-else size="17" style="margin-top: 0.1em"
                 >mdi-bell</v-icon
               >
             </v-btn>

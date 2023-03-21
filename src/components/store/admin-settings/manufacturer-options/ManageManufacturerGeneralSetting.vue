@@ -120,6 +120,63 @@
           </div>
         </div>
       </v-card-text>
+      <v-divider></v-divider>
+      <!-- Conversion -->
+      <v-card-title class="title pt-8 pb-2">Units and Conversion</v-card-title>
+      <v-card-text class="pt-0 mb-12">
+        <div class="pb-0">
+          Optionally strike-out the old measurements and highlight the updated
+          values, when the customers measurements have been modified since the
+          previous order was submitted.
+        </div>
+        <div class="mt-5 d-flex flex-row">
+          <div class="d-flex flex-column" style="min-width: 280px">
+            <v-card-subtitle class="pa-0 caps"
+              >Enter Measurements As</v-card-subtitle
+            >
+            <v-radio-group dense hide-details class="pt-0 mt-2">
+              <v-radio :value="false" label="Inches" color="black"> </v-radio>
+              <v-radio :value="true" label="Centimeters" color="black">
+              </v-radio>
+            </v-radio-group>
+            <div class="mt-7">
+              <v-card-subtitle class="pa-0 caps"
+                >Customer Height Format</v-card-subtitle
+              >
+              <v-radio-group dense hide-details class="pt-0 mt-2">
+                <v-radio
+                  :value="false"
+                  label="Feet and Inches (5' 11&quot;)"
+                  color="black"
+                >
+                </v-radio>
+                <v-radio
+                  :value="true"
+                  label='Total Inches (142")'
+                  color="black"
+                >
+                </v-radio>
+              </v-radio-group>
+            </div>
+          </div>
+          <div class="d-flex flex-column" style="min-width: 280px">
+            <v-card-subtitle class="pa-0 caps"
+              ><v-icon
+                v-if="$vuetify.breakpoint.smAndUp"
+                size="28"
+                color="grey"
+                style="position: absolute; margin-left: -52x; margin-top: -4px"
+                >mdi-arrow-right-thin</v-icon
+              >Print Measurements As</v-card-subtitle
+            >
+            <v-radio-group dense hide-details class="pt-0">
+              <v-radio :value="false" label="Inches" color="black"> </v-radio>
+              <v-radio :value="true" label="Centimeters" color="black">
+              </v-radio>
+            </v-radio-group>
+          </div>
+        </div>
+      </v-card-text>
     </div>
   </v-card>
 </template>
