@@ -58,7 +58,7 @@
             </v-card-text>
             <div class="d-flex flex-row">
               <v-card-text class="pa-0" v-if="notie.type == 1">
-                {{ notie.fromUserName }} has marked order
+                {{ notie.fromUserName }} has marked garments in order
                 {{ notie | notieOrderNumber }} for review.
                 <a
                   href="#"
