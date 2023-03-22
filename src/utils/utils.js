@@ -1,3 +1,5 @@
+import moment from "moment";
+
 const isNotNullish = function (v) {
   return v !== null && v !== undefined;
 };
@@ -811,6 +813,18 @@ const filters = {
   },
   visible(value) {
     return value ? "Show" : "Hide";
+  },
+  notieTitle(value) {
+    if (value == 1) {
+      return "Ready for Review";
+    }
+    return "Notification";
+  },
+  notieDate(value) {
+    return moment(value).format("M/D/YY h:mma");
+  },
+  notieOrderNumber(notie) {
+    return `${notie.storeId}${notie.orderAliasId}`;
   },
 };
 

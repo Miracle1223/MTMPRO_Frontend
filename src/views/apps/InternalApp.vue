@@ -309,11 +309,14 @@
           <!-- <v-tooltip bottom> -->
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-3">
-              <span class="notify-badge">
+              <span class="notify-badge" v-if="hasUnreadNotifications">
                 <v-icon size="17" style="margin-top: 0.1em" class=""
                   >mdi-bell</v-icon
                 >
               </span>
+              <v-icon v-else size="17" style="margin-top: 0.1em"
+                >mdi-bell</v-icon
+              >
             </v-btn>
           </template>
           <Notifications ref="notifications" />
@@ -418,10 +421,7 @@
               </v-list-item-icon>
               <v-list-item-title>Slack Community </v-list-item-title>
             </v-list-item>
-            <v-list-item
-              @click="$router.push('/help/new')"
-              class="mt-1 pl-4 pr-10"
-            >
+            <v-list-item @click="$router.push('/help/new')" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
@@ -601,6 +601,7 @@ import { mapGetters, mapActions } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import DownloadPopup from "@/components/DownloadPopup.vue";
+import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
@@ -728,6 +729,7 @@ export default Vue.extend({
     // });
     if (this.storeId) {
       this.setStore(await this.fetchStore());
+      await this.getStoreNotifications();
     }
     if (this.portalId) {
       this.setPortal(await this.fetchPortal());
@@ -749,9 +751,32 @@ export default Vue.extend({
     };
     this.loadUsetifulScript();
     this.detectAdblocker();
+    this.$socket = getSocket(this.$auth.user.sub);
+    if (this.$socket) {
+      this.$socket.on("connect", () => {
+        console.log("socket connected");
+      });
+      this.$socket.on("review_requested", (data) => {
+        console.log(data);
+        this.addNotification(data);
+      });
+      this.$socket.on("read_updated", (data) => {
+        this.setNotificationRead(data);
+      });
+      this.$socket.on("notification_deleted", (data) => {
+        this.removeNotification(data);
+      });
+    }
   },
   methods: {
-    ...mapActions(["setStore", "setPortal"]),
+    ...mapActions([
+      "setStore",
+      "setPortal",
+      "addNotification",
+      "setNotifications",
+      "setNotificationRead",
+      "removeNotification",
+    ]),
     openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
@@ -834,11 +859,28 @@ export default Vue.extend({
       this.snackbarVisible = false;
     },
     async fetchStore() {
+      const vm = this;
       try {
-        const resp = await this.$http.get("/stores/" + this.storeId);
+        const resp = await vm.$http.get(`/stores/${vm.storeId}`);
         return resp.data;
       } catch (error) {
         return null;
+      }
+    },
+    async getStoreNotifications() {
+      const vm = this;
+      if (!vm.storeId) {
+        return;
+      }
+      try {
+        const resp = await vm.$http.get(`/stores/notifications/${vm.storeId}`);
+        vm.setNotifications(resp.data);
+      } catch (error) {
+        const obj = {
+          message: "Failed to fetch notfications",
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
     async fetchPortal() {
@@ -915,6 +957,7 @@ export default Vue.extend({
       "portalId",
       "portalName",
       "curPortalName",
+      "hasUnreadNotifications",
     ]),
     routerKey() {
       if (this.$route.name === "orders-details") {
@@ -944,8 +987,10 @@ export default Vue.extend({
     async storeId(v) {
       if (v == null) {
         this.setStore(null);
+        this.setNotifications([]);
       } else {
         this.setStore(await this.fetchStore());
+        this.getStoreNotifications();
       }
     },
     async portalId(v) {

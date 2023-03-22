@@ -266,7 +266,8 @@
                     !templateMode &&
                     !previewMode &&
                     !searchFields &&
-                    !secondFabric
+                    !secondFabric &&
+                    !checkForm
                   "
                   @click="secondFabric = !secondFabric"
                   small
@@ -287,6 +288,7 @@
                     !templateMode &&
                     !previewMode &&
                     !searchFields &&
+                    !checkForm &&
                     secondFabric
                   "
                   class="error--text"
@@ -311,7 +313,8 @@
                     cf.header !== 'design photos' &&
                     !templateMode &&
                     !previewMode &&
-                    !searchFields
+                    !searchFields &&
+                    !checkForm
                   "
                 >
                   <template v-slot:activator="{ on, attrs }">

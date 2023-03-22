@@ -839,7 +839,7 @@
               <v-icon size="20">mdi-dots-vertical</v-icon></v-btn
             >
           </template>
-          <v-list v-if="!loadingEDModal" dense>
+          <v-list v-if="!loadingEDModal" dense class="py-1">
             <!-- <v-list-item
                     class="pl-4 pr-10"
                     @click="openDuplicateModal(garment)"
@@ -850,8 +850,8 @@
                     <v-list-item-title>Duplicate</v-list-item-title>
                   </v-list-item> -->
             <v-list-item class="pl-4 pr-10" @click="downloadPdf(garment)">
-              <v-list-item-icon class="mr-3">
-                <v-icon size="19">mdi-tray-arrow-down</v-icon>
+              <v-list-item-icon class="mr-2">
+                <v-icon size="18">mdi-tray-arrow-down</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Download PDF</v-list-item-title>
             </v-list-item>
@@ -860,14 +860,14 @@
               :disabled="garment.garmentStatus === 'locked'"
               class="pl-4 pr-10"
             >
-              <v-list-item-icon class="mr-3">
-                <v-icon size="19" :disabled="garment.garmentStatus === 'locked'"
+              <v-list-item-icon class="mr-2">
+                <v-icon size="18" :disabled="garment.garmentStatus === 'locked'"
                   >mdi-lock-outline</v-icon
                 >
               </v-list-item-icon>
               <v-list-item-title>Lock</v-list-item-title>
             </v-list-item>
-            <v-divider class="my-2"></v-divider>
+            <v-divider class="my-1"></v-divider>
             <v-list-item
               @click="$refs.removeModal.open()"
               :disabled="
@@ -875,10 +875,10 @@
               "
               class="pl-4 pr-10"
             >
-              <v-list-item-icon class="mr-3">
+              <v-list-item-icon class="mr-2">
                 <v-icon
                   color="error"
-                  size="18"
+                  size="17"
                   :disabled="
                     garment.garmentStatus === 'locked' && $auth.isStoreUser
                   "
@@ -918,7 +918,7 @@
         <span v-if="garment.form && garment.form.manufacturer"
           >{{ garment.form.manufacturer.showName }}
           <!-- <span class="text-sep" v-if="garment.garmentNumber">·</span> -->
-          <span v-if="garment.garmentNumber" class="ml-2">#</span>
+          <span v-if="garment.garmentNumber" class="ml-1">#</span>
         </span>
         <span
           v-else-if="garment.garmentStatus === 'locked' && garment.lockedData"
@@ -1023,7 +1023,7 @@
           >
             <!-- details none -->
             <v-icon
-              size="19"
+              size="18"
               color="grey"
               v-if="
                 garment.statusDesign === 'NEW' ||
@@ -1083,7 +1083,7 @@
           >
             <!-- measurements none -->
             <v-icon
-              size="19"
+              size="18"
               v-if="
                 isMasterMeasurementAvailable.toLowerCase() === 'none' ||
                 !isMeasurementSaved
@@ -2738,6 +2738,7 @@ export default {
         orderId: vm.order.id,
         noOfDuplicates: param.noOfItems,
         cardOrder: param.data.cardOrder,
+        isDifferentFabric: param.isDifferentFabric,
       };
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);
@@ -2928,13 +2929,12 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.theme--light.v-icon,
 .theme--light.v-btn.v-btn--icon {
   color: rgba(0, 0, 0, 0.42);
 }
 .fabric-icon::v-deep {
   .v-icon {
-    opacity: 0.4 !important;
+    opacity: 0.42 !important;
   }
   &.v-btn--disabled .v-icon {
     opacity: 0.2 !important;
@@ -2985,7 +2985,6 @@ export default {
 .v-autocomplete__content {
   .v-list::v-deep {
     .v-list-item {
-      min-height: 38px;
       .v-list-item__title {
         padding: 0;
         font-size: 0.875rem;
@@ -3003,10 +3002,11 @@ export default {
 .handle {
   cursor: move;
   text-shadow: black 0px 1px 0px;
-  opacity: 0.5;
+  opacity: 0.7;
   transition: all 0.2s ease;
   position: absolute;
 }
+
 .default-image::v-deep .v-image__image {
   background-size: 500px !important;
   background-repeat: repeat !important;

@@ -21,6 +21,7 @@ export default new Vuex.Store({
     ongoingCustomer: null,
 
     parentGarInfo: null,
+    notifications: [],
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -47,6 +48,63 @@ export default new Vuex.Store({
     setParentGarInfo(state, info) {
       state.parentGarInfo = info;
     },
+    clearNotifications(state) {
+      state.notifications = [];
+    },
+    setNotifications(state, notifications) {
+      state.notifications = notifications.map((el) => ({
+        ...el,
+        readHover: false,
+        promptDelete: false,
+      }));
+    },
+    addNotification(state, newNotification) {
+      const notification = state.notifications.find(
+        (el) => el.id == newNotification.id
+      );
+      if (notification) {
+        notification.type = newNotification.type;
+        notification.other = newNotification.other;
+        notification.fromUserId = newNotification.fromUserId;
+        notification.toUserId = newNotification.toUserId;
+        notification.isRead = newNotification.isRead;
+        notification.createdDate = newNotification.createdDate;
+        notification.updatedDate = newNotification.updatedDate;
+        notification.fromUserName = newNotification.fromUserName;
+        notification.readHover = false;
+        notification.promptDelete = false;
+      } else {
+        state.notifications.unshift({
+          ...newNotification,
+          readHover: false,
+          promptDelete: false,
+        });
+      }
+    },
+    removeNotification(state, notificationId) {
+      const index = state.notifications.findIndex(
+        (el) => el.id == notificationId
+      );
+      if (index != -1) {
+        state.notifications.splice(index, 1);
+      }
+    },
+    setNotificationHover(state, { notificationId, hover }) {
+      const notification = state.notifications.find(
+        (el) => el.id == notificationId
+      );
+      if (notification) {
+        notification.readHover = hover;
+      }
+    },
+    setNotificationRead(state, { notificationId, isRead }) {
+      const notification = state.notifications.find(
+        (el) => el.id == notificationId
+      );
+      if (notification) {
+        notification.isRead = isRead;
+      }
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -70,6 +128,21 @@ export default new Vuex.Store({
     setPortal(context, portal) {
       context.commit("setPortal", portal);
     },
+    addNotification(context, newNotification) {
+      context.commit("addNotification", newNotification);
+    },
+    setNotifications(context, notifications) {
+      context.commit("setNotifications", notifications);
+    },
+    setNotificationHover(context, data) {
+      context.commit("setNotificationHover", data);
+    },
+    setNotificationRead(context, data) {
+      context.commit("setNotificationRead", data);
+    },
+    removeNotification(context, notificationId) {
+      context.commit("removeNotification", notificationId);
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
@@ -89,6 +162,9 @@ export default new Vuex.Store({
     isMfrLimited: (state) => state.store && state.store.isMfrLimited,
     isMultiStoreEnabled: (state) =>
       state.store && state.store.isMultiStoreEnabled,
+    isReviewProcess: (state) => state.store && state.store.isReviewProcess,
+    isUseReviewProcess: (state) =>
+      state.store && state.store.isUseReviewProcess,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     curPortalName: (state) =>
       state.portal && state.portal.manufacturer
@@ -104,6 +180,11 @@ export default new Vuex.Store({
     // manufacturer
     portalId: (state) => state.portalId,
     portal: (state) => state.portal,
+
+    // notifications
+    notifications: (state) => state.notifications,
+    hasUnreadNotifications: (state) =>
+      state.notifications.some((el) => !el.isRead),
   },
   modules: {
     customer,

@@ -19,6 +19,7 @@
                   <v-list-item-content>
                     <div>
                       <router-link
+                        v-if="customer"
                         class="hover-link"
                         :to="'../../customers/' + customer.id"
                         >{{ customer | name }}</router-link
@@ -48,7 +49,7 @@
                   >
                   <v-list-item-content>
                     <div class="d-flex flex-row align-center">
-                      <div>2569</div>
+                      <div>{{ `${storeId}${order.aliasId}` }}</div>
                       <v-btn icon small class="ml-3" @click="copyLink">
                         <v-icon size="18" class="" color="grey"
                           >mdi-link</v-icon
@@ -127,7 +128,7 @@
                   <v-list-item-content class="hover-div cursor-pointer">
                     <div class="d-flex flex-row align-center">
                       <v-icon size="20">mdi-menu-down</v-icon>
-                      <div class="ml-2">In Person</div>
+                      <div class="ml-2">Los Angeles</div>
                     </div>
                   </v-list-item-content>
                 </v-list-item>
@@ -138,25 +139,33 @@
                   <v-menu
                     offset-y
                     open-on-hover
+                    v-model="locationMenu"
+                    :close-on-content-click="false"
                     transition="slide-y-transition"
                   >
                     <template v-slot:activator="{ on, attrs }">
+                      <!-- @click="changeStoreLocation" -->
                       <v-list-item-content
                         class="hover-div cursor-pointer"
-                        @click="changeStoreLocation"
                         v-on="on"
                         v-bind="attrs"
                       >
                         <div class="d-flex flex-row align-center">
                           <v-icon size="20">mdi-menu-down</v-icon>
-                          <div class="ml-2">{{ storeLocation.location }}</div>
+                          <div class="ml-2">
+                            {{ storeLocation && storeLocation.location }}
+                          </div>
                         </div>
                       </v-list-item-content>
                     </template>
                     <v-card>
                       <store-location-modal
                         ref="storeLocationModal"
+                        :orderId="order.id"
+                        :storeLocation="storeLocation"
                         :locations="locations"
+                        :locationMenu="locationMenu"
+                        @close="locationMenu = false"
                         @updated="updateStoreLocation"
                       ></store-location-modal
                     ></v-card>
@@ -279,10 +288,11 @@
               </v-btn>
               <!-- Send for Review -->
               <v-btn
-                :loading="loadingsubmitOrderModal"
+                v-if="isReviewProcess && garmentCards.length"
+                :loading="loadingReviewOrderModal"
                 depressed
                 class="primary--text ml-auto mr-2"
-                @click="openSOModal"
+                @click="openMarkForReviewModal"
                 :block="$vuetify.breakpoint.xs"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
@@ -330,7 +340,7 @@
       style="background: rgba(0, 0, 0, 0.016); min-height: calc(100vh - 347px)"
     >
       <v-container>
-        <div style="padding-top: 32px; padding-left: 18px; padding-right: 18px">
+        <div style="padding-top: 36px; padding-left: 18px; padding-right: 18px">
           <div class="card-container">
             <!-- Empty card -->
             <v-col
@@ -343,11 +353,10 @@
                 flat
                 class="empty-card d-flex align-center justify-center"
                 @click="$refs.addGarmentModal.open()"
-                :ripple="{ class: 'black--text' }"
-                style="margin-left: -4px"
+                :ripple="{ class: 'primary--text text-lighten-2' }"
               >
                 <div class="d-block text-center">
-                  <v-icon size="40" color="primary lighten-3">mdi-plus</v-icon>
+                  <v-icon size="40">mdi-plus</v-icon>
                   <v-card-text class="pt-0 primary--text"
                     >Add Garments</v-card-text
                   >
@@ -430,6 +439,14 @@
         @linked-applied="openEMModal(curSel, 'master-set', true)"
         ref="addMeasurementsModal"
       />
+      <!-- mark for review modal -->
+      <mark-for-modal
+        :submitOrderData="submitOrderData"
+        :customer="customer"
+        :orderId="orderId"
+        @updateCard="updateCard"
+        ref="markForReviewModal"
+      />
     </v-container>
   </div>
 </template>
@@ -448,6 +465,7 @@ import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import { openSupportSite } from "@/utils/supportSite";
 import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
+import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
 import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
 import {
   TiptapVuetify,
@@ -472,6 +490,7 @@ export default {
   mixins: [mixin],
   components: {
     OrderCard,
+    MarkForModal,
     AddGarmentModal,
     AddOrderMeasurementsModal,
     EditMeasurementModal,
@@ -510,6 +529,7 @@ export default {
       measurementSavedData: [],
       loadingEMModal: false,
       loadingsubmitOrderModal: false,
+      loadingReviewOrderModal: false,
       hardreload: true,
       linearLoading: 0,
       loadCards: false,
@@ -525,10 +545,16 @@ export default {
       measurementTemplates: [],
       curSel: [],
       locations: [],
+      locationMenu: false,
     };
   },
   computed: {
-    ...mapGetters(["ongoingCustomer", "storeId", "isMultiStoreEnabled"]),
+    ...mapGetters([
+      "ongoingCustomer",
+      "storeId",
+      "isMultiStoreEnabled",
+      "isReviewProcess",
+    ]),
   },
   methods: {
     openSupportSite,
@@ -1401,6 +1427,12 @@ export default {
       this.loadingsubmitOrderModal = false;
       this.$refs.submitOrderModal.open();
     },
+    async openMarkForReviewModal() {
+      this.loadingReviewOrderModal = true;
+      await this.fetchSubmitOrderModalData();
+      this.loadingReviewOrderModal = false;
+      this.$refs.markForReviewModal.open();
+    },
     async fetchSubmitOrderModalData() {
       const vm = this;
       vm.submitOrderData = [];
@@ -1554,12 +1586,13 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    changeStoreLocation() {
-      this.$refs.storeLocationModal.open(this.storeLocation, this.order.id);
-    },
+    // changeStoreLocation() {
+    //   this.$refs.storeLocationModal.open();
+    // },
     updateStoreLocation(storeLocation) {
       this.order.storeLocation = storeLocation;
       this.storeLocation = storeLocation;
+      this.locationMenu = false;
     },
     // callMultipleLock(ids) {
     //   this.lockMultipleIds = ids;
@@ -1673,36 +1706,52 @@ export default {
     display: block;
     width: 100%;
     height: 100%;
-    min-height: 260px;
-    border-radius: $border-radius-root;
-    padding: 12px;
+    min-height: 292px;
+    border-radius: $card-border-radius;
+    // padding: 12px;
+
+    //ghost background
+    background: linear-gradient(
+      135deg,
+      #d5d5d5 7.14%,
+      transparent 7.14%,
+      transparent 50%,
+      #d5d5d5 50%,
+      #d5d5d5 57.14%,
+      transparent 57.14%,
+      transparent 100%
+    );
+    background-size: 9.9px 9.9px;
   }
 }
 
 .empty-card {
-  height: 260px;
-  border: 2px dashed rgba(0, 0, 0, 0.107);
+  height: 286px;
+  max-width: 330px;
+  border: 1px dashed;
+  border-color: var(--v-primary-base);
   stroke-dashoffset: 2px;
   border-radius: 6px;
   cursor: pointer;
-  background: rgba(0, 0, 0, 0.014);
-  transition: all 0.2s ease;
+  background: rgba(0, 0, 0, 0.022);
+  transition: all 0s;
 
-  // .v-icon {
-  // color: rgba(0,0,0,.014);
-  //   transition: all 0.3s ease;
-  // }
+  .v-icon {
+    color: var(--v-primary-base);
+    transition: all 0s;
+  }
   // div {
   //   color: #999;
   // }
 
   &:hover {
     // border-color: hsla(0, 0%, 0%, 0.2);
-    background: rgba(0, 0, 0, 0.04);
+    background: rgba(0, 0, 0, 0.038);
+    // border-color: var(--v-primary-lighten2);
 
-    // .v-icon {
-    //   color: rgba(0,0,0,.1);
-    // }
+    .v-icon {
+      color: var(--v-primary-base);
+    }
     // div {
     //   color: #888;
     // }

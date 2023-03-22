@@ -3,7 +3,12 @@
     <v-card>
       <v-card-title>Clone Garment</v-card-title>
       <v-card-text class="pt-0">
-        <v-radio-group dense class="mt-0 ml-n1" hide-details>
+        <v-radio-group
+          v-model="isDifferentFabric"
+          dense
+          hide-details
+          class="mt-0 ml-n1"
+        >
           <v-radio
             tabindex="1"
             label="Different Fabric"
@@ -67,6 +72,7 @@ export default {
       selectedItems: 1,
       isOpen: false,
       infoForDuplicate: null,
+      isDifferentFabric: true,
     };
   },
   computed: {
@@ -92,6 +98,7 @@ export default {
       const payload = {
         data: this.infoForDuplicate,
         noOfItems: this.selectedItems,
+        isDifferentFabric: this.isDifferentFabric,
       };
       this.$emit("duplicateGarments", payload);
       this.close();

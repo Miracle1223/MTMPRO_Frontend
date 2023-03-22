@@ -25,6 +25,7 @@ Vue.use(TiptapVuetifyPlugin, {
 
 import { Auth0Plugin } from "./auth";
 Vue.prototype.$http = http;
+Vue.prototype.$socket = null;
 
 Vue.use(Auth0Plugin, {
   domain: process.env.VUE_APP_DOMAIN,
@@ -67,7 +68,6 @@ Vue.use(Auth0Plugin, {
 });
 
 Vue.config.productionTip = false;
-
 new Vue({
   router,
   store,
