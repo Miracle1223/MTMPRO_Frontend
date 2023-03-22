@@ -167,7 +167,7 @@ export default {
         );
         this.$emit("fetch-data", this.garmentId);
         const obj = {
-          message: "Workflow history updated",
+          message: "Status updated",
           color: "info",
         };
         this.$root.openSnackbar(obj);
