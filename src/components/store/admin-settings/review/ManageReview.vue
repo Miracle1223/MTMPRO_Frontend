@@ -127,6 +127,7 @@ export default {
   },
   watch: {
     isUseReviewProcess(v) {
+      console.log(v);
       this.isUse = v;
     },
   },
@@ -139,6 +140,13 @@ export default {
           isUseReviewProcess: vm.isUse,
         });
         vm.setStore(await vm.fetchStore());
+        const obj = {
+          message: vm.isUse
+            ? "Review Process enabled"
+            : "Review Process disabled",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
