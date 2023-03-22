@@ -36,24 +36,62 @@
       </v-card-subtitle> -->
       <v-card flat class="grey lighten-4 mx-6 py-4">
         <v-card-text class="pt-2 pb-3">
-          <div class="mb-2">
-            The following users will be notified when garments are marked for
-            review
-          </div>
-          <div class="d-flex align-center mt-4" style="gap: 14px">
-            <!-- Reviewers -->
-            <div
-              v-for="(reviewer, i) in reviewers"
-              :key="i"
-              class="reviewer-item"
-            >
-              <v-avatar size="30px" v-if="reviewer.avatar">
-                <img alt="Avatar" :src="reviewer.avatar" class="img-optimize" />
-              </v-avatar>
-              <v-avatar v-else>{{ reviewer.noAvatar }}</v-avatar>
-              <span>{{ reviewer.name }}</span>
+          <template v-if="reviewers.length">
+            <div class="mb-2">
+              The following users will be notified when garments are marked for
+              review
             </div>
-          </div>
+            <div class="d-flex align-center mt-4" style="gap: 14px">
+              <!-- Reviewers -->
+              <div
+                v-for="(reviewer, i) in reviewers"
+                :key="i"
+                class="reviewer-item"
+              >
+                <v-avatar size="30px" v-if="reviewer.avatar">
+                  <img
+                    alt="Avatar"
+                    :src="reviewer.avatar"
+                    class="img-optimize"
+                  />
+                </v-avatar>
+                <v-avatar v-else>{{ reviewer.noAvatar }}</v-avatar>
+                <span>{{ reviewer.name }}</span>
+              </div>
+            </div>
+          </template>
+          <template
+            v-else-if="
+              !reviewers.length &&
+              ($auth.isStoreOwner || $auth.isStoreAdmin || $auth.isGlobalAdmin)
+            "
+          >
+            <div>
+              Add users to be notified when garments are marked for review.
+            </div>
+            <div class="mt-2">
+              <router-link target="_blank" to="/admin-settings?tab=review"
+                >Go to review settings</router-link
+              >
+              <v-icon size="16" color="grey" class="ml-1"
+                >mdi-open-in-new</v-icon
+              >
+            </div>
+          </template>
+          <template v-else-if="!reviewers.length && $auth.isStoreUser">
+            <div>
+              An administrator must update the settings to notify users when
+              garments are marked for review.
+            </div>
+            <div class="mt-2">
+              <router-link target="_blank" to="/admin-settings?tab=review"
+                >Review Process settings</router-link
+              >
+              <v-icon size="16" color="grey" class="ml-1"
+                >mdi-open-in-new</v-icon
+              >
+            </div>
+          </template>
         </v-card-text>
       </v-card>
 
