@@ -301,6 +301,8 @@
           left
           bottom
           offset-y
+          persistent
+          v-model="notificationMenu"
           v-if="$auth.isAuthenticated"
           nudge-bottom="12"
           :close-on-content-click="false"
@@ -319,7 +321,7 @@
               >
             </v-btn>
           </template>
-          <Notifications ref="notifications" />
+          <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
@@ -717,6 +719,7 @@ export default Vue.extend({
       },
     ],
     drawer: false,
+    notificationMenu: false,
     messages: [],
     objects: [],
   }),

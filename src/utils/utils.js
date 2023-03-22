@@ -821,6 +821,15 @@ const filters = {
     return "Notification";
   },
   notieDate(value) {
+    const today = moment().startOf("day");
+    const yesterday = moment().subtract(1, "days").startOf("day");
+    const curDate = moment(value);
+
+    if (curDate.isSame(today, "d")) {
+      return `Today ${curDate.format("h:mma")}`;
+    } else if (curDate.isSame(yesterday, "d")) {
+      return `Yesterday ${curDate.format("h:mma")}`;
+    }
     return moment(value).format("M/D/YY h:mma");
   },
   notieOrderNumber(notie) {
