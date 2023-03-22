@@ -1362,3 +1362,7 @@ nav.v-navigation-drawer {
 .hide-overflow-x {
   overflow-x: hidden;
 }
+
+.v-menu__content:has(.notification-menu) {
+  max-width: none !important;
+}

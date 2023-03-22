@@ -1,5 +1,5 @@
 <template>
-  <v-card max-width="400">
+  <v-card max-width="400" min-width="400" width="400" class="notification-menu">
     <!-- Item -->
     <div v-for="(notie, i) in notifications" :key="notie.id">
       <div class="pl-8 pr-6 pt-3 pb-5">
@@ -101,9 +101,9 @@
       </div>
 
       <v-divider v-if="notifications.length != i + 1" />
-      <div v-if="!notifications.length">
-        <v-card-text>No notifications</v-card-text>
-      </div>
+    </div>
+    <div v-if="!notifications.length">
+      <v-card-text>No notifications</v-card-text>
     </div>
   </v-card>
 </template>

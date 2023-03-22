@@ -169,8 +169,12 @@
             </td>
           </template>
 
-          <template v-slot:[`item.garmentNumberField`]="{ item }">
-            <span>{{ item.garment_number }}</span>
+          <template v-slot:[`item.garmentTypeName`]="{ item }">
+            <span>{{ item.garmentTypeName }}</span>
+          </template>
+
+          <template v-slot:[`item.garmentNumber`]="{ item }">
+            <span>{{ item.garmentNumber }}</span>
           </template>
 
           <!-- Fabrics Info -->
@@ -281,7 +285,7 @@ export default {
         },
         {
           text: "",
-          value: "garmentNumberField",
+          value: "garmentNumber",
           sortable: false,
         },
         {

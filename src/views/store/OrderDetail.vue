@@ -142,6 +142,7 @@
                     v-model="locationMenu"
                     :close-on-content-click="false"
                     transition="slide-y-transition"
+                    content-class="notification-menu"
                   >
                     <template v-slot:activator="{ on, attrs }">
                       <!-- @click="changeStoreLocation" -->
@@ -288,7 +289,9 @@
               </v-btn>
               <!-- Send for Review -->
               <v-btn
-                v-if="isReviewProcess && garmentCards.length"
+                v-if="
+                  isReviewProcess && isUseReviewProcess && garmentCards.length
+                "
                 :loading="loadingReviewOrderModal"
                 depressed
                 class="primary--text ml-auto mr-2"
@@ -553,6 +556,7 @@ export default {
       "ongoingCustomer",
       "storeId",
       "isMultiStoreEnabled",
+      "isUseReviewProcess",
       "isReviewProcess",
     ]),
   },
@@ -1468,7 +1472,7 @@ export default {
           obj["fabric_source2"] = el.fabric_source2;
           obj["fabric_source_id2"] = el.fabric_source_id2;
           obj["fabric_number2"] = el.fabric_number2;
-          obj["fabric_length2"] = el.fabric_length;
+          obj["fabric_length2"] = el.fabric_length2;
 
           obj["garmentImage"] = el.garmentImage;
           obj["garmentStatus"] = el.garmentStatus;

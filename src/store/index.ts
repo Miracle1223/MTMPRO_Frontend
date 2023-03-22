@@ -103,6 +103,7 @@ export default new Vuex.Store({
       );
       if (notification) {
         notification.isRead = isRead;
+        notification.readHover = false;
       }
     },
   },
