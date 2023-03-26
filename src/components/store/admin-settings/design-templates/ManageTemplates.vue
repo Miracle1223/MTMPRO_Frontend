@@ -60,33 +60,30 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
-              depressed
-              class="mr-2 primary--text"
+              elevation="1"
+              class="mr-2"
               @click="EditTemplate(item)"
               :loading="btnloader === item.id"
             >
-              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-              Edit
+              <v-icon size="15" left color="primary">mdi-pencil</v-icon>
+              Edit Style
             </v-btn>
             <v-btn
               small
-              depressed
-              class="mr-2 primary--text"
+              elevation="1"
+              class="mr-2"
               id="manage-Template-Name"
               @click="RenameTemplate(item)"
             >
-              Rename
+              <v-icon size="15" left color="primary" style="margin-right: 2px"
+                >mdi-cursor-text</v-icon
+              >Rename
             </v-btn>
-            <v-btn
-              small
-              depressed
-              class="mr-2 primary--text"
-              @click="copyTemplate(item)"
-            >
+            <v-btn small elevation="1" class="mr-2" @click="copyTemplate(item)">
               <!-- <v-icon size="15" class="mr-2" color="primary"
                 >mdi-content-copy</v-icon
               > -->
-              Copy
+              Clone
             </v-btn>
             <v-btn
               small

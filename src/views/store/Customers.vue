@@ -126,6 +126,9 @@
           <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate | twoformatyear1 }}</span>
           </template>
+          <template v-slot:[`item.lastOrderNo`]="{ item }">
+            {{ `${storeId}${item.aliasId}` }}
+          </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
             <a :href="'mailto:' + item.email">
               {{ item.email }}
@@ -194,10 +197,16 @@ export default {
       search: "",
       headers: [
         { text: "Name", value: "userName", sortable: true },
-        { text: "Last Order", value: "lastOrderDate", sortable: true },
+        {
+          text: "Last Order",
+          value: "lastOrderDate",
+          sortable: true,
+          width: "100px",
+        },
+        { text: "Last Order #", value: "lastOrderNo", sortable: true },
         { text: "Email", value: "userEmail", sortable: false },
         { text: "Primary Number", value: "userPhone", sortable: false },
-        { value: "action", sortable: false },
+        { value: "action", sortable: false, width: "1%" },
       ],
       selectedTags: [],
       tags: [],
