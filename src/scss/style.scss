@@ -1159,7 +1159,7 @@ nav.v-navigation-drawer {
   color: var(--v-primary-darken1);
 
   i {
-    color: var(--v-primary-base);
+    color: var(--v-primary-darken1);
   }
 
   // border: 1px solid rgba(0, 0, 0, .08); //.08
@@ -1207,6 +1207,11 @@ nav.v-navigation-drawer {
 //light button hover darken
 .theme--light.v-btn:hover::before {
   opacity: 0.03; //.04
+}
+
+//icon hover
+.theme--light.v-btn.v-btn--icon:hover::before {
+  opacity: 0.08;
 }
 
 //primary button hover lighten

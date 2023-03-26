@@ -50,11 +50,23 @@
                   <v-list-item-content>
                     <div class="d-flex flex-row align-center">
                       <div>{{ `${storeId}${order.aliasId}` }}</div>
-                      <v-btn icon small class="ml-3" @click="copyLink">
-                        <v-icon size="18" class="" color="grey"
-                          >mdi-link</v-icon
+                      <v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-btn
+                            icon
+                            small
+                            class="ml-3"
+                            @click="copyLink"
+                            v-on="on"
+                            v-bind="attrs"
+                          >
+                            <v-icon size="18" class="" color="grey"
+                              >mdi-link</v-icon
+                            >
+                          </v-btn></template
                         >
-                      </v-btn>
+                        <span>Copy link to order</span>
+                      </v-tooltip>
                     </div>
                   </v-list-item-content>
                 </v-list-item>
@@ -122,8 +134,22 @@
               <!-- Location -->
               <v-list v-if="isMultiStoreEnabled" dense class="list-table py-0">
                 <v-list-item>
-                  <v-list-item-content class="font-weight-bold"
-                    >Origin Store</v-list-item-content
+                  <v-list-item-content class="font-weight-bold">
+                    <div class="d-flex flex-row align-center">
+                      Origin Store<v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                            class="ml-2"
+                            size="15"
+                            color="grey lighten-1"
+                            v-on="on"
+                            v-bind="attrs"
+                            >mdi-information-outline</v-icon
+                          > </template
+                        >For internal reference only. This is the store location
+                        where the order was created.</v-tooltip
+                      >
+                    </div></v-list-item-content
                   >
                   <v-list-item-content class="hover-div cursor-pointer">
                     <div class="d-flex flex-row align-center">
@@ -133,8 +159,24 @@
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item>
-                  <v-list-item-content class="font-weight-bold"
-                    >Ship To</v-list-item-content
+                  <v-list-item-content class="font-weight-bold">
+                    <div class="d-flex flex-row align-center">
+                      Ship To<v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                            class="ml-2"
+                            size="15"
+                            color="grey lighten-1"
+                            v-on="on"
+                            v-bind="attrs"
+                            >mdi-information-outline</v-icon
+                          > </template
+                        >This is the store location that the garment will be
+                        shipped to. This information is sent to the
+                        manufacturer, and is included on each garment PDF in
+                        this order.
+                      </v-tooltip>
+                    </div></v-list-item-content
                   >
                   <v-menu
                     offset-y
@@ -320,7 +362,7 @@
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
                 <v-icon size="18" left>mdi-send-variant-outline</v-icon>
-                Submit Garments
+                Send to Production
               </v-btn>
             </div>
           </v-card-text>

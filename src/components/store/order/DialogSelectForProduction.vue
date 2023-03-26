@@ -9,7 +9,7 @@
   >
     <v-card>
       <v-card-title class="justify-space-between"
-        >Select Garments for Production
+        >Send to Production
         <v-btn icon @click="cancel" small class="ml-3 grey lighten-4">
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
