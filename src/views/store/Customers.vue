@@ -17,8 +17,7 @@
           <v-icon dark left size="17">mdi-plus</v-icon>Add Customer
         </v-btn>
         <v-btn
-          depressed
-          class="primary--text"
+          elevation="1"
           @click="$refs.DialogCustomerQuickAdd.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : 'mb-3'"
@@ -141,12 +140,12 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
-              depressed
+              elevation="1"
               :to="'/customers/' + item.id + '?tab=orders'"
-              class="float-right primary--text"
+              class="float-right"
             >
               <!-- <v-icon size="18" left>mdi-account</v-icon> -->
-              View Profile
+              View Customer
             </v-btn>
           </template>
         </v-data-table>

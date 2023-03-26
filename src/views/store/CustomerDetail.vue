@@ -1,26 +1,5 @@
 <template>
   <div>
-    <v-card-text class="py-2 breadcrumb justify-center">
-      <v-container
-        class="py-0"
-        :class="
-          $vuetify.breakpoint.mdAndUp
-            ? 'px-9'
-            : $vuetify.breakpoint.xs
-            ? 'px-0'
-            : ''
-        "
-      >
-        <router-link class="customer-name text--link" :to="'../../customers'"
-          >Customers</router-link
-        >
-        <v-icon size="16" class="mx-1" color="grey lighten-2"
-          >mdi-slash-forward</v-icon
-        >
-        <span>{{ customer | name }}</span>
-      </v-container>
-    </v-card-text>
-
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->

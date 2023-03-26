@@ -5,6 +5,7 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
+    transition="dialog-bottom-transition"
   >
     <v-card id="design-modal">
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -184,49 +185,69 @@
             </div>
 
             <!-- Check Missing Fields Button -->
-            <v-btn
-              v-if="!templateMode"
-              style="margin-top: 8px"
-              :style="checkForm ? 'margin-left:-2px' : ''"
-              :outlined="checkForm"
-              depressed
-              small
-              :color="checkForm ? 'primary' : ''"
-              @click="checkForm = !checkForm"
-            >
-              <!-- Completion Icon -->
-              <div class="d-flex align-center justify-center mr-2">
-                <v-tooltip bottom>
-                  <template v-slot:activator="{ on }">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on }">
+                <!-- <v-switch
+                  dense
+                  inset
+                  class="py-0 mt-3 mb-0"
+                  v-model="checkForm"
+                  color="primary darken-1"
+                >
+                  <template v-slot:label>
+                    <div class="ml-n1 d-flex align-center">
+                      <v-icon
+                        size="16"
+                        :color="
+                          !checkFormRequired
+                            ? 'success lighten-1'
+                            : 'error lighten-1'
+                        "
+                        style="z-index: 2"
+                      >
+                        {{
+                          !checkFormRequired ? "mdi-check-circle" : "mdi-alert"
+                        }}
+                      </v-icon>
+                      <div class="ml-2">Check Fields</div>
+                    </div></template
+                  ></v-switch
+                > -->
+                <v-btn
+                  v-if="!templateMode"
+                  style="margin-top: 8px"
+                  :style="checkForm ? 'margin-left:-2px' : ''"
+                  :text="!checkForm"
+                  small
+                  :outlined="checkForm"
+                  :color="checkForm ? 'primary' : ''"
+                  @click="checkForm = !checkForm"
+                  v-on="on"
+                >
+                  <!-- Completion Icon -->
+                  <div class="d-flex align-center justify-center mr-2">
                     <v-icon
-                      size="15"
+                      size="16"
                       :color="
                         !checkFormRequired
                           ? 'success lighten-1'
                           : 'error lighten-1'
                       "
                       style="z-index: 2"
-                      v-on="on"
                     >
                       {{
                         !checkFormRequired ? "mdi-check-circle" : "mdi-alert"
                       }}
                     </v-icon>
-                    <!-- <v-icon
-                      size="17"
-                      color="white"
-                      :class="checkFormRequired ? 'glow-red' : 'glow-green'"
-                      class="glow-green"
-                      style="position: absolute"
-                      >mdi-circle
-                    </v-icon> -->
-                  </template>
-                  <span v-if="!checkFormRequired">Required fields filled</span>
-                  <span v-else>Required fields missing</span>
-                </v-tooltip>
-              </div>
-              <span class="primary--text">Check Fields</span>
-            </v-btn>
+                  </div>
+                  Check Fields
+                </v-btn>
+              </template>
+              <span v-if="!checkFormRequired"
+                >All required fields are filled</span
+              >
+              <span v-else>Required fields missing</span>
+            </v-tooltip>
           </div>
           <!-- List -->
           <div class="scrollbox custom-scroll" ref="scrollbox">
@@ -271,12 +292,11 @@
                   "
                   @click="secondFabric = !secondFabric"
                   small
-                  text
-                  class="primary--text"
+                  elevation="1"
                   style="margin-top: -7px"
                 >
                   <v-icon size="15" class="mr-1" left>mdi-plus</v-icon>Add
-                  Another Fabric</v-btn
+                  Second Fabric</v-btn
                 >
 
                 <!-- remove button -->
@@ -322,8 +342,7 @@
                       v-bind="attrs"
                       v-on="on"
                       small
-                      outlined
-                      class="primary--text"
+                      elevation="1"
                       style="margin-top: -7px"
                       id="template-button"
                     >
@@ -332,17 +351,17 @@
                     </v-btn>
                   </template>
                   <v-sheet v-if="templates && templates.length">
-                    <div class="pa-2">
+                    <div>
                       <form autocomplete="off">
                         <v-text-field
                           v-model="searchTemplates"
                           autofocus
-                          dense
                           clearable
                           hide-details
-                          outlined
+                          solo
+                          flat
                           prepend-inner-icon="mdi-magnify"
-                          placeholder="Search Templates"
+                          placeholder="Search"
                         ></v-text-field>
                       </form>
                     </div>

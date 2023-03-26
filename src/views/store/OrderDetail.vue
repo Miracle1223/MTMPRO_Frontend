@@ -259,8 +259,7 @@
               <v-btn
                 v-if="garForMeasurement.length"
                 @click="$refs.addOrderMeasurements.open()"
-                depressed
-                class="primary--text"
+                elevation="1"
                 :class="
                   $vuetify.breakpoint.xs
                     ? 'd-block mb-3 w-100'
@@ -287,6 +286,7 @@
                 <span v-if="$vuetify.breakpoint.smAndUp">Delete Order</span
                 ><span v-else>Delete</span>
               </v-btn>
+              <v-spacer></v-spacer>
               <!-- Send for Review -->
               <v-btn
                 v-if="
@@ -294,14 +294,13 @@
                 "
                 :loading="loadingReviewOrderModal"
                 depressed
-                class="primary--text ml-auto mr-2"
+                class="mr-2"
                 @click="openMarkForReviewModal"
                 :block="$vuetify.breakpoint.xs"
+                elevation="1"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
-                <v-icon size="18" color="primary" left
-                  >mdi-clipboard-check-outline</v-icon
-                >
+                <v-icon size="18" left>mdi-clipboard-check-outline</v-icon>
                 Mark for Review
               </v-btn>
               <!-- Send to Production -->
@@ -314,14 +313,13 @@
                     order.isOrderSubmission)
                 "
                 :loading="loadingsubmitOrderModal"
-                depressed
-                class="primary--text"
                 @click="openSOModal"
                 :block="$vuetify.breakpoint.xs"
                 id="submit-garments"
+                elevation="1"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
-                <v-icon size="18" left>mdi-progress-check</v-icon>
+                <v-icon size="18" left>mdi-send-variant-outline</v-icon>
                 Submit Garments
               </v-btn>
             </div>

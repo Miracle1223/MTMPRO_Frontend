@@ -35,6 +35,9 @@
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
+          <template v-slot:[`item.orderNo`]="{ item }">
+            {{ `${storeId}${item.aliasId}` }}
+          </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
@@ -97,12 +100,12 @@
             </v-tooltip>
             <v-btn
               small
-              depressed
+              elevation="1"
               @click="navToOrderDetail(item, item.customer)"
-              class="float-right primary--text"
+              class="float-right"
               :block="$vuetify.breakpoint.smAndDown"
             >
-              Go to order
+              View Order
             </v-btn>
           </template>
         </v-data-table>
@@ -128,8 +131,9 @@ export default {
     return {
       headers: [
         { text: "Date", value: "created" },
-        { text: "Clothier", value: "createdBy" },
-        { text: "Client", value: "user" },
+        { text: "Order #", value: "orderNo" },
+        { text: "Rep", value: "createdBy" },
+        { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         {
