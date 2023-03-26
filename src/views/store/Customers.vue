@@ -127,7 +127,11 @@
             <span>{{ item.lastOrderDate | twoformatyear1 }}</span>
           </template>
           <template v-slot:[`item.lastOrderNo`]="{ item }">
-            {{ `${storeId}${item.aliasId}` }}
+            <router-link
+              :to="'/orders/' + storeId + '/' + item.aliasId"
+              class="hover-link"
+              >{{ `${storeId}${item.aliasId}` }}</router-link
+            >
           </template>
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
             <a :href="'mailto:' + item.email">
