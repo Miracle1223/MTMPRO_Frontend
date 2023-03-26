@@ -33,12 +33,12 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
-              depressed
+              elevation="1"
               @click="openEMModal([item])"
-              class="float-right primary--text"
+              class="float-right"
             >
-              <!-- <v-icon size="18" left>mdi-pencil</v-icon> -->
-              Edit Measurements
+              <v-icon size="15" left>mdi-pencil</v-icon>
+              Edit
             </v-btn>
           </template>
         </v-data-table>

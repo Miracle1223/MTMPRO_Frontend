@@ -104,6 +104,7 @@
                   @blur="setFocus"
                   @click:clear="resetField"
                   virtualkeyboardpolicy="manual"
+                  placeholder="0"
                 />
               </div>
             </div>

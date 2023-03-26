@@ -34,8 +34,7 @@
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
-                  outlined
-                  color="primary"
+                  elevation="1"
                   @click="showFilters = !showFilters"
                 >
                   <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
@@ -51,12 +50,7 @@
               <v-card flat>
                 <v-card-text class="text-right pt-3 pb-2 pr-4">
                   <!-- <v-btn depressed small class="mr-2">Save Custom Filter</v-btn> -->
-                  <v-btn
-                    color="primary"
-                    depressed
-                    small
-                    @click="showFilters = false"
-                  >
+                  <v-btn text small @click="showFilters = false">
                     Done
                     <!-- <v-icon size="20">mdi-close</v-icon> -->
                   </v-btn></v-card-text
@@ -388,7 +382,7 @@
               </v-card></v-menu
             >
             <v-btn
-              class="ml-2 primary--text"
+              class="ml-2"
               depressed
               @click="clearFilters"
               v-if="numberOfConditions"
@@ -492,7 +486,7 @@
             <v-btn
               v-show="selectedGarments.length"
               depressed
-              class="ml-2 primary--text"
+              class="ml-2"
               :disabled="!selectedGarments.length"
               @click="selectedGarments = []"
             >
@@ -1055,7 +1049,7 @@ export default {
       modelPlaceholder: null,
       header: [
         { text: "Date", value: "created", width: 60 },
-        { text: "", value: "createdBy", width: 40, sortable: false },
+        { text: "", value: "createdBy", width: "1%", sortable: false },
         {
           text: "Customer",
           value: "customer",

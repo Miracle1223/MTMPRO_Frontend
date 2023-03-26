@@ -1145,34 +1145,33 @@ nav.v-navigation-drawer {
 //customize button loader
 .v-btn>.v-btn__loader {
   transform: scale(0.75);
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
-// standard grey depressed button
+// standard button
 .theme--light.v-btn.v-btn--has-bg:not(.primary),
 .theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined) //required .standard-grey
 
   {
-  background-color: rgba(0, 0, 0, 0.02);
-  border: 1px solid rgba(0, 0, 0, .08); //.07
+  // background: rgba(0, 0, 0, 0.012);
+  // background: #fbfbfb;
+  background: white;
+  color: var(--v-primary-darken1);
 
-  &:hover {
-    border: 1px solid rgba(0, 0, 0, .07);
+  i {
+    color: var(--v-primary-darken1);
   }
 
-  &.primary--text {
-    color: #878278 !important;
+  // border: 1px solid rgba(0, 0, 0, .08); //.08
 
-    .v-icon {
-      color: #85827b !important;
-    }
-  }
+  // &:hover {
+  //   border: 1px solid rgba(0, 0, 0, .07);
+  // }
 }
 
 .theme--dark.v-btn.v-btn--has-bg {
   //dark depresseed button background
   background-color: rgba(255, 255, 255, 0.1);
-
 }
 
 //default font color for standard button
@@ -1201,8 +1200,23 @@ nav.v-navigation-drawer {
 }
 
 .v-btn:not(.v-btn--round).v-size--default {
-  padding: 0 12px;
+  padding: 0 14px;
   height: 32px;
+}
+
+//light button hover darken
+.theme--light.v-btn:hover::before {
+  opacity: 0.03; //.04
+}
+
+//icon hover
+.theme--light.v-btn.v-btn--icon:hover::before {
+  opacity: 0.08;
+}
+
+//primary button hover lighten
+.theme--light.v-btn.primary:hover::before {
+  opacity: 0.08;
 }
 
 // icon colors
@@ -1219,7 +1233,7 @@ nav.v-navigation-drawer {
   height: 100%;
   width: 100%;
   background-color: var(--v-primary-base);
-  opacity: 0.05;
+  opacity: 0.05; //.05
   top: 0;
   left: 0;
   right: 0;
@@ -1235,14 +1249,7 @@ nav.v-navigation-drawer {
   background-color: rgba(0, 0, 0, 0.04) !important;
 }
 
-// selected card (not in use)
-.card-selected {
-  -webkit-box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
-  -moz-box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
-  box-shadow: inset 0px 0px 0px 4px var(--v-primary-base);
-  background-color: #eff5ff;
-}
-
+// MOBILE STYLES
 @media only screen and (max-width: 600px) {
   .mobile-hide {
     display: none !important;
