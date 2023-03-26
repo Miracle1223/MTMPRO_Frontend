@@ -131,10 +131,10 @@ export default {
     return {
       headers: [
         { text: "Date", value: "created" },
-        { text: "Order #", value: "orderNo" },
-        { text: "Rep", value: "createdBy" },
         { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
+        { text: "Rep", value: "createdBy" },
+        { text: "Order #", value: "orderNo" },
         { text: "Notes", value: "notes" },
         {
           text: "",
