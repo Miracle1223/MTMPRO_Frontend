@@ -22,7 +22,7 @@
                 >Manufacturers & Forms
               </v-tab>
               <v-tab href="#linked_measurements" class="text-left">
-                Linked Measurements
+                Connected Measurements
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
