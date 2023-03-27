@@ -155,7 +155,7 @@
                     <v-card-subtitle class="ml-3 caps pa-0">
                       Permission Visibility
                     </v-card-subtitle>
-                    <div style="max-width: 280px">
+                    <div style="width: 280px">
                       <v-select
                         dense
                         color="grey darken-4"
@@ -212,8 +212,13 @@
                     <v-card-subtitle class="ml-3 caps pa-0">
                       Origin Store
                     </v-card-subtitle>
-                    <div style="max-width: 280px">
+                    <div style="width: 280px">
                       <v-select
+                        v-model="originStoreLocationId"
+                        @change="changeOriginLocation"
+                        :items="locations"
+                        item-text="location"
+                        item-value="id"
                         dense
                         color="grey darken-4"
                         :menu-props="{
@@ -221,7 +226,6 @@
                           transition: 'slide-y-transition',
                           nudgeBottom: 2,
                         }"
-                        multiple
                         class="assign-input px-0"
                         solo
                         flat
@@ -544,13 +548,16 @@ export default {
       tags: [],
       garments: [],
       alterationTickets: [],
+      locations: [],
       loadingCustomer: false,
+      originStoreLocationId: null,
     };
   },
   mounted() {
     if (!this.$auth.isStoreUser) {
       this.getStoreUsers();
     }
+    this.getStoreLocations();
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 900);
@@ -679,6 +686,11 @@ export default {
       vm.loadingCOLT = true;
       vm.loadingCustomer = true;
       const resp = await vm.fetchCustomer({ customerId: vm.id });
+      if (vm.customer.originStoreLocation) {
+        vm.originStoreLocationId = vm.customer.originStoreLocation.id;
+      } else {
+        vm.originStoreLocationId = null;
+      }
       vm.updateTags();
       setTimeout(() => {
         vm.loadingCustomer = false;
@@ -1050,6 +1062,46 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.isLoadingAlterationTickets = false;
+      }
+    },
+    async getStoreLocations() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/store-location/${this.storeId}`
+        );
+        this.locations = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async changeOriginLocation() {
+      const vm = this;
+      if (!vm.originStoreLocationId) {
+        return;
+      }
+      const payload = {
+        locationId: vm.originStoreLocationId,
+      };
+      try {
+        await vm.$http.put(`/customers/origin-location/${vm.id}`, payload);
+
+        const obj = {
+          message: "Origin location updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchCustomer({ customerId: vm.id });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },

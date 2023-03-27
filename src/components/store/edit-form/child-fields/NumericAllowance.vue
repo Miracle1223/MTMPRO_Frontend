@@ -40,7 +40,7 @@
                 padding: 0 8px;
               "
               @click="checkLinked"
-              v-if="isLinkedField"
+              v-if="isLinkedField && !bTemplate"
               :disabled="!numeric1"
               :color="applied ? 'success' : ''"
             >
