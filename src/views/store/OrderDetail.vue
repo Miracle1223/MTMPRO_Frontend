@@ -151,11 +151,34 @@
                       >
                     </div></v-list-item-content
                   >
-                  <v-list-item-content class="hover-div cursor-pointer">
-                    <div class="d-flex flex-row align-center">
+                  <v-list-item-content class="cursor-pointer">
+                    <v-select
+                      v-model="originStoreLocationId"
+                      @change="changeOriginLocation"
+                      :items="locations"
+                      item-text="location"
+                      item-value="id"
+                      dense
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="assign-input px-0"
+                      solo
+                      flat
+                      :append-icon="
+                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                      "
+                      hide-details
+                    >
+                      <!-- append-icon="" -->
+                    </v-select>
+                    <!-- <div class="d-flex flex-row align-center">
                       <v-icon size="20">mdi-menu-down</v-icon>
                       <div class="ml-2">Los Angeles</div>
-                    </div>
+                    </div> -->
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item>
@@ -178,7 +201,32 @@
                       </v-tooltip>
                     </div></v-list-item-content
                   >
-                  <v-menu
+                  <v-list-item-content class="cursor-pointer">
+                    <v-select
+                      v-model="storeLocationId"
+                      @change="changeLocation"
+                      :items="locations"
+                      item-text="location"
+                      item-value="id"
+                      dense
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="assign-input px-0"
+                      solo
+                      flat
+                      :append-icon="
+                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                      "
+                      hide-details
+                    >
+                      <!-- append-icon="" -->
+                    </v-select>
+                  </v-list-item-content>
+                  <!-- <v-menu
                     offset-y
                     open-on-hover
                     v-model="locationMenu"
@@ -187,7 +235,6 @@
                     content-class="notification-menu"
                   >
                     <template v-slot:activator="{ on, attrs }">
-                      <!-- @click="changeStoreLocation" -->
                       <v-list-item-content
                         class="hover-div cursor-pointer"
                         v-on="on"
@@ -196,7 +243,7 @@
                         <div class="d-flex flex-row align-center">
                           <v-icon size="20">mdi-menu-down</v-icon>
                           <div class="ml-2">
-                            {{ storeLocation && storeLocation.location }}
+                            {{ storeLocationId && storeLocationId.location }}
                           </div>
                         </div>
                       </v-list-item-content>
@@ -205,14 +252,14 @@
                       <store-location-modal
                         ref="storeLocationModal"
                         :orderId="order.id"
-                        :storeLocation="storeLocation"
+                        :storeLocationId="storeLocationId"
                         :locations="locations"
                         :locationMenu="locationMenu"
                         @close="locationMenu = false"
                         @updated="updateStoreLocation"
                       ></store-location-modal
                     ></v-card>
-                  </v-menu>
+                  </v-menu> -->
                 </v-list-item>
               </v-list>
             </v-col>
@@ -509,7 +556,7 @@ import mixin from "@/utils/mixin";
 import { openSupportSite } from "@/utils/supportSite";
 import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
-import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
+// import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
 import {
   TiptapVuetify,
   Heading,
@@ -540,7 +587,7 @@ export default {
     draggable,
     SubmitOrderModal,
     TiptapVuetify,
-    StoreLocationModal,
+    // StoreLocationModal,
   },
   created() {
     this.fetchAllDetails();
@@ -564,7 +611,8 @@ export default {
       customerFullName: null,
       customer: null,
       order: {},
-      storeLocation: null,
+      storeLocationId: null,
+      originStoreLocationId: null,
       garmentCards: [],
       submitOrderData: [],
       garForMeasurement: [],
@@ -588,7 +636,6 @@ export default {
       measurementTemplates: [],
       curSel: [],
       locations: [],
-      locationMenu: false,
     };
   },
   computed: {
@@ -678,9 +725,14 @@ export default {
           vm.customer.firstName + " " + vm.customer.lastName;
         vm.order = resp.data;
         if (vm.order.storeLocation) {
-          vm.storeLocation = vm.order.storeLocation;
+          vm.storeLocationId = vm.order.storeLocation.id;
         } else {
-          vm.storeLocation = null;
+          vm.storeLocationId = null;
+        }
+        if (vm.order.originStoreLocation) {
+          vm.originStoreLocationId = vm.order.originStoreLocation.id;
+        } else {
+          vm.originStoreLocationId = null;
         }
         vm.orderId = vm.order.id;
         vm.notes = vm.order.note;
@@ -1635,8 +1687,67 @@ export default {
     // },
     updateStoreLocation(storeLocation) {
       this.order.storeLocation = storeLocation;
-      this.storeLocation = storeLocation;
-      this.locationMenu = false;
+      this.storeLocationId = storeLocation.id;
+    },
+    updateOriginStoreLocation(originStoreLocation) {
+      this.order.originStoreLocation = originStoreLocation;
+      this.originStoreLocationId = originStoreLocation.id;
+    },
+    async changeLocation() {
+      const vm = this;
+      if (!vm.storeLocationId) {
+        return;
+      }
+      const payload = {
+        locationId: vm.storeLocationId,
+      };
+      try {
+        const resp = await vm.$http.put(
+          `/orders/store-location/${vm.orderId}`,
+          payload
+        );
+
+        const obj = {
+          message: "Shipping location updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.updateStoreLocation(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async changeOriginLocation() {
+      const vm = this;
+      if (!vm.originStoreLocationId) {
+        return;
+      }
+      const payload = {
+        locationId: vm.originStoreLocationId,
+      };
+      try {
+        const resp = await vm.$http.put(
+          `/orders/store-origin-location/${vm.orderId}`,
+          payload
+        );
+
+        const obj = {
+          message: "Origin location updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.updateOriginStoreLocation(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     // callMultipleLock(ids) {
     //   this.lockMultipleIds = ids;
