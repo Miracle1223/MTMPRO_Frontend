@@ -59,13 +59,8 @@
           <span v-else>Full</span>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-btn
-            small
-            depressed
-            class="primary--text"
-            @click="$refs.userModal.open(item)"
-          >
-            <v-icon size="15" class="mr-2" color="primary">mdi-cog</v-icon>
+          <v-btn small elevation="1" @click="$refs.userModal.open(item)">
+            <v-icon size="13" left>mdi-cog</v-icon>
             Manage
           </v-btn>
         </template>

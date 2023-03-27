@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-8"> Order List </v-card-title>
+      <v-card-title class="headline pb-8"> Order </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-2"
@@ -132,8 +132,8 @@ export default {
       headers: [
         { text: "Date", value: "created" },
         { text: "Customer", value: "user" },
-        { text: "Garments", value: "garments" },
         { text: "Rep", value: "createdBy" },
+        { text: "Garments", value: "garments" },
         { text: "Order #", value: "orderNo" },
         { text: "Notes", value: "notes" },
         {

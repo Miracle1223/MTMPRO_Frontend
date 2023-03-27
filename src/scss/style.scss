@@ -116,12 +116,12 @@ html {
 .v-data-table a:not(.v-btn) {
   text-decoration: none;
   border-color: var(--v-link-base);
-  border-bottom: 1px dotted;
+  border-bottom: 1px dotted !important;
   transition: all 0.3s ease;
   cursor: pointer;
 
   &:hover {
-    border-bottom: 1px solid;
+    border-bottom: 1px solid !important;
     border-color: var(--v-link-darken4);
   }
 }
@@ -1000,7 +1000,10 @@ nav.v-navigation-drawer {
 
   .v-label--active {
     // max-width: 133% !important;
-    transform: translateY(-19px) scale(0.76) !important;
+    transform: translateY(-19px) translateX(.2rem) scale(0.76) !important;
+    background: white;
+    padding: 0 4px;
+    z-index: 99;
   }
 }
 
@@ -1150,17 +1153,27 @@ nav.v-navigation-drawer {
 
 // standard button
 .theme--light.v-btn.v-btn--has-bg:not(.primary),
-.theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined) //required .standard-grey
-
-  {
+.theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined) {
   // background: rgba(0, 0, 0, 0.012);
   // background: #fbfbfb;
-  background: white;
-  color: var(--v-primary-darken1);
+  background: rgba(0, 0, 0, 0.05);
+  // border: 1px solid rgba(0, 0, 0, .08);
+  color: var(--v-primary-darken2) !important;
 
   i {
-    color: var(--v-primary-darken1);
+    color: var(--v-primary-darken1) !important;
   }
+
+  &.v-btn--is-elevated {
+    background: white;
+    border: none;
+    color: var(--v-primary-darken1) !important;
+
+    i {
+      color: var(--v-primary-darken1) !important;
+    }
+  }
+
 
   // border: 1px solid rgba(0, 0, 0, .08); //.08
 
@@ -1168,6 +1181,7 @@ nav.v-navigation-drawer {
   //   border: 1px solid rgba(0, 0, 0, .07);
   // }
 }
+
 
 .theme--dark.v-btn.v-btn--has-bg {
   //dark depresseed button background
@@ -1210,7 +1224,8 @@ nav.v-navigation-drawer {
 }
 
 //icon hover
-.theme--light.v-btn.v-btn--icon:hover::before {
+.theme--light.v-btn.v-btn--icon:hover::before,
+.theme--light.v-btn.v-btn--text:hover::before {
   opacity: 0.08;
 }
 
@@ -1244,10 +1259,17 @@ nav.v-navigation-drawer {
   background-color: rgba(0, 0, 0, 0.05);
 }
 
+// disabled standard button
+.theme--light.v-btn.v-btn--disabled.v-btn--has-bg {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
 //darken option
 .theme--light.v-btn.btn-darken {
   background-color: rgba(0, 0, 0, 0.04) !important;
 }
+
+
 
 // MOBILE STYLES
 @media only screen and (max-width: 600px) {

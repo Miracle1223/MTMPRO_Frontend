@@ -3,14 +3,18 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    max-width="700"
+    max-width="850"
     scrollable
+    :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card>
-      <v-card-title>Edit Linked Measurements</v-card-title>
+    <v-card class="pa-1">
+      <v-card-title>Edit Connection</v-card-title>
       <v-card-text class="pt-3 pb-0 scrollable custom-scroll">
         <v-row>
           <v-col class="col-md-5 col-sm-5 col-xs-12 col-12">
+            <v-card-subtitle class="caps pt-0 pb-2 px-0"
+              >Connection Name</v-card-subtitle
+            >
             <v-form
               ref="form"
               autocomplete="off"
@@ -18,54 +22,58 @@
               lazy-validation
             >
               <v-text-field
-                label="Link Name"
                 v-model="linkName"
                 @keydown.enter.prevent
                 :rules="[rules.required]"
                 required
                 outlined
                 class="pr-3"
+                hint="Example 'Skin Chest'"
               ></v-text-field>
             </v-form>
           </v-col>
-          <v-col class="col-md-7 col-sm-7 col-xs-12 col-12">
+          <v-spacer></v-spacer>
+          <v-col class="col-md-6 col-sm-6 col-xs-12 col-12">
+            <v-card-subtitle class="caps pb-2 pt-0 px-0"
+              >Connection Type</v-card-subtitle
+            >
             <v-radio-group
               v-model="option"
               dense
               hide-details
-              class="mt-0 pt-0 d-flex"
+              class="mt-0 pt-0 mb-4 d-flex"
               :column="false"
             >
               <div style="width: 50%">
                 <v-radio
                   :value="'measurements'"
-                  label="Measurements"
+                  label="Measurement"
                   class="font-weight-bold"
                 ></v-radio>
-                <v-card-text class="pl-8 pr-0 py-0 explainer"
-                  >Link number values</v-card-text
+                <v-card-text class="mt-n1 pl-8 pr-0 py-0 explainer"
+                  >For number values</v-card-text
                 >
               </div>
               <div style="width: 50%">
                 <v-radio
                   :value="'options'"
-                  label="Options"
+                  label="Single Select"
                   class="font-weight-bold"
                 ></v-radio>
-                <v-card-text class="pl-8 pr-0 py-0 explainer"
-                  >Link selectable options</v-card-text
+                <v-card-text class="mt-n1 pl-8 pr-0 py-0 explainer"
+                  >For selectable options</v-card-text
                 >
               </div>
             </v-radio-group>
           </v-col>
         </v-row>
         <v-btn
-          color="primary"
           id="new-form"
           @click="openAddModal"
           :block="$vuetify.breakpoint.xs"
           class="my-3"
           depressed
+          color="primary"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>
           Add {{ option == "options" ? "Option" : "Measurement" }}
@@ -75,7 +83,11 @@
           :headers="headers"
           :items="dataforTable"
           :loading="false"
-          no-data-text="There are currently no measurements added to this link. Click 'Add Measurement' to get started."
+          :no-data-text="
+            option == 'options'
+              ? 'There are currently no options added to this connection. Click Add Option to get started.'
+              : 'There are currently no measurements added to this connection. Click Add Measurement to get started.'
+          "
           :items-per-page="-1"
           hide-default-footer
           style="min-height: 150px"
@@ -98,7 +110,7 @@
         >
           Save
         </v-btn>
-        <v-btn depressed @click="dialog = false">Cancel</v-btn>
+        <v-btn text @click="dialog = false">Cancel</v-btn>
       </v-card-actions>
     </v-card>
     <add-measurement-to-link-modal

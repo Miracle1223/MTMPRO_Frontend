@@ -3,11 +3,11 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    max-width="400"
+    max-width="450"
     @keydown.enter="updateUnit"
   >
-    <v-card>
-      <v-card-title>Manage Fabric Source</v-card-title>
+    <v-card class="pa-1">
+      <v-card-title>Status</v-card-title>
       <v-card-text class="pt-0 pb-6">
         <div>An Active status will display the fabric source.</div>
         <v-switch
@@ -20,9 +20,9 @@
           hide-details
         ></v-switch>
       </v-card-text>
-      <v-divider />
+      <!-- <v-divider /> -->
       <v-card-title>Measurement Units</v-card-title>
-      <v-card-text class="pt-0">
+      <v-card-text class="pt-0 pb-6">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             Fabric quantities for this fabric source are measured in:

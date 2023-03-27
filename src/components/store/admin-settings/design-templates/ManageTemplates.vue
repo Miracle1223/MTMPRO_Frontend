@@ -65,8 +65,8 @@
               @click="EditTemplate(item)"
               :loading="btnloader === item.id"
             >
-              <v-icon size="15" left color="primary">mdi-pencil</v-icon>
-              Edit Style
+              <v-icon size="14" left color="primary">mdi-pencil</v-icon>
+              Edit
             </v-btn>
             <v-btn
               small
@@ -75,7 +75,7 @@
               id="manage-Template-Name"
               @click="RenameTemplate(item)"
             >
-              <v-icon size="15" left color="primary" style="margin-right: 2px"
+              <v-icon size="14" left color="primary" style="margin-right: 2px"
                 >mdi-cursor-text</v-icon
               >Rename
             </v-btn>
@@ -92,7 +92,7 @@
               color="error"
               icon
             >
-              <v-icon size="16">mdi-trash-can-outline</v-icon>
+              <v-icon size="15">mdi-trash-can-outline</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             </v-btn>
           </template>

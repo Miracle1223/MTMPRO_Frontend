@@ -1,6 +1,11 @@
 <template>
   <v-card flat>
     <v-card-title class="headline pb-8">{{ manu.name }}</v-card-title>
+    <v-card-text class="pt-0"
+      ><router-link to="/admin-settings?tab=manufacturers"
+        ><v-icon>mdi-chevron-left</v-icon>Back to manufacturers</router-link
+      ></v-card-text
+    >
     <v-tabs ref="tabs2" v-model="tab2">
       <v-tab href="#general" id="general"> General Settings </v-tab>
       <v-tab href="#orderForms" id="order-forms"> Order Forms </v-tab>

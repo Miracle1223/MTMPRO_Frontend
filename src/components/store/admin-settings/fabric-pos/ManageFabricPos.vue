@@ -143,14 +143,7 @@
               </v-list>
             </div>
             <div class="mt-4 mb-8">
-              <v-btn
-                depressed
-                class="primary--text"
-                @click="saveSchedule()"
-                elevation="0"
-              >
-                Save Schedule
-              </v-btn>
+              <v-btn depressed @click="saveSchedule()"> Save Schedule </v-btn>
             </div>
           </v-form>
         </v-card-text>
@@ -326,15 +319,12 @@
             <template v-slot:[`item.action`]="{ item }">
               <v-btn
                 small
-                depressed
+                elevation="1"
                 id="manage-manufacturer-displayName"
-                class="mr-2 primary--text"
                 @click="editShippingAddress(item)"
               >
-                <v-icon size="15" class="mr-2" color="primary"
-                  >mdi-pencil</v-icon
-                >
-                Edit
+                <v-icon size="14" left>mdi-pencil</v-icon>
+                Edit Address
               </v-btn>
             </template>
           </v-data-table>
