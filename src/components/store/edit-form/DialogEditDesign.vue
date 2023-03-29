@@ -409,179 +409,184 @@
 
               <transition-group name="field" tag="div">
                 <!--LIST ITEM-->
-                <v-list-item
-                  class="d-block"
-                  :class="[
-                    cfsubitem.tid === item
-                      ? 'active-form-item'
-                      : (!cfsubitem.selected ||
-                          (Array.isArray(cfsubitem.selected) &&
-                            !cfsubitem.selected.length)) &&
-                        cfsubitem.required &&
-                        cfsubitem.selected !== 0 &&
-                        checkForm == true
-                      ? 'missing-field-background'
-                      : '',
-                    $vuetify.breakpoint.xsOnly && !isIos
-                      ? 'pl-6 pr-3'
-                      : $vuetify.breakpoint.xsOnly && isIos
-                      ? 'px-6'
-                      : $vuetify.breakpoint.smOnly && !isIos
-                      ? 'pl-4 pr-3'
-                      : $vuetify.breakpoint.smOnly && isIos
-                      ? 'px-4'
-                      : $vuetify.breakpoint.mdAndUp && !isIos
-                      ? 'px-6 pr-5'
-                      : $vuetify.breakpoint.mdAndUp && isIos
-                      ? 'px-6'
-                      : 'pl-6 pr-5',
-                  ]"
-                  @click="selectedItem(cfsubitem)"
-                  v-for="cfsubitem in cf.form"
-                  :key="cfsubitem.id + cfsubitem.name"
-                  v-ripple="{ class: `primary--text` }"
-                  :disabled="
-                    cfsubitem.inputType == 'SECTION' ||
-                    cfsubitem.inputType == 'FIXED_VALUE' ||
-                    cfsubitem.isReadonlyField
-                  "
-                  :style="
-                    cfsubitem.inputType == 'SECTION'
-                      ? 'background: #f9f9f9'
-                      : ''
-                  "
-                >
-                  <div
-                    class="scroll-target"
-                    :ref="'scroll-to-' + cfsubitem.tid"
-                  ></div>
-
-                  <!-- field content -->
-                  <div class="d-flex">
-                    <v-list-item-content class="align-self-start">
-                      <div
-                        class="text-capitalize label d-flex"
-                        :class="
-                          cfsubitem.inputType == 'SECTION'
-                            ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
-                            : cfsubitem.inputType == 'FIXED_VALUE' ||
-                              cfsubitem.isReadonlyField
-                            ? 'grey--text'
-                            : (!cfsubitem.selected ||
-                                (Array.isArray(cfsubitem.selected) &&
-                                  !cfsubitem.selected.length)) &&
-                              cfsubitem.required &&
-                              cfsubitem.selected !== 0 &&
-                              checkForm == true
-                            ? 'error--text'
-                            : ''
-                        "
-                      >
-                        <template v-if="isFabricFields(index)">
-                          {{ cfsubitem.name | updateFabricName }}
-                        </template>
-                        <template v-else>
-                          {{ cfsubitem.name }}
-                        </template>
-                        <span v-if="cfsubitem.required" class="asterisk">
-                          *
-                        </span>
-                        <!-- <div
-                          v-if="cfsubitem.inputType == 'SECTION'"
-                          class="d-flex ml-auto"
-                        >
-                          <v-icon color="grey lighten-1" size="20"
-                            >mdi-plus</v-icon
-                          >
-                          <v-icon color="grey ">mdi-chevron-up</v-icon>
-                        </div> -->
-                      </div>
-                    </v-list-item-content>
-                    <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
-
-                    <!-- Field Value -->
-                    <v-list-item-content
-                      v-if="cfsubitem.inputType !== 'SECTION'"
+                <template v-for="cfsubitem in cf.form">
+                  <!-- property added in childFields to determine if field matches search condition -->
+                  <template v-if="cfsubitem.toShow">
+                    <v-list-item
+                      class="d-block"
+                      :class="[
+                        cfsubitem.tid === item
+                          ? 'active-form-item'
+                          : (!cfsubitem.selected ||
+                              (Array.isArray(cfsubitem.selected) &&
+                                !cfsubitem.selected.length)) &&
+                            cfsubitem.required &&
+                            cfsubitem.selected !== 0 &&
+                            checkForm == true
+                          ? 'missing-field-background'
+                          : '',
+                        $vuetify.breakpoint.xsOnly && !isIos
+                          ? 'pl-6 pr-3'
+                          : $vuetify.breakpoint.xsOnly && isIos
+                          ? 'px-6'
+                          : $vuetify.breakpoint.smOnly && !isIos
+                          ? 'pl-4 pr-3'
+                          : $vuetify.breakpoint.smOnly && isIos
+                          ? 'px-4'
+                          : $vuetify.breakpoint.mdAndUp && !isIos
+                          ? 'px-6 pr-5'
+                          : $vuetify.breakpoint.mdAndUp && isIos
+                          ? 'px-6'
+                          : 'pl-6 pr-5',
+                      ]"
+                      @click="selectedItem(cfsubitem)"
+                      :key="cfsubitem.id + cfsubitem.name"
+                      v-ripple="{ class: `primary--text` }"
+                      :disabled="
+                        cfsubitem.inputType == 'SECTION' ||
+                        cfsubitem.inputType == 'FIXED_VALUE' ||
+                        cfsubitem.isReadonlyField
+                      "
                       :style="
-                        $vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''
-                      "
-                      :class="
-                        cfsubitem.inputType == 'FIXED_VALUE'
-                          ? 'align-self-end'
-                          : 'align-self-start'
+                        cfsubitem.inputType == 'SECTION'
+                          ? 'background: #f9f9f9'
+                          : ''
                       "
                     >
-                      <span
-                        v-if="
-                          cfsubitem.inputType === 'IMAGE' && cfsubitem.selected
-                        "
-                      >
-                        <v-icon
-                          size="18"
-                          class="checkbox-marker"
-                          :class="{ 'float-right': $vuetify.breakpoint.xs }"
-                          >mdi-checkbox-marked-outline</v-icon
-                        ></span
-                      >
-                      <span
-                        class="form-value"
-                        v-else-if="
-                          cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
-                          cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
-                          cfsubitem.inputType === 'ALTERATION_TYPE'
-                        "
-                        v-html="$options.filters.isSelected(cfsubitem)"
-                      ></span>
-                      <span
-                        class="form-value"
-                        v-else-if="cfsubitem.inputType == 'FIXED_VALUE'"
-                      >
-                        {{ cfsubitem | isSelected }}
-                      </span>
-                      <span
-                        class="form-value"
-                        v-else-if="cfsubitem.inputType != 'TEXT'"
-                      >
-                        {{ cfsubitem | isSelected }}
-                      </span>
-                      <span
-                        v-else
-                        v-html="cfsubitem.selected"
-                        class="form-value"
-                      ></span>
-                    </v-list-item-content>
-                    <v-list-item-action
-                      class="my-0 ml-1 mr-n4"
-                      v-if="
-                        templateMode &&
-                        cfsubitem.inputType !== 'SECTION' &&
-                        cfsubitem.inputType !== 'FIXED_VALUE'
-                      "
-                    >
-                      <v-btn
-                        icon
-                        small
-                        @click.stop="
-                          cfsubitem.isReadonlyField =
-                            !cfsubitem.isReadonlyField;
-                          cfsubitem.isReadonlyField &&
-                            setCurrentComponent(cfsubitem.tid, true);
-                        "
-                      >
-                        <v-icon
-                          v-if="cfsubitem.isReadonlyField"
-                          size="16"
-                          style="pointer-events: all"
+                      <div
+                        class="scroll-target"
+                        :ref="'scroll-to-' + cfsubitem.tid"
+                      ></div>
+
+                      <!-- field content -->
+                      <div class="d-flex">
+                        <v-list-item-content class="align-self-start">
+                          <div
+                            class="text-capitalize label d-flex"
+                            :class="
+                              cfsubitem.inputType == 'SECTION'
+                                ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
+                                : cfsubitem.inputType == 'FIXED_VALUE' ||
+                                  cfsubitem.isReadonlyField
+                                ? 'grey--text'
+                                : (!cfsubitem.selected ||
+                                    (Array.isArray(cfsubitem.selected) &&
+                                      !cfsubitem.selected.length)) &&
+                                  cfsubitem.required &&
+                                  cfsubitem.selected !== 0 &&
+                                  checkForm == true
+                                ? 'error--text'
+                                : ''
+                            "
+                          >
+                            <template v-if="isFabricFields(index)">
+                              {{ cfsubitem.name | updateFabricName }}
+                            </template>
+                            <template v-else>
+                              {{ cfsubitem.name }}
+                            </template>
+                            <span v-if="cfsubitem.required" class="asterisk">
+                              *
+                            </span>
+                            <!-- <div
+                              v-if="cfsubitem.inputType == 'SECTION'"
+                              class="d-flex ml-auto"
+                            >
+                              <v-icon color="grey lighten-1" size="20"
+                                >mdi-plus</v-icon
+                              >
+                              <v-icon color="grey ">mdi-chevron-up</v-icon>
+                            </div> -->
+                          </div>
+                        </v-list-item-content>
+                        <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
+
+                        <!-- Field Value -->
+                        <v-list-item-content
+                          v-if="cfsubitem.inputType !== 'SECTION'"
+                          :style="
+                            $vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''
+                          "
+                          :class="
+                            cfsubitem.inputType == 'FIXED_VALUE'
+                              ? 'align-self-end'
+                              : 'align-self-start'
+                          "
                         >
-                          mdi-lock
-                        </v-icon>
-                        <v-icon v-else size="16" color="grey lighten-1"
-                          >mdi-lock-open-outline</v-icon
+                          <span
+                            v-if="
+                              cfsubitem.inputType === 'IMAGE' &&
+                              cfsubitem.selected
+                            "
+                          >
+                            <v-icon
+                              size="18"
+                              class="checkbox-marker"
+                              :class="{ 'float-right': $vuetify.breakpoint.xs }"
+                              >mdi-checkbox-marked-outline</v-icon
+                            ></span
+                          >
+                          <span
+                            class="form-value"
+                            v-else-if="
+                              cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                              cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
+                              cfsubitem.inputType === 'ALTERATION_TYPE'
+                            "
+                            v-html="$options.filters.isSelected(cfsubitem)"
+                          ></span>
+                          <span
+                            class="form-value"
+                            v-else-if="cfsubitem.inputType == 'FIXED_VALUE'"
+                          >
+                            {{ cfsubitem | isSelected }}
+                          </span>
+                          <span
+                            class="form-value"
+                            v-else-if="cfsubitem.inputType != 'TEXT'"
+                          >
+                            {{ cfsubitem | isSelected }}
+                          </span>
+                          <span
+                            v-else
+                            v-html="cfsubitem.selected"
+                            class="form-value"
+                          ></span>
+                        </v-list-item-content>
+                        <v-list-item-action
+                          class="my-0 ml-1 mr-n4"
+                          v-if="
+                            templateMode &&
+                            cfsubitem.inputType !== 'SECTION' &&
+                            cfsubitem.inputType !== 'FIXED_VALUE'
+                          "
                         >
-                      </v-btn>
-                    </v-list-item-action>
-                  </div>
-                </v-list-item>
+                          <v-btn
+                            icon
+                            small
+                            @click.stop="
+                              cfsubitem.isReadonlyField =
+                                !cfsubitem.isReadonlyField;
+                              cfsubitem.isReadonlyField &&
+                                setCurrentComponent(cfsubitem.tid, true);
+                            "
+                          >
+                            <v-icon
+                              v-if="cfsubitem.isReadonlyField"
+                              size="16"
+                              style="pointer-events: all"
+                            >
+                              mdi-lock
+                            </v-icon>
+                            <v-icon v-else size="16" color="grey lighten-1"
+                              >mdi-lock-open-outline</v-icon
+                            >
+                          </v-btn>
+                        </v-list-item-action>
+                      </div>
+                    </v-list-item>
+                  </template>
+                </template>
               </transition-group>
             </v-list>
           </div>
@@ -1046,18 +1051,29 @@ export default {
         }
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
-          singleGarmentFields = singleGarmentFields.filter(
-            (field) =>
+          singleGarmentFields.forEach((field) => {
+            field.toShow =
               field.name.toLowerCase().includes(lowerSearch) ||
-              field.inputType == "SECTION"
-          );
+              field.inputType == "SECTION";
+          });
+        } else {
+          singleGarmentFields.forEach((field) => {
+            field.toShow = true;
+          });
         }
-        singleGarmentFields = singleGarmentFields.filter(
-          (field) => field.inputType != "FIXED_VALUE" || !isHideFixed(field)
-        );
+        singleGarmentFields.forEach((field) => {
+          if (!field.toShow) {
+            return;
+          }
+          field.toShow =
+            field.inputType != "FIXED_VALUE" || !isHideFixed(field);
+        });
         if (vm.checkForm) {
-          singleGarmentFields = singleGarmentFields.filter(
-            (field) =>
+          singleGarmentFields.forEach((field) => {
+            if (!field.toShow) {
+              return;
+            }
+            if (
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
@@ -1066,7 +1082,12 @@ export default {
                 field.inputType == "TRY_ON_ADJUSTMENT" ||
                 field.inputType == "ALTERATION_TYPE") &&
                 field.selected == "#")
-          );
+            ) {
+              field.toShow = true;
+            } else {
+              field.toShow = false;
+            }
+          });
         }
         let tcounter = 0;
         const filteredBT = singleGarmentFields.filter(
@@ -1232,31 +1253,32 @@ export default {
         } else {
           filteredBT = [...garmentTypeData[0].childFields];
         }
+        filteredBT = filteredBT.filter(
+          (el) =>
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name != "garment number" &&
+            el.name != "expected by" &&
+            el.name != "priority" &&
+            el.name != "last order"
+        );
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
-          filteredBT = filteredBT.filter(
-            (el) =>
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name != "garment number" &&
-              el.name != "expected by" &&
-              el.name != "priority" &&
-              el.name != "last order" &&
-              (el.name.toLowerCase().includes(lowerSearch) ||
-                el.inputType == "SECTION")
-          );
+          filteredBT = filteredBT.forEach((el) => {
+            el.toShow =
+              el.name.toLowerCase().includes(lowerSearch) ||
+              el.inputType == "SECTION";
+          });
         } else {
-          filteredBT = filteredBT.filter(
-            (el) =>
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name != "garment number" &&
-              el.name != "expected by" &&
-              el.name != "priority" &&
-              el.name != "last order"
-          );
+          filteredBT.forEach((el) => {
+            el.toShow = true;
+          });
         }
         if (vm.checkForm) {
-          filteredBT = filteredBT.filter(
-            (field) =>
+          filteredBT.forEach((field) => {
+            if (!field.toShow) {
+              return;
+            }
+            if (
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
@@ -1264,11 +1286,20 @@ export default {
                 field.inputType == "TRY_ON_ADJUSTMENT" ||
                 field.inputType == "ALTERATION_TYPE") &&
                 field.selected == "#")
-          );
+            ) {
+              field.toShow = true;
+            } else {
+              field.toShow = false;
+            }
+          });
         }
-        filteredBT = filteredBT.filter(
-          (field) => field.inputType != "FIXED_VALUE" || !isHideFixed(field)
-        );
+        filteredBT.forEach((field) => {
+          if (!field.toShow) {
+            return;
+          }
+          field.toShow =
+            field.inputType != "FIXED_VALUE" || !isHideFixed(field);
+        });
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex((t) => t.header == curr.header);
           if (te < 0) {
@@ -1283,21 +1314,27 @@ export default {
         }, []);
         let filteredCf = [];
         garmentTypeData.forEach((el) => {
-          let val = null;
+          let val = el.childFields.filter(
+            (fel) => fel.type === "DESIGN_OPTION"
+          );
           if (vm.searchFields) {
             const lowerSearch = vm.searchFields.toLowerCase();
-            val = el.childFields.filter(
-              (fel) =>
-                fel.type === "DESIGN_OPTION" &&
-                (fel.name.toLowerCase().includes(lowerSearch) ||
-                  fel.inputType == "SECTION")
-            );
+            val.forEach((fel) => {
+              fel.toShow =
+                fel.name.toLowerCase().includes(lowerSearch) ||
+                fel.inputType == "SECTION";
+            });
           } else {
-            val = el.childFields.filter((fel) => fel.type === "DESIGN_OPTION");
+            val.forEach((fel) => {
+              fel.toShow = true;
+            });
           }
           if (vm.checkForm) {
-            val = val.filter(
-              (field) =>
+            val.forEach((field) => {
+              if (!field.toShow) {
+                return;
+              }
+              if (
                 (!field.selected &&
                   field.selected !== "0" &&
                   field.selected !== 0) ||
@@ -1306,7 +1343,12 @@ export default {
                   field.inputType == "TRY_ON_ADJUSTMENT" ||
                   field.inputType == "ALTERATION_TYPE") &&
                   field.selected == "#")
-            );
+              ) {
+                field.toShow = true;
+              } else {
+                field.toShow = false;
+              }
+            });
           }
           if (val.length || !vm.searchFields || vm.checkForm) {
             filteredCf.push({ header: el.name, form: val });
@@ -1370,22 +1412,27 @@ export default {
           });
           vm.useTemplate = false;
         }
-        let filteredBB;
+        let filteredBB = garmentTypeData[0].childFields.filter(
+          (el) => el.type === "BOOKEND_DESIGN_BOTTOM"
+        );
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
-          filteredBB = garmentTypeData[0].childFields.filter(
-            (el) =>
+          filteredBB.forEach((el) => {
+            el.toShow =
               el.type === "BOOKEND_DESIGN_BOTTOM" &&
-              el.name.toLowerCase().includes(lowerSearch)
-          );
+              el.name.toLowerCase().includes(lowerSearch);
+          });
         } else {
-          filteredBB = garmentTypeData[0].childFields.filter(
-            (el) => el.type === "BOOKEND_DESIGN_BOTTOM"
-          );
+          filteredBB.forEach((el) => {
+            el.toShow = true;
+          });
         }
         if (vm.checkForm) {
-          filteredBB = filteredBB.filter(
-            (field) =>
+          filteredBB = filteredBB.filter((field) => {
+            if (!field.toShow) {
+              return false;
+            }
+            if (
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
@@ -1393,7 +1440,12 @@ export default {
                 field.inputType == "TRY_ON_ADJUSTMENT" ||
                 field.inputType == "ALTERATION_TYPE") &&
                 field.selected == "#")
-          );
+            ) {
+              field.toShow = true;
+            } else {
+              field.toShow = false;
+            }
+          });
         }
         const actualBB = filteredBB.reduce((acc, curr) => {
           let te = acc.findIndex((t) => t.header == curr.header);
