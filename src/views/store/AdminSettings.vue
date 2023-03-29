@@ -51,7 +51,7 @@
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text
               >
-              <v-tab href="#fabrics">Fabric Sources</v-tab>
+              <v-tab href="#fabrics">Fabric Suppliers</v-tab>
               <v-tab href="#fabric_pos">
                 Fabric Orders
                 <v-icon

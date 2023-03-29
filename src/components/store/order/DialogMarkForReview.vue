@@ -225,6 +225,7 @@
           large
           depressed
           style="transition: all 0.5s ease"
+          dark
         >
           <div
             :class="

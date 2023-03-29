@@ -6,9 +6,11 @@
           <v-card-title class="px-0 pt-0 headline pb-6">Order</v-card-title>
           <v-row class="mx-n6">
             <v-col
-              class="col-12 col-xs-12 px-6"
+              class="col-12 col-xs-12 col-sm-6 px-6"
               :class="
-                !isMultiStoreEnabled ? 'col-md-4 col-sm-6' : 'col-md-4 col-sm-4'
+                isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp
+                  ? 'col-md-4'
+                  : 'col-md-5'
               "
             >
               <v-list dense class="list-table py-0">
@@ -114,6 +116,100 @@
                     </div>
                   </v-list-item-content>
                 </v-list-item>
+                <!-- Location -->
+                <v-list-item
+                  v-if="isMultiStoreEnabled && $vuetify.breakpoint.smAndDown"
+                >
+                  <v-list-item-content class="font-weight-bold">
+                    <div class="d-flex flex-row align-center">
+                      Origin Store<v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                            class="ml-2"
+                            size="15"
+                            color="grey lighten-1"
+                            v-on="on"
+                            v-bind="attrs"
+                            >mdi-information-outline</v-icon
+                          > </template
+                        >For internal reference only. This is the store location
+                        where the order was created.</v-tooltip
+                      >
+                    </div></v-list-item-content
+                  >
+                  <v-list-item-content>
+                    <div v-html="locationId.id"></div>
+                    <v-select
+                      v-model="originStoreLocationId"
+                      @change="changeOriginLocation"
+                      :items="locations"
+                      item-text="location"
+                      item-value="id"
+                      dense
+                      solo
+                      flat
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="inline-select"
+                      hide-details
+                    >
+                      <!-- append-icon="" -->
+                    </v-select>
+                    <!-- <div class="d-flex flex-row align-center">
+                      <v-icon size="20">mdi-menu-down</v-icon>
+                      <div class="ml-2">Los Angeles</div>
+                    </div> -->
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item
+                  v-if="isMultiStoreEnabled && $vuetify.breakpoint.smAndDown"
+                >
+                  <v-list-item-content class="font-weight-bold">
+                    <div class="d-flex flex-row align-center">
+                      Ship To<v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                            class="ml-2"
+                            size="15"
+                            color="grey lighten-1"
+                            v-on="on"
+                            v-bind="attrs"
+                            >mdi-information-outline</v-icon
+                          > </template
+                        >This is the store location that the garment will be
+                        shipped to. This information is sent to the
+                        manufacturer, and is included on each garment PDF in
+                        this order.
+                      </v-tooltip>
+                    </div></v-list-item-content
+                  >
+                  <v-list-item-content class="cursor-pointer">
+                    <v-select
+                      v-model="storeLocationId"
+                      @change="changeLocation"
+                      :items="locations"
+                      item-text="location"
+                      item-value="id"
+                      dense
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="inline-select"
+                      solo
+                      flat
+                      hide-details
+                    >
+                    </v-select>
+                  </v-list-item-content>
+                </v-list-item>
+
                 <!-- <v-list-item>
                   <v-list-item-content class="font-weight-bold">Order Type</v-list-item-content>
                   <v-list-item-content class="hover-div cursor-pointer">
@@ -129,10 +225,14 @@
             <v-col
               v-if="$vuetify.breakpoint.mdAndUp"
               class="col-12 col-xs-12 px-6"
-              :class="!isMultiStoreEnabled ? 'col-md-3' : 'col-md-4 col-sm-4'"
+              :class="!isMultiStoreEnabled ? 'col-md-2' : 'col-md-4 col-sm-4'"
             >
               <!-- Location -->
-              <v-list v-if="isMultiStoreEnabled" dense class="list-table py-0">
+              <v-list
+                v-if="isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp"
+                dense
+                class="list-table py-0"
+              >
                 <v-list-item>
                   <v-list-item-content class="font-weight-bold">
                     <div class="d-flex flex-row align-center">
@@ -165,7 +265,7 @@
                         transition: 'slide-y-transition',
                         nudgeBottom: 2,
                       }"
-                      class="assign-input px-0"
+                      class="inline-select"
                       solo
                       flat
                       :append-icon="
@@ -215,7 +315,7 @@
                         transition: 'slide-y-transition',
                         nudgeBottom: 2,
                       }"
-                      class="assign-input px-0"
+                      class="inline-select"
                       solo
                       flat
                       :append-icon="
@@ -264,10 +364,8 @@
               </v-list>
             </v-col>
             <v-col
-              class="col-12 col-xs-12 pt-2 px-6"
-              :class="
-                !isMultiStoreEnabled ? 'col-md-5 col-sm-6' : 'col-md-4 col-sm-4'
-              "
+              class="col-12 col-xs-12 col-sm-6 pt-2 px-6"
+              :class="isMultiStoreEnabled ? 'col-md-4' : 'col-md-5'"
             >
               <v-card
                 :outlined="!isFocused"
@@ -382,7 +480,6 @@
                   isReviewProcess && isUseReviewProcess && garmentCards.length
                 "
                 :loading="loadingReviewOrderModal"
-                depressed
                 class="mr-2"
                 @click="openMarkForReviewModal"
                 :block="$vuetify.breakpoint.xs"

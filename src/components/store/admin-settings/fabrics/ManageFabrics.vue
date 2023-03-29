@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fabric Sources</v-card-title>
+      <v-card-title class="headline pb-4">Fabric Suppliers</v-card-title>
       <v-card-text class="pb-5 pt-0">
         <div class="pb-7">
           Add your preferred mills or distributors to be selected when ordering
@@ -17,7 +17,7 @@
             :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
             elevation="0"
           >
-            <v-icon left size="17" dark>mdi-plus</v-icon>Add Fabric Source
+            <v-icon left size="17" dark>mdi-plus</v-icon>Add Supplier
           </v-btn>
         </div>
       </v-card-text>

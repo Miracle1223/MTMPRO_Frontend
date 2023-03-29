@@ -239,9 +239,7 @@
                     </v-list-item-icon>
                     <v-list-item-title>
                       {{
-                        item.status == "Hold"
-                          ? "Remove fabric from hold"
-                          : "Place fabric on hold"
+                        item.status == "Hold" ? "Remove hold" : "Place on hold"
                       }}
                     </v-list-item-title>
                   </v-list-item>
@@ -362,6 +360,7 @@ export default {
       fabricHeaders: [
         { text: "Added", value: "added" },
         { text: "Customer", value: "customer" },
+        { text: "Garment #", value: "customer" },
         { text: "Source", value: "fabric_source" },
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },

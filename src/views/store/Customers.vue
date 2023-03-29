@@ -202,6 +202,11 @@ export default {
       headers: [
         { text: "Name", value: "userName", sortable: true },
         {
+          text: "Origin Store",
+          value: "originStoreLocation",
+          sortable: true,
+        },
+        {
           text: "Last Order",
           value: "lastOrderDate",
           sortable: true,

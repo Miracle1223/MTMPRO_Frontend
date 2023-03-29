@@ -473,8 +473,8 @@ export default {
       headersStatuses: [{ text: "Status", value: "garmentStatus.name" }],
       headersrecentOrders: [
         { text: "Date", value: "created" },
-        { text: "Clothier", value: "createdBy" },
-        { text: "Client", value: "user" },
+        { text: "Sales Rep", value: "createdBy" },
+        { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
 
         {
@@ -487,7 +487,7 @@ export default {
       ],
       headersUnsubmitted: [
         { text: "Date", value: "created" },
-        { text: "Clothier", value: "Customer" },
+        { text: "Customer", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
         {
@@ -501,7 +501,7 @@ export default {
       headersrushArrivals: [
         // { text: "Date", value: "created" },
         { text: "Need By", value: "expected_by" },
-        { text: "Client", value: "Customer" },
+        { text: "Customer", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber" },
         {
@@ -514,7 +514,7 @@ export default {
       ],
       headersexpectedArrivals: [
         { text: "Need By", value: "expected_by" },
-        { text: "Client", value: "Customer" },
+        { text: "Customer", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber" },
         {
@@ -527,7 +527,7 @@ export default {
       ],
       headersissues: [
         { text: "Age", value: "status_date" },
-        { text: "Client", value: "customer" },
+        { text: "Customer", value: "customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Note", value: "note", width: "230px" },
         {
