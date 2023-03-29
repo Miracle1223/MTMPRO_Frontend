@@ -18,7 +18,7 @@
       >
         <v-icon>mdi-close</v-icon>
       </v-btn> -->
-      <v-card-title>Copy Try-on Size</v-card-title>
+      <v-card-title>Clone Try-On Size</v-card-title>
       <v-card-text class="pt-0 mb-5">
         <div class="mb-3">Please enter the new size and length.</div>
 
@@ -54,13 +54,13 @@
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
-          elevation="0"
+          depressed
           @click="copyTemplate"
           :disabled="!size || !length"
         >
-          Create Copy
+          Clone and Edit
         </v-btn>
-        <v-btn text @click="isOpen = false">Cancel</v-btn>
+        <v-btn @click="isOpen = false" class="ml-2" text>Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

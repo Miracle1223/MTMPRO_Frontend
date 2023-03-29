@@ -3,8 +3,9 @@
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->
-        <v-card-title
-          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-3 pt-3'"
+        <div
+          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pt-6 pb-3'"
+          class="px-6"
         >
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
@@ -36,7 +37,7 @@
                   v-else
                   size="70"
                   class="mr-3 d-flex"
-                  color="grey lighten-3"
+                  color="grey lighten-2"
                   style="margin-top: -1px; margin-left: -4px"
                 >
                   mdi-account-circle
@@ -242,7 +243,7 @@
               </v-card-text>
             </v-col>
           </v-row>
-        </v-card-title>
+        </div>
       </v-card>
     </v-container>
     <div>

@@ -50,7 +50,7 @@
               <v-card flat>
                 <v-card-text class="text-right pt-3 pb-2 pr-4">
                   <!-- <v-btn depressed small class="mr-2">Save Custom Filter</v-btn> -->
-                  <v-btn text small @click="showFilters = false">
+                  <v-btn depressed small @click="showFilters = false">
                     Done
                     <!-- <v-icon size="20">mdi-close</v-icon> -->
                   </v-btn></v-card-text

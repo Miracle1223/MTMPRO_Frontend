@@ -47,15 +47,43 @@
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
+          <v-menu
+            left
+            offset-y
+            transition="slide-y-transition"
+            close-delay="200"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                v-bind="attrs"
+                v-on="on"
+                small
+                elevation="1"
+                id="edit-forms"
+                v-if="!item.hasManagedForms"
+                class="mr-2"
+              >
+                <v-icon size="17" left>mdi-menu-down</v-icon>
+                Edit Forms
+              </v-btn>
+            </template>
+            <v-list dense class="py-1">
+              <v-list-item
+                class="pl-4 pr-10"
+                v-for="(garmentType, i) in garmentTypes"
+                :key="i"
+              >
+                <v-list-item-title>{{ item.garmentType }}</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
           <v-btn
             small
-            depressed
-            id="manage-manufacturer-displayName"
+            elevation="1"
+            id="manage-manufacturer"
             @click="manageManu(item)"
-            class="float-right primary--text"
           >
-            <v-icon size="15" class="mr-2">mdi-cog</v-icon>
-            <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+            <v-icon size="13" left>mdi-cog</v-icon>
             Manage
           </v-btn>
         </template>

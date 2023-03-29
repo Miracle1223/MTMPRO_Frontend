@@ -51,10 +51,9 @@
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text
               >
-              <v-tab href="#fabrics">Fabric Sources</v-tab>
-              <v-tab href="#fabric_quantities">Prefill Quantities </v-tab>
+              <v-tab href="#fabrics">Fabric Suppliers</v-tab>
               <v-tab href="#fabric_pos">
-                CMT Fabric Orders
+                Fabric Orders
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -63,6 +62,8 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
+              <v-tab href="#fabric_quantities">Prefill Quantities </v-tab>
+
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text
               >

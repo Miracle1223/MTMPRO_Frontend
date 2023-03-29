@@ -1,10 +1,13 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Linked Measurements</v-card-title>
+      <v-card-title class="headline pb-4">Connected Measurements</v-card-title>
       <v-card-text v-if="isLinkedEnabled">
-        Automatically copy measurement values across different garments and
-        manufacturers.
+        Connected measurements automatically copy measurements across different
+        garments and manufacturers. This allows the user to enter a measurement
+        once, and have it automatically appear on different garments. You can
+        connect measurement numbers, or single-select options like posture. You
+        have the option to apply connections automatically or manually.
       </v-card-text>
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
@@ -25,15 +28,15 @@
         <div class="mt-3">
           <ul>
             <li>
-              Add a measurement once to automatically copy it to other garments
+              Allows you to automatically copy measurements to other garments
             </li>
             <li>
-              Link measurement numbers, or options like posture and shoulder
-              slope
+              Connect measurement number values or single-select options like
+              posture
             </li>
             <li>
-              Linking can be automated or manual, with the ability to overwrite
-              existing values
+              Connections can be applied automatically or manually, with the
+              ability to overwrite existing values
             </li>
           </ul>
           <!-- <div class="mt-3">
@@ -41,7 +44,7 @@
           </div> -->
         </div>
       </v-card-text>
-      <v-card-text class="pt-0">
+      <v-card-text>
         <v-card flat :disabled="!isLinkedEnabled">
           <div
             class="pb-6"
@@ -55,7 +58,7 @@
               :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-6'"
               elevation="0"
             >
-              <v-icon left size="17" dark>mdi-plus</v-icon>Add Link
+              <v-icon left size="17" dark>mdi-plus</v-icon>Add Connection
             </v-btn>
             <!-- <v-text-field
           placeholder="Search Templates"
@@ -72,25 +75,24 @@
             :headers="headers"
             :items="items"
             :loading="false"
-            no-data-text="There are currently linked measurements. Click 'Add Link' to get started."
+            no-data-text="There are currently no connected measurements. Click 'Add Connection' to get started."
             :items-per-page="-1"
             hide-default-footer
           >
             <template v-slot:[`item.type`]="{ item }">
-              <span class="text-capitalize">{{ item.type }}</span>
+              <span v-if="item.type == 'measurements'">Measurement</span
+              ><span v-else>Single Select</span>
             </template>
 
             <template v-slot:[`item.action`]="{ item }">
               <v-btn
                 small
-                depressed
-                class="mr-2 primary--text"
+                elevation="1"
+                class="mr-2"
                 @click="editLinkedMeasurement(item)"
               >
-                <v-icon size="15" class="mr-2" color="primary"
-                  >mdi-pencil</v-icon
-                >
-                Edit
+                <v-icon size="14" left>mdi-pencil</v-icon>
+                Edit Connection
               </v-btn>
               <v-btn
                 small
@@ -98,7 +100,7 @@
                 icon
                 @click="deleteLinkedMeasurement(item)"
               >
-                <v-icon size="16">mdi-trash-can-outline</v-icon>
+                <v-icon size="15">mdi-trash-can-outline</v-icon>
               </v-btn>
             </template>
           </v-data-table>
@@ -146,8 +148,8 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Link Name", value: "name" },
-        { text: "Link Type", value: "type" },
+        { text: "Connection Name", value: "name" },
+        { text: "Type", value: "type" },
         { value: "action", sortable: false, align: "right" },
       ],
       items: [],

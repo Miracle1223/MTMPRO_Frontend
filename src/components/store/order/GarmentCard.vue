@@ -3055,4 +3055,9 @@ export default {
     background: rgba(255, 255, 255, 0.2);
   }
 }
+.v-ripple__container,
+.v-ripple__container::before,
+.v-ripple__container::after {
+  border-radius: 0px !important;
+}
 </style>

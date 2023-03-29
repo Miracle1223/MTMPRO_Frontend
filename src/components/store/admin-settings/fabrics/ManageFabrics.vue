@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fabric Sources</v-card-title>
+      <v-card-title class="headline pb-4">Fabric Suppliers</v-card-title>
       <v-card-text class="pb-5 pt-0">
         <div class="pb-7">
           Add your preferred mills or distributors to be selected when ordering
@@ -17,7 +17,7 @@
             :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
             elevation="0"
           >
-            <v-icon left size="17" dark>mdi-plus</v-icon>Fabric Source
+            <v-icon left size="17" dark>mdi-plus</v-icon>Add Supplier
           </v-btn>
         </div>
       </v-card-text>
@@ -54,12 +54,12 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
-              depressed
+              elevation="1"
               id="manage-manufacturer-displayName"
-              class="mr-2 primary--text"
+              class="mr-2"
               @click="editUnit(item)"
             >
-              <v-icon size="15" class="mr-2" color="primary">mdi-cog</v-icon>
+              <v-icon size="13" left>mdi-cog</v-icon>
               Manage
             </v-btn>
             <v-btn
@@ -68,7 +68,7 @@
               color="error"
               icon
             >
-              <v-icon size="16">mdi-trash-can-outline</v-icon>
+              <v-icon size="15">mdi-trash-can-outline</v-icon>
             </v-btn>
           </template>
         </v-data-table>
@@ -116,7 +116,7 @@ export default {
 
         { text: "Unit", value: "unit" },
         { text: "Status", value: "status" },
-        { value: "action", align: "right", sortable: false, width: "156px" },
+        { value: "action", align: "right", sortable: false, width: 142 },
       ],
       search: "",
       loadingRemove: false,

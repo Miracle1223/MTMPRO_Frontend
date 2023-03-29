@@ -49,17 +49,16 @@
             no-data-text="Add an Order Form to view garment types here."
             :mobile-breakpoint="200"
             hide-default-footer
-            hide-default-header
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-btn
                 small
-                depressed
+                elevation="1"
                 id="manage-manufacturer-displayName"
                 @click="editAlteration(item)"
-                class="float-right primary--text"
+                class="float-right"
               >
-                <v-icon size="15" class="mr-2">mdi-cog</v-icon>
+                <v-icon size="13" left>mdi-cog</v-icon>
                 <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
                 Manage
               </v-btn>
@@ -89,7 +88,7 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Garment Name", value: "garmentType" },
+        { text: "Garment Type", value: "garmentType" },
         { value: "action", sortable: false, align: "right" },
       ],
       loadingModal: false,

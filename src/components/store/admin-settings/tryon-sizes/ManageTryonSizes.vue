@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Try-on Sizes</v-card-title>
+      <v-card-title class="headline pb-4">Try-On Sizes</v-card-title>
       <v-card-text>
         Create try-on sizes to apply preselected measurements on any garment.
         <!-- <a
@@ -24,7 +24,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
           elevation="0"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Try-on Size
+          <v-icon left size="17">mdi-plus</v-icon>Add Try-On Size
         </v-btn>
         <v-text-field
           placeholder="Search Try-on Sizes"
@@ -67,12 +67,12 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
-              depressed
-              class="mr-2 primary--text"
+              elevation="1"
+              class="mr-2"
               @click="EditTemplate(item)"
               :loading="btnloader === item.id"
             >
-              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
+              <v-icon size="14" left>mdi-pencil</v-icon>
               Edit
             </v-btn>
             <!-- <v-btn
@@ -84,16 +84,11 @@
             >
               Rename
             </v-btn> -->
-            <v-btn
-              small
-              depressed
-              class="mr-2 primary--text"
-              @click="copyTemplate(item)"
-            >
+            <v-btn small elevation="1" class="mr-2" @click="copyTemplate(item)">
               <!-- <v-icon size="15" class="mr-2" color="primary"
                 >mdi-content-copy</v-icon
               > -->
-              Copy
+              Clone
             </v-btn>
             <v-btn
               small
@@ -102,7 +97,7 @@
               color="error"
               icon
             >
-              <v-icon size="16">mdi-trash-can-outline</v-icon>
+              <v-icon size="15">mdi-trash-can-outline</v-icon>
               <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
             </v-btn>
           </template>

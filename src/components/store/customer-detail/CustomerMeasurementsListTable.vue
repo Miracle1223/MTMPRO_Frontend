@@ -16,51 +16,54 @@
           Add Measurements
         </v-btn>
       </v-card-text>
-      <v-card-text class="pt-0">
-        <v-data-table
-          data-tour-step="8"
-          class="action-icon"
-          :headers="headers"
-          :items="items"
-          item-key="name+manufacturer.showName"
-          :sort-by="['manufacturer.showName', 'name']"
-          :sort-desc="[false, false]"
-          :loading="false"
-          no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
-          :items-per-page="-1"
-          hide-default-footer
-        >
-          <template v-slot:[`item.action`]="{ item }">
-            <v-btn
-              small
-              elevation="1"
-              @click="openEMModal([item])"
-              class="float-right"
-            >
-              <v-icon size="15" left>mdi-pencil</v-icon>
-              Edit
-            </v-btn>
-          </template>
-        </v-data-table>
-        <!-- dialogue / modal for selecting garment-type -->
-        <AddOrderMeasurementsModal
-          @continue="openEMModal"
-          :itemsForMeasurements="itemsForMeasurements"
-          ref="addOrderMeasurements"
-        />
-        <!-- full screen dialog for editing Master Measurements -->
-        <edit-measurement-modal
-          :customerName="customerFullName"
-          :loading="loadingEMModal"
-          :garment="childFields"
-          @done="addMasterMeasurements"
-          @beforeExit="saveIndividual"
-          :linearLoading="linearLoading"
-          :templates="measurementTemplates"
-          @linked-applied="openEMModal(curSel, 'master-set', true)"
-          ref="addMeasurementsModal"
-        />
-      </v-card-text>
+
+      <v-card class="mx-6 my-4" outlined max-width="600">
+        <v-card-text>
+          <v-data-table
+            data-tour-step="8"
+            class="action-icon"
+            :headers="headers"
+            :items="items"
+            item-key="name+manufacturer.showName"
+            :sort-by="['manufacturer.showName', 'name']"
+            :sort-desc="[false, false]"
+            :loading="false"
+            no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
+            :items-per-page="-1"
+            hide-default-footer
+          >
+            <template v-slot:[`item.action`]="{ item }">
+              <v-btn
+                small
+                elevation="1"
+                @click="openEMModal([item])"
+                class="float-right"
+              >
+                <v-icon size="15" left>mdi-pencil</v-icon>
+                Edit
+              </v-btn>
+            </template>
+          </v-data-table>
+          <!-- dialogue / modal for selecting garment-type -->
+          <AddOrderMeasurementsModal
+            @continue="openEMModal"
+            :itemsForMeasurements="itemsForMeasurements"
+            ref="addOrderMeasurements"
+          />
+          <!-- full screen dialog for editing Master Measurements -->
+          <edit-measurement-modal
+            :customerName="customerFullName"
+            :loading="loadingEMModal"
+            :garment="childFields"
+            @done="addMasterMeasurements"
+            @beforeExit="saveIndividual"
+            :linearLoading="linearLoading"
+            :templates="measurementTemplates"
+            @linked-applied="openEMModal(curSel, 'master-set', true)"
+            ref="addMeasurementsModal"
+          />
+        </v-card-text>
+      </v-card>
     </v-card>
     <v-overlay :value="loadingEMModal">
       <v-progress-circular
@@ -114,8 +117,8 @@ export default {
       stores: null,
       headers: [
         { text: "Manufacturer", value: "manufacturer.showName" },
-        { text: "Garments", value: "name" },
-        { value: "action", sortable: false },
+        { text: "Garment Type", value: "name" },
+        { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],
       loadingEMModal: false,
