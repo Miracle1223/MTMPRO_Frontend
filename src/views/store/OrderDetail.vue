@@ -138,31 +138,31 @@
                     </div></v-list-item-content
                   >
                   <v-list-item-content>
-                    <div v-html="originalStoreLocationName"></div>
-                    <v-select
-                      v-model="originStoreLocationId"
-                      @change="changeOriginLocation"
-                      :items="locations"
-                      item-text="location"
-                      item-value="id"
-                      dense
-                      solo
-                      flat
-                      color="grey darken-4"
-                      :menu-props="{
-                        offsetY: true,
-                        transition: 'slide-y-transition',
-                        nudgeBottom: 2,
-                      }"
-                      class="inline-select"
-                      hide-details
-                    >
-                      <!-- append-icon="" -->
-                    </v-select>
-                    <!-- <div class="d-flex flex-row align-center">
-                      <v-icon size="20">mdi-menu-down</v-icon>
-                      <div class="ml-2">Los Angeles</div>
-                    </div> -->
+                    <div
+                      v-if="$auth.isStoreUser"
+                      v-html="originalStoreLocationName"
+                    ></div>
+                    <div v-else>
+                      <v-select
+                        v-model="originStoreLocationId"
+                        @change="changeOriginLocation"
+                        :items="locations"
+                        item-text="location"
+                        item-value="id"
+                        dense
+                        solo
+                        flat
+                        color="grey darken-4"
+                        :menu-props="{
+                          offsetY: true,
+                          transition: 'slide-y-transition',
+                          nudgeBottom: 2,
+                        }"
+                        class="inline-select"
+                        hide-details
+                      >
+                      </v-select>
+                    </div>
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item
@@ -251,34 +251,32 @@
                       >
                     </div></v-list-item-content
                   >
-                  <v-list-item-content class="cursor-pointer">
-                    <v-select
-                      v-model="originStoreLocationId"
-                      @change="changeOriginLocation"
-                      :items="locations"
-                      item-text="location"
-                      item-value="id"
-                      dense
-                      color="grey darken-4"
-                      :menu-props="{
-                        offsetY: true,
-                        transition: 'slide-y-transition',
-                        nudgeBottom: 2,
-                      }"
-                      class="inline-select"
-                      solo
-                      flat
-                      :append-icon="
-                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
-                      "
-                      hide-details
-                    >
-                      <!-- append-icon="" -->
-                    </v-select>
-                    <!-- <div class="d-flex flex-row align-center">
-                      <v-icon size="20">mdi-menu-down</v-icon>
-                      <div class="ml-2">Los Angeles</div>
-                    </div> -->
+                  <v-list-item-content>
+                    <div
+                      v-if="$auth.isStoreUser"
+                      v-html="originalStoreLocationName"
+                    ></div>
+                    <div v-else>
+                      <v-select
+                        v-model="originStoreLocationId"
+                        @change="changeOriginLocation"
+                        :items="locations"
+                        item-text="location"
+                        item-value="id"
+                        dense
+                        color="grey darken-4"
+                        :menu-props="{
+                          offsetY: true,
+                          transition: 'slide-y-transition',
+                          nudgeBottom: 2,
+                        }"
+                        class="inline-select"
+                        solo
+                        flat
+                        hide-details
+                      >
+                      </v-select>
+                    </div>
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item>
@@ -301,7 +299,7 @@
                       </v-tooltip>
                     </div></v-list-item-content
                   >
-                  <v-list-item-content class="cursor-pointer">
+                  <v-list-item-content>
                     <v-select
                       v-model="storeLocationId"
                       @change="changeLocation"
@@ -318,48 +316,11 @@
                       class="inline-select"
                       solo
                       flat
-                      :append-icon="
-                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
-                      "
                       hide-details
                     >
                       <!-- append-icon="" -->
                     </v-select>
                   </v-list-item-content>
-                  <!-- <v-menu
-                    offset-y
-                    open-on-hover
-                    v-model="locationMenu"
-                    :close-on-content-click="false"
-                    transition="slide-y-transition"
-                    content-class="notification-menu"
-                  >
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-list-item-content
-                        class="hover-div cursor-pointer"
-                        v-on="on"
-                        v-bind="attrs"
-                      >
-                        <div class="d-flex flex-row align-center">
-                          <v-icon size="20">mdi-menu-down</v-icon>
-                          <div class="ml-2">
-                            {{ storeLocationId && storeLocationId.location }}
-                          </div>
-                        </div>
-                      </v-list-item-content>
-                    </template>
-                    <v-card>
-                      <store-location-modal
-                        ref="storeLocationModal"
-                        :orderId="order.id"
-                        :storeLocationId="storeLocationId"
-                        :locations="locations"
-                        :locationMenu="locationMenu"
-                        @close="locationMenu = false"
-                        @updated="updateStoreLocation"
-                      ></store-location-modal
-                    ></v-card>
-                  </v-menu> -->
                 </v-list-item>
               </v-list>
             </v-col>
