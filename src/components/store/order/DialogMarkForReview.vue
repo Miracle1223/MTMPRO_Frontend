@@ -14,26 +14,6 @@
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-
-      <!-- <v-card-subtitle class="caps pt-10 pb-2"
-        ><div class="d-flex align-center">
-          Notify
-          <v-tooltip bottom max-width="200">
-            <template v-slot:activator="{ on, attrs }">
-              <v-icon
-                style="margin-top: -1px"
-                class="ml-2"
-                size="15"
-                color="grey lighten-1"
-                v-on="on"
-                v-bind="attrs"
-                >mdi-information-outline</v-icon
-              > </template
-            >Team members that will be notified when garments are marked for
-            review.</v-tooltip
-          >
-        </div>
-      </v-card-subtitle> -->
       <v-card flat class="grey lighten-4 mx-6 mb-3">
         <v-card-text class="py-4">
           <template v-if="reviewers.length">
@@ -112,7 +92,7 @@
           :sort-by="['manufacturer.name', 'garmentTypeName']"
           multi-sort
           :loading="false"
-          no-data-text="There are no garments on this order. To get started, click 'Add Garments' on your order."
+          no-data-text="There are no garments on this order. To get started, click 'Add Garments' on the order."
           :items-per-page="-1"
           hide-default-footer
           group-by="manufacturer.name"
@@ -121,10 +101,7 @@
         >
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
-            <td
-              colspan="7"
-              @click="goup.headerCheckbox = !group.headerCheckbox"
-            >
+            <td colspan="7">
               <div class="h-100 d-flex flex-row align-end pb-1">
                 <!-- Check All Checkboxes -->
                 <v-checkbox
@@ -150,11 +127,7 @@
             </td>
           </template>
 
-          <!-- Fabric Image -->
-          <template v-slot:[`item.garmentTypeName`]="{ item }">
-            <span>{{ item.garmentTypeName }}</span>
-          </template>
-
+          <!-- Garment Number -->
           <template v-slot:[`item.garmentNumber`]="{ item }">
             <div v-if="item.garmentNumber">#{{ item.garmentNumber }}</div>
             <div v-else class="grey--text font-italic">No Garment #</div>
