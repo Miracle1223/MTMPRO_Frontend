@@ -400,12 +400,19 @@
                       v-html="$options.filters.alteration(item.value)"
                     ></v-list-item-content>
 
-                    <!-- boolean -->
+                    <!-- boolean adjustment -->
                     <v-list-item-content
                       class="field-value"
                       v-else-if="item.inputType == 'BOOLEAN'"
                       v-html="$options.filters.boolean(item.value)"
                     ></v-list-item-content>
+
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'FIXED_VALUE'"
+                    >
+                      {{ item.value }}
+                    </v-list-item-content>
 
                     <!-- all other fields -->
                     <v-list-item-content
@@ -1083,6 +1090,14 @@
                         v-else-if="item.inputType == 'BOOLEAN'"
                         v-html="$options.filters.boolean(item.value)"
                       ></v-list-item-content>
+
+                      <!--Fixed Value-->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType === 'FIXED_VALUE'"
+                      >
+                        {{ item.hint || item.value }}
+                      </v-list-item-content>
 
                       <!-- all other fields -->
                       <v-list-item-content

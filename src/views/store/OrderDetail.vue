@@ -138,7 +138,7 @@
                     </div></v-list-item-content
                   >
                   <v-list-item-content>
-                    <!-- <div v-html="locationId.id"></div> -->
+                    <div v-html="originalStoreLocationName"></div>
                     <v-select
                       v-model="originStoreLocationId"
                       @change="changeOriginLocation"
@@ -743,6 +743,30 @@ export default {
       "isUseReviewProcess",
       "isReviewProcess",
     ]),
+    originalStoreLocationName() {
+      if (!this.originStoreLocationId) {
+        return "";
+      }
+      const originStoreLocation = this.locations.find(
+        (el) => el.id == this.originStoreLocationId
+      );
+      if (originStoreLocation) {
+        return originStoreLocation.location;
+      }
+      return "";
+    },
+    storeLocationName() {
+      if (!this.storeLocationId) {
+        return "";
+      }
+      const storeLocation = this.locations.find(
+        (el) => el.id == this.storeLocationId
+      );
+      if (storeLocation) {
+        return storeLocation.location;
+      }
+      return "";
+    },
   },
   methods: {
     openSupportSite,
