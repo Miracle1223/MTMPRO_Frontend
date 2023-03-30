@@ -7,10 +7,10 @@
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card class="pa-2">
-      <v-card-title class="justify-space-between pb-6"
+    <v-card class="pa-1">
+      <v-card-title class="justify-space-between"
         >Select Garments for Review
-        <v-btn icon @click="cancel" small class="ml-3 grey lighten-4">
+        <v-btn icon @click="cancel" small>
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
@@ -34,14 +34,14 @@
           >
         </div>
       </v-card-subtitle> -->
-      <v-card flat class="grey lighten-4 mx-6 py-4">
-        <v-card-text class="pt-2 pb-3">
+      <v-card flat class="grey lighten-4 mx-6">
+        <v-card-text class="py-5">
           <template v-if="reviewers.length">
-            <div class="mb-2">
+            <div>
               The following users will be notified when garments are marked for
               review
             </div>
-            <div class="d-flex align-center mt-4" style="gap: 14px">
+            <div class="d-flex align-center mt-3" style="gap: 14px">
               <!-- Reviewers -->
               <div
                 v-for="(reviewer, i) in reviewers"
@@ -95,7 +95,7 @@
         </v-card-text>
       </v-card>
 
-      <v-card-text class="scrollable mt-n2 pt-0 px-6 custom-scroll">
+      <v-card-text class="scrollable mt-n1 pt-0 px-6 custom-scroll">
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
@@ -131,7 +131,7 @@
                   class="d-flex align-center justify-space-between"
                   style="position: relative; bottom: -16px"
                 >
-                  <div style="width: 47px">
+                  <div style="width: 38px">
                     <v-checkbox
                       v-model="headerCheckbox"
                       color="grey darken-3"
@@ -149,13 +149,7 @@
           <!-- Fabric Image -->
           <template v-slot:[`item.fabricImage`]="{ item }">
             <td>
-              <v-avatar
-                tile
-                size="50"
-                color="grey"
-                class="pr-1 swatch"
-                style="margin: 1px 0"
-              >
+              <v-avatar size="36" color="grey" class="pr-1 my-1 swatch">
                 <img
                   v-if="!item.garmentImage"
                   src="../../../assets/imgs/fabric_bg.png"
@@ -174,16 +168,31 @@
           </template>
 
           <template v-slot:[`item.garmentNumber`]="{ item }">
-            <span>{{ item.garmentNumber }}</span>
+            <span
+              ><span v-if="item.garmentNumber">#</span
+              >{{ item.garmentNumber }}</span
+            >
           </template>
 
           <!-- Fabrics Info -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
             <div class="d-flex flex-column">
               <div>
+                <v-avatar size="36" color="grey" class="mr-2 my-1 swatch">
+                  <img
+                    v-if="!item.garmentImage"
+                    src="../../../assets/imgs/fabric_bg.png"
+                    class="img_placeholder"
+                  />
+                  <img v-else :src="Image(item.garmentImage)" />
+                  <v-icon size="24" class="no-image" v-if="!item.garmentImage"
+                    >mdi-image-remove</v-icon
+                  ></v-avatar
+                >
                 <span> {{ item.fabric_source }}</span>
-                <span v-if="item.fabric_number" class="ml-1"
-                  >#{{ item.fabric_number }}</span
+                <span v-if="item.fabric_number" class="ml-1">{{
+                  item.fabric_number
+                }}</span
                 ><span>{{ item.fabric_quantity }}</span>
               </div>
               <div v-if="item.fabric_source2">
@@ -201,7 +210,6 @@
               <div class="d-flex">
                 <v-simple-checkbox
                   v-model="item.action"
-                  style="margin-right: 16px"
                   color="grey darken-3"
                   value
                   hide-details
@@ -213,19 +221,23 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-actions class="pt-5 pb-7">
-        <v-spacer></v-spacer>
+      <v-card-text class="pb-2 text-center grey--text text--darken-3"
+        ><span class="font-weight-bold"
+          >{{ selectedCount }} out of {{ submitOrderData.length }}</span
+        >
+        garments selected</v-card-text
+      >
+      <v-card-actions class="pt-0 pb-7">
         <v-btn
           class="px-3 submit-button"
           :class="$vuetify.breakpoint.xsOnly ? 'mobile' : ''"
-          color="success"
           @click="markForReview()"
           :disabled="!selectedCount"
           block
           large
           depressed
           style="transition: all 0.5s ease"
-          dark
+          color="success"
         >
           <div
             :class="
@@ -240,7 +252,7 @@
               :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
             >
               Mark for Review
-              <span class="item-count d-flex">{{ selectedCount }}</span>
+              <!-- <span class="item-count d-flex">{{ selectedCount }}</span> -->
             </div>
           </div>
         </v-btn>
@@ -299,6 +311,7 @@ export default {
           value: "action",
           sortable: false,
           align: "right",
+          width: "1%",
         },
       ],
       headerCheckbox: [],
@@ -507,6 +520,10 @@ export default {
 <style scoped lang="scss">
 .submit-button::v-deep {
   border: none !important;
+
+  &:not(.v-btn--disabled) * {
+    color: white !important;
+  }
   &.mobile {
     height: fit-content;
     padding: 9px 0 10px;
@@ -597,7 +614,7 @@ export default {
   .v-row-group__header {
     background: none !important;
     td {
-      height: 80px !important;
+      height: 70px !important;
     }
   }
   td,
@@ -606,8 +623,12 @@ export default {
     padding: 0px !important;
   }
   td:first-of-type {
-    width: 66px !important;
+    width: fit-content !important;
     padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  td:last-of-type {
+    width: 1% !important;
   }
 }
 .v-input::v-deep {

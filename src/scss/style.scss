@@ -1210,8 +1210,8 @@ nav.v-navigation-drawer {
 }
 
 
-.theme--dark.v-btn.v-btn--has-bg {
-  //dark depresseed button background
+.theme--dark.v-btn.v-btn--has-bg:not(.v-btn--disabled) {
+  //dark depresseed button background (for dark toolbar etc)
   background-color: rgba(255, 255, 255, 0.1);
 }
 

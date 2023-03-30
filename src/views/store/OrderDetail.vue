@@ -138,7 +138,7 @@
                     </div></v-list-item-content
                   >
                   <v-list-item-content>
-                    <div v-html="locationId.id"></div>
+                    <!-- <div v-html="locationId.id"></div> -->
                     <v-select
                       v-model="originStoreLocationId"
                       @change="changeOriginLocation"
