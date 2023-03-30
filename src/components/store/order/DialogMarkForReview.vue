@@ -150,12 +150,12 @@
                 <!-- fabric 2 v-if="item.fabric_image2"-->
                 <v-avatar
                   tile
-                  v-if="item.garmentImage"
+                  v-if="item.fabric_image2"
                   size="33"
                   color="grey"
                   class="ml-1 my-2 swatch rounded"
                 >
-                  <img :src="Image(item.garmentImage)" />
+                  <img :src="Image(item.fabric_image2)" />
                 </v-avatar>
               </div>
 
