@@ -3,14 +3,14 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="650"
+    max-width="700"
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card class="pa-2">
-      <v-card-title class="justify-space-between pb-6"
+    <v-card class="pa-1">
+      <v-card-title class="justify-space-between"
         >Select Garments for Review
-        <v-btn icon @click="cancel" small class="ml-3 grey lighten-4">
+        <v-btn icon @click="cancel" small>
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
@@ -34,21 +34,21 @@
           >
         </div>
       </v-card-subtitle> -->
-      <v-card flat class="grey lighten-4 mx-6 py-4">
-        <v-card-text class="pt-2 pb-3">
+      <v-card flat class="grey lighten-4 mx-6 mb-3">
+        <v-card-text class="py-4">
           <template v-if="reviewers.length">
-            <div class="mb-2">
-              The following users will be notified when garments are marked for
-              review
+            <div>
+              The following team members will be notified when garments are
+              marked for review
             </div>
-            <div class="d-flex align-center mt-4" style="gap: 14px">
+            <div class="d-flex align-center mt-3" style="gap: 14px">
               <!-- Reviewers -->
               <div
                 v-for="(reviewer, i) in reviewers"
                 :key="i"
                 class="reviewer-item"
               >
-                <v-avatar size="30px" v-if="reviewer.avatar">
+                <v-avatar size="30" v-if="reviewer.avatar">
                   <img
                     alt="Avatar"
                     :src="reviewer.avatar"
@@ -56,7 +56,7 @@
                   />
                 </v-avatar>
                 <v-avatar v-else>{{ reviewer.noAvatar }}</v-avatar>
-                <span>{{ reviewer.name }}</span>
+                <span class="ml-1">{{ reviewer.name }}</span>
               </div>
             </div>
           </template>
@@ -95,7 +95,13 @@
         </v-card-text>
       </v-card>
 
-      <v-card-text class="scrollable mt-n2 pt-0 px-6 custom-scroll">
+      <v-card-text
+        class="scrollable pt-0 pl-6 pr-1 custom-scroll"
+        style="max-width: calc(100% - 10px)"
+      >
+        <!-- <div class="absolute" style="right: 0; top: 20px">
+          <v-btn depressed>Select All</v-btn>
+        </div> -->
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
@@ -115,117 +121,134 @@
         >
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
-            <td colspan="7">
-              <v-card-subtitle
-                class="pa-0 pl-1 caps d-flex justify-space-between"
-              >
-                <div style="position: relative; bottom: -16px">
-                  <span v-if="items[0].manufacturer.showDisplayName">{{
-                    items[0].manufacturer.showDisplayName
-                  }}</span>
-                  <span v-else>{{ group }}</span>
-                </div>
-
+            <td
+              colspan="7"
+              @click="goup.headerCheckbox = !group.headerCheckbox"
+            >
+              <div class="h-100 d-flex flex-row align-end pb-1">
                 <!-- Check All Checkboxes -->
-                <div
-                  class="d-flex align-center justify-space-between"
-                  style="position: relative; bottom: -16px"
+                <v-checkbox
+                  v-model="headerCheckbox"
+                  color="grey darken-3"
+                  :value="group"
+                  hide-details
+                  :ripple="false"
+                  :on-icon="'mdi-checkbox-multiple-marked'"
+                  :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                  class="w-100"
                 >
-                  <div style="width: 47px">
-                    <v-checkbox
-                      v-model="headerCheckbox"
-                      color="grey darken-3"
-                      :value="group"
-                      hide-details
-                      :ripple="false"
-                      :on-icon="'mdi-checkbox-multiple-marked'"
-                      :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                    ></v-checkbox>
-                  </div>
-                </div>
-              </v-card-subtitle>
-            </td>
-          </template>
-          <!-- Fabric Image -->
-          <template v-slot:[`item.fabricImage`]="{ item }">
-            <td>
-              <v-avatar
-                tile
-                size="50"
-                color="grey"
-                class="pr-1 swatch"
-                style="margin: 1px 0"
-              >
-                <img
-                  v-if="!item.garmentImage"
-                  src="../../../assets/imgs/fabric_bg.png"
-                  class="img_placeholder"
-                />
-                <img v-else :src="Image(item.garmentImage)" />
-                <v-icon size="24" class="no-image" v-if="!item.garmentImage"
-                  >mdi-image-remove</v-icon
-                ></v-avatar
-              >
+                  <template v-slot:label>
+                    <v-card-title class="ml-2 pa-0">
+                      <span v-if="items[0].manufacturer.showDisplayName">{{
+                        items[0].manufacturer.showDisplayName
+                      }}</span>
+                      <span v-else>{{ group }}</span>
+                    </v-card-title></template
+                  >
+                </v-checkbox>
+              </div>
             </td>
           </template>
 
+          <!-- Fabric Image -->
           <template v-slot:[`item.garmentTypeName`]="{ item }">
             <span>{{ item.garmentTypeName }}</span>
           </template>
 
           <template v-slot:[`item.garmentNumber`]="{ item }">
-            <span>{{ item.garmentNumber }}</span>
+            <div v-if="item.garmentNumber">#{{ item.garmentNumber }}</div>
+            <div v-else class="grey--text font-italic">No Garment #</div>
           </template>
 
           <!-- Fabrics Info -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
-            <div class="d-flex flex-column">
+            <div class="d-flex flex-row align-center">
               <div>
-                <span> {{ item.fabric_source }}</span>
-                <span v-if="item.fabric_number" class="ml-1"
-                  >#{{ item.fabric_number }}</span
-                ><span>{{ item.fabric_quantity }}</span>
-              </div>
-              <div v-if="item.fabric_source2">
-                <span> {{ item.fabric_source2 }}</span>
-                <span v-if="item.fabric_number2" class="ml-1"
-                  >#{{ item.fabric_number2 }}</span
+                <v-avatar
+                  tile
+                  size="33"
+                  color="grey"
+                  class="my-2 swatch rounded"
+                  style="z-index: 2"
+                  v-if="item.garmentImage"
                 >
+                  <img :src="Image(item.garmentImage)" />
+                </v-avatar>
+                <!-- fabric 2 v-if="item.fabric_image2"-->
+                <v-avatar
+                  tile
+                  v-if="item.garmentImage"
+                  size="33"
+                  color="grey"
+                  class="ml-1 my-2 swatch rounded"
+                >
+                  <img :src="Image(item.garmentImage)" />
+                </v-avatar>
               </div>
+
+              <div class="ml-3 d-flex flex-column">
+                <div v-if="item.fabric_source" class="w-100">
+                  <span> {{ item.fabric_source }}</span>
+                  <span v-if="item.fabric_number" class="ml-1">{{
+                    item.fabric_number
+                  }}</span
+                  ><span>{{ item.fabric_quantity }}</span>
+                </div>
+                <div v-if="item.fabric_source2" class="w-100">
+                  <span> {{ item.fabric_source2 }}</span>
+                  <span v-if="item.fabric_number2" class="ml-1">{{
+                    item.fabric_number2
+                  }}</span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-if="
+                !item.fabric_source &&
+                !item.fabric_number &&
+                !item.fabric_source2 &&
+                !item.fabric_number2
+              "
+            >
+              <span class="grey--text font-italic">No Fabric</span>
             </div>
           </template>
 
           <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
-            <div class="d-flex align-center justify-end">
-              <div class="d-flex">
-                <v-simple-checkbox
-                  v-model="item.action"
-                  style="margin-right: 16px"
-                  color="grey darken-3"
-                  value
-                  hide-details
-                  :ripple="false"
-                  @click="selectItem(item, 'Checkbox')"
-                ></v-simple-checkbox>
-              </div>
+            <div class="d-flex align-center">
+              <v-simple-checkbox
+                v-model="item.action"
+                color="grey darken-3"
+                value
+                hide-details
+                :ripple="false"
+                @click="selectItem(item, 'Checkbox')"
+              ></v-simple-checkbox>
             </div>
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-actions class="pt-5 pb-7">
-        <v-spacer></v-spacer>
+      <div>
+        <v-card-text
+          class="pt-0 pb-2 text-center grey--text"
+          :class="selectedCount == 0 ? 'text--lighten-1' : 'text--darken-3'"
+          ><span class="font-weight-bold"
+            >{{ selectedCount }} out of {{ submitOrderData.length }}</span
+          >
+          garments selected</v-card-text
+        >
+      </div>
+      <v-card-actions class="pt-0 pb-7">
         <v-btn
           class="px-3 submit-button"
           :class="$vuetify.breakpoint.xsOnly ? 'mobile' : ''"
-          color="success"
           @click="markForReview()"
           :disabled="!selectedCount"
           block
           large
           depressed
-          style="transition: all 0.5s ease"
-          dark
+          color="success"
         >
           <div
             :class="
@@ -240,7 +263,7 @@
               :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
             >
               Mark for Review
-              <span class="item-count d-flex">{{ selectedCount }}</span>
+              <!-- <span class="item-count d-flex">{{ selectedCount }}</span> -->
             </div>
           </div>
         </v-btn>
@@ -274,31 +297,34 @@ export default {
       users: [],
       reviewers: [],
       headers: [
+        // {
+        //   text: "",
+        //   value: "fabricImage",
+        //   sortable: false,
+        // },
         {
           text: "",
-          value: "fabricImage",
+          value: "action",
           sortable: false,
+          width: "1%",
         },
         {
           text: "",
           value: "garmentTypeName",
           sortable: false,
-        },
-        {
-          text: "",
-          value: "garmentNumber",
-          sortable: false,
+          width: "30%",
         },
         {
           text: "",
           value: "fabricDetails",
           sortable: false,
+          width: "300px",
         },
         {
           text: "",
-          value: "action",
+          value: "garmentNumber",
           sortable: false,
-          align: "right",
+          width: "30%",
         },
       ],
       headerCheckbox: [],
@@ -505,8 +531,21 @@ export default {
 </script>
 
 <style scoped lang="scss">
+// .swatch {
+//   outline: 3px solid white;
+// }
+.bottom-swatch {
+  z-index: 1;
+  &:hover {
+    z-index: 3;
+  }
+}
 .submit-button::v-deep {
   border: none !important;
+
+  &:not(.v-btn--disabled) * {
+    color: white !important;
+  }
   &.mobile {
     height: fit-content;
     padding: 9px 0 10px;
@@ -514,7 +553,8 @@ export default {
   .v-btn__content {
     z-index: 1;
   }
-  &::after {
+  &:not(.v-btn--disabled)::before,
+  &:not(.v-btn--disabled):hover::before {
     content: "";
     position: absolute;
     background-image: linear-gradient(
@@ -522,8 +562,8 @@ export default {
       rgb(220, 182, 84) 0%,
       rgb(163, 125, 29) 100%
     ) !important;
-    opacity: 0;
-    transition: opacity 0.3s linear;
+    opacity: 1;
+    // transition: opacity 0.3s linear;
     top: 0;
     right: 0;
     bottom: 0;
@@ -532,6 +572,16 @@ export default {
     border-radius: $btn-border-radius;
     // animation: gradient 5s ease infinite;
     // background-size: 400% 100%;
+  }
+  &:hover::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: white;
+    opacity: 0.08 !important;
   }
 
   &.success {
@@ -597,18 +647,32 @@ export default {
   .v-row-group__header {
     background: none !important;
     td {
-      height: 80px !important;
+      height: 64px !important;
+    }
+    &:first-of-type {
+      td {
+        height: 56px !important;
+      }
     }
   }
-  td,
-  th,
-  tr {
-    padding: 0px !important;
-  }
+  // td,
+  // th,
+  // tr {
+  //   padding: 0px !important;
+  // }
   td:first-of-type {
-    width: 66px !important;
-    padding-left: 0 !important;
+    width: 1%;
   }
+  td:nth-of-type(2) {
+    width: 22%;
+  }
+  td:nth-of-type(3) {
+    width: 50%;
+    // max-width: 300px;
+  }
+  // td:last-of-type {
+  //   width: 1% !important;
+  // }
 }
 .v-input::v-deep {
   margin-top: 0px;

@@ -718,6 +718,7 @@ nav.v-navigation-drawer {
 .v-avatar.swatch>img {
   height: 170%;
   width: auto;
+  filter: brightness(1.06);
 }
 
 .v-avatar>img {
@@ -794,7 +795,8 @@ nav.v-navigation-drawer {
 
 // TABLES
 .v-data-table-header,
-.v-data-table--fixed-header thead th {
+.v-data-table--fixed-header thead th,
+.gradient-table-header {
   background: linear-gradient(0deg, rgba(250, 250, 250, 1) 0%, rgba(255, 255, 255, 1) 100%) !important;
 }
 
@@ -1210,8 +1212,8 @@ nav.v-navigation-drawer {
 }
 
 
-.theme--dark.v-btn.v-btn--has-bg {
-  //dark depresseed button background
+.theme--dark.v-btn.v-btn--has-bg:not(.v-btn--disabled) {
+  //dark depresseed button background (for dark toolbar etc)
   background-color: rgba(255, 255, 255, 0.1);
 }
 
