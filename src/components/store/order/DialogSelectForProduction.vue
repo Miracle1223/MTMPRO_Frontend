@@ -3,7 +3,7 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="650"
+    max-width="750"
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
@@ -67,8 +67,11 @@
       </div>
       <!-- End Errors -->
 
-      <v-card-text class="scrollable pt-0 px-7 custom-scroll">
-        <div
+      <v-card-text
+        class="scrollable pt-0 pl-6 pr-1 custom-scroll"
+        style="max-width: calc(100% - 10px)"
+      >
+        <!-- <div
           class="w-100 d-flex justify-end pr-1 align-end"
           style="margin-bottom: -18px"
         >
@@ -98,7 +101,7 @@
           >
             Order Fabric
           </div>
-        </div>
+        </div> -->
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
@@ -109,7 +112,7 @@
           :sort-by="['manufacturer.name', 'garmentTypeName']"
           multi-sort
           :loading="false"
-          no-data-text="There are no garments on this order. To get started, click 'Add Garments' on your order."
+          no-data-text="There are no garments on this order. To get started, click 'Add Garments' on the order."
           :items-per-page="-1"
           hide-default-footer
           group-by="manufacturer.name"
@@ -119,87 +122,56 @@
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="7">
-              <v-card-subtitle
-                class="pa-0 pl-1 caps d-flex justify-space-between"
-              >
-                <div style="position: relative; bottom: -16px">
+              <div class="h-100 d-flex flex-row align-end pb-1">
+                <!-- All Garments Checkbox -->
+                <v-checkbox
+                  v-model="headerCheckbox"
+                  color="grey darken-3"
+                  :value="group"
+                  hide-details
+                  :ripple="false"
+                  :on-icon="'mdi-checkbox-multiple-marked'"
+                  :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                  :disabled="
+                    !companyMails || !availableManufMails.includes(group)
+                  "
+                ></v-checkbox>
+                <!-- All Fabric Checkbox -->
+                <template v-if="isPOEnabled">
+                  <v-checkbox
+                    v-model="headerCheckboxPO"
+                    color="grey darken-3"
+                    :value="group"
+                    hide-details
+                    :ripple="false"
+                    :on-icon="'mdi-checkbox-multiple-marked'"
+                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                    :disabled="
+                      !companyMails ||
+                      !availableManufMails.includes(group) ||
+                      items.every((item) => !hasEmails(item)) ||
+                      items.every(
+                        (item) => !hasShippingInfo(item.manufacturer.id)
+                      ) ||
+                      items.every((item) => !hasFabricInfo(item)) ||
+                      !storeReplyEmail
+                    "
+                  ></v-checkbox>
+                </template>
+                <v-card-title class="ml-2 pa-0">
                   <span v-if="items[0].manufacturer.showDisplayName">{{
                     items[0].manufacturer.showDisplayName
                   }}</span>
                   <span v-else>{{ group }}</span>
-                </div>
-
-                <!-- Check All Checkboxes -->
-                <div
-                  class="d-flex align-center justify-space-between"
-                  style="position: relative; bottom: -16px"
-                >
-                  <div style="width: 68px">
-                    <v-checkbox
-                      v-model="headerCheckbox"
-                      color="grey darken-3"
-                      :value="group"
-                      hide-details
-                      :ripple="false"
-                      :on-icon="'mdi-checkbox-multiple-marked'"
-                      :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                      :disabled="
-                        !companyMails || !availableManufMails.includes(group)
-                      "
-                    ></v-checkbox>
-                  </div>
-                  <template v-if="isPOEnabled">
-                    <div style="width: 42px">
-                      <v-checkbox
-                        v-model="headerCheckboxPO"
-                        color="grey darken-3"
-                        :value="group"
-                        hide-details
-                        :ripple="false"
-                        :on-icon="'mdi-checkbox-multiple-marked'"
-                        :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                        :disabled="
-                          !companyMails ||
-                          !availableManufMails.includes(group) ||
-                          items.every((item) => !hasEmails(item)) ||
-                          items.every(
-                            (item) => !hasShippingInfo(item.manufacturer.id)
-                          ) ||
-                          items.every((item) => !hasFabricInfo(item)) ||
-                          !storeReplyEmail
-                        "
-                      ></v-checkbox>
-                    </div>
-                  </template>
-                </div>
-              </v-card-subtitle>
-            </td>
-          </template>
-          <!-- Fabric Image -->
-          <template v-slot:[`item.fabricImage`]="{ item }">
-            <td>
-              <v-avatar
-                tile
-                size="50"
-                color="grey"
-                class="pr-1 swatch"
-                style="margin: 1px 0"
-              >
-                <img
-                  v-if="!item.garmentImage"
-                  src="../../../assets/imgs/fabric_bg.png"
-                  class="img_placeholder"
-                />
-                <img v-else :src="Image(item.garmentImage)" />
-                <v-icon size="24" class="no-image" v-if="!item.garmentImage"
-                  >mdi-image-remove</v-icon
-                ></v-avatar
-              >
+                </v-card-title>
+              </div>
             </td>
           </template>
 
+          <!-- Garment Number -->
           <template v-slot:[`item.garmentNumber`]="{ item }">
-            <span>{{ item.garmentNumber }}</span>
+            <div v-if="item.garmentNumber">#{{ item.garmentNumber }}</div>
+            <div v-else class="grey--text font-italic">No Garment #</div>
           </template>
 
           <!-- Fabrics Info -->
@@ -299,18 +271,6 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <!-- <v-divider></v-divider> -->
-      <!-- Lower Section -->
-      <!-- <v-sheet class="px-6 pt-5 pb-5">
-        <v-checkbox
-          class="confirm-checkbox"
-          hide-details
-          :disabled="!selectedCount && !selectedCountPO"
-          v-model="toggleBtn"
-          color="success"
-          label="The selected garments are ready for production"
-        ></v-checkbox>
-      </v-sheet> -->
       <v-card-actions class="pt-5 pb-7">
         <v-spacer></v-spacer>
         <v-btn
@@ -391,41 +351,27 @@ export default {
       headers: [
         {
           text: "",
-          value: "fabricImage",
+          value: "action",
           sortable: false,
+          width: "1%",
         },
         {
           text: "",
           value: "garmentTypeName",
           sortable: false,
-        },
-        {
-          text: "",
-          value: "garmentNumber",
-          sortable: false,
+          width: "30%",
         },
         {
           text: "",
           value: "fabricDetails",
           sortable: false,
+          width: "300px",
         },
-        // {
-        //   text: "",
-        //   value: "fabric_source",
-        //   sortable: false,
-        //   align: " d-none d-sm-table-cell",
-        // },
-        // {
-        //   text: "",
-        //   value: "fabric_number",
-        //   sortable: false,
-        //   align: " d-none d-sm-table-cell",
-        // },
         {
           text: "",
-          value: "action",
+          value: "garmentNumber",
           sortable: false,
-          align: "right",
+          width: "30%",
         },
       ],
       headerCheckbox: [],

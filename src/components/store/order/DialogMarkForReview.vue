@@ -3,7 +3,7 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="720"
+    max-width="750"
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
@@ -87,7 +87,7 @@
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
-          class="action-icon"
+          class="pb-6"
           :headers="headers"
           :items="submitOrderData"
           :sort-desc="[false, false]"
@@ -114,16 +114,16 @@
                   :ripple="false"
                   :on-icon="'mdi-checkbox-multiple-marked'"
                   :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                  class="w-100 pb-1"
+                  class="w-100 py-1"
                   style="padding-left: 6px; padding-right: 6px"
                 >
                   <template v-slot:label>
-                    <v-card-title class="ml-3 pa-0">
+                    <v-card-subtitle class="caps ml-3 pa-0">
                       <span v-if="items[0].manufacturer.showDisplayName">{{
                         items[0].manufacturer.showDisplayName
                       }}</span>
                       <span v-else>{{ group }}</span>
-                    </v-card-title></template
+                    </v-card-subtitle></template
                   >
                 </v-checkbox>
               </div>
