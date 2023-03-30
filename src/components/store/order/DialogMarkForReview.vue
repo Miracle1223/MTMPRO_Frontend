@@ -3,7 +3,7 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="700"
+    max-width="720"
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
@@ -76,8 +76,10 @@
       </v-card>
 
       <v-card-text
-        class="scrollable pt-0 pl-6 pr-1 custom-scroll"
-        style="max-width: calc(100% - 10px)"
+        class="scrollable pt-0 pl-6 custom-scroll"
+        style="max-width: calc(100% - 4px); padding-right: 8px"
+        ref="scrolldiv"
+        tabindex="-1"
       >
         <!-- <div class="absolute" style="right: 0; top: 20px">
           <v-btn depressed>Select All</v-btn>
@@ -101,8 +103,8 @@
         >
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
-            <td colspan="7">
-              <div class="h-100 d-flex flex-row align-end pb-1">
+            <td colspan="7" style="padding: 0 !important">
+              <div class="h-100 d-flex flex-row align-end">
                 <!-- Check All Checkboxes -->
                 <v-checkbox
                   v-model="headerCheckbox"
@@ -112,10 +114,11 @@
                   :ripple="false"
                   :on-icon="'mdi-checkbox-multiple-marked'"
                   :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                  class="w-100"
+                  class="w-100 pb-1"
+                  style="padding-left: 6px; padding-right: 6px"
                 >
                   <template v-slot:label>
-                    <v-card-title class="ml-2 pa-0">
+                    <v-card-title class="ml-3 pa-0">
                       <span v-if="items[0].manufacturer.showDisplayName">{{
                         items[0].manufacturer.showDisplayName
                       }}</span>
@@ -126,67 +129,6 @@
               </div>
             </td>
           </template>
-
-          <!-- Garment Number -->
-          <template v-slot:[`item.garmentNumber`]="{ item }">
-            <div v-if="item.garmentNumber">#{{ item.garmentNumber }}</div>
-            <div v-else class="grey--text font-italic">No Garment #</div>
-          </template>
-
-          <!-- Fabrics Info -->
-          <template v-slot:[`item.fabricDetails`]="{ item }">
-            <div class="d-flex flex-row align-center">
-              <div>
-                <v-avatar
-                  tile
-                  size="33"
-                  color="grey"
-                  class="my-2 swatch rounded"
-                  style="z-index: 2"
-                  v-if="item.garmentImage"
-                >
-                  <img :src="Image(item.garmentImage)" />
-                </v-avatar>
-                <!-- fabric 2 v-if="item.fabric_image2"-->
-                <v-avatar
-                  tile
-                  v-if="item.fabric_image2"
-                  size="33"
-                  color="grey"
-                  class="ml-1 my-2 swatch rounded"
-                >
-                  <img :src="Image(item.fabric_image2)" />
-                </v-avatar>
-              </div>
-
-              <div class="ml-3 d-flex flex-column">
-                <div v-if="item.fabric_source" class="w-100">
-                  <span> {{ item.fabric_source }}</span>
-                  <span v-if="item.fabric_number" class="ml-1">{{
-                    item.fabric_number
-                  }}</span
-                  ><span>{{ item.fabric_quantity }}</span>
-                </div>
-                <div v-if="item.fabric_source2" class="w-100">
-                  <span> {{ item.fabric_source2 }}</span>
-                  <span v-if="item.fabric_number2" class="ml-1">{{
-                    item.fabric_number2
-                  }}</span>
-                </div>
-              </div>
-            </div>
-            <div
-              v-if="
-                !item.fabric_source &&
-                !item.fabric_number &&
-                !item.fabric_source2 &&
-                !item.fabric_number2
-              "
-            >
-              <span class="grey--text font-italic">No Fabric</span>
-            </div>
-          </template>
-
           <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
             <div class="d-flex align-center">
@@ -198,6 +140,63 @@
                 :ripple="false"
                 @click="selectItem(item, 'Checkbox')"
               ></v-simple-checkbox>
+            </div>
+          </template>
+          <!-- Garment Number -->
+          <template v-slot:[`item.garmentNumber`]="{ item }">
+            <div v-if="item.garmentNumber">#{{ item.garmentNumber }}</div>
+            <div v-else class="grey--text font-italic">No Garment #</div>
+          </template>
+          <!-- Fabric Image -->
+          <template v-slot:[`item.fabricImage`]="{ item }">
+            <div class="d-flex flex-row justify-end">
+              <v-avatar
+                tile
+                size="33"
+                color="grey"
+                class="my-2 swatch rounded"
+                style="z-index: 2"
+                v-if="item.garmentImage"
+              >
+                <img :src="Image(item.garmentImage)" />
+              </v-avatar>
+              <v-avatar
+                tile
+                v-if="item.fabric_image2"
+                size="33"
+                color="grey"
+                class="ml-1 my-2 swatch rounded"
+              >
+                <img :src="Image(item.fabric_image2)" />
+              </v-avatar></div
+          ></template>
+          <!-- Fabrics Info -->
+          <template v-slot:[`item.fabricDetails`]="{ item }">
+            <div class="d-flex flex-column">
+              <div class="w-100">
+                <span> {{ item.fabric_source }}</span>
+                <span
+                  v-if="item.fabric_number"
+                  :class="{ 'ml-1': item.fabric_source }"
+                  >{{ item.fabric_number }}</span
+                ><span>{{ item.fabric_quantity }}</span>
+              </div>
+              <div class="w-100">
+                <span> {{ item.fabric_source2 }}</span>
+                <span v-if="item.fabric_number2" class="ml-1">{{
+                  item.fabric_number2
+                }}</span>
+              </div>
+            </div>
+            <div
+              v-if="
+                !item.fabric_source &&
+                !item.fabric_number &&
+                !item.fabric_source2 &&
+                !item.fabric_number2
+              "
+            >
+              <span class="grey--text font-italic">No Fabric</span>
             </div>
           </template>
         </v-data-table>
@@ -270,11 +269,6 @@ export default {
       users: [],
       reviewers: [],
       headers: [
-        // {
-        //   text: "",
-        //   value: "fabricImage",
-        //   sortable: false,
-        // },
         {
           text: "",
           value: "action",
@@ -286,6 +280,12 @@ export default {
           value: "garmentTypeName",
           sortable: false,
           width: "30%",
+        },
+        {
+          text: "",
+          value: "fabricImage",
+          sortable: false,
+          width: "1%",
         },
         {
           text: "",
@@ -312,6 +312,10 @@ export default {
       this.isOpen = true;
       this.headerCheckbox = [];
       this.booleanForHeaderWatch = true;
+      this.isOpen = true;
+      setTimeout(() => {
+        this.$refs.scrolldiv.focus();
+      }, 200);
     },
     cancel() {
       this.isOpen = false;
@@ -620,11 +624,15 @@ export default {
   .v-row-group__header {
     background: none !important;
     td {
-      height: 64px !important;
+      height: 68px !important;
+
+      .v-input:hover {
+        background: $hover-row-background-color !important;
+      }
     }
     &:first-of-type {
       td {
-        height: 56px !important;
+        height: 60px !important;
       }
     }
   }
@@ -637,15 +645,18 @@ export default {
     width: 1%;
   }
   td:nth-of-type(2) {
-    width: 22%;
+    width: 20%;
   }
   td:nth-of-type(3) {
-    width: 50%;
-    // max-width: 300px;
+    width: fit-content;
+    max-width: 82px;
   }
-  // td:last-of-type {
-  //   width: 1% !important;
-  // }
+  td:nth-of-type(4) {
+    width: 36%;
+  }
+  td:last-of-type {
+    width: 25% !important;
+  }
 }
 .v-input::v-deep {
   margin-top: 0px;

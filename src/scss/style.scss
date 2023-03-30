@@ -952,6 +952,12 @@ nav.v-navigation-drawer {
 
 //FORMS
 
+// lighten checkbox
+.v-simple-checkbox .v-icon,
+.v-input--checkbox .v-icon {
+  color: rgba(0, 0, 0, .5) !important;
+}
+
 // in-line format for dropdown, orderDetail class inline
 .v-text-field.inline-select {
 
