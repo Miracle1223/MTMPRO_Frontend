@@ -1647,6 +1647,7 @@ export default {
           obj["fabric_source_id2"] = el.fabric_source_id2;
           obj["fabric_number2"] = el.fabric_number2;
           obj["fabric_length2"] = el.fabric_length2;
+          obj["fabric_image2"] = el.fabric_image2;
 
           obj["garmentImage"] = el.garmentImage;
           obj["garmentStatus"] = el.garmentStatus;
