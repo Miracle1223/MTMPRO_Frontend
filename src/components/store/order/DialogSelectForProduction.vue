@@ -329,7 +329,12 @@
           </template>
           <!-- Expanded -->
           <template v-slot:expanded-item="{ headers, item }">
-            <td :colspan="headers.length">More info about {{ item.name }}</td>
+            <td :colspan="headers.length">
+              <div class="white">
+                This garment was previously ordered on XX/XX/XX. Fabric was
+                ordered on XX/XX/XX
+              </div>
+            </td>
           </template>
         </v-data-table>
       </v-card-text>
