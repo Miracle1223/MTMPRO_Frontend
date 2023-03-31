@@ -282,7 +282,7 @@
               <v-avatar
                 tile
                 size="33"
-                class="my-2 swatch rounded"
+                class="my-2 swatch rounded top-swatch"
                 v-if="item.garmentImage"
               >
                 <!-- :class="{ 'top-swatch': item.fabric_image2 }" -->
@@ -292,7 +292,7 @@
                 tile
                 v-if="item.fabric_image2"
                 size="33"
-                class="ml-1 my-2 swatch rounded"
+                class="my-2 swatch rounded"
               >
                 <img :src="Image(item.fabric_image2)" />
               </v-avatar></div
@@ -354,7 +354,7 @@
             <span class="font-weight-bold"
               >{{ selectedCountPO }} out of {{ submitOrderData.length }}</span
             >
-            Fabrics selected
+            fabrics selected
           </div></v-card-text
         >
       </div>
@@ -391,17 +391,19 @@
             <div v-if="selectedCountPO > 0 && selectedCount > 0">
               &nbsp;and&nbsp;
             </div>
-            <template v-if="isPOEnabled && selectedCountPO > 0">
-              <div
-                class="d-flex align-center"
-                :class="$vuetify.breakpoint.xsOnly ? 'x justify-center' : ''"
+            <div
+              v-if="isPOEnabled && selectedCountPO > 0"
+              class="d-flex align-center"
+              :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
+            >
+              Order Fabrics
+              <span v-if="selectedCountPO > 0 && selectedCount == 0"
+                >&nbsp;Only</span
               >
-                Order Fabrics
-                <span v-if="selectedCountPO > 0 && selectedCount == 0"
-                  >&nbsp;Only</span
-                >
-              </div>
-            </template>
+            </div>
+            <div v-if="selectedCount == 0 && selectedCountPO == 0">
+              Please make a selection
+            </div>
           </div>
         </v-btn>
       </v-card-actions>
