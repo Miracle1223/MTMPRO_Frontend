@@ -13,6 +13,10 @@
   cursor: pointer !important;
 }
 
+.cursor-default {
+  cursor: default !important;
+}
+
 //LAYOUT
 html,
 body,
@@ -240,6 +244,14 @@ html {
 
 // ELEMENTS
 
+//top swatch for fabric avatar display
+.top-swatch {
+  z-index: 2;
+  box-shadow: 0 0 0 2px white;
+  margin-right: -4px;
+}
+
+
 //btn icons make square not round
 .v-btn.v-btn--icon {
   border-radius: $border-radius-root !important;
@@ -316,11 +328,14 @@ html {
   // color: #333;
   // opacity: 1 !important;
   border-radius: 3px; //$card-border-radius;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   line-height: 1.2rem;
   padding: 4px 6px !important;
   line-height: 1.3rem;
   font-weight: 400;
+  // font-size: 0.875rem;
+  // line-height: 1.375rem;
+  letter-spacing: 0.009em;
 
   // -webkit-box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 5px 8px 0px rgb(0 0 0 / 14%), 0px 1px 14px 0px rgb(0 0 0 / 12%) !important;
   // box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 5px 8px 0px rgb(0 0 0 / 14%), 0px 1px 14px 0px rgb(0 0 0 / 12%) !important;
@@ -718,7 +733,7 @@ nav.v-navigation-drawer {
 .v-avatar.swatch>img {
   height: 170%;
   width: auto;
-  filter: brightness(1.06);
+  filter: brightness(1.08);
 }
 
 .v-avatar>img {
@@ -1183,7 +1198,7 @@ nav.v-navigation-drawer {
 //customize button loader
 .v-btn>.v-btn__loader {
   transform: scale(0.75);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 // standard button

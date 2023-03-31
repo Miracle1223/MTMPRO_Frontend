@@ -77,7 +77,7 @@
 
       <v-card-text
         class="scrollable pt-0 pl-6 custom-scroll"
-        style="max-width: calc(100% - 4px); padding-right: 8px"
+        style="max-width: calc(100% - 4px)"
         ref="scrolldiv"
         tabindex="-1"
       >
@@ -114,11 +114,15 @@
                   :ripple="false"
                   :on-icon="'mdi-checkbox-multiple-marked'"
                   :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                  class="w-100 py-1"
-                  style="padding-left: 6px; padding-right: 6px"
+                  class="w-100 select-all"
+                  style="
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    margin-bottom: 0 !important;
+                  "
                 >
                   <template v-slot:label>
-                    <v-card-subtitle class="caps ml-3 pa-0">
+                    <v-card-subtitle class="caps px-0 ml-3 pt-5 pb-2">
                       <span v-if="items[0].manufacturer.showDisplayName">{{
                         items[0].manufacturer.showDisplayName
                       }}</span>
@@ -508,15 +512,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-// .swatch {
-//   outline: 3px solid white;
-// }
-.bottom-swatch {
-  z-index: 1;
-  &:hover {
-    z-index: 3;
-  }
-}
 .submit-button::v-deep {
   border: none !important;
 
@@ -601,9 +596,12 @@ export default {
     font-size: 20px;
   }
 }
-// .v-simple-checkbox::v-deep .mdi-checkbox-blank-outline {
-//   opacity: 0.6;
-// }
+
+// adjust height of check all
+.select-all::v-deep .v-input--selection-controls__input {
+  margin-top: 12px;
+}
+
 .v-data-table::v-deep {
   table {
     // table-layout: fixed;
