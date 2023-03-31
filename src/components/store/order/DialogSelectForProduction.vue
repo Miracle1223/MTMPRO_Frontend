@@ -121,6 +121,7 @@
           group-by="manufacturer.name"
           :group-desc="false"
           @click:row="(item) => selectItemBoth(item, 'Table')"
+          show-expand
         >
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
