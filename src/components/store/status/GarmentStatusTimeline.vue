@@ -138,9 +138,10 @@
               <!-- delete button -->
               <div
                 v-if="
-                  $auth.isGlobalAdmin ||
-                  $auth.isStoreOwner ||
-                  $auth.isStoreAdmin
+                  ($auth.isGlobalAdmin ||
+                    $auth.isStoreOwner ||
+                    $auth.isStoreAdmin) &&
+                  i
                 "
                 class="status-action"
               >

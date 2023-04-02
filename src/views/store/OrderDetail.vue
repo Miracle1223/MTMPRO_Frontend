@@ -696,6 +696,14 @@ export default {
       locations: [],
     };
   },
+  watch: {
+    notes(val) {
+      const editor = this.$refs.tipTap.editor;
+      if (!editor.focused) {
+        editor.setContent(val, false);
+      }
+    },
+  },
   computed: {
     ...mapGetters([
       "ongoingCustomer",
