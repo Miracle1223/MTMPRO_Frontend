@@ -2,6 +2,7 @@
   <div style="z-index: 2" class="ml-1">
     <v-checkbox
       id="checkbox"
+      ref="checkbox"
       v-model="switchToggle"
       color="primary"
       @change="update()"
@@ -51,6 +52,9 @@ export default {
       }
     },
     keyToggle(e) {
+      if (this._isDestroyed) {
+        return;
+      }
       if (e.key == " " || e.code == "Space" || e.keyCode == 32) {
         e.preventDefault();
         this.switchToggle = !this.switchToggle;
