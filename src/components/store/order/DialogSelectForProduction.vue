@@ -19,13 +19,21 @@
       <div class="relative">
         <!-- Errors -->
         <v-card-text class="py-0 my-0 mb-2" v-if="hasError">
+          <!-- Settings Errors -->
           <div class="d-flex notice-error notice--text">
             <div>
-              <v-icon size="28" class="mr-3" color="error lighten-1"
+              <v-icon size="22" class="mr-3" color="error lighten-1"
                 >mdi-cog-box</v-icon
               >
             </div>
             <div>
+              <p v-if="!companyMails">
+                To enable this feature, an administrator must enter a return
+                email address for submitted orders.
+              </p>
+              <p v-if="isPOEnabled && !storeReplyEmail">
+                The reply email in the Settings is missing.
+              </p>
               <!-- NOT WORKING -->
               <p
                 v-if="
@@ -39,7 +47,7 @@
                 Email recipient(s) for garment orders need to be added in
                 Manufacturer settings.
               </p>
-
+              <!-- Missing Mfr Shipping Info -->
               <p
                 v-if="
                   isPOEnabled &&
@@ -52,22 +60,27 @@
                 needs to be added in the Fabric Order settings.
                 <!-- Add shipping information -->
               </p>
-              <p
-                v-if="
-                  isPOEnabled &&
-                  !submitOrderData.every((item) => hasFabricInfo(item))
-                "
+            </div>
+          </div>
+
+          <!-- Missing Fabric Info -->
+          <div
+            v-if="
+              isPOEnabled &&
+              !submitOrderData.every((item) => hasFabricInfo(item))
+            "
+            class="d-flex notice-error notice--text"
+          >
+            <div>
+              <v-icon size="22" class="mr-3" color="error lighten-1"
+                >mdi-close-box</v-icon
               >
-                Missing fabric information. <b>Fabric Source</b>,
-                <b>Fabric #</b>, and <b>Quantity</b> are required.
-              </p>
-              <!-- Are these the same? Neither work is reply email is missing.. -->
-              <p v-if="!companyMails">
-                To enable this feature, an administrator must enter a return
-                email address for submitted orders.
-              </p>
-              <p v-if="isPOEnabled && !storeReplyEmail">
-                The reply email in the Settings is missing.
+            </div>
+
+            <div>
+              <p>
+                Missing fabric information. <b>Supplier</b>, <b>Fabric #</b>,
+                and <b>Length</b> are required.
               </p>
             </div>
           </div>
