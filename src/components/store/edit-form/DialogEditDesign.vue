@@ -1263,7 +1263,7 @@ export default {
         );
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
-          filteredBT = filteredBT.forEach((el) => {
+          filteredBT.forEach((el) => {
             el.toShow =
               el.name.toLowerCase().includes(lowerSearch) ||
               el.inputType == "SECTION";
@@ -1641,7 +1641,7 @@ export default {
     },
     hasItem(index) {
       return this.childFields.some((element) => {
-        return element.form.some((el) => el.tid === index);
+        return element.form.some((el) => el.toShow && el.tid === index);
       });
     },
     previousItem() {

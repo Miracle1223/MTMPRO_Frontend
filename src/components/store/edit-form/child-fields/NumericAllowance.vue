@@ -243,6 +243,9 @@ export default {
   },
   methods: {
     isNumber(evt) {
+      if (this._isDestroyed) {
+        return;
+      }
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
       if (

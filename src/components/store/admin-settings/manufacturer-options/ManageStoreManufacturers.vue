@@ -67,7 +67,7 @@
                 Edit Forms
               </v-btn>
             </template>
-            <v-list dense class="py-1">
+            <!-- <v-list dense class="py-1">
               <v-list-item
                 class="pl-4 pr-10"
                 v-for="(garmentType, i) in garmentTypes"
@@ -75,7 +75,7 @@
               >
                 <v-list-item-title>{{ item.garmentType }}</v-list-item-title>
               </v-list-item>
-            </v-list>
+            </v-list> -->
           </v-menu>
           <v-btn
             small
