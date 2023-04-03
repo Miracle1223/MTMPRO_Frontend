@@ -501,9 +501,9 @@
                     >
                   </div>
                   <div class="ml-2">
-                    This garment was previously submitted on X/X/XX. Fabric 1
-                    [was ordered on XX/XX/XX PO #YYY] or [is pending] and Fabric
-                    2 [ was ordered on x/x/xx PO# YYY] OR [is pending].
+                    This garment was previously submitted on X/X/XX.
+                    <!-- Fabric 1 [was ordered on XX/XX/XX PO #YYY] or [is pending] and Fabric
+                    2 [ was ordered on x/x/xx PO# YYY] OR [is pending]. -->
                   </div>
                 </v-card-text>
               </div>
