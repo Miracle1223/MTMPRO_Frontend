@@ -1564,6 +1564,7 @@ export default {
         vm.previousItem();
       } else if (event.key == "Enter" && !vm.istaf) {
         vm.nextItem();
+        return;
       } else if (event.key == "Tab" && !vm.istaf) {
         if (this.isOpen == true) {
           event.preventDefault();
@@ -1575,6 +1576,9 @@ export default {
         } else {
           vm.nextItem();
         }
+      }
+      if (event.key == "Enter") {
+        event.preventDefault();
       }
       // }
     },
