@@ -14,13 +14,16 @@
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-
       <!-- Top of Card -->
-      <div class="relative">
+
+      <div class="px-6">
         <!-- Errors -->
-        <v-card-text class="py-0 my-0 mb-2" v-if="hasError">
+        <v-card-text
+          class="my-0 mb-2 notice-error notice--text"
+          v-if="hasError"
+        >
           <!-- Settings Errors -->
-          <div class="d-flex notice-error notice--text">
+          <div class="d-flex flex-row">
             <div>
               <v-icon size="22" class="mr-3" color="error lighten-1"
                 >mdi-cog-box</v-icon
@@ -69,7 +72,7 @@
               isPOEnabled &&
               !submitOrderData.every((item) => hasFabricInfo(item))
             "
-            class="d-flex notice-error notice--text"
+            class="d-flex flex-row"
           >
             <div>
               <v-icon size="22" class="mr-3" color="error lighten-1"
@@ -78,44 +81,44 @@
             </div>
 
             <div>
-              <p>
-                Missing fabric information. <b>Supplier</b>, <b>Fabric #</b>,
-                and <b>Length</b> are required.
-              </p>
-            </div>
-          </div>
-          <!-- sticky checkbox headers -->
-          <div class="d-flex flex-row pt-4 ml-n3">
-            <div
-              style="
-                max-width: 60px;
-                font-size: 0.73rem;
-                line-height: 1rem;
-                letter-spacing: 0.02rem;
-                text-align: center;
-                color: #333;
-                font-weight: 600;
-              "
-            >
-              SUBMIT GARMENT
-            </div>
-            <div
-              v-if="isPOEnabled"
-              style="
-                max-width: 60px;
-                font-size: 0.73rem;
-                line-height: 1rem;
-                letter-spacing: 0.02rem;
-                text-align: center;
-                color: #333;
-                font-weight: 600;
-              "
-            >
-              ORDER FABRIC
+              <div class="mb-1">
+                X fabrics are missing information.
+                <b>Supplier</b>, <b>Fabric #</b>, and <b>Length</b> are
+                required.
+              </div>
             </div>
           </div>
         </v-card-text>
-        <!-- Select All Headers -->
+        <!-- sticky checkbox headers -->
+        <div class="d-flex flex-row pt-4 ml-n3 pb-1">
+          <div
+            style="
+              max-width: 60px;
+              font-size: 0.73rem;
+              line-height: 1rem;
+              letter-spacing: 0.02rem;
+              text-align: center;
+              color: #333;
+              font-weight: 600;
+            "
+          >
+            SUBMIT GARMENT
+          </div>
+          <div
+            v-if="isPOEnabled"
+            style="
+              max-width: 60px;
+              font-size: 0.73rem;
+              line-height: 1rem;
+              letter-spacing: 0.02rem;
+              text-align: center;
+              color: #333;
+              font-weight: 600;
+            "
+          >
+            ORDER FABRIC
+          </div>
+        </div>
       </div>
 
       <v-card-text
@@ -309,7 +312,7 @@
                     >
                   </v-tooltip>
                 </div>
-                <div v-else-if="!hasFabricInfo(item) && !item.is_stock_1">
+                <div v-else-if="!hasFabricInfo(item)">
                   <v-tooltip bottom max-width="150">
                     <!-- isNotNullish(item.fabric_source_id) &&
         !!item.fabric_number &&
@@ -323,19 +326,83 @@
                         >mdi-close-box</v-icon
                       >
                     </template>
-                    <span
-                      >Missing
-                      <span
-                        v-if="
-                          !item.fabric_source_id ||
-                          !item.fabric_number ||
-                          !item.fabric_length
-                        "
-                        v-html="
-                          !item.fabric_number ? 'fabric 1 number' : 'other'
-                        "
-                      />.</span
+                    <div
+                      v-show="
+                        !item.fabric_source_id ||
+                        !item.fabric_number ||
+                        (!item.fabric_length && !item.is_stock_1)
+                      "
                     >
+                      <span
+                        v-show="
+                          item.fabric_source_id2 ||
+                          item.fabric_number2 ||
+                          item.fabric_length2
+                        "
+                        >Fabric 1 is missing&nbsp;</span
+                      >
+                      <span
+                        v-show="
+                          !item.fabric_source_id2 &&
+                          !item.fabric_number2 &&
+                          !item.fabric_length2
+                        "
+                        >Missing&nbsp;</span
+                      >
+                      <span v-show="!item.fabric_source_id">Supplier</span
+                      ><span v-show="!item.fabric_number"
+                        ><span v-show="!item.fabric_source_id">,</span
+                        >&nbsp;Fabric #</span
+                      ><span v-show="!item.fabric_length"
+                        ><span
+                          v-show="!item.fabric_number || !item.fabric_source_id"
+                        >
+                          &nbsp;and&nbsp;</span
+                        >Length</span
+                      >
+                    </div>
+                    <!-- Fabric 2 -->
+                    <div
+                      v-show="
+                        !(
+                          !item.fabric_source_id2 &&
+                          !item.fabric_number2 &&
+                          !item.fabric_length2
+                        ) &&
+                        (!item.fabric_source_id2 ||
+                          !item.fabric_number2 ||
+                          (!item.fabric_length2 && !item.is_stock_2))
+                      "
+                      :class="
+                        !item.fabric_source_id ||
+                        !item.fabric_number ||
+                        (!item.fabric_length && !item.is_stock_1)
+                          ? 'mt-2'
+                          : ''
+                      "
+                    >
+                      Fabric 2 is missing&nbsp;
+                      <span
+                        v-show="
+                          !item.fabric_source_id2 &&
+                          !item.fabric_number2 &&
+                          !item.fabric_length2
+                        "
+                        >Missing&nbsp;</span
+                      >
+                      <span v-show="!item.fabric_source_id2">Supplier</span
+                      ><span v-show="!item.fabric_number2"
+                        ><span v-show="!item.fabric_source_id2">,</span
+                        >&nbsp;Fabric #</span
+                      ><span v-show="!item.fabric_length2"
+                        ><span
+                          v-show="
+                            !item.fabric_number2 || !item.fabric_source_id2
+                          "
+                          >&nbsp;and&nbsp;</span
+                        >Length</span
+                      >
+                    </div>
                   </v-tooltip>
                 </div>
                 <div v-else>
@@ -1047,12 +1114,11 @@ export default {
       let firstFabric =
         isNotNullish(item.fabric_source_id) &&
         !!item.fabric_number &&
-        (isNotNullish(item.fabric_length) || item.is_stock_1);
+        (item.fabric_length || item.is_stock_1);
       let secondFabric =
         isNotNullish(item.fabric_source_id2) &&
         !!item.fabric_number2 &&
-        (isNotNullish(item.fabric_length2) || item.is_stock_2);
-
+        (item.fabric_length2 || item.is_stock_2);
       if (item.fabric_source_id2) {
         return firstFabric && secondFabric;
       } else {
