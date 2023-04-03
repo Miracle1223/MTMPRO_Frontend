@@ -66,7 +66,7 @@
               <!--Field Name-->
               <v-list-item-content class="field-name align-self-start">
                 {{ item.name }}
-                <span class="mfCode">
+                <span v-show="item.mfCode" class="mfCode">
                   {{ item.mfCode }}
                 </span>
                 <!-- <div
@@ -204,7 +204,7 @@
                     >
                       <span style="margin-left: -3px">
                         <span class="d-inline mr-1">{{ val.value }}</span>
-                        <span class="mfCode d-inline-block">
+                        <span v-show="val.mfCode" class="mfCode d-inline-block">
                           {{ val.mfCode }}
                         </span>
                       </span>
@@ -253,21 +253,21 @@
                   <span class="highlighted-field">
                     <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
                     <span>{{ item.selectedItem | selectValue }}</span>
-                    <span class="mfCode">{{
+                    <span v-show="item.selectedItem.mfCode" class="mfCode">{{
                       item.selectedItem | selectMfCode
                     }}</span>
                   </span>
                   <br />
                   <span class="locked-field">
                     <span>{{ getLastLockedField(item) | selectValue }}</span>
-                    <span class="mfCode">{{
+                    <span v-show="item.selectedItem.mfCode" class="mfCode">{{
                       item.selectedItem | selectMfCode
                     }}</span>
                   </span>
                 </template>
                 <template v-else>
                   <span>{{ item.selectedItem | selectValue }}</span>
-                  <span class="mfCode">{{
+                  <span v-show="item.selectedItem.mfCode" class="mfCode">{{
                     item.selectedItem | selectMfCode
                   }}</span>
                 </template>
@@ -280,7 +280,7 @@
             >
               <v-list-item-content class="field-name align-self-start">
                 <span>{{ item.name }}</span>
-                <span class="mfCode">
+                <span v-show="item.mfCode" class="mfCode">
                   {{ item.mfCode }}
                 </span>
               </v-list-item-content>

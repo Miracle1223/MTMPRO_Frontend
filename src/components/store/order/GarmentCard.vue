@@ -553,7 +553,7 @@
                         <span v-else>Update Photo</span>
                       </v-btn>
                       <v-autocomplete
-                        label="Source"
+                        label="Supplier"
                         :items="fabricSourcesForGarment"
                         item-text="name"
                         item-value="id"
@@ -610,7 +610,7 @@
                         v-show="fabric.fabric_source != ''"
                       >
                         <v-text-field
-                          label="Quantity"
+                          label="Length"
                           hide-details
                           tabindex="4"
                           v-model="fabric.fabric_length"
@@ -695,7 +695,7 @@
                         <span v-else>Update Photo</span>
                       </v-btn>
                       <v-autocomplete
-                        label="Source"
+                        label="Supplier"
                         :items="fabricSourcesForGarment"
                         item-text="name"
                         item-value="id"
@@ -752,7 +752,7 @@
                         v-show="fabric.fabric_source != ''"
                       >
                         <v-text-field
-                          label="Quantity"
+                          label="Length"
                           hide-details
                           tabindex="11"
                           v-model="fabric2.fabric_length"
