@@ -51,9 +51,9 @@
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text
               >
-              <v-tab href="#fabrics">Fabric Suppliers</v-tab>
+              <v-tab href="#fabrics">Suppliers</v-tab>
               <v-tab href="#fabric_pos">
-                Fabric Orders
+                Purchase Orders
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -62,7 +62,7 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
-              <v-tab href="#fabric_quantities">Prefill Quantities </v-tab>
+              <v-tab href="#fabric_quantities">Default Lengths </v-tab>
 
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text

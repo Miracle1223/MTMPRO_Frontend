@@ -224,7 +224,7 @@
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-plus-minus-variant</v-icon>
                     </v-list-item-icon>
-                    <v-list-item-title>Adjust quantity</v-list-item-title>
+                    <v-list-item-title>Adjust length</v-list-item-title>
                   </v-list-item>
                   <v-list-item
                     class="pl-4 pr-10"
@@ -243,14 +243,23 @@
                       }}
                     </v-list-item-title>
                   </v-list-item>
-
+                  <v-list-item
+                    class="pl-4 pr-10"
+                    v-if="item.status == 'Sent' && item.status != 'Confirmed'"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-check-all</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Mark as confirmed</v-list-item-title>
+                  </v-list-item>
+                  <v-divider class="py-1" />
                   <v-list-item
                     class="pl-4 pr-10"
                     @click="deletePurchasedFabric(item)"
                     v-if="item.status != 'Sent' && item.status != 'Confirmed'"
                   >
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19" color="error"
+                      <v-icon size="17" color="error"
                         >mdi-trash-can-outline</v-icon
                       >
                     </v-list-item-icon>
@@ -268,7 +277,7 @@
                     "
                   >
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19" color="error"
+                      <v-icon size="17" color="error"
                         >mdi-trash-can-outline</v-icon
                       >
                     </v-list-item-icon>
@@ -364,7 +373,7 @@ export default {
         { text: "Source", value: "fabric_source" },
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },
-        { text: "Quantity", value: "quantity" },
+        { text: "Length", value: "quantity" },
         { text: "PO #", value: "aliasId" },
         {
           text: "Status",

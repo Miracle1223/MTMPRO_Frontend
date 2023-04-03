@@ -5,6 +5,7 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
+    transition="dialog-bottom-transition"
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -38,7 +39,6 @@
         <!-- Options Menu -->
         <v-menu
           :close-on-content-click="false"
-          v-if="!previewMode && !templateMode"
           left
           offset-y
           transition="slide-y-transition"
@@ -50,11 +50,11 @@
               ><v-icon left>mdi-menu-down</v-icon>Options</v-btn
             >
           </template>
-          <v-list dense>
+          <v-list class="py-1">
             <v-list-item
               ><v-switch
-                class="ma-0 pa-0"
                 color="primary darken-1"
+                class="ma-0 pa-0"
                 dense
                 inset
                 label="Auto next on select"
@@ -69,7 +69,7 @@
                 color="primary darken-1"
                 dense
                 inset
-                label="Auto link measurements"
+                label="Auto apply connections"
                 v-model="bAutoLink"
                 @change="saveAutoLink"
                 hide-details
@@ -181,51 +181,43 @@
             </div>
 
             <!-- Check Missing Fields Button -->
-            <v-btn
-              v-if="!templateMode"
-              style="margin-top: 8px"
-              :style="checkForm ? 'margin-left:-2px' : ''"
-              :outlined="checkForm"
-              depressed
-              small
-              :color="checkForm ? 'primary' : ''"
-              @click="checkForm = !checkForm"
-            >
-              <!-- Completion Icon -->
-              <div class="d-flex align-center justify-center mr-2">
-                <v-tooltip bottom>
-                  <template v-slot:activator="{ on }">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on }">
+                <v-btn
+                  v-if="!templateMode"
+                  style="margin-top: 8px"
+                  :style="checkForm ? 'margin-left:-2px' : ''"
+                  :text="!checkForm"
+                  small
+                  :outlined="checkForm"
+                  :color="checkForm ? 'primary' : ''"
+                  @click="checkForm = !checkForm"
+                  v-on="on"
+                >
+                  <!-- Completion Icon -->
+                  <div class="d-flex align-center justify-center mr-2">
                     <v-icon
-                      size="17"
-                      :color="!checkFormRequired ? 'success' : 'error'"
+                      size="16"
+                      :color="
+                        !checkFormRequired
+                          ? 'success lighten-1'
+                          : 'error lighten-1'
+                      "
                       style="z-index: 2"
-                      v-on="on"
                     >
                       {{
-                        !checkFormRequired
-                          ? "mdi-check-circle"
-                          : "mdi-alert-circle"
+                        !checkFormRequired ? "mdi-check-circle" : "mdi-alert"
                       }}
                     </v-icon>
-                    <v-icon
-                      size="17"
-                      color="white"
-                      :class="checkFormRequired ? 'glow-red' : 'glow-green'"
-                      class="glow-green"
-                      style="position: absolute"
-                      >mdi-circle
-                    </v-icon>
-                  </template>
-                  <span v-if="!checkFormRequired">Required fields filled</span>
-                  <span v-else>Required fields missing</span>
-                </v-tooltip>
-              </div>
-              <span class="primary--text"
-                >Check
-                <span v-if="$vuetify.breakpoint.mdAndUp">Empty </span
-                >Fields</span
-              ></v-btn
-            >
+                  </div>
+                  Check Fields
+                </v-btn>
+              </template>
+              <span v-if="!checkFormRequired"
+                >All required fields are filled</span
+              >
+              <span v-else>Missing required fields</span>
+            </v-tooltip>
           </div>
           <!-- List -->
           <div class="scrollbox custom-scroll" ref="scrollbox">
@@ -294,6 +286,7 @@
                         !templateMode &&
                         !previewMode &&
                         !searchFields &&
+                        !checkForm &&
                         cf.manufacturer &&
                         cf.garmentType &&
                         getMeasurementTemplates(
@@ -307,8 +300,7 @@
                           v-bind="attrs"
                           v-on="on"
                           small
-                          depressed
-                          class="primary--text"
+                          elevation="1"
                           :class="
                             getTryonSizeTemplates(
                               cf.manufacturer.id,
@@ -335,24 +327,23 @@
                           ).length
                         "
                       >
-                        <div class="pa-2">
+                        <div>
                           <form autocomplete="off">
                             <v-text-field
                               v-model="searchTemplates[index]"
                               autofocus
-                              dense
                               clearable
                               hide-details
-                              outlined
+                              solo
+                              flat
                               prepend-inner-icon="mdi-magnify"
-                              placeholder="Search Templates"
+                              placeholder="Search"
                             ></v-text-field>
                           </form>
                         </div>
-                        <!-- <v-divider></v-divider> -->
                         <v-list
                           dense
-                          class="scrollable custom-scroll"
+                          class="scrollable custom-scroll pt-0 pb-1"
                           style="max-height: 298px"
                         >
                           <v-list-item
@@ -377,6 +368,7 @@
                             <router-link
                               :to="'/admin-settings?tab=measurement_template'"
                               target="_blank"
+                              class="hover-link"
                               >Click here to create a template</router-link
                             >
                             <v-icon size="16" color="grey" class="ml-1"
@@ -419,8 +411,7 @@
                           v-bind="attrs"
                           v-on="on"
                           small
-                          depressed
-                          class="primary--text"
+                          elevation="1"
                           style="margin-top: -7px"
                         >
                           <v-icon left color="grey darken-1">
