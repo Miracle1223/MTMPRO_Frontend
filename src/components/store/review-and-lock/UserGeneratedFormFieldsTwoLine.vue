@@ -87,7 +87,7 @@
               <!--Field Name-->
               <v-list-item-content class="field-name align-self-start">
                 {{ item.name }}
-                <span class="mfCode">
+                <span v-show="item.mfCode" class="mfCode">
                   {{ item.mfCode }}
                 </span>
                 <!-- <div
@@ -223,7 +223,7 @@
                       class="highlighted-field"
                     >
                       <span class="d-inline mr-1">{{ val.value }}</span>
-                      <span class="mfCode d-inline-block">{{
+                      <span v-show="val.mfCode" class="mfCode d-inline-block">{{
                         val.mfCode
                       }}</span>
                     </li>
@@ -248,7 +248,9 @@
                       :key="index1"
                     >
                       <span class="d-inline mr-1">{{ val.value }}</span>
-                      <div class="mfCode d-inline-block">{{ val.mfCode }}</div>
+                      <div v-show="val.mfCode" class="mfCode d-inline-block">
+                        {{ val.mfCode }}
+                      </div>
                     </li>
                   </ul>
                 </template>
