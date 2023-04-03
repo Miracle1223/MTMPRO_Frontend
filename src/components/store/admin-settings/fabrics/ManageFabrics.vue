@@ -6,7 +6,9 @@
         <div class="pb-7">
           Add your preferred mills or distributors to be selected when ordering
           garments. Fabrics can be ordered automatically with
-          <a href="?tab=fabric_pos" class="hover-link">CMT fabric ordering</a>.
+          <router-link to="?tab=fabric_pos" class="hover-link"
+            >Purchase Orders</router-link
+          >.
         </div>
         <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
           <v-btn

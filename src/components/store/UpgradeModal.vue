@@ -66,7 +66,7 @@
                 </div>
                 <div class="d-flex flex-column">
                   <v-card-title class="pa-0"
-                    >Automatic CMT Fabric Ordering</v-card-title
+                    >Automatic Fabric Purchase Orders</v-card-title
                   ><v-card-text class="pa-0"
                     >Automatically batch and send fabric purchase orders to your
                     existing mills and distributors</v-card-text
@@ -117,7 +117,7 @@
                   >
                   <v-list-item-content>
                     <v-list-item-title
-                      >With CMT Fabric Ordering
+                      >With Purchase Orders
                     </v-list-item-title></v-list-item-content
                   ></v-list-item
                 >
@@ -248,7 +248,7 @@
                   >
                   <v-list-item-content>
                     <v-list-item-title
-                      >With CMT Fabric Ordering
+                      >With Purchase Orders
                     </v-list-item-title></v-list-item-content
                   ></v-list-item
                 >
