@@ -120,12 +120,12 @@ html {
 .v-data-table a:not(.v-btn) {
   text-decoration: none;
   border-color: var(--v-link-base);
-  border-bottom: 1px dotted !important;
+  border-bottom: 1px dotted;
   transition: all 0.3s ease;
   cursor: pointer;
 
   &:hover {
-    border-bottom: 1px solid !important;
+    border-bottom: 1px solid;
     border-color: var(--v-link-darken4);
   }
 }
@@ -138,6 +138,11 @@ a.back-link {
   text-decoration: none !important;
   border-bottom: none !important;
 
+  i {
+    margin-left: -4px;
+
+  }
+
   &:hover span {
     border-bottom: 1px solid;
     border-color: var(--v-link-darken4);
@@ -145,11 +150,6 @@ a.back-link {
     i {
       border-bottom: none !important;
     }
-  }
-
-  i {
-    margin-left: -4px;
-
   }
 }
 

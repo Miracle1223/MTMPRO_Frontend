@@ -5,7 +5,6 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
-    transition="dialog-bottom-transition"
   >
     <v-card id="design-modal">
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -342,7 +341,7 @@
                     <!-- <v-divider></v-divider> -->
                     <v-list
                       dense
-                      class="scrollable custom-scroll"
+                      class="scrollable custom-scroll pt-0 pb-1"
                       style="max-height: 298px"
                     >
                       <v-list-item

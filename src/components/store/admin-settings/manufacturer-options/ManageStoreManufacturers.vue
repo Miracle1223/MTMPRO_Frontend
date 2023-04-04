@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Manufacturers</v-card-title>
     <v-card-text class="pb-3">
-      Manage all of your manufacturer settings and order forms.
+      Manage your manufacturers' settings and order forms.
     </v-card-text>
     <v-card-text class="pt-3">
       <!-- @click="$refs.createModal.open()" -->
@@ -58,12 +58,12 @@
                 v-bind="attrs"
                 v-on="on"
                 small
-                elevation="1"
+                text
                 id="edit-forms"
                 v-if="!item.hasManagedForms"
                 class="mr-2"
               >
-                <v-icon size="17" left>mdi-menu-down</v-icon>
+                <v-icon size="18" left>mdi-menu-down</v-icon>
                 Edit Forms
               </v-btn>
             </template>

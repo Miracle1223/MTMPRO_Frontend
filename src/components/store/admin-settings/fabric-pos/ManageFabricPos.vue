@@ -49,7 +49,7 @@
           <v-tab href="#auto_sending" id="auto_sending">
             Automatic Sending
           </v-tab>
-          <v-tab href="#supplier_emails"> Supplier Emails </v-tab>
+          <v-tab href="#supplier_emails"> Email Sending </v-tab>
           <v-tab href="#shipping_info"> Shipping Info </v-tab>
 
           <!-- Sending -->

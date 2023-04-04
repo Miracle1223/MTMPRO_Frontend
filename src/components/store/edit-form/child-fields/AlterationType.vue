@@ -11,9 +11,8 @@
                   depressed
                   :color="curIndex == 0 ? 'grey darken-3' : ''"
                   block
-                  :class="
-                    curIndex == 0 ? 'mb-2 white--text' : 'mb-2 primary--text'
-                  "
+                  :dark="curIndex == 0"
+                  class="mb-3"
                   @mousedown="handleClick(0)"
                 >
                   {{ altItems[0] }}</v-btn
@@ -23,8 +22,7 @@
                   depressed
                   block
                   :color="curIndex == 1 ? 'grey darken-3' : ''"
-                  :class="curIndex == 1 ? 'white--text' : 'primary--text'"
-                  class="mt-1"
+                  :dark="curIndex == 1"
                   @mousedown="handleClick(1)"
                 >
                   {{ altItems[1] }}

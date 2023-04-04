@@ -158,7 +158,8 @@
                 tile
                 size="33"
                 color="grey"
-                class="my-2 swatch rounded top-swatch"
+                class="my-2 swatch rounded"
+                :class="{ 'top-swatch': item.fabric_image2 }"
                 style="z-index: 2"
                 v-if="item.garmentImage"
               >

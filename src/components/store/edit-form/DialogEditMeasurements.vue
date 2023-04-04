@@ -5,7 +5,6 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
-    transition="dialog-bottom-transition"
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">

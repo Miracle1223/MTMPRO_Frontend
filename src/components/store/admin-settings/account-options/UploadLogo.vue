@@ -60,8 +60,8 @@
     </div>
 
     <!-- Buttons -->
-    <div class="pt-3" v-if="!showWebcam">
-      <v-btn depressed class="primary--text" @click="$refs.uploadImg.click()">
+    <div class="pt-0" v-if="!showWebcam">
+      <v-btn text @click="$refs.uploadImg.click()">
         <input
           type="file"
           class="d-none"
@@ -69,8 +69,7 @@
           accept="image/*"
           @change="onFilePicked"
         />
-        <v-icon color="primary" size="17" left>mdi-tray-arrow-up</v-icon>Upload
-        Image
+        <v-icon size="17" left>mdi-tray-arrow-up</v-icon>Upload Image
       </v-btn>
       <v-btn
         class="ml-3 error--text"
