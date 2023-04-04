@@ -105,6 +105,7 @@
           <v-col class="col-4 d-flex justify-center align-center">
             <v-text-field
               :dense="$vuetify.breakpoint.xsOnly"
+              v-on:keydown.enter.prevent
               outlined
               placeholder="Search Options"
               v-model="search"
