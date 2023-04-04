@@ -51,9 +51,9 @@
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text
               >
-              <v-tab href="#fabrics">Fabric Suppliers</v-tab>
+              <v-tab href="#fabrics">Suppliers</v-tab>
               <v-tab href="#fabric_pos">
-                Fabric Orders
+                Purchase Orders
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -62,7 +62,7 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
-              <v-tab href="#fabric_quantities">Prefill Quantities </v-tab>
+              <v-tab href="#fabric_quantities">Default Lengths </v-tab>
 
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text
@@ -108,9 +108,9 @@
             <v-tab href="#template">Style Templates</v-tab>
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#tryon_template">Try-on Sizes</v-tab>
-            <v-tab href="#fabrics">Mills and Distributors</v-tab>
-            <v-tab href="#fabric_quantities">Quantities</v-tab>
-            <v-tab href="#fabric_pos">Fabric Ordering</v-tab>
+            <v-tab href="#fabrics">Fabric Suppliers</v-tab>
+            <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
+            <v-tab href="#fabric_pos">Purchase Orders</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
             <v-tab
               href="#account_options"

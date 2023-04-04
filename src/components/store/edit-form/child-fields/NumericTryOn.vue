@@ -40,7 +40,7 @@
           <div :class="$vuetify.breakpoint.xsOnly ? 'mx-2' : 'mx-5'">
             <v-divider vertical></v-divider>
           </div>
-          <div class="d-flex flex-column px-2" style="width: 300px">
+          <div class="d-flex flex-column px-2" style="width: 356px">
             <v-card-subtitle class="caps pa-0 pb-5">Adjust</v-card-subtitle>
             <div class="d-flex" :style="bTemplate ? 'opacity: .5' : ''">
               <div class="d-flex flex-column" style="width: 100px">
@@ -49,9 +49,8 @@
                   depressed
                   :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   block
-                  :class="
-                    isIncrease == 1 ? 'mb-2 white--text' : 'mb-2 primary--text'
-                  "
+                  :dark="isIncrease == 1"
+                  :class="isIncrease == 1 ? 'mb-2' : 'mb-2'"
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
                 >
@@ -64,10 +63,9 @@
                   large
                   depressed
                   block
+                  :dark="isIncrease == 0"
                   :color="isIncrease == 0 ? 'grey darken-3' : ''"
-                  :class="
-                    isIncrease == 0 ? 'mb-2 white--text' : 'primary--text'
-                  "
+                  :class="isIncrease == 0 ? 'mb-2 white--text' : ''"
                   class="mt-1"
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"

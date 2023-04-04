@@ -36,7 +36,7 @@
         </v-stepper-step>
         <v-stepper-content step="1">
           <v-card-text class="px-0 pt-0">
-            Which garment would you like to create a default quantity?
+            Which garment would you like to create a default fabric length?
           </v-card-text>
           <v-data-table
             :search="search"
@@ -85,11 +85,11 @@
           </div>
         </v-stepper-content>
         <v-stepper-step step="2" :complete="formStep > 2">
-          <div>Default Quantity</div>
+          <div>Default Length</div>
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-card-text class="pa-0"
-            >Please input default quantity for a garment.</v-card-text
+            >Please input default length for the garment.</v-card-text
           >
           <div class="mt-10 mb-5" style="max-width: 400px">
             <v-text-field
@@ -100,7 +100,7 @@
               v-on:keypress="isNumber($event)"
               inputmode="decimal"
               pattern="[0-9]*"
-              placeholder="Default Quantity"
+              placeholder="Default Length"
               v-model="defaultQuantity"
             ></v-text-field>
           </div>

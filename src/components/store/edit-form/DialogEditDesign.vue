@@ -5,7 +5,6 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
-    transition="dialog-bottom-transition"
   >
     <v-card id="design-modal">
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -68,7 +67,7 @@
               ><v-icon left>mdi-menu-down</v-icon>Options</v-btn
             >
           </template>
-          <v-list class="py-0">
+          <v-list class="py-1">
             <v-list-item
               ><v-switch
                 color="primary darken-1"
@@ -187,32 +186,6 @@
             <!-- Check Missing Fields Button -->
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
-                <!-- <v-switch
-                  dense
-                  inset
-                  class="py-0 mt-3 mb-0"
-                  v-model="checkForm"
-                  color="primary darken-1"
-                >
-                  <template v-slot:label>
-                    <div class="ml-n1 d-flex align-center">
-                      <v-icon
-                        size="16"
-                        :color="
-                          !checkFormRequired
-                            ? 'success lighten-1'
-                            : 'error lighten-1'
-                        "
-                        style="z-index: 2"
-                      >
-                        {{
-                          !checkFormRequired ? "mdi-check-circle" : "mdi-alert"
-                        }}
-                      </v-icon>
-                      <div class="ml-2">Check Fields</div>
-                    </div></template
-                  ></v-switch
-                > -->
                 <v-btn
                   v-if="!templateMode"
                   style="margin-top: 8px"
@@ -246,7 +219,7 @@
               <span v-if="!checkFormRequired"
                 >All required fields are filled</span
               >
-              <span v-else>Required fields missing</span>
+              <span v-else>Missing required fields</span>
             </v-tooltip>
           </div>
           <!-- List -->
@@ -368,7 +341,7 @@
                     <!-- <v-divider></v-divider> -->
                     <v-list
                       dense
-                      class="scrollable custom-scroll"
+                      class="scrollable custom-scroll pt-0 pb-1"
                       style="max-height: 298px"
                     >
                       <v-list-item

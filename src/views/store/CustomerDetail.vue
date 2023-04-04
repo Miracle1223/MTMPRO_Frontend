@@ -3,10 +3,17 @@
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->
+
         <div
-          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pt-6 pb-3'"
+          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pt-2 pb-3'"
           class="px-6"
         >
+          <div class="relative mb-4">
+            <router-link to="/customers" class="back-link mb-3"
+              ><v-icon>mdi-chevron-left</v-icon
+              ><span>All Customers</span></router-link
+            >
+          </div>
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
               <!-- Avatar and Header -->

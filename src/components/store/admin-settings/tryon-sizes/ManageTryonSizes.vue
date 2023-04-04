@@ -4,6 +4,11 @@
       <v-card-title class="headline pb-4">Try-On Sizes</v-card-title>
       <v-card-text>
         Create try-on sizes to apply preselected measurements on any garment.
+        For custom size names that do not meet the size and length format (i.e.
+        Small, Medium, Large), Please use
+        <router-link to="?tab=measurement_template" class="hover-link"
+          >Measurement Templates</router-link
+        >
         <!-- <a
           href="https://my.mtmpro.com/support-site#/76"
           target="_blank"

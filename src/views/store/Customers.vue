@@ -203,7 +203,7 @@ export default {
         { text: "Name", value: "userName", sortable: true },
         {
           text: "Origin Store",
-          value: "originStoreLocation",
+          value: "originStoreLocationId",
           sortable: true,
         },
         {
@@ -305,6 +305,7 @@ export default {
           }
           el.userName = el.firstName + " " + el.lastName;
         });
+
         vm.customers.sort((a, b) => {
           if (!a.lastOrderDate) {
             return 1;

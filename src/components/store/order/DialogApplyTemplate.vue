@@ -30,7 +30,10 @@
           >
         </div>
         <!-- Overwrite Notice -->
-        <div v-if="diffCount.count >= 1" class="notice-error mt-4 mb-3">
+        <div
+          v-if="diffCount.count >= 1"
+          class="notice-error notice--text px-6 py-4 mt-4 mb-3"
+        >
           This action will overwrite {{ diffCount.count }} existing values.
           <div
             class="mt-2 custom-scroll"

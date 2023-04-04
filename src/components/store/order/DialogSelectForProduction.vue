@@ -30,14 +30,10 @@
               >
             </div>
             <div>
-              <p v-if="!companyMails">
-                To enable this feature, an administrator must enter a return
-                email address for submitted orders.
-              </p>
               <p v-if="isPOEnabled && !storeReplyEmail">
                 The reply email in the Settings is missing.
               </p>
-              <!-- NOT WORKING -->
+              <!-- Garment Mfr Missing Emails -->
               <p
                 v-if="
                   !companyMails ||
@@ -49,6 +45,11 @@
               >
                 Email recipient(s) for garment orders need to be added in
                 Manufacturer settings.
+              </p>
+              <!-- Garment Missing Return Email -->
+              <p v-if="!companyMails">
+                To submit garments, an administrator must enter a reply email
+                address in the Admin Settings.
               </p>
               <!-- Missing Mfr Shipping Info -->
               <p
@@ -435,10 +436,10 @@
               <v-avatar
                 tile
                 size="33"
-                class="my-2 swatch rounded top-swatch"
+                class="my-2 swatch rounded"
+                :class="{ 'top-swatch': item.fabric_image2 }"
                 v-if="item.garmentImage"
               >
-                <!-- :class="{ 'top-swatch': item.fabric_image2 }" -->
                 <img :src="Image(item.garmentImage)" />
               </v-avatar>
               <v-avatar
@@ -501,7 +502,7 @@
                     >
                   </div>
                   <div class="ml-2">
-                    This garment was previously submitted on X/X/XX.
+                    This garment was previously submitted on X/X/XX
                     <!-- Fabric 1 [was ordered on XX/XX/XX PO #YYY] or [is pending] and Fabric
                     2 [ was ordered on x/x/xx PO# YYY] OR [is pending]. -->
                   </div>
@@ -633,6 +634,7 @@ export default {
           value: "fabricImage",
           sortable: false,
           width: "1%",
+          align: "right",
         },
         {
           text: "",
