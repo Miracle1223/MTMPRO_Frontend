@@ -23,7 +23,7 @@
           v-if="hasError"
         >
           <!-- Settings Errors -->
-          <div class="d-flex flex-row">
+          <div v-if="hasError1" class="d-flex flex-row">
             <div>
               <v-icon size="22" class="mr-3" color="error lighten-1"
                 >mdi-cog-box</v-icon
@@ -60,7 +60,8 @@
                   )
                 "
               >
-                Shipping information for VLAD SPECIFIC MANUFACTURER DISPLAY NAME
+                Shipping information for
+                {{ missingShippingInformationManufs.join(", ") }}
                 needs to be added in the Fabric Order settings.
                 <!-- Add shipping information -->
               </p>
@@ -83,7 +84,7 @@
 
             <div>
               <div class="mb-1">
-                X fabrics are missing information.
+                {{ getTotalFabricIssue() }} fabrics are missing information.
                 <b>Supplier</b>, <b>Fabric #</b>, and <b>Length</b> are
                 required.
               </div>
@@ -596,6 +597,7 @@
 import OrderConfirmationModal from "./DialogOrderConfirmation.vue";
 import { mapGetters } from "vuex";
 import { filters, isNotNullish } from "@/utils/utils";
+import _ from "lodash";
 
 export default {
   components: { OrderConfirmationModal },
@@ -1127,6 +1129,29 @@ export default {
         return firstFabric;
       }
     },
+    countFabricIssue(item) {
+      let firstFabric =
+        isNotNullish(item.fabric_source_id) &&
+        !!item.fabric_number &&
+        (item.fabric_length || item.is_stock_1);
+      let secondFabric =
+        isNotNullish(item.fabric_source_id2) &&
+        !!item.fabric_number2 &&
+        (item.fabric_length2 || item.is_stock_2);
+      let count = firstFabric == false;
+      if (item.fabric_source_id2) {
+        return count + (secondFabric == false);
+      } else {
+        return count;
+      }
+    },
+    getTotalFabricIssue() {
+      let total = 0;
+      this.submitOrderData.forEach((item) => {
+        total += this.countFabricIssue(item);
+      });
+      return total;
+    },
     getPOEnabled(item) {
       if (!this.hasShippingInfo(item.manufacturer.id)) {
         return false;
@@ -1201,6 +1226,12 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isPOEnabled", "store"]),
+    missingShippingInformationManufs() {
+      const v = this.submitOrderData
+        .filter((item) => !this.hasShippingInfo(item.manufacturer.id))
+        .map((item) => item.manufacturer.showDisplayName);
+      return _.uniq(v);
+    },
     storeReplyEmail() {
       return this.store ? this.store.replyEmail : "";
     },
@@ -1255,6 +1286,28 @@ export default {
       if (
         this.isPOEnabled &&
         !this.submitOrderData.every((item) => this.hasFabricInfo(item))
+      ) {
+        return true;
+      }
+      return false;
+    },
+    hasError1() {
+      if (
+        !this.companyMails ||
+        this.submitOrderData.some(
+          (item) => !this.availableManufMails.includes(item.manufacturer.name)
+        )
+      ) {
+        return true;
+      }
+      if (this.isPOEnabled && !this.storeReplyEmail) {
+        return true;
+      }
+      if (
+        this.isPOEnabled &&
+        !this.submitOrderData.every((item) =>
+          this.hasShippingInfo(item.manufacturer.id)
+        )
       ) {
         return true;
       }
