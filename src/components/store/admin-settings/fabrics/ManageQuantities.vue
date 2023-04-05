@@ -16,8 +16,8 @@
       <v-card-text class="pt-0">
         <div class="pb-7">
           Add a default fabric length for any garment type. The selected length
-          will automatically load when a new garment is created and a supplier
-          is selected.
+          will automatically load when a new garment is created and a fabric
+          supplier is selected.
         </div>
         <div class="pb-7">
           <v-btn
