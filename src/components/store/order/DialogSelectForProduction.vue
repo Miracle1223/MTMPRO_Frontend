@@ -34,11 +34,15 @@
               <p v-if="isPOEnabled && !storeReplyEmail">
                 The reply email for fabric purchase orders is missing in the
                 settings.
-                <router-link to="/admin-settings?tab=fabric_pos" target="_blank"
-                  >Go to settings</router-link
-                ><v-icon size="16" color="grey" class="ml-1"
-                  >mdi-open-in-new</v-icon
-                >
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=fabric_pos"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  >
+                </span>
               </p>
               <!-- Garment Mfr Missing Emails -->
               <p
@@ -50,26 +54,30 @@
                   )
                 "
               >
-                Missing recipient email addresses for sending garment orders in
-                the settings.
-                <router-link
-                  to="/admin-settings?tab=manufacturers"
-                  target="_blank"
-                  >Go to settings</router-link
-                ><v-icon size="16" color="grey" class="ml-1"
-                  >mdi-open-in-new</v-icon
+                Email addresses for sending garment orders are missing in the
+                settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=manufacturers"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
                 >
               </p>
               <!-- Garment Missing Return Email -->
               <p v-if="!companyMails">
                 The reply email for sending orders to manufacturers is missing
                 in the settings.
-                <router-link
-                  to="/admin-settings?tab=manufacturers"
-                  target="_blank"
-                  >Go to settings</router-link
-                ><v-icon size="16" color="grey" class="ml-1"
-                  >mdi-open-in-new</v-icon
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=manufacturers"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
                 >
               </p>
               <!-- Missing Mfr Shipping Info -->
@@ -84,10 +92,14 @@
                 Missing shipping information for
                 {{ missingShippingInformationManufs.join(", ") }}
                 for fabric orders in the settings.
-                <router-link to="/admin-settings?tab=fabric_pos" target="_blank"
-                  >Go to settings</router-link
-                ><v-icon size="16" color="grey" class="ml-1"
-                  >mdi-open-in-new</v-icon
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=fabric_pos"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
                 >
                 <!-- Add shipping information -->
               </p>
@@ -112,8 +124,7 @@
               <div class="mb-1">
                 {{ getTotalFabricIssue() }} fabrics are missing information.
                 'Supplier', 'Fabric #', and 'Length' fields are required to send
-                fabric purchase orders. Please go back to ensure all values are
-                entered.
+                fabric purchase orders. Please ensure all values are filled.
               </div>
             </div>
           </div>
@@ -237,19 +248,34 @@
           <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
             <div class="d-flex align-center">
-              <!-- Garmet Checkbox -->
+              <!-- Garment Checkbox -->
               <div style="margin-right: 15px">
-                <!-- error -->
-                <v-icon
-                  color="error"
-                  size="20"
+                <!-- Garment Error -->
+                <div
                   v-if="
                     !companyMails ||
                     !availableManufMails.includes(item.manufacturer.name)
                   "
                 >
-                  mdi-alert-circle
-                </v-icon>
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span v-if="!companyMails"
+                      >The reply email for order sending is missing in the
+                      settings.</span
+                    >
+                    <span v-else
+                      >The manufacturer email is missing in the settings.</span
+                    >
+                  </v-tooltip>
+                </div>
                 <!-- checkbox -->
                 <v-simple-checkbox
                   v-model="item.action"
@@ -293,6 +319,7 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
@@ -317,6 +344,7 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
@@ -327,7 +355,7 @@
                     </span>
                   </v-tooltip>
                 </div>
-                <!-- Missing Supplier Email -->
+                <!-- Missing Fabric Supplier Email -->
                 <div
                   v-else-if="
                     !storeReplyEmail &&
@@ -341,25 +369,23 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
-                    <span
-                      >The reply address is missing in the Admin Settings.</span
-                    >
+                    <span>The reply address is missing in the settings.</span>
                   </v-tooltip>
                 </div>
+
                 <div v-else-if="!hasFabricInfo(item)">
                   <v-tooltip bottom max-width="150">
-                    <!-- isNotNullish(item.fabric_source_id) &&
-        !!item.fabric_number &&
-        (isNotNullish(item.fabric_length) || item.is_stock_1); -->
                     <template v-slot:activator="{ on: onTooltip }">
                       <v-icon
                         size="20"
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-close-box</v-icon
                       >
                     </template>
