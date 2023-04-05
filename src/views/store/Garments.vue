@@ -681,7 +681,7 @@
             <template v-slot:[`item.orderNo`]="{ item }">
               <router-link
                 :to="'/orders/' + storeId + '/' + item.order.aliasId"
-                class="hover-link"
+                class="mr-2"
                 >{{ `${storeId}${item.order.aliasId}` }}</router-link
               >
             </template>
@@ -1111,7 +1111,7 @@ export default {
           sortable: false,
           show: true,
         },
-        { text: "Order #", value: "orderNo", show: true },
+        { text: "Order #", value: "orderNo", width: "1%", show: true },
         {
           text: "Customer",
           value: "customer",
