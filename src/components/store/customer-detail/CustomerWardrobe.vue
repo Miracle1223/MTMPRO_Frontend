@@ -21,7 +21,7 @@
           >
             <v-hover v-slot:default="{ hover }">
               <v-card
-                class="mx-auto transition-swing"
+                class="mx-auto"
                 max-width="400"
                 outlined
                 :style="
@@ -35,17 +35,14 @@
                   :src="Image(garment.garmentImage)"
                   class="white--text align-end d-flex"
                 >
-                  <v-fade-transition>
-                    <v-btn
-                      v-if="hover"
-                      color="primary"
-                      small
-                      depressed
-                      style="position: absolute; right: 10px; top: 12px"
-                      @click="routeToOrderPage(garment)"
-                      >Go to order</v-btn
-                    >
-                  </v-fade-transition>
+                  <v-btn
+                    v-if="hover"
+                    elevation-1
+                    small
+                    style="position: absolute; right: 10px; top: 12px"
+                    @click="routeToOrderPage(garment)"
+                    >Go to order</v-btn
+                  >
                   <!-- No image -->
                   <div
                     v-if="!garment.garmentImage"
@@ -76,8 +73,7 @@
                     <v-card-text class="pb-2 px-4">
                       <div v-if="garment.form">
                         {{ garment.form.manufacturer.name
-                        }}<span v-if="garment.garmentNumber" class="text-sep"
-                          >·</span
+                        }}<span v-if="garment.garmentNumber">&nbsp;#</span
                         >{{
                           garment.garmentNumber
                             ? garment.garmentNumber.trim()
@@ -189,6 +185,6 @@ export default {
 }
 .fabric-gradient {
   position: absolute;
-  margin-top: -20px;
+  margin-top: -28px;
 }
 </style>

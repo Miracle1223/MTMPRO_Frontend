@@ -9,12 +9,12 @@
       <v-container>
         <v-row>
           <v-col class="col-12 col-md-8" style="margin: 0 auto">
-            <v-card flat class="d-flex flex-row">
+            <v-card flat class="pt-4 d-flex flex-row">
               <div class="d-flex flex-column">
                 <v-card-title class="px-0 pt-0 pb-2 headline">
                   Customize Form
                 </v-card-title>
-                <v-card-title class="pa-0 title">
+                <v-card-title class="pa-0">
                   {{ manufacturer ? manufacturer.name : null }}
                   {{ garmentType }}
                 </v-card-title>

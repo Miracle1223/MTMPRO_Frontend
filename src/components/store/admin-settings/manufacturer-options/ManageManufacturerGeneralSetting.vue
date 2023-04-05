@@ -43,7 +43,7 @@
       </v-card-text>
       <v-divider></v-divider>
       <!-- Garment Numbers -->
-      <v-card-title class="pt-8 pb-2">Automatic Garment Numbering</v-card-title>
+      <v-card-title class="pt-8 pb-2">Automatic Garment Numbers</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-0">
           Automatically generate a unique garment number for each new
@@ -78,10 +78,7 @@
           >
           </v-radio>
         </v-radio-group> -->
-        <div
-          v-if="manufacturer.isAutomatic"
-          :style="manufacturer.isAutomatic ? '' : 'opacity: .6'"
-        >
+        <div v-if="manufacturer.isAutomatic" class="mb-7">
           <v-card-subtitle class="caps pl-0 pt-6 pb-1"
             >Number Prefix</v-card-subtitle
           >
@@ -110,19 +107,15 @@
               placeholder="ABC"
             >
             </v-text-field>
-            <v-btn
-              depressed
-              class="primary--text ml-3"
-              @click="updateManufacturer"
-            >
+            <v-btn depressed class="primary--text ml-3" @click="updatePrefix">
               Save
             </v-btn>
           </div>
         </div>
       </v-card-text>
-      <v-divider></v-divider>
+      <!-- <v-divider></v-divider> -->
       <!-- Conversion -->
-      <v-card-title class="title pt-8 pb-2">Units and Conversion</v-card-title>
+      <!-- <v-card-title class="pt-8 pb-2">Units and Conversion</v-card-title>
       <v-card-text class="pt-0 mb-12">
         <div class="pb-0">
           Optionally strike-out the old measurements and highlight the updated
@@ -159,13 +152,13 @@
               </v-radio-group>
             </div>
           </div>
-          <div class="d-flex flex-column" style="min-width: 280px">
+          <div class="d-flex flex-column relative" style="min-width: 280px">
             <v-card-subtitle class="pa-0 caps"
               ><v-icon
                 v-if="$vuetify.breakpoint.smAndUp"
                 size="28"
-                color="grey"
-                style="position: absolute; margin-left: -52x; margin-top: -4px"
+                color="grey darken-2"
+                style="position: absolute; left: -50px; margin-top: -4px"
                 >mdi-arrow-right-thin</v-icon
               >Print Measurements As</v-card-subtitle
             >
@@ -176,7 +169,7 @@
             </v-radio-group>
           </div>
         </div>
-      </v-card-text>
+      </v-card-text> -->
     </div>
   </v-card>
 </template>
@@ -259,16 +252,38 @@ export default {
       try {
         const payload = {
           isAutomatic: vm.manufacturer.isAutomatic,
-          prefix: vm.manufacturer.prefix,
-          // showManuCode: this.manu.showManuCode,
           storeId: vm.storeId,
         };
         await vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
 
         const obj = {
           message: vm.manufacturer.isAutomatic
-            ? "Number prefix saved"
-            : "Automatic info updated",
+            ? "Automatic garment numbers enabled"
+            : !vm.manufacturer.isAutomatic
+            ? "Automatic garment numbers disabled"
+            : "",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updatePrefix() {
+      const vm = this;
+      try {
+        const payload = {
+          prefix: vm.manufacturer.prefix,
+          storeId: vm.storeId,
+        };
+        await vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
+
+        const obj = {
+          message: "Number prefix updated",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
