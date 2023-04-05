@@ -23,15 +23,26 @@
           v-if="hasError"
         >
           <!-- Settings Errors -->
-          <div class="d-flex flex-row">
+          <div v-if="hasError1" class="d-flex flex-row">
             <div>
               <v-icon size="22" class="mr-3" color="error lighten-1"
                 >mdi-cog-box</v-icon
               >
             </div>
             <div>
+              <!-- Fabric Reply Missing Emails -->
               <p v-if="isPOEnabled && !storeReplyEmail">
-                The reply email in the Settings is missing.
+                The reply email for fabric purchase orders is missing in the
+                settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=fabric_pos"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  >
+                </span>
               </p>
               <!-- Garment Mfr Missing Emails -->
               <p
@@ -43,13 +54,31 @@
                   )
                 "
               >
-                Email recipient(s) for garment orders need to be added in
-                Manufacturer settings.
+                Email addresses for sending garment orders are missing in the
+                settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=manufacturers"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
+                >
               </p>
               <!-- Garment Missing Return Email -->
               <p v-if="!companyMails">
-                To submit garments, an administrator must enter a reply email
-                address in the Admin Settings.
+                The reply email for sending orders to manufacturers is missing
+                in the settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=manufacturers"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
+                >
               </p>
               <!-- Missing Mfr Shipping Info -->
               <p
@@ -60,8 +89,18 @@
                   )
                 "
               >
-                Shipping information for VLAD SPECIFIC MANUFACTURER DISPLAY NAME
-                needs to be added in the Fabric Order settings.
+                Missing shipping information for
+                {{ missingShippingInformationManufs.join(", ") }}
+                for fabric orders in the settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=fabric_pos"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
+                >
                 <!-- Add shipping information -->
               </p>
             </div>
@@ -83,9 +122,9 @@
 
             <div>
               <div class="mb-1">
-                X fabrics are missing information.
-                <b>Supplier</b>, <b>Fabric #</b>, and <b>Length</b> are
-                required.
+                {{ getTotalFabricIssue() }} fabrics are missing information.
+                'Supplier', 'Fabric #', and 'Length' fields are required to send
+                fabric purchase orders. Please ensure all values are filled.
               </div>
             </div>
           </div>
@@ -143,6 +182,7 @@
           :group-desc="false"
           @click:row="(item) => selectItemBoth(item, 'Table')"
           show-expand
+          :expanded="expanded"
         >
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
@@ -151,9 +191,11 @@
                 <div
                   id="selector"
                   class="row-selector d-flex flex-row align-end lighten-3 w-100 cursor-pointer"
+                  @click.prevent="handleClickGroup(group)"
                 >
                   <!-- All Garments Checkbox -->
                   <v-checkbox
+                    :ref="`checkbox${group}1`"
                     v-model="headerCheckbox"
                     color="grey darken-3"
                     class="select-all"
@@ -166,10 +208,12 @@
                     :disabled="
                       !companyMails || !availableManufMails.includes(group)
                     "
+                    @click="handleCheckbox"
                   ></v-checkbox>
                   <!-- All Fabric Checkbox -->
                   <div v-if="isPOEnabled">
                     <v-checkbox
+                      :ref="`checkbox${group}2`"
                       v-model="headerCheckboxPO"
                       color="grey darken-3"
                       class="select-all"
@@ -188,6 +232,7 @@
                         items.every((item) => !hasFabricInfo(item)) ||
                         !storeReplyEmail
                       "
+                      @click="handleCheckbox"
                     ></v-checkbox>
                   </div>
                   <v-card-subtitle class="caps px-0 ml-3 pt-5 pb-2">
@@ -203,19 +248,34 @@
           <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
             <div class="d-flex align-center">
-              <!-- Garmet Checkbox -->
+              <!-- Garment Checkbox -->
               <div style="margin-right: 15px">
-                <!-- error -->
-                <v-icon
-                  color="error"
-                  size="20"
+                <!-- Garment Error -->
+                <div
                   v-if="
                     !companyMails ||
                     !availableManufMails.includes(item.manufacturer.name)
                   "
                 >
-                  mdi-alert-circle
-                </v-icon>
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span v-if="!companyMails"
+                      >The reply email for order sending is missing in the
+                      settings.</span
+                    >
+                    <span v-else
+                      >The manufacturer email is missing in the settings.</span
+                    >
+                  </v-tooltip>
+                </div>
                 <!-- checkbox -->
                 <v-simple-checkbox
                   v-model="item.action"
@@ -259,13 +319,15 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
                     <span
-                      >Missing manufacturer shipping address for XXXX. Please
-                      add a shipping address in Admin Settings.</span
-                    >
+                      >Missing manufacturer shipping address for
+                      {{ item.manufacturer.showDisplayName }}. Please add a
+                      shipping address in Admin Settings.
+                    </span>
                   </v-tooltip>
                 </div>
                 <!-- Missing Supplier Email -->
@@ -282,16 +344,18 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
-                    <span
-                      >XXXX is missing an email address to send purchase orders.
-                      Please add and email address in Admin Settings.</span
-                    >
+                    <span>
+                      {{ item.manufacturer.showDisplayName }}
+                      is missing an email address to send purchase orders.
+                      Please add and email address in Admin Settings.
+                    </span>
                   </v-tooltip>
                 </div>
-                <!-- Missing Supplier Email -->
+                <!-- Missing Fabric Supplier Email -->
                 <div
                   v-else-if="
                     !storeReplyEmail &&
@@ -305,25 +369,23 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
-                    <span
-                      >The reply address is missing in the Admin Settings.</span
-                    >
+                    <span>The reply address is missing in the settings.</span>
                   </v-tooltip>
                 </div>
+
                 <div v-else-if="!hasFabricInfo(item)">
                   <v-tooltip bottom max-width="150">
-                    <!-- isNotNullish(item.fabric_source_id) &&
-        !!item.fabric_number &&
-        (isNotNullish(item.fabric_length) || item.is_stock_1); -->
                     <template v-slot:activator="{ on: onTooltip }">
                       <v-icon
                         size="20"
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-close-box</v-icon
                       >
                     </template>
@@ -484,6 +546,7 @@
           <template v-slot:expanded-item="{ headers, item }">
             <td :colspan="headers.length">
               <div
+                v-if="item.submittedDate"
                 class="expand-wrapper"
                 style="
                   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
@@ -502,7 +565,8 @@
                     >
                   </div>
                   <div class="ml-2">
-                    This garment was previously submitted on X/X/XX
+                    This garment was previously submitted on
+                    {{ item.submittedDate | filteredDate1 }}
                     <!-- Fabric 1 [was ordered on XX/XX/XX PO #YYY] or [is pending] and Fabric
                     2 [ was ordered on x/x/xx PO# YYY] OR [is pending]. -->
                   </div>
@@ -532,7 +596,7 @@
             :class="selectedCountPO == 0 ? 'text--lighten-1' : 'text--darken-3'"
           >
             <span class="font-weight-bold"
-              >{{ selectedCountPO }} out of {{ submitOrderData.length }}</span
+              >{{ selectedCountPO }} out of {{ totalFabricPO }}</span
             >
             fabrics selected
           </div></v-card-text
@@ -596,6 +660,7 @@
 import OrderConfirmationModal from "./DialogOrderConfirmation.vue";
 import { mapGetters } from "vuex";
 import { filters, isNotNullish } from "@/utils/utils";
+import _ from "lodash";
 
 export default {
   components: { OrderConfirmationModal },
@@ -1127,6 +1192,34 @@ export default {
         return firstFabric;
       }
     },
+    countFabricIssue(item) {
+      let firstFabric =
+        (isNotNullish(item.fabric_source_id) &&
+          !!item.fabric_number &&
+          item.fabric_length) ||
+        item.is_stock_1;
+      let secondFabric =
+        (isNotNullish(item.fabric_source_id2) &&
+          !!item.fabric_number2 &&
+          item.fabric_length2) ||
+        item.is_stock_2;
+      let count = 0;
+      if (item.fabric_source_id) {
+        count = firstFabric == false;
+      }
+      if (item.fabric_source_id2) {
+        return count + (secondFabric == false);
+      } else {
+        return count;
+      }
+    },
+    getTotalFabricIssue() {
+      let total = 0;
+      this.submitOrderData.forEach((item) => {
+        total += this.countFabricIssue(item);
+      });
+      return total;
+    },
     getPOEnabled(item) {
       if (!this.hasShippingInfo(item.manufacturer.id)) {
         return false;
@@ -1152,6 +1245,19 @@ export default {
         return item.is_stock_1;
       }
       return item.is_stock_1 && item.is_stock_2;
+    },
+    handleClickGroup(group) {
+      if (this.$refs[`checkbox${group}1`]) {
+        this.$refs[`checkbox${group}1`].onClick();
+      }
+      if (this.$refs[`checkbox${group}2`]) {
+        this.$refs[`checkbox${group}2`].onClick();
+      }
+    },
+    handleCheckbox(e) {
+      if (e) {
+        e.stopPropagation();
+      }
     },
   },
   watch: {
@@ -1201,6 +1307,15 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isPOEnabled", "store"]),
+    expanded() {
+      return this.submitOrderData.filter((el) => el.submittedDate);
+    },
+    missingShippingInformationManufs() {
+      const v = this.submitOrderData
+        .filter((item) => !this.hasShippingInfo(item.manufacturer.id))
+        .map((item) => item.manufacturer.showDisplayName);
+      return _.uniq(v);
+    },
     storeReplyEmail() {
       return this.store ? this.store.replyEmail : "";
     },
@@ -1223,6 +1338,18 @@ export default {
         filteredArray = this.submitOrderData.filter((el) => el.action_po);
       }
       filteredArray.forEach((el) => {
+        if (!el.is_stock_1 && el.fabric_source_id) {
+          totalCount++;
+        }
+        if (!el.is_stock_2 && el.fabric_source_id2) {
+          totalCount++;
+        }
+      });
+      return totalCount;
+    },
+    totalFabricPO() {
+      let totalCount = 0;
+      this.submitOrderData.forEach((el) => {
         if (!el.is_stock_1 && el.fabric_source_id) {
           totalCount++;
         }
@@ -1255,6 +1382,28 @@ export default {
       if (
         this.isPOEnabled &&
         !this.submitOrderData.every((item) => this.hasFabricInfo(item))
+      ) {
+        return true;
+      }
+      return false;
+    },
+    hasError1() {
+      if (
+        !this.companyMails ||
+        this.submitOrderData.some(
+          (item) => !this.availableManufMails.includes(item.manufacturer.name)
+        )
+      ) {
+        return true;
+      }
+      if (this.isPOEnabled && !this.storeReplyEmail) {
+        return true;
+      }
+      if (
+        this.isPOEnabled &&
+        !this.submitOrderData.every((item) =>
+          this.hasShippingInfo(item.manufacturer.id)
+        )
       ) {
         return true;
       }
@@ -1373,7 +1522,7 @@ export default {
     cursor: pointer;
     //expand row
     td:first-of-type {
-      // display: none;
+      display: none;
     }
     // checkboxes
     td:nth-of-type(2) {

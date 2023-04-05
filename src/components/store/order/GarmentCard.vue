@@ -487,6 +487,7 @@
                   @submit="updateGarmentInfo"
                   color="primary"
                   depressed
+                  :disabled="loadingGarmentInfo"
                 >
                   Save
                   <!-- <v-chip
@@ -1291,6 +1292,7 @@ export default {
       loadingEMModal: false,
       loadingEDModal: false,
       loadingRLModal: false,
+      loadingGarmentInfo: false,
       childFields: [],
       linearLoading: 0,
       fields: {},
@@ -2698,6 +2700,7 @@ export default {
     },
     async getGarmentIds() {
       const vm = this;
+      vm.loadingGarmentInfo = true;
       vm.garmentNumber = vm.garment.garmentNumber;
       vm.previousOrder = vm.garment.last_order;
       vm.expectedBy = vm.garment.expected_by;
@@ -2721,6 +2724,7 @@ export default {
           vm.$root.openSnackbar(obj);
         }
       }
+      vm.loadingGarmentInfo = false;
     },
     // function to open duplicate modal for multiple
     openDuplicateModal(param) {
