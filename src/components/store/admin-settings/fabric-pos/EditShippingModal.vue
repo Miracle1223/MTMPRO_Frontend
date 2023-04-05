@@ -9,7 +9,7 @@
               autofocus
               hide-details
               auto-grow
-              placeholder="Enter the complete shipping address for your fabric sources to ship fabric to this manufacturer."
+              placeholder="Enter the complete shipping address for your fabric suppliers to ship fabric to this manufacturer."
               v-model="shippingAddress"
               rows="5"
             ></v-textarea>

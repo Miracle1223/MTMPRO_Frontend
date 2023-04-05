@@ -658,7 +658,7 @@ export default {
       headers: [
         { text: "Make", value: "manf" },
         { text: "Gar #", value: "garmentNumber" },
-        { text: "Fabric Source", value: "fabricName" },
+        { text: "Fabric Supplier", value: "fabricName" },
         { text: "Fabric #", value: "fabricNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Status", value: "status" },

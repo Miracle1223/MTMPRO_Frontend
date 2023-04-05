@@ -9,7 +9,7 @@
     <v-card class="pa-1">
       <v-card-title>Status</v-card-title>
       <v-card-text class="pt-0 pb-6">
-        <div>An Active status will display the fabric source.</div>
+        <div>An Active status will display the fabric supplier.</div>
         <v-switch
           v-model="status"
           dense
@@ -25,7 +25,7 @@
       <v-card-text class="pt-0 pb-6">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
-            Fabric quantities for this fabric source are measured in:
+            Fabric lengths for this fabric supplier are measured in:
             <v-radio-group dense class="mt-1" v-model="unit">
               <v-radio label="Yards" color="grey darken-4" :value="0"></v-radio>
               <v-radio

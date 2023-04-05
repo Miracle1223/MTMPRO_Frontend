@@ -103,7 +103,7 @@
 
             <!-- Fabric Source -->
             <v-autocomplete
-              label="Fabric Source"
+              label="Fabric Supplier"
               :items="fabricSources"
               item-text="name"
               item-value="id"
