@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Manufacturers</v-card-title>
     <v-card-text class="pb-3">
-      Manage your manufacturers' settings and order forms.
+      Manage all of your manufacturer settings and order forms.
     </v-card-text>
     <v-card-text class="pt-3">
       <!-- @click="$refs.createModal.open()" -->
@@ -47,8 +47,7 @@
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <!-- Edit Forms -->
-          <!-- <v-menu
+          <v-menu
             left
             offset-y
             transition="slide-y-transition"
@@ -59,26 +58,43 @@
                 v-bind="attrs"
                 v-on="on"
                 small
-                text
+                elevation="1"
                 id="edit-forms"
                 v-if="!item.hasManagedForms"
                 class="mr-2"
+                @click="searchGarmentType = ''"
               >
-                <v-icon size="18" left>mdi-menu-down</v-icon>
+                <v-icon size="17" left>mdi-menu-down</v-icon>
                 Edit Forms
               </v-btn>
             </template>
-            <v-list dense class="py-1">
-              <v-list-item
-                class="pl-4 pr-10"
-                v-for="(garmentType, i) in garmentTypes"
-                :key="i"
-              >
-                <v-list-item-title>{{ item.garmentType }}</v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-menu> -->
-          <!-- Manage Mfr -->
+            <template>
+              <form autocomplete="off">
+                <v-text-field
+                  v-model="searchGarmentType"
+                  autofocus
+                  clearable
+                  hide-details
+                  solo
+                  flat
+                  prepend-inner-icon="mdi-magnify"
+                  placeholder="Search"
+                ></v-text-field>
+              </form>
+              <v-list dense class="py-1">
+                <v-list-item
+                  class="pl-4 pr-10"
+                  v-for="(form, i) in getFilteredForms(item.garmentTypes)"
+                  :key="i"
+                  @click="manageDefaultTemplate(form.garmentType, form)"
+                >
+                  <v-list-item-title>
+                    {{ form.garmentType.name }}
+                  </v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </template>
+          </v-menu>
           <v-btn
             small
             elevation="1"
@@ -96,15 +112,24 @@
       ref="createModal"
       :existingforms="forms"
     ></create-form-modal>
+    <form-builder
+      :manufacturer="manufacturer"
+      :garmentType="garmentType"
+      ref="mt"
+      :showManuCode="showManuCode"
+      @closed="$router.push('/admin-settings?tab=manufacturers')"
+    />
   </v-card>
 </template>
 
 <script lang="ts">
 import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal.vue";
+import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
     CreateFormModal,
+    FormBuilder,
   },
   data() {
     return {
@@ -119,12 +144,17 @@ export default {
       editedIndex: -1,
       editingManu: null,
       emails: null,
+      searchGarmentType: "",
+      garmentTypes: [],
       forms: [],
+      manufacturer: null,
+      garmentType: null,
+      showManuCode: true,
     };
   },
-  mounted() {
-    this.getManufacturers();
-    this.fetchForms();
+  async mounted() {
+    await this.fetchForms();
+    await this.getManufacturers();
   },
   methods: {
     newManufacturerCreated(manu) {
@@ -183,6 +213,9 @@ export default {
           } else {
             manu.active = true;
           }
+          manu.garmentTypes = vm.forms.filter(
+            (form) => form.manufacturer.id == manu.id
+          );
         });
         vm.manufacturers = resp.data;
         vm.manufacturers.forEach((el) => {
@@ -254,6 +287,20 @@ export default {
       if (dupl && dupl.length) {
         this.fetchForms();
       }
+    },
+    getFilteredForms(forms) {
+      return forms.filter((form) => {
+        const keyword = (this.searchGarmentType || "").toLowerCase();
+        return form.garmentType.name.toLowerCase().indexOf(keyword) >= 0;
+      });
+    },
+    async manageDefaultTemplate(gt, item) {
+      this.$router.push("/admin-settings/edit?tab=manufacturers");
+      let { showManuCode } = await this.getManufacturerPrefixes(item.id);
+      this.garmentType = item.garmentType.name;
+      this.manufacturer = item.manufacturer;
+      this.showManuCode = showManuCode;
+      this.$refs.mt.open(gt, item);
     },
   },
   computed: {

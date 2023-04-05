@@ -603,7 +603,7 @@ import { mapGetters, mapActions } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import DownloadPopup from "@/components/DownloadPopup.vue";
-// import { getSocket } from "@/utils/socket";
+import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
@@ -733,6 +733,9 @@ export default Vue.extend({
     if (this.storeId) {
       this.setStore(await this.fetchStore());
       await this.getStoreNotifications();
+      if (this.isReviewProcess && this.isUseReviewProcess) {
+        this.createSocket();
+      }
     }
     if (this.portalId) {
       this.setPortal(await this.fetchPortal());
@@ -754,22 +757,6 @@ export default Vue.extend({
     };
     this.loadUsetifulScript();
     this.detectAdblocker();
-    // this.$socket = getSocket(this.$auth.user.sub);
-    // if (this.$socket) {
-    //   this.$socket.on("connect", () => {
-    //     console.log("socket connected");
-    //   });
-    //   this.$socket.on("review_requested", (data) => {
-    //     console.log(data);
-    //     this.addNotification(data);
-    //   });
-    //   this.$socket.on("read_updated", (data) => {
-    //     this.setNotificationRead(data);
-    //   });
-    //   this.$socket.on("notification_deleted", (data) => {
-    //     this.removeNotification(data);
-    //   });
-    // }
   },
   methods: {
     ...mapActions([
@@ -780,6 +767,24 @@ export default Vue.extend({
       "setNotificationRead",
       "removeNotification",
     ]),
+    createSocket() {
+      this.$socket = getSocket(this.$auth.user.sub);
+      if (this.$socket) {
+        this.$socket.on("connect", () => {
+          console.log("socket connected");
+        });
+        this.$socket.on("review_requested", (data) => {
+          console.log(data);
+          this.addNotification(data);
+        });
+        this.$socket.on("read_updated", (data) => {
+          this.setNotificationRead(data);
+        });
+        this.$socket.on("notification_deleted", (data) => {
+          this.removeNotification(data);
+        });
+      }
+    },
     openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
@@ -954,6 +959,8 @@ export default Vue.extend({
       "storeId",
       "storeLogo",
       "isPOEnabled",
+      "isReviewProcess",
+      "isUseReviewProcess",
       "storeName",
       "curStoreName",
       "isCalendarEnabled",
@@ -994,6 +1001,9 @@ export default Vue.extend({
       } else {
         this.setStore(await this.fetchStore());
         this.getStoreNotifications();
+        if (this.isReviewProcess && this.isUseReviewProcess) {
+          this.createSocket();
+        }
       }
     },
     async portalId(v) {
