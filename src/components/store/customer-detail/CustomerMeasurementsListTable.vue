@@ -17,7 +17,7 @@
         </v-btn>
       </v-card-text>
 
-      <v-card class="mx-6 my-4" outlined max-width="600">
+      <v-card flat max-width="600">
         <v-card-text>
           <v-data-table
             data-tour-step="8"
@@ -25,7 +25,7 @@
             :headers="headers"
             :items="items"
             item-key="name+manufacturer.showName"
-            :sort-by="['manufacturer.showName', 'name']"
+            :sort-by="['name', 'manufacturer.showName']"
             :sort-desc="[false, false]"
             :loading="false"
             no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
@@ -116,8 +116,8 @@ export default {
       form: Object.assign({}, defaultForm),
       stores: null,
       headers: [
-        { text: "Manufacturer", value: "manufacturer.showName" },
         { text: "Garment Type", value: "name" },
+        { text: "Manufacturer", value: "manufacturer.showName" },
         { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],

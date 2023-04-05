@@ -297,6 +297,7 @@
           </template>
           <span>Help</span>
         </v-tooltip>
+        <!-- Notification Icon -->
         <v-menu
           left
           bottom
@@ -308,9 +309,8 @@
           :close-on-content-click="false"
           transition="slide-y-transition"
         >
-          <!-- <v-tooltip bottom> -->
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-3">
+            <!-- <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-3">
               <span class="notify-badge" v-if="hasUnreadNotifications">
                 <v-icon size="17" style="margin-top: 0.1em" class=""
                   >mdi-bell</v-icon
@@ -319,7 +319,7 @@
               <v-icon v-else size="17" style="margin-top: 0.1em"
                 >mdi-bell</v-icon
               >
-            </v-btn>
+            </v-btn> -->
           </template>
           <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
@@ -665,7 +665,7 @@ export default Vue.extend({
         icon: "mdi-decagram",
       },
       {
-        title: "Fabric Sources",
+        title: "Fabric Suppliers",
         path: "/fabric-sources",
         icon: "mdi-sheep",
       },

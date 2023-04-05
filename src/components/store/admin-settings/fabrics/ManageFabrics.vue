@@ -31,7 +31,7 @@
           :items-per-page="-1"
           sort-by="name"
           :loading="fabricSources === null"
-          no-data-text="Click '+ Fabric Source' to add a fabric source for this account"
+          no-data-text="Click '+ Fabric Supplier' to add a new supplier to your account"
           :mobile-breakpoint="200"
           :search="search"
           hide-default-footer

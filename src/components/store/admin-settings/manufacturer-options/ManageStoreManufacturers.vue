@@ -47,7 +47,8 @@
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-menu
+          <!-- Edit Forms -->
+          <!-- <v-menu
             left
             offset-y
             transition="slide-y-transition"
@@ -67,7 +68,7 @@
                 Edit Forms
               </v-btn>
             </template>
-            <!-- <v-list dense class="py-1">
+            <v-list dense class="py-1">
               <v-list-item
                 class="pl-4 pr-10"
                 v-for="(garmentType, i) in garmentTypes"
@@ -75,8 +76,9 @@
               >
                 <v-list-item-title>{{ item.garmentType }}</v-list-item-title>
               </v-list-item>
-            </v-list> -->
-          </v-menu>
+            </v-list>
+          </v-menu> -->
+          <!-- Manage Mfr -->
           <v-btn
             small
             elevation="1"
