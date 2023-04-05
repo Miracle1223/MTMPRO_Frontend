@@ -120,12 +120,12 @@ html {
 .v-data-table a:not(.v-btn) {
   text-decoration: none;
   border-color: var(--v-link-base);
-  border-bottom: 1px dotted !important;
+  // border-bottom: 1px dotted;
   transition: all 0.3s ease;
   cursor: pointer;
 
   &:hover {
-    border-bottom: 1px solid !important;
+    border-bottom: 1px solid;
     border-color: var(--v-link-darken4);
   }
 }
@@ -138,6 +138,11 @@ a.back-link {
   text-decoration: none !important;
   border-bottom: none !important;
 
+  i {
+    margin-left: -4px;
+
+  }
+
   &:hover span {
     border-bottom: 1px solid;
     border-color: var(--v-link-darken4);
@@ -145,11 +150,6 @@ a.back-link {
     i {
       border-bottom: none !important;
     }
-  }
-
-  i {
-    margin-left: -4px;
-
   }
 }
 
@@ -1236,7 +1236,7 @@ nav.v-navigation-drawer {
 .theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined):not(.v-btn--disabled) {
   // background: rgba(0, 0, 0, 0.012);
   // background: #fbfbfb;
-  background: rgba(0, 0, 0, 0.05);
+  // background: rgba(0, 0, 0, 0.05);
   // border: 1px solid rgba(0, 0, 0, .08);
   color: var(--v-primary-darken2) !important;
 
@@ -1262,6 +1262,9 @@ nav.v-navigation-drawer {
   // }
 }
 
+.theme--light.v-btn.v-btn--has-bg {
+  background-color: rgba(0, 0, 0, .03);
+}
 
 .theme--dark.v-btn.v-btn--has-bg:not(.v-btn--disabled) {
   //dark depresseed button background (for dark toolbar etc)

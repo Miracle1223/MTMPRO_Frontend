@@ -17,7 +17,6 @@
           <v-btn
             small
             icon
-            class="grey lighten-4"
             style="position: absolute; right: 20px; top: 16px"
             @click="editing ? (isOpen = false) : resetForm()"
           >

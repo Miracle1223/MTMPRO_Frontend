@@ -120,11 +120,17 @@ const checkCondition = (curField, obj) => {
     (curField.inputType != "MULTI_SELECT" && curField.value);
   if (curField.inputType == "BOOLEAN") {
     const value = index == "true" || index == true ? "Yes" : "No";
+    if (obj.isChosen == 2 && !value) {
+      return true;
+    }
     return value == obj.optionName;
   }
 
   if (Array.isArray(index)) {
     const options = index;
+    if (obj.isChosen == 2 && !options.length) {
+      return true;
+    }
     if (obj.isChosen == 3) {
       return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
     } else {
@@ -132,6 +138,9 @@ const checkCondition = (curField, obj) => {
     }
   } else {
     const option = index;
+    if (obj.isChosen == 2 && !options) {
+      return true;
+    }
     if (!option) {
       return false;
     }
@@ -226,11 +235,17 @@ const checkConditionForForm = (curField, obj) => {
   const index = curField.selected;
   if (curField.inputType == "BOOLEAN") {
     const value = index == "true" || index == true ? "Yes" : "No";
+    if (obj.isChosen == 2 && !value) {
+      return true;
+    }
     return value == obj.optionName;
   }
 
   if (Array.isArray(index)) {
     const options = index.map((i) => curField.options[i]).filter((o) => o);
+    if (obj.isChosen == 2 && !options.length) {
+      return true;
+    }
     if (obj.isChosen == 3) {
       return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
     } else {
@@ -238,6 +253,9 @@ const checkConditionForForm = (curField, obj) => {
     }
   } else {
     const option = curField.options[index];
+    if (obj.isChosen == 2 && !option) {
+      return true;
+    }
     if (!option) {
       return false;
     }

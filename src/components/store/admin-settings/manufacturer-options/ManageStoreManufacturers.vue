@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Manufacturers</v-card-title>
     <v-card-text class="pb-3">
-      Manage all of your manufacturer settings and order forms.
+      Manage your manufacturers' settings and order forms.
     </v-card-text>
     <v-card-text class="pt-3">
       <!-- @click="$refs.createModal.open()" -->
@@ -47,7 +47,8 @@
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-menu
+          <!-- Edit Forms -->
+          <!-- <v-menu
             left
             offset-y
             transition="slide-y-transition"
@@ -58,16 +59,16 @@
                 v-bind="attrs"
                 v-on="on"
                 small
-                elevation="1"
+                text
                 id="edit-forms"
                 v-if="!item.hasManagedForms"
                 class="mr-2"
               >
-                <v-icon size="17" left>mdi-menu-down</v-icon>
+                <v-icon size="18" left>mdi-menu-down</v-icon>
                 Edit Forms
               </v-btn>
             </template>
-            <!-- <v-list dense class="py-1">
+            <v-list dense class="py-1">
               <v-list-item
                 class="pl-4 pr-10"
                 v-for="(garmentType, i) in garmentTypes"
@@ -75,8 +76,9 @@
               >
                 <v-list-item-title>{{ item.garmentType }}</v-list-item-title>
               </v-list-item>
-            </v-list> -->
-          </v-menu>
+            </v-list>
+          </v-menu> -->
+          <!-- Manage Mfr -->
           <v-btn
             small
             elevation="1"

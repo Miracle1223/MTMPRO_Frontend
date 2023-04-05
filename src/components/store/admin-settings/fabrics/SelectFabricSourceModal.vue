@@ -7,14 +7,14 @@
     @keydown.enter="selectFabricSource(true)"
   >
     <v-card>
-      <v-card-title>Add Fabric Source</v-card-title>
+      <v-card-title>Add Fabric Supplier</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-autocomplete
             :items="fabricSources"
             item-text="name"
             item-value="id"
-            label="Select fabric source"
+            label="Select fabric supplier"
             v-model="fabricSourceId"
             outlined
             dense
@@ -23,7 +23,7 @@
           >
           </v-autocomplete>
           <div>
-            Fabric quantities are measured in:
+            Fabric length is measured in:
             <v-radio-group dense class="mt-1" v-model="unit">
               <v-radio label="Yards" color="grey darken-4" :value="0"></v-radio>
               <v-radio
@@ -136,14 +136,14 @@ export default {
           const resp = await vm.$http.post(`/fabric-sources/select`, payload);
           if (resp.data == "failed") {
             const obj = {
-              message: "Cannot select fabric source",
+              message: "Cannot select supplier",
               color: "error",
             };
             vm.$root.openSnackbar(obj);
             return;
           }
           const obj = {
-            message: "Fabric source added",
+            message: "Fabric supplier added",
             color: "success",
           };
           vm.$root.openSnackbar(obj);

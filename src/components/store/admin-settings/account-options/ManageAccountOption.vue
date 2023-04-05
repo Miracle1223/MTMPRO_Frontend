@@ -2,12 +2,8 @@
   <div>
     <v-card flat>
       <v-card-title class="headline">Account Options</v-card-title>
-      <v-card-title class="mt-8 pb-2">Store Name</v-card-title>
+      <v-card-title class="mt-8 pb-2">Account Name</v-card-title>
       <v-card-text class="pt-0 pb-8">
-        <!-- <div class="pb-6">
-          Enter an email address that all fabric sources will be instructed to
-          reply to.
-        </div> -->
         <div class="d-flex align-start">
           <form autocomplete="off">
             <v-text-field
@@ -25,7 +21,7 @@
             depressed
             @click="updateStoreName"
             elevation="0"
-            class="ml-3 primary--text"
+            class="ml-3"
             style="margin-top: 5px"
             :disabled="!name"
           >
@@ -41,14 +37,7 @@
         class="mx-5 mt-2"
         style="max-width: 500px"
       ></upload-logo>
-      <v-btn
-        depressed
-        @click="updateLogo"
-        elevation="0"
-        class="mt-5 ml-5 primary--text"
-      >
-        Save
-      </v-btn>
+      <v-btn depressed @click="updateLogo" class="mt-5 ml-5"> Save </v-btn>
     </v-card>
   </div>
 </template>

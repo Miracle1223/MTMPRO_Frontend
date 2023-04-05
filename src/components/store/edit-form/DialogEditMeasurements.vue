@@ -5,7 +5,6 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
-    transition="dialog-bottom-transition"
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -1555,6 +1554,7 @@ export default {
         vm.previousItem();
       } else if (event.key == "Enter" && !vm.istaf) {
         vm.nextItem();
+        return;
       } else if (event.key == "Tab" && !vm.istaf) {
         if (this.isOpen == true) {
           event.preventDefault();
@@ -1566,6 +1566,9 @@ export default {
         } else {
           vm.nextItem();
         }
+      }
+      if (event.key == "Enter") {
+        event.preventDefault();
       }
       // }
     },
