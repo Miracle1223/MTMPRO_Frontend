@@ -603,7 +603,7 @@ import { mapGetters, mapActions } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import DownloadPopup from "@/components/DownloadPopup.vue";
-import { getSocket } from "@/utils/socket";
+// import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
@@ -754,22 +754,22 @@ export default Vue.extend({
     };
     this.loadUsetifulScript();
     this.detectAdblocker();
-    this.$socket = getSocket(this.$auth.user.sub);
-    if (this.$socket) {
-      this.$socket.on("connect", () => {
-        console.log("socket connected");
-      });
-      this.$socket.on("review_requested", (data) => {
-        console.log(data);
-        this.addNotification(data);
-      });
-      this.$socket.on("read_updated", (data) => {
-        this.setNotificationRead(data);
-      });
-      this.$socket.on("notification_deleted", (data) => {
-        this.removeNotification(data);
-      });
-    }
+    // this.$socket = getSocket(this.$auth.user.sub);
+    // if (this.$socket) {
+    //   this.$socket.on("connect", () => {
+    //     console.log("socket connected");
+    //   });
+    //   this.$socket.on("review_requested", (data) => {
+    //     console.log(data);
+    //     this.addNotification(data);
+    //   });
+    //   this.$socket.on("read_updated", (data) => {
+    //     this.setNotificationRead(data);
+    //   });
+    //   this.$socket.on("notification_deleted", (data) => {
+    //     this.removeNotification(data);
+    //   });
+    // }
   },
   methods: {
     ...mapActions([

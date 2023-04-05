@@ -250,6 +250,7 @@
                 "
               >
                 {{ cf.header }}
+                {{ cf.header == "fabric" && secondFabric ? "1" : "" }}
 
                 <v-spacer></v-spacer>
 
