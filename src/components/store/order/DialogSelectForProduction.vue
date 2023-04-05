@@ -30,8 +30,15 @@
               >
             </div>
             <div>
+              <!-- Fabric Reply Missing Emails -->
               <p v-if="isPOEnabled && !storeReplyEmail">
-                The reply email in the Settings is missing.
+                The reply email for fabric purchase orders is missing in the
+                settings.
+                <router-link to="/admin-settings?tab=fabric_pos" target="_blank"
+                  >Go to settings</router-link
+                ><v-icon size="16" color="grey" class="ml-1"
+                  >mdi-open-in-new</v-icon
+                >
               </p>
               <!-- Garment Mfr Missing Emails -->
               <p
@@ -43,13 +50,27 @@
                   )
                 "
               >
-                Email recipient(s) for garment orders need to be added in
-                Manufacturer settings.
+                Missing recipient email addresses for sending garment orders in
+                the settings.
+                <router-link
+                  to="/admin-settings?tab=manufacturers"
+                  target="_blank"
+                  >Go to settings</router-link
+                ><v-icon size="16" color="grey" class="ml-1"
+                  >mdi-open-in-new</v-icon
+                >
               </p>
               <!-- Garment Missing Return Email -->
               <p v-if="!companyMails">
-                To submit garments, an administrator must enter a reply email
-                address in the Admin Settings.
+                The reply email for sending orders to manufacturers is missing
+                in the settings.
+                <router-link
+                  to="/admin-settings?tab=manufacturers"
+                  target="_blank"
+                  >Go to settings</router-link
+                ><v-icon size="16" color="grey" class="ml-1"
+                  >mdi-open-in-new</v-icon
+                >
               </p>
               <!-- Missing Mfr Shipping Info -->
               <p
@@ -60,9 +81,14 @@
                   )
                 "
               >
-                Shipping information for
+                Missing shipping information for
                 {{ missingShippingInformationManufs.join(", ") }}
-                needs to be added in the Fabric Order settings.
+                for fabric orders in the settings.
+                <router-link to="/admin-settings?tab=fabric_pos" target="_blank"
+                  >Go to settings</router-link
+                ><v-icon size="16" color="grey" class="ml-1"
+                  >mdi-open-in-new</v-icon
+                >
                 <!-- Add shipping information -->
               </p>
             </div>
@@ -85,8 +111,9 @@
             <div>
               <div class="mb-1">
                 {{ getTotalFabricIssue() }} fabrics are missing information.
-                <b>Supplier</b>, <b>Fabric #</b>, and <b>Length</b> are
-                required.
+                'Supplier', 'Fabric #', and 'Length' fields are required to send
+                fabric purchase orders. Please go back to ensure all values are
+                entered.
               </div>
             </div>
           </div>
