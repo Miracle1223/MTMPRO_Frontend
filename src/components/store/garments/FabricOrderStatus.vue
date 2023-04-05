@@ -1,6 +1,6 @@
 <template>
   <v-card-text class="fabric-text pa-0">
-    <template v-if="fabricStatus && isPOEnabled">
+    <div v-if="fabricStatus && isPOEnabled">
       <v-tooltip bottom nudge-top="5" v-if="fabricStatus == 'Pending'">
         <template v-slot:activator="{ on: onTooltip }">
           <v-icon
@@ -56,7 +56,22 @@
         {{ new Date(sendDate) | twoformatyear1 }}
         (Confirmed)
       </v-tooltip>
-    </template>
+    </div>
+    <!-- <div v-else>
+      <v-tooltip bottom nudge-top="5">
+        <template v-slot:activator="{ on: onTooltip }">
+          <v-icon
+            v-on="{ ...onTooltip }"
+            size="18"
+            color="green"
+            style="margin: 0 2px 4px 0"
+          >
+            mdi-check
+          </v-icon>
+        </template>
+        In-stock sent with garment order
+      </v-tooltip>
+    </div> -->
   </v-card-text>
 </template>
 

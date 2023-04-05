@@ -173,8 +173,8 @@
               <v-card-text class="pt-0 pb-14">
                 <div class="pb-6">
                   Enter the email addresses where you would like to send your
-                  fabric POs for each Fabric Source. Fabric Sources with no
-                  email address cannot be sent through the system.
+                  fabric POs for each fabric supplier. Suppliers with no email
+                  address cannot be sent through the system.
                 </div>
                 <v-expansion-panels style="max-width: 700px">
                   <v-expansion-panel
@@ -288,7 +288,7 @@
               <v-card-title class="mt-8 pb-2">Reply Email</v-card-title>
               <v-card-text class="pt-0 pb-8">
                 <div class="pb-6">
-                  Enter an email address that all fabric sources will be
+                  Enter an email address that all fabric suppliers will be
                   instructed to reply to.
                 </div>
                 <div class="d-flex align-start">
@@ -580,7 +580,7 @@ export default {
           payload
         );
         const obj = {
-          message: "Fabric source email updated",
+          message: "Fabric supplier email updated",
           color: "success",
         };
         this.$root.openSnackbar(obj);

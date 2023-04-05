@@ -665,7 +665,7 @@ export default Vue.extend({
         icon: "mdi-decagram",
       },
       {
-        title: "Fabric Sources",
+        title: "Fabric Suppliers",
         path: "/fabric-sources",
         icon: "mdi-sheep",
       },
