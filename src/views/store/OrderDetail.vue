@@ -534,6 +534,7 @@
                   :customerName="customerFullName"
                   :fabricSources="fabricSources"
                   :measurementSavedData="measurementSavedData"
+                  :statuses="statuses"
                   @delete="deleteCard"
                   @closeEditDesign="fetchAllDetails"
                   @updateCard="updateCard"
@@ -607,7 +608,13 @@ import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import { mapActions, mapGetters } from "vuex";
-import { filters, convertMeasurementTemplates } from "@/utils/utils";
+import {
+  filters,
+  convertMeasurementTemplates,
+  importantStatuses,
+  orderStatuses,
+  garmentStatuses,
+} from "@/utils/utils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
@@ -648,6 +655,15 @@ export default {
     // StoreLocationModal,
   },
   created() {
+    this.importantStatuses = this.importantStatuses.filter((status) => {
+      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+        return false;
+      }
+      if (status == "Alterations" && !this.isAltsEnabled) {
+        return false;
+      }
+      return true;
+    });
     this.fetchAllDetails();
   },
   mounted() {
@@ -694,6 +710,9 @@ export default {
       measurementTemplates: [],
       curSel: [],
       locations: [],
+      statuses: [],
+      importantStatuses,
+      garmentStatuses,
     };
   },
   watch: {
@@ -745,6 +764,37 @@ export default {
       fetchGarmentType: "customer/fetchGarmentType",
       handleImgUpload: "measurement/handleImgUpload",
     }),
+    async fetchStatuses() {
+      try {
+        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+
+        this.statuses = this.garmentStatuses.filter((item) => {
+          if (
+            this.importantStatuses.find(
+              (status) => status.toUpperCase() == item.name.toUpperCase()
+            )
+          ) {
+            return true;
+          }
+
+          let status = resp.data.find(
+            (st) => st.name.toUpperCase() == item.name.toUpperCase()
+          );
+
+          if (status && !status.isVisible) {
+            return false;
+          }
+
+          return true;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     copyLink() {
       const el = document.createElement("textarea");
       const snack = {
@@ -922,6 +972,7 @@ export default {
     async fetchAllDetails() {
       this.setLoading(true);
       await this.fetchSelectedFabricSources();
+      await this.fetchStatuses();
       const shouldContinue = await this.fetchOrders();
       await this.fetchMeasurementSavedData();
       if (shouldContinue) {

@@ -499,11 +499,11 @@ const filters = {
   },
   updateFabricName(v) {
     if (v === "source") {
-      return "Source";
+      return "Supplier";
     } else if (v === "fabric number") {
       return "Fabric #";
     } else if (v === "fabric length") {
-      return "Quantity";
+      return "Length";
     } else if (v === "fabric image") {
       return "Image";
     } else {

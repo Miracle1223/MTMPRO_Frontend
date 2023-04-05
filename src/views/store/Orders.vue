@@ -174,6 +174,7 @@ export default {
           obj.createdByFirstName = item.storeUserFirstName;
           obj.createdByLastName = item.storeUserLastName;
           obj.notes = item.note;
+          obj.orderNo = `${this.storeId}${item.aliasId}`;
           items.push(obj);
         });
         items.sort((a, b) => {

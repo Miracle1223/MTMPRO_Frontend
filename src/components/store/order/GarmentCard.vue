@@ -1278,6 +1278,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    statuses: {
+      type: Array,
+      default: () => [],
+    },
     // lockMultipleIds: {
     //   type: Array,
     //   default: () => [],
@@ -1305,7 +1309,6 @@ export default {
       },
       importantStatuses,
       garmentStatuses,
-      statuses: [],
       fabricSourcesForGarment: [],
       templates: [],
       measurementTemplates: [],
@@ -1353,7 +1356,7 @@ export default {
       }
       return true;
     });
-    this.fetchStatuses();
+    // this.fetchStatuses();
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
     this.updateInStockFabricName();
   },
@@ -1583,37 +1586,6 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
-    async fetchStatuses() {
-      try {
-        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
-
-        this.statuses = this.garmentStatuses.filter((item) => {
-          if (
-            this.importantStatuses.find(
-              (status) => status.toUpperCase() == item.name.toUpperCase()
-            )
-          ) {
-            return true;
-          }
-
-          let status = resp.data.find(
-            (st) => st.name.toUpperCase() == item.name.toUpperCase()
-          );
-
-          if (status && !status.isVisible) {
-            return false;
-          }
-
-          return true;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
     isNumber(evt) {
       if (this._isDestroyed) {
         return;

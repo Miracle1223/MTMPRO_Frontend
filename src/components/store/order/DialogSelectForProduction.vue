@@ -290,8 +290,8 @@
               </div>
               <!-- Fabric Checkbox -->
               <div v-if="isPOEnabled">
-                <!-- In stock -->
-                <div v-if="isInStock(item)">
+                <!-- No fabric -->
+                <div v-if="!item.fabric_source_id && !item.fabric_source_id2">
                   <v-tooltip bottom max-width="150">
                     <template v-slot:activator="{ on: onTooltip }">
                       <v-icon
@@ -299,6 +299,23 @@
                         color="grey lighten-2"
                         v-on="{ ...onTooltip }"
                         class="cursor-default"
+                        style="padding-left: 2px"
+                        >mdi-minus-box</v-icon
+                      >
+                    </template>
+                    No Fabric.</v-tooltip
+                  >
+                </div>
+                <!-- In stock -->
+                <div v-else-if="isInStock(item)">
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        color="grey lighten-2"
+                        v-on="{ ...onTooltip }"
+                        class="cursor-default"
+                        style="padding-left: 2px"
                         >mdi-cancel</v-icon
                       >
                     </template>

@@ -128,6 +128,7 @@
           </template>
           <template v-slot:[`item.lastOrderNo`]="{ item }">
             <router-link
+              v-if="item.aliasId"
               :to="'/orders/' + storeId + '/' + item.aliasId"
               class="hover-link"
               >{{ `${storeId}${item.aliasId}` }}</router-link
