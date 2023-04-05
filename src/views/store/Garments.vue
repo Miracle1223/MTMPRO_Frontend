@@ -2891,7 +2891,8 @@ export default {
 
 .customer-name {
   width: max-content;
-  max-width: 240px;
+  max-width: 200px;
+  word-break: break-word;
 }
 
 .v-input.v-text-field {
