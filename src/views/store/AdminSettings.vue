@@ -68,7 +68,7 @@
                 >Workflow</v-card-text
               >
               <v-tab href="#status">Statuses & Timers</v-tab>
-              <!-- <v-tab href="#review">
+              <v-tab href="#review">
                 Review Process
                 <v-icon
                   size="19"
@@ -77,7 +77,7 @@
                   color="upgrade"
                   >mdi-arrow-up-bold-circle</v-icon
                 >
-              </v-tab> -->
+              </v-tab>
               <v-tab href="#tags">Customer Tags</v-tab>
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Account Management</v-card-text
@@ -118,7 +118,7 @@
             <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
               Multi-Store
             </v-tab>
-            <!-- <v-tab href="#review">Review Process</v-tab> -->
+            <v-tab href="#review">Review Process</v-tab>
           </template>
           <v-tabs-items :value="tab">
             <v-tab-item value="email" class="mb-10" :transition="false">
