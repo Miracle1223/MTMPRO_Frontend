@@ -28,27 +28,31 @@
               virtualkeyboardpolicy="manual"
               :readonly="isIos"
             />
-            <v-btn
-              text
-              class="link-button"
-              large
-              style="
-                position: absolute;
-                margin-top: -42px;
-                right: 12px;
-                min-width: 38px;
-                padding: 0 8px;
-              "
-              @click="checkLinked"
-              v-if="isLinkedField && !bTemplate"
-              :disabled="!numeric1"
-              :color="applied ? 'success' : ''"
-            >
-              <v-icon v-if="applied" size="24"
-                >mdi-checkbox-multiple-marked</v-icon
-              >
-              <v-icon v-else size="26">mdi-link-box-variant</v-icon>
-            </v-btn>
+            <v-tooltip bottom max-width="250">
+              <template v-slot:activator="{ on }">
+                <v-btn
+                  text
+                  class="link-button"
+                  large
+                  style="
+                    position: absolute;
+                    margin-top: -42px;
+                    right: 12px;
+                    min-width: 38px;
+                    padding: 0 8px;
+                  "
+                  @click="checkLinked"
+                  v-if="isLinkedField && !bTemplate"
+                  :disabled="!numeric1"
+                  :color="applied ? 'success' : ''"
+                >
+                  <v-icon v-if="applied" size="24"
+                    >mdi-checkbox-multiple-marked</v-icon
+                  >
+                  <v-icon v-else size="26">mdi-link-box-variant</v-icon>
+                </v-btn></template
+              >Apply Connection
+            </v-tooltip>
             <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
           </v-col>
           <v-col class="d-flex justify-center align-center">
@@ -98,23 +102,6 @@
             />
           </v-col>
         </v-row>
-        <!-- <v-btn
-          style="position: absolute; right: 12px; margin-top: -46px"
-          text
-          class="link-button"
-          @click="checkLinked"
-          v-if="isLinkedField"
-          :disabled="!curValue"
-          large
-          :color="applied ? 'success' : ''"
-        >
-          <span v-if="applied">Link Applied</span>
-          <span v-else>Apply Link</span>
-          <v-icon v-if="applied" size="18" right
-            >mdi-checkbox-multiple-marked-outline</v-icon
-          >
-          <v-icon v-else size="19" right>mdi-diversify</v-icon>
-        </v-btn> -->
       </form>
     </div>
 

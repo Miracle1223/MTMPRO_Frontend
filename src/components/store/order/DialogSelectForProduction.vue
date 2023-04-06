@@ -292,18 +292,13 @@
               <div v-if="isPOEnabled">
                 <!-- No fabric -->
                 <div v-if="!item.fabric_source_id && !item.fabric_source_id2">
-                  <v-tooltip bottom max-width="150">
-                    <template v-slot:activator="{ on: onTooltip }">
-                      <v-icon
-                        size="20"
-                        color="grey lighten-2"
-                        v-on="{ ...onTooltip }"
-                        class="cursor-default"
-                        style="padding-left: 2px"
-                        >mdi-minus-box</v-icon
-                      >
-                    </template>
-                    No Fabric.</v-tooltip
+                  <v-icon
+                    size="20"
+                    color="grey lighten-2"
+                    v-on="{ ...onTooltip }"
+                    class="cursor-default"
+                    style="padding-left: 2px"
+                    >mdi-minus-box</v-icon
                   >
                 </div>
                 <!-- In stock -->

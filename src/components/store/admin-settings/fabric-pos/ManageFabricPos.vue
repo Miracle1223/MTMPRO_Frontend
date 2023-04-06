@@ -169,11 +169,11 @@
           <!--  -->
           <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
             <v-card flat>
-              <v-card-title class="mt-8 pb-0">Email Recipients</v-card-title>
+              <v-card-title class="pb-2">Email Recipients</v-card-title>
               <v-card-text class="pt-0 pb-14">
                 <div class="pb-6">
                   Enter the email addresses where you would like to send your
-                  fabric POs for each fabric supplier. Suppliers with no email
+                  purchase orders for each supplier. Suppliers with no email
                   address cannot be sent through the system.
                 </div>
                 <v-expansion-panels style="max-width: 700px">
@@ -319,13 +319,14 @@
           </v-tab-item>
           <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
-              <v-card-title class="pt-7 pb-0"
-                >Manufacturer Shipping Address</v-card-title
+              <v-card-title class="pb-2"
+                >Manufacturer Shipping Information</v-card-title
               >
-              <v-card-text class="pt-3 pb-7">
-                Include your manufacturers shipping address, email, or other
-                important information to be incuded on your fabric POs. The
-                field is required to send POs.
+              <v-card-text class="pb-7">
+                This information will appear an purchase orders sent through
+                MTMPRO. Be sure to include your manufacturers shipping address,
+                email, or other important information that needs to be incuded.
+                A value is required in order to send purchase orders.
               </v-card-text>
               <v-card-text class="pt-0">
                 <v-data-table
@@ -350,7 +351,7 @@
                       @click="editShippingAddress(item)"
                     >
                       <v-icon size="14" left>mdi-pencil</v-icon>
-                      Edit Address
+                      Edit Info
                     </v-btn>
                   </template>
                 </v-data-table>
@@ -392,7 +393,7 @@ export default {
       manufacturers: [],
       headers: [
         { text: "Manufacturer", value: "name" },
-        { text: "Shipping Address", value: "shippingAddress" },
+        { text: "Shipping Info", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],
       fabricSources: [],

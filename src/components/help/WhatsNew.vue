@@ -3,43 +3,86 @@
     <v-card-title class="headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
-      <v-card-subtitle class="caps pb-4">1/24/23</v-card-subtitle>
+      <v-card-subtitle class="caps pb-4">4/5/23</v-card-subtitle>
       <v-card-text class="pt-0">
         <div class="font-weight-bold grey--text text--darken-3">
           <v-chip x-small color="success" dark class="new-chip">New</v-chip
-          >Alterations Field Type
+          >Review Process (Beta)
         </div>
-        Added a new field specifically for alterations. The field allows you to
-        select options to take in/let out, increase/decrease, etc. along with a
-        measurement increment. Some manufacturers that use this type of field
-        include Hickey Freeman, Castangia.
-        <br /><br />
-        <div class="font-weight-bold grey--text text--darken-3">
-          <v-chip x-small color="success" dark class="new-chip">New</v-chip>Hide
-          Fixed Value Fields
-        </div>
-        Added the ability to hide the Fixed Value field type when entering
-        orders, but always display them on PDFs. This allows you to add fixed
-        values to order forms that can be toggled with logic, and hidden from
-        view when editing a garment.
+        Available for select users, this feature allows a rep to mark orders for
+        review, and send an in-app notification to an administrator to review
+        and process the garment orders.
         <br /><br />
         <div class="font-weight-bold grey--text text--darken-3">
           <v-chip x-small color="success" dark class="new-chip">New</v-chip
-          >Toggle Off Measurement Change Highlighting
+          >Order Numbers
         </div>
-        Added toggle to prevent MTMPRO from automatically highlighting
-        measurements when a customers measurements change from a previously
-        submitted order. We have also refined the functionality of this feature
-        for greater accuracy when enabled. The toggle switch can be found in
-        <b>Settings > Manufacturer Settings > Ordfer Forms Tab</b> at the bottom
-        of the screen. <br /><br />
+        MTMPRO will automatically assign an order number to each order. This
+        number is designed for internal reference purposes only, and does not
+        show up on any submitted garment orders or fabric purchase orders.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Customer and Order Store Origins
+        </div>
+        For accounts with multi-store capabilities, MTMPRO will automatically
+        assign customers and orders to specific store locations, based on the
+        assigned location of the user creating the customer or order. This is
+        used for internal tracking and sorting purposes, and provides additional
+        granularity when managing data for multiple stores.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Quick Access Edit Form Button
+        </div>
+        New button in the 'Manufacturers & Forms' tab in the settings provides
+        faster access to editing order forms.
+        <br /><br />
         <div class="font-weight-bold grey--text text--darken-3">
           <v-chip x-small color="purple darken-2" dark class="new-chip"
             >Update</v-chip
-          >Field Type Menu
+          >Naming Conventions
         </div>
-        In the form builder when selecting a field type, a new menu will display
-        with the field types categorized, and updated descriptions.
+        Updated naming of items in the interface to better align with industry
+        terminology and user expectations.
+        <ul>
+          <li>
+            Linking Measurements<v-icon size="16" class="mx-2"
+              >mdi-arrow-right</v-icon
+            >Connected Measurements
+          </li>
+          <li>
+            Fabric Source<v-icon size="16" class="mx-2">mdi-arrow-right</v-icon
+            >Fabric Supplier
+          </li>
+          <li>
+            Fabric Quantity<v-icon size="16" class="mx-2"
+              >mdi-arrow-right</v-icon
+            >Fabric Length
+          </li>
+          <li>
+            Fabric Ordering<v-icon size="16" class="mx-2"
+              >mdi-arrow-right</v-icon
+            >Purchase Orders
+          </li>
+        </ul>
+        <br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >User Interface
+        </div>
+        Updated styling throughout for better legibility, with major updates in
+        the order detail screen, garments screen, and settings.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >Send to Production
+        </div>
+        Complete redesign when selecting garments for production, with elements
+        for faster selection and reduced liklihood of errors. Improved error
+        reporting with specific issues reported for each garment and fabric.
       </v-card-text>
     </div>
     <v-divider class="mt-4"></v-divider>

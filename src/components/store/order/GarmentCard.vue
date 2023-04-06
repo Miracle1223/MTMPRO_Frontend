@@ -2925,7 +2925,7 @@ export default {
 
   &:hover {
     &::before {
-      opacity: 0.04;
+      opacity: 0.04 !important;
     }
   }
   > .v-btn__content {
