@@ -138,7 +138,7 @@ const checkCondition = (curField, obj) => {
     }
   } else {
     const option = index;
-    if (obj.isChosen == 2 && !options) {
+    if (obj.isChosen == 2 && !option) {
       return true;
     }
     if (!option) {
