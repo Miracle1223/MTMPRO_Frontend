@@ -401,6 +401,7 @@
                     ></v-list-item-content>
 
                     <!-- boolean adjustment -->
+                    <!-- boolean adjustment -->
                     <v-list-item-content
                       class="field-value"
                       v-else-if="item.inputType == 'BOOLEAN'"
@@ -1090,6 +1091,14 @@
                         v-else-if="item.inputType == 'BOOLEAN'"
                         v-html="$options.filters.boolean(item.value)"
                       ></v-list-item-content>
+
+                      <!--Fixed Value-->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType === 'FIXED_VALUE'"
+                      >
+                        {{ item.hint || item.value }}
+                      </v-list-item-content>
 
                       <!--Fixed Value-->
                       <v-list-item-content
