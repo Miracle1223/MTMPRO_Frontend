@@ -24,7 +24,7 @@
 </v-tabs> -->
 
         <v-card flat>
-          <!-- <v-card-title class="title headline pt-7 pb-7">
+          <!-- <v-card-title class=" headline pt-7 pb-7">
             Status Updates
           </v-card-title> -->
 

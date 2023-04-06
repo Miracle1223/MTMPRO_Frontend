@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="400">
     <v-card>
-      <v-card-title class="title"
+      <v-card-title
         >Welcome
         {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}!</v-card-title
       >

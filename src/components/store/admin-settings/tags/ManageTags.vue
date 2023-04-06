@@ -52,15 +52,17 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
-              depressed
-              class="mr-2 primary--text"
+              elevation="1"
+              class="mr-2"
+              id="manage-Template-Name"
               @click="$refs.editTagModal.open(item)"
             >
-              <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-              Rename
+              <v-icon size="14" left color="primary" style="margin-right: 2px"
+                >mdi-cursor-text</v-icon
+              >Rename
             </v-btn>
             <v-btn small color="error" icon @click="deleteTag(item)">
-              <v-icon size="16">mdi-trash-can-outline</v-icon>
+              <v-icon size="15">mdi-trash-can-outline</v-icon>
             </v-btn>
           </template>
         </v-data-table>

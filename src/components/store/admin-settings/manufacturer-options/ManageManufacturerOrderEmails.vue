@@ -3,7 +3,7 @@
     Your account is connected directly to the manufacturer.
   </v-card>
   <v-card flat v-else>
-    <v-card-title class="title pt-5 pb-2">Order Recipients</v-card-title>
+    <v-card-title class="pt-5 pb-2">Email Recipients</v-card-title>
     <v-card-text>
       <div>
         Enter the email address(es) of all recipients who will receive
@@ -75,31 +75,27 @@
                 <v-btn
                   icon
                   small
-                  class="primary--text"
+                  color="error"
                   @click="deleteEmailField(email, index, indexE)"
                 >
-                  <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
+                  <v-icon size="15">mdi-trash-can-outline</v-icon>
                 </v-btn>
               </template></v-text-field
             >
             <!-- </transition-group> -->
           </form>
-          <v-btn
-            depressed
-            @click="addEmailField(index)"
-            class="mt-n2 primary--text"
-          >
-            <v-icon size="18" left>mdi-email-plus</v-icon>
-            Add Additional Recipient
+          <v-btn text @click="addEmailField(index)" class="mt-n2">
+            <v-icon size="17" left>mdi-plus</v-icon>
+            Add Additional Email Recipient
           </v-btn>
-          <div class="mt-7">
+          <div class="mt-8">
             <v-btn depressed class="primary--text" @click="saveEmails(index)">
               Save
             </v-btn>
           </div>
         </div>
         <v-divider></v-divider>
-        <v-card-title class="title pl-0 pt-8 pb-5">Carbon Copy</v-card-title>
+        <v-card-title class="pl-0 pt-8 pb-5">Carbon Copy</v-card-title>
         <div class="pb-7">
           <v-radio-group
             v-model="manufacturer.carbonType"
@@ -135,7 +131,7 @@
       </div>
     </v-card-text>
     <v-divider></v-divider>
-    <v-card-title class="title pt-8 pb-2"> Reply Email </v-card-title>
+    <v-card-title class="pt-8 pb-2"> Reply Email </v-card-title>
     <v-card-text>
       <div class="mb-5">
         Enter an email address that manufacturers will be instructed to reply

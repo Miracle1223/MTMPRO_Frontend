@@ -66,8 +66,7 @@
               >
                 <v-btn
                   :small="$vuetify.breakpoint.smAndUp"
-                  depressed
-                  color="primary"
+                  elevation-1
                   :disabled="item.manufacturer.hasManagedForms ? true : false"
                   v-if="item.garmentType"
                   @click.stop="manageDefaultTemplate(item.garmentType, item)"
@@ -112,7 +111,7 @@
       </v-card-text>
       <v-divider></v-divider>
       <!-- ShowManuCode Option -->
-      <v-card-title class="title pt-8 pb-2">Manufacturer Codes</v-card-title>
+      <v-card-title class="pt-8 pb-2">Manufacturer Codes</v-card-title>
       <v-card-text class="pt-0 pb-7">
         <v-row>
           <v-col class="col-12 col-sm-8 col-xs-12">
@@ -155,7 +154,7 @@
       </v-card-text>
       <v-divider></v-divider>
       <!-- Fractions -->
-      <v-card-title class="title pt-8 pb-2"
+      <v-card-title class="pt-8 pb-2"
         >Highlight Measurement Changes</v-card-title
       >
       <v-card-text class="pt-0 mb-12">
@@ -178,7 +177,7 @@
       </v-card-text>
 
       <!-- Fractions -->
-      <!-- <v-card-title class="title pt-8 pb-2"
+      <!-- <v-card-title class=" pt-8 pb-2"
         >Decimal or Fraction Format</v-card-title
       >
       <v-card-text class="pt-0 mb-12">
@@ -199,7 +198,7 @@
       <!-- <v-divider></v-divider> -->
 
       <!-- Fractions -->
-      <!-- <v-card-title class="title pt-8 pb-2"
+      <!-- <v-card-title class=" pt-8 pb-2"
         >Customer Height Format</v-card-title
       >
       <v-card-text class="pt-0 mb-12">

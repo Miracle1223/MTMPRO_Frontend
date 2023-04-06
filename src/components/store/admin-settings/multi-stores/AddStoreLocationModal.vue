@@ -1,9 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="title"
-        >{{ editing ? "Edit" : "Add" }} Store</v-card-title
-      >
+      <v-card-title>{{ editing ? "Edit" : "Add" }} Store</v-card-title>
       <v-card-text class="pt-0">
         <div class="mb-3">
           Add a store to track users, customers, and orders.

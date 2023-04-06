@@ -17,8 +17,7 @@
           <v-icon dark left size="17">mdi-plus</v-icon>Add Customer
         </v-btn>
         <v-btn
-          depressed
-          class="primary--text"
+          elevation="1"
           @click="$refs.DialogCustomerQuickAdd.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : 'mb-3'"
@@ -124,9 +123,17 @@
               {{ item | name }}
             </router-link> -->
           </template>
-          <template v-slot:[`item.lastOrderDate`]="{ item }">
+          <!-- <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate | twoformatyear1 }}</span>
           </template>
+          <template v-slot:[`item.lastOrderNo`]="{ item }">
+            <router-link
+              v-if="item.aliasId"
+              :to="'/orders/' + storeId + '/' + item.aliasId"
+              class="hover-link"
+              >{{ `${storeId}${item.aliasId}` }}</router-link
+            >
+          </template> -->
           <template v-slot:[`item.userEmail`]="{ item }" data-private>
             <a :href="'mailto:' + item.email">
               {{ item.email }}
@@ -141,12 +148,12 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
-              depressed
+              elevation="1"
               :to="'/customers/' + item.id + '?tab=orders'"
-              class="float-right primary--text"
+              class="float-right"
             >
               <!-- <v-icon size="18" left>mdi-account</v-icon> -->
-              View Profile
+              View Customer
             </v-btn>
           </template>
         </v-data-table>
@@ -195,10 +202,21 @@ export default {
       search: "",
       headers: [
         { text: "Name", value: "userName", sortable: true },
-        { text: "Last Order", value: "lastOrderDate", sortable: true },
+        // {
+        //   text: "Origin Store",
+        //   value: "originStoreLocationId",
+        //   sortable: true,
+        // },
+        // {
+        //   text: "Last Order",
+        //   value: "lastOrderDate",
+        //   sortable: true,
+        //   width: "100px",
+        // },
+        // { text: "Last Order #", value: "lastOrderNo", sortable: true },
         { text: "Email", value: "userEmail", sortable: false },
         { text: "Primary Number", value: "userPhone", sortable: false },
-        { value: "action", sortable: false },
+        { value: "action", sortable: false, width: "1%" },
       ],
       selectedTags: [],
       tags: [],
@@ -288,6 +306,7 @@ export default {
           }
           el.userName = el.firstName + " " + el.lastName;
         });
+
         vm.customers.sort((a, b) => {
           if (!a.lastOrderDate) {
             return 1;

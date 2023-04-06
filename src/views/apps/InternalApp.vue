@@ -259,7 +259,7 @@
               dark
               depressed
               small
-              class="mr-3"
+              class="mr-5"
               color="grey--text text--lighten-3"
             >
               <v-icon left size="16">mdi-plus</v-icon>
@@ -297,22 +297,32 @@
           </template>
           <span>Help</span>
         </v-tooltip>
-        <!-- <v-tooltip bottom>
+        <!-- Notification Icon -->
+        <v-menu
+          left
+          bottom
+          offset-y
+          persistent
+          v-model="notificationMenu"
+          v-if="$auth.isAuthenticated"
+          nudge-bottom="12"
+          :close-on-content-click="false"
+          transition="slide-y-transition"
+        >
           <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              icon
-              small
-              :to="'/admin-settings'"
-              v-bind="attrs"
-              v-on="on"
-              :disabled="storeId === null"
-              class="toolbar-btn"
-            >
-              <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
-            </v-btn>
+            <!-- <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-3">
+              <span class="notify-badge" v-if="hasUnreadNotifications">
+                <v-icon size="17" style="margin-top: 0.1em" class=""
+                  >mdi-bell</v-icon
+                >
+              </span>
+              <v-icon v-else size="17" style="margin-top: 0.1em"
+                >mdi-bell</v-icon
+              >
+            </v-btn> -->
           </template>
-          Messages
-        </v-tooltip> -->
+          <Notifications v-if="notificationMenu" ref="notifications" />
+        </v-menu>
         <v-tooltip bottom v-if="!$auth.isStoreUser">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
@@ -322,7 +332,7 @@
               v-bind="attrs"
               v-on="on"
               :disabled="storeId === null"
-              class="toolbar-btn"
+              class="toolbar-btn mr-4"
             >
               <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
             </v-btn>
@@ -336,6 +346,7 @@
           v-if="$auth.isAuthenticated"
           nudge-bottom="12"
           min-width="220"
+          transition="slide-y-transition"
         >
           <!-- transition="slide-y-transition" -->
 
@@ -346,7 +357,6 @@
               v-bind="attrs"
               v-on="on"
               style="border: 0px white solid"
-              class="ml-3"
               ><img :src="$auth.user.picture" class="img-optimize user"
             /></v-avatar>
           </template>
@@ -413,10 +423,7 @@
               </v-list-item-icon>
               <v-list-item-title>Slack Community </v-list-item-title>
             </v-list-item>
-            <v-list-item
-              @click="$router.push('/help/new')"
-              class="mt-1 pl-4 pr-10"
-            >
+            <v-list-item @click="$router.push('/help/new')" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
@@ -588,6 +595,7 @@
 import BillingPrompt from "@/components/store/BillingPromptModal.vue";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
 import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
+import Notifications from "@/components/Notifications.vue";
 import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
@@ -595,6 +603,7 @@ import { mapGetters, mapActions } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import DownloadPopup from "@/components/DownloadPopup.vue";
+import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
@@ -619,6 +628,7 @@ export default Vue.extend({
     DialogCustomerInfo,
     DialogAddOrder,
     BillingPrompt,
+    Notifications,
   },
   data: () => ({
     snackbarVisible: false,
@@ -655,7 +665,7 @@ export default Vue.extend({
         icon: "mdi-decagram",
       },
       {
-        title: "Fabric Sources",
+        title: "Fabric Suppliers",
         path: "/fabric-sources",
         icon: "mdi-sheep",
       },
@@ -709,6 +719,7 @@ export default Vue.extend({
       },
     ],
     drawer: false,
+    notificationMenu: false,
     messages: [],
     objects: [],
   }),
@@ -721,6 +732,10 @@ export default Vue.extend({
     // });
     if (this.storeId) {
       this.setStore(await this.fetchStore());
+      await this.getStoreNotifications();
+      if (this.isReviewProcess && this.isUseReviewProcess) {
+        this.createSocket();
+      }
     }
     if (this.portalId) {
       this.setPortal(await this.fetchPortal());
@@ -744,7 +759,32 @@ export default Vue.extend({
     this.detectAdblocker();
   },
   methods: {
-    ...mapActions(["setStore", "setPortal"]),
+    ...mapActions([
+      "setStore",
+      "setPortal",
+      "addNotification",
+      "setNotifications",
+      "setNotificationRead",
+      "removeNotification",
+    ]),
+    createSocket() {
+      this.$socket = getSocket(this.$auth.user.sub);
+      if (this.$socket) {
+        this.$socket.on("connect", () => {
+          console.log("socket connected");
+        });
+        this.$socket.on("review_requested", (data) => {
+          console.log(data);
+          this.addNotification(data);
+        });
+        this.$socket.on("read_updated", (data) => {
+          this.setNotificationRead(data);
+        });
+        this.$socket.on("notification_deleted", (data) => {
+          this.removeNotification(data);
+        });
+      }
+    },
     openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
@@ -827,11 +867,28 @@ export default Vue.extend({
       this.snackbarVisible = false;
     },
     async fetchStore() {
+      const vm = this;
       try {
-        const resp = await this.$http.get("/stores/" + this.storeId);
+        const resp = await vm.$http.get(`/stores/${vm.storeId}`);
         return resp.data;
       } catch (error) {
         return null;
+      }
+    },
+    async getStoreNotifications() {
+      const vm = this;
+      if (!vm.storeId) {
+        return;
+      }
+      try {
+        const resp = await vm.$http.get(`/stores/notifications/${vm.storeId}`);
+        vm.setNotifications(resp.data);
+      } catch (error) {
+        const obj = {
+          message: "Failed to fetch notfications",
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
     async fetchPortal() {
@@ -902,12 +959,15 @@ export default Vue.extend({
       "storeId",
       "storeLogo",
       "isPOEnabled",
+      "isReviewProcess",
+      "isUseReviewProcess",
       "storeName",
       "curStoreName",
       "isCalendarEnabled",
       "portalId",
       "portalName",
       "curPortalName",
+      "hasUnreadNotifications",
     ]),
     routerKey() {
       if (this.$route.name === "orders-details") {
@@ -937,8 +997,13 @@ export default Vue.extend({
     async storeId(v) {
       if (v == null) {
         this.setStore(null);
+        this.setNotifications([]);
       } else {
         this.setStore(await this.fetchStore());
+        this.getStoreNotifications();
+        if (this.isReviewProcess && this.isUseReviewProcess) {
+          this.createSocket();
+        }
       }
     },
     async portalId(v) {

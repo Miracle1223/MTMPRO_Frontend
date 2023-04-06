@@ -7,7 +7,7 @@
     :fullscreen="$vuetify.breakpoint.mdAndDown"
   >
     <v-card>
-      <v-card-title class="title py-3">Add Option to Link</v-card-title>
+      <v-card-title class="py-3">Add Option to Link</v-card-title>
       <v-divider></v-divider>
       <div>
         <v-row no-gutters>

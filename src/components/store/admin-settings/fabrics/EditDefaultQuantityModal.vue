@@ -7,7 +7,7 @@
     @keydown.enter="updateDefaultQuantity()"
   >
     <v-card>
-      <v-card-title>Edit Default Quantity</v-card-title>
+      <v-card-title>Edit Default Length</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -19,7 +19,7 @@
               v-on:keypress="isNumber($event)"
               inputmode="decimal"
               pattern="[0-9]*"
-              placeholder="Default Quantity"
+              placeholder="Default Length"
               v-model="defaultQuantity"
               @keydown.enter.prevent="handleEnter"
             ></v-text-field>
@@ -120,6 +120,9 @@ export default {
       }
     },
     isNumber(evt) {
+      if (this._isDestroyed) {
+        return;
+      }
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
       if (

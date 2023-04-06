@@ -34,8 +34,7 @@
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
-                  outlined
-                  color="primary"
+                  elevation="1"
                   @click="showFilters = !showFilters"
                 >
                   <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
@@ -51,12 +50,7 @@
               <v-card flat>
                 <v-card-text class="text-right pt-3 pb-2 pr-4">
                   <!-- <v-btn depressed small class="mr-2">Save Custom Filter</v-btn> -->
-                  <v-btn
-                    color="primary"
-                    depressed
-                    small
-                    @click="showFilters = false"
-                  >
+                  <v-btn depressed small @click="showFilters = false">
                     Done
                     <!-- <v-icon size="20">mdi-close</v-icon> -->
                   </v-btn></v-card-text
@@ -160,9 +154,9 @@
                           </template>
                         </v-autocomplete>
 
-                        <!-- Fabric Source -->
+                        <!-- Fabric Supplier -->
                         <v-autocomplete
-                          label="Fabric Source"
+                          label="Fabric Supplier"
                           :items="fabricSources"
                           item-text="name"
                           item-value="id"
@@ -175,9 +169,7 @@
                         >
                           <template v-slot:no-data>
                             <v-list-item>
-                              <v-list-item-title
-                                >No Fabric Source</v-list-item-title
-                              >
+                              <v-list-item-title>No Supplier</v-list-item-title>
                             </v-list-item>
                           </template>
                         </v-autocomplete>
@@ -195,7 +187,7 @@
                           item-value="id"
                           v-model="selectedUserId"
                           autocomplete
-                          label="Team Member"
+                          label="Rep"
                           hide-details
                           dense
                           clearable
@@ -388,7 +380,7 @@
               </v-card></v-menu
             >
             <v-btn
-              class="ml-2 primary--text"
+              class="ml-2"
               depressed
               @click="clearFilters"
               v-if="numberOfConditions"
@@ -398,7 +390,10 @@
             </v-btn>
 
             <!-- Show # of garments selected -->
-            <div class="ml-12 mr-2 d-flex grey--text">
+            <div
+              class="ml-12 mr-2 d-flex grey--text"
+              :class="{ 'text--darken-4': selectedGarments.length > 1 }"
+            >
               {{ selectedGarments.length }} garments selected
             </div>
             <v-menu offset-y transition="slide-y-transition">
@@ -492,13 +487,53 @@
             <v-btn
               v-show="selectedGarments.length"
               depressed
-              class="ml-2 primary--text"
+              class="ml-2"
               :disabled="!selectedGarments.length"
               @click="selectedGarments = []"
             >
               <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>
               Clear Selection
             </v-btn>
+            <!-- Select Cols -->
+            <!-- <v-menu
+              offset-y
+              transition="slide-y-reverse-transition"
+              :close-on-content-click="false"
+            >
+              <template v-slot:activator="{ on: onMenu }">
+                <v-btn v-on="onMenu" icon
+                  ><v-icon>mdi-table-cog</v-icon></v-btn
+                ></template
+              >
+
+              <v-card tile flat>
+                <v-card-subtitle class="caps">Columns</v-card-subtitle>
+                <v-list dense class="">
+                  <div v-for="(header, i) in headers" :key="i">
+                    <v-list-item
+                      selectable
+                      v-if="
+                        !['Fabric #', 'Fabric Source', ''].includes(header.text)
+                      "
+                      class="pl-2 pr-6"
+                      style="min-height: 32px; height: 32px"
+                    >
+                      <v-checkbox
+                        dense
+                        v-model="header.show"
+                        :label="header.text"
+                        class="pa-0 ma-0"
+                        color="primary darken-1"
+                        hide-details
+                      ></v-checkbox>
+                    </v-list-item>
+                  </div>
+                </v-list>
+                <div>
+                  <v-btn block color="primary" depressed>Save Setting</v-btn>
+                </div>
+              </v-card>
+            </v-menu> -->
           </div></v-card-text
         >
         <v-card-text class="pa-0">
@@ -514,7 +549,7 @@
             loading-text="Loading garments..."
             disable-pagination
             show-select
-            :headers="header"
+            :headers="headers"
             :items="garments"
             :search="search"
             :options.sync="options"
@@ -529,10 +564,10 @@
                     'items-per-page-text': 'Garments per page',
                     'items-per-page-options': [25, 50, 100, -1],
                   }" -->
-            <template v-slot:expanded-item="{ headers, item }">
+            <!-- <template v-slot:expanded-item="{ headers, item }">
               <td :colspan="headers.length">More info about {{ item.name }}</td>
-            </template>
-            <!-- table select checkbox -->
+            </template> -->
+            <!-- Checkbox -->
             <template
               v-slot:item.data-table-select="{
                 on,
@@ -572,6 +607,26 @@
                 indeterminate-icon="mdi-checkbox-marked"
               ></v-simple-checkbox>
             </template>
+            <!-- Date -->
+            <template v-slot:[`item.created`]="{ item }">
+              {{ item.created | twoformatyear1 }}
+            </template>
+            <!-- Sales Rep -->
+            <template v-slot:[`item.createdBy`]="{ item }">
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on }">
+                  <v-avatar size="24" v-on="on">
+                    <img
+                      alt="Avatar"
+                      :src="item.createdBy"
+                      class="img-optimize user"
+                    />
+                  </v-avatar>
+                </template>
+                <span>{{ item.createdByName }}</span>
+              </v-tooltip>
+            </template>
+            <!-- Customer Name -->
             <template v-slot:[`item.customer`]="{ item }">
               <div class="d-flex align-center">
                 <v-menu
@@ -596,7 +651,6 @@
                       class="customer-name"
                     >
                       <router-link
-                        class="hover-links"
                         :to="
                           '/customers/' + item.customerObj.id + '?tab=orders'
                         "
@@ -624,11 +678,20 @@
                 </v-menu>
               </div>
             </template>
+            <!-- Order # -->
+            <template v-slot:[`item.orderNo`]="{ item }">
+              <router-link
+                :to="'/orders/' + storeId + '/' + item.order.aliasId"
+                class="mr-2"
+                >{{ `${storeId}${item.order.aliasId}` }}</router-link
+              >
+            </template>
+            <!-- Fabrics -->
             <template v-slot:[`item.fabric`]="{ item }">
               <div class="d-flex flex-column">
                 <div class="d-flex align-center">
-                  <div>{{ item.fabricName }}</div>
-                  <div v-if="item.fabricNumber">
+                  <div class="nowrap">{{ item.fabricName }}</div>
+                  <div v-if="item.fabricNumber" class="nowrap">
                     &nbsp;{{ item.fabricNumber }}
                   </div>
                   <div class="ml-auto">
@@ -674,8 +737,8 @@
                   </div> -->
                 </div>
                 <div class="d-flex align-center">
-                  <div>{{ item.fabricName2 }}</div>
-                  <div v-if="item.fabricNumber2">
+                  <div class="nowrap">{{ item.fabricName2 }}</div>
+                  <div v-if="item.fabricNumber2" class="nowrap">
                     &nbsp;{{ item.fabricNumber2 }}
                   </div>
                   <div class="ml-auto">
@@ -688,6 +751,7 @@
                 </div>
               </div>
             </template>
+            <!-- Status -->
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
                 <v-chip
@@ -787,26 +851,11 @@
                 </v-icon>
               </div>
             </template>
-            <template v-slot:[`item.createdBy`]="{ item }">
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-avatar size="24" v-on="on">
-                    <img
-                      alt="Avatar"
-                      :src="item.createdBy"
-                      class="img-optimize user"
-                    />
-                  </v-avatar>
-                </template>
-                <span>{{ item.createdByName }}</span>
-              </v-tooltip>
-            </template>
-            <template v-slot:[`item.created`]="{ item }">
-              {{ item.created | twoformatyear1 }}
-            </template>
+            <!-- Customer Need By -->
             <template v-slot:[`item.expectedBy`]="{ item }">
               {{ item.expectedBy | twoformatyear1 }}
             </template>
+            <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
               <div v-if="item.isExpired" class="expired-day">
                 {{ diffDate(item.status_date) }}
@@ -831,7 +880,7 @@
                   </v-btn>
                 </template>
                 <v-card>
-                  <v-list dense class="py-0">
+                  <v-list dense class="py-1">
                     <!-- Standalone opens in same tab -->
                     <v-list-item
                       @click="navToOrderDetail(item.order, item.customer_id)"
@@ -1049,37 +1098,76 @@ export default {
   },
   data() {
     return {
+      hoveredItem: null,
       showFilters: false,
       selectGarments: false,
       panel: 0,
       modelPlaceholder: null,
-      header: [
-        { text: "Date", value: "created", width: 60 },
-        { text: "", value: "createdBy", width: 40, sortable: false },
+      headers: [
+        { text: "Date", value: "created", width: 60, show: true },
+        {
+          text: "Rep",
+          value: "createdBy",
+          width: 50,
+          sortable: false,
+          show: true,
+        },
+        { text: "Order #", value: "orderNo", width: "1%", show: true },
         {
           text: "Customer",
           value: "customer",
+          width: "1%",
           cellClass: "customer-name",
+          show: true,
           // width: "180px",
         },
-        { text: "Mfr", value: "form.manufacturer.showName" }, //form.manufacturer.showName
-        { text: "Type", value: "garmentType" },
-        // { text: "Manf", value: "manf" },
-        { text: "Garment #", value: "garmentNumber", sortable: false },
-        { text: "Fabric", value: "fabric", sortable: false },
-        { text: "Fabric Source", value: "fabricName", align: " d-none" },
-        { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        { text: "Need By", value: "expectedBy" },
-        { text: "Est. Ship", value: "estShippingDate" },
-        { text: "Status", value: "status", sortable: false },
         {
-          text: "Days",
+          text: "Type",
+          value: "garmentType",
+          cellClass: "garmenttype",
+          show: true,
+        },
+        {
+          text: "Manufacturer",
+          value: "form.manufacturer.showName",
+          show: true,
+        }, //form.manufacturer.showName
+        // { text: "Manf", value: "manf" },
+        {
+          text: "Garment #",
+          value: "garmentNumber",
+          sortable: false,
+          show: true,
+        },
+        { text: "Fabric", value: "fabric", sortable: false, show: true },
+        {
+          text: "Fabric Source",
+          value: "fabricName",
+          align: " d-none",
+        },
+        {
+          text: "Fabric #",
+          value: "fabricNumber",
+          align: " d-none",
+        },
+        { text: "Need By", value: "expectedBy", show: true },
+        { text: "Est. Ship", value: "estShippingDate", show: true },
+        { text: "Status", value: "status", sortable: false, show: true },
+        {
+          text: "Timer",
           value: "statusDate",
           align: "center",
-          width: 20,
+          width: "1%",
           sortable: false,
+          show: true,
         },
-        { text: false, value: "action", sortable: false, width: 24 },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          width: 24,
+          show: true,
+        },
       ],
       orders: [],
       garments: [],
@@ -1398,6 +1486,11 @@ export default {
     //     return items;
     //   }
     // },
+    // computedItemClass() {
+    //   return (item) => {
+    //     return [this.getClass(item), this.itemRowBackground(item)];
+    //   };
+    // },
     tableResponsiveHeight() {
       return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
         ? "calc(100vh - 115px)"
@@ -1445,6 +1538,43 @@ export default {
     },
   },
   methods: {
+    //hover class on mouseover
+    // getClass(item) {
+    //   if (item === this.hoveredItem) {
+    //     return "blue--text";
+    //   }
+    //   return "";
+    // },
+    // onMouseover(item) {
+    //   this.hoveredItem = item;
+    //   this.highlightItems(item);
+    // },
+    // onMouseout(item) {
+    //   this.hoveredItem = null;
+    //   this.unhighlightItems();
+    // },
+    // highlightItems(item) {
+    //   this.garments.forEach((garment) => {
+    //     if (garment !== item && garment.order.aliasId === item.order.aliasId) {
+    //       garment.isHighlighted = true;
+    //     }
+    //   });
+    // },
+    // unhighlightItems() {
+    //   this.garments.forEach((garment) => {
+    //     garment.isHighlighted = false;
+    //   });
+    // },
+    // itemRowBackground(item) {
+    // if (item.isHighlighted) {
+    //   return "blue lighten-5";
+    // }
+    //   return item.isExpired ? "red-bg" : "";
+    // },
+    itemRowBackground(item) {
+      return item.isExpired ? "red-bg" : "";
+    },
+    //end hover class
     clearFilters() {
       this.extraOptions = {
         statuses: [],
@@ -2619,9 +2749,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    itemRowBackground(item) {
-      return item.isExpired ? "red-bg" : "";
-    },
     async lockSelectedGarment() {
       const vm = this;
       const lockGarmentIds = this.selectedGarments.map((garment) => garment.id);
@@ -2666,6 +2793,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.nowrap {
+  white-space: nowrap !important;
+}
 .filters-indicator {
   height: 18px;
   width: 18px;
@@ -2765,7 +2895,8 @@ export default {
 
 .customer-name {
   width: max-content;
-  max-width: 240px;
+  max-width: 200px;
+  word-break: break-word;
 }
 
 .v-input.v-text-field {
@@ -2799,7 +2930,14 @@ export default {
     right: 0;
     top: 36px !important;
   }
+  td.garmenttype {
+    font-weight: 600 !important;
+  }
   tr {
+    // * {
+    //   opacity: 0.8;
+    //   color: #999 !important;
+    // }
     td:not(:last-child) {
       border-right: thin solid rgba(0, 0, 0, 0.058);
     }

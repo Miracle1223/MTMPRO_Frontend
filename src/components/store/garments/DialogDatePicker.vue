@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title class="title pb-3">Choose date</v-card-title>
+      <v-card-title class="pb-3">Choose date</v-card-title>
       <v-card-text class="pt-0">
         <v-date-picker
           :min="new Date().toISOString().slice(0, 10)"

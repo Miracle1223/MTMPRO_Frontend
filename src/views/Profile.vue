@@ -9,7 +9,7 @@
       max-width="500"
       style="margin: 80px auto 0"
     >
-      <div class="d-flex justify-center w-100" style="margin-top: -60px">
+      <div class="d-flex justify-center w-100 mb-4" style="margin-top: -60px">
         <v-form
           autocomplete="off"
           ref="formUserDetails"
@@ -18,7 +18,7 @@
           class="text-center"
         >
           <v-hover v-slot:default="{ hover }">
-            <v-avatar size="120" class="mb-5 elevation-3">
+            <v-avatar size="120" class="elevation-5">
               <v-card
                 height="100%"
                 width="100%"
@@ -42,15 +42,12 @@
               <img v-else :src="uploadedImg" />
             </v-avatar>
           </v-hover>
-          <!-- <div v-if="uploadedImg && saved == false" class="mt-n5">
-            <v-btn
-              depressed
-              class="primary mb-7 mt-3"
-              :loading="loadingSaveImg"
-              @click="updUserDetails('save-img')"
-              >Save New Profile Image</v-btn
+          <div v-if="uploadedImg" class="mt-2 mb-4">
+            <v-btn text class="primary--text" @click="$refs.file.click()"
+              ><v-icon left>mdi-tray-arrow-up</v-icon>Upload Profile
+              Photo</v-btn
             >
-          </div> -->
+          </div>
         </v-form>
       </div>
       <!-- <v-card-title class="headline">My Profile</v-card-title> -->
@@ -128,7 +125,7 @@
 
       <v-divider></v-divider>
 
-      <v-card-title class="title pt-8">Update Password</v-card-title>
+      <v-card-title class="pt-8">Update Password</v-card-title>
       <v-card-text class="pt-5">
         <v-form
           autocomplete="off"

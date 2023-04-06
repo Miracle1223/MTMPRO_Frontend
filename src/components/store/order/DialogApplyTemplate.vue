@@ -7,9 +7,7 @@
     max-width="450"
   >
     <v-card>
-      <v-card-title class="title"
-        >Apply {{ choosedTemplate.name }}?</v-card-title
-      >
+      <v-card-title>Apply {{ choosedTemplate.name }}?</v-card-title>
       <v-card-text class="scrollable pt-0 notice"
         >This will apply values for the '{{ choosedTemplate.name }}' template.
         <div class="mt-3">
@@ -32,7 +30,10 @@
           >
         </div>
         <!-- Overwrite Notice -->
-        <div v-if="diffCount.count >= 1" class="notice-error mt-4 mb-3">
+        <div
+          v-if="diffCount.count >= 1"
+          class="notice-error notice--text px-6 py-4 mt-4 mb-3"
+        >
           This action will overwrite {{ diffCount.count }} existing values.
           <div
             class="mt-2 custom-scroll"

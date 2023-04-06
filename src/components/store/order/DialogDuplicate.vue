@@ -1,9 +1,25 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="300">
+  <v-dialog v-model="isOpen" persistent max-width="325">
     <v-card>
-      <v-card-text>How many?</v-card-text>
-      <v-card-text class="py-0">
-        <div class="d-flex align-center justify-center border py-5">
+      <v-card-title>Clone Garment</v-card-title>
+      <v-card-text class="pt-0">
+        <v-radio-group
+          v-model="isDifferentFabric"
+          dense
+          hide-details
+          class="mt-0 ml-n1"
+        >
+          <v-radio
+            tabindex="1"
+            label="Different Fabric"
+            :value="true"
+          ></v-radio>
+          <v-radio tabindex="2" label="Same Fabric" :value="false"></v-radio>
+        </v-radio-group>
+      </v-card-text>
+      <v-card-text class="mt-2 py-0">
+        <div>Quantity</div>
+        <div class="d-flex align-center justify-center border py-3">
           <v-btn
             icon
             @click="selectedItems > 0 ? selectedItems-- : null"
@@ -35,7 +51,7 @@
           :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-4'"
           elevation="0"
         >
-          Create Copies
+          Clone
         </v-btn>
         <v-btn
           text
@@ -56,6 +72,7 @@ export default {
       selectedItems: 1,
       isOpen: false,
       infoForDuplicate: null,
+      isDifferentFabric: true,
     };
   },
   computed: {
@@ -81,6 +98,7 @@ export default {
       const payload = {
         data: this.infoForDuplicate,
         noOfItems: this.selectedItems,
+        isDifferentFabric: this.isDifferentFabric,
       };
       this.$emit("duplicateGarments", payload);
       this.close();

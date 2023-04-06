@@ -9,13 +9,13 @@
   >
     <v-card>
       <template v-if="filteredMeasurements.length !== 0">
-        <v-card-title class="title pb-3">Add Measurements</v-card-title>
+        <v-card-title class="pb-3">Add Measurements</v-card-title>
         <v-card-text class="pb-5 pt-0">
           <!-- <v-icon size="16" class="mr-2" style="margin-top: -3px"
             >mdi-information-outline</v-icon
           > -->
-          Select garments in the sequence you would like them to be displayed
-          when recording measurements</v-card-text
+          Select the garments below by clicking them in the order that you would
+          like them to be displayed in the order form.</v-card-text
         >
         <v-card-text class="scrollable pt-0">
           <v-data-table
@@ -23,7 +23,7 @@
             :headers="headers"
             :items="filteredMeasurements"
             item-key="name+manufacturer.showName"
-            :sort-by="['manufacturer.showName', 'name']"
+            :sort-by="['name', 'manufacturer.showName']"
             :sort-desc="[false, false]"
             multi-sort
             :loading="false"
@@ -105,8 +105,8 @@ export default {
       allowSpaces: [],
       disableBtn: false,
       headers: [
+        { text: "Garment", value: "name" },
         { text: "Manufacturer", value: "manufacturer.showName" },
-        { text: "Garments", value: "name" },
         { text: "Add", value: "action", sortable: false, width: "20px" },
       ],
       isLoadedManuShows: false,

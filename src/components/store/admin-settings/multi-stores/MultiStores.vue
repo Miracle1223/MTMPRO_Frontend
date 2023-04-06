@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-4">Multi-Store</v-card-title>
     <!-- <v-card-text>Manage multi-stores.</v-card-text> -->
-    <v-card-title class="title">Store Locations</v-card-title>
+    <v-card-title>Store Locations</v-card-title>
     <v-card-text
       class="pb-3"
       :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
@@ -15,8 +15,7 @@
         :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
         elevation="0"
       >
-        <v-icon left size="16" dark>mdi-storefront-plus-outline</v-icon>Add
-        Store
+        <v-icon left size="17" dark>mdi-plus</v-icon>Add Store
       </v-btn>
     </v-card-text>
     <v-card-text class="pt-0 mb-8">
@@ -33,21 +32,23 @@
         <template v-slot:[`item.action`]="{ item }">
           <v-btn
             small
-            depressed
-            class="mr-2 primary--text"
+            elevation="1"
+            class="mr-2"
             @click="$refs.addStoreLocationModal.open(item)"
           >
-            <v-icon size="15" class="mr-2" color="primary">mdi-pencil</v-icon>
-            Edit
+            <v-icon size="14" left color="primary" style="margin-right: 2px"
+              >mdi-cursor-text</v-icon
+            >Rename
           </v-btn>
-          <v-btn icon small @click="showDeleteModal(item)">
-            <v-icon size="16" color="error">mdi-trash-can-outline</v-icon>
+
+          <v-btn icon small color="error" @click="showDeleteModal(item)">
+            <v-icon size="15">mdi-trash-can-outline</v-icon>
           </v-btn>
         </template>
       </v-data-table>
     </v-card-text>
     <v-divider></v-divider>
-    <v-card-title class="title mt-3">Assign Users</v-card-title>
+    <v-card-title class="mt-3">Assign Users</v-card-title>
     <v-card-text
       >Each users must be assigned to a specific store to track orders and
       customers by store location.</v-card-text
@@ -79,13 +80,10 @@
         <template v-slot:[`item.action`]="{ item }">
           <v-btn
             small
-            depressed
-            class="primary--text"
+            elevation="1"
             @click="$refs.assignStoreLocationModal.open(item)"
           >
-            <v-icon size="15" class="mr-2" color="primary"
-              >mdi-account-arrow-right</v-icon
-            >
+            <v-icon size="15" class="mr-2">mdi-account-arrow-right</v-icon>
             Assign
           </v-btn>
         </template>

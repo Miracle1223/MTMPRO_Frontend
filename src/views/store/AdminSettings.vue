@@ -22,7 +22,7 @@
                 >Manufacturers & Forms
               </v-tab>
               <v-tab href="#linked_measurements" class="text-left">
-                Linked Measurements
+                Connected Measurements
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -51,10 +51,9 @@
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text
               >
-              <v-tab href="#fabrics">Fabric Sources</v-tab>
-              <v-tab href="#fabric_quantities">Prefill Quantities </v-tab>
+              <v-tab href="#fabrics">Suppliers</v-tab>
               <v-tab href="#fabric_pos">
-                CMT Fabric Orders
+                Purchase Orders
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -63,16 +62,23 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
+              <v-tab href="#fabric_quantities">Default Lengths </v-tab>
+
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text
               >
               <v-tab href="#status">Statuses & Timers</v-tab>
+              <!-- <v-tab href="#review">
+                Review Process
+                <v-icon
+                  size="19"
+                  class="d-flex ml-auto"
+                  v-if="!isReviewProcess"
+                  color="upgrade"
+                  >mdi-arrow-up-bold-circle</v-icon
+                >
+              </v-tab> -->
               <v-tab href="#tags">Customer Tags</v-tab>
-              <!-- <v-tab href="#tasks"
-                ><v-icon left size="17"
-                  >mdi-checkbox-marked-circle-outline</v-icon
-                >Tasks</v-tab
-              > -->
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Account Management</v-card-text
               >
@@ -97,9 +103,9 @@
             <v-tab href="#template">Style Templates</v-tab>
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#tryon_template">Try-on Sizes</v-tab>
-            <v-tab href="#fabrics">Mills and Distributors</v-tab>
-            <v-tab href="#fabric_quantities">Quantities</v-tab>
-            <v-tab href="#fabric_pos">Fabric Ordering</v-tab>
+            <v-tab href="#fabrics">Fabric Suppliers</v-tab>
+            <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
+            <v-tab href="#fabric_pos">Purchase Orders</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
             <v-tab
               href="#account_options"
@@ -112,6 +118,7 @@
             <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
               Multi-Store
             </v-tab>
+            <!-- <v-tab href="#review">Review Process</v-tab> -->
           </template>
           <v-tabs-items :value="tab">
             <v-tab-item value="email" class="mb-10" :transition="false">
@@ -147,6 +154,9 @@
             </v-tab-item>
             <v-tab-item value="status" class="mb-10" :transition="false">
               <Status ref="status"></Status>
+            </v-tab-item>
+            <v-tab-item value="review" class="mb-10" :transition="false">
+              <ManageReview ref="review"></ManageReview>
             </v-tab-item>
             <v-tab-item value="users" class="mb-10" :transition="false">
               <Users ref="users"></Users>
@@ -218,6 +228,7 @@ import ManageMeasurementTemplates from "@/components/store/admin-settings/measur
 import ManageTryonSizes from "@/components/store/admin-settings/tryon-sizes/ManageTryonSizes";
 import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Status from "@/components/store/admin-settings/ManageStatus";
+import ManageReview from "@/components/store/admin-settings/review/ManageReview";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
@@ -246,6 +257,7 @@ export default {
     Alterations,
     MultiStores,
     ManageAccountOption,
+    ManageReview,
   },
   data() {
     return {
@@ -264,6 +276,7 @@ export default {
       "isAltsEnabled",
       "isPOEnabled",
       "isMultiStoreEnabled",
+      "isReviewProcess",
     ]),
     tab: {
       set(tab) {

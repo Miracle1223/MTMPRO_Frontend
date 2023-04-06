@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="title pb-3">Save Field</v-card-title>
+      <v-card-title class="pb-3">Save Field</v-card-title>
       <v-card-text class="pt-0">
         <div class="mb-5">
           Saving this field will allow you to load it on other garment forms.

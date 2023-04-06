@@ -423,7 +423,7 @@ export default {
               parseInt(this.garmentId)
           );
           const obj = {
-            message: "Workflow history updated",
+            message: "Status updated",
             color: "info",
           };
           this.$root.openSnackbar(obj);

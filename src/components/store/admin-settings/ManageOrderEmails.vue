@@ -9,9 +9,7 @@
       <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
     <v-spacer style="height: 20px"></v-spacer>
-    <v-card-title class="title pb-2">
-      Email Address for Responses
-    </v-card-title>
+    <v-card-title class="pb-2"> Email Address for Responses </v-card-title>
     <v-card-text>
       <div class="mb-5">
         This is your company's email address that will receive responses and
@@ -43,7 +41,7 @@
       </div>
     </v-card-text>
     <v-spacer style="height: 10px"></v-spacer>
-    <v-card-title class="title pb-2"> Recipient Email Addresses </v-card-title>
+    <v-card-title class="pb-2"> Recipient Email Addresses </v-card-title>
     <v-card-text>
       <div class="mb-5">
         Recipients to be CC'd or BCC'd on orders sent by email

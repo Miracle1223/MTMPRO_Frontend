@@ -46,6 +46,9 @@
           <template v-slot:[`item.createdDate`]="{ item }">
             {{ item.created }}
           </template>
+          <template v-slot:[`item.orderNo`]="{ item }">
+            {{ `${storeId}${item.aliasId}` }}
+          </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
               transition="slide-y-reverse-transition"
@@ -77,11 +80,11 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
-              depressed
+              elevation="1"
               @click="navToOrderDetail(item)"
               class="primary--text float-right"
             >
-              Go to order
+              View Order
               <!-- <v-icon right size="16">mdi-arrow-right-thin</v-icon> -->
             </v-btn>
           </template>
@@ -112,7 +115,8 @@ export default {
       stores: null,
       headers: [
         { text: "Date", value: "createdDate" },
-        { text: "Clothier", value: "createdBy" },
+        { text: "Order #", value: "orderNo" },
+        { text: "Rep", value: "createdBy" },
         { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         { value: "action", sortable: false },
