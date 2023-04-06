@@ -216,7 +216,7 @@
                       >
                     </div>
                   </div>
-                  <div class="mt-5">
+                  <div class="mt-5" v-if="isMultiStoreEnabled">
                     <v-card-subtitle class="ml-3 caps pa-0">
                       Origin Store
                     </v-card-subtitle>
