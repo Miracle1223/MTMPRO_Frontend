@@ -335,7 +335,7 @@
                   >
                   <v-list-item-content>
                     <v-list-item-title
-                      ><div>Linking Measurements</div>
+                      ><div>Connected Measurements</div>
                       <div class="subtext">
                         Automatically copy measurements across garments and
                         manufacturers

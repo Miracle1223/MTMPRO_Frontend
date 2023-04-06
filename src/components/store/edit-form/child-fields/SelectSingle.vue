@@ -199,8 +199,8 @@
                     large
                     :color="applied ? 'success' : ''"
                   >
-                    <span v-if="applied">Link Applied</span>
-                    <span v-else>Apply Link</span>
+                    <span v-if="applied">Applied</span>
+                    <span v-else>Apply Connection</span>
                     <v-icon v-if="applied" size="24" right
                       >mdi-checkbox-multiple-marked</v-icon
                     >

@@ -154,7 +154,7 @@
                           </template>
                         </v-autocomplete>
 
-                        <!-- Fabric Source -->
+                        <!-- Fabric Supplier -->
                         <v-autocomplete
                           label="Fabric Supplier"
                           :items="fabricSources"
@@ -169,9 +169,7 @@
                         >
                           <template v-slot:no-data>
                             <v-list-item>
-                              <v-list-item-title
-                                >No Fabric Source</v-list-item-title
-                              >
+                              <v-list-item-title>No Supplier</v-list-item-title>
                             </v-list-item>
                           </template>
                         </v-autocomplete>
@@ -392,7 +390,10 @@
             </v-btn>
 
             <!-- Show # of garments selected -->
-            <div class="ml-12 mr-2 d-flex grey--text">
+            <div
+              class="ml-12 mr-2 d-flex grey--text"
+              :class="{ 'text--darken-4': selectedGarments.length > 1 }"
+            >
               {{ selectedGarments.length }} garments selected
             </div>
             <v-menu offset-y transition="slide-y-transition">
@@ -689,8 +690,8 @@
             <template v-slot:[`item.fabric`]="{ item }">
               <div class="d-flex flex-column">
                 <div class="d-flex align-center">
-                  <div>{{ item.fabricName }}</div>
-                  <div v-if="item.fabricNumber">
+                  <div class="nowrap">{{ item.fabricName }}</div>
+                  <div v-if="item.fabricNumber" class="nowrap">
                     &nbsp;{{ item.fabricNumber }}
                   </div>
                   <div class="ml-auto">
@@ -736,8 +737,8 @@
                   </div> -->
                 </div>
                 <div class="d-flex align-center">
-                  <div>{{ item.fabricName2 }}</div>
-                  <div v-if="item.fabricNumber2">
+                  <div class="nowrap">{{ item.fabricName2 }}</div>
+                  <div v-if="item.fabricNumber2" class="nowrap">
                     &nbsp;{{ item.fabricNumber2 }}
                   </div>
                   <div class="ml-auto">
@@ -2792,6 +2793,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.nowrap {
+  white-space: nowrap !important;
+}
 .filters-indicator {
   height: 18px;
   width: 18px;

@@ -47,18 +47,13 @@
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-menu
-            left
-            offset-y
-            transition="slide-y-transition"
-            close-delay="200"
-          >
+          <v-menu offset-y transition="slide-y-transition" close-delay="200">
             <template v-slot:activator="{ on, attrs }">
               <v-btn
                 v-bind="attrs"
                 v-on="on"
                 small
-                elevation="1"
+                text
                 id="edit-forms"
                 v-if="!item.hasManagedForms"
                 class="mr-2"
@@ -71,6 +66,7 @@
             <template>
               <form autocomplete="off">
                 <v-text-field
+                  v-if="item.garmentTypes.length > 5"
                   v-model="searchGarmentType"
                   autofocus
                   clearable
@@ -81,7 +77,12 @@
                   placeholder="Search"
                 ></v-text-field>
               </form>
-              <v-list dense class="py-1">
+              <v-list
+                dense
+                :class="
+                  item.garmentTypes.length > 5 ? 'pt-0 pb-1 mt-n1' : 'py-1'
+                "
+              >
                 <v-list-item
                   class="pl-4 pr-10"
                   v-for="(form, i) in getFilteredForms(item.garmentTypes)"
