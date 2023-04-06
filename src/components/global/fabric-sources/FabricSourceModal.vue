@@ -2,12 +2,12 @@
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
       <v-card-title class="headline"
-        >{{ editing ? "Edit" : "New" }} Fabric Source</v-card-title
+        >{{ editing ? "Edit" : "New" }} Fabric Supplier</v-card-title
       >
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-text-field
-            label="Fabric Source Name"
+            label="Supplier Name"
             :rules="[rules.required]"
             v-model="form.name"
             required
@@ -185,7 +185,7 @@ export default {
         try {
           const resp = await vm.$http.post("/fabric-sources", formData);
           const obj = {
-            message: "Fabric source created!",
+            message: "Fabric supplier created!",
             color: "success",
           };
           vm.$root.openSnackbar(obj);

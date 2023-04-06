@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
     <v-card>
-      <v-card-title class="title white--text error">
+      <v-card-title class="white--text error">
         Delete Records for {{ firstName }} {{ lastName }}?
       </v-card-title>
       <v-card-text>

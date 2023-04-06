@@ -40,7 +40,7 @@
           <div :class="$vuetify.breakpoint.xsOnly ? 'mx-2' : 'mx-5'">
             <v-divider vertical></v-divider>
           </div>
-          <div class="d-flex flex-column px-2" style="width: 300px">
+          <div class="d-flex flex-column px-2" style="width: 356px">
             <v-card-subtitle class="caps pa-0 pb-5">Adjust</v-card-subtitle>
             <div class="d-flex" :style="bTemplate ? 'opacity: .5' : ''">
               <div class="d-flex flex-column" style="width: 100px">
@@ -49,9 +49,8 @@
                   depressed
                   :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   block
-                  :class="
-                    isIncrease == 1 ? 'mb-2 white--text' : 'mb-2 primary--text'
-                  "
+                  :dark="isIncrease == 1"
+                  :class="isIncrease == 1 ? 'mb-2' : 'mb-2'"
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
                 >
@@ -64,10 +63,9 @@
                   large
                   depressed
                   block
+                  :dark="isIncrease == 0"
                   :color="isIncrease == 0 ? 'grey darken-3' : ''"
-                  :class="
-                    isIncrease == 0 ? 'mb-2 white--text' : 'primary--text'
-                  "
+                  :class="isIncrease == 0 ? 'mb-2 white--text' : ''"
                   class="mt-1"
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"
@@ -104,6 +102,7 @@
                   @blur="setFocus"
                   @click:clear="resetField"
                   virtualkeyboardpolicy="manual"
+                  placeholder="0"
                 />
               </div>
             </div>
@@ -132,42 +131,12 @@
             />
           </div>
         </div>
-
-        <v-btn
-          style="position: absolute; right: 12px; margin-top: -46px"
-          text
-          class="link-button"
-          @click="checkLinked"
-          v-if="isLinkedField && !bTemplate"
-          :disabled="!curValue"
-          large
-          :color="applied ? 'success' : ''"
-        >
-          <span v-if="applied">Link Applied</span>
-          <span v-else>Apply Link</span>
-          <v-icon v-if="applied" size="18" right
-            >mdi-checkbox-multiple-marked-outline</v-icon
-          >
-          <v-icon v-else size="19" right>mdi-diversify</v-icon>
-        </v-btn>
       </form>
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad ref="keypad" @key-pressed="handleKeyPad" />
     </div>
-    <v-spacer></v-spacer>
-    <!-- <div class="w-100 text-right pt-5">
-      <v-btn
-        depressed
-        text
-        v-if="showclear"
-        @click="(numeric = null), update()"
-      >
-        <v-icon left>mdi-close</v-icon>
-        Clear</v-btn
-      >
-    </div> -->
     <overwrite-modal
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
@@ -287,6 +256,9 @@ export default {
       }
     },
     isNumber(evt) {
+      if (this._isDestroyed) {
+        return;
+      }
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
       if (

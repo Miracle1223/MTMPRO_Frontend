@@ -51,10 +51,10 @@
               class="float-right primary--text"
               v-if="!item.garmentTypeData"
               @click.stop="manageDefaultTemplate(item)"
-              depressed
+              elevation="1"
               small
             >
-              <v-icon left>mdi-cog</v-icon>
+              <v-icon left size="13">mdi-cog</v-icon>
               Manage
             </v-btn>
           </template>

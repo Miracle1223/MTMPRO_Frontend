@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="title">Load Template</v-card-title>
+      <v-card-title>Load Template</v-card-title>
       <v-card-text class="pt-2">
         <!-- <v-list dense>
           <v-list-item selectable v-for="template in templates" :key="template.index"

@@ -8,7 +8,7 @@
   >
     <v-card v-if="field">
       <v-card-title
-        class="title d-flex flex-row justify-space-between"
+        class="d-flex flex-row justify-space-between"
         :class="
           $vuetify.breakpoint.smAndUp
             ? 'headline pb-0 px-2'
@@ -105,6 +105,7 @@
           <v-col class="col-4 d-flex justify-center align-center">
             <v-text-field
               :dense="$vuetify.breakpoint.xsOnly"
+              v-on:keydown.enter.prevent
               outlined
               placeholder="Search Options"
               v-model="search"

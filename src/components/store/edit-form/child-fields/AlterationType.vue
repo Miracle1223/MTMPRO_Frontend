@@ -11,9 +11,8 @@
                   depressed
                   :color="curIndex == 0 ? 'grey darken-3' : ''"
                   block
-                  :class="
-                    curIndex == 0 ? 'mb-2 white--text' : 'mb-2 primary--text'
-                  "
+                  :dark="curIndex == 0"
+                  class="mb-3"
                   @mousedown="handleClick(0)"
                 >
                   {{ altItems[0] }}</v-btn
@@ -23,8 +22,7 @@
                   depressed
                   block
                   :color="curIndex == 1 ? 'grey darken-3' : ''"
-                  :class="curIndex == 1 ? 'white--text' : 'primary--text'"
-                  class="mt-1"
+                  :dark="curIndex == 1"
                   @mousedown="handleClick(1)"
                 >
                   {{ altItems[1] }}
@@ -63,7 +61,7 @@
           </div>
         </div>
 
-        <v-btn
+        <!-- <v-btn
           style="position: absolute; right: 12px; margin-top: -46px"
           text
           class="link-button"
@@ -73,13 +71,13 @@
           large
           :color="applied ? 'success' : ''"
         >
-          <span v-if="applied">Link Applied</span>
-          <span v-else>Apply Link</span>
+          <span v-if="applied">Applied</span>
+          <span v-else>Apply Connection</span>
           <v-icon v-if="applied" size="18" right
             >mdi-checkbox-multiple-marked-outline</v-icon
           >
           <v-icon v-else size="19" right>mdi-diversify</v-icon>
-        </v-btn>
+        </v-btn> -->
       </form>
     </div>
 
@@ -206,6 +204,9 @@ export default {
       }
     },
     isNumber(evt) {
+      if (this._isDestroyed) {
+        return;
+      }
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
       if (

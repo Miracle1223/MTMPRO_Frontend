@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card>
-      <v-card-title class="title">Adjust Quantity</v-card-title>
+      <v-card-title>Adjust Quantity</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div class="d-flex align-end">
@@ -132,6 +132,9 @@ export default {
       }
     },
     isNumber(evt) {
+      if (this._isDestroyed) {
+        return;
+      }
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
       if (

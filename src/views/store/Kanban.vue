@@ -103,7 +103,7 @@
 
             <!-- Fabric Source -->
             <v-autocomplete
-              label="Fabric Source"
+              label="Fabric Supplier"
               :items="fabricSources"
               item-text="name"
               item-value="id"
@@ -718,7 +718,7 @@ export default {
       modelPlaceholder: null,
       header: [
         { text: "Date", value: "created" },
-        { text: "Clothier", value: "createdBy" },
+        { text: "Sales Rep", value: "createdBy" },
         {
           text: "Client",
           value: "customer",

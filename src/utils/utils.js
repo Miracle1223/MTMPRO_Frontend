@@ -1,3 +1,5 @@
+import moment from "moment";
+
 const isNotNullish = function (v) {
   return v !== null && v !== undefined;
 };
@@ -118,11 +120,17 @@ const checkCondition = (curField, obj) => {
     (curField.inputType != "MULTI_SELECT" && curField.value);
   if (curField.inputType == "BOOLEAN") {
     const value = index == "true" || index == true ? "Yes" : "No";
+    if (obj.isChosen == 2 && !value) {
+      return true;
+    }
     return value == obj.optionName;
   }
 
   if (Array.isArray(index)) {
     const options = index;
+    if (obj.isChosen == 2 && !options.length) {
+      return true;
+    }
     if (obj.isChosen == 3) {
       return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
     } else {
@@ -130,6 +138,9 @@ const checkCondition = (curField, obj) => {
     }
   } else {
     const option = index;
+    if (obj.isChosen == 2 && !options) {
+      return true;
+    }
     if (!option) {
       return false;
     }
@@ -224,11 +235,17 @@ const checkConditionForForm = (curField, obj) => {
   const index = curField.selected;
   if (curField.inputType == "BOOLEAN") {
     const value = index == "true" || index == true ? "Yes" : "No";
+    if (obj.isChosen == 2 && !value) {
+      return true;
+    }
     return value == obj.optionName;
   }
 
   if (Array.isArray(index)) {
     const options = index.map((i) => curField.options[i]).filter((o) => o);
+    if (obj.isChosen == 2 && !options.length) {
+      return true;
+    }
     if (obj.isChosen == 3) {
       return options.some((opt) => obj.optionName.indexOf(opt.value) > -1);
     } else {
@@ -236,6 +253,9 @@ const checkConditionForForm = (curField, obj) => {
     }
   } else {
     const option = curField.options[index];
+    if (obj.isChosen == 2 && !option) {
+      return true;
+    }
     if (!option) {
       return false;
     }
@@ -479,11 +499,11 @@ const filters = {
   },
   updateFabricName(v) {
     if (v === "source") {
-      return "Source";
+      return "Supplier";
     } else if (v === "fabric number") {
       return "Fabric #";
     } else if (v === "fabric length") {
-      return "Quantity";
+      return "Length";
     } else if (v === "fabric image") {
       return "Image";
     } else {
@@ -811,6 +831,27 @@ const filters = {
   },
   visible(value) {
     return value ? "Show" : "Hide";
+  },
+  notieTitle(value) {
+    if (value == 1) {
+      return "Ready for Review";
+    }
+    return "Notification";
+  },
+  notieDate(value) {
+    const today = moment().startOf("day");
+    const yesterday = moment().subtract(1, "days").startOf("day");
+    const curDate = moment(value);
+
+    if (curDate.isSame(today, "d")) {
+      return `Today ${curDate.format("h:mma")}`;
+    } else if (curDate.isSame(yesterday, "d")) {
+      return `Yesterday ${curDate.format("h:mma")}`;
+    }
+    return moment(value).format("M/D/YY h:mma");
+  },
+  notieOrderNumber(notie) {
+    return `${notie.storeId}${notie.orderAliasId}`;
   },
 };
 

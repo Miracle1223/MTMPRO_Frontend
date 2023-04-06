@@ -1,9 +1,9 @@
 <template>
   <v-dialog scrollable v-model="isOpen" persistent max-width="450">
     <v-card v-if="data">
-      <v-card-title class="title large">{{ data.name }}</v-card-title>
+      <v-card-title class="large">{{ data.name }}</v-card-title>
       <div class="scrollable">
-        <v-card-title class="title pt-2 pb-1">Client Access</v-card-title>
+        <v-card-title class="pt-2 pb-1">Client Access</v-card-title>
         <v-card-text>
           <div v-if="userTypeAdmin">
             Administrator accounts have full access to customers.
@@ -26,7 +26,7 @@
             </v-radio-group>
           </div>
         </v-card-text>
-        <v-card-title class="title pt-2 pb-1">Order Submission</v-card-title>
+        <v-card-title class="pt-2 pb-1">Order Submission</v-card-title>
         <v-card-text>
           <div v-if="userTypeAdmin">
             Administrator accounts have access to orders sending.

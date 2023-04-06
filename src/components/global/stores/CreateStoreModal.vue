@@ -1,9 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="700">
     <v-card>
-      <v-card-title class="title"
-        >{{ editing ? "Edit" : "New" }} Retail Account</v-card-title
-      >
+      <v-card-title>{{ editing ? "Edit" : "New" }} Retail Account</v-card-title>
       <v-card-text class="pt-1">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-row>
@@ -149,6 +147,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Review Process"
+                v-model="form.isReviewProcess"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -191,6 +196,7 @@ export default {
       isMfrLimited: false,
       permittedUsers: 1,
       isMultiStoreEnabled: false,
+      isReviewProcess: false,
     });
     return {
       isOpen: false,
@@ -241,6 +247,7 @@ export default {
         this.form.isMfrLimited = false;
         this.form.permittedUsers = 1;
         this.form.isMultiStoreEnabled = false;
+        this.form.isReviewProcess = false;
       }
       this.isOpen = true;
     },
@@ -317,6 +324,7 @@ export default {
             isMfrLimited: vm.form.isMfrLimited,
             permittedUsers: +vm.form.permittedUsers,
             isMultiStoreEnabled: vm.form.isMultiStoreEnabled,
+            isReviewProcess: vm.form.isReviewProcess,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

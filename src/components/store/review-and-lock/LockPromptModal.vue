@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="title pb-3"
+      <v-card-title class="pb-3"
         >Lock {{ multiple ? "Multiple" : "" }} Garment
         <!-- <v-spacer></v-spacer>
         <v-btn

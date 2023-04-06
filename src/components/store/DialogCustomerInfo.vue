@@ -12,12 +12,11 @@
         class="scrollable custom-scroll px-1"
         style="max-height: calc(90vh - 63px); min-width: fit-content"
       >
-        <v-card-title class="title">
+        <v-card-title>
           {{ editing ? "Edit" : "Add" }} Customer
           <v-btn
             small
             icon
-            class="grey lighten-4"
             style="position: absolute; right: 20px; top: 16px"
             @click="editing ? (isOpen = false) : resetForm()"
           >
@@ -101,7 +100,7 @@
 
               <!-- Contact Info -->
               <v-col cols="12">
-                <!-- <v-card-title class="pl-0 pb-2 title"
+                <!-- <v-card-title class="pl-0 pb-2"
                   >Contact Info</v-card-title
                 > -->
               </v-col>
@@ -208,7 +207,7 @@
                 </v-col>-->
 
               <v-col cols="12">
-                <!-- <v-card-title class="pl-0 pb-2 title">Address</v-card-title> -->
+                <!-- <v-card-title class="pl-0 pb-2">Address</v-card-title> -->
               </v-col>
               <v-col class="py-0" cols="12">
                 <v-text-field

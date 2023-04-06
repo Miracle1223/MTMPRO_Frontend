@@ -848,7 +848,7 @@ export default {
         { text: "Garment #", value: "garmentNumber" },
         { text: "Fabric", value: "fabric" },
         { text: "Fabric Number", value: "fabricNumber", align: " d-none" },
-        { text: "Clothier", value: "createdBy" },
+        { text: "Sales Rep", value: "createdBy" },
       ],
       header1: [
         { text: "Garment Type", value: "garmentType" },

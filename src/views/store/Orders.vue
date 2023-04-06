@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-8"> Order List </v-card-title>
+      <v-card-title class="headline pb-8"> Orders </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-2"
@@ -35,6 +35,14 @@
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
+          <template v-slot:[`item.orderNo`]="{ item }">
+            <router-link :to="'/orders/' + storeId + '/' + item.aliasId">{{
+              orderNumber(item)
+            }}</router-link>
+          </template>
+          <template v-slot:[`item.orderDate`]="{ item }">
+            {{ item.created }}
+          </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on }">
@@ -97,12 +105,12 @@
             </v-tooltip>
             <v-btn
               small
-              depressed
+              elevation="1"
               @click="navToOrderDetail(item, item.customer)"
-              class="float-right primary--text"
+              class="float-right"
               :block="$vuetify.breakpoint.smAndDown"
             >
-              Go to order
+              View Order
             </v-btn>
           </template>
         </v-data-table>
@@ -127,10 +135,11 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Date", value: "created" },
-        { text: "Clothier", value: "createdBy" },
-        { text: "Client", value: "user" },
-        { text: "Garments", value: "garments" },
+        { text: "Order Date", value: "orderDate", width: "120px" },
+        { text: "Customer", value: "user" },
+        { text: "Order #", value: "orderNo" },
+        { text: "Rep", value: "createdBy" },
+        { text: "Units", value: "garments" },
         { text: "Notes", value: "notes" },
         {
           text: "",
@@ -152,14 +161,11 @@ export default {
         this.orders.forEach((item) => {
           let obj = {};
           (obj.id = item.id),
-            (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.created = filters.filteredDate1(item.createdDate)),
             (obj.normalcreated = filters.normalDate(obj.created)),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garments ? item.garments.length : 0);
           obj.user = filters.name(item.customer);
-          obj.phonePrimary = item.customer.phonePrimary;
-          obj.address = item.customer.address;
-          obj.city = item.customer.city;
           obj.customer = item.customer;
           obj.createdBy = item.storeUserPicture;
           obj.aliasId = item.aliasId;
@@ -168,6 +174,7 @@ export default {
           obj.createdByFirstName = item.storeUserFirstName;
           obj.createdByLastName = item.storeUserLastName;
           obj.notes = item.note;
+          obj.orderNo = `${this.storeId}${item.aliasId}`;
           items.push(obj);
         });
         items.sort((a, b) => {
@@ -184,6 +191,11 @@ export default {
       setLoading: "setLoading",
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
     }),
+    orderNumber(item) {
+      const storeId = this.storeId;
+      const aliasId = item.aliasId;
+      return storeId + aliasId;
+    },
     async fetchAllOrders() {
       const vm = this;
       vm.setLoading(true);

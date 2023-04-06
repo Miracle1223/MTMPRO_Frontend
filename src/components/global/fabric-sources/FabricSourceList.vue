@@ -2,7 +2,7 @@
   <v-card>
     <v-card-title class="headline">
       <v-row>
-        <v-col> Fabric Sources </v-col>
+        <v-col> Fabric Suppliers </v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
           <v-btn
@@ -10,7 +10,7 @@
             color="primary"
             @click="allStores = []"
           >
-            Add Fabric Source
+            Add Supplier
           </v-btn>
         </v-col>
       </v-row>
@@ -22,7 +22,7 @@
         :items-per-page="-1"
         sort-by="name"
         :loading="fabricSources === null"
-        no-data-text="No fabric sources exist"
+        no-data-text="No supplier exist"
         :search="search"
         :mobile-breakpoint="200"
       >

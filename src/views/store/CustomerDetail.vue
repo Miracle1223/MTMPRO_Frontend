@@ -1,32 +1,19 @@
 <template>
   <div>
-    <v-card-text class="py-2 breadcrumb justify-center">
-      <v-container
-        class="py-0"
-        :class="
-          $vuetify.breakpoint.mdAndUp
-            ? 'px-9'
-            : $vuetify.breakpoint.xs
-            ? 'px-0'
-            : ''
-        "
-      >
-        <router-link class="customer-name text--link" :to="'../../customers'"
-          >Customers</router-link
-        >
-        <v-icon size="16" class="mx-1" color="grey lighten-2"
-          >mdi-slash-forward</v-icon
-        >
-        <span>{{ customer | name }}</span>
-      </v-container>
-    </v-card-text>
-
     <v-container class="pb-0">
       <v-card flat>
         <!--Heading-->
-        <v-card-title
-          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pb-3 pt-3'"
+
+        <div
+          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pt-2 pb-3'"
+          class="px-6"
         >
+          <div class="relative mb-4">
+            <router-link to="/customers" class="back-link mb-3"
+              ><v-icon>mdi-chevron-left</v-icon
+              ><span>All Customers</span></router-link
+            >
+          </div>
           <v-row>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
               <!-- Avatar and Header -->
@@ -57,7 +44,7 @@
                   v-else
                   size="70"
                   class="mr-3 d-flex"
-                  color="grey lighten-3"
+                  color="grey lighten-2"
                   style="margin-top: -1px; margin-left: -4px"
                 >
                   mdi-account-circle
@@ -171,12 +158,12 @@
                   $vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2 mb-5'
                 "
               >
-                <div class="d-flex">
+                <div class="d-flex flex-column">
                   <div>
                     <v-card-subtitle class="ml-3 caps pa-0">
                       Permission Visibility
                     </v-card-subtitle>
-                    <div style="max-width: 280px">
+                    <div style="width: 280px">
                       <v-select
                         dense
                         color="grey darken-4"
@@ -229,11 +216,41 @@
                       >
                     </div>
                   </div>
+                  <div class="mt-5">
+                    <v-card-subtitle class="ml-3 caps pa-0">
+                      Origin Store
+                    </v-card-subtitle>
+                    <div style="width: 280px">
+                      <v-select
+                        v-model="originStoreLocationId"
+                        @change="changeOriginLocation"
+                        :items="locations"
+                        item-text="location"
+                        item-value="id"
+                        dense
+                        color="grey darken-4"
+                        :menu-props="{
+                          offsetY: true,
+                          transition: 'slide-y-transition',
+                          nudgeBottom: 2,
+                        }"
+                        class="assign-input px-0"
+                        solo
+                        flat
+                        :append-icon="
+                          $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                        "
+                        hide-details
+                      >
+                        <!-- append-icon="" -->
+                      </v-select>
+                    </div>
+                  </div>
                 </div>
               </v-card-text>
             </v-col>
           </v-row>
-        </v-card-title>
+        </div>
       </v-card>
     </v-container>
     <div>
@@ -305,7 +322,7 @@
           <v-tab-item value="details" :transition="false">
             <v-container class="py-0">
               <v-card flat>
-                <v-card-title class="title pt-6">
+                <v-card-title class="pt-6">
                   <v-row class="align-center">
                     <v-col
                       class="col-12 col-sm-4 col-md-12 mr-auto pb-0 mobile-pad-title"
@@ -327,7 +344,7 @@
                     <!-- First column -->
                     <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
                       <v-card outlined class="contact-card-height"
-                        ><v-card-title class="title">Contact Info</v-card-title
+                        ><v-card-title>Contact Info</v-card-title
                         ><v-card-text class="px-0">
                           <v-row no-gutters class="hover-row py-2 px-6">
                             <v-col cols="5">
@@ -422,7 +439,7 @@
                     <!--Second Column-->
                     <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
                       <v-card outlined class="contact-card-height"
-                        ><v-card-title class="title">Address</v-card-title
+                        ><v-card-title>Address</v-card-title
                         ><v-card-text class="px-0">
                           <v-row no-gutters class="hover-row py-2 px-6">
                             <v-col cols="5">
@@ -475,7 +492,7 @@
                   <v-row class="mt-2">
                     <v-col>
                       <v-card outlined>
-                        <v-card-title class="title">Notes</v-card-title>
+                        <v-card-title>Notes</v-card-title>
                         <v-card-text class="px-6">
                           <!-- <span v-if="customer.dob" class="d-block mt-3">
                             Birthday:{{ customer.dob }}
@@ -539,13 +556,16 @@ export default {
       tags: [],
       garments: [],
       alterationTickets: [],
+      locations: [],
       loadingCustomer: false,
+      originStoreLocationId: null,
     };
   },
   mounted() {
     if (!this.$auth.isStoreUser) {
       this.getStoreUsers();
     }
+    this.getStoreLocations();
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 900);
@@ -674,6 +694,11 @@ export default {
       vm.loadingCOLT = true;
       vm.loadingCustomer = true;
       const resp = await vm.fetchCustomer({ customerId: vm.id });
+      if (vm.customer.originStoreLocation) {
+        vm.originStoreLocationId = vm.customer.originStoreLocation.id;
+      } else {
+        vm.originStoreLocationId = null;
+      }
       vm.updateTags();
       setTimeout(() => {
         vm.loadingCustomer = false;
@@ -1045,6 +1070,46 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.isLoadingAlterationTickets = false;
+      }
+    },
+    async getStoreLocations() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/store-location/${this.storeId}`
+        );
+        this.locations = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async changeOriginLocation() {
+      const vm = this;
+      if (!vm.originStoreLocationId) {
+        return;
+      }
+      const payload = {
+        locationId: vm.originStoreLocationId,
+      };
+      try {
+        await vm.$http.put(`/customers/origin-location/${vm.id}`, payload);
+
+        const obj = {
+          message: "Origin location updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchCustomer({ customerId: vm.id });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },

@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fabric Quantities</v-card-title>
+      <v-card-title class="headline pb-4">Default Lengths</v-card-title>
 
       <!-- <v-card-text>
         Manage fabric stuff!
@@ -15,9 +15,9 @@
       </v-card-text> -->
       <v-card-text class="pt-0">
         <div class="pb-7">
-          Add a default fabric quantity for any garment. The designated quantity
+          Add a default fabric length for any garment type. The selected length
           will automatically load when a new garment is created and a fabric
-          source is selected.
+          supplier is selected.
         </div>
         <div class="pb-7">
           <v-btn
@@ -26,7 +26,7 @@
             @click="$refs.defaultQuantityModal.open()"
           >
             <v-icon left size="17" dark>mdi-plus</v-icon>
-            Default Quantity
+            Add Default Length
           </v-btn>
         </div>
         <div class="pt-0">
@@ -34,7 +34,7 @@
             :headers="headersForDefaultQuantity"
             :items="dataforTable"
             :loading="false"
-            no-data-text="Click '+ Default Quantity' to add a default fabric quantity for any garment"
+            no-data-text="Click '+ Add Default Length' to add a default fabric quantity for any garment"
             :search="search"
             :items-per-page="-1"
             hide-default-footer
@@ -80,7 +80,7 @@
       @updated="fetchSelectedFabricSourcesForUnit"
     ></edit-unit-modal>
     <dialog-delete-item
-      :item="'default quantity'"
+      :item="'default length'"
       :isLoading="loadingRemove"
       @remove="doRemoveDefaultQuantity()"
       ref="removeModalForDQ"
@@ -124,7 +124,7 @@ export default {
           value: "manufacturer.name",
         },
         { text: "Garment", value: "garmentName" },
-        { text: "Default Quantity", value: "default_quantity" },
+        { text: "Default Length", value: "default_quantity" },
         { value: "action", sortable: false, align: "right" },
       ],
       search: "",

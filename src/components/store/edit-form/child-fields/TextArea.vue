@@ -1,6 +1,7 @@
 <template>
   <div class="pt-5">
     <tiptap-vuetify
+      ref="tiptap"
       v-model="textarea"
       @focus="(isFocused = true), $emit('focus')"
       @blur="(isFocused = false), $emit('blur')"
@@ -52,6 +53,10 @@ export default {
     textarea(val) {
       if (val.length <= 700) {
         this.update();
+      }
+      const editor = this.$refs.tiptap.editor;
+      if (!editor.focused) {
+        editor.setContent(val, false);
       }
     },
   },

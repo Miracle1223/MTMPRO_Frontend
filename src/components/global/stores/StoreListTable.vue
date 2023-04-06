@@ -76,6 +76,7 @@
                 class="d-flex ml-auto"
                 depressed
                 @click="$refs.modal.open()"
+                dark
               >
                 <v-icon left size="18">mdi-rocket-launch</v-icon>New
                 Account</v-btn
@@ -85,12 +86,12 @@
 
           <template v-slot:[`item.action`]="{ item }">
             <div class="float-right">
-              <v-btn small depressed @click="editManu(item)" class="mr-2">
-                <v-icon left size="15" color="grey darken-1"> mdi-cog </v-icon>
+              <v-btn small elevation="1" @click="editManu(item)" class="mr-2">
+                <v-icon left size="13"> mdi-cog </v-icon>
                 Settings
               </v-btn>
-              <v-btn small depressed @click="navToStore(item)">
-                <v-icon small left color="grey darken-1"> mdi-login </v-icon>
+              <v-btn small elevation="1" @click="navToStore(item)">
+                <v-icon small left> mdi-login </v-icon>
                 Manage
               </v-btn>
             </div>

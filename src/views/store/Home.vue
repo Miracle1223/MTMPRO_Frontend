@@ -64,7 +64,7 @@
         </div>
       </v-col></v-row
     > -->
-    <v-card-title class="title headline pb-0"
+    <v-card-title class="headline pb-0"
       >Good {{ timeOfDay }},
       {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}</v-card-title
     >
@@ -72,7 +72,7 @@
     <v-row class="mt-3">
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
-          <v-card-title class="title">
+          <v-card-title>
             Recent Orders
             <!-- <v-icon size="17" color="grey" class="ml-2" style="margin-top:3px">mdi-information-outline-outline</v-icon> -->
           </v-card-title>
@@ -115,7 +115,7 @@
         <v-card outlined>
           <v-row no-gutters>
             <v-col md="8" sm="8">
-              <v-card-title class="title"
+              <v-card-title
                 >Issues
                 <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
@@ -174,7 +174,7 @@
         <v-card outlined>
           <v-row no-gutters>
             <v-col md="12" sm="12">
-              <v-card-title class="title"
+              <v-card-title
                 >Garments Not Submitted
                 <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
@@ -226,7 +226,7 @@
         <v-card outlined>
           <v-row no-gutters>
             <v-col md="8" sm="8">
-              <v-card-title class="title"
+              <v-card-title
                 >Rush Garments
                 <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
@@ -289,7 +289,7 @@
         <v-card outlined>
           <v-row no-gutters>
             <v-col md="8" sm="8">
-              <v-card-title class="title"
+              <v-card-title
                 >Upcoming Customer Need-by Date
                 <v-tooltip top max-width="200">
                   <template v-slot:activator="{ on }">
@@ -473,8 +473,8 @@ export default {
       headersStatuses: [{ text: "Status", value: "garmentStatus.name" }],
       headersrecentOrders: [
         { text: "Date", value: "created" },
-        { text: "Clothier", value: "createdBy" },
-        { text: "Client", value: "user" },
+        { text: "Sales Rep", value: "createdBy" },
+        { text: "Customer", value: "user" },
         { text: "Garments", value: "garments" },
 
         {
@@ -487,7 +487,7 @@ export default {
       ],
       headersUnsubmitted: [
         { text: "Date", value: "created" },
-        { text: "Clothier", value: "Customer" },
+        { text: "Customer", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
         {
@@ -501,7 +501,7 @@ export default {
       headersrushArrivals: [
         // { text: "Date", value: "created" },
         { text: "Need By", value: "expected_by" },
-        { text: "Client", value: "Customer" },
+        { text: "Customer", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber" },
         {
@@ -514,7 +514,7 @@ export default {
       ],
       headersexpectedArrivals: [
         { text: "Need By", value: "expected_by" },
-        { text: "Client", value: "Customer" },
+        { text: "Customer", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber" },
         {
@@ -527,7 +527,7 @@ export default {
       ],
       headersissues: [
         { text: "Age", value: "status_date" },
-        { text: "Client", value: "customer" },
+        { text: "Customer", value: "customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Note", value: "note", width: "230px" },
         {

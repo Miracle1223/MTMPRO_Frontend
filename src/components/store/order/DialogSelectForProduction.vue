@@ -3,26 +3,48 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="650"
+    max-width="800"
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card>
-      <v-card-title class="title justify-space-between"
-        >Select Garments for Production
-        <v-btn icon @click="cancel" small class="ml-3 grey lighten-4">
+    <v-card class="pa-1">
+      <v-card-title class="justify-space-between"
+        >Send to Production
+        <v-btn icon @click="cancel" small class="ml-3">
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
+      <!-- Top of Card -->
 
-      <!-- Errors -->
-      <div>
-        <v-card-text class="py-0 my-0 mb-2" v-if="hasError">
-          <div class="rounded pt-3 pb-0 px-5 d-flex notice-alert">
+      <div class="px-6">
+        <!-- Errors -->
+        <v-card-text
+          class="my-0 mb-2 notice-error notice--text"
+          v-if="hasError"
+        >
+          <!-- Settings Errors -->
+          <div v-if="hasError1" class="d-flex flex-row">
             <div>
-              <v-icon size="17" class="mr-3">mdi-alert-circle</v-icon>
+              <v-icon size="22" class="mr-3" color="error lighten-1"
+                >mdi-cog-box</v-icon
+              >
             </div>
             <div>
+              <!-- Fabric Reply Missing Emails -->
+              <p v-if="isPOEnabled && !storeReplyEmail">
+                The reply email for fabric purchase orders is missing in the
+                settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=fabric_pos"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  >
+                </span>
+              </p>
+              <!-- Garment Mfr Missing Emails -->
               <p
                 v-if="
                   !companyMails ||
@@ -32,10 +54,33 @@
                   )
                 "
               >
-                Email recipient(s) for garment orders need to be added in
-                Manufacturer settings.
+                Email addresses for sending garment orders are missing in the
+                settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=manufacturers"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
+                >
               </p>
-              <p v-if="isPOEnabled && !storeReplyEmail">Missing reply email</p>
+              <!-- Garment Missing Return Email -->
+              <p v-if="!companyMails">
+                The reply email for sending orders to manufacturers is missing
+                in the settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=manufacturers"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
+                >
+              </p>
+              <!-- Missing Mfr Shipping Info -->
               <p
                 v-if="
                   isPOEnabled &&
@@ -44,200 +89,197 @@
                   )
                 "
               >
-                Shipping information for the manufacturer needs to be added in
-                the Fabric Order settings.
+                Missing shipping information for
+                {{ missingShippingInformationManufs.join(", ") }}
+                for fabric orders in the settings.
+                <span v-if="!$auth.isStoreUser">
+                  <router-link
+                    to="/admin-settings?tab=fabric_pos"
+                    target="_blank"
+                    >Go to settings</router-link
+                  ><v-icon size="16" color="grey" class="ml-1"
+                    >mdi-open-in-new</v-icon
+                  ></span
+                >
                 <!-- Add shipping information -->
-              </p>
-              <p
-                v-if="
-                  isPOEnabled &&
-                  !submitOrderData.every((item) => hasFabricInfo(item))
-                "
-              >
-                Missing fabric information. <b>Fabric Source</b>,
-                <b>Fabric #</b>, and <b>Quantity</b> are required.
-              </p>
-              <p v-if="!companyMails">
-                To enable this feature, an administrator must enter a return
-                email address for submitted orders.
               </p>
             </div>
           </div>
-        </v-card-text>
-      </div>
-      <!-- End Errors -->
 
-      <v-card-text class="scrollable pt-0 px-7 custom-scroll">
-        <div
-          class="w-100 d-flex justify-end pr-1 align-end"
-          style="margin-bottom: -18px"
-        >
+          <!-- Missing Fabric Info -->
+          <div
+            v-if="
+              isPOEnabled &&
+              !submitOrderData.every((item) => hasFabricInfo(item))
+            "
+            class="d-flex flex-row"
+          >
+            <div>
+              <v-icon size="22" class="mr-3" color="error lighten-1"
+                >mdi-close-box</v-icon
+              >
+            </div>
+
+            <div>
+              <div class="mb-1">
+                {{ getTotalFabricIssue() }} fabrics are missing information.
+                'Supplier', 'Fabric #', and 'Length' fields are required to send
+                fabric purchase orders. Please ensure all values are filled.
+              </div>
+            </div>
+          </div>
+        </v-card-text>
+        <!-- sticky checkbox headers -->
+        <div class="d-flex flex-row pt-4 ml-n3 pb-1">
           <div
             style="
-              max-width: 64px;
-              margin-right: 6px;
-              font-size: 0.8rem;
-              line-height: 1.1rem;
+              max-width: 60px;
+              font-size: 0.73rem;
+              line-height: 1rem;
+              letter-spacing: 0.02rem;
               text-align: center;
               color: #333;
-              margin-bottom: -6px;
+              font-weight: 600;
             "
           >
-            Submit Garment
+            SUBMIT GARMENT
           </div>
           <div
             v-if="isPOEnabled"
             style="
-              max-width: 64px;
-              font-size: 0.8rem;
-              line-height: 1.1rem;
+              max-width: 60px;
+              font-size: 0.73rem;
+              line-height: 1rem;
+              letter-spacing: 0.02rem;
               text-align: center;
               color: #333;
-              margin-bottom: -6px;
+              font-weight: 600;
             "
           >
-            Order Fabric
+            ORDER FABRIC
           </div>
         </div>
+      </div>
+
+      <v-card-text
+        class="scrollable pt-0 pl-6 custom-scroll"
+        style="max-width: calc(100% - 10px)"
+      >
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
-          class="action-icon"
+          class="pb-6 mt-n3"
           :headers="headers"
           :items="submitOrderData"
           :sort-desc="[false, false]"
           :sort-by="['manufacturer.name', 'garmentTypeName']"
           multi-sort
           :loading="false"
-          no-data-text="There are no garments on this order. To get started, click 'Add Garments' on your order."
+          no-data-text="There are no garments on this order. To get started, click 'Add Garments' on the order."
           :items-per-page="-1"
           hide-default-footer
           group-by="manufacturer.name"
           :group-desc="false"
           @click:row="(item) => selectItemBoth(item, 'Table')"
+          show-expand
+          :expanded="expanded"
         >
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
-            <td colspan="7">
-              <v-card-subtitle
-                class="pa-0 pl-1 caps d-flex justify-space-between"
-              >
-                <div style="position: relative; bottom: -16px">
-                  <span v-if="items[0].manufacturer.showDisplayName">{{
-                    items[0].manufacturer.showDisplayName
-                  }}</span>
-                  <span v-else>{{ group }}</span>
-                </div>
-
-                <!-- Check All Checkboxes -->
+            <td colspan="7" style="padding: 0 !important">
+              <div class="h-100 d-flex flex-row align-end">
                 <div
-                  class="d-flex align-center justify-space-between"
-                  style="position: relative; bottom: -16px"
+                  id="selector"
+                  class="row-selector d-flex flex-row align-end lighten-3 w-100 cursor-pointer"
+                  @click.prevent="handleClickGroup(group)"
                 >
-                  <div style="width: 68px">
+                  <!-- All Garments Checkbox -->
+                  <v-checkbox
+                    :ref="`checkbox${group}1`"
+                    v-model="headerCheckbox"
+                    color="grey darken-3"
+                    class="select-all"
+                    style="margin-right: 12px"
+                    :value="group"
+                    hide-details
+                    :ripple="false"
+                    :on-icon="'mdi-checkbox-multiple-marked'"
+                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                    :disabled="
+                      !companyMails || !availableManufMails.includes(group)
+                    "
+                    @click="handleCheckbox"
+                  ></v-checkbox>
+                  <!-- All Fabric Checkbox -->
+                  <div v-if="isPOEnabled">
                     <v-checkbox
-                      v-model="headerCheckbox"
+                      :ref="`checkbox${group}2`"
+                      v-model="headerCheckboxPO"
                       color="grey darken-3"
+                      class="select-all"
                       :value="group"
                       hide-details
                       :ripple="false"
                       :on-icon="'mdi-checkbox-multiple-marked'"
                       :off-icon="'mdi-checkbox-multiple-blank-outline'"
                       :disabled="
-                        !companyMails || !availableManufMails.includes(group)
+                        !companyMails ||
+                        !availableManufMails.includes(group) ||
+                        items.every((item) => !hasEmails(item)) ||
+                        items.every(
+                          (item) => !hasShippingInfo(item.manufacturer.id)
+                        ) ||
+                        items.every((item) => !hasFabricInfo(item)) ||
+                        !storeReplyEmail
                       "
+                      @click="handleCheckbox"
                     ></v-checkbox>
                   </div>
-                  <template v-if="isPOEnabled">
-                    <div style="width: 42px">
-                      <v-checkbox
-                        v-model="headerCheckboxPO"
-                        color="grey darken-3"
-                        :value="group"
-                        hide-details
-                        :ripple="false"
-                        :on-icon="'mdi-checkbox-multiple-marked'"
-                        :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                        :disabled="
-                          !companyMails ||
-                          !availableManufMails.includes(group) ||
-                          items.every((item) => !hasEmails(item)) ||
-                          items.every(
-                            (item) => !hasShippingInfo(item.manufacturer.id)
-                          ) ||
-                          items.every((item) => !hasFabricInfo(item)) ||
-                          !storeReplyEmail
-                        "
-                      ></v-checkbox>
-                    </div>
-                  </template>
+                  <v-card-subtitle class="caps px-0 ml-3 pt-5 pb-2">
+                    <span v-if="items[0].manufacturer.showDisplayName">{{
+                      items[0].manufacturer.showDisplayName
+                    }}</span>
+                    <span v-else>{{ group }}</span>
+                  </v-card-subtitle>
                 </div>
-              </v-card-subtitle>
+              </div>
             </td>
           </template>
-          <!-- Fabric Image -->
-          <template v-slot:[`item.fabricImage`]="{ item }">
-            <td>
-              <v-avatar
-                tile
-                size="50"
-                color="grey"
-                class="pr-1 swatch"
-                style="margin: 1px 0"
-              >
-                <img
-                  v-if="!item.garmentImage"
-                  src="../../../assets/imgs/fabric_bg.png"
-                  class="img_placeholder"
-                />
-                <img v-else :src="Image(item.garmentImage)" />
-                <v-icon size="24" class="no-image" v-if="!item.garmentImage"
-                  >mdi-image-remove</v-icon
-                ></v-avatar
-              >
-            </td>
-          </template>
-
-          <template v-slot:[`item.garmentNumber`]="{ item }">
-            <span>{{ item.garmentNumber }}</span>
-          </template>
-
-          <!-- Fabrics Info -->
-          <template v-slot:[`item.fabricDetails`]="{ item }">
-            <div class="d-flex flex-column">
-              <div>
-                <span> {{ item.fabric_source }}</span>
-                <span v-if="item.fabric_number" class="ml-1"
-                  >#{{ item.fabric_number }}</span
-                ><span>{{ item.fabric_quantity }}</span>
-              </div>
-              <div v-if="item.fabric_source2">
-                <span> {{ item.fabric_source2 }}</span>
-                <span v-if="item.fabric_number2" class="ml-1"
-                  >#{{ item.fabric_number2 }}</span
-                >
-              </div>
-            </div>
-          </template>
-
           <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
-            <div class="d-flex align-center justify-end">
-              <div class="d-flex" style="margin-right: 20px">
-                <v-icon
-                  color="error"
-                  size="20"
-                  style="margin-right: 28px"
+            <div class="d-flex align-center">
+              <!-- Garment Checkbox -->
+              <div style="margin-right: 15px">
+                <!-- Garment Error -->
+                <div
                   v-if="
                     !companyMails ||
                     !availableManufMails.includes(item.manufacturer.name)
                   "
                 >
-                  mdi-alert-circle
-                </v-icon>
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span v-if="!companyMails"
+                      >The reply email for order sending is missing in the
+                      settings.</span
+                    >
+                    <span v-else
+                      >The manufacturer email is missing in the settings.</span
+                    >
+                  </v-tooltip>
+                </div>
+                <!-- checkbox -->
                 <v-simple-checkbox
                   v-model="item.action"
-                  style="margin-right: 16px"
+                  style="margin-right: 8px"
                   color="grey darken-3"
                   value
                   hide-details
@@ -246,38 +288,201 @@
                   v-else
                 ></v-simple-checkbox>
               </div>
-              <div class="d-flex" style="margin-right: 2px" v-if="isPOEnabled">
-                <div
-                  v-if="isInStock(item)"
-                  style="margin: 0 4px 0 -10px"
-                  class="font-italic grey--text grey--darken-1"
-                >
-                  In-Stock
-                </div>
-                <div v-else-if="!hasShippingInfo(item.manufacturer.id)">
-                  <v-icon color="error" size="20" style="margin-right: 20px"
-                    >mdi-alert-circle</v-icon
+              <!-- Fabric Checkbox -->
+              <div v-if="isPOEnabled">
+                <!-- No fabric -->
+                <div v-if="!item.fabric_source_id && !item.fabric_source_id2">
+                  <v-icon
+                    size="20"
+                    color="grey lighten-2"
+                    v-on="{ ...onTooltip }"
+                    class="cursor-default"
+                    style="padding-left: 2px"
+                    >mdi-minus-box</v-icon
                   >
                 </div>
-                <div v-else>
-                  <v-tooltip bottom nudge-top="10" v-if="!hasEmails(item)">
+                <!-- In stock -->
+                <div v-else-if="isInStock(item)">
+                  <v-tooltip bottom max-width="150">
                     <template v-slot:activator="{ on: onTooltip }">
-                      <v-simple-checkbox
-                        v-model="item.action_po"
-                        color="grey darken-3"
-                        value
-                        hide-details
-                        :ripple="false"
-                        @click.prevent="selectItemPO(item, 'Checkbox')"
+                      <v-icon
+                        size="20"
+                        color="grey lighten-2"
                         v-on="{ ...onTooltip }"
-                        :disabled="true"
-                        style="margin-right: 8px"
-                      ></v-simple-checkbox>
+                        class="cursor-default"
+                        style="padding-left: 2px"
+                        >mdi-cancel</v-icon
+                      >
                     </template>
-                    <span>Missing Fabric Source Email</span>
+                    In-Stock fabric. No order required.</v-tooltip
+                  >
+                </div>
+                <!-- Missing Manuf Shipping Info -->
+                <div
+                  v-else-if="
+                    !hasShippingInfo(item.manufacturer.id) &&
+                    (!isInStock(item) || !hasFabricInfo(item))
+                  "
+                >
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        style="padding-left: 2px"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span
+                      >Missing manufacturer shipping address for
+                      {{ item.manufacturer.showDisplayName }}. Please add a
+                      shipping address in Admin Settings.
+                    </span>
                   </v-tooltip>
+                </div>
+                <!-- Missing Supplier Email -->
+                <div
+                  v-else-if="
+                    !hasEmails(item) &&
+                    (!isInStock(item) || !hasFabricInfo(item))
+                  "
+                >
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        style="padding-left: 2px"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span>
+                      {{ item.manufacturer.showDisplayName }}
+                      is missing an email address to send purchase orders.
+                      Please add and email address in Admin Settings.
+                    </span>
+                  </v-tooltip>
+                </div>
+                <!-- Missing Fabric Supplier Email -->
+                <div
+                  v-else-if="
+                    !storeReplyEmail &&
+                    (!isInStock(item) || !hasFabricInfo(item))
+                  "
+                >
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        style="padding-left: 2px"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span>The reply address is missing in the settings.</span>
+                  </v-tooltip>
+                </div>
+
+                <div v-else-if="!hasFabricInfo(item)">
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        style="padding-left: 2px"
+                        >mdi-close-box</v-icon
+                      >
+                    </template>
+                    <div
+                      v-show="
+                        !item.fabric_source_id ||
+                        !item.fabric_number ||
+                        (!item.fabric_length && !item.is_stock_1)
+                      "
+                    >
+                      <span
+                        v-show="
+                          item.fabric_source_id2 ||
+                          item.fabric_number2 ||
+                          item.fabric_length2
+                        "
+                        >Fabric 1 is missing&nbsp;</span
+                      >
+                      <span
+                        v-show="
+                          !item.fabric_source_id2 &&
+                          !item.fabric_number2 &&
+                          !item.fabric_length2
+                        "
+                        >Missing&nbsp;</span
+                      >
+                      <span v-show="!item.fabric_source_id">Supplier</span
+                      ><span v-show="!item.fabric_number"
+                        ><span v-show="!item.fabric_source_id">,</span
+                        >&nbsp;Fabric #</span
+                      ><span v-show="!item.fabric_length"
+                        ><span
+                          v-show="!item.fabric_number || !item.fabric_source_id"
+                        >
+                          &nbsp;and&nbsp;</span
+                        >Length</span
+                      >
+                    </div>
+                    <!-- Fabric 2 -->
+                    <div
+                      v-show="
+                        !(
+                          !item.fabric_source_id2 &&
+                          !item.fabric_number2 &&
+                          !item.fabric_length2
+                        ) &&
+                        (!item.fabric_source_id2 ||
+                          !item.fabric_number2 ||
+                          (!item.fabric_length2 && !item.is_stock_2))
+                      "
+                      :class="
+                        !item.fabric_source_id ||
+                        !item.fabric_number ||
+                        (!item.fabric_length && !item.is_stock_1)
+                          ? 'mt-2'
+                          : ''
+                      "
+                    >
+                      Fabric 2 is missing&nbsp;
+                      <span
+                        v-show="
+                          !item.fabric_source_id2 &&
+                          !item.fabric_number2 &&
+                          !item.fabric_length2
+                        "
+                        >Missing&nbsp;</span
+                      >
+                      <span v-show="!item.fabric_source_id2">Supplier</span
+                      ><span v-show="!item.fabric_number2"
+                        ><span v-show="!item.fabric_source_id2">,</span
+                        >&nbsp;Fabric #</span
+                      ><span v-show="!item.fabric_length2"
+                        ><span
+                          v-show="
+                            !item.fabric_number2 || !item.fabric_source_id2
+                          "
+                          >&nbsp;and&nbsp;</span
+                        >Length</span
+                      >
+                    </div>
+                  </v-tooltip>
+                </div>
+                <div v-else>
+                  <!-- Checkbox -->
                   <v-simple-checkbox
-                    style="margin-right: 8px"
                     v-model="item.action_po"
                     color="grey darken-3"
                     value
@@ -287,42 +492,138 @@
                     :disabled="
                       !companyMails ||
                       !availableManufMails.includes(item.manufacturer.name) ||
-                      !hasShippingInfo(item.manufacturer.id) ||
-                      !storeReplyEmail ||
-                      !hasFabricInfo(item)
+                      !hasShippingInfo(item.manufacturer.id)
                     "
-                    v-else
                   ></v-simple-checkbox>
                 </div>
               </div>
             </div>
           </template>
+          <!-- Garment Number -->
+          <template v-slot:[`item.garmentNumber`]="{ item }">
+            <div v-if="item.garmentNumber">#{{ item.garmentNumber }}</div>
+            <div v-else class="grey--text font-italic">No Garment #</div>
+          </template>
+          <!-- Fabric Image -->
+          <template v-slot:[`item.fabricImage`]="{ item }">
+            <div class="d-flex flex-row justify-end">
+              <v-avatar
+                tile
+                size="33"
+                class="my-2 swatch rounded"
+                :class="{ 'top-swatch': item.fabric_image2 }"
+                v-if="item.garmentImage"
+              >
+                <img :src="Image(item.garmentImage)" />
+              </v-avatar>
+              <v-avatar
+                tile
+                v-if="item.fabric_image2"
+                size="33"
+                class="my-2 swatch rounded"
+              >
+                <img :src="Image(item.fabric_image2)" />
+              </v-avatar></div
+          ></template>
+          <!-- Fabrics Info -->
+          <template v-slot:[`item.fabricDetails`]="{ item }">
+            <div class="d-flex flex-column">
+              <div class="w-100">
+                <span> {{ item.fabric_source }}</span>
+                <span
+                  v-if="item.fabric_number"
+                  :class="{ 'ml-1': item.fabric_source }"
+                  >{{ item.fabric_number }}</span
+                ><span>{{ item.fabric_quantity }}</span>
+              </div>
+              <div class="w-100">
+                <span> {{ item.fabric_source2 }}</span>
+                <span v-if="item.fabric_number2" class="ml-1">{{
+                  item.fabric_number2
+                }}</span>
+              </div>
+            </div>
+            <div
+              v-if="
+                !item.fabric_source &&
+                !item.fabric_number &&
+                !item.fabric_source2 &&
+                !item.fabric_number2
+              "
+            >
+              <span class="grey--text font-italic">No Fabric</span>
+            </div>
+          </template>
+          <!-- Expand Content -->
+          <template v-slot:expanded-item="{ headers, item }">
+            <td :colspan="headers.length">
+              <div
+                v-if="item.submittedDate"
+                class="expand-wrapper"
+                style="
+                  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+                  margin-top: -1px;
+                  margin-bottom: -1px;
+                "
+              >
+                <div style="height: 1px" class="blue darken-2"></div>
+                <v-card-text
+                  class="pl-2 d-flex flex-row notice--text"
+                  style="padding-top: 10px; padding-bottom: 10px"
+                >
+                  <div class="mt-n1" style="padding-left: 6px">
+                    <v-icon size="21" color="blue darken-2"
+                      >mdi-arrow-right-bottom</v-icon
+                    >
+                  </div>
+                  <div class="ml-2">
+                    This garment was previously submitted on
+                    {{ item.submittedDate | filteredDate1 }}
+                    <!-- Fabric 1 [was ordered on XX/XX/XX PO #YYY] or [is pending] and Fabric
+                    2 [ was ordered on x/x/xx PO# YYY] OR [is pending]. -->
+                  </div>
+                </v-card-text>
+              </div>
+            </td>
+          </template>
         </v-data-table>
       </v-card-text>
-      <!-- <v-divider></v-divider> -->
-      <!-- Lower Section -->
-      <!-- <v-sheet class="px-6 pt-5 pb-5">
-        <v-checkbox
-          class="confirm-checkbox"
-          hide-details
-          :disabled="!selectedCount && !selectedCountPO"
-          v-model="toggleBtn"
-          color="success"
-          label="The selected garments are ready for production"
-        ></v-checkbox>
-      </v-sheet> -->
-      <v-card-actions class="pt-5 pb-7">
-        <v-spacer></v-spacer>
+
+      <div>
+        <v-card-text class="pt-0 pb-2 d-flex flex-row justify-center">
+          <!-- Count Garments -->
+
+          <div
+            class="grey--text mr-4"
+            :class="selectedCount == 0 ? 'text--lighten-1' : 'text--darken-3'"
+          >
+            <span class="font-weight-bold"
+              >{{ selectedCount }} out of {{ submitOrderData.length }}</span
+            >
+            garments selected
+          </div>
+          <!-- Count Fabrics -->
+          <div
+            class="grey--text ml-4"
+            :class="selectedCountPO == 0 ? 'text--lighten-1' : 'text--darken-3'"
+          >
+            <span class="font-weight-bold"
+              >{{ selectedCountPO }} out of {{ totalFabricPO }}</span
+            >
+            fabrics selected
+          </div></v-card-text
+        >
+      </div>
+      <v-card-actions class="pt-0 pb-7">
         <v-btn
           class="px-3 submit-button"
           :class="$vuetify.breakpoint.xsOnly ? 'mobile' : ''"
-          color="success"
           @click="continueSending()"
           :disabled="!selectedCount && !selectedCountPO"
           block
           large
           depressed
-          style="transition: all 0.5s ease"
+          color="success"
         >
           <div
             :class="
@@ -333,29 +634,32 @@
           >
             <!-- :disabled="disableBtn" -->
             <div
+              v-if="selectedCount > 0"
               class="d-flex align-center"
               :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
             >
-              Submit garments for production
-              <span class="item-count d-flex">{{ selectedCount }}</span>
+              Submit Garments<span
+                v-if="selectedCountPO == 0 && selectedCount > 0"
+                >&nbsp;Only</span
+              >
+              <!-- <span class="item-count d-flex">{{ selectedCount }}</span> -->
             </div>
-
-            <template v-if="isPOEnabled">
-              <div
-                class="d-flex align-center"
-                :class="$vuetify.breakpoint.xsOnly ? 'justify-center py-1' : ''"
+            <div v-if="selectedCountPO > 0 && selectedCount > 0">
+              &nbsp;and&nbsp;
+            </div>
+            <div
+              v-if="isPOEnabled && selectedCountPO > 0"
+              class="d-flex align-center"
+              :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
+            >
+              Order Fabrics
+              <span v-if="selectedCountPO > 0 && selectedCount == 0"
+                >&nbsp;Only</span
               >
-                <v-icon class="px-5" size="17">mdi-plus</v-icon>
-              </div>
-
-              <div
-                class="d-flex align-center"
-                :class="$vuetify.breakpoint.xsOnly ? 'x justify-center' : ''"
-              >
-                Add fabrics to fabric orders
-                <span class="item-count d-flex">{{ selectedCountPO }}</span>
-              </div>
-            </template>
+            </div>
+            <div v-if="selectedCount == 0 && selectedCountPO == 0">
+              Please make a selection
+            </div>
           </div>
         </v-btn>
       </v-card-actions>
@@ -368,6 +672,7 @@
 import OrderConfirmationModal from "./DialogOrderConfirmation.vue";
 import { mapGetters } from "vuex";
 import { filters, isNotNullish } from "@/utils/utils";
+import _ from "lodash";
 
 export default {
   components: { OrderConfirmationModal },
@@ -391,41 +696,34 @@ export default {
       headers: [
         {
           text: "",
-          value: "fabricImage",
+          value: "action",
           sortable: false,
+          width: "1%",
         },
         {
           text: "",
           value: "garmentTypeName",
           sortable: false,
+          width: "30%",
         },
         {
           text: "",
-          value: "garmentNumber",
+          value: "fabricImage",
           sortable: false,
+          width: "1%",
+          align: "right",
         },
         {
           text: "",
           value: "fabricDetails",
           sortable: false,
+          width: "300px",
         },
-        // {
-        //   text: "",
-        //   value: "fabric_source",
-        //   sortable: false,
-        //   align: " d-none d-sm-table-cell",
-        // },
-        // {
-        //   text: "",
-        //   value: "fabric_number",
-        //   sortable: false,
-        //   align: " d-none d-sm-table-cell",
-        // },
         {
           text: "",
-          value: "action",
+          value: "garmentNumber",
           sortable: false,
-          align: "right",
+          width: "30%",
         },
       ],
       headerCheckbox: [],
@@ -895,17 +1193,44 @@ export default {
       let firstFabric =
         isNotNullish(item.fabric_source_id) &&
         !!item.fabric_number &&
-        (isNotNullish(item.fabric_length) || item.is_stock_1);
+        (item.fabric_length || item.is_stock_1);
       let secondFabric =
         isNotNullish(item.fabric_source_id2) &&
         !!item.fabric_number2 &&
-        (isNotNullish(item.fabric_length2) || item.is_stock_2);
-
+        (item.fabric_length2 || item.is_stock_2);
       if (item.fabric_source_id2) {
         return firstFabric && secondFabric;
       } else {
         return firstFabric;
       }
+    },
+    countFabricIssue(item) {
+      let firstFabric =
+        (isNotNullish(item.fabric_source_id) &&
+          !!item.fabric_number &&
+          item.fabric_length) ||
+        item.is_stock_1;
+      let secondFabric =
+        (isNotNullish(item.fabric_source_id2) &&
+          !!item.fabric_number2 &&
+          item.fabric_length2) ||
+        item.is_stock_2;
+      let count = 0;
+      if (item.fabric_source_id) {
+        count = firstFabric == false;
+      }
+      if (item.fabric_source_id2) {
+        return count + (secondFabric == false);
+      } else {
+        return count;
+      }
+    },
+    getTotalFabricIssue() {
+      let total = 0;
+      this.submitOrderData.forEach((item) => {
+        total += this.countFabricIssue(item);
+      });
+      return total;
     },
     getPOEnabled(item) {
       if (!this.hasShippingInfo(item.manufacturer.id)) {
@@ -932,6 +1257,19 @@ export default {
         return item.is_stock_1;
       }
       return item.is_stock_1 && item.is_stock_2;
+    },
+    handleClickGroup(group) {
+      if (this.$refs[`checkbox${group}1`]) {
+        this.$refs[`checkbox${group}1`].onClick();
+      }
+      if (this.$refs[`checkbox${group}2`]) {
+        this.$refs[`checkbox${group}2`].onClick();
+      }
+    },
+    handleCheckbox(e) {
+      if (e) {
+        e.stopPropagation();
+      }
     },
   },
   watch: {
@@ -981,6 +1319,15 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isPOEnabled", "store"]),
+    expanded() {
+      return this.submitOrderData.filter((el) => el.submittedDate);
+    },
+    missingShippingInformationManufs() {
+      const v = this.submitOrderData
+        .filter((item) => !this.hasShippingInfo(item.manufacturer.id))
+        .map((item) => item.manufacturer.showDisplayName);
+      return _.uniq(v);
+    },
     storeReplyEmail() {
       return this.store ? this.store.replyEmail : "";
     },
@@ -1003,6 +1350,18 @@ export default {
         filteredArray = this.submitOrderData.filter((el) => el.action_po);
       }
       filteredArray.forEach((el) => {
+        if (!el.is_stock_1 && el.fabric_source_id) {
+          totalCount++;
+        }
+        if (!el.is_stock_2 && el.fabric_source_id2) {
+          totalCount++;
+        }
+      });
+      return totalCount;
+    },
+    totalFabricPO() {
+      let totalCount = 0;
+      this.submitOrderData.forEach((el) => {
         if (!el.is_stock_1 && el.fabric_source_id) {
           totalCount++;
         }
@@ -1040,6 +1399,28 @@ export default {
       }
       return false;
     },
+    hasError1() {
+      if (
+        !this.companyMails ||
+        this.submitOrderData.some(
+          (item) => !this.availableManufMails.includes(item.manufacturer.name)
+        )
+      ) {
+        return true;
+      }
+      if (this.isPOEnabled && !this.storeReplyEmail) {
+        return true;
+      }
+      if (
+        this.isPOEnabled &&
+        !this.submitOrderData.every((item) =>
+          this.hasShippingInfo(item.manufacturer.id)
+        )
+      ) {
+        return true;
+      }
+      return false;
+    },
   },
   filters,
 };
@@ -1047,6 +1428,11 @@ export default {
 
 <style scoped lang="scss">
 .submit-button::v-deep {
+  border: none !important;
+
+  &:not(.v-btn--disabled) * {
+    color: white !important;
+  }
   &.mobile {
     height: fit-content;
     padding: 9px 0 10px;
@@ -1054,7 +1440,8 @@ export default {
   .v-btn__content {
     z-index: 1;
   }
-  &::after {
+  &:not(.v-btn--disabled)::before,
+  &:not(.v-btn--disabled):hover::before {
     content: "";
     position: absolute;
     background-image: linear-gradient(
@@ -1062,15 +1449,26 @@ export default {
       rgba(139, 188, 174, 1) 0%,
       rgba(61, 125, 108, 1) 100%
     ) !important;
-    opacity: 0;
-    transition: opacity 0.3s linear;
+    opacity: 1;
+    // transition: opacity 0.3s linear;
     top: 0;
     right: 0;
     bottom: 0;
     left: 0;
+
     border-radius: $btn-border-radius;
     // animation: gradient 5s ease infinite;
     // background-size: 400% 100%;
+  }
+  &:hover::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: white;
+    opacity: 0.08 !important;
   }
 
   &.success {
@@ -1080,32 +1478,8 @@ export default {
     }
   }
 }
-// @keyframes gradient {
-// 	0% {
-// 		background-position: 0% 50%;
-// 	}
-// 	50% {
-// 		background-position: 100% 50%;
-// 	}
-// 	100% {
-// 		background-position: 0% 50%;
-// 	}
-// }
 .notice-info i {
   margin: auto;
-}
-
-.img_placeholder {
-  right: 0px;
-  position: absolute;
-  width: 100%;
-  image-rendering: -webkit-optimize-contrast;
-}
-
-.no-image::v-deep {
-  position: absolute;
-  left: 2px;
-  opacity: 0.3;
 }
 .confirm-checkbox::v-deep .v-icon {
   &::before,
@@ -1113,9 +1487,20 @@ export default {
     font-size: 20px;
   }
 }
-// .v-simple-checkbox::v-deep .mdi-checkbox-blank-outline {
-//   opacity: 0.6;
-// }
+
+// adjust height of check all
+.select-all::v-deep {
+  padding-left: 6px;
+  padding-right: 6px;
+  .v-input--selection-controls__input {
+    margin-bottom: 8px !important;
+  }
+
+  &.v-input--is-disabled {
+    color: rgba(0, 0, 0, 0.06);
+  }
+}
+
 .v-data-table::v-deep {
   table {
     // table-layout: fixed;
@@ -1130,27 +1515,73 @@ export default {
   .v-data-table-header__sort-badge {
     display: none;
   }
-  tbody tr:not(.v-row-group__header) {
-    cursor: pointer;
-  }
   .v-row-group__header {
     background: none !important;
     td {
-      height: 80px !important;
+      height: 68px !important;
+
+      .row-selector:hover {
+        background: $hover-row-background-color !important;
+      }
+    }
+    // &:first-of-type {
+    //   td {
+    //     height: 40px !important;
+    //   }
+    // }
+  }
+  tr:not(.v-data-table__expanded__content):not(.v-row-group__header) {
+    cursor: pointer;
+    //expand row
+    td:first-of-type {
+      display: none;
+    }
+    // checkboxes
+    td:nth-of-type(2) {
+      width: 1%;
+    }
+    // garment type
+    td:nth-of-type(3) {
+      width: 20%;
+    }
+    // fabric images
+    td:nth-of-type(4) {
+      width: fit-content;
+      max-width: 82px;
+    }
+    // fabric images
+    td:nth-of-type(5) {
+      width: 36%;
+    }
+    // garment #
+    td:last-of-type {
+      width: 25% !important;
     }
   }
-  td,
-  th,
-  tr {
-    padding: 0px !important;
+  tr.v-data-table__expanded__content {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    background: $notice-background-blue;
+
+    td {
+      padding: 0 !important;
+    }
+    // position: relative;
+    .expand-wrapper {
+      position: relative;
+      &::before {
+        content: "";
+        width: 100%;
+        height: 16px;
+        // background: linear-gradient(
+        //   180deg,
+        //   rgba(0, 0, 0, 0.5) 0%,
+        //   rgba(255, 255, 255, 0) 100%
+        // );
+
+        position: absolute;
+      }
+    }
   }
-  td:first-of-type {
-    width: 66px !important;
-    padding-left: 0 !important;
-  }
-}
-.v-input::v-deep {
-  margin-top: 0px;
-  padding-top: 0px;
 }
 </style>
