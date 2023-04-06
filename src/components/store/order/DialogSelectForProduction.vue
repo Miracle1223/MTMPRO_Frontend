@@ -89,9 +89,10 @@
                   )
                 "
               >
-                Missing shipping information for
+                {{ missingShippingInformationManufs.length }}Purchase orders
+                shipping information for
                 {{ missingShippingInformationManufs.join(", ") }}
-                for fabric orders in the settings.
+                is missing for in the settings.
                 <span v-if="!$auth.isStoreUser">
                   <router-link
                     to="/admin-settings?tab=fabric_pos"
@@ -110,7 +111,8 @@
           <div
             v-if="
               isPOEnabled &&
-              !submitOrderData.every((item) => hasFabricInfo(item))
+              !submitOrderData.every((item) => hasFabricInfo(item)) &&
+              getTotalFabricIssue() > 0
             "
             class="d-flex flex-row"
           >
@@ -604,6 +606,7 @@
           </div>
           <!-- Count Fabrics -->
           <div
+            v-if="isPOEnabled"
             class="grey--text ml-4"
             :class="selectedCountPO == 0 ? 'text--lighten-1' : 'text--darken-3'"
           >
@@ -1427,6 +1430,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.notice-error p:last-of-type {
+  margin-bottom: 2px !important;
+}
 .submit-button::v-deep {
   border: none !important;
 
