@@ -209,7 +209,7 @@
                 </v-btn>
               </template>
               <v-card>
-                <v-list dense class="py-0">
+                <v-list dense class="py-1">
                   <v-list-item class="pl-4 pr-10" @click="goToOrder(item)">
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-arrow-right-thin</v-icon>
