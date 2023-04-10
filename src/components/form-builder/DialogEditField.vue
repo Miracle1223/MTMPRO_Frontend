@@ -987,6 +987,7 @@ export default {
         "Take In / Let Out",
         "Shorten / Lengthen",
         "Increase / Decrease",
+        "Forward / Backward",
         "Raise / Lower",
         "Raise / Deepen",
         "Narrow / Widen",
