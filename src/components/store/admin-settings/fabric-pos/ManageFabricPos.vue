@@ -196,7 +196,7 @@
                                   v-model="fabricSource.fixedMail"
                                   placeholder="Recipient Email"
                                   v-on:keydown.enter.prevent
-                                  @blur:rules="[rules.email]"
+                                  :rules="[rules.email]"
                                   dense
                                   style="width: calc(350px - 40px)"
                                 ></v-text-field>
