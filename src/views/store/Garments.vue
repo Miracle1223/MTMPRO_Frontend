@@ -499,6 +499,7 @@
               offset-y
               transition="slide-y-reverse-transition"
               :close-on-content-click="false"
+              class="ml-auto"
             >
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn v-on="onMenu" icon
@@ -2933,11 +2934,13 @@ export default {
   td.garmenttype {
     font-weight: 600 !important;
   }
+  tr:not(.v-data-table__progress) {
+    height: 40px !important;
+    td {
+      height: 40px !important;
+    }
+  }
   tr {
-    // * {
-    //   opacity: 0.8;
-    //   color: #999 !important;
-    // }
     td:not(:last-child) {
       border-right: thin solid rgba(0, 0, 0, 0.058);
     }
