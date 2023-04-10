@@ -304,13 +304,13 @@
           offset-y
           persistent
           v-model="notificationMenu"
-          v-if="$auth.isAuthenticated"
+          v-if="$auth.isAuthenticated && isReviewProcess"
           nudge-bottom="12"
           :close-on-content-click="false"
           transition="slide-y-transition"
         >
           <template v-slot:activator="{ on, attrs }">
-            <!-- <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-3">
+            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-3">
               <span class="notify-badge" v-if="hasUnreadNotifications">
                 <v-icon size="17" style="margin-top: 0.1em" class=""
                   >mdi-bell</v-icon
@@ -319,7 +319,7 @@
               <v-icon v-else size="17" style="margin-top: 0.1em"
                 >mdi-bell</v-icon
               >
-            </v-btn> -->
+            </v-btn>
           </template>
           <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
