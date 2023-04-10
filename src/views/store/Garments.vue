@@ -495,7 +495,7 @@
               Clear Selection
             </v-btn>
             <!-- Select Cols -->
-            <v-menu
+            <!-- <v-menu
               offset-y
               transition="slide-y-reverse-transition"
               :close-on-content-click="false"
@@ -534,7 +534,7 @@
                   <v-btn block color="primary" depressed>Save Setting</v-btn>
                 </div>
               </v-card>
-            </v-menu>
+            </v-menu> -->
           </div></v-card-text
         >
         <v-card-text class="pa-0">
