@@ -1,87 +1,99 @@
 <template>
-  <v-card flat :disabled="!isReviewProcess">
-    <v-card-title class="headline pb-4">Review Process</v-card-title>
-    <v-card-text class="pb-3">
-      Every garment in MTMPRO can be managed using statuses, which indicate
-      where the garment is in the production cycle. Some statuses have
-      automation or special functionality to help track garments more easily.
-      Statuses without special functionality can be disabled, so you only use
-      what you need.
-    </v-card-text>
-    <v-card-text class="pt-8">
-      <div>
-        An Active status will display the manufacturer when creating new orders.
-      </div>
-      <v-switch
-        v-model="isUse"
-        @click="toggleReviewProcess"
-        dense
-        inset
-        color="success"
-        label="Use review process"
-        class="pt-0"
-        hide-details
-      ></v-switch>
-    </v-card-text>
-    <v-divider></v-divider>
-    <v-card-title class="pt-8 pb-2">Reviewers</v-card-title>
-    <v-card-text class="pb-5 pt-0">
-      <div class="pb-7">
-        Reviewers will review your orders before submitted.
-      </div>
-      <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
-        <v-btn
-          color="primary"
-          id="new-form"
-          @click="$refs.reviewerModal.open()"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
-          elevation="0"
-        >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Reviewer
-        </v-btn>
-      </div>
-    </v-card-text>
-
-    <v-card-text class="pt-0">
-      <v-data-table
-        :headers="headers"
-        :items="reviewers ? reviewers : []"
-        :items-per-page="-1"
-        sort-by="name"
-        :loading="reviewers === null"
-        no-data-text="Click '+ Reviewer' to add a reviewer for this account"
-        :mobile-breakpoint="200"
-        :search="search"
-        hide-default-footer
+  <div>
+    <v-card v-if="!isReviewProcess" class="mt-4 notice-info" flat>
+      <v-card-title class="d-flex align-center"
+        ><v-icon class="mr-2 mt-n1">mdi-lightbulb-on</v-icon>This feature is in
+        beta</v-card-title
       >
-        <template v-slot:[`item.avatar`]="{ item }">
-          <v-avatar size="30px" v-if="item.avatar">
-            <img alt="Avatar" :src="item.avatar" class="img-optimize" />
-          </v-avatar>
-          <v-avatar color="purple lighten-5" size="30" v-else>
-            {{ item.noAvatar }}
-          </v-avatar>
-        </template>
-        <template v-slot:[`item.action`]="{ item }">
-          <v-btn small @click="handleRemoveReviewer(item)" color="error" icon>
-            <v-icon size="16">mdi-trash-can-outline</v-icon>
+      <v-card-text>
+        This feature is currently in beta and has limited availability.
+        <!-- <div class="mt-3">
+            <router-link :to="'/help/3'">Learn more</router-link>
+          </div> -->
+      </v-card-text>
+    </v-card>
+    <v-card flat :disabled="!isReviewProcess">
+      <v-card-title class="headline pb-4">Review Process</v-card-title>
+      <v-card-text class="pb-3">
+        The review process adds a button on the order screen labled 'Mark for
+        Review', which allows users to place selected garments in a 'Ready for
+        Review' status. This action then notifies specific team members that the
+        garments are ready to be reviewed.
+      </v-card-text>
+      <v-card-title class="pt-5 pb-2">Status</v-card-title>
+      <v-card-text class="pt-0 pb-8">
+        <v-switch
+          v-model="isUse"
+          @click="toggleReviewProcess"
+          dense
+          inset
+          color="success"
+          label="Enable review process"
+          class="pt-0"
+          hide-details
+        ></v-switch>
+      </v-card-text>
+      <v-divider></v-divider>
+      <v-card-title class="pt-8 pb-2">Notifications</v-card-title>
+      <v-card-text class="pb-5 pt-0">
+        <div class="pb-7">
+          The following team members will be notified when orders are marked for
+          review.
+        </div>
+        <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
+          <v-btn
+            color="primary"
+            id="new-form"
+            @click="$refs.reviewerModal.open()"
+            :block="$vuetify.breakpoint.xs"
+            :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
+            depressed
+          >
+            <v-icon left size="17" dark>mdi-plus</v-icon>Add Reviewer
           </v-btn>
-        </template>
-      </v-data-table>
-    </v-card-text>
-    <add-reviewer-modal
-      ref="reviewerModal"
-      :users="filteredUsers"
-      @added="getReviewers"
-    ></add-reviewer-modal>
-    <dialog-delete-item
-      :item="'reviewer'"
-      :isLoading="loadingRemove"
-      @remove="doRemoveReviewer()"
-      ref="removeModal"
-    />
-  </v-card>
+        </div>
+      </v-card-text>
+
+      <v-card-text class="pt-0">
+        <v-data-table
+          :headers="headers"
+          :items="reviewers ? reviewers : []"
+          :items-per-page="-1"
+          sort-by="name"
+          :loading="reviewers === null"
+          no-data-text="Click 'Add Reviewer' to add a reviewer for this account"
+          :mobile-breakpoint="200"
+          :search="search"
+          hide-default-footer
+        >
+          <template v-slot:[`item.avatar`]="{ item }">
+            <v-avatar size="30px" v-if="item.avatar">
+              <img alt="Avatar" :src="item.avatar" class="img-optimize" />
+            </v-avatar>
+            <v-avatar color="purple lighten-5" size="30" v-else>
+              {{ item.noAvatar }}
+            </v-avatar>
+          </template>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn small @click="handleRemoveReviewer(item)" color="error" icon>
+              <v-icon size="16">mdi-trash-can-outline</v-icon>
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-card-text>
+      <add-reviewer-modal
+        ref="reviewerModal"
+        :users="filteredUsers"
+        @added="getReviewers"
+      ></add-reviewer-modal>
+      <dialog-delete-item
+        :item="'reviewer'"
+        :isLoading="loadingRemove"
+        @remove="doRemoveReviewer()"
+        ref="removeModal"
+      />
+    </v-card>
+  </div>
 </template>
 
 <script>
