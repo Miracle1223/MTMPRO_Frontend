@@ -94,11 +94,7 @@
             <!-- Field Name -->
             <v-col
               class="col-12"
-              :class="
-                field.inputType == 'SECTION' || field.inputType == 'FIXED_VALUE'
-                  ? 'col-md-12'
-                  : 'col-md-7'
-              "
+              :class="field.inputType == 'SECTION' ? 'col-md-12' : 'col-md-7'"
               ><form autocomplete="off">
                 <v-text-field
                   ref="firstField"
@@ -118,12 +114,7 @@
               </form>
             </v-col>
             <!-- manufacturer code for field -->
-            <v-col
-              class="col-12 col-md-5"
-              v-if="
-                field.inputType != 'SECTION' && field.inputType != 'FIXED_VALUE'
-              "
-            >
+            <v-col class="col-12 col-md-5" v-if="field.inputType != 'SECTION'">
               <form autocomplete="off">
                 <v-text-field
                   @keydown.enter.prevent
@@ -394,7 +385,7 @@
                 outlined
                 @click="$refs.editLogicModal.open(field)"
                 :disabled="!isLogicField"
-                class="mt-2"
+                class="mt-0"
               >
                 Add Logic
               </v-btn>
@@ -456,20 +447,53 @@
               </div>
               <!-- Fixed Value -->
               <div v-if="field.inputType == 'FIXED_VALUE'">
-                <v-card-title class="px-0">Edit Value</v-card-title>
-                <form autocomplete="off">
-                  <v-text-field
-                    @keydown.enter.prevent
-                    v-model="field.hint"
-                    label="Field Value"
-                    color="primary"
-                    hide-details
-                    tabindex="2"
-                    required
-                  ></v-text-field>
-                </form>
+                <v-card-title class="px-0">Edit Fixed Value</v-card-title>
+                <v-row
+                  ><v-col cols="12" md="7">
+                    <form autocomplete="off">
+                      <v-text-field
+                        @keydown.enter.prevent
+                        v-model="field.hint"
+                        label="Field Value"
+                        color="primary"
+                        hide-details
+                        tabindex="2"
+                        required
+                      ></v-text-field></form
+                  ></v-col>
+
+                  <v-col cols="12" md="5"
+                    ><form autocomplete="off">
+                      <v-tooltip slot="append" bottom max-width="200">
+                        <template v-slot:activator="{ on }">
+                          <v-text-field
+                            tabindex="12"
+                            @keydown.enter.prevent
+                            label="Manufacturer Code"
+                            v-model="option.mfCode"
+                            hide-details
+                          >
+                            <v-icon
+                              v-on="on"
+                              slot="append"
+                              size="15"
+                              color="grey"
+                              style="margin-top: 4px"
+                              >mdi-information-outline</v-icon
+                            >
+                          </v-text-field>
+                        </template>
+                        <span
+                          >Additional code or information that is displayed next
+                          to the fixed option on the order form</span
+                        >
+                      </v-tooltip>
+                    </form></v-col
+                  >
+                </v-row>
+
                 <v-switch
-                  class="ma-0 mt-3"
+                  class="ma-0 mt-5"
                   color="primary darken-1"
                   dense
                   inset
@@ -479,8 +503,8 @@
                 >
                   <template v-slot:label>
                     <div>
-                      Hide this field when editing orders, but always show on
-                      finished order form.
+                      Hide this field when editing orders, but always show it on
+                      the finished order form
                     </div>
                   </template>
                 </v-switch>
@@ -987,6 +1011,7 @@ export default {
         "Take In / Let Out",
         "Shorten / Lengthen",
         "Increase / Decrease",
+        "Forward / Backward",
         "Raise / Lower",
         "Raise / Deepen",
         "Narrow / Widen",
