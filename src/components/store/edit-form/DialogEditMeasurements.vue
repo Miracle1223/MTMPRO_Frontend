@@ -1127,6 +1127,7 @@ export default {
       tryonSizeFields: [],
       isClearAll: false,
       handleDoneLoading: false,
+      dataChanged: false,
     };
   },
   watch: {
@@ -1702,8 +1703,8 @@ export default {
       if (this.$refs.searchFields) inputText.select();
     },
     open(showManuCode = true, manuId) {
-      window.vm1 = this;
       this.isOpen = true;
+      this.dataChanged = false;
       this.enableDeviation = false;
       this.setDefault();
       this.templateData = [];
@@ -1845,6 +1846,14 @@ export default {
       }, 0);
     },
     handleDone() {
+      if (
+        !this.dataChanged &&
+        this.$refs.curComponent &&
+        !this.$refs.curComponent.checkValueChanged()
+      ) {
+        this.close();
+        return;
+      }
       this.$emit("done", this.garment);
     },
     saveData() {
@@ -1895,6 +1904,7 @@ export default {
             });
           }
         });
+        this.dataChanged = true;
         setTimeout(() => {
           this.$emit("beforeExit", { val, res });
         }, 0);

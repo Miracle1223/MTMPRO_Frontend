@@ -882,6 +882,7 @@ export default {
           el.inputType = field.inputType;
           el.options = field.options;
           el.mfCode = field.mfCode;
+          el.extraMfCode = field.extraMfCode;
           el.extra = field.extra;
           el.hint = field.hint;
           el.required = field.required;
