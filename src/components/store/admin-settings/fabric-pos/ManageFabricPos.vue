@@ -425,8 +425,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["isPOEnabled"]),
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isPOEnabled"]),
   },
   methods: {
     ...mapActions(["setLoading"]),
