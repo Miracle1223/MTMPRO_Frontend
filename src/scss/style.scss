@@ -373,7 +373,7 @@ $notice-background-red: #f8f2f2;
 
 .notice-info {
   border-radius: $border-radius-root;
-  background-color: $notice-background-blue;
+  background-color: $notice-background-blue !important;
 
   i {
     color: #4b6e9e !important;
