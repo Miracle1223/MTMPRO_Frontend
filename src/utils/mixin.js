@@ -69,6 +69,52 @@ export default {
         );
       }
     },
+    checkValueChanged() {
+      const item = this.item ? this.item : null;
+      const typeOfInitialVal = typeof this.initialVal;
+      if (item && this.item.selected !== undefined) {
+        if (
+          typeOfInitialVal === "string" &&
+          this.item.selected !== this.initialVal
+        ) {
+          return true;
+        } else if (
+          typeOfInitialVal === "number" &&
+          this.item.selected !== this.initialVal &&
+          this.item.selected >= 0 &&
+          this.item.selected !== ""
+        ) {
+          return true;
+        } else if (
+          typeOfInitialVal === "object" &&
+          this.item.inputType !== "IMAGE"
+        ) {
+          if (this.initialVal.length > this.item.selected.length) {
+            const areEqual = this.arraysEqual(
+              this.initialVal,
+              this.item.selected
+            );
+            if (!areEqual) {
+              return true;
+            }
+          } else {
+            const areEqual = this.arraysEqual(
+              this.item.selected,
+              this.initialVal
+            );
+            if (!areEqual) {
+              return true;
+            }
+          }
+        } else if (
+          typeOfInitialVal === "object" &&
+          this.item.inputType === "IMAGE"
+        ) {
+          // do nothing
+        }
+      }
+      return false;
+    },
   },
   beforeDestroy() {
     const item = this.item ? this.item : null;
