@@ -3,12 +3,7 @@
     <div class="mt-5">
       <v-fade-transition>
         <div>
-          <v-btn
-            outlined
-            color="primary"
-            class="primary--text mb-7"
-            @click="activePreviewMode"
-          >
+          <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
             <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
               >mdi-eye</v-icon
             >Preview Measurement Form</v-btn
@@ -26,7 +21,7 @@
             <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
               mdi-content-duplicate
             </v-icon>
-            Copy Measurement Form
+            Copy Entire Form
           </v-btn>
         </div>
       </v-fade-transition>
@@ -187,42 +182,24 @@
                     >
                       <template>
                         <div v-if="field.inputType == 'ALPHA_NUM'">
-                          <!-- <v-icon class="mr-2" size="16" color="grey"
-                            >mdi-form-textbox</v-icon
-                          > -->
                           Text Field
                         </div>
                         <div v-else-if="field.inputType == 'TEXT'">
-                          <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-form-textarea</v-icon
-                          > -->
                           Formatted Notes
                         </div>
                         <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                          <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-order-bool-descending-variant</v-icon
-                          > -->
                           Select Single
                         </div>
                         <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                          <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-format-list-checkbox</v-icon
-                          > -->
                           Select Multiple
                         </div>
                         <div v-else-if="field.inputType == 'NUMERIC'">
-                          <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-numeric</v-icon
-                          > -->
                           Measurement
                         </div>
                         <div v-else-if="field.inputType == 'BOOLEAN'">
                           Checkbox
                         </div>
                         <div v-else-if="field.inputType == 'SECTION'">
-                          <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-format-size</v-icon
-                          > -->
                           Section Header
                         </div>
                         <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
@@ -247,22 +224,22 @@
                     style="min-width: 134px; margin-top: 7px"
                     ><div v-if="!drag && !dragItem">
                       <v-btn
-                        class="mr-2 primary--text"
+                        class="mr-2"
                         @click="editField(field)"
                         small
-                        depressed
+                        elevation="1"
                       >
                         <v-icon left size="15">mdi-pencil</v-icon>
                         Edit
                       </v-btn>
                       <v-btn
-                        class="mr-2 primary--text"
+                        class="mr-2"
                         @click="copyField(field)"
                         small
-                        depressed
+                        elevation="1"
                       >
                         <v-icon left size="14">mdi-content-copy</v-icon>
-                        Copy
+                        Clone
                       </v-btn>
 
                       <v-btn
@@ -271,10 +248,9 @@
                         @click="
                           $refs.removeModal.open(), (fieldToBeRemoved = field)
                         "
+                        color="error"
                       >
-                        <v-icon size="16" color="error">
-                          mdi-trash-can-outline
-                        </v-icon>
+                        <v-icon size="16"> mdi-trash-can-outline </v-icon>
                       </v-btn>
                     </div>
                   </v-list-item-icon>
@@ -906,6 +882,7 @@ export default {
           el.inputType = field.inputType;
           el.options = field.options;
           el.mfCode = field.mfCode;
+          el.extraMfCode = field.extraMfCode;
           el.extra = field.extra;
           el.hint = field.hint;
           el.required = field.required;

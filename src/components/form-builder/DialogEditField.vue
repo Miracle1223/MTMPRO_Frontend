@@ -470,7 +470,7 @@
                             tabindex="12"
                             @keydown.enter.prevent
                             label="Manufacturer Code"
-                            v-model="option.mfCode"
+                            v-model="field.extraMfCode"
                             hide-details
                           >
                             <v-icon
