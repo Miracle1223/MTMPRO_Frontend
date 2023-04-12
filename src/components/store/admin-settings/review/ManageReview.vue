@@ -124,6 +124,7 @@ export default {
     };
   },
   async mounted() {
+    this.isUse = this.isUseReviewProcess;
     await this.getStoreUsers();
     await this.getReviewers();
   },
@@ -139,7 +140,6 @@ export default {
   },
   watch: {
     isUseReviewProcess(v) {
-      console.log(v);
       this.isUse = v;
     },
   },
