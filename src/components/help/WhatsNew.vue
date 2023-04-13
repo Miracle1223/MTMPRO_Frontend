@@ -3,6 +3,20 @@
     <v-card-title class="headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-4">4/13/23</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Manual Fabric Confirmation
+        </div>
+        You can manually confirm fabrics in the Fabric Order screen for fabrics
+        that have a submitted PO. Use the ... menu to see the new option and
+        manually mark the fabric as confirmed.
+        <br /><br />
+      </v-card-text>
+    </div>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-4">4/5/23</v-card-subtitle>
       <v-card-text class="pt-0">
         <div class="font-weight-bold grey--text text--darken-3">

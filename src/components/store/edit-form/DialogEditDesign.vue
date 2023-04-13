@@ -923,6 +923,8 @@ export default {
       bAutoNextStyle: true,
       isClearAll: false,
       search: "",
+      dataChanged: false,
+      fabricDataChanged: false,
     };
   },
   watch: {
@@ -1567,6 +1569,8 @@ export default {
     },
     async open(manuId = null) {
       this.secondFabric = false;
+      this.dataChanged = false;
+      this.fabricDataChanged = false;
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.setDefault();
       this.templateData = [];
@@ -1849,6 +1853,11 @@ export default {
         }
         if (payload) {
           try {
+            if (!val.header.startsWith("fabric")) {
+              vm.dataChanged = true;
+            } else {
+              vm.fabricDataChanged = true;
+            }
             const resp = await vm.$http.put("/garment/solo/editValue", payload);
           } catch (error) {
             const obj = {
@@ -2357,7 +2366,19 @@ export default {
               : "Form is empty",
             color: "info",
           };
-          if (loading) {
+          if (
+            !this.dataChanged &&
+            this.$refs.curComponent &&
+            ((this.$refs.curComponent.item &&
+              this.$refs.curComponent.item.header.startsWith("fabric")) ||
+              (!this.$refs.curComponent.checkValueChanged() &&
+                this.$refs.curComponent.item &&
+                !this.$refs.curComponent.item.header.startsWith("fabric")))
+          ) {
+            vm.close();
+            vm.handleDoneLoading = false;
+            return;
+          } else if (loading) {
             vm.$root.openSnackbar(obj);
             vm.close();
           }
@@ -2571,6 +2592,13 @@ export default {
           message: "Fabric info updated",
           color: "success",
         };
+        if (
+          !this.fabricDataChanged &&
+          this.$refs.curComponent &&
+          !this.$refs.curComponent.checkValueChanged()
+        ) {
+          return;
+        }
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {

@@ -3,9 +3,10 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    max-width="450"
+    max-width="500"
     @keydown.enter="updateUnit"
   >
+    <!-- max-width="700" -->
     <v-card class="pa-1">
       <v-card-title>Status</v-card-title>
       <v-card-text class="pt-0 pb-6">
@@ -21,23 +22,46 @@
         ></v-switch>
       </v-card-text>
       <!-- <v-divider /> -->
-      <v-card-title>Measurement Units</v-card-title>
-      <v-card-text class="pt-0 pb-6">
-        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <div>
-            Fabric lengths for this fabric supplier are measured in:
-            <v-radio-group dense class="mt-1" v-model="unit">
-              <v-radio label="Yards" color="grey darken-4" :value="0"></v-radio>
-              <v-radio
-                label="Meters"
-                color="grey darken-4"
-                :value="1"
-              ></v-radio>
+      <v-card-title class="pt-8 pb-2"
+        >Units<span v-if="isPOEnabled">&nbsp;and Conversion</span></v-card-title
+      >
+      <v-card-text class="pt-0 mb-12">
+        <!-- <div class="pb-0">
+          Optionally strike-out the old measurements and highlight the updated
+          values, when the customers measurements have been modified since the
+          previous order was submitted.
+        </div> -->
+        <div class="mt-3 d-flex flex-row">
+          <div class="d-flex flex-column" style="min-width: 210px">
+            <v-card-text class="pa-0 font-weight-bold"
+              >Enter fabric length as</v-card-text
+            >
+            <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
+              <v-radio :value="0" label="Yards" color="black"> </v-radio>
+              <v-radio :value="1" label="Meters" color="black"> </v-radio>
             </v-radio-group>
           </div>
-        </v-form>
+          <!-- <v-card flat v-if="isPOEnabled">
+            <div class="d-flex flex-column relative" style="min-width: 280px">
+              <v-icon
+                v-if="$vuetify.breakpoint.smAndUp"
+                size="28"
+                color="grey darken-2"
+                style="position: absolute; left: -50px; margin-top: -4px"
+                >mdi-arrow-right-thin</v-icon
+              >
+              <v-card-text class="pa-0">
+                <div class="font-weight-bold">Order fabric length as</div>
+                <div>Displays on fabric purchase orders and garment PDFs</div>
+              </v-card-text>
+              <v-radio-group dense hide-details class="pt-0 mt-2">
+                <v-radio :value="false" label="Yards" color="black"> </v-radio>
+                <v-radio :value="true" label="Meters" color="black"> </v-radio>
+              </v-radio-group>
+            </div>
+          </v-card> -->
+        </div>
       </v-card-text>
-
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
         <v-btn
@@ -84,7 +108,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isPOEnabled"]),
   },
   methods: {
     open(item) {

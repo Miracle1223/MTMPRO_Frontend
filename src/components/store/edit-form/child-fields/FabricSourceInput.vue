@@ -59,6 +59,7 @@ export default {
       fabricSources: [],
       fabricSourceId: 0,
       index: -1,
+      initialVal: null,
     };
   },
   computed: {
@@ -67,6 +68,7 @@ export default {
   async mounted() {
     await this.fetchSelectedFabricSources();
     this.fabricSourceId = this.item.selected;
+    this.initialVal = this.item.selected;
     this.index = this.fabricSources.findIndex(
       (fs) => fs.id == this.fabricSourceId
     );

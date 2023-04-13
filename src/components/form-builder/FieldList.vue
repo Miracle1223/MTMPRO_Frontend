@@ -557,6 +557,7 @@ export default {
           el.inputType = field.inputType;
           el.options = field.options;
           el.mfCode = field.mfCode;
+          el.extraMfCode = field.extraMfCode;
           el.extra = field.extra;
           el.hint = field.hint;
           el.required = field.required;
@@ -729,7 +730,7 @@ export default {
   height: 32px;
   width: 34px;
   position: absolute;
-  margin: -14px 0 0 -35px;
+  margin: -18px 0 0 -35px;
   cursor: pointer;
   z-index: 3;
 }
@@ -739,7 +740,8 @@ export default {
   padding: 0;
   z-index: 2;
   margin-left: -32px;
-  margin-top: -10px;
+  margin-top: -9px;
+  height: 0 !important;
 
   .v-icon {
     // margin-left: -3px;
