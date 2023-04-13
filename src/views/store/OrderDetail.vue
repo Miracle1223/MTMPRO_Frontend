@@ -67,7 +67,7 @@
                             >
                           </v-btn></template
                         >
-                        <span>Copy link to order</span>
+                        <span>Copy order link</span>
                       </v-tooltip>
                     </div>
                   </v-list-item-content>

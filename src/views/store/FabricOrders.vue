@@ -192,7 +192,7 @@
                     >Confirmed</v-chip
                   >
                 </template>
-                <span>This order has been received.</span>
+                <span>This order has been confirmed.</span>
               </v-tooltip>
             </div>
           </template>
@@ -209,7 +209,7 @@
                 </v-btn>
               </template>
               <v-card>
-                <v-list dense class="py-0">
+                <v-list dense class="py-1">
                   <v-list-item class="pl-4 pr-10" @click="goToOrder(item)">
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-arrow-right-thin</v-icon>
@@ -245,6 +245,7 @@
                   </v-list-item>
                   <v-list-item
                     class="pl-4 pr-10"
+                    @click="markAsConfirmed(item)"
                     v-if="item.status == 'Sent' && item.status != 'Confirmed'"
                   >
                     <v-list-item-icon class="mr-3">
@@ -577,6 +578,34 @@ export default {
       } else {
         await this.fetchCustomerWithNoLoading({ customerId });
         this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      }
+    },
+    async markAsConfirmed(item) {
+      try {
+        const resp = await this.$http.put(
+          `/fabric-po/mark-as-confirmed/${item.id}`
+        );
+
+        if (resp.data == "failed") {
+          const obj = {
+            message: "Failed to update the status",
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+          return;
+        }
+        if (resp.data == "Update") {
+          await this.fetchFabricPOs();
+        } else {
+          item.status = resp.data;
+          this.calcFabricsCount();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
   },
