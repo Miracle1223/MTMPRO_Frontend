@@ -37,7 +37,7 @@
                 >
                   <v-btn
                     v-if="hover"
-                    elevation-1
+                    elevation="1"
                     small
                     style="position: absolute; right: 10px; top: 12px"
                     @click="routeToOrderPage(garment)"
