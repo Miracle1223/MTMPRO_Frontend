@@ -41,8 +41,8 @@
               <v-radio :value="1" label="Meters" color="black"> </v-radio>
             </v-radio-group>
           </div>
-          <!-- <v-card flat v-if="isPOEnabled">
-            <div class="d-flex flex-column relative" style="min-width: 280px">
+          <v-card flat v-if="isPOEnabled">
+            <div class="d-flex flex-column relative">
               <v-icon
                 v-if="$vuetify.breakpoint.smAndUp"
                 size="28"
@@ -54,12 +54,17 @@
                 <div class="font-weight-bold">Order fabric length as</div>
                 <div>Displays on fabric purchase orders and garment PDFs</div>
               </v-card-text>
-              <v-radio-group dense hide-details class="pt-0 mt-2">
-                <v-radio :value="false" label="Yards" color="black"> </v-radio>
-                <v-radio :value="true" label="Meters" color="black"> </v-radio>
+              <v-radio-group
+                v-model="targetUnit"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
+                <v-radio :value="0" label="Yards" color="black"> </v-radio>
+                <v-radio :value="1" label="Meters" color="black"> </v-radio>
               </v-radio-group>
             </div>
-          </v-card> -->
+          </v-card>
         </div>
       </v-card-text>
       <v-card-actions class="pt-0">
@@ -105,6 +110,7 @@ export default {
       status: false,
       fabricSourceToStoreId: 0,
       unit: 0,
+      targetUnit: 0,
     };
   },
   computed: {
@@ -115,19 +121,22 @@ export default {
       this.dialog = true;
       this.fabricSourceToStoreId = item.fabricSourceToStoreId;
       this.unit = item.unit;
+      this.targetUnit = item.targetUnit;
       this.status = item.status;
     },
     resetForm() {
       this.updatingUnit = false;
       this.fabricSourceToStoreId = 0;
       this.unit = 0;
+      this.targetUnit = 0;
     },
     async updateUnit() {
       const vm = this;
-      if (vm.$refs.form.validate() && vm.fabricSourceToStoreId) {
+      if (vm.fabricSourceToStoreId) {
         const payload = {
           fabricSourceToStoreId: vm.fabricSourceToStoreId,
           unit: vm.unit,
+          targetUnit: vm.targetUnit,
           status: vm.status,
         };
         try {

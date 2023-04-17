@@ -48,6 +48,7 @@
 
 <script>
 // import EditPopupReviewLock from "./EditPopupReviewLock";
+import { mapGetters } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
   name: "",
@@ -76,6 +77,14 @@ export default {
       type: Boolean,
       default: false,
     },
+    fabric: {
+      type: Object,
+      default: () => {},
+    },
+    fabric2: {
+      type: Object,
+      default: () => {},
+    },
   },
   components: {
     // EditPopupReviewLock
@@ -94,6 +103,7 @@ export default {
     this.updateFabricInfo();
   },
   computed: {
+    ...mapGetters(["isPOEnabled"]),
     hasSaleType() {
       return (
         this.garment.form.manufacturer.name == "Hickey Freeman" ||
@@ -128,6 +138,67 @@ export default {
           const fs = this.items.find((item) => item.name == "source");
           if (fs) {
             fs.selectedItem = this.garment.fabric_source;
+          }
+        }
+      }
+      const item = this.items.find((el) => el.name === "fabric length");
+      const selectedItem = item ? item.selectedItem : "";
+      if (
+        selectedItem &&
+        (selectedItem[selectedItem.length - 1] === "y" ||
+          selectedItem[selectedItem.length - 1] === "m")
+      ) {
+        return;
+      }
+      if (this.isPOEnabled && this.isFabricFields && item) {
+        if (
+          !this.isSecond &&
+          this.fabric &&
+          !this.fabric.isStockFabric &&
+          this.fabric.fabric_unit != this.fabric.fabric_target_unit
+        ) {
+          if (!this.fabric.fabric_unit) {
+            item.selectedItem = item.selectedItem * 0.9144;
+          } else {
+            item.selectedItem = item.selectedItem * 1.09361;
+          }
+        }
+        if (
+          this.isSecond &&
+          this.fabric2 &&
+          !this.fabric2.isStockFabric &&
+          this.fabric2.fabric_unit != this.fabric2.fabric_target_unit
+        ) {
+          if (!this.fabric2.fabric_unit) {
+            item.selectedItem = item.selectedItem * 0.9144;
+          } else {
+            item.selectedItem = item.selectedItem * 1.09361;
+          }
+        }
+        item.selectedItem = +item.selectedItem;
+        if (isNaN(item.selectedItem)) {
+          item.selectedItem = 0;
+        }
+        const unit = this.isSecond
+          ? this.fabric2.fabric_unit
+          : this.fabric.fabric_unit;
+        const targetUnit = this.isSecond
+          ? this.fabric2.fabric_target_unit
+          : this.fabric.fabric_target_unit;
+        const isStockFabric = this.isSecond
+          ? this.fabric2.isStockFabric
+          : this.fabric.isStockFabric;
+        if (isStockFabric) {
+          if (unit) {
+            item.selectedItem = `${item.selectedItem.toFixed(1)} m`;
+          } else {
+            item.selectedItem = `${item.selectedItem.toFixed(2)} y`;
+          }
+        } else {
+          if (targetUnit) {
+            item.selectedItem = `${item.selectedItem.toFixed(1)} m`;
+          } else {
+            item.selectedItem = `${item.selectedItem.toFixed(2)} y`;
           }
         }
       }

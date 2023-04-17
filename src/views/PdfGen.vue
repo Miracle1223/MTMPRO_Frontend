@@ -1720,6 +1720,27 @@ export default {
       lockedFields: [],
       tryonSizeFields: [],
       hasTopFields: null,
+      fabric: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
+      fabric2: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
+      isPOEnabled: false,
     };
   },
   created() {
@@ -1822,7 +1843,41 @@ export default {
         const BDT = this.lockedData.filter(
           (el) => !allowed.includes(el.name) && el.type === "BOOKEND_DESIGN_TOP"
         );
-        return BDT;
+        const newData = _.cloneDeep(BDT);
+        if (this.isPOEnabled) {
+          const item = newData.find((el) => el.name === "fabric length");
+          if (
+            item &&
+            !this.fabric.isStockFabric &&
+            this.fabric.fabric_unit != this.fabric.fabric_target_unit
+          ) {
+            if (!this.fabric.fabric_unit) {
+              item.value = item.value * 0.9144;
+            } else {
+              item.value = item.value * 1.09361;
+            }
+          }
+          if (item) {
+            item.value = +item.value;
+            if (isNaN(item.value)) {
+              item.value = 0;
+            }
+            if (this.fabric.isStockFabric) {
+              if (this.fabric.fabric_unit) {
+                item.value = `${item.value.toFixed(1)} m`;
+              } else {
+                item.value = `${item.value.toFixed(2)} y`;
+              }
+            } else {
+              if (this.fabric.fabric_target_unit) {
+                item.value = `${item.value.toFixed(1)} m`;
+              } else {
+                item.value = `${item.value.toFixed(2)} y`;
+              }
+            }
+          }
+        }
+        return newData;
       } else {
         return [];
       }
@@ -2455,11 +2510,81 @@ export default {
         this.fabricSourceName = this.garment.fabric_source;
         this.lockedFields = resp.data.lastLockedData;
         this.tryonSizeFields = resp.data.tryonSizeFields;
+        this.isPOEnabled = this.store.isPOEnabled;
 
         this.secondFabricObj.form[0].value = this.garment.fabric_source2;
         this.secondFabricObj.form[1].value = this.garment.fabric_number2;
         this.secondFabricObj.form[2].value = this.garment.fabric_description2;
         this.secondFabricObj.form[3].value = this.garment.fabric_length2;
+
+        const { first, second } = resp.data;
+        if (first) {
+          this.fabric.fabric_source = first.id;
+          this.fabric.fabric_unit = first.fabric_unit;
+          this.fabric.fabric_target_unit = first.fabric_target_unit;
+          this.fabric.isStockFabric = first.isStockFabric;
+        } else {
+          this.fabric.fabric_source = 0;
+          this.fabric.isStockFabric = false;
+        }
+
+        if (second) {
+          this.fabric2.fabric_source = second.id;
+          this.fabric2.fabric_unit = second.fabric_unit;
+          this.fabric2.fabric_image = second.fabric_image;
+          this.fabric2.fabric_number = second.fabric_number;
+          this.fabric2.fabric_description = second.fabric_description;
+          this.fabric2.fabric_length = second.fabric_length;
+          this.fabric2.fabric_target_unit = second.fabric_target_unit;
+          this.fabric2.isStockFabric = second.isStockFabric;
+          this.secondFabric = true;
+        } else {
+          this.fabric2.fabric_source = 0;
+          this.fabric2.fabric_unit = 0;
+          this.fabric2.fabric_target_unit = 0;
+          this.fabric2.fabric_image = "";
+          this.fabric2.fabric_number = "";
+          this.fabric2.fabric_description = "";
+          this.fabric2.fabric_length = "";
+          this.fabric2.isStockFabric = false;
+          this.secondFabric = false;
+        }
+
+        if (this.isPOEnabled) {
+          const item = this.secondFabricObj.form.find(
+            (el) => el.name === "fabric length"
+          );
+          if (
+            item &&
+            !this.fabric2.isStockFabric &&
+            this.fabric2.fabric_unit != this.fabric2.fabric_target_unit
+          ) {
+            if (!this.fabric2.fabric_unit) {
+              item.value = item.value * 0.9144;
+            } else {
+              item.value = item.value * 1.09361;
+            }
+          }
+          if (item) {
+            item.value = +item.value;
+            if (isNaN(item.value)) {
+              item.value = 0;
+            }
+            if (this.fabric2.isStockFabric) {
+              if (this.fabric2.fabric_unit) {
+                item.value = `${item.value.toFixed(1)} m`;
+              } else {
+                item.value = `${item.value.toFixed(2)} y`;
+              }
+            } else {
+              if (this.fabric2.fabric_target_unit) {
+                item.value = `${item.value.toFixed(1)} m`;
+              } else {
+                item.value = `${item.value.toFixed(2)} y`;
+              }
+            }
+          }
+        }
 
         if (this.lockedData && this.lockedData.length) {
           this.lockedData.some((data) => {
