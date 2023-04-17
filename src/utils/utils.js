@@ -13,7 +13,8 @@ const checkEmpty = function (field) {
   if (
     (!value && value !== "0" && value !== 0) ||
     (value && value.length === 0) ||
-    (value && !value.value && field.inputType == "SINGLE_SELECT") ||
+    (((typeof value === "object" && !value.value) || !value) &&
+      field.inputType == "SINGLE_SELECT") ||
     ((field.inputType == "NUMERIC_ALLOWANCE" ||
       field.inputType == "TRY_ON_ADJUSTMENT" ||
       field.inputType == "ALTERATION_TYPE") &&
