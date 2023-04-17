@@ -160,7 +160,7 @@
               <v-icon color="green" size="18" class="mr-1"
                 >mdi-check-circle</v-icon
               >
-              Ordered 3/24/22
+              Ordered
             </div>
             <div class="d-flex align-center" v-else-if="item.status == 'Hold'">
               <v-icon color="grey darken-1" size="18" class="mr-1"
