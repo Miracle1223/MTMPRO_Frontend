@@ -1181,6 +1181,8 @@
       :gtfsData="gtfsData"
       :order="order"
       :viewReport="viewReport"
+      :fabric="fabric"
+      :fabric2="fabric2"
       @done="handleReviewAndLock"
       @closeDownloadModal="closeDownloadModal"
       ref="reviewAndLock"
@@ -1333,6 +1335,8 @@ export default {
         fabric_description: "",
         fabric_length: 0,
         fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
       },
       fabric2: {
         fabric_image: "",
@@ -1341,6 +1345,8 @@ export default {
         fabric_description: "",
         fabric_length: 0,
         fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
       },
       orderTypes: ["Custom", "Stock Single"],
       saleTypes: ["Standard", "Winter Sale", "Trunk Show", "Employee Order"],
@@ -2608,7 +2614,8 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    viewForm(param) {
+    async viewForm(param) {
+      await this.fetchFabricSourceInfo();
       this.ReviewLockParam = {
         openModal: true,
         action: "viewForm",
@@ -2796,8 +2803,11 @@ export default {
         if (first) {
           this.fabric.fabric_source = first.id;
           this.fabric.fabric_unit = first.fabric_unit;
+          this.fabric.fabric_target_unit = first.fabric_target_unit;
+          this.fabric.isStockFabric = first.isStockFabric;
         } else {
           this.fabric.fabric_source = 0;
+          this.fabric.isStockFabric = false;
         }
 
         if (second) {
@@ -2807,14 +2817,18 @@ export default {
           this.fabric2.fabric_number = second.fabric_number;
           this.fabric2.fabric_description = second.fabric_description;
           this.fabric2.fabric_length = second.fabric_length;
+          this.fabric2.fabric_target_unit = second.fabric_target_unit;
+          this.fabric2.isStockFabric = second.isStockFabric;
           this.secondFabric = true;
         } else {
           this.fabric2.fabric_source = 0;
           this.fabric2.fabric_unit = 0;
+          this.fabric2.fabric_target_unit = 0;
           this.fabric2.fabric_image = "";
           this.fabric2.fabric_number = "";
           this.fabric2.fabric_description = "";
           this.fabric2.fabric_length = "";
+          this.fabric2.isStockFabric = false;
           this.secondFabric = false;
         }
       } catch (error) {
