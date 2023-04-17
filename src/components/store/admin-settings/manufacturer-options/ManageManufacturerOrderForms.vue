@@ -66,7 +66,7 @@
               >
                 <v-btn
                   :small="$vuetify.breakpoint.smAndUp"
-                  elevation-1
+                  elevation="1"
                   :disabled="item.manufacturer.hasManagedForms ? true : false"
                   v-if="item.garmentType"
                   @click.stop="manageDefaultTemplate(item.garmentType, item)"

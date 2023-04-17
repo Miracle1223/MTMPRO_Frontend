@@ -3,9 +3,10 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    max-width="700"
+    max-width="500"
     @keydown.enter="updateUnit"
   >
+    <!-- max-width="700" -->
     <v-card class="pa-1">
       <v-card-title>Status</v-card-title>
       <v-card-text class="pt-0 pb-6">
@@ -40,7 +41,7 @@
               <v-radio :value="1" label="Meters" color="black"> </v-radio>
             </v-radio-group>
           </div>
-          <v-card flat v-if="isPOEnabled">
+          <!-- <v-card flat v-if="isPOEnabled">
             <div class="d-flex flex-column relative" style="min-width: 280px">
               <v-icon
                 v-if="$vuetify.breakpoint.smAndUp"
@@ -58,7 +59,7 @@
                 <v-radio :value="true" label="Meters" color="black"> </v-radio>
               </v-radio-group>
             </div>
-          </v-card>
+          </v-card> -->
         </div>
       </v-card-text>
       <v-card-actions class="pt-0">

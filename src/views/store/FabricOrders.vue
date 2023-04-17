@@ -226,7 +226,7 @@
                     >Confirmed</v-chip
                   >
                 </template>
-                <span>This order has been received.</span>
+                <span>This order has been confirmed.</span>
               </v-tooltip>
             </div>
           </template>
