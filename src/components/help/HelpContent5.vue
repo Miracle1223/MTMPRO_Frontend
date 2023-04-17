@@ -13,7 +13,9 @@
       </div>
       Covered in this video:
       <ul>
-        <li>Introduction to the Review Order feature</li>
+        <li>How to set up Review Process</li>
+        <li>Marking garments for review</li>
+        <li>Managing notifications</li>
       </ul>
     </v-card-text>
   </div>
