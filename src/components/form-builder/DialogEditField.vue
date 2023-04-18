@@ -454,7 +454,7 @@
                       <v-text-field
                         @keydown.enter.prevent
                         v-model="field.hint"
-                        label="Field Value"
+                        label="Fixed Value"
                         color="primary"
                         hide-details
                         tabindex="2"

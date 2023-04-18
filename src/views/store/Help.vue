@@ -53,6 +53,19 @@
                 </li>
               </ul>
             </v-card-text>
+            <v-card-title class="pt-0"> Workflow</v-card-title>
+            <v-card-text>
+              <ul>
+                <li class="video">
+                  <router-link to="/help/5">Review Process </router-link>
+                  <br />
+                  <div class="desc">
+                    Notify teammates when orders are ready for review and
+                    processsing
+                  </div>
+                </li>
+              </ul>
+            </v-card-text>
           </div>
           <!-- Settings -->
         </v-col>

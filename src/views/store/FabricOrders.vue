@@ -120,8 +120,10 @@
       </v-card-text>
       <v-card-title class="headline pt-8 pb-7">Fabrics</v-card-title>
       <v-card-text
-        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-0"
+        :class="
+          $vuetify.breakpoint.smAndUp ? 'align-center' : 'd-flex-row mb-4'
+        "
+        class="d-flex pb-0"
       >
         <v-text-field
           placeholder="Search Fabrics"
@@ -132,13 +134,16 @@
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
+        <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
+          ><v-icon size="16" left>mdi-plus</v-icon>Order Fabric</v-btn
+        >
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
           :fields="'Date'"
           :headers="fabricHeaders"
           :items="purchasedFabrics"
-          :items-per-page="10"
+          :items-per-page="25"
           :search="search"
           class="elevation-0 custom-action-icon"
           no-data-text="There are currently no pending fabrics. Fabrics can be ordered from the Order screen by clicking the 'Select for Production' button."
@@ -147,27 +152,56 @@
             {{ item.createdDate | twoformatyear1 }}
           </template>
           <template v-slot:[`item.status`]="{ item }">
-            <div class="d-flex align-center" v-if="item.status == 'Pending'">
+            <v-chip
+              small
+              label
+              v-if="item.status == 'Pending'"
+              color="orange darken-1"
+              dark
+              >Pending</v-chip
+            >
+            <v-chip
+              small
+              label
+              v-else-if="item.status == 'Hold'"
+              color="grey darken-2"
+              dark
+              >Hold</v-chip
+            >
+            <v-chip small label v-else-if="item.status == 'Sent'"
+              >Ordered</v-chip
+            >
+            <v-chip
+              small
+              label
+              v-else-if="item.status == 'Confirmed'"
+              color="success"
+              dark
+              >Confirmed</v-chip
+            >
+
+            <!-- <div class="d-flex align-center" v-if="item.status == 'Pending'">
               <v-icon color="orange" size="18" class="mr-1"
                 >mdi-clock-time-four</v-icon
               >
               Pending
-            </div>
-            <div
+            </div> -->
+            <!-- <div
               class="d-flex align-center"
               v-else-if="item.status == 'Ordered'"
             >
               <v-icon color="green" size="18" class="mr-1"
                 >mdi-check-circle</v-icon
               >
-              Ordered
-            </div>
-            <div class="d-flex align-center" v-else-if="item.status == 'Hold'">
+              Ordered 3/24/22
+            </div> -->
+            <!-- <div class="d-flex align-center" v-else-if="item.status == 'Hold'">
               <v-icon color="grey darken-1" size="18" class="mr-1"
                 >mdi-pause-circle</v-icon
               >
               On Hold
-            </div>
+            </div> -->
+
             <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
               <v-icon color="green" size="18" class="mr-1">mdi-check</v-icon>
               Sent {{ new Date(item.sendDate) | twoformatyear1 }}
@@ -293,6 +327,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
+    <order-one-off-modal ref="orderOneOffModal" />
     <add-note-modal ref="addNoteModal" />
     <dialog-delete-item
       :item="'fabric order'"
@@ -312,6 +347,7 @@
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import DialogEditFabricQuantity from "@/components/store/DialogEditFabricQuantity.vue";
+import OrderOneOffModal from "@/components/store/fabric-orders/OrderOneOffModal.vue";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
@@ -320,6 +356,7 @@ export default {
     AddNoteModal,
     DialogDeleteItem,
     DialogEditFabricQuantity,
+    OrderOneOffModal,
   },
   filters,
   async created() {
