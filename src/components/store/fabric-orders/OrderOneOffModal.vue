@@ -1,25 +1,44 @@
 <template>
-  <v-row justify="center">
-    <v-dialog v-model="dialog" max-width="290">
-      <v-card>
-        <v-card-title>Order One-Off Fabric</v-card-title>
-        <v-card-text>
-          <form>
-            <v-autocomplete label="Customer"></v-autocomplete>
-            <v-text-field label="Supplier"> </v-text-field>
-            <v-text-field label="Collection"> </v-text-field>
-            <v-text-field label="Desciription"> </v-text-field>
-            <v-text-field label="Length"> </v-text-field>
-            <v-text-field label=""> </v-text-field>
-          </form>
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="primary" class="px-12" @click="close()">ok</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-  </v-row>
+  <v-dialog v-model="dialog" max-width="800">
+    <v-card class="pa-1">
+      <v-card-title class="pb-0">Order One-Off Fabric</v-card-title>
+      <v-card-text>
+        <v-row>
+          <v-col class="pr-12" md="6">
+            <v-card-subtitle class="caps px-0">Order Info</v-card-subtitle>
+            <v-card-text class="px-0">
+              <v-autocomplete label="Customer" outlined></v-autocomplete>
+              <v-autocomplete
+                label="Garment #"
+                outlined
+                disabled
+              ></v-autocomplete>
+              <v-autocomplete label="Ship To" outlined></v-autocomplete>
+              <v-textarea outlined label="Purchase Order Note"></v-textarea>
+            </v-card-text>
+          </v-col>
+          <v-col md="6"
+            ><v-card>
+              <v-card-subtitle class="caps">Fabric</v-card-subtitle>
+              <v-card-text
+                ><v-text-field label="Supplier" outlined> </v-text-field>
+                <v-text-field label="Fabric #" outlined> </v-text-field>
+                <v-text-field label="Description" outlined> </v-text-field>
+                <v-text-field label="Length" outlined> </v-text-field
+              ></v-card-text> </v-card
+          ></v-col>
+        </v-row>
+        <form></form>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn color="primary" depressed @click="close()"
+          >Add to Purchase Order</v-btn
+        >
+        <v-btn text @click="close()">Cancel</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script>
