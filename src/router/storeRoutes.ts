@@ -104,6 +104,10 @@ export const storeRoutes = [
         path: "4",
         component: () => import("@/components/help/HelpContent4.vue"),
       },
+      {
+        path: "5",
+        component: () => import("@/components/help/HelpContent5.vue"),
+      },
     ],
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },

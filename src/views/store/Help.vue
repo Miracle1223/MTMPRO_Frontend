@@ -1,10 +1,7 @@
 <template>
   <v-container class="pt-0">
     <v-card flat>
-      <v-row
-        no-gutters
-        :style="$vuetify.breakpoint.smAndUp ? 'height: calc(100vh - 46px)' : ''"
-      >
+      <v-row no-gutters>
         <v-col cols="12" class="col-md-3 col-sm-5">
           <!-- <v-card-title class=" headline pt-10">Help</v-card-title>
           <v-card-text>
@@ -49,6 +46,19 @@
                   <br />
                   <div class="desc">
                     Conditionally display fields and options
+                  </div>
+                </li>
+              </ul>
+            </v-card-text>
+            <v-card-title class="pt-0"> Workflow</v-card-title>
+            <v-card-text>
+              <ul>
+                <li class="video">
+                  <router-link to="/help/5">Review Process </router-link>
+                  <br />
+                  <div class="desc">
+                    Notify teammates when orders are ready for review and
+                    processsing
                   </div>
                 </li>
               </ul>
