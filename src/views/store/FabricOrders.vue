@@ -1,7 +1,9 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-2"> Pending Orders </v-card-title>
+      <v-card-title class="headline pb-2"
+        >Pending Purchase Orders
+      </v-card-title>
       <!-- <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -134,9 +136,9 @@
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
-        <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
+        <!-- <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
           ><v-icon size="16" left>mdi-plus</v-icon>Order Fabric</v-btn
-        >
+        > -->
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
@@ -168,14 +170,19 @@
               dark
               >Hold</v-chip
             >
-            <v-chip small label v-else-if="item.status == 'Sent'"
-              >Ordered</v-chip
+            <v-chip
+              x-small
+              label
+              v-else-if="item.status == 'Sent'"
+              color="#a5bfbb"
+              dark
+              >Submitted</v-chip
             >
             <v-chip
-              small
+              x-small
               label
               v-else-if="item.status == 'Confirmed'"
-              color="success"
+              color="#4e847e"
               dark
               >Confirmed</v-chip
             >
@@ -202,7 +209,7 @@
               On Hold
             </div> -->
 
-            <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
+            <!-- <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
               <v-icon color="green" size="18" class="mr-1">mdi-check</v-icon>
               Sent {{ new Date(item.sendDate) | twoformatyear1 }}
             </div>
@@ -228,6 +235,11 @@
                 </template>
                 <span>This order has been confirmed.</span>
               </v-tooltip>
+            </div> -->
+          </template>
+          <template v-slot:[`item.sentDate`]="{ item }">
+            <div v-if="item.status !== 'Pending' && item.status !== 'Hold'">
+              {{ new Date(item.sendDate) | twoformatyear1 }}
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
@@ -416,6 +428,11 @@ export default {
         {
           text: "Status",
           value: "status",
+          // width: "164px",
+        },
+        {
+          text: "Submit Date",
+          value: "sentDate",
           // width: "164px",
         },
         {
