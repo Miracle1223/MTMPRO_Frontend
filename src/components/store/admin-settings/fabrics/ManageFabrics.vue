@@ -37,7 +37,35 @@
           hide-default-footer
         >
           <template v-slot:[`item.unit`]="{ item }">
-            {{ getUnitString(item) }}
+            <div v-if="item.unit != item.targetUnit">
+              <div v-if="item.unit">
+                Meters
+                <v-icon
+                  v-if="$vuetify.breakpoint.smAndUp"
+                  size="18"
+                  color="grey darken-2"
+                  style="margin-top: -2px"
+                  >mdi-arrow-right-thin</v-icon
+                >
+                Yards
+              </div>
+              <div v-else>
+                Yards
+                <v-icon
+                  v-if="$vuetify.breakpoint.smAndUp"
+                  size="18"
+                  color="grey darken-2"
+                  style="margin-top: -2px"
+                  >mdi-arrow-right-thin</v-icon
+                >
+                Meters
+              </div>
+            </div>
+            <div v-else>
+              <div v-if="item.unit">Meters</div>
+              <div v-else>Yards</div>
+            </div>
+            <!-- {{ getUnitString(item) }} -->
           </template>
           <template v-slot:[`item.status`]="{ item }">
             <div class="d-flex align-center">
@@ -114,7 +142,7 @@ export default {
     return {
       fabricSources: [],
       headers: [
-        { text: "Fabric Source", value: "name" },
+        { text: "Name", value: "name" },
 
         { text: "Unit", value: "unit" },
         { text: "Status", value: "status" },
@@ -191,12 +219,6 @@ export default {
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
       await vm.fetchSelectedFabricSourcesForUnit();
-    },
-    getUnitString(item) {
-      if (item.unit != item.targetUnit) {
-        return item.unit ? "Meters -> Yards" : "Yards -> Meters";
-      }
-      return item.unit ? "Meters" : "Yards";
     },
   },
 };
