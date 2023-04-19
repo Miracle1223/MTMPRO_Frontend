@@ -56,7 +56,8 @@
               <v-radio :value="1" label="Meters" color="black"> </v-radio>
             </v-radio-group>
           </div>
-          <v-card flat v-if="isPOEnabled">
+          <v-card flat>
+            <!-- v-if="isPOEnabled" -->
             <div class="d-flex flex-column relative">
               <v-icon
                 v-if="$vuetify.breakpoint.smAndUp"
