@@ -413,6 +413,9 @@
                       v-else-if="item.inputType == 'FIXED_VALUE'"
                     >
                       {{ item.value }}
+                      <span v-show="item.extraMfCode" class="mfCode">
+                        {{ item.extraMfCode }}
+                      </span>
                     </v-list-item-content>
 
                     <!-- all other fields -->
@@ -808,6 +811,9 @@
                       v-else-if="item.inputType == 'FIXED_VALUE'"
                     >
                       {{ item.value }}
+                      <span v-show="item.extraMfCode" class="mfCode">
+                        {{ item.extraMfCode }}
+                      </span>
                     </v-list-item-content>
                     <!-- all other field types -->
                     <v-list-item-content class="field-value" v-else>
@@ -1098,14 +1104,9 @@
                         v-else-if="item.inputType === 'FIXED_VALUE'"
                       >
                         {{ item.hint || item.value }}
-                      </v-list-item-content>
-
-                      <!--Fixed Value-->
-                      <v-list-item-content
-                        class="field-value"
-                        v-else-if="item.inputType === 'FIXED_VALUE'"
-                      >
-                        {{ item.hint || item.value }}
+                        <span v-show="item.extraMfCode" class="mfCode">
+                          {{ item.extraMfCode }}
+                        </span>
                       </v-list-item-content>
 
                       <!-- all other fields -->
@@ -1528,6 +1529,9 @@
                         v-else-if="item.inputType == 'FIXED_VALUE'"
                       >
                         {{ item.value }}
+                        <span v-show="item.extraMfCode" class="mfCode">
+                          {{ item.extraMfCode }}
+                        </span>
                       </v-list-item-content>
 
                       <!-- all other fields -->

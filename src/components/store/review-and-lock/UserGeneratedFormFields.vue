@@ -106,6 +106,9 @@
                 v-if="item.inputType === 'FIXED_VALUE'"
               >
                 {{ item.hint || item.value }}
+                <span v-show="item.extraMfCode" class="mfCode">
+                  {{ item.extraMfCode }}
+                </span>
               </v-list-item-content>
 
               <!--Boolean Value-->

@@ -477,6 +477,9 @@ export default {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
           fabricPO.count = 0;
+          const fsItems =
+            fabricPO.fabricSource.fabricSourceForStoresSelected || [];
+          const fsStore = fsItems.find((el) => el.store.id === this.storeId);
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.sendDate = fabricPO.sendDate;
@@ -487,6 +490,28 @@ export default {
               purchasedFabric.garment.order.customer.lastName;
             purchasedFabric.fabric_source = fabricPO.fabricSource.name;
             purchasedFabric.fabricSourceId = fabricPO.fabricSource.id;
+            if (fsStore) {
+              if (fsStore.unit != fsStore.targetUnit) {
+                if (!fsStore.unit) {
+                  purchasedFabric.quantity = purchasedFabric.quantity * 0.9144;
+                } else {
+                  purchasedFabric.quantity = purchasedFabric.quantity * 1.09361;
+                }
+              }
+              purchasedFabric.quantity = +purchasedFabric.quantity;
+              if (isNaN(purchasedFabric.quantity)) {
+                purchasedFabric.quantity = 0;
+              }
+              if (fsStore.targetUnit) {
+                purchasedFabric.quantity = `${purchasedFabric.quantity.toFixed(
+                  1
+                )} m`;
+              } else {
+                purchasedFabric.quantity = `${purchasedFabric.quantity.toFixed(
+                  2
+                )} y`;
+              }
+            }
           });
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
