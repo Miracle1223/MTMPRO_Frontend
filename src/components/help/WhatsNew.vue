@@ -3,6 +3,22 @@
     <v-card-title class="headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-4">4/19/23</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Fabric Length Conversion
+        </div>
+        In the fabric supplier settings, you can add the ability to
+        automatically convert fabric lengths when ordering fabric. For example,
+        a user can enter the fabric length in yards, and it will automatically
+        be displayed in meters on the purchase order as well as the finished
+        garment order.
+        <br /><br />
+      </v-card-text>
+    </div>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-4">4/13/23</v-card-subtitle>
       <v-card-text class="pt-0">
         <div class="font-weight-bold grey--text text--darken-3">

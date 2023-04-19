@@ -1,11 +1,5 @@
 <template>
-  <v-dialog
-    v-model="dialog"
-    persistent
-    :activator="activator"
-    max-width="700"
-    @keydown.enter="updateUnit"
-  >
+  <div>
     <!-- max-width="700" -->
     <v-card class="pa-1">
       <v-card-title>Status</v-card-title>
@@ -26,24 +20,14 @@
         >Units<span v-if="isPOEnabled">&nbsp;and Conversion</span></v-card-title
       >
       <v-card-text class="pt-0 mb-12">
-        <div class="pb-0">
-          When ordering fabric, fabric lengths can be entered in yards, and
-          automatically converted to meters, or vice versa. The converted units
-          are displayed on fabric purchase orders and finished garment orders.
-        </div>
-        <div class="mt-4 mb-4">
-          <v-icon v-if="unit !== targetUnit" size="30" class="mr-2" color="blue"
-            >mdi-calculator-variant</v-icon
-          ><v-icon v-else size="30" class="mr-2"
-            >mdi-calculator-variant-outline</v-icon
-          ><span :class="unit !== targetUnit ? 'blue--text text--darken-1' : ''"
-            >Unit conversion is <span v-if="unit !== targetUnit">on</span
-            ><span v-else>off</span>.</span
-          >
-        </div>
+        <!-- <div class="pb-0">
+          Optionally strike-out the old measurements and highlight the updated
+          values, when the customers measurements have been modified since the
+          previous order was submitted.
+        </div> -->
         <div class="mt-3 d-flex flex-row">
-          <div class="d-flex flex-column" style="min-width: 206px">
-            <v-card-text class="pa-0 font-weight-bold grey--text text--darken-2"
+          <div class="d-flex flex-column" style="min-width: 210px">
+            <v-card-text class="pa-0 font-weight-bold"
               >Enter fabric length as</v-card-text
             >
             <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
@@ -57,14 +41,13 @@
                 v-if="$vuetify.breakpoint.smAndUp"
                 size="28"
                 color="grey darken-2"
-                style="position: absolute; left: -50px; margin-top: -2px"
+                style="position: absolute; left: -50px; margin-top: -4px"
                 >mdi-arrow-right-thin</v-icon
               >
-
-              <v-card-text
-                class="pa-0 font-weight-bold grey--text text--darken-2"
-                >Order fabric length as</v-card-text
-              >
+              <v-card-text class="pa-0">
+                <div class="font-weight-bold">Order fabric length as</div>
+                <div>Displays on fabric purchase orders and garment PDFs</div>
+              </v-card-text>
               <v-radio-group
                 v-model="targetUnit"
                 dense
@@ -99,7 +82,7 @@
         </v-btn>
       </v-card-actions>
     </v-card>
-  </v-dialog>
+  </div>
 </template>
 
 <script lang="ts">
