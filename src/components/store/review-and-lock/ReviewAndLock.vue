@@ -194,6 +194,8 @@
                         :garmentId="garment.id"
                         :garment="garment"
                         :isFabricFields="true"
+                        :fabric="fabric"
+                        :fabric2="fabric2"
                         ref="fabricInfo"
                       />
                     </v-list>
@@ -238,6 +240,8 @@
                             :garmentId="garment.id"
                             :garment="garment"
                             :isFabricFields="true"
+                            :fabric="fabric"
+                            :fabric2="fabric2"
                             ref="fabricInfo"
                           />
                         </v-list>
@@ -286,6 +290,8 @@
                             :garment="garment"
                             :isFabricFields="true"
                             :isSecond="true"
+                            :fabric="fabric"
+                            :fabric2="fabric2"
                             ref="fabricInfo"
                           />
                         </v-list>
@@ -499,6 +505,14 @@ export default {
     hideDownloadButton: {
       type: Boolean,
       default: false,
+    },
+    fabric: {
+      type: Object,
+      default: () => {},
+    },
+    fabric2: {
+      type: Object,
+      default: () => {},
     },
   },
   filters,

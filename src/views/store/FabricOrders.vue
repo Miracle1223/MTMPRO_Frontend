@@ -1,7 +1,9 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-2"> Pending Orders </v-card-title>
+      <v-card-title class="headline pb-2"
+        >Pending Purchase Orders
+      </v-card-title>
       <!-- <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-0"
@@ -120,8 +122,10 @@
       </v-card-text>
       <v-card-title class="headline pt-8 pb-7">Fabrics</v-card-title>
       <v-card-text
-        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-0"
+        :class="
+          $vuetify.breakpoint.smAndUp ? 'align-center' : 'd-flex-row mb-4'
+        "
+        class="d-flex pb-0"
       >
         <v-text-field
           placeholder="Search Fabrics"
@@ -132,13 +136,16 @@
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
+        <!-- <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
+          ><v-icon size="16" left>mdi-plus</v-icon>Order Fabric</v-btn
+        > -->
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
           :fields="'Date'"
           :headers="fabricHeaders"
           :items="purchasedFabrics"
-          :items-per-page="10"
+          :items-per-page="25"
           :search="search"
           class="elevation-0 custom-action-icon"
           no-data-text="There are currently no pending fabrics. Fabrics can be ordered from the Order screen by clicking the 'Select for Production' button."
@@ -147,13 +154,46 @@
             {{ item.createdDate | twoformatyear1 }}
           </template>
           <template v-slot:[`item.status`]="{ item }">
-            <div class="d-flex align-center" v-if="item.status == 'Pending'">
+            <v-chip
+              small
+              label
+              v-if="item.status == 'Pending'"
+              color="orange darken-1"
+              dark
+              >Pending</v-chip
+            >
+            <v-chip
+              small
+              label
+              v-else-if="item.status == 'Hold'"
+              color="grey darken-2"
+              dark
+              >Hold</v-chip
+            >
+            <v-chip
+              x-small
+              label
+              v-else-if="item.status == 'Sent'"
+              color="#a5bfbb"
+              dark
+              >Submitted</v-chip
+            >
+            <v-chip
+              x-small
+              label
+              v-else-if="item.status == 'Confirmed'"
+              color="#4e847e"
+              dark
+              >Confirmed</v-chip
+            >
+
+            <!-- <div class="d-flex align-center" v-if="item.status == 'Pending'">
               <v-icon color="orange" size="18" class="mr-1"
                 >mdi-clock-time-four</v-icon
               >
               Pending
-            </div>
-            <div
+            </div> -->
+            <!-- <div
               class="d-flex align-center"
               v-else-if="item.status == 'Ordered'"
             >
@@ -161,14 +201,15 @@
                 >mdi-check-circle</v-icon
               >
               Ordered 3/24/22
-            </div>
-            <div class="d-flex align-center" v-else-if="item.status == 'Hold'">
+            </div> -->
+            <!-- <div class="d-flex align-center" v-else-if="item.status == 'Hold'">
               <v-icon color="grey darken-1" size="18" class="mr-1"
                 >mdi-pause-circle</v-icon
               >
               On Hold
-            </div>
-            <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
+            </div> -->
+
+            <!-- <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
               <v-icon color="green" size="18" class="mr-1">mdi-check</v-icon>
               Sent {{ new Date(item.sendDate) | twoformatyear1 }}
             </div>
@@ -194,6 +235,11 @@
                 </template>
                 <span>This order has been confirmed.</span>
               </v-tooltip>
+            </div> -->
+          </template>
+          <template v-slot:[`item.sentDate`]="{ item }">
+            <div v-if="item.status !== 'Pending' && item.status !== 'Hold'">
+              {{ new Date(item.sendDate) | twoformatyear1 }}
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
@@ -293,6 +339,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
+    <order-one-off-modal ref="orderOneOffModal" />
     <add-note-modal ref="addNoteModal" />
     <dialog-delete-item
       :item="'fabric order'"
@@ -312,6 +359,7 @@
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import DialogEditFabricQuantity from "@/components/store/DialogEditFabricQuantity.vue";
+import OrderOneOffModal from "@/components/store/fabric-orders/OrderOneOffModal.vue";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
@@ -320,6 +368,7 @@ export default {
     AddNoteModal,
     DialogDeleteItem,
     DialogEditFabricQuantity,
+    OrderOneOffModal,
   },
   filters,
   async created() {
@@ -382,6 +431,11 @@ export default {
           // width: "164px",
         },
         {
+          text: "Submit Date",
+          value: "sentDate",
+          // width: "164px",
+        },
+        {
           text: "",
           value: "action",
           sortable: false,
@@ -423,6 +477,9 @@ export default {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
           fabricPO.count = 0;
+          const fsItems =
+            fabricPO.fabricSource.fabricSourceForStoresSelected || [];
+          const fsStore = fsItems.find((el) => el.store.id === this.storeId);
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.sendDate = fabricPO.sendDate;
@@ -433,6 +490,28 @@ export default {
               purchasedFabric.garment.order.customer.lastName;
             purchasedFabric.fabric_source = fabricPO.fabricSource.name;
             purchasedFabric.fabricSourceId = fabricPO.fabricSource.id;
+            if (fsStore) {
+              if (fsStore.unit != fsStore.targetUnit) {
+                if (!fsStore.unit) {
+                  purchasedFabric.quantity = purchasedFabric.quantity * 0.9144;
+                } else {
+                  purchasedFabric.quantity = purchasedFabric.quantity * 1.09361;
+                }
+              }
+              purchasedFabric.quantity = +purchasedFabric.quantity;
+              if (isNaN(purchasedFabric.quantity)) {
+                purchasedFabric.quantity = 0;
+              }
+              if (fsStore.targetUnit) {
+                purchasedFabric.quantity = `${purchasedFabric.quantity.toFixed(
+                  1
+                )} m`;
+              } else {
+                purchasedFabric.quantity = `${purchasedFabric.quantity.toFixed(
+                  2
+                )} y`;
+              }
+            }
           });
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
