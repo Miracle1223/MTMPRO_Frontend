@@ -166,7 +166,7 @@ export default {
             return;
           }
           const obj = {
-            message: "Unit selected!",
+            message: "Supplier settings updated",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
