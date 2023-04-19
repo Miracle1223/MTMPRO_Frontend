@@ -26,12 +26,12 @@
         >Units<span v-if="isPOEnabled">&nbsp;and Conversion</span></v-card-title
       >
       <v-card-text class="pt-0 mb-12">
-        <div class="pb-0">
+        <div class="pb-0" v-if="isPOEnabled">
           When ordering fabric, fabric lengths can be entered in yards, and
           automatically converted to meters, or vice versa. The converted units
           are displayed on fabric purchase orders and finished garment orders.
         </div>
-        <div class="mt-4 mb-4">
+        <div class="mt-4 mb-4" v-if="isPOEnabled">
           <v-icon v-if="unit !== targetUnit" size="30" class="mr-2" color="blue"
             >mdi-calculator-variant</v-icon
           ><v-icon v-else size="30" class="mr-2"
@@ -56,8 +56,7 @@
               <v-radio :value="1" label="Meters" color="black"> </v-radio>
             </v-radio-group>
           </div>
-          <v-card flat>
-            <!-- v-if="isPOEnabled" -->
+          <v-card flat v-if="isPOEnabled">
             <div class="d-flex flex-column relative">
               <v-icon
                 v-if="$vuetify.breakpoint.smAndUp"
