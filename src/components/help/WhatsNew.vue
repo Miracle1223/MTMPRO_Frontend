@@ -14,9 +14,9 @@
         a user can enter the fabric length in yards, and it will automatically
         be displayed in meters on the purchase order as well as the finished
         garment order.
-        <br /><br />
       </v-card-text>
     </div>
+    <v-divider class="mt-4"></v-divider>
     <!-- Item -->
     <div>
       <v-card-subtitle class="caps pb-4">4/13/23</v-card-subtitle>
@@ -28,9 +28,9 @@
         You can manually confirm fabrics in the Fabric Order screen for fabrics
         that have a submitted PO. Use the ... menu to see the new option and
         manually mark the fabric as confirmed.
-        <br /><br />
       </v-card-text>
     </div>
+    <v-divider class="mt-4"></v-divider>
     <!-- Item -->
     <div>
       <v-card-subtitle class="caps pb-4">4/5/23</v-card-subtitle>

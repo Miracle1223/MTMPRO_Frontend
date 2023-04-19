@@ -1,10 +1,7 @@
 <template>
   <v-container class="pt-0">
     <v-card flat>
-      <v-row
-        no-gutters
-        :style="$vuetify.breakpoint.smAndUp ? 'height: calc(100vh - 46px)' : ''"
-      >
+      <v-row no-gutters>
         <v-col cols="12" class="col-md-3 col-sm-5">
           <!-- <v-card-title class=" headline pt-10">Help</v-card-title>
           <v-card-text>
