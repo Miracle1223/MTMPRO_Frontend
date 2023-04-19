@@ -37,7 +37,7 @@
           hide-default-footer
         >
           <template v-slot:[`item.unit`]="{ item }">
-            {{ item.unit ? "Meters" : "Yards" }}
+            {{ getUnitString(item) }}
           </template>
           <template v-slot:[`item.status`]="{ item }">
             <div class="d-flex align-center">
@@ -191,6 +191,12 @@ export default {
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
       await vm.fetchSelectedFabricSourcesForUnit();
+    },
+    getUnitString(item) {
+      if (item.unit != item.targetUnit) {
+        return item.unit ? "Meters -> Yards" : "Yards -> Meters";
+      }
+      return item.unit ? "Meters" : "Yards";
     },
   },
 };
