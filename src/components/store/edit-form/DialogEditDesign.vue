@@ -2366,6 +2366,12 @@ export default {
               : "Form is empty",
             color: "info",
           };
+          if (bTemplate) {
+            obj.message = "Style template applied";
+            vm.$root.openSnackbar(obj);
+            vm.handleDoneLoading = false;
+            return;
+          }
           if (
             !this.dataChanged &&
             this.$refs.curComponent &&
@@ -2381,10 +2387,6 @@ export default {
           } else if (loading) {
             vm.$root.openSnackbar(obj);
             vm.close();
-          }
-          if (bTemplate) {
-            obj.message = "Style template applied";
-            vm.$root.openSnackbar(obj);
           }
         } catch (error) {
           const obj = {
