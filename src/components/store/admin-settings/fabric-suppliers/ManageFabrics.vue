@@ -87,7 +87,7 @@
               elevation="1"
               id="manage-manufacturer-displayName"
               class="mr-2"
-              @click="editUnit(item)"
+              @click="manageSupplier(item)"
             >
               <v-icon size="13" left>mdi-cog</v-icon>
               Manage
@@ -105,10 +105,6 @@
       </v-card-text>
     </v-card>
 
-    <edit-unit-modal
-      ref="editUnitModal"
-      @updated="fetchSelectedFabricSourcesForUnit"
-    ></edit-unit-modal>
     <select-fabric-source-modal
       ref="chooseModal"
       @selected="fetchSelectedFabricSourcesForUnit"
@@ -125,18 +121,19 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import SelectFabricSourceModal from "@/components/store/admin-settings/fabrics/SelectFabricSourceModal";
+import SelectFabricSourceModal from "@/components/store/admin-settings/fabric-suppliers/SelectFabricSourceModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import EditUnitModal from "@/components/store/admin-settings/fabrics/EditUnitModal.vue";
 
 export default {
   components: {
     SelectFabricSourceModal,
     DialogDeleteItem,
-    EditUnitModal,
   },
   async created() {
     await this.fetchSelectedFabricSourcesForUnit();
+  },
+  computed: {
+    ...mapGetters(["storeId", "isPOEnabled"]),
   },
   data() {
     return {
@@ -155,9 +152,6 @@ export default {
       forms: [],
       items: [],
     };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -193,8 +187,11 @@ export default {
       this.$refs.removeModalForDQ.open();
       return;
     },
-    editUnit(item) {
-      this.$refs.editUnitModal.open(item);
+    // editUnit(item) {
+    //   this.$refs.editUnitModal.open(item);
+    // },
+    manageSupplier(item) {
+      this.$emit("manage-supplier", item);
     },
     async doRemoveSelectedFabricSource() {
       const vm = this;

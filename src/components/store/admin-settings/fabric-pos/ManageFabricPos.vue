@@ -49,7 +49,7 @@
           <v-tab href="#auto_sending" id="auto_sending">
             Automatic Sending
           </v-tab>
-          <v-tab href="#supplier_emails"> Email Sending </v-tab>
+          <!-- <v-tab href="#supplier_emails"> Email Sending </v-tab> -->
           <v-tab href="#shipping_info"> Shipping Info </v-tab>
 
           <!-- Sending -->
@@ -541,7 +541,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
+        this.$root.openSnackbar(obj);
       }
     },
     addEmailField(index) {
