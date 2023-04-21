@@ -261,6 +261,9 @@ export default {
     fabricSource() {
       return this.fabricSources.find((el) => el.id == this.supplier.id);
     },
+    index() {
+      return this.fabricSources.findIndex((el) => el.id == this.supplier.id);
+    },
   },
   async mounted() {
     await this.fetchSelectedFabricSources();

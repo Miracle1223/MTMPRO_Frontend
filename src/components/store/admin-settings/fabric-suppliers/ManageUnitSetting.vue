@@ -156,7 +156,6 @@ export default {
             color: "success",
           };
           vm.$root.openSnackbar(obj);
-          vm.resetForm();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
