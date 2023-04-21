@@ -90,12 +90,7 @@
           </v-card-text>
         </div>
         <div v-else>
-          <v-btn
-            outlined
-            color="primary"
-            class="primary--text mb-7"
-            @click="activePreviewMode"
-          >
+          <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
             <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
               >mdi-eye</v-icon
             >Preview Measurement Form</v-btn
