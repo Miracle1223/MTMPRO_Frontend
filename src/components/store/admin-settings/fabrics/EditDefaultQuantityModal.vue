@@ -101,7 +101,7 @@ export default {
             return;
           }
           const obj = {
-            message: "Unit selected!",
+            message: "Unit selected",
             color: "success",
           };
           vm.$root.openSnackbar(obj);

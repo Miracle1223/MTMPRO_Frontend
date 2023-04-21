@@ -49,7 +49,7 @@
           <v-tab href="#auto_sending" id="auto_sending">
             Automatic Sending
           </v-tab>
-          <v-tab href="#supplier_emails"> Email Sending </v-tab>
+          <!-- <v-tab href="#supplier_emails"> Email Sending </v-tab> -->
           <v-tab href="#shipping_info"> Shipping Info </v-tab>
 
           <!-- Sending -->
@@ -289,7 +289,8 @@
               <v-card-text class="pt-0 pb-8">
                 <div class="pb-6">
                   Enter an email address that all fabric suppliers will be
-                  instructed to reply to.
+                  instructed to reply to. This email address will be the same
+                  for all purchase orders sent through MTMPRO.
                 </div>
                 <div class="d-flex align-start">
                   <form autocomplete="off">
@@ -541,7 +542,7 @@ export default {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
+        this.$root.openSnackbar(obj);
       }
     },
     addEmailField(index) {
