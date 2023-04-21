@@ -150,7 +150,16 @@
               <ManageTemplates ref="templates"></ManageTemplates>
             </v-tab-item>
             <v-tab-item value="fabrics" class="mb-10" :transition="false">
-              <manage-fabrics ref="manageFabrics"></manage-fabrics>
+              <manage-supplier
+                v-if="curSupplier"
+                :supplier="curSupplier"
+                @back="curSupplier = null"
+              ></manage-supplier>
+              <manage-fabrics
+                v-else
+                ref="manageFabrics"
+                @manage-supplier="showSupplierSetting"
+              ></manage-fabrics>
             </v-tab-item>
             <v-tab-item value="status" class="mb-10" :transition="false">
               <Status ref="status"></Status>
@@ -231,7 +240,8 @@ import Status from "@/components/store/admin-settings/ManageStatus";
 import ManageReview from "@/components/store/admin-settings/review/ManageReview";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
-import ManageFabrics from "@/components/store/admin-settings/fabrics/ManageFabrics";
+import ManageFabrics from "@/components/store/admin-settings/fabric-suppliers/ManageFabrics";
+import ManageSupplier from "@/components/store/admin-settings/fabric-suppliers/ManageSupplier";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
@@ -250,6 +260,7 @@ export default {
     Status,
     Users,
     ManageFabrics,
+    ManageSupplier,
     ManageFabricPos,
     ManageFabricQuantities,
     Tags,
@@ -263,6 +274,7 @@ export default {
     return {
       loading: false,
       curManu: null,
+      curSupplier: null,
     };
   },
   mounted() {
@@ -297,12 +309,16 @@ export default {
   watch: {
     tab(v) {
       this.curManu = null;
+      this.curSupplier = null;
     },
   },
   methods: {
     openSupportSite,
     showManuDetailSetting(manu) {
       this.curManu = manu;
+    },
+    showSupplierSetting(supplier) {
+      this.curSupplier = supplier;
     },
   },
 };
