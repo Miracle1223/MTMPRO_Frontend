@@ -206,7 +206,8 @@
     <v-card-text class="pt-0 pb-8">
       <div class="pb-6">
         Enter an email address that all fabric suppliers will be instructed to
-        reply to.
+        reply to. This email address will be the same for all purchase orders
+        sent through MTMPRO.
       </div>
       <div class="d-flex align-start">
         <form autocomplete="off">
