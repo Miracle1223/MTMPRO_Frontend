@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-text class="pt-4 pb-0" @click="$emit('back')">
       <v-icon>mdi-chevron-left</v-icon>
-      <a>All suppliers</a>
+      <a>All Suppliers</a>
     </v-card-text>
     <v-card-title class="headline pb-8">
       {{ supplier ? supplier.name : "" }}
