@@ -140,8 +140,8 @@ export default {
       fabricSources: [],
       headers: [
         { text: "Name", value: "name" },
-        { text: "Unit", value: "unit" },
         { text: "Status", value: "status" },
+        { text: "Unit", value: "unit" },
         { value: "action", align: "right", sortable: false, width: 142 },
       ],
       search: "",
