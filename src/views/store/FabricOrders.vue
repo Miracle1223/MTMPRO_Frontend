@@ -419,7 +419,7 @@ export default {
       fabricHeaders: [
         { text: "Added", value: "added" },
         { text: "Customer", value: "customer" },
-        { text: "Garment #", value: "customer" },
+        // { text: "Garment #", value: "customer" },
         { text: "Source", value: "fabric_source" },
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },
