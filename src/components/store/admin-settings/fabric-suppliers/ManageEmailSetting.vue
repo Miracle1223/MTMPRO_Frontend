@@ -260,7 +260,7 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     fabricSource() {
-      return this.fabricSources.find((el) => el.id == this.supplier.id);
+      return this.fabricSources.find((el) => el.id == this.supplier.id) || {};
     },
     index() {
       return this.fabricSources.findIndex((el) => el.id == this.supplier.id);
