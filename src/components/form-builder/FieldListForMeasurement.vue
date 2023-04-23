@@ -888,6 +888,7 @@ export default {
           el.required = field.required;
           el.logic = field.logic;
           el.isHideEmpty = field.isHideEmpty;
+          el.isDividedByTwo = field.isDividedByTwo;
         }
         const change = changes.find((f) => f.fieldId == el.id);
         if (change) {

@@ -824,6 +824,50 @@
                   </v-list>
                 </v-card>
               </div>
+              <!-- Show divided by two field -->
+              <div
+                class="ml-n1 mb-1"
+                style="max-width: fit-content"
+                v-if="
+                  field.inputType == 'NUMERIC' &&
+                  field.parentManufacturer &&
+                  field.parentManufacturer.name.search(/trands/i) >= 0
+                "
+              >
+                <v-card-title class="pb-0 px-0">
+                  Measurement Options
+                </v-card-title>
+                <v-switch
+                  class="ma-0"
+                  color="primary darken-1"
+                  dense
+                  inset
+                  hide-details
+                  tabindex="7"
+                  v-model="field.isDividedByTwo"
+                >
+                  <template v-slot:label>
+                    <div>
+                      Include value divided by 2 on finished orders
+                      <v-tooltip bottom max-width="250">
+                        <template v-slot:activator="{ on }">
+                          <v-icon
+                            v-on="on"
+                            class="ml-1"
+                            size="15"
+                            color="grey"
+                            style="margin-top: -1px"
+                            >mdi-information-outline</v-icon
+                          >
+                        </template>
+                        <span>
+                          Display value divided by 2 on finished orders.
+                        </span>
+                      </v-tooltip>
+                    </div>
+                  </template>
+                </v-switch>
+              </div>
             </v-slide-y-reverse-transition>
           </div>
         </v-card-text>

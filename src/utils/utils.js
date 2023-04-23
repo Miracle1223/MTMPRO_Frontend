@@ -854,6 +854,12 @@ const filters = {
   notieOrderNumber(notie) {
     return `${notie.storeId}${notie.orderAliasId}`;
   },
+  dividedByTwo(value) {
+    if (isNaN(value) || isNullish(value) || value === "") {
+      return "";
+    }
+    return ` (${value / 2})`;
+  },
 };
 
 const stateAbbrs = [
