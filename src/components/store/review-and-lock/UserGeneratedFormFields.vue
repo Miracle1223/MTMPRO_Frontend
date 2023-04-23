@@ -89,14 +89,22 @@
                 "
               >
                 <template v-if="hasLastLockedField(item)">
-                  <span class="highlighted-field">{{ item.selectedItem }}</span>
-                  <br />
+                  <span class="highlighted-field">
+                    {{ item.selectedItem }}
+                    <template v-if="item.isDividedByTwo">{{
+                      item.selectedItem | dividedByTwo
+                    }}</template>
+                    <br />
+                  </span>
                   <span class="locked-field">{{
                     getLastLockedField(item)
                   }}</span>
                 </template>
                 <template v-else>
                   {{ item.selectedItem }}
+                  <template v-if="item.isDividedByTwo">{{
+                    item.selectedItem | dividedByTwo
+                  }}</template>
                 </template>
               </v-list-item-content>
 
