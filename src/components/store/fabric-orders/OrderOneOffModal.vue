@@ -14,7 +14,6 @@
                 disabled
               ></v-autocomplete>
               <v-autocomplete label="Ship To" outlined></v-autocomplete>
-              <v-textarea outlined label="Purchase Order Note"></v-textarea>
             </v-card-text>
           </v-col>
           <v-col md="6"

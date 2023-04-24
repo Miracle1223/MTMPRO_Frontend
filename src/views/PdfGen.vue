@@ -401,7 +401,6 @@
                     ></v-list-item-content>
 
                     <!-- boolean adjustment -->
-                    <!-- boolean adjustment -->
                     <v-list-item-content
                       class="field-value"
                       v-else-if="item.inputType == 'BOOLEAN'"
@@ -418,13 +417,23 @@
                       </span>
                     </v-list-item-content>
 
+                    <!-- numeric type -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'NUMERIC'"
+                    >
+                      {{ item.value }}
+                      <template v-if="item.isDividedByTwo">
+                        {{ item.value | dividedByTwo }}
+                      </template>
+                    </v-list-item-content>
+
                     <!-- all other fields -->
                     <v-list-item-content
                       class="field-value"
                       v-else
                       v-html="item.value"
-                    >
-                    </v-list-item-content>
+                    ></v-list-item-content>
                   </v-list-item>
 
                   <!-- Text Item -->
@@ -815,6 +824,32 @@
                         {{ item.extraMfCode }}
                       </span>
                     </v-list-item-content>
+
+                    <!-- numeric type -->
+                    <v-list-item-content
+                      class="field-value"
+                      v-else-if="item.inputType == 'NUMERIC'"
+                    >
+                      <template v-if="hasLastLockedField(item)">
+                        <span class="highlighted-field">
+                          {{ item.value }}
+                          <template v-if="item.isDividedByTwo">
+                            {{ item.value | dividedByTwo }}
+                          </template>
+                        </span>
+                        <br />
+                        <span class="locked-field">
+                          {{ getLastLockedField(item) }}
+                        </span>
+                      </template>
+                      <template v-else>
+                        {{ item.value }}
+                        <template v-if="item.isDividedByTwo">
+                          {{ item.value | dividedByTwo }}
+                        </template>
+                      </template>
+                    </v-list-item-content>
+
                     <!-- all other field types -->
                     <v-list-item-content class="field-value" v-else>
                       <template v-if="hasLastLockedField(item)">
@@ -1107,6 +1142,17 @@
                         <span v-show="item.extraMfCode" class="mfCode">
                           {{ item.extraMfCode }}
                         </span>
+                      </v-list-item-content>
+
+                      <!-- numeric type -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'NUMERIC'"
+                      >
+                        {{ item.value }}
+                        <template v-if="item.isDividedByTwo">
+                          {{ item.value | dividedByTwo }}
+                        </template>
                       </v-list-item-content>
 
                       <!-- all other fields -->
@@ -1532,6 +1578,31 @@
                         <span v-show="item.extraMfCode" class="mfCode">
                           {{ item.extraMfCode }}
                         </span>
+                      </v-list-item-content>
+
+                      <!-- numeric type -->
+                      <v-list-item-content
+                        class="field-value"
+                        v-else-if="item.inputType == 'NUMERIC'"
+                      >
+                        <template v-if="hasLastLockedField(item)">
+                          <span class="highlighted-field">
+                            {{ item.value }}
+                            <template v-if="item.isDividedByTwo">
+                              {{ item.value | dividedByTwo }}
+                            </template>
+                          </span>
+                          <br />
+                          <span class="locked-field">
+                            {{ getLastLockedField(item) }}
+                          </span>
+                        </template>
+                        <template v-else>
+                          {{ item.value }}
+                          <template v-if="item.isDividedByTwo">
+                            {{ item.value | dividedByTwo }}
+                          </template>
+                        </template>
                       </v-list-item-content>
 
                       <!-- all other fields -->

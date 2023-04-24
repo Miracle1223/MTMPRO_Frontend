@@ -383,7 +383,7 @@ export default {
       poHeaders: [
         { text: "Generated", value: "createdDate" },
         { text: "PO #", value: "aliasId" },
-        { text: "Source", value: "source" },
+        { text: "Supplier", value: "source" },
         { text: "Fabrics", value: "noFabrics" },
         { text: "Ship To", value: "shipTo" },
         { text: "Note", value: "note", width: "300px" },
@@ -396,31 +396,11 @@ export default {
           width: "100px",
         },
       ],
-      // fabricItems: [
-      //   {
-      //     added: "3/30/22",
-      //     client: "John Smith",
-      //     fabSource: "Gladson",
-      //     fabricNumber: "N232-23",
-      //     fabricDesc: "grey herringbone",
-      //     quantity: "4.125",
-      //     associatedPO: "4596",
-      //   },
-      //   {
-      //     added: "3/30/22",
-      //     client: "Bill Ding",
-      //     fabSource: "Ariston",
-      //     fabricNumber: "RR-23",
-      //     fabricDesc: "Navy hopsack",
-      //     quantity: "2",
-      //     associatedPO: "4582",
-      //   },
-      // ],
       fabricHeaders: [
         { text: "Added", value: "added" },
         { text: "Customer", value: "customer" },
-        // { text: "Garment #", value: "customer" },
-        { text: "Source", value: "fabric_source" },
+        { text: "Garment #", value: "garmentName" },
+        { text: "Supplier", value: "fabric_source" },
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },
         { text: "Length", value: "quantity" },
@@ -472,7 +452,7 @@ export default {
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
-        const { fabricPOs } = resp.data;
+        const { fabricPOs, lockedData } = resp.data;
         fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
@@ -509,8 +489,14 @@ export default {
               } else {
                 purchasedFabric.quantity = `${purchasedFabric.quantity.toFixed(
                   2
-                )} y`;
+                )} yd`;
               }
+            }
+            const locked = lockedData.find(
+              (el) => el.garment.id == purchasedFabric.garment.id
+            );
+            if (locked) {
+              purchasedFabric.garmentName = locked.value;
             }
           });
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);

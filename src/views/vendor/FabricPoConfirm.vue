@@ -20,7 +20,10 @@
             <a :href="'mailto:' + email">{{ email }}</a
             >.
           </v-card-text>
-          <v-card-text> You may close this window. </v-card-text>
+          <v-card-text
+            >This tab will automatically close in
+            <span>{{ seconds }}</span> seconds.</v-card-text
+          >
         </v-card>
       </v-col>
     </v-row>
@@ -49,6 +52,8 @@ export default {
   },
   data() {
     return {
+      seconds: 15, // number of seconds before the window closes
+      intervalId: null, // the ID of the setInterval timer
       storeName: "store name",
       email: "email@address.com",
       aliasId: "1234",
@@ -60,6 +65,13 @@ export default {
   },
   mounted() {
     this.confirmEmail();
+    this.intervalId = setInterval(() => {
+      this.seconds--;
+      if (this.seconds === 0) {
+        clearInterval(this.intervalId); // clear the timer
+        window.close(); // close the current window
+      }
+    }, 1000); // update the timer every second
   },
   methods: {
     async confirmEmail() {

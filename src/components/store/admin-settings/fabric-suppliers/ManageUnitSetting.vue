@@ -1,45 +1,30 @@
 <template>
-  <v-card class="pa-1">
-    <v-card-title>Status</v-card-title>
-    <v-card-text class="pt-0 pb-6">
-      <div>An Active status will display the fabric supplier.</div>
+  <v-card flat>
+    <v-card-title class="pt-6">Status</v-card-title>
+    <v-card-text class="pt-0 pb-10">
+      <div>An active status will display the fabric supplier in MTMPRO.</div>
       <v-switch
         v-model="status"
         dense
         inset
-        color="success"
+        color="success lighten-1"
         :label="true ? 'Active' : 'Inactive'"
         class="pt-0"
         hide-details
         @click="updateUnit(true)"
       ></v-switch>
     </v-card-text>
-    <!-- <v-divider /> -->
-    <v-card-title class="pt-8 pb-2"
+    <v-divider></v-divider>
+    <v-card-title class="pt-8"
       >Units<span v-if="isPOEnabled">&nbsp;and Conversion</span></v-card-title
     >
-    <v-card-text class="pt-0 mb-3">
-      <div class="pb-0" v-if="isPOEnabled">
+    <v-card-text class="pt-0 mb-4">
+      <div class="pb-6" v-if="isPOEnabled">
         When ordering fabric, fabric lengths can be entered in yards, and
         automatically converted to meters, or vice versa. The converted units
         are displayed on fabric purchase orders and finished garment orders.
       </div>
-      <div class="mt-4 mb-4" v-if="isPOEnabled">
-        <v-icon v-if="unit !== targetUnit" size="30" class="mr-2" color="blue"
-          >mdi-calculator-variant</v-icon
-        ><v-icon v-else size="30" class="mr-2"
-          >mdi-calculator-variant-outline</v-icon
-        ><span :class="unit !== targetUnit ? 'blue--text text--darken-1' : ''"
-          >Unit conversion is <span v-if="unit !== targetUnit">on</span
-          ><span v-else>off</span>.</span
-        >
-      </div>
-      <!-- <div class="pb-0">
-        Optionally strike-out the old measurements and highlight the updated
-        values, when the customers measurements have been modified since the
-        previous order was submitted.
-      </div> -->
-      <div class="mt-3 d-flex flex-row">
+      <div class="d-flex flex-row">
         <div class="d-flex flex-column" style="min-width: 206px">
           <v-card-text class="pa-0 font-weight-bold grey--text text--darken-2"
             >Enter fabric length as</v-card-text
@@ -75,17 +60,27 @@
           </div>
         </v-card>
       </div>
+      <div class="mt-6" v-if="isPOEnabled">
+        <v-icon v-if="unit !== targetUnit" size="30" class="mr-2" color="blue"
+          >mdi-calculator-variant</v-icon
+        ><v-icon v-else size="30" class="mr-2"
+          >mdi-calculator-variant-outline</v-icon
+        ><span :class="unit !== targetUnit ? 'blue--text text--darken-1' : ''"
+          >Unit conversion is <span v-if="unit !== targetUnit">on</span
+          ><span v-else>off</span>.</span
+        >
+      </div>
+      <div class="mt-12">
+        <v-btn
+          color="primary"
+          depressed
+          @click="updateUnit()"
+          :loading="updatingUnit"
+        >
+          Save
+        </v-btn>
+      </div>
     </v-card-text>
-    <v-card-actions class="pt-0 pl-8">
-      <v-btn
-        color="primary"
-        depressed
-        @click="updateUnit()"
-        :loading="updatingUnit"
-      >
-        Apply
-      </v-btn>
-    </v-card-actions>
   </v-card>
 </template>
 
