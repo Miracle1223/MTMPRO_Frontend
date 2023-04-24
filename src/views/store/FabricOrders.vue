@@ -419,7 +419,7 @@ export default {
       fabricHeaders: [
         { text: "Added", value: "added" },
         { text: "Customer", value: "customer" },
-        // { text: "Garment #", value: "customer" },
+        { text: "Garment #", value: "garmentName" },
         { text: "Source", value: "fabric_source" },
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },
@@ -472,7 +472,7 @@ export default {
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
-        const { fabricPOs } = resp.data;
+        const { fabricPOs, lockedData } = resp.data;
         fabricPOs.forEach((fabricPO) => {
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
@@ -511,6 +511,12 @@ export default {
                   2
                 )} y`;
               }
+            }
+            const locked = lockedData.find(
+              (el) => el.garment.id == purchasedFabric.garment.id
+            );
+            if (locked) {
+              purchasedFabric.garmentName = locked.value;
             }
           });
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
