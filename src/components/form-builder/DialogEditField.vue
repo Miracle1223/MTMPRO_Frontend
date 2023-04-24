@@ -830,8 +830,9 @@
                 style="max-width: fit-content"
                 v-if="
                   field.inputType == 'NUMERIC' &&
-                  field.parentManufacturer &&
-                  field.parentManufacturer.name.search(/trands/i) >= 0
+                  parentGarInfo &&
+                  parentGarInfo.manufacturer &&
+                  parentGarInfo.manufacturer.name.search(/trands/i) >= 0
                 "
               >
                 <v-card-title class="pb-0 px-0">
