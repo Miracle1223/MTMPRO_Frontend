@@ -48,23 +48,35 @@
         ><v-icon size="19" class="mr-1" style="margin-top: -3px"
           >mdi-information-outline</v-icon
         >
-        The top section of this form is optional, and is automatically repeated
-        on all garments by this manufacturer. It is typically used for posture
-        and shoulder assessments. All forms automatically include height, weight
-        and customer photos.
+        The posture section of this form is optional, and is automatically
+        repeated on all garments by this manufacturer. It is typically used for
+        posture and shoulder assessments. Deactivating the posture section for
+        this garment will hide the section when ordering this as a stand-alone
+        garment.
+        <div>
+          <v-switch
+            inset
+            dense
+            color="primary darken-1"
+            label="Display posture section on this garment type"
+            hide-details
+            v-model="hasTopSection"
+          ></v-switch>
+        </div>
       </v-card-text>
 
       <!-- Top Fields -->
-      <v-card outlined class="mt-7 mb-16">
+      <v-card outlined class="mt-7 mb-16" v-if="hasTopSection">
         <!-- Empty State -->
         <v-card flat v-if="topFields.length === 0">
           <v-card-text>
             <div class="mb-3">
-              The top section has not been added. Add a field to get started.
+              There are no fields in the posture section. Add a field to get
+              started.
             </div>
 
-            <v-btn outlined color="primary" @click="createNewField(true)">
-              Add field to section
+            <v-btn depressed @click="createNewField(true)">
+              <v-icon left>mdi-plus</v-icon>Add Field
             </v-btn>
           </v-card-text>
         </v-card>
@@ -250,7 +262,7 @@
                         "
                         color="error"
                       >
-                        <v-icon size="16"> mdi-trash-can-outline </v-icon>
+                        <v-icon size="15"> mdi-trash-can-outline </v-icon>
                       </v-btn>
                     </div>
                   </v-list-item-icon>
@@ -280,7 +292,7 @@
                         $refs.removeModal.open(), (fieldToBeRemoved = field)
                       "
                     >
-                      <v-icon size="16" color="error">
+                      <v-icon size="15" color="error">
                         mdi-trash-can-outline
                       </v-icon></v-btn
                     >
@@ -513,6 +525,11 @@
                         <span v-if="field.required" style="margin-left: 1px"
                           >*</span
                         >
+                        <span
+                          v-if="clonedField && field.name === clonedField.name"
+                        >
+                          (cloned)
+                        </span>
                       </div>
                       <div
                         class="caption"
@@ -596,22 +613,22 @@
                   style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!drag && !dragItem">
                     <v-btn
-                      class="mr-2 primary--text"
+                      class="mr-2"
                       @click="editField(field)"
                       small
-                      depressed
+                      elevation="1"
                     >
                       <v-icon left size="15">mdi-pencil</v-icon>
                       Edit
                     </v-btn>
                     <v-btn
-                      class="mr-2 primary--text"
+                      class="mr-2"
                       @click="copyField(field)"
                       small
-                      depressed
+                      elevation="1"
                     >
                       <v-icon left size="14">mdi-content-copy</v-icon>
-                      Copy
+                      Clone
                     </v-btn>
 
                     <v-btn
@@ -621,7 +638,7 @@
                         $refs.removeModal.open(), (fieldToBeRemoved = field)
                       "
                     >
-                      <v-icon size="16" color="error">
+                      <v-icon size="15" color="error">
                         mdi-trash-can-outline
                       </v-icon>
                     </v-btn>
@@ -653,7 +670,7 @@
                       $refs.removeModal.open(), (fieldToBeRemoved = field)
                     "
                   >
-                    <v-icon size="16" color="error">
+                    <v-icon size="15" color="error">
                       mdi-trash-can-outline
                     </v-icon></v-btn
                   >
@@ -839,6 +856,7 @@ export default {
   // },
   data() {
     return {
+      hasTopSection: true,
       drag: false,
       highlightHint: false,
       dragItem: false,
@@ -869,7 +887,7 @@ export default {
     copyField(val) {
       this.addFieldAfter = val;
       const field = _.cloneDeep(val);
-      field.name += " (Copy)";
+      field.name += " (Cloned)";
       field.sortOrder += 1;
       field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
       this.$refs.fieldModal.openForSave(field);
