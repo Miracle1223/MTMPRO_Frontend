@@ -136,9 +136,9 @@
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
-        <!-- <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
+        <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
           ><v-icon size="16" left>mdi-plus</v-icon>Order Fabric</v-btn
-        > -->
+        >
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
