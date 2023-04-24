@@ -835,9 +835,7 @@
                   parentGarInfo.manufacturer.name.search(/trands/i) >= 0
                 "
               >
-                <v-card-title class="pb-0 px-0">
-                  Measurement Options
-                </v-card-title>
+                <v-card-title class="px-0"> Trands Options </v-card-title>
                 <v-switch
                   class="ma-0"
                   color="primary darken-1"
@@ -849,8 +847,8 @@
                 >
                   <template v-slot:label>
                     <div>
-                      Include value divided by 2 on finished orders
-                      <v-tooltip bottom max-width="250">
+                      Include measurement divided by two on finished orders
+                      <!-- <v-tooltip bottom max-width="250">
                         <template v-slot:activator="{ on }">
                           <v-icon
                             v-on="on"
@@ -864,7 +862,7 @@
                         <span>
                           Display value divided by 2 on finished orders.
                         </span>
-                      </v-tooltip>
+                      </v-tooltip> -->
                     </div>
                   </template>
                 </v-switch>
