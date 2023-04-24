@@ -50,9 +50,10 @@
         >
         The posture section of this form is optional, and is automatically
         repeated on all garments by this manufacturer. It is typically used for
-        posture and shoulder assessments. Deactivating the posture section for
+        posture and shoulder assessments.
+        <!-- Deactivating the posture section for
         this garment will hide the section when ordering this as a stand-alone
-        garment.
+        garment. 
         <div>
           <v-switch
             inset
@@ -62,7 +63,7 @@
             hide-details
             v-model="hasTopSection"
           ></v-switch>
-        </div>
+        </div> -->
       </v-card-text>
 
       <!-- Top Fields -->
