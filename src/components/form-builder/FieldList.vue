@@ -317,7 +317,8 @@
                       icon
                       small
                       @click="
-                        $refs.removeModal.open(), (fieldToBeRemoved = field)
+                        $refs.removeModal.open(field.name);
+                        fieldToBeRemoved = field;
                       "
                     >
                       <v-icon size="15" color="error">
@@ -349,7 +350,8 @@
                     icon
                     small
                     @click="
-                      $refs.removeModal.open(), (fieldToBeRemoved = field)
+                      $refs.removeModal.open(field.name);
+                      fieldToBeRemoved = field;
                     "
                   >
                     <v-icon size="15" color="error">

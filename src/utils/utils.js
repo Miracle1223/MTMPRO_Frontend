@@ -858,7 +858,8 @@ const filters = {
     if (isNaN(value) || isNullish(value) || value === "") {
       return "";
     }
-    return ` (${value / 2})`;
+    // return ` (${value / 2})`;
+    return ` / 2 = ${value / 2}`;
   },
 };
 
