@@ -29,14 +29,14 @@
     <template v-if="$route.name !== 'garment-types'">
       <v-btn
         v-if="$vuetify.breakpoint.xsOnly"
-        depressed
-        class="primary--text mr-2"
+        elevation="1"
+        class="mr-2"
         id="newFieldDialog"
         @click="createNewField(true)"
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
-        <v-icon left color="primary" size="18">mdi-plus</v-icon>
+        <v-icon left size="17">mdi-plus</v-icon>
         Add Field</v-btn
       >
       <div
