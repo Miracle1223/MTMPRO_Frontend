@@ -214,6 +214,7 @@
                         <span v-if="field.required" style="margin-left: 1px"
                           >*</span
                         >
+                        <v-chip label small v-if="isCloned">Cloned</v-chip>
                       </div>
                       <div
                         class="caption"
@@ -295,22 +296,21 @@
                   style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!drag && !dragItem">
                     <v-btn
-                      class="mr-2 primary--text"
+                      class="mr-2"
                       @click="editField(field)"
                       small
-                      depressed
+                      elevation="1"
                     >
                       <v-icon left size="15">mdi-pencil</v-icon>
                       Edit
                     </v-btn>
                     <v-btn
-                      class="mr-2 primary--text"
+                      class="mr-2"
                       @click="copyField(field)"
                       small
-                      depressed
+                      elevation="1"
                     >
-                      <v-icon left size="14">mdi-content-copy</v-icon>
-                      Copy
+                      <v-icon left size="14">mdi-content-copy</v-icon>Clone
                     </v-btn>
 
                     <v-btn
@@ -321,7 +321,7 @@
                         fieldToBeRemoved = field;
                       "
                     >
-                      <v-icon size="16" color="error">
+                      <v-icon size="15" color="error">
                         mdi-trash-can-outline
                       </v-icon>
                     </v-btn>
@@ -354,7 +354,7 @@
                       fieldToBeRemoved = field;
                     "
                   >
-                    <v-icon size="16" color="error">
+                    <v-icon size="15" color="error">
                       mdi-trash-can-outline
                     </v-icon></v-btn
                   >
@@ -536,7 +536,7 @@ export default {
     copyField(val) {
       this.addFieldAfter = val;
       const field = _.cloneDeep(val);
-      field.name += " (Copy)";
+      field.name += " (Cloned)";
       field.sortOrder += 1;
       field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
       this.$refs.fieldModal.openForSave(field);
