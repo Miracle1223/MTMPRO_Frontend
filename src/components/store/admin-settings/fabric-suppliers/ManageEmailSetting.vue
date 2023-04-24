@@ -1,209 +1,98 @@
 <template>
   <v-card flat>
-    <v-card-title class="pb-2">Email Recipients</v-card-title>
-    <v-card-text class="pt-0 pb-14">
-      <div class="pb-6">
-        Enter the email addresses where you would like to send your purchase
-        orders for each supplier. Suppliers with no email address cannot be sent
-        through the system.
+    <v-card-title class="pt-6">Email Recipients</v-card-title>
+    <v-card-text class="pb-12">
+      <div class="pb-4">
+        Enter the email addresses of the recipients who will receive the
+        purchase orders for {{ fabricSource.name }} sent through MTMPRO.
       </div>
-      <div class="mt-n5 mb-4">
-        <v-row class="py-3">
-          <v-col class="col-12 col-md-7">
-            <v-card-text class="pl-0 pt-0">
-              <form autocomplete="off">
-                <!-- <transition-group name="slide-x-transition" tag="div"> -->
-                <v-text-field
-                  outlined
-                  v-model="fabricSource.fixedMail"
-                  placeholder="Recipient Email"
-                  v-on:keydown.enter.prevent
-                  :rules="[rules.email]"
-                  dense
-                  style="width: calc(350px - 40px)"
-                ></v-text-field>
-                <v-text-field
-                  :autofocus="
-                    indexE === fabricSource.emails.length - 1 && addNewEmail
-                  "
-                  :ref="'newField'"
-                  dense
-                  outlined
-                  v-for="(email, indexE) in fabricSource.emails"
-                  v-on:keydown.enter.prevent
-                  :key="email + indexE"
-                  v-model="email.email"
-                  class="recipient-email"
-                  placeholder="name@example.com"
-                  append-outer-icon="mdi-trash-can-outline"
-                  @click:append-outer="deleteEmailField(email, index, indexE)"
-                  :rules="[rules.email]"
-                >
-                  <template v-slot:append-outer>
-                    <v-btn
-                      icon
-                      small
-                      @click="deleteEmailField(email, index, indexE)"
-                    >
-                      <v-icon color="error" size="16"
-                        >mdi-trash-can-outline</v-icon
-                      >
-                    </v-btn>
-                  </template></v-text-field
-                >
-                <!-- </transition-group> -->
-              </form>
-              <v-btn
-                depressed
-                @click="addEmailField(index)"
-                class="mt-n2 primary--text"
-              >
-                <v-icon size="18" left>mdi-email-plus</v-icon>
-                Add Additional Recipient
-              </v-btn>
-            </v-card-text>
-          </v-col>
-          <v-divider vertical></v-divider>
-          <v-col class="col-12 col-md-5">
-            <div class="pl-5">
-              <v-radio-group
-                v-model="fabricSource.carbonType"
-                dense
-                hide-details
-                class="mt-0 pt-0"
-              >
-                <v-radio :value="'cc'" label="CC"> </v-radio>
-                <v-card-text class="pa-0 explainer mb-5"
-                  >All recipients are included on one email and can see other
-                  recipients</v-card-text
-                >
-                <v-radio :value="'bcc'" label="BCC"></v-radio>
-                <v-card-text class="pa-0 explainer"
-                  >Each recipient receives a separate email and cannot see other
-                  recipients</v-card-text
-                >
-              </v-radio-group>
-            </div>
-          </v-col>
-        </v-row>
-        <v-card-actions class="px-0 pb-0 mb-n3">
-          <v-btn
-            color="primary"
-            @click="saveEmails(fabricSource)"
-            elevation="0"
-            class="px-4"
+      <div>
+        <form autocomplete="off">
+          <v-text-field
+            outlined
+            v-model="fabricSource.fixedMail"
+            placeholder="name@example.com"
+            v-on:keydown.enter.prevent
+            :rules="[rules.email]"
+            style="width: 310px"
+          ></v-text-field>
+          <v-text-field
+            :autofocus="
+              indexE === fabricSource.emails.length - 1 && addNewEmail
+            "
+            :ref="'newField'"
+            outlined
+            v-for="(email, indexE) in fabricSource.emails"
+            v-on:keydown.enter.prevent
+            :key="email + indexE"
+            v-model="email.email"
+            class="recipient-email"
+            placeholder="name@example.com"
+            append-outer-icon="mdi-trash-can-outline"
+            @click:append-outer="deleteEmailField(email, index, indexE)"
+            :rules="[rules.email]"
+            style="width: 346px"
           >
-            Save
-          </v-btn>
-        </v-card-actions>
+            <template v-slot:append-outer>
+              <v-btn
+                icon
+                small
+                color="error"
+                @click="deleteEmailField(email, index, indexE)"
+              >
+                <v-icon size="15">mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </template></v-text-field
+          >
+        </form>
+        <v-btn elevation="1" @click="addEmailField(index)" class="mt-n2">
+          <v-icon size="18" left>mdi-email-plus</v-icon>
+          Add Additional Recipient
+        </v-btn>
       </div>
-      <!-- <v-expansion-panels style="max-width: 700px">
-        <v-expansion-panel
-          v-for="(fabricSource, index) in fabricSources"
-          :key="fabricSource.id"
-        >
-          <v-expansion-panel-header>
-            {{ fabricSource.name }}
-          </v-expansion-panel-header>
-          <v-expansion-panel-content class="pt-5">
-            <div class="mt-n5 mb-4">
-              <v-row class="py-3">
-                <v-col class="col-12 col-md-7">
-                  <v-card-text class="pl-0 pt-0">
-                    <form autocomplete="off">
-                      <v-text-field
-                        outlined
-                        v-model="fabricSource.fixedMail"
-                        placeholder="Recipient Email"
-                        v-on:keydown.enter.prevent
-                        :rules="[rules.email]"
-                        dense
-                        style="width: calc(350px - 40px)"
-                      ></v-text-field>
-                      <v-text-field
-                        :autofocus="
-                          indexE === fabricSource.emails.length - 1 &&
-                          addNewEmail
-                        "
-                        :ref="'newField'"
-                        dense
-                        outlined
-                        v-for="(email, indexE) in fabricSource.emails"
-                        v-on:keydown.enter.prevent
-                        :key="email + indexE"
-                        v-model="email.email"
-                        class="recipient-email"
-                        placeholder="name@example.com"
-                        append-outer-icon="mdi-trash-can-outline"
-                        @click:append-outer="
-                          deleteEmailField(email, index, indexE)
-                        "
-                        :rules="[rules.email]"
-                      >
-                        <template v-slot:append-outer>
-                          <v-btn
-                            icon
-                            small
-                            @click="deleteEmailField(email, index, indexE)"
-                          >
-                            <v-icon color="error" size="16"
-                              >mdi-trash-can-outline</v-icon
-                            >
-                          </v-btn>
-                        </template></v-text-field
-                      >
-                    </form>
-                    <v-btn
-                      depressed
-                      @click="addEmailField(index)"
-                      class="mt-n2 primary--text"
-                    >
-                      <v-icon size="18" left>mdi-email-plus</v-icon>
-                      Add Additional Recipient
-                    </v-btn>
-                  </v-card-text>
-                </v-col>
-                <v-divider vertical></v-divider>
-                <v-col class="col-12 col-md-5">
-                  <div class="pl-5">
-                    <v-radio-group
-                      v-model="fabricSource.carbonType"
-                      dense
-                      hide-details
-                      class="mt-0 pt-0"
-                    >
-                      <v-radio :value="'cc'" label="CC"> </v-radio>
-                      <v-card-text class="pa-0 explainer mb-5"
-                        >All recipients are included on one email and can see
-                        other recipients</v-card-text
-                      >
-                      <v-radio :value="'bcc'" label="BCC"></v-radio>
-                      <v-card-text class="pa-0 explainer"
-                        >Each recipient receives a separate email and cannot see
-                        other recipients</v-card-text
-                      >
-                    </v-radio-group>
-                  </div>
-                </v-col>
-              </v-row>
-              <v-card-actions class="px-0 pb-0 mb-n3">
-                <v-btn
-                  color="primary"
-                  @click="saveEmails(fabricSource)"
-                  elevation="0"
-                  class="px-4"
-                >
-                  Save order recipients for {{ fabricSource.name }}
-                </v-btn>
-              </v-card-actions>
-            </div>
-          </v-expansion-panel-content>
-        </v-expansion-panel>
-      </v-expansion-panels> -->
+
+      <div class="mt-12">
+        <v-btn color="primary" @click="saveEmails(fabricSource)" depressed>
+          Save
+        </v-btn>
+      </div>
     </v-card-text>
     <v-divider></v-divider>
-    <v-card-title class="mt-8 pb-2">Reply Email</v-card-title>
-    <v-card-text class="pt-0 pb-8">
+    <v-card-title class="pt-8 pb-6">Carbon Copy</v-card-title>
+    <v-card-text class="pb-12">
+      <v-radio-group
+        v-model="fabricSource.carbonType"
+        dense
+        hide-details
+        class="mt-0 pt-0"
+      >
+        <v-radio :value="'cc'" class="mb-6">
+          <template v-slot:label>
+            <div class="d-flex flex-column">
+              <div class="font-weight-bold grey--text text--darken-2">CC</div>
+              <v-card-text class="pa-0"
+                >All recipients are included on one email and can see other
+                recipients</v-card-text
+              >
+            </div>
+          </template>
+        </v-radio>
+        <v-radio :value="'bcc'">
+          <template v-slot:label>
+            <div class="d-flex flex-column">
+              <div class="font-weight-bold grey--text text--darken-2">BCC</div>
+              <v-card-text class="pa-0"
+                >Each recipient receives a separate email and cannot see other
+                recipients</v-card-text
+              >
+            </div>
+          </template>
+        </v-radio>
+      </v-radio-group>
+    </v-card-text>
+    <v-divider></v-divider>
+    <v-card-title class="mt-8">Reply Email</v-card-title>
+    <v-card-text class="pb-8">
       <div class="pb-6">
         Enter an email address that all fabric suppliers will be instructed to
         reply to. This email address will be the same for all purchase orders
@@ -225,7 +114,6 @@
         <v-btn
           depressed
           @click="saveReplyEmail"
-          elevation="0"
           color="primary"
           class="ml-3"
           style="margin-top: 5px"
@@ -410,4 +298,10 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-radio::v-deep {
+  .v-input--selection-controls__input {
+    margin-top: -20px;
+  }
+}
+</style>

@@ -18,12 +18,7 @@
           v-if="currentStep === 0"
           class="align-center justify-space-between w-100"
         >
-          <v-btn
-            outlined
-            color="primary"
-            class="primary--text mb-7"
-            @click="activePreviewMode"
-          >
+          <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
             <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
               >mdi-eye</v-icon
             >Preview Style Form</v-btn
@@ -219,6 +214,7 @@
                         <span v-if="field.required" style="margin-left: 1px"
                           >*</span
                         >
+                        <v-chip label small v-if="isCloned">Cloned</v-chip>
                       </div>
                       <div
                         class="caption"
@@ -300,32 +296,32 @@
                   style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!drag && !dragItem">
                     <v-btn
-                      class="mr-2 primary--text"
+                      class="mr-2"
                       @click="editField(field)"
                       small
-                      depressed
+                      elevation="1"
                     >
                       <v-icon left size="15">mdi-pencil</v-icon>
                       Edit
                     </v-btn>
                     <v-btn
-                      class="mr-2 primary--text"
+                      class="mr-2"
                       @click="copyField(field)"
                       small
-                      depressed
+                      elevation="1"
                     >
-                      <v-icon left size="14">mdi-content-copy</v-icon>
-                      Copy
+                      <v-icon left size="14">mdi-content-copy</v-icon>Clone
                     </v-btn>
 
                     <v-btn
                       icon
                       small
                       @click="
-                        $refs.removeModal.open(), (fieldToBeRemoved = field)
+                        $refs.removeModal.open(field.name);
+                        fieldToBeRemoved = field;
                       "
                     >
-                      <v-icon size="16" color="error">
+                      <v-icon size="15" color="error">
                         mdi-trash-can-outline
                       </v-icon>
                     </v-btn>
@@ -354,10 +350,11 @@
                     icon
                     small
                     @click="
-                      $refs.removeModal.open(), (fieldToBeRemoved = field)
+                      $refs.removeModal.open(field.name);
+                      fieldToBeRemoved = field;
                     "
                   >
-                    <v-icon size="16" color="error">
+                    <v-icon size="15" color="error">
                       mdi-trash-can-outline
                     </v-icon></v-btn
                   >
@@ -539,7 +536,7 @@ export default {
     copyField(val) {
       this.addFieldAfter = val;
       const field = _.cloneDeep(val);
-      field.name += " (Copy)";
+      field.name += " (Cloned)";
       field.sortOrder += 1;
       field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
       this.$refs.fieldModal.openForSave(field);
@@ -558,6 +555,7 @@ export default {
           el.required = field.required;
           el.logic = field.logic;
           el.isHideEmpty = field.isHideEmpty;
+          el.isDividedByTwo = field.isDividedByTwo;
         }
         const change = changes.find((f) => f.fieldId == el.id);
         if (change) {

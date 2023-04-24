@@ -456,7 +456,7 @@ const formInputRules = {
     if (value === "" || !value) return true;
     const pattern =
       /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return pattern.test(value) || "Invalid e-mail.";
+    return pattern.test(value) || "Invalid email";
   },
   zip: (value) => {
     if (value === "" || !value) return true;
@@ -853,6 +853,13 @@ const filters = {
   },
   notieOrderNumber(notie) {
     return `${notie.storeId}${notie.orderAliasId}`;
+  },
+  dividedByTwo(value) {
+    if (isNaN(value) || isNullish(value) || value === "") {
+      return "";
+    }
+    // return ` (${value / 2})`;
+    return ` / 2 = ${value / 2}`;
   },
 };
 

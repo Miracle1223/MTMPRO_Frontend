@@ -2,8 +2,8 @@
   <v-card ref="options" flat>
     <!-- <v-divider></v-divider> -->
     <div class="scrollable">
-      <v-card-title class="pt-5 pb-2">Status</v-card-title>
-      <v-card-text class="pb-8">
+      <v-card-title class="pt-6">Status</v-card-title>
+      <v-card-text class="pb-10">
         <div>
           An Active status will display the manufacturer when creating new
           orders.
@@ -13,14 +13,14 @@
           @click="updateManufacturerShow"
           dense
           inset
-          color="success"
+          color="success lighten-1"
           :label="true ? 'Active' : 'Inactive'"
           class="pt-0"
           hide-details
         ></v-switch>
       </v-card-text>
       <v-divider></v-divider>
-      <v-card-title class="pt-8 pb-2">Custom Name</v-card-title>
+      <v-card-title class="pt-8">Custom Name</v-card-title>
       <v-card-text class="pt-0">
         <div class="pb-5">
           Setting a custom name will replace the name '{{ manu.name }}' in
@@ -43,8 +43,8 @@
       </v-card-text>
       <v-divider></v-divider>
       <!-- Garment Numbers -->
-      <v-card-title class="pt-8 pb-2">Automatic Garment Numbers</v-card-title>
-      <v-card-text class="pt-0">
+      <v-card-title class="pt-8">Automatic Garment Numbers</v-card-title>
+      <v-card-text>
         <div class="pb-0">
           Automatically generate a unique garment number for each new
           {{ manu.name }} garment. Garment numbers can still be edited after
@@ -59,25 +59,6 @@
           label="Automatically generate garment numbers"
           @click="updateManufacturer"
         ></v-switch>
-        <!-- <v-radio-group
-          dense
-          hide-details
-          class="pt-0"
-          v-model="manufacturer.isAutomatic"
-        >
-          <v-radio
-            :value="false"
-            label="Leave garment numbers blank and edit manually"
-            color="black"
-          >
-          </v-radio>
-          <v-radio
-            :value="true"
-            label="Automatically generate a garment number for each new garment"
-            color="black"
-          >
-          </v-radio>
-        </v-radio-group> -->
         <div v-if="manufacturer.isAutomatic" class="mb-7">
           <v-card-subtitle class="caps pl-0 pt-6 pb-1"
             >Number Prefix</v-card-subtitle

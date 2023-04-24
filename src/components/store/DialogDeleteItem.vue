@@ -2,6 +2,7 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
       <v-card-title class="pb-3">Delete this {{ item }}?</v-card-title>
+      <v-card-text v-if="fieldName" class="pt-0">{{ fieldName }}</v-card-text>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
       <v-card-text class="pt-0" v-if="hasPurchasedFabrics">
         <v-icon color="orange" class="mr-2">mdi-alert</v-icon>This garment has
@@ -50,11 +51,13 @@ export default {
   data() {
     return {
       isOpen: false,
+      fieldName: "",
     };
   },
   methods: {
-    open() {
+    open(fieldName) {
       this.isOpen = true;
+      this.fieldName = fieldName;
     },
     cancel() {
       this.isOpen = false;

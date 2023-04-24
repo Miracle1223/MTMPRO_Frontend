@@ -36,7 +36,8 @@
               <v-btn
                 small
                 elevation="1"
-                @click="openEMModal([item])"
+                :loading="item.isLoading"
+                @click="openEMModal([item], 'item')"
                 class="float-right"
               >
                 <v-icon size="15" left>mdi-pencil</v-icon>
@@ -181,6 +182,9 @@ export default {
         this.tblData.forEach((el) => {
           let obj = {};
           obj["form"] = el.parentGarmentType.childFields;
+          if (obj["isLoading"] === undefined) {
+            obj["isLoading"] = false;
+          }
           (obj["id"] = el.parentGarmentType.id),
             (obj["manufacturer"] = el.manufacturer),
             (obj["name"] = el.parentGarmentType.name),
@@ -218,7 +222,11 @@ export default {
     }),
     async openEMModal(item, emFor, bLinked = false) {
       const vm = this;
-      vm.loadingEMModal = true;
+      if (emFor === "item") {
+        item[0].isLoading = true;
+      } else {
+        vm.loadingEMModal = true;
+      }
       let formIds = [];
       let childfieldsData = [];
       let manuIds = [];
@@ -360,7 +368,11 @@ export default {
           vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
-          vm.loadingEMModal = false;
+          if (emFor === "item") {
+            item[0].isLoading = false;
+          } else {
+            vm.loadingEMModal = false;
+          }
           if (!bLinked) {
             vm.$refs.addMeasurementsModal.open();
           }
@@ -370,7 +382,11 @@ export default {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        vm.loadingEMModal = false;
+        if (emFor === "item") {
+          item[0].isLoading = false;
+        } else {
+          vm.loadingEMModal = false;
+        }
         vm.$root.openSnackbar(obj);
       }
     },

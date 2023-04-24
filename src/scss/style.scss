@@ -1035,8 +1035,14 @@ nav.v-navigation-drawer {
 }
 
 //backgroudn color grey on disabled fields
-.v-text-field--outlined.v-input--dense.v-text-field--outlined.v-input--is-disabled>.v-input__control>.v-input__slot {
-  background-color: #f7f7f7;
+.v-text-field--outlined.v-text-field--outlined.v-input--is-disabled {
+  >.v-input__control>.v-input__slot {
+    background-color: #f7f7f7;
+  }
+
+  .v-label {
+    opacity: .5;
+  }
 }
 
 // adjust padding on dense fields
@@ -1148,7 +1154,7 @@ nav.v-navigation-drawer {
     }
   }
 
-  .v-input__slot:hover {
+  &:not(.v-input--is-disabled) .v-input__slot:hover {
     outline: solid 3px rgba(0, 0, 0, .08);
   }
 }
