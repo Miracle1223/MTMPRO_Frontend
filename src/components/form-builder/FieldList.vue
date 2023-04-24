@@ -18,12 +18,7 @@
           v-if="currentStep === 0"
           class="align-center justify-space-between w-100"
         >
-          <v-btn
-            outlined
-            color="primary"
-            class="primary--text mb-7"
-            @click="activePreviewMode"
-          >
+          <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
             <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
               >mdi-eye</v-icon
             >Preview Style Form</v-btn

@@ -33,11 +33,10 @@
                 </div> -->
 
                 <v-btn
-                  depressed
+                  text
                   @click="downloadForm()"
-                  class="primary--text mr-2 mb-7"
+                  class="mr-2 mb-7"
                   :block="$vuetify.breakpoint.xs"
-                  elevation="0"
                   v-if="
                     ($auth.isGlobalAdmin ||
                       $auth.isStoreAdmin ||
