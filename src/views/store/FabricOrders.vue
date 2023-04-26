@@ -64,7 +64,7 @@
             {{ item.count }}
           </template>
           <template v-slot:[`item.shipTo`]="{ item }">
-            {{ item.manufacturer.displayName }}
+            {{ item.manufacturer.showName }}
           </template>
           <template v-slot:[`item.note`]="{ item }">
             <div class="show-note">{{ item.note }}</div>
@@ -136,9 +136,9 @@
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
-        <!-- <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
+        <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
           ><v-icon size="16" left>mdi-plus</v-icon>Order Fabric</v-btn
-        > -->
+        >
       </v-card-text>
       <v-card-text class="pt-2">
         <v-data-table
@@ -256,7 +256,11 @@
               </template>
               <v-card>
                 <v-list dense class="py-1">
-                  <v-list-item class="pl-4 pr-10" @click="goToOrder(item)">
+                  <v-list-item
+                    v-if="item.garment && item.garment.order"
+                    class="pl-4 pr-10"
+                    @click="goToOrder(item)"
+                  >
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-arrow-right-thin</v-icon>
                     </v-list-item-icon>
@@ -339,7 +343,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <order-one-off-modal ref="orderOneOffModal" />
+    <order-one-off-modal ref="orderOneOffModal" @fetch-data="fetchFabricPOs" />
     <add-note-modal ref="addNoteModal" />
     <dialog-delete-item
       :item="'fabric order'"
@@ -454,6 +458,14 @@ export default {
         );
         const { fabricPOs, lockedData } = resp.data;
         fabricPOs.forEach((fabricPO) => {
+          const manu = fabricPO.manufacturer;
+          if (manu) {
+            manu.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                manu["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          }
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
           fabricPO.count = 0;
@@ -464,10 +476,17 @@ export default {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.sendDate = fabricPO.sendDate;
             purchasedFabric.aliasId = fabricPO.aliasId;
-            purchasedFabric.customer =
-              purchasedFabric.garment.order.customer.firstName +
-              " " +
-              purchasedFabric.garment.order.customer.lastName;
+            if (purchasedFabric.garment) {
+              purchasedFabric.customer =
+                purchasedFabric.garment.order.customer.firstName +
+                " " +
+                purchasedFabric.garment.order.customer.lastName;
+            } else if (purchasedFabric.customer) {
+              purchasedFabric.customer =
+                purchasedFabric.customer.firstName +
+                " " +
+                purchasedFabric.customer.lastName;
+            }
             purchasedFabric.fabric_source = fabricPO.fabricSource.name;
             purchasedFabric.fabricSourceId = fabricPO.fabricSource.id;
             if (fsStore) {
@@ -492,11 +511,15 @@ export default {
                 )} yd`;
               }
             }
-            const locked = lockedData.find(
-              (el) => el.garment.id == purchasedFabric.garment.id
-            );
-            if (locked) {
-              purchasedFabric.garmentName = locked.value;
+            if (purchasedFabric.garment) {
+              const locked = lockedData.find(
+                (el) => el.garment.id == purchasedFabric.garment.id
+              );
+              if (locked) {
+                purchasedFabric.garmentName = locked.value;
+              }
+            } else {
+              purchasedFabric.garmentName = purchasedFabric.garmentNumber;
             }
           });
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
