@@ -4,29 +4,6 @@
       <v-card-title class="headline pb-2"
         >Pending Purchase Orders
       </v-card-title>
-      <!-- <v-card-text
-        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-0"
-      >
-        <v-btn
-          color="primary"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
-          class="elevation-0"
-        >
-          <v-icon dark left size="18">mdi-plus</v-icon>Pending
-        </v-btn>
-        <v-text-field
-          placeholder="Search Orders"
-          v-model="search"
-          solo
-          flat
-          hide-details
-          prepend-inner-icon="mdi-magnify"
-          dense
-          :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
-        ></v-text-field>
-      </v-card-text> -->
       <v-card-text class="pt-2">
         <v-data-table
           :headers="poHeaders"
@@ -36,24 +13,6 @@
           class="elevation-0 custom-action-icon"
           no-data-text="There are currently no pending fabric orders"
         >
-          <!-- <template v-slot:[`item.createdBy`]="{ item }">
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on }">
-                <v-avatar size="28" class="mr-2" v-on="on">
-                  <img
-                    alt="Avatar"
-                    :src="item.createdBy"
-                    class="img-optimize"
-                  />
-                </v-avatar>
-              </template>
-              <span
-                >{{ item.createdByFirstName }}
-                {{ item.createdByLastName }}</span
-              >
-            </v-tooltip>
-          </template> -->
-
           <template v-slot:[`item.createdDate`]="{ item }">
             {{ item.createdDate | twoformatyear1 }}
           </template>
@@ -64,7 +23,7 @@
             {{ item.count }}
           </template>
           <template v-slot:[`item.shipTo`]="{ item }">
-            {{ item.manufacturer.showName }}
+            {{ item.manufacturer.name }}
           </template>
           <template v-slot:[`item.note`]="{ item }">
             <div class="show-note">{{ item.note }}</div>
@@ -135,9 +94,14 @@
           prepend-inner-icon="mdi-magnify"
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
+          clearable
         ></v-text-field>
-        <v-btn elevation="1" @click="$refs.orderOneOffModal.open()" class="ml-2"
-          ><v-icon size="16" left>mdi-plus</v-icon>Order Fabric</v-btn
+        <v-btn
+          color="primary"
+          depressed
+          @click="$refs.orderOneOffModal.open()"
+          class="ml-2"
+          >Order Fabric</v-btn
         >
       </v-card-text>
       <v-card-text class="pt-2">

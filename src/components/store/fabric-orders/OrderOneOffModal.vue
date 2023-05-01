@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" max-width="800">
     <v-card class="pa-1">
-      <v-card-title class="pb-0">Order One-Off Fabric</v-card-title>
+      <v-card-title class="pb-0">Order Individual Fabric</v-card-title>
       <v-card-text>
         <v-form ref="clientForm" autocomplete="off">
           <v-row>
@@ -29,7 +29,7 @@
                   v-if="isUseCustomGarmentNumber"
                   :rules="[requiredRule]"
                   v-model="garmentNumber"
-                  label="Garment #"
+                  label="Custom Garment #"
                   class="mt-3"
                   outlined
                 ></v-text-field>
@@ -91,6 +91,7 @@
                     v-model="number"
                     label="Fabric #"
                     outlined
+                    :rules="[requiredRule]"
                   ></v-text-field>
                   <v-text-field
                     v-model="description"
@@ -102,6 +103,7 @@
                     label="Length"
                     outlined
                     :suffix="suffix"
+                    :rules="[requiredRule]"
                   ></v-text-field
                 ></v-card-text> </v-card
             ></v-col>
