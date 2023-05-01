@@ -89,6 +89,7 @@
                   ></v-autocomplete>
                   <v-text-field
                     v-model="number"
+                    :rules="[requiredRule]"
                     label="Fabric #"
                     outlined
                   ></v-text-field>
@@ -99,6 +100,7 @@
                   ></v-text-field>
                   <v-text-field
                     v-model="quantity"
+                    :rules="[requiredRule]"
                     label="Length"
                     outlined
                     :suffix="suffix"

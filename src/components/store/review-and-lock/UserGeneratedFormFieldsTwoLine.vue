@@ -417,6 +417,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    isDisplayPostureField: {
+      type: Boolean,
+      default: true,
+    },
   },
   // components: {
   // 	EditPopupReviewLock,
@@ -424,6 +428,9 @@ export default {
   computed: {
     ...mapGetters(["isLogicField"]),
     hasTopFields() {
+      if (!this.isDisplayPostureField) {
+        return false;
+      }
       const topFields = this.childField.filter((field) => field.isTopField);
       if (topFields.length) {
         return true;
@@ -516,7 +523,12 @@ export default {
           }
         });
       }
-      let childFields = [...topFields, ...nonTopFields];
+      let childFields = [];
+      if (this.isDisplayPostureField) {
+        childFields = [...topFields, ...nonTopFields];
+      } else {
+        childFields = [...nonTopFields];
+      }
       if (this.isLogicField) {
         let fields = [...childFields];
         for (const field of fields) {

@@ -2560,6 +2560,19 @@ export default {
       });
       return items;
     },
+    isDisplayPostureField() {
+      if (!this.garment) {
+        return true;
+      }
+      if (this.garment.form.compositeGarmentType) {
+        return true;
+      }
+      if (this.garment.garmentStatus === "locked") {
+        return this.garment.isDisplayPostureField;
+      } else {
+        return this.garment.form.isDisplayPostureField;
+      }
+    },
   },
   methods: {
     async fetchGarmentCards() {
@@ -2906,12 +2919,16 @@ export default {
     checkTopFields(fields) {
       const nonTopFields = fields.filter((field) => !field.isTopField);
       const topFields = fields.filter((field) => field.isTopField);
-      if (!this.hasTopFields) {
-        if (topFields.length) {
-          this.hasTopFields = true;
-        } else {
-          this.hasTopFields = false;
+      if (this.isDisplayPostureField) {
+        if (!this.hasTopFields) {
+          if (topFields.length) {
+            this.hasTopFields = true;
+          } else {
+            this.hasTopFields = false;
+          }
         }
+      } else {
+        this.hasTopFields = false;
       }
       if (topFields.length == 1) {
         topFields[0].topIndex = "one";
@@ -2928,7 +2945,12 @@ export default {
         });
       }
 
-      let childFields = [...topFields, ...nonTopFields];
+      let childFields = [];
+      if (this.isDisplayPostureField) {
+        childFields = [...topFields, ...nonTopFields];
+      } else {
+        childFields = [...nonTopFields];
+      }
       if (this.store.isLogicField) {
         let fields = [...childFields];
         for (const field of fields) {

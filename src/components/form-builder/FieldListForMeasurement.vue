@@ -50,10 +50,9 @@
         >
         The posture section of this form is optional, and is automatically
         repeated on all garments by this manufacturer. It is typically used for
-        posture and shoulder assessments.
-        <!-- Deactivating the posture section for
+        posture and shoulder assessments. Deactivating the posture section for
         this garment will hide the section when ordering this as a stand-alone
-        garment. 
+        garment.
         <div>
           <v-switch
             inset
@@ -61,13 +60,14 @@
             color="primary darken-1"
             label="Display posture section on this garment type"
             hide-details
-            v-model="hasTopSection"
+            v-model="isDisplayPostureField"
+            @click="handleToggleSection"
           ></v-switch>
-        </div> -->
+        </div>
       </v-card-text>
 
       <!-- Top Fields -->
-      <v-card outlined class="mt-7 mb-16" v-if="hasTopSection">
+      <v-card outlined class="mt-7 mb-16" v-if="isDisplayPostureField">
         <!-- Empty State -->
         <v-card flat v-if="topFields.length === 0">
           <v-card-text>
@@ -415,7 +415,7 @@
       >
     </div>
     <!-- General Fields -->
-    <v-card-text class="py-0 pl-1" style="width: fit-content"
+    <v-card-text class="py-0 pl-1 mt-3" style="width: fit-content"
       ><v-icon size="19" class="mr-1" style="margin-top: -3px"
         >mdi-information-outline</v-icon
       >
@@ -815,6 +815,11 @@ export default {
       type: Object,
       default: () => {},
     },
+    formId: Number,
+    isDisplayPostureFieldValue: {
+      type: Boolean,
+      default: () => true,
+    },
   },
   computed: {
     ...mapGetters(["isLogicField", "storeId", "parentGarInfo"]),
@@ -859,7 +864,7 @@ export default {
   // },
   data() {
     return {
-      hasTopSection: true,
+      isDisplayPostureField: true,
       drag: false,
       highlightHint: false,
       dragItem: false,
@@ -872,6 +877,7 @@ export default {
       hideFieldHint: false,
       hoverTopField: false,
       hoverTopField1: false,
+      clonedField: null,
     };
   },
   methods: {
@@ -1009,6 +1015,20 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async handleToggleSection() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/forms/display-posture-section/${vm.formId}`, {
+          isDisplayPostureField: vm.isDisplayPostureField,
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     // resetHideField() {
     //   this.hint.hideFieldHint = false;
     // }
@@ -1020,6 +1040,7 @@ export default {
   },
   mounted() {
     const vm = this;
+    this.isDisplayPostureField = this.isDisplayPostureFieldValue;
     // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
     this.$watch(
       () => {
