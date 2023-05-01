@@ -1034,6 +1034,11 @@ nav.v-navigation-drawer {
   cursor: pointer !important;
 }
 
+//height for list items inside standard size autocomplete
+.v-autocomplete__content>.v-list>.v-list-item {
+  min-height: 40px;
+}
+
 //backgroudn color grey on disabled fields
 .v-text-field--outlined.v-text-field--outlined.v-input--is-disabled {
   >.v-input__control>.v-input__slot {
