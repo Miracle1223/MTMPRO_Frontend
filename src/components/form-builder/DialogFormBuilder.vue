@@ -130,6 +130,8 @@
                     :fields="measurementFields"
                     :topFields="topFields"
                     :showManuCode="showManuCode"
+                    :formId="formId"
+                    :isDisplayPostureFieldValue="isDisplayPostureField"
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -249,6 +251,9 @@ export default {
     },
     formId() {
       return this.prevItem ? this.prevItem.id : null;
+    },
+    isDisplayPostureField() {
+      return this.prevItem ? this.prevItem.isDisplayPostureField : true;
     },
     isGarmentTypePage() {
       return this.$route.name == "garment-types";

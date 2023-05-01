@@ -1170,6 +1170,7 @@
       :linearLoading="linearLoading"
       :templates="measurementTemplates"
       :garmentId="garment.id"
+      :isDisplayPostureField="isDisplayPostureField"
       @linked-applied="openEMModal(garment, 'master-set', true)"
       ref="addMeasurementsModal"
     />
@@ -1541,6 +1542,14 @@ export default {
         this.garment.form.manufacturer.name == "Hickey Freeman" ||
         this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
       );
+    },
+    isDisplayPostureField() {
+      if (this.garment.form.compositeGarmentType) {
+        return true;
+      }
+      return this.garment.garmentStatus === "locked"
+        ? this.garment.isDisplayPostureField
+        : this.garment.form.isDisplayPostureField;
     },
   },
   watch: {

@@ -512,6 +512,7 @@ export default {
       addFieldAfter: null,
       hideFieldHint: false,
       hoverTopField: false,
+      isCloned: false,
     };
   },
   computed: {

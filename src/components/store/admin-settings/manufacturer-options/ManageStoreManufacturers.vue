@@ -290,10 +290,21 @@ export default {
       }
     },
     getFilteredForms(forms) {
-      return forms.filter((form) => {
+      const filtered = forms.filter((form) => {
         const keyword = (this.searchGarmentType || "").toLowerCase();
         return form.garmentType.name.toLowerCase().indexOf(keyword) >= 0;
       });
+      filtered.sort((a, b) => {
+        const name1 = a.garmentType.name.toLowerCase();
+        const name2 = b.garmentType.name.toLowerCase();
+        if (name1 > name2) {
+          return 1;
+        } else if (name1 < name2) {
+          return -1;
+        }
+        return 0;
+      });
+      return filtered;
     },
     async manageDefaultTemplate(gt, item) {
       this.$router.push("/admin-settings/edit?tab=manufacturers");
