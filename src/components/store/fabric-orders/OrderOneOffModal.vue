@@ -60,7 +60,7 @@
                   v-model="isBatch"
                   hide-details
                   dense
-                  class="mt-3"
+                  class="mt-0 pt-0"
                 >
                   <v-radio
                     label="Batch fabric in purchase order"
@@ -194,7 +194,7 @@ export default {
       }
       this.dialog = true;
       this.$nextTick(() => {
-        this.isBatch = false;
+        this.isBatch = true;
         this.isUseCustomGarmentNumber = false;
         this.customers = [];
         this.garments = [];
