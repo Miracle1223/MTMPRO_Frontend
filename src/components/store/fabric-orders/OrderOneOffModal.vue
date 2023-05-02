@@ -89,6 +89,7 @@
                   ></v-autocomplete>
                   <v-text-field
                     v-model="number"
+                    :rules="[requiredRule]"
                     label="Fabric #"
                     outlined
                     :rules="[requiredRule]"
@@ -100,6 +101,7 @@
                   ></v-text-field>
                   <v-text-field
                     v-model="quantity"
+                    :rules="[requiredRule]"
                     label="Length"
                     outlined
                     :suffix="suffix"
@@ -239,9 +241,7 @@ export default {
         const resp = await vm.$http.get(
           `garment/wardrobeGarments/${vm.storeId}/${vm.customerId}`
         );
-        vm.garments = resp.data.filter(
-          (el) => el.garmentNumber && el.garmentStatus === "locked"
-        );
+        vm.garments = resp.data.filter((el) => el.garmentNumber);
         vm.garments.forEach((el) => {
           el.garmentNumber = el.garmentNumber || "";
         });

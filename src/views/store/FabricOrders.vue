@@ -420,7 +420,8 @@ export default {
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
-        const { fabricPOs, lockedData } = resp.data;
+        const { fabricPOs, garmentNames } = resp.data;
+        const [unlockedNames, lockedNames] = garmentNames;
         fabricPOs.forEach((fabricPO) => {
           const manu = fabricPO.manufacturer;
           if (manu) {
@@ -475,12 +476,22 @@ export default {
                 )} yd`;
               }
             }
-            if (purchasedFabric.garment) {
-              const locked = lockedData.find(
-                (el) => el.garment.id == purchasedFabric.garment.id
-              );
-              if (locked) {
-                purchasedFabric.garmentName = locked.value;
+            const garment = purchasedFabric.garment;
+            if (garment) {
+              if (garment.garmentStatus === "locked") {
+                const locked = lockedNames.find(
+                  (el) => el.garment.id == garment.id
+                );
+                if (locked) {
+                  purchasedFabric.garmentName = locked.value;
+                }
+              } else {
+                const unlocked = unlockedNames.find(
+                  (el) => el.garment.id == garment.id
+                );
+                if (unlocked) {
+                  purchasedFabric.garmentName = unlocked.value;
+                }
               }
             } else {
               purchasedFabric.garmentName = purchasedFabric.garmentNumber;
