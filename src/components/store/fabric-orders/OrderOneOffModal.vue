@@ -92,7 +92,6 @@
                     :rules="[requiredRule]"
                     label="Fabric #"
                     outlined
-                    :rules="[requiredRule]"
                   ></v-text-field>
                   <v-text-field
                     v-model="description"
@@ -105,7 +104,6 @@
                     label="Length"
                     outlined
                     :suffix="suffix"
-                    :rules="[requiredRule]"
                   ></v-text-field
                 ></v-card-text> </v-card
             ></v-col>
@@ -146,7 +144,7 @@ export default {
   data() {
     return {
       dialog: false,
-      isBatch: false,
+      isBatch: true,
       isUseCustomGarmentNumber: false,
       customers: [],
       garments: [],
