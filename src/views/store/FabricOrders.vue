@@ -368,6 +368,7 @@ export default {
         { text: "Added", value: "added" },
         { text: "Customer", value: "customer" },
         { text: "Garment #", value: "garmentName" },
+        // { text: "Type", value: "garmentType" },
         { text: "Supplier", value: "fabric_source" },
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },

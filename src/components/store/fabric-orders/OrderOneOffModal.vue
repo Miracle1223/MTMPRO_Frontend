@@ -60,7 +60,7 @@
                   v-model="isBatch"
                   hide-details
                   dense
-                  class="mt-3"
+                  class="mt-0 pt-0"
                 >
                   <v-radio
                     label="Batch fabric in purchase order"
@@ -92,7 +92,6 @@
                     :rules="[requiredRule]"
                     label="Fabric #"
                     outlined
-                    :rules="[requiredRule]"
                   ></v-text-field>
                   <v-text-field
                     v-model="description"
@@ -105,7 +104,6 @@
                     label="Length"
                     outlined
                     :suffix="suffix"
-                    :rules="[requiredRule]"
                   ></v-text-field
                 ></v-card-text> </v-card
             ></v-col>
@@ -146,7 +144,7 @@ export default {
   data() {
     return {
       dialog: false,
-      isBatch: false,
+      isBatch: true,
       isUseCustomGarmentNumber: false,
       customers: [],
       garments: [],
@@ -196,7 +194,7 @@ export default {
       }
       this.dialog = true;
       this.$nextTick(() => {
-        this.isBatch = false;
+        this.isBatch = true;
         this.isUseCustomGarmentNumber = false;
         this.customers = [];
         this.garments = [];
