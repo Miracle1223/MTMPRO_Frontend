@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" max-width="800">
     <v-card class="pa-1">
-      <v-card-title class="pb-0">Order Individual Fabric</v-card-title>
+      <v-card-title class="pb-0">Order Additional Fabric</v-card-title>
       <v-card-text>
         <v-form ref="clientForm" autocomplete="off">
           <v-row>

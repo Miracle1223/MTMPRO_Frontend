@@ -84,8 +84,15 @@
         :class="
           $vuetify.breakpoint.smAndUp ? 'align-center' : 'd-flex-row mb-4'
         "
-        class="d-flex pb-0"
+        class="d-flex pb-2"
       >
+        <v-btn
+          color="primary"
+          depressed
+          @click="$refs.orderOneOffModal.open()"
+          class="mr-6"
+          ><v-icon size="16" left>mdi-plus</v-icon>Order Fabric</v-btn
+        >
         <v-text-field
           placeholder="Search Fabrics"
           v-model="search"
@@ -96,15 +103,8 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
           clearable
         ></v-text-field>
-        <v-btn
-          color="primary"
-          depressed
-          @click="$refs.orderOneOffModal.open()"
-          class="ml-2"
-          >Order Fabric</v-btn
-        >
       </v-card-text>
-      <v-card-text class="pt-2">
+      <v-card-text>
         <v-data-table
           :fields="'Date'"
           :headers="fabricHeaders"
