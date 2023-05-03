@@ -249,7 +249,7 @@
                     : 'pl-6 pr-5'
                 "
               >
-                {{ cf.header }}
+                {{ cf.header === "design photos" ? "style photos" : cf.header }}
                 {{ cf.header == "fabric" && secondFabric ? "1" : "" }}
 
                 <v-spacer></v-spacer>

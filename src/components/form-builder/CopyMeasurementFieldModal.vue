@@ -6,6 +6,7 @@
         <v-form ref="form" autocomplete="off">
           <!-- Source -->
           <v-select
+            v-if="$auth.isGlobalAdmin"
             class="text-capitalize mb-n2"
             placeholder="Source"
             :items="sources"
@@ -154,7 +155,11 @@ export default {
       this.fetchStores();
     },
     resetForm() {
-      this.curSource = "Account";
+      if (this.$auth.isGlobalAdmin) {
+        this.curSource = "Account";
+      } else {
+        this.curSource = "Managed Forms";
+      }
       this.curStore = null;
       this.curManufacturer = null;
       this.curGarment = null;

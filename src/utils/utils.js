@@ -861,6 +861,13 @@ const filters = {
     // return ` (${value / 2})`;
     return ` / 2 = ${value / 2}`;
   },
+  status(v) {
+    const st = v || "";
+    if (v.toLowerCase() === "new") {
+      return "Draft";
+    }
+    return v;
+  },
 };
 
 const stateAbbrs = [

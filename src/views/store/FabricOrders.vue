@@ -221,7 +221,7 @@
               <v-card>
                 <v-list dense class="py-1">
                   <v-list-item
-                    v-if="item.garment && item.garment.order"
+                    :disabled="!item.garment || !item.garment.order"
                     class="pl-4 pr-10"
                     @click="goToOrder(item)"
                   >
@@ -229,6 +229,15 @@
                       <v-icon size="19">mdi-arrow-right-thin</v-icon>
                     </v-list-item-icon>
                     <v-list-item-title>Go to order</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item
+                    :disabled="!item.garment || !item.garment.order"
+                    @click="viewForm(item)"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon size="19">mdi-file-eye-outline</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-title>Preview PDF</v-list-item-title>
                   </v-list-item>
                   <v-list-item
                     class="pl-4 pr-10"
@@ -320,6 +329,21 @@
       :fsUnits="fsUnits"
       @updated="fetchFabricPOs"
     />
+    <review-and-lock
+      :loading="loadingRLModal"
+      :garment="garment"
+      :fields="fields"
+      :gtfsData="gtfsData"
+      :order="order"
+      :viewReport="viewReport"
+      :fabric="fabric"
+      :fabric2="fabric2"
+      @done="handleReviewAndLock"
+      @closeDownloadModal="closeDownloadModal"
+      ref="reviewAndLock"
+      @modalhide="$emit('softreset')"
+    />
+    <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
   </v-container>
 </template>
 
@@ -327,7 +351,9 @@
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/AddNoteModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import DialogEditFabricQuantity from "@/components/store/DialogEditFabricQuantity.vue";
+import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import OrderOneOffModal from "@/components/store/fabric-orders/OrderOneOffModal.vue";
+import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/utils";
 export default {
@@ -337,6 +363,8 @@ export default {
     DialogDeleteItem,
     DialogEditFabricQuantity,
     OrderOneOffModal,
+    ReviewAndLock,
+    DownloadPdfSnack,
   },
   filters,
   async created() {
@@ -396,6 +424,39 @@ export default {
       search: "",
       curPurchasedFabric: null,
       loadingRemove: false,
+      ReviewLockParam: {
+        openModal: true,
+        action: "",
+      },
+      garment: {
+        lockedData: {},
+        order: {},
+      },
+      order: {},
+      fields: {},
+      loadingRLModal: false,
+      gtfsData: [],
+      viewReport: [],
+      fabric: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
+      fabric2: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
     };
   },
   computed: {
@@ -447,6 +508,8 @@ export default {
                 purchasedFabric.garment.order.customer.firstName +
                 " " +
                 purchasedFabric.garment.order.customer.lastName;
+              purchasedFabric.garment.customer_id =
+                purchasedFabric.garment.order.customer.id;
             } else if (purchasedFabric.customer) {
               purchasedFabric.customer =
                 purchasedFabric.customer.firstName +
@@ -671,6 +734,270 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    async fetchFabricSourceInfo(garmentId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/fabric-source/${garmentId}`);
+
+        const { first, second } = resp.data;
+
+        if (first) {
+          this.fabric.fabric_source = first.id;
+          this.fabric.fabric_unit = first.fabric_unit;
+          this.fabric.fabric_target_unit = first.fabric_target_unit;
+          this.fabric.isStockFabric = first.isStockFabric;
+        } else {
+          this.fabric.fabric_source = 0;
+          this.fabric.isStockFabric = false;
+        }
+
+        if (second) {
+          this.fabric2.fabric_source = second.id;
+          this.fabric2.fabric_unit = second.fabric_unit;
+          this.fabric2.fabric_image = second.fabric_image;
+          this.fabric2.fabric_number = second.fabric_number;
+          this.fabric2.fabric_description = second.fabric_description;
+          this.fabric2.fabric_length = second.fabric_length;
+          this.fabric2.fabric_target_unit = second.fabric_target_unit;
+          this.fabric2.isStockFabric = second.isStockFabric;
+          this.secondFabric = true;
+        } else {
+          this.fabric2.fabric_source = 0;
+          this.fabric2.fabric_unit = 0;
+          this.fabric2.fabric_target_unit = 0;
+          this.fabric2.fabric_image = "";
+          this.fabric2.fabric_number = "";
+          this.fabric2.fabric_description = "";
+          this.fabric2.fabric_length = "";
+          this.fabric2.isStockFabric = false;
+          this.secondFabric = false;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async viewForm(param) {
+      const vm = this;
+      try {
+        await vm.fetchFabricSourceInfo(param.garment.id);
+        const resp = await vm.$http.get(
+          `garment/store/${vm.storeId}/${param.garment.id}`
+        );
+        vm.ReviewLockParam = {
+          openModal: true,
+          action: "viewForm",
+        };
+        const garment = resp.data;
+        garment.customer_id = garment.order.customer.id;
+        vm.garment = resp.data;
+        vm.openReviewLock(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async openReviewLock(item) {
+      const vm = this;
+
+      await this.handleUpdateOngoingCustomer(item.customer_id);
+      if (vm.garment.garmentStatus === "locked") {
+        const manufacturerID = {
+          id: "",
+        };
+        if (item.form && item.form.manufacturer) {
+          manufacturerID.id = item.form.manufacturer.id;
+        } else {
+          manufacturerID.id = item.manufacturerId;
+        }
+        const data = await vm.getFieldsData(manufacturerID);
+        vm.viewReport = data;
+        vm.fields = [];
+        vm.gtfsData = [];
+      } else {
+        const data = await vm.getFieldsData(item.form.manufacturer);
+        vm.fields = data;
+        const gtfs = await vm.getGTFS();
+        vm.gtfsData = gtfs;
+        vm.viewReport = [];
+      }
+
+      vm.order = {
+        storeUserFirstName: item.storeUserFirstName,
+      };
+
+      vm.$nextTick(async () => {
+        if (vm.ReviewLockParam.openModal) {
+          setTimeout(() => {
+            vm.$refs.reviewAndLock.open();
+          }, 0);
+        } else {
+          if (vm.ReviewLockParam.action === "download") {
+            vm.$refs.downloadPdfSnack.open();
+            vm.$refs.reviewAndLock.print("orderCard"); //HERE
+          } else if (vm.ReviewLockParam.action === "lock") {
+            await vm.$refs.reviewAndLock.setBackBookendDesign();
+            await vm.$refs.reviewAndLock.setItemGI();
+            await vm.$refs.reviewAndLock.setFabricAndButton();
+            await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
+            await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
+            await vm.$refs.reviewAndLock.setBackBookendMeasurements();
+            setTimeout(() => {
+              vm.$refs.reviewAndLock.lockGarment("orderCard");
+            }, 0);
+          }
+        }
+      });
+    },
+    async handleUpdateOngoingCustomer(customerId) {
+      await this.fetchCustomerWithNoLoading({ customerId });
+      await this.setAvailableMM();
+    },
+    async setAvailableMM() {
+      const vm = this;
+      vm.hardreload = false;
+      let availableMMBookend = [];
+      try {
+        const resp = await vm.$http.get(
+          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+        );
+        if (vm.garment) {
+          const setData = (gCardEl) => {
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.garmentType
+            ) {
+              resp.data.forEach((ogCustEl) => {
+                if (
+                  ogCustEl.parentGarmentType !== null &&
+                  ogCustEl.manufacturer !== null &&
+                  ogCustEl.parentGarmentType.name.toLowerCase() ===
+                    gCardEl.form.garmentType.name.toLowerCase() &&
+                  ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
+                ) {
+                  gCardEl["availableMM"] = ogCustEl;
+                } else if (
+                  !ogCustEl.parentGarmentType &&
+                  !ogCustEl.manufacturer
+                ) {
+                  availableMMBookend.push(ogCustEl);
+                  const uniqueData = availableMMBookend.filter(
+                    (elem, index, self) =>
+                      self.findIndex((t) => t.id == elem.id) === index
+                  );
+                  gCardEl["availableMMBookend"] = uniqueData;
+                }
+              });
+            }
+            // composite garment
+            if (
+              gCardEl.garmentStatus !== "locked" &&
+              gCardEl.form.compositeGarmentType
+            ) {
+              gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
+                (iterator) => {
+                  resp.data.forEach((ogCustEl) => {
+                    if (
+                      ogCustEl.parentGarmentType &&
+                      ogCustEl.manufacturer &&
+                      ogCustEl.parentGarmentType.name.toLowerCase() ===
+                        iterator.name.toLowerCase() &&
+                      ogCustEl.manufacturer.name ===
+                        gCardEl.form.manufacturer.name
+                    ) {
+                      iterator["availableMM"] = ogCustEl;
+                    } else if (
+                      !ogCustEl.parentGarmentType &&
+                      !ogCustEl.manufacturer
+                    ) {
+                      availableMMBookend.push(ogCustEl);
+                      const uniqueData = availableMMBookend.filter(
+                        (elem, index, self) =>
+                          self.findIndex((t) => t.id == elem.id) === index
+                      );
+                      iterator["availableMMBookend"] = uniqueData;
+                    }
+                  });
+                }
+              );
+            }
+          };
+
+          setData(vm.garment);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      setTimeout(() => {
+        vm.hardreload = true;
+      }, 100);
+    },
+    async getFieldsData(param) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/form/${this.storeId}/${vm.garment.id}/${param.id}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async getGTFS() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async handleReviewAndLock(payload) {
+      const vm = this;
+      vm.loadingRLModal = true;
+      try {
+        const resp = await vm.$http.post("garment/lock", payload);
+        const obj = {
+          message: "Garment locked",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$refs.reviewAndLock.close();
+        vm.$emit("reviewed");
+        vm.$set(vm.garment, ["garmentStatus"], "locked");
+        vm.loadingRLModal = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loadingRLModal = false;
+      }
+    },
+    closeDownloadModal() {
+      this.$refs.downloadPdfSnack.close();
     },
   },
 };

@@ -968,7 +968,7 @@
                 )
               "
             >
-              {{ getStatus(garment.statusWorkflow).name }}
+              {{ getStatus(garment.statusWorkflow).name | status }}
             </div>
           </v-chip>
         </template>
