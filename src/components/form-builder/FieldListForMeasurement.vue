@@ -1093,13 +1093,16 @@ export default {
   }
 }
 .slide-element {
-  transform: translateZ(0);
+  transform: translateZ(0) !important;
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.5s ease;
+  transition: max-height 0.5s ease-in-out;
 }
 
 .slide-element.slide {
   max-height: 10000px;
+}
+.v-slide-y-reverse-transition {
+  transform: translateZ(0) !important;
 }
 </style>
