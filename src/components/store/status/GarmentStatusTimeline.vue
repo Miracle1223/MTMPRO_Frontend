@@ -169,7 +169,7 @@
                   class="white--text align-center d-flex"
                   style="padding: 6px 16px"
                 >
-                  <div>{{ workflowStatus.statusWorkflow }}</div>
+                  <div>{{ workflowStatus.statusWorkflow | status }}</div>
                   <v-spacer></v-spacer>
 
                   <div class="d-inline" v-if="workflowStatus.daysPassed != -1">
@@ -270,6 +270,7 @@
 <script lang="ts">
 import { mapGetters } from "vuex";
 import {
+  filters,
   isEmptyNote,
   importantStatuses,
   convertSpecialStatus,
@@ -307,6 +308,7 @@ export default {
   created() {
     //    this.fetchAllWorkflowStatuses();
   },
+  filters,
   data() {
     return {
       selectStatus: false,

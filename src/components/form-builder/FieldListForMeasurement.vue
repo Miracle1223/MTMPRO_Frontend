@@ -13,6 +13,21 @@
             depressed
             @click="$refs.copyFieldModal.open()"
             class="primary--orange ml-2 mb-7"
+            outlined
+            color="orange"
+            :block="$vuetify.breakpoint.xs"
+            v-if="!$auth.isGlobalAdmin && !isGarmentTypePage"
+          >
+            <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+              mdi-plus
+            </v-icon>
+            Clone field from another form
+          </v-btn>
+
+          <v-btn
+            depressed
+            @click="$refs.copyFieldModal.open()"
+            class="primary--orange ml-2 mb-7"
             :block="$vuetify.breakpoint.xs"
             outlined
             color="orange"

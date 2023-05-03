@@ -26,7 +26,7 @@
             >
             <div v-for="(status, i) in statuses" :key="i">
               <v-checkbox
-                :label="status.name"
+                :label="$options.filters.status(status.name)"
                 hide-details=""
                 class="status-checkbox mt-2 pt-0"
                 v-model="status.isVisible"
@@ -56,7 +56,7 @@
                     {{ status.icon }}
                   </v-icon>
                   <div class="text--white">
-                    {{ status.name }}
+                    {{ status.name | status }}
                   </div>
                 </v-toolbar>
                 <!--  Add Timer PRODUCTION-->
@@ -329,7 +329,7 @@
 </template>
 
 <script lang="ts">
-import { garmentStatuses, importantStatuses } from "@/utils/utils";
+import { filters, garmentStatuses, importantStatuses } from "@/utils/utils";
 import { mapGetters } from "vuex";
 
 export default {
@@ -344,6 +344,7 @@ export default {
       timerStatuses: {},
     };
   },
+  filters,
   computed: {
     ...mapGetters([
       "storeId",
