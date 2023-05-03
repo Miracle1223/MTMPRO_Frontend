@@ -1100,6 +1100,6 @@ export default {
 }
 
 .slide-element.slide {
-  max-height: 1000px;
+  max-height: 10000px;
 }
 </style>
