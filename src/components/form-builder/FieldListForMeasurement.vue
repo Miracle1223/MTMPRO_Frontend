@@ -1102,7 +1102,7 @@ export default {
 .slide-element.slide {
   max-height: 10000px;
 }
-.v-slide-y-reverse-transition {
-  transform: translateZ(0) !important;
-}
+// .v-slide-y-reverse-transition {
+//   transform: translateZ(0) !important;
+// }
 </style>
