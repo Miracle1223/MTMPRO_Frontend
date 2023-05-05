@@ -43,8 +43,13 @@
                   class="mt-3"
                   outlined
                   :rules="[requiredRule]"
-                  :disabled="isUseCustomGarmentNumber"
+                  :disabled="!customerId"
                   required
+                  :hint="
+                    !customerId
+                      ? 'Select a customer to view available garment numbers'
+                      : ''
+                  "
                 ></v-autocomplete>
                 <v-autocomplete
                   v-model="manufacturerId"
