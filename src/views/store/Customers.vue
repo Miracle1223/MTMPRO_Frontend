@@ -353,7 +353,8 @@ export default {
   max-width: fit-content;
   min-width: 280px;
   input {
-    padding: 20px 4px !important;
+    padding: 18px 0 18px 4px !important;
+    margin-top: -20px;
   }
   .v-chip {
     position: relative;
