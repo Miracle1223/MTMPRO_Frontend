@@ -8,7 +8,7 @@
           >Preview Measurement Form</v-btn
         >
 
-        <v-btn
+        <!-- <v-btn
           depressed
           @click="$refs.copyFieldModal.open()"
           class="primary--orange ml-2 mb-7"
@@ -21,7 +21,7 @@
             mdi-plus
           </v-icon>
           Clone field from another form
-        </v-btn>
+        </v-btn> -->
 
         <v-btn
           depressed
@@ -61,11 +61,12 @@
         ><v-icon size="19" class="mr-1" style="margin-top: -3px"
           >mdi-information-outline</v-icon
         >
-        The posture section of this form is optional, and is automatically
-        repeated on all garments by this manufacturer. It is typically used for
-        posture and shoulder assessments. Deactivating the posture section for
-        this garment will hide the section when ordering this as a stand-alone
-        garment.
+        The posture section is optional, and is automatically repeated on all
+        garments for this manufacturer. The section can be hidden (toggled off)
+        when ordering this garment individually.
+        <router-link to="../help/6" target="_blank" class="underline"
+          >Learn more</router-link
+        ><v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
         <div>
           <v-switch
             inset
@@ -80,8 +81,8 @@
       </v-card-text>
 
       <!-- Top Fields -->
-      <div class="slide-element" :class="isDisplayPostureField ? 'slide' : ''">
-        <v-slide-y-reverse-transition :delay="800">
+      <div class="slide-element" :class="isDisplayPostureField ? 'open' : ''">
+        <v-slide-y-reverse-transition :delay="500">
           <v-card v-if="isDisplayPostureField" outlined class="mt-7">
             <!-- Empty State -->
             <v-card flat v-if="topFields.length === 0">
@@ -431,13 +432,13 @@
       <v-btn
         v-if="$vuetify.breakpoint.xsOnly"
         depressed
-        class="primary--text mr-2"
+        class="mr-2"
         id="newFieldDialog"
         @click="createNewField(false)"
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
-        <v-icon left color="primary" size="18">mdi-plus</v-icon>Add Field</v-btn
+        <v-icon left size="17">mdi-plus</v-icon>Add Field</v-btn
       >
     </div>
     <!-- General Fields -->
@@ -454,10 +455,10 @@
       <v-card flat v-if="fields.length === 0">
         <v-card-text>
           <div class="mb-3">
-            This form has not been created yet. Add a new field to get started.
+            This form is empty. Add a field to get started.
           </div>
-          <v-btn depressed color="primary" @click="createNewField(false)">
-            Add New Field
+          <v-btn depressed @click="createNewField(false)">
+            <v-icon left size="17">mdi-plus</v-icon>Add Field
           </v-btn>
         </v-card-text>
       </v-card>
@@ -1109,16 +1110,18 @@ export default {
   }
 }
 .slide-element {
-  transform: translateZ(0) !important;
-  max-height: 0;
+  transform: translateZ(0);
   overflow: hidden;
   transition: max-height 0.5s ease-in-out;
+  padding-bottom: 2px;
+  max-height: 0;
+  padding-bottom: 2px;
 }
 
-.slide-element.slide {
+.slide-element.open {
   max-height: 10000px;
 }
-// .v-slide-y-reverse-transition {
-//   transform: translateZ(0) !important;
-// }
+.v-slide-y-reverse-transition {
+  transform: translateZ(0);
+}
 </style>
