@@ -1,8 +1,8 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
-    <v-card>
-      <v-card-title>Add Style Field</v-card-title>
-      <v-card-text class="pt-2">
+    <v-card class="pa-1">
+      <v-card-title>Copy field from another form</v-card-title>
+      <v-card-text>
         <v-form ref="form" autocomplete="off">
           <!-- Source -->
           <v-select
@@ -12,6 +12,7 @@
             :items="sources"
             v-model="curSource"
             required
+            outlined
             :menu-props="{ offsetY: true }"
           >
           </v-select>
@@ -28,6 +29,7 @@
             clearable
             tabindex="1"
             class="mb-6"
+            outlined
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -43,7 +45,7 @@
             item-value="id"
             v-model="curManufacturer"
             hide-details
-            dense
+            outlined
             clearable
             tabindex="2"
             class="mb-6"
@@ -62,10 +64,11 @@
             item-value="id"
             v-model="curForm"
             hide-details
-            dense
             clearable
             tabindex="3"
             class="mb-6"
+            :disabled="!curManufacturer"
+            outlined
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -81,10 +84,11 @@
             item-value="id"
             v-model="curField"
             hide-details
-            dense
+            outlined
             clearable
             tabindex="4"
             class="mb-6"
+            :disabled="!curForm"
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -96,11 +100,16 @@
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="applyStyleField()">
-          Apply
+        <v-btn
+          color="primary"
+          depressed
+          @click="applyStyleField()"
+          :disabled="!curField"
+        >
+          Copy Field
         </v-btn>
         <v-btn
-          depressed
+          text
           @click="
             resetForm();
             dialog = false;
@@ -133,8 +142,8 @@ export default {
       forms: [],
       curForm: null,
       fields: [
-        { id: 1, name: "dafsf" },
-        { id: 2, name: "4444" },
+        // { id: 1, name: "dafsf" },
+        // { id: 2, name: "4444" },
       ],
       curField: null,
     };
