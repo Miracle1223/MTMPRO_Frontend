@@ -6,8 +6,6 @@
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div class="d-flex align-end">
             <v-text-field
-              autofocus
-              label="Quantity"
               hide-details
               tabindex="4"
               v-model="quantity"
@@ -42,6 +40,8 @@
             </v-btn>
           </div>
         </v-form>
+        <!-- v-if has convsersion -->
+        <div class="mt-3">To be ordered as [x.x] [meters]</div>
       </v-card-text>
       <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
