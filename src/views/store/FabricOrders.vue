@@ -226,18 +226,13 @@
                     @click="goToOrder(item)"
                   >
                     <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-arrow-right-thin</v-icon>
+                      <v-icon
+                        size="18"
+                        :disabled="!item.garment || !item.garment.order"
+                        >mdi-arrow-right</v-icon
+                      >
                     </v-list-item-icon>
-                    <v-list-item-title>Go to order</v-list-item-title>
-                  </v-list-item>
-                  <v-list-item
-                    :disabled="!item.garment || !item.garment.order"
-                    @click="viewForm(item)"
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-file-eye-outline</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>Preview PDF</v-list-item-title>
+                    <v-list-item-title>Go to Order</v-list-item-title>
                   </v-list-item>
                   <v-list-item
                     class="pl-4 pr-10"
@@ -247,7 +242,7 @@
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-plus-minus-variant</v-icon>
                     </v-list-item-icon>
-                    <v-list-item-title>Adjust length</v-list-item-title>
+                    <v-list-item-title>Adjust Length</v-list-item-title>
                   </v-list-item>
                   <v-list-item
                     class="pl-4 pr-10"
@@ -262,7 +257,7 @@
                     </v-list-item-icon>
                     <v-list-item-title>
                       {{
-                        item.status == "Hold" ? "Remove hold" : "Place on hold"
+                        item.status == "Hold" ? "Remove hold" : "Place on Hold"
                       }}
                     </v-list-item-title>
                   </v-list-item>
@@ -274,7 +269,20 @@
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-check-all</v-icon>
                     </v-list-item-icon>
-                    <v-list-item-title>Mark as confirmed</v-list-item-title>
+                    <v-list-item-title>Mark as Confirmed</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item
+                    :disabled="!item.garment || !item.garment.order"
+                    @click="viewForm(item)"
+                  >
+                    <v-list-item-icon class="mr-3">
+                      <v-icon
+                        size="19"
+                        :disabled="!item.garment || !item.garment.order"
+                        >mdi-file-eye-outline</v-icon
+                      >
+                    </v-list-item-icon>
+                    <v-list-item-title>Preview PDF</v-list-item-title>
                   </v-list-item>
                   <v-divider class="py-1" />
                   <v-list-item
@@ -288,7 +296,7 @@
                       >
                     </v-list-item-icon>
                     <v-list-item-title class="error--text"
-                      >Delete fabric</v-list-item-title
+                      >Delete Fabric</v-list-item-title
                     >
                   </v-list-item>
                   <v-list-item
@@ -306,7 +314,7 @@
                       >
                     </v-list-item-icon>
                     <v-list-item-title class="error--text"
-                      >Delete fabric (Admin)</v-list-item-title
+                      >Delete Fabric</v-list-item-title
                     >
                   </v-list-item>
                 </v-list>
