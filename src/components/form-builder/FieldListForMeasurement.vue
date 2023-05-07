@@ -91,7 +91,7 @@
           <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
             mdi-content-duplicate
           </v-icon>
-          Copy posture field from another form
+          Copy field from another form
         </v-btn>
       </div>
       <!-- Top Fields -->
