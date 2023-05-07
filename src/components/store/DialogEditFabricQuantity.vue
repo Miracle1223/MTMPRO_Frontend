@@ -41,7 +41,10 @@
           </div>
         </v-form>
         <!-- v-if has convsersion -->
-        <div class="mt-3">To be ordered as [x.x] [meters]</div>
+        <div v-if="targetUnit != -1" class="mt-3">
+          To be ordered as {{ convertedValue }}
+          {{ targetUnit ? "meters" : "yards" }}
+        </div>
       </v-card-text>
       <v-card-actions class="pt-3">
         <v-spacer></v-spacer>
@@ -83,6 +86,7 @@ export default {
     return {
       dialog: false,
       unit: 0,
+      targetUnit: -1,
       quantity: "",
       purchasedFabricId: null,
       valid: false,
@@ -92,6 +96,29 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    convertedValue() {
+      let quantity1: any = this.quantity;
+      if (this.targetUnit == -1) {
+        return quantity1;
+      }
+      if (this.unit != this.targetUnit) {
+        if (!this.unit) {
+          quantity1 = quantity1 * 0.9144;
+        } else {
+          quantity1 = quantity1 * 1.09361;
+        }
+      }
+      quantity1 = +quantity1;
+      if (isNaN(quantity1)) {
+        quantity1 = 0;
+      }
+      if (this.targetUnit) {
+        quantity1 = `${quantity1.toFixed(1)} m`;
+      } else {
+        quantity1 = `${quantity1.toFixed(2)} yd`;
+      }
+      return quantity1;
+    },
   },
   methods: {
     open(item) {
@@ -104,9 +131,13 @@ export default {
         this.unit = data.unit;
       }
       this.resetForm();
+      if (item.targetUnit !== undefined) {
+        this.targetUnit = item.targetUnit;
+      }
     },
     resetForm() {
       this.savingQuantity = false;
+      this.targetUnit = -1;
     },
     async updateQuantity() {
       const vm = this;
@@ -152,10 +183,10 @@ export default {
       this.createTag();
     },
     handleClickPlus() {
-      this.quantity = formatFabricLength(this.quantity, false, false);
+      this.quantity = formatFabricLength(this.quantity, this.unit, false);
     },
     handleClickMinus() {
-      this.quantity = formatFabricLength(this.quantity, false, true);
+      this.quantity = formatFabricLength(this.quantity, this.unit, true);
     },
   },
 };

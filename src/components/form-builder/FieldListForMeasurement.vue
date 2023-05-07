@@ -79,7 +79,21 @@
           ></v-switch>
         </div>
       </v-card-text>
-
+      <!-- Add field from another form btn -->
+      <div class="text-right">
+        <v-btn
+          text
+          @click="$refs.addMeasurementFieldModal.open(true)"
+          class="mt-8 mb-n3"
+          :block="$vuetify.breakpoint.xs"
+          v-if="!$auth.isGlobalAdmin && !isGarmentTypePage"
+        >
+          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+            mdi-content-duplicate
+          </v-icon>
+          Copy posture field from another form
+        </v-btn>
+      </div>
       <!-- Top Fields -->
       <div class="slide-element" :class="isDisplayPostureField ? 'open' : ''">
         <v-slide-y-reverse-transition :delay="500">
@@ -450,6 +464,21 @@
       This part of the form typically contains skin and finished measurements
       for this specific garment.</v-card-text
     >
+    <!-- Add field from another form btn -->
+    <div class="text-right">
+      <v-btn
+        text
+        @click="$refs.addMeasurementFieldModal.open()"
+        class="mt-8 mb-n3"
+        :block="$vuetify.breakpoint.xs"
+        v-if="!$auth.isGlobalAdmin && !isGarmentTypePage"
+      >
+        <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+          mdi-content-duplicate
+        </v-icon>
+        Copy field from another form
+      </v-btn>
+    </div>
     <v-card outlined class="mt-7 mb-12">
       <!-- Empty State -->
       <v-card flat v-if="fields.length === 0">
@@ -789,6 +818,10 @@
         ref="copyFieldModal"
         @apply-measurement="applyMeasurementFields"
       ></copy-measurement-field-modal>
+      <add-measurement-field-modal
+        ref="addMeasurementFieldModal"
+        @apply-measurement-field="applyMeasurementField"
+      ></add-measurement-field-modal>
       <field-modal
         ref="fieldModal"
         :fields="fields"
@@ -810,6 +843,7 @@
 import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import CopyMeasurementFieldModal from "@/components/form-builder/CopyMeasurementFieldModal";
+import AddMeasurementFieldModal from "@/components/form-builder/AddMeasurementFieldModal";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
@@ -820,6 +854,7 @@ export default {
     FieldModal,
     draggable,
     DialogDeleteItem,
+    AddMeasurementFieldModal,
     CopyMeasurementFieldModal,
   },
   props: {
@@ -1042,6 +1077,32 @@ export default {
         await vm.$http.post(`/forms/display-posture-section/${vm.formId}`, {
           isDisplayPostureField: vm.isDisplayPostureField,
         });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyMeasurementField(fieldId) {
+      const vm = this;
+      try {
+        const ids = vm.fields.map((field) => field.id);
+        let globalStatus = true;
+        if (vm.$route.name === "admin-settings") {
+          globalStatus = false;
+        }
+        const payload = {
+          fieldId,
+          ids,
+          storeId: vm.storeId,
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+          globalStatus,
+        };
+        await vm.$http.post("/forms/apply-field", payload);
+        vm.$emit("fetch-fields");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

@@ -408,7 +408,7 @@ export default {
         { text: "Supplier", value: "fabric_source" },
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },
-        { text: "Length", value: "quantity" },
+        { text: "Length", value: "quantity1" },
         { text: "PO #", value: "aliasId" },
         {
           text: "Status",
@@ -526,28 +526,7 @@ export default {
             }
             purchasedFabric.fabric_source = fabricPO.fabricSource.name;
             purchasedFabric.fabricSourceId = fabricPO.fabricSource.id;
-            if (fsStore) {
-              if (fsStore.unit != fsStore.targetUnit) {
-                if (!fsStore.unit) {
-                  purchasedFabric.quantity = purchasedFabric.quantity * 0.9144;
-                } else {
-                  purchasedFabric.quantity = purchasedFabric.quantity * 1.09361;
-                }
-              }
-              purchasedFabric.quantity = +purchasedFabric.quantity;
-              if (isNaN(purchasedFabric.quantity)) {
-                purchasedFabric.quantity = 0;
-              }
-              if (fsStore.targetUnit) {
-                purchasedFabric.quantity = `${purchasedFabric.quantity.toFixed(
-                  1
-                )} m`;
-              } else {
-                purchasedFabric.quantity = `${purchasedFabric.quantity.toFixed(
-                  2
-                )} yd`;
-              }
-            }
+            this.convertToUnit(purchasedFabric, fsStore);
             const garment = purchasedFabric.garment;
             if (garment) {
               if (garment.garmentStatus === "locked") {
@@ -579,6 +558,32 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    convertToUnit(purchasedFabric, fsStore) {
+      purchasedFabric.quantity1 = purchasedFabric.quantity;
+      if (fsStore) {
+        purchasedFabric.targetUnit = fsStore.targetUnit;
+        if (fsStore.unit != fsStore.targetUnit) {
+          if (!fsStore.unit) {
+            purchasedFabric.quantity1 = purchasedFabric.quantity1 * 0.9144;
+          } else {
+            purchasedFabric.quantity1 = purchasedFabric.quantity1 * 1.09361;
+          }
+        }
+        purchasedFabric.quantity1 = +purchasedFabric.quantity1;
+        if (isNaN(purchasedFabric.quantity1)) {
+          purchasedFabric.quantity1 = 0;
+        }
+        if (fsStore.targetUnit) {
+          purchasedFabric.quantity1 = `${purchasedFabric.quantity1.toFixed(
+            1
+          )} m`;
+        } else {
+          purchasedFabric.quantity1 = `${purchasedFabric.quantity1.toFixed(
+            2
+          )} yd`;
+        }
       }
     },
     async fetchFsUnits() {
