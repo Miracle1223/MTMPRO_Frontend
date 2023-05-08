@@ -229,7 +229,7 @@
                       <v-icon
                         size="18"
                         :disabled="!item.garment || !item.garment.order"
-                        >mdi-arrow-right</v-icon
+                        >mdi-arrow-right-thin</v-icon
                       >
                     </v-list-item-icon>
                     <v-list-item-title>Go to Order</v-list-item-title>
