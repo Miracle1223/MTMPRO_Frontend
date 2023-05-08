@@ -1070,6 +1070,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    isDisplayPostureField: {
+      type: Boolean,
+      default: true,
+    },
   },
   components: {
     EditDesignSelectField,
@@ -1332,7 +1336,11 @@ export default {
               });
             }
             const nonTopFields = data.form.filter((el) => !el.isTopField);
-            data.form = [...topFields, ...nonTopFields];
+            if (this.isDisplayPostureField) {
+              data.form = [...topFields, ...nonTopFields];
+            } else {
+              data.form = [...nonTopFields];
+            }
           }
         }
         const lowerSearch = vm.searchFields

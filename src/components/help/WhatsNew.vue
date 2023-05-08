@@ -3,6 +3,73 @@
     <v-card-title class="headline"> What's New </v-card-title>
     <!-- Item -->
     <div>
+      <v-card-subtitle class="caps pb-4">5/9/23</v-card-subtitle>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip
+          >Order Additional Fabric
+        </div>
+        On the fabric order screen, there is a button that can be used to order
+        additional cuts of fabric.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip>Hide
+          Posture Section
+        </div>
+        Optionally toggle the posture section on or off in the form builder for
+        any specific garment. This may be done, for example, on a pant that does
+        not need to show the posture section on the finished order when ordered
+        as a separate garment.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip>Copy
+          Field in Form Builder
+        </div>
+        Button added in the form builder to copy a field from any other form in
+        the user's account. The 'Save Field' feature has been fully depreciated.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="success" dark class="new-chip">New</v-chip>
+          Preview PDF on Fabric Order Screen
+        </div>
+        In the menu for any fabric on the fabric order screen, user can now
+        preview the PDF for the given garment. This was added to double check
+        the garment details as needed to validate the correct fabric quatinities
+        are being ordered.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >Update Fabric Quantity - Unit Conversion
+        </div>
+        On the fabric order screen, When updating fabric quantity for a pending
+        fabric, the length can be viewed and entered as designated unit in the
+        settings. If unit conversion is enabled, the converted unit will be
+        displayed below.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >Order Screen UX
+        </div>
+        Improved UX so that when closing a style or measurement modal, the page
+        will not refresh and the user is returned to the previous scroll
+        position.
+        <br /><br />
+        <div class="font-weight-bold grey--text text--darken-3">
+          <v-chip x-small color="purple darken-2" dark class="new-chip"
+            >Update</v-chip
+          >Status Renamed to Draft
+        </div>
+        Updated naming of status for new garments.
+        <div>
+          New<v-icon size="16" class="mx-2">mdi-arrow-right</v-icon>Draft
+        </div>
+      </v-card-text>
+    </div>
+    <v-divider class="mt-4"></v-divider>
+    <!-- Item -->
+    <div>
       <v-card-subtitle class="caps pb-4">4/19/23</v-card-subtitle>
       <v-card-text class="pt-0">
         <div class="font-weight-bold grey--text text--darken-3">

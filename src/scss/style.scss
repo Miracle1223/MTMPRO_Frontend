@@ -114,15 +114,18 @@ html {
 }
 
 //container for table and text area links
-.hover-link,
+
 //HOVER LINK CLASS FOR EXCEPTIONS
 .v-card__text a:not(.v-tab):not(.v-btn),
 .v-data-table a:not(.v-btn) {
   text-decoration: none;
   border-color: var(--v-link-base);
-  // border-bottom: 1px dotted;
   transition: all 0.3s ease;
   cursor: pointer;
+
+  &.underline {
+    border-bottom: 1px dotted;
+  }
 
   &:hover {
     border-bottom: 1px solid;
@@ -1032,6 +1035,11 @@ nav.v-navigation-drawer {
 // pointer on dropdown for autocomplete
 .v-autocomplete .v-input__append-inner {
   cursor: pointer !important;
+}
+
+//height for list items inside standard size autocomplete
+.v-autocomplete__content>.v-list>.v-list-item {
+  min-height: 40px;
 }
 
 //backgroudn color grey on disabled fields

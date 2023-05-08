@@ -92,7 +92,7 @@
                       >{{ status.icon }}</v-icon
                     >
 
-                    {{ status.name }}
+                    {{ status.name | status }}
                   </v-chip>
                 </v-list-item-content>
               </v-list-item>
@@ -163,7 +163,7 @@
                 class="status-card"
               >
                 <v-card-text class="white--text py-2 align-center d-flex">
-                  <div>{{ workflowStatus.statusWorkflow }}</div>
+                  <div>{{ workflowStatus.statusWorkflow | status }}</div>
                   <v-spacer></v-spacer>
 
                   <div class="d-inline" v-if="workflowStatus.daysPassed != -1">
@@ -259,7 +259,12 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { isEmptyNote, importantStatuses, orderStatuses } from "@/utils/utils";
+import {
+  filters,
+  isEmptyNote,
+  importantStatuses,
+  orderStatuses,
+} from "@/utils/utils";
 import moment from "moment";
 import {
   TiptapVuetify,
@@ -285,6 +290,7 @@ export default {
   created() {
     //    this.fetchAllWorkflowStatuses();
   },
+  filters,
   data() {
     return {
       selectStatus: false,

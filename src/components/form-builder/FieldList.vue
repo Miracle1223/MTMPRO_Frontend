@@ -13,47 +13,46 @@
       >
         <v-icon left color="primary" size="18">mdi-plus</v-icon>Add Field</v-btn
       >
-      <v-fade-transition>
-        <div
-          v-if="currentStep === 0"
-          class="align-center justify-space-between w-100"
+
+      <div
+        v-if="currentStep === 0"
+        class="align-center justify-space-between w-100"
+      >
+        <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
+          <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
+            >mdi-eye</v-icon
+          >Preview Style Form</v-btn
         >
-          <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
-            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
-              >mdi-eye</v-icon
-            >Preview Style Form</v-btn
-          >
+        <v-btn
+          depressed
+          @click="$refs.copyFieldModal.open()"
+          class="primary--orange ml-2 mb-7"
+          :block="$vuetify.breakpoint.xs"
+          outlined
+          color="orange"
+          v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+        >
+          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+            mdi-content-duplicate
+          </v-icon>
+          Copy Style Form
+        </v-btn>
 
-          <v-btn
-            depressed
-            @click="$refs.copyFieldModal.open()"
-            class="primary--orange ml-2 mb-7"
-            :block="$vuetify.breakpoint.xs"
-            outlined
-            color="orange"
-            v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
-          >
-            <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-              mdi-content-duplicate
-            </v-icon>
-            Copy Style Form
-          </v-btn>
-
-          <v-btn
-            depressed
-            @click="$refs.addStyleFieldModal.open()"
-            class="primary--orange ml-2 mb-7"
-            outlined
-            color="orange"
-            :block="$vuetify.breakpoint.xs"
-            v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
-          >
-            <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-              mdi-plus
-            </v-icon>
-            Copy Field
-          </v-btn>
-          <!-- <v-btn
+        <v-btn
+          depressed
+          @click="$refs.addStyleFieldModal.open()"
+          class="primary--orange ml-2 mb-7"
+          outlined
+          color="orange"
+          :block="$vuetify.breakpoint.xs"
+          v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+        >
+          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+            mdi-plus
+          </v-icon>
+          Copy Field
+        </v-btn>
+        <!-- <v-btn
             depressed
             @click="downloadForm()"
             class="primary--text ml-2 mb-7"
@@ -69,44 +68,56 @@
             Export Form
           </v-btn> -->
 
-          <v-card-text class="py-0 pl-1" style="width: fit-content"
-            ><v-icon size="19" class="mr-1" style="margin-top: -3px"
-              >mdi-information-outline</v-icon
-            >
-            This form automatically includes sections for fabric information and
-            style photos.
-
-            <!-- <div><v-switch dense inset color="grey darken-4" label="Display fabric information for this garment">
+        <v-card-text class="py-0 pl-1" style="width: fit-content"
+          ><v-icon size="19" class="mr-1" style="margin-top: -3px"
+            >mdi-information-outline</v-icon
+          >
+          This form automatically includes sections for fabric information and
+          style photos.
+          <!-- <div><v-switch dense inset color="grey darken-4" label="Display fabric information for this garment">
             </v-switch></div> 
             <div><v-icon size="19" class="mr-1" style="margin-top: -3px"
               >mdi-information-outline</v-icon
             >
             This form automatically includes a place to capture 4 design photos</div> -->
-          </v-card-text>
-        </div>
-        <div v-else>
-          <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
-            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
-              >mdi-eye</v-icon
-            >Preview Measurement Form</v-btn
-          >
+        </v-card-text>
+      </div>
+      <div v-else>
+        <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
+          <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
+            >mdi-eye</v-icon
+          >Preview Measurement Form</v-btn
+        >
 
-          <v-card-text class="py-0 pl-1" style="width: fit-content"
-            ><v-icon size="19" class="mr-1" style="margin-top: -3px"
-              >mdi-information-outline</v-icon
-            >
-            This form automatically includes height, weight and client profile
-            photos</v-card-text
+        <v-card-text class="py-0 pl-1" style="width: fit-content"
+          ><v-icon size="19" class="mr-1" style="margin-top: -3px"
+            >mdi-information-outline</v-icon
           >
-        </div>
-      </v-fade-transition>
+          This form automatically includes height, weight and client profile
+          photos</v-card-text
+        >
+      </div>
     </div>
     <div
       style="height: 100%; width: 30%; left: 0; position: absolute"
       @mouseenter="highlightHint = true"
       @mouseleave="highlightHint = false"
     ></div>
-
+    <!-- Add field from another form btn -->
+    <div class="text-right">
+      <v-btn
+        text
+        @click="$refs.addStyleFieldModal.open()"
+        class="mt-8 mb-n3"
+        :block="$vuetify.breakpoint.xs"
+        v-if="!$auth.isGlobalAdmin && !isGarmentTypePage"
+      >
+        <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+          mdi-content-duplicate
+        </v-icon>
+        Copy field from another form
+      </v-btn>
+    </div>
     <v-card outlined class="mt-7 mb-12">
       <!-- Empty State -->
       <v-card flat v-if="fields.length === 0">
@@ -512,6 +523,7 @@ export default {
       addFieldAfter: null,
       hideFieldHint: false,
       hoverTopField: false,
+      isCloned: false,
     };
   },
   computed: {

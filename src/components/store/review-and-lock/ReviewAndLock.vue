@@ -346,6 +346,7 @@
                   :whFields="measurementsBookendBasicInfo"
                   :lockedFields="lastLockedMeasurementFields"
                   :showHighlight="garment.showHighlight"
+                  :isDisplayPostureField="isDisplayPostureField"
                 />
               </v-col>
             </v-row>
@@ -640,6 +641,16 @@ export default {
         return 0;
       });
       return arr;
+    },
+    isDisplayPostureField() {
+      if (this.garment.form.compositeGarmentType) {
+        return true;
+      }
+      if (this.garment.garmentStatus === "locked") {
+        return this.garment.isDisplayPostureField;
+      } else {
+        return this.garment.form.isDisplayPostureField;
+      }
     },
   },
   methods: {

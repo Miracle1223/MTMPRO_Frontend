@@ -7,6 +7,7 @@
       <v-list-item-group v-model="index" :multiple="false" class="options">
         <v-list-item
           v-for="(op, index) in fabricSources"
+          @click="select(index)"
           :key="index"
           tabindex="-1"
           class="pl-8 d-flex align-center"
@@ -143,6 +144,19 @@ export default {
       const inStockFabric = this.fabricSources[0];
       if (inStockFabric && this.showName) {
         inStockFabric.name += ` (${this.showName})`;
+      }
+    },
+    select(index) {
+      if (this.fabricSourceId === index) {
+        this.settings = undefined;
+        // this.startTimer = false;
+        this.progress = 0;
+      } else {
+        if (this.bAutoNext) {
+          this.startTimer = true;
+        }
+        this.settings = index;
+        this.progress = 0;
       }
     },
   },

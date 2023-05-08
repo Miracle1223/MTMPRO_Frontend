@@ -70,7 +70,7 @@
         <v-card-title class="d-flex justify-space-between align-center">
           <span>{{ editing ? "Edit Field" : "Add Field" }}</span>
           <!-- template menu -->
-          <v-btn
+          <!-- <v-btn
             @click="saveTemplate()"
             v-if="field.name && field.inputType"
             depressed
@@ -87,7 +87,7 @@
             style="margin-top: -7px"
           >
             Load Field
-          </v-btn>
+          </v-btn> -->
         </v-card-title>
         <v-card-text class="pt-0">
           <v-row class="mb-2">
@@ -922,14 +922,14 @@
       :gallery="gallery"
       ref="optionModal"
     ></edit-option-modal>
-    <load-template-modal
+    <!-- <load-template-modal
       ref="loadTemplateModal"
       @load-template="applyTemplate"
-    ></load-template-modal>
-    <save-template-modal
+    ></load-template-modal> -->
+    <!-- <save-template-modal
       ref="saveTemplateModal"
       :saveFieldHandler="save"
-    ></save-template-modal>
+    ></save-template-modal> -->
     <edit-logic-modal
       ref="editLogicModal"
       :saveFieldHandler="save"
@@ -942,8 +942,6 @@
 
 <script lang="ts">
 import EditOptionModal from "@/components/form-builder/DialogEditFieldValue.vue";
-import LoadTemplateModal from "@/components/form-builder/LoadTemplateModal.vue";
-import SaveTemplateModal from "@/components/form-builder/SaveTemplateModal.vue";
 import EditLogicModal from "@/components/form-builder/EditLogicModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
@@ -954,8 +952,6 @@ export default {
   components: {
     draggable,
     EditOptionModal,
-    LoadTemplateModal,
-    SaveTemplateModal,
     EditLogicModal,
   },
   props: {
@@ -1359,23 +1355,23 @@ export default {
         this.isHideFixed = false;
       }
     },
-    loadTemplate() {
-      this.$refs.loadTemplateModal.open();
-    },
-    saveTemplate() {
-      this.$refs.saveTemplateModal.open(this.field);
-    },
-    applyTemplate(content) {
-      try {
-        const field = JSON.parse(content);
-        field.id = this.field.id;
-        field.parentGarmentTypeId = this.field.parentGarmentTypeId;
-        field.parentManufacturerId = this.field.parentManufacturerId;
-        this.open(field, 2);
-      } catch (err) {
-        console.log(err);
-      }
-    },
+    // loadTemplate() {
+    //   this.$refs.loadTemplateModal.open();
+    // },
+    // saveTemplate() {
+    //   this.$refs.saveTemplateModal.open(this.field);
+    // },
+    // applyTemplate(content) {
+    //   try {
+    //     const field = JSON.parse(content);
+    //     field.id = this.field.id;
+    //     field.parentGarmentTypeId = this.field.parentGarmentTypeId;
+    //     field.parentManufacturerId = this.field.parentManufacturerId;
+    //     this.open(field, 2);
+    //   } catch (err) {
+    //     console.log(err);
+    //   }
+    // },
     setLogic(logicString) {
       this.field.logic = logicString;
     },
