@@ -468,7 +468,7 @@
     <div class="text-right">
       <v-btn
         text
-        @click="$refs.addMeasurementFieldModal.open()"
+        @click="$refs.addMeasurementFieldModal.open(false)"
         class="mt-8 mb-n3"
         :block="$vuetify.breakpoint.xs"
         v-if="!$auth.isGlobalAdmin && !isGarmentTypePage"

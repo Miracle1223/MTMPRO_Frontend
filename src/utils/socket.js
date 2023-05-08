@@ -5,7 +5,7 @@ export const getSocket = (userId) => {
     return socketIO.connect(
       `${process.env.VUE_APP_BASE_API_URL}/notifications`,
       {
-        transports: ['polling'],
+        transports: ["polling"],
         withCredentials: true,
         query: { userId },
       }
