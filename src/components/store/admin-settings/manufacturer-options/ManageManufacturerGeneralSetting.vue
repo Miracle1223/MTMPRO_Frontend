@@ -94,9 +94,9 @@
           </div>
         </div>
       </v-card-text>
-      <!-- <v-divider></v-divider> -->
+      <v-divider></v-divider> -->
       <!-- Conversion -->
-      <!-- <v-card-title class="pt-8 pb-2">Units and Conversion</v-card-title>
+      <v-card-title class="pt-8 pb-2">Units and Conversion</v-card-title>
       <v-card-text class="pt-0 mb-12">
         <div class="pb-0">
           Optionally strike-out the old measurements and highlight the updated
@@ -150,7 +150,7 @@
             </v-radio-group>
           </div>
         </div>
-      </v-card-text> -->
+      </v-card-text>
     </div>
   </v-card>
 </template>
