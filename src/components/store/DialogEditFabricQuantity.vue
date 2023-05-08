@@ -1,6 +1,6 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
-    <v-card>
+    <v-card class="pa-1">
       <v-card-title>Adjust Quantity</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
