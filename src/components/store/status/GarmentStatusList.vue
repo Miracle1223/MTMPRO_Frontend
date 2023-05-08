@@ -26,7 +26,7 @@
                 style="opacity: 0.6"
                 >{{ status.icon }}</v-icon
               > -->
-              {{ status.name }}
+              {{ status.name | status }}
             </v-chip>
           </v-list-item-content>
         </v-list-item>
@@ -42,7 +42,12 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { garmentStatuses, isEmptyNote, importantStatuses } from "@/utils/utils";
+import {
+  filters,
+  garmentStatuses,
+  isEmptyNote,
+  importantStatuses,
+} from "@/utils/utils";
 
 export default {
   props: {
@@ -62,6 +67,7 @@ export default {
   created() {
     //    this.fetchAllWorkflowStatuses();
   },
+  filters,
   data() {
     return {
       // textFocusStatus: false,

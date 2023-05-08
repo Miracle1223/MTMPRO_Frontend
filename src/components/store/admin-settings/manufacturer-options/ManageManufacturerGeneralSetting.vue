@@ -94,63 +94,97 @@
           </div>
         </div>
       </v-card-text>
-      <!-- <v-divider></v-divider> -->
+      <v-divider></v-divider>
       <!-- Conversion -->
-      <!-- <v-card-title class="pt-8 pb-2">Units and Conversion</v-card-title>
-      <v-card-text class="pt-0 mb-12">
-        <div class="pb-0">
-          Optionally strike-out the old measurements and highlight the updated
-          values, when the customers measurements have been modified since the
-          previous order was submitted.
+      <v-card-title class="pt-8">Units and Conversion</v-card-title>
+      <v-card-text class="pt-0 mb-4">
+        <div class="pb-6">
+          Placeholder text: When ordering fabric, fabric lengths can be entered
+          in yards, and automatically converted to meters, or vice versa. The
+          converted units are displayed on fabric purchase orders and finished
+          garment orders.
         </div>
-        <div class="mt-5 d-flex flex-row">
-          <div class="d-flex flex-column" style="min-width: 280px">
-            <v-card-subtitle class="pa-0 caps"
-              >Enter Measurements As</v-card-subtitle
+        <div class="d-flex flex-row">
+          <div class="d-flex flex-column" style="min-width: 238px">
+            <v-card-text class="pa-0 font-weight-bold grey--text text--darken-2"
+              >Enter measurements as</v-card-text
+            >
+            <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
+              <v-radio :value="0" label="Inches" color="black"> </v-radio>
+              <v-radio :value="1" label="Centimeters" color="black"> </v-radio>
+            </v-radio-group>
+
+            <v-card-text
+              class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+              >Enter height format as</v-card-text
             >
             <v-radio-group dense hide-details class="pt-0 mt-2">
-              <v-radio :value="false" label="Inches" color="black"> </v-radio>
-              <v-radio :value="true" label="Centimeters" color="black">
+              <v-radio
+                :value="false"
+                label="Feet and Inches (5' 11&quot;)"
+                color="black"
+              >
+              </v-radio>
+              <v-radio :value="true" label='Total Inches (142")' color="black">
               </v-radio>
             </v-radio-group>
-            <div class="mt-7">
-              <v-card-subtitle class="pa-0 caps"
-                >Customer Height Format</v-card-subtitle
-              >
-              <v-radio-group dense hide-details class="pt-0 mt-2">
-                <v-radio
-                  :value="false"
-                  label="Feet and Inches (5' 11&quot;)"
-                  color="black"
-                >
-                </v-radio>
-                <v-radio
-                  :value="true"
-                  label='Total Inches (142")'
-                  color="black"
-                >
-                </v-radio>
-              </v-radio-group>
-            </div>
           </div>
-          <div class="d-flex flex-column relative" style="min-width: 280px">
-            <v-card-subtitle class="pa-0 caps"
-              ><v-icon
-                v-if="$vuetify.breakpoint.smAndUp"
-                size="28"
-                color="grey darken-2"
-                style="position: absolute; left: -50px; margin-top: -4px"
-                >mdi-arrow-right-thin</v-icon
-              >Print Measurements As</v-card-subtitle
+
+          <div class="d-flex flex-column relative">
+            <v-icon
+              v-if="$vuetify.breakpoint.smAndUp"
+              size="28"
+              color="grey darken-2"
+              style="position: absolute; left: -56px; margin-top: -2px"
+              >mdi-arrow-right-thin</v-icon
             >
-            <v-radio-group dense hide-details class="pt-0">
-              <v-radio :value="false" label="Inches" color="black"> </v-radio>
-              <v-radio :value="true" label="Centimeters" color="black">
+            <v-card-text
+              class="pa-0 font-weight-bold grey--text text--darken-2"
+            >
+              Order measurements as
+            </v-card-text>
+            <v-radio-group
+              v-model="targetUnit"
+              dense
+              hide-details
+              class="pt-0 mt-2"
+            >
+              <v-radio :value="0" label="Inches" color="black"> </v-radio>
+              <v-radio :value="1" label="Centimeters" color="black"> </v-radio>
+            </v-radio-group>
+            <v-card-text
+              class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+              >Order height format as</v-card-text
+            >
+            <v-radio-group dense hide-details class="pt-0 mt-2">
+              <v-radio :value="false" label="Meters (1.8)" color="black">
+              </v-radio>
+              <v-radio :value="true" label="Centimeters (180)" color="black">
               </v-radio>
             </v-radio-group>
           </div>
         </div>
-      </v-card-text> -->
+        <div class="mt-8">
+          <v-icon v-if="unit !== targetUnit" size="30" class="mr-2" color="blue"
+            >mdi-calculator-variant</v-icon
+          ><v-icon v-else size="30" class="mr-2"
+            >mdi-calculator-variant-outline</v-icon
+          ><span :class="unit !== targetUnit ? 'blue--text text--darken-1' : ''"
+            >Unit conversion is <span v-if="unit !== targetUnit">on</span
+            ><span v-else>off</span>.</span
+          >
+        </div>
+        <div class="mt-12">
+          <v-btn
+            color="primary"
+            depressed
+            @click="updateUnit()"
+            :loading="updatingUnit"
+          >
+            Save
+          </v-btn>
+        </div>
+      </v-card-text>
     </div>
   </v-card>
 </template>

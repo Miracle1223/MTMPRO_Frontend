@@ -45,9 +45,9 @@
         >
           <template v-slot:[`group.header`]="{ group }">
             <td>
-              <v-card-subtitle class="caps pt-7 pl-0 pr-0 pb-2">{{
+              <v-card-title class="pt-7 pl-0 pr-0 pb-2">{{
                 group
-              }}</v-card-subtitle>
+              }}</v-card-title>
             </td>
             <td></td>
             <td></td>

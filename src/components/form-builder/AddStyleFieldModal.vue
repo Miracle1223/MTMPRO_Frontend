@@ -1,22 +1,24 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
-    <v-card>
-      <v-card-title>Add Style Field</v-card-title>
-      <v-card-text class="pt-2">
+    <v-card class="pa-1">
+      <v-card-title>Copy field from another form</v-card-title>
+      <v-card-text>
         <v-form ref="form" autocomplete="off">
           <!-- Source -->
           <v-select
+            v-if="$auth.isGlobalAdmin"
             class="text-capitalize mb-n2"
             placeholder="Source"
             :items="sources"
             v-model="curSource"
             required
+            outlined
             :menu-props="{ offsetY: true }"
           >
           </v-select>
           <!-- Store -->
           <v-autocomplete
-            v-if="curSource == 'Account'"
+            v-if="curSource == 'Account' && $auth.isGlobalAdmin"
             label="Account"
             :items="stores"
             item-text="name"
@@ -27,6 +29,7 @@
             clearable
             tabindex="1"
             class="mb-6"
+            outlined
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -42,7 +45,7 @@
             item-value="id"
             v-model="curManufacturer"
             hide-details
-            dense
+            outlined
             clearable
             tabindex="2"
             class="mb-6"
@@ -61,10 +64,11 @@
             item-value="id"
             v-model="curForm"
             hide-details
-            dense
             clearable
             tabindex="3"
             class="mb-6"
+            :disabled="!curManufacturer"
+            outlined
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -80,10 +84,11 @@
             item-value="id"
             v-model="curField"
             hide-details
-            dense
+            outlined
             clearable
             tabindex="4"
             class="mb-6"
+            :disabled="!curForm"
           >
             <template v-slot:no-data>
               <v-list-item>
@@ -95,11 +100,16 @@
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="applyStyleField()">
-          Apply
+        <v-btn
+          color="primary"
+          depressed
+          @click="applyStyleField()"
+          :disabled="!curField"
+        >
+          Copy Field
         </v-btn>
         <v-btn
-          depressed
+          text
           @click="
             resetForm();
             dialog = false;
@@ -132,10 +142,11 @@ export default {
       forms: [],
       curForm: null,
       fields: [
-        { id: 1, name: "dafsf" },
-        { id: 2, name: "4444" },
+        // { id: 1, name: "dafsf" },
+        // { id: 2, name: "4444" },
       ],
       curField: null,
+      isFirstOpen: true,
     };
   },
   computed: {
@@ -173,13 +184,26 @@ export default {
     open() {
       this.dialog = true;
       this.resetForm();
-      this.fetchStores();
+      if (this.$auth.isGlobalAdmin) {
+        this.fetchStores();
+      }
     },
     resetForm() {
-      this.curSource = "Account";
-      this.curStore = null;
-      this.curManufacturer = null;
-      this.curForm = null;
+      if (this.$auth.isGlobalAdmin || this.isFirstOpen) {
+        this.curSource = "Account";
+        this.isFirstOpen = false;
+        if (this.$auth.isGlobalAdmin) {
+          this.curStore = null;
+        } else {
+          this.curStore = this.storeId;
+          this.fetchManufacturers();
+        }
+        this.curManufacturer = null;
+        this.curForm = null;
+        this.curField = null;
+      } else {
+        this.curField = null;
+      }
     },
     async fetchStores() {
       const vm = this;
@@ -203,6 +227,11 @@ export default {
               `/manufacturers?storeId=${vm.curStore}`
             );
             vm.manufacturers = resp.data;
+            if (!this.$auth.isGlobalAdmin) {
+              vm.manufacturers = vm.manufacturers.filter(
+                (el) => !el.hasManagedForms
+              );
+            }
           }
         } else {
           const resp = await vm.$http.get("/manufacturers?fromGlobal=1");

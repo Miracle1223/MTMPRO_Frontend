@@ -365,7 +365,7 @@
                                 :color="status.color"
                                 style="min-width: 122px; cursor: pointer"
                               >
-                                {{ status.name }}
+                                {{ status.name | status }}
                               </v-chip>
                               <span class="status-count d-flex ml-auto">{{
                                 status.count
@@ -824,7 +824,7 @@
                       )
                     "
                   >
-                    {{ item.statuses.name }}
+                    {{ item.statuses.name | status }}
                     <div
                       :style="'background:' + item.statuses.color"
                       class="status-hover-icon pl-3 pr-2"
