@@ -81,7 +81,7 @@
         </div>
       </v-card-text>
       <!-- Add field from another form btn -->
-      <div class="text-right">
+      <!-- <div class="text-right">
         <v-btn
           text
           @click="$refs.addMeasurementFieldModal.open(true)"
@@ -94,7 +94,7 @@
           </v-icon>
           Copy field from another form
         </v-btn>
-      </div>
+      </div> -->
       <!-- Top Fields -->
       <div class="slide-element" :class="isDisplayPostureField ? 'open' : ''">
         <v-slide-y-reverse-transition :delay="500">
