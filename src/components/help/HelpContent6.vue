@@ -23,5 +23,7 @@
     </v-card-text>
   </div>
 </template>
-<script></script>
+<script>
+export default {};
+</script>
 <style lang="scss"></style>
