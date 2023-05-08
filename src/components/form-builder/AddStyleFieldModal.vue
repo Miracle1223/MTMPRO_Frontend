@@ -18,7 +18,7 @@
           </v-select>
           <!-- Store -->
           <v-autocomplete
-            v-if="curSource == 'Account'"
+            v-if="curSource == 'Account' && $auth.isGlobalAdmin"
             label="Account"
             :items="stores"
             item-text="name"
@@ -146,6 +146,7 @@ export default {
         // { id: 2, name: "4444" },
       ],
       curField: null,
+      isFirstOpen: true,
     };
   },
   computed: {
@@ -183,17 +184,26 @@ export default {
     open() {
       this.dialog = true;
       this.resetForm();
-      this.fetchStores();
+      if (this.$auth.isGlobalAdmin) {
+        this.fetchStores();
+      }
     },
     resetForm() {
-      if (this.$auth.isGlobalAdmin) {
+      if (this.$auth.isGlobalAdmin || this.isFirstOpen) {
         this.curSource = "Account";
+        this.isFirstOpen = false;
+        if (this.$auth.isGlobalAdmin) {
+          this.curStore = null;
+        } else {
+          this.curStore = this.storeId;
+          this.fetchManufacturers();
+        }
+        this.curManufacturer = null;
+        this.curForm = null;
+        this.curField = null;
       } else {
-        this.curSource = "Managed Forms";
+        this.curField = null;
       }
-      this.curStore = null;
-      this.curManufacturer = null;
-      this.curForm = null;
     },
     async fetchStores() {
       const vm = this;
@@ -217,6 +227,11 @@ export default {
               `/manufacturers?storeId=${vm.curStore}`
             );
             vm.manufacturers = resp.data;
+            if (!this.$auth.isGlobalAdmin) {
+              vm.manufacturers = vm.manufacturers.filter(
+                (el) => !el.hasManagedForms
+              );
+            }
           }
         } else {
           const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
