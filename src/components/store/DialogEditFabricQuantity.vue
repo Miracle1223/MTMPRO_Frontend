@@ -113,9 +113,9 @@ export default {
         quantity1 = 0;
       }
       if (this.targetUnit) {
-        quantity1 = `${quantity1.toFixed(1)} m`;
+        quantity1 = `${quantity1.toFixed(1)}`;
       } else {
-        quantity1 = `${quantity1.toFixed(2)} yd`;
+        quantity1 = `${quantity1.toFixed(2)}`;
       }
       return quantity1;
     },
