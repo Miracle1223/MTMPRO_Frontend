@@ -67,6 +67,7 @@
         <router-link to="../help/6" target="_blank" class="underline"
           >Learn more</router-link
         ><v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+        <!-- Display Posture Switch -->
         <div>
           <v-switch
             inset
