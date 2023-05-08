@@ -1585,7 +1585,7 @@ export default {
         this.getShowManuCode(manuId);
       }
     },
-    close() {
+    close(bRefresh = true) {
       this.isOpen = false;
       setTimeout(() => {
         this.item = 0;
@@ -1595,7 +1595,9 @@ export default {
           this.$refs.scrollbox.scrollTop = 0;
         }
       }, 100);
-      this.$emit("close");
+      if (bRefresh) {
+        this.$emit("close");
+      }
       this.isComponent = null;
     },
     selectedItem(val) {
@@ -2358,6 +2360,21 @@ export default {
           data.update = payload.filter((el) => el.gtfsId);
         }
         try {
+          if (
+            !this.dataChanged &&
+            this.$refs.curComponent &&
+            ((this.$refs.curComponent.item &&
+              this.$refs.curComponent.item.header.startsWith("fabric")) ||
+              (!this.$refs.curComponent.checkValueChanged() &&
+                !this.$refs.curComponent.item.header.startsWith("fabric")))
+          ) {
+            vm.close(false);
+            vm.handleDoneLoading = false;
+            return;
+          }
+          if (loading) {
+            vm.handleDoneLoading = true;
+          }
           const resp = await vm.$http.put("/garment/assignValue", data);
           // Form is empty
           const obj = {
@@ -2372,19 +2389,7 @@ export default {
             vm.handleDoneLoading = false;
             return;
           }
-          if (
-            !this.dataChanged &&
-            this.$refs.curComponent &&
-            ((this.$refs.curComponent.item &&
-              this.$refs.curComponent.item.header.startsWith("fabric")) ||
-              (!this.$refs.curComponent.checkValueChanged() &&
-                this.$refs.curComponent.item &&
-                !this.$refs.curComponent.item.header.startsWith("fabric")))
-          ) {
-            vm.close();
-            vm.handleDoneLoading = false;
-            return;
-          } else if (loading) {
+          if (loading) {
             vm.$root.openSnackbar(obj);
             vm.close();
           }
@@ -2586,6 +2591,17 @@ export default {
       }
 
       try {
+        if (
+          !this.fabricDataChanged &&
+          this.$refs.curComponent &&
+          this.$refs.curComponent.item &&
+          ((this.$refs.curComponent.item.header.startsWith("fabric") &&
+            !this.$refs.curComponent.checkValueChanged()) ||
+            !this.$refs.curComponent.item.header.startsWith("fabric"))
+        ) {
+          return;
+        }
+        this.handleDoneLoading = true;
         await this.$http.post(
           "garment/designFields/fabric/" + this.garment.id,
           payload
@@ -2594,13 +2610,6 @@ export default {
           message: "Fabric info updated",
           color: "success",
         };
-        if (
-          !this.fabricDataChanged &&
-          this.$refs.curComponent &&
-          !this.$refs.curComponent.checkValueChanged()
-        ) {
-          return;
-        }
         this.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {

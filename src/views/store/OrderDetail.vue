@@ -536,11 +536,11 @@
                   :measurementSavedData="measurementSavedData"
                   :statuses="statuses"
                   @delete="deleteCard"
-                  @closeEditDesign="fetchAllDetails"
-                  @updateCard="updateCard"
-                  @updateCards="updateCards"
+                  @closeEditDesign="fetchAllDetails(false)"
+                  @updateCard="updateCard(false)"
+                  @updateCards="fetchAllDetails(false)"
                   @reviewed="handleReviewed"
-                  @updateOngoingCustomer="handleUpdateOngoingCustomer"
+                  @updateOngoingCustomer="handleUpdateOngoingCustomer()"
                   @softreset="softreset"
                 />
                 <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
@@ -760,7 +760,7 @@ export default {
     openSupportSite,
     ...mapActions({
       setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomer",
+      fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
       fetchGarmentType: "customer/fetchGarmentType",
       handleImgUpload: "measurement/handleImgUpload",
     }),
@@ -959,18 +959,17 @@ export default {
       }
       this.loadCards = false;
     },
-    async updateCard() {
-      this.loadCards = true;
-      await this.fetchGarmentCards();
-      this.loadCards = false;
+    async updateCard(isLoading = true) {
+      if (isLoading) {
+        this.loadCards = true;
+      }
+      await this.fetchGarmentCards(isLoading);
+      if (isLoading) {
+        this.loadCards = false;
+      }
     },
-    async updateCards() {
-      this.loadCards = true;
-      await this.fetchAllDetails();
-      this.loadCards = false;
-    },
-    async fetchAllDetails() {
-      this.setLoading(true);
+    async fetchAllDetails(isLoading = true) {
+      this.setLoading(isLoading);
       await this.fetchSelectedFabricSources();
       await this.fetchStatuses();
       const shouldContinue = await this.fetchOrders();
@@ -986,7 +985,7 @@ export default {
       vm.hardreload = false;
       let availableMMBookend = [];
       if (!vm.ongoingCustomer && vm.customer) {
-        await vm.fetchCustomer({ customerId: vm.customer.id });
+        await vm.fetchCustomerWithNoLoading({ customerId: vm.customer.id });
       }
       try {
         const resp = await vm.$http.get(
@@ -1294,14 +1293,14 @@ export default {
     },
     async handleUpdateOngoingCustomer() {
       const customerId = this.ongoingCustomer.id;
-      await this.fetchCustomer({ customerId });
+      await this.fetchCustomerWithNoLoading({ customerId });
       await this.fetchGarmentType();
       this.setAvailableMM();
       this.setGarForMeasurements();
     },
     softreset() {
       const customerId = this.ongoingCustomer.id;
-      this.fetchCustomer({ customerId });
+      this.fetchCustomerWithNoLoading({ customerId });
     },
     async handleReviewed() {
       this.setLoading(true);
