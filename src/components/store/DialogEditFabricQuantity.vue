@@ -41,7 +41,7 @@
           </div>
         </v-form>
         <!-- v-if has convsersion -->
-        <div v-if="targetUnit != -1" class="mt-3">
+        <div v-if="targetUnit != -1 && unit != targetUnit" class="mt-3">
           To be ordered as {{ convertedValue }}
           {{ targetUnit ? "meters" : "yards" }}
         </div>
