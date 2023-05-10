@@ -475,6 +475,7 @@ export default {
         this.numeric1 = numeric;
       } else if (this.curInput == this.$refs.textField2) {
         this.numeric2 = numeric;
+        this.handleInput2();
       }
     },
     next() {
