@@ -2361,6 +2361,7 @@ export default {
         }
         try {
           if (
+            !bTemplate &&
             !this.dataChanged &&
             this.$refs.curComponent &&
             ((this.$refs.curComponent.item &&
