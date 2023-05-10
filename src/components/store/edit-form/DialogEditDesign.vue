@@ -2362,13 +2362,16 @@ export default {
         try {
           if (
             !bTemplate &&
-            !this.dataChanged &&
-            this.$refs.curComponent &&
-            ((this.$refs.curComponent.item &&
-              this.$refs.curComponent.item.header.startsWith("fabric")) ||
-              (!this.$refs.curComponent.checkValueChanged() &&
-                !this.$refs.curComponent.item.header.startsWith("fabric")))
+            !vm.dataChanged &&
+            vm.$refs.curComponent &&
+            ((vm.$refs.curComponent.item &&
+              vm.$refs.curComponent.item.header.startsWith("fabric")) ||
+              (!vm.$refs.curComponent.checkValueChanged() &&
+                !vm.$refs.curComponent.item.header.startsWith("fabric")))
           ) {
+            if (vm.fabricDataChanged) {
+              await vm.$http.put("/garment/assignValue", data);
+            }
             vm.close(false);
             vm.handleDoneLoading = false;
             return;
