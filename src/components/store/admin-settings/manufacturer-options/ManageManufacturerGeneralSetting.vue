@@ -138,30 +138,33 @@
               style="position: absolute; left: -56px; margin-top: -2px"
               >mdi-arrow-right-thin</v-icon
             >
-            <v-card-text
-              class="pa-0 font-weight-bold grey--text text--darken-2"
-            >
-              Order measurements as
-            </v-card-text>
-            <v-radio-group
-              v-model="targetUnit"
-              dense
-              hide-details
-              class="pt-0 mt-2"
-            >
-              <v-radio :value="0" label="Inches" color="black"> </v-radio>
-              <v-radio :value="1" label="Centimeters" color="black"> </v-radio>
-            </v-radio-group>
-            <v-card-text
-              class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-              >Order height format as</v-card-text
-            >
-            <v-radio-group dense hide-details class="pt-0 mt-2">
-              <v-radio :value="false" label="Meters (1.8)" color="black">
-              </v-radio>
-              <v-radio :value="true" label="Centimeters (180)" color="black">
-              </v-radio>
-            </v-radio-group>
+            <v-card disabled flat>
+              <v-card-text
+                class="pa-0 font-weight-bold grey--text text--darken-2"
+              >
+                Order measurements as
+              </v-card-text>
+              <v-radio-group
+                v-model="targetUnit"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
+                <v-radio :value="0" label="Inches" color="black"> </v-radio>
+                <v-radio :value="1" label="Centimeters" color="black">
+                </v-radio>
+              </v-radio-group>
+              <v-card-text
+                class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+                >Order height format as</v-card-text
+              >
+              <v-radio-group dense hide-details class="pt-0 mt-2">
+                <v-radio :value="false" label="Meters (1.8)" color="black">
+                </v-radio>
+                <v-radio :value="true" label="Centimeters (180)" color="black">
+                </v-radio>
+              </v-radio-group>
+            </v-card>
           </div>
         </div>
         <div class="mt-8">
