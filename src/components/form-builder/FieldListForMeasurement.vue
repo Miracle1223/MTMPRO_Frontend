@@ -97,7 +97,7 @@
       </div> -->
       <!-- Top Fields -->
       <div class="slide-element" :class="isDisplayPostureField ? 'open' : ''">
-        <v-slide-y-reverse-transition :delay="500">
+        <v-slide-y-reverse-transition>
           <v-card v-if="isDisplayPostureField" outlined class="mt-7">
             <!-- Empty State -->
             <v-card flat v-if="topFields.length === 0">
@@ -1172,18 +1172,14 @@ export default {
   }
 }
 .slide-element {
-  transform: translateZ(0);
   overflow: hidden;
-  transition: max-height 0.5s ease-in-out;
-  padding-bottom: 2px;
-  max-height: 0;
-  padding-bottom: 2px;
-}
+  transition: max-height 500ms ease;
+  max-height: 0px;
+  transition-delay: 0.7s;
 
-.slide-element.open {
-  max-height: 10000px;
-}
-.v-slide-y-reverse-transition {
-  transform: translateZ(0);
+  &.open {
+    max-height: 10000px;
+    transition-delay: 0s;
+  }
 }
 </style>
