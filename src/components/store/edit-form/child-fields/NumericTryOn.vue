@@ -88,6 +88,7 @@
                   v-on:keydown.enter.prevent
                   v-model="numeric2"
                   v-on:keypress="isNumber($event)"
+                  @input="handleInput2"
                   solo
                   flat
                   hide-details
@@ -520,6 +521,11 @@ export default {
     resetField() {
       this.isIncrease = -1;
       numeric2 = null;
+    },
+    handleInput2() {
+      if (this.isIncrease == -1) {
+        this.isIncrease = 0;
+      }
     },
   },
 };
