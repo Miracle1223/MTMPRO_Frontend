@@ -132,6 +132,11 @@ export default {
       let fabricSource = this.fabricSources.find(
         (fab) => fab.id == this.fabricSourceId
       );
+      if (!this.bAutoNext) {
+        this.$nextTick(() => {
+          this.$emit("beforeExit", this.item);
+        });
+      }
       if (!fabricSource) {
         this.$emit("update", {
           fabricSource: false,
