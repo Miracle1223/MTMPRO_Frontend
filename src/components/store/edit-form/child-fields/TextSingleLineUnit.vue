@@ -1,6 +1,6 @@
 <template>
   <div class="pt-3">
-    <form autocomplete="off">
+    <form autocomplete="off" class="d-flex align-center">
       <v-text-field
         :autofocus="$vuetify.breakpoint.smAndUp"
         @keydown.enter.prevent
@@ -13,6 +13,26 @@
         hide-details
         class="input-border"
       ></v-text-field>
+      <v-btn
+        icon
+        depressed
+        class="ml-4 my-1"
+        @click="handleClickMinus"
+        tabindex="5"
+        outlined
+      >
+        <v-icon>mdi-minus</v-icon>
+      </v-btn>
+      <v-btn
+        icon
+        depressed
+        class="ml-2 my-1"
+        @click="handleClickPlus"
+        tabindex="6"
+        outlined
+      >
+        <v-icon>mdi-plus</v-icon>
+      </v-btn>
     </form>
     <!-- <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
@@ -31,6 +51,8 @@
 
 <script>
 import mixin from "@/utils/mixin";
+import { formatFabricLength } from "@/utils/utils";
+
 export default {
   name: "EditDesignSingleLineTextFieldUnit",
   mixins: [mixin],
@@ -73,6 +95,12 @@ export default {
         this.singleLine = this.item.selected;
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
+    },
+    handleClickPlus() {
+      this.singleLine = formatFabricLength(this.singleLine, this.unit, false);
+    },
+    handleClickMinus() {
+      this.singleLine = formatFabricLength(this.singleLine, this.unit, true);
     },
   },
 };

@@ -6,9 +6,9 @@
     >
       <v-list-item-group v-model="index" :multiple="false" class="options">
         <v-list-item
-          v-for="(op, index) in fabricSources"
-          @click="select(index)"
-          :key="index"
+          v-for="(op, i) in fabricSources"
+          @click="select(i)"
+          :key="i"
           tabindex="-1"
           class="pl-8 d-flex align-center"
           v-ripple="{ class: `primary--text`, center: true }"
@@ -54,6 +54,10 @@ export default {
       type: String,
       default: "",
     },
+    bAutoNext: {
+      type: Boolean,
+      default: true,
+    },
   },
   data() {
     return {
@@ -61,6 +65,9 @@ export default {
       fabricSourceId: 0,
       index: -1,
       initialVal: null,
+      timer: null,
+      progress: 0,
+      startTimer: false,
     };
   },
   computed: {
@@ -74,6 +81,21 @@ export default {
       (fs) => fs.id == this.fabricSourceId
     );
     this.updateInStockFabricName();
+    //TIMER
+    this.timer = setInterval(() => {
+      if (!this.bAutoNext) {
+        return;
+      }
+      if (this.startTimer) {
+        this.progress += 15; //2.5
+      }
+      if (this.progress > 100) {
+        this.$emit("next");
+      }
+    }, 50); //3.8actual timer
+  },
+  beforeDestroy() {
+    clearInterval(this.timer);
   },
   watch: {
     "item.selected"() {
@@ -110,6 +132,11 @@ export default {
       let fabricSource = this.fabricSources.find(
         (fab) => fab.id == this.fabricSourceId
       );
+      if (!this.bAutoNext) {
+        this.$nextTick(() => {
+          this.$emit("beforeExit", this.item);
+        });
+      }
       if (!fabricSource) {
         this.$emit("update", {
           fabricSource: false,
@@ -146,16 +173,14 @@ export default {
         inStockFabric.name += ` (${this.showName})`;
       }
     },
-    select(index) {
-      if (this.fabricSourceId === index) {
-        this.settings = undefined;
-        // this.startTimer = false;
+    select(i) {
+      if (i == this.index) {
+        this.startTimer = false;
         this.progress = 0;
       } else {
         if (this.bAutoNext) {
           this.startTimer = true;
         }
-        this.settings = index;
         this.progress = 0;
       }
     },
