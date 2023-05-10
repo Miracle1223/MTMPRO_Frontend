@@ -518,12 +518,12 @@ export default {
     handleDecrease() {
       this.isIncrease = 0;
     },
-    resetField() {
+    resetField(e) {
       this.isIncrease = -1;
-      numeric2 = null;
+      this.numeric2 = null;
     },
     handleInput2() {
-      if (this.isIncrease == -1) {
+      if (this.isIncrease == -1 && this.numeric2) {
         this.isIncrease = 0;
       }
     },
