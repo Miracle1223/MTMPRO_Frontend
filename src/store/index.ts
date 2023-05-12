@@ -186,6 +186,8 @@ export default new Vuex.Store({
     notifications: (state) => state.notifications,
     hasUnreadNotifications: (state) =>
       state.notifications.some((el) => !el.isRead),
+    numberOfUnreadNotifications: (state) =>
+      state.notifications.filter((el) => !el.isRead).length,
   },
   modules: {
     customer,
