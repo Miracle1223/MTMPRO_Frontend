@@ -64,6 +64,7 @@
           >3</v-card
         >
         <v-card
+          v-if="showDecimal"
           @click="emitEvent('.')"
           v-ripple="{ center: true, class: 'black--text' }"
           class="number-button"
@@ -82,7 +83,9 @@
           v-ripple="{ center: true, class: 'error--text' }"
           class="number-button"
         >
-          <v-icon size="19" color="error">mdi-backspace-outline</v-icon>
+          <v-icon size="19" color="error lighten-1"
+            >mdi-backspace-outline</v-icon
+          >
         </v-card>
         <v-card
           @click="emitEvent('enter')"
@@ -95,6 +98,7 @@
         >
       </div>
       <div
+        v-if="showFraction"
         class="d-flex flex-wrap flex-column"
         :class="$vuetify.breakpoint.xsOnly ? 'ml-auto' : 'ml-7'"
         style="width: 66px"
@@ -118,7 +122,11 @@
           >¾</v-card
         >
       </div>
-      <div class="flex-wrap flex-column d-flex" style="width: 66px">
+      <div
+        v-if="showFraction"
+        class="flex-wrap flex-column d-flex"
+        style="width: 66px"
+      >
         <v-card
           @click="emitEvent(1)"
           v-ripple="{ center: true, class: 'black--text' }"
@@ -152,7 +160,10 @@
 export default {
   name: "keypad",
   data() {
-    return {};
+    return {
+      showFraction: true,
+      showDecimal: true,
+    };
   },
   mounted() {
     // window.addEventListener("keydown", this.keyPressed);
