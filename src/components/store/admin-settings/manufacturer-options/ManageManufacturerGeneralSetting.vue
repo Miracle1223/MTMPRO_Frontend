@@ -95,7 +95,6 @@
         </div>
       </v-card-text>
       <v-divider></v-divider>
-      Conversion
       <v-card-title class="pt-8">Units and Conversion</v-card-title>
       <v-card-text class="pt-0 mb-4">
         <div class="pb-6">
@@ -156,6 +155,7 @@
               </v-card-text>
               <v-radio-group
                 v-model="manufacturer.targetUnit"
+                :disabled="manufacturer.isUserOption"
                 dense
                 hide-details
                 class="pt-0 mt-2"
@@ -170,6 +170,7 @@
               >
               <v-radio-group
                 v-model="manufacturer.targetHeightUnit"
+                :disabled="manufacturer.isUserOption"
                 dense
                 hide-details
                 class="pt-0 mt-2"
@@ -237,6 +238,7 @@ export default {
     return {
       manufacturer: {
         isAutomatic: true,
+        isUserOption: true,
         prefix: "",
         unit: 0,
         targetUnit: 0,
@@ -256,6 +258,7 @@ export default {
       this.displayName = this.manu.showName;
     }
     this.manufacturer.isAutomatic = this.manu.isAutomatic;
+    this.manufacturer.isUserOption = this.manu.isUserOption;
     this.manufacturer.prefix = this.manu.prefix;
     this.manufacturer.unit = this.manu.unit;
     this.manufacturer.targetUnit = this.manu.targetUnit;
@@ -400,6 +403,28 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.updatingUnit = false;
+    },
+    async updateUserOption() {
+      const vm = this;
+      try {
+        const payload = {
+          isUserOption: vm.manufacturer.isUserOption,
+          storeId: vm.storeId,
+        };
+        await vm.$http.put("/manufacturers/conversion/" + vm.manu.id, payload);
+
+        const obj = {
+          message: "Conversion setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   computed: {
