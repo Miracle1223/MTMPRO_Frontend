@@ -81,7 +81,7 @@
         <v-card
           @click="emitEvent(-1)"
           v-ripple="{ center: true, class: 'error--text' }"
-          class="number-button backspace"
+          class="number-button"
         >
           <v-icon size="19" color="error lighten-1"
             >mdi-backspace-outline</v-icon
