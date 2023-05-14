@@ -81,7 +81,7 @@
         <v-card
           @click="emitEvent(-1)"
           v-ripple="{ center: true, class: 'error--text' }"
-          class="number-button"
+          class="number-button backspace"
         >
           <v-icon size="19" color="error lighten-1"
             >mdi-backspace-outline</v-icon
@@ -210,6 +210,11 @@ export default {
   //   webkit-box-shadow: none !important;
   //   box-shadow: none !important
   // }
+  // &.backspace {
+  //   outline: 3px solid #f1d6d6;
+  //   outline-offset: -3px;
+  // }
+
   &.fraction {
     font-size: 1.3rem !important;
     // color: rgba(0,0,0,.6);
