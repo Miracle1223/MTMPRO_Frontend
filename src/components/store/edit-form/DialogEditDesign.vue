@@ -754,6 +754,7 @@
                     :bAutoNext="bAutoNextStyle"
                     :isMobile="isMobile"
                     :isIos="isIos"
+                    :measurementUnit="measurementUnit"
                   />
                 </v-fade-transition>
               </v-card-text>
@@ -925,6 +926,7 @@ export default {
       search: "",
       dataChanged: false,
       fabricDataChanged: false,
+      manufacturerData: null,
     };
   },
   watch: {
@@ -1500,6 +1502,12 @@ export default {
     //   }
     //   return false;
     // },
+    measurementUnit() {
+      if (!this.manufacturerData) {
+        return 0;
+      }
+      return this.manufacturerData.unit;
+    },
   },
 
   methods: {
@@ -1576,6 +1584,7 @@ export default {
       this.templateData = [];
       this.templateGarmentName = null;
       this.showManuCode = true;
+      this.manufacturerData = null;
       if (this.storeId) {
         await this.fetchFabricSourceInfo();
       }
@@ -2656,23 +2665,25 @@ export default {
       console.log(e);
     },
     async getShowManuCode(manuId) {
-      if (!this.storeId) {
-        this.showManuCode = true;
+      const vm = this;
+      if (!vm.storeId) {
+        vm.showManuCode = true;
         return;
       }
       try {
-        const resp = await this.$http.get(
-          `garment/get-show-manu-code/${this.storeId}/${manuId}`
+        const resp = await vm.$http.get(
+          `garment/get-show-manu-code/${vm.storeId}/${manuId}`
         );
         if (resp.data) {
-          this.showManuCode = resp.data.showManuCode;
+          vm.manufacturerData = resp.data;
+          vm.showManuCode = resp.data.showManuCode;
         }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
     },
     isDisplaySearch(field) {

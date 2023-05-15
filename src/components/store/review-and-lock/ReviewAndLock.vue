@@ -41,6 +41,18 @@
         </v-toolbar-title>
         <v-spacer></v-spacer>
 
+        <v-switch
+          dense
+          class="mr-3"
+          color="white"
+          hide-details
+          v-model="isShowConversions"
+          @change="saveIsShowConversion"
+        >
+          <template v-slot:label>
+            <div style="color: white">Show Conversions</div>
+          </template>
+        </v-switch>
         <v-btn
           dark
           depressed
@@ -548,6 +560,7 @@ export default {
       disableLock: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       lastLockedMeasurementFields: [],
+      isShowConversions: false,
     };
   },
   mounted() {
@@ -751,6 +764,7 @@ export default {
       this.secondFabricObj.form.splice(3, 1);
       this.lastLockedMeasurementFields = [];
 
+      this.getUserOption();
       this.fetchLastMeasurement();
       await this.fetchTryonFields();
       if (this.garment.garmentStatus === "locked") {
@@ -1983,6 +1997,40 @@ export default {
           garmentTypeIds,
         });
         vm.tryonSizeFields = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getUserOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.isShowConversions = resp.data.bShowConversion;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveIsShowConversion() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/show-conversion/${vm.$auth.user.sub}`, {
+          value: vm.isShowConversions,
+        });
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
