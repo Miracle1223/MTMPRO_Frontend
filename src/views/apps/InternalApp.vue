@@ -315,6 +315,7 @@
                 <v-icon size="17" style="margin-top: 0.1em" class=""
                   >mdi-bell</v-icon
                 >
+                {{ numberOfUnreadNotifications }}
               </span>
               <v-icon v-else size="17" style="margin-top: 0.1em"
                 >mdi-bell</v-icon
@@ -968,6 +969,7 @@ export default Vue.extend({
       "portalName",
       "curPortalName",
       "hasUnreadNotifications",
+      "numberOfUnreadNotifications",
     ]),
     routerKey() {
       if (this.$route.name === "orders-details") {

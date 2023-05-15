@@ -119,6 +119,12 @@ export default {
   beforeDestroy() {
     const item = this.item ? this.item : null;
     const typeOfInitialVal = typeof this.initialVal;
+    if (this.hasOwnProperty("fabricSourceId")) {
+      if (this.item.selected !== this.initialVal) {
+        this.$emit("beforeExit", this.item);
+      }
+      return;
+    }
     if (item && this.item.selected !== undefined) {
       if (
         typeOfInitialVal === "string" &&
