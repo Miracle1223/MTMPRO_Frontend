@@ -4,7 +4,7 @@
       <v-card flat>
         <div class="px-6 d-flex flex-row align-center pb-6">
           <v-card-title class="px-0 headline pb-0">Order</v-card-title>
-          <div class="ml-auto">
+          <!-- <div class="ml-auto">
             <v-btn
               small
               :text="!pinOrder"
@@ -20,9 +20,8 @@
                 <span v-if="!pinOrder">Pin</span
                 ><span v-else>Unpin</span>&nbsp;Order
               </div>
-              <!--  style="width: 72px" -->
             </v-btn>
-          </div>
+          </div> -->
         </div>
         <v-card-text>
           <v-row class="mx-n6">
