@@ -30,7 +30,9 @@
         <span v-if="item.selectedItem && item.inputType === 'DATE'">
           {{ item.selectedItem | twoformatyear }}
         </span>
-        <span v-else-if="item.name == 'priority'">
+        <span
+          v-else-if="item.name == 'priority' && item.selectedItem == 'Rush'"
+        >
           <v-chip
             x-small
             label
