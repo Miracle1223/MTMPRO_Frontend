@@ -385,7 +385,12 @@
               <v-list-item-content
                 class="field-name align-self-start section-header"
               >
-                {{ item.name }}
+                <div class="d-flex flex-column">
+                  <div>{{ item.name }}</div>
+                  <div v-show="item.mfCode" class="mfCode black--text">
+                    {{ item.mfCode }}
+                  </div>
+                </div>
               </v-list-item-content>
             </v-list-item>
           </div>

@@ -113,7 +113,18 @@
                 <!--Field Value-->
 
                 <v-list-item-content class="field-value">
-                  {{ bdt.value }}
+                  <span v-if="bdt.name == 'priority' && bdt.value == 'Rush'">
+                    <v-chip
+                      x-small
+                      label
+                      color="error"
+                      dark
+                      class="px-2"
+                      style="letter-spacing: 0.05rem; height: 20px !important"
+                      >RUSH</v-chip
+                    ></span
+                  >
+                  <span v-else> {{ bdt.value }} </span>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -486,7 +497,12 @@
                     <v-list-item-content
                       class="field-name align-self-start section-header"
                     >
-                      {{ item.name }}
+                      <div class="d-flex flex-column">
+                        <div>{{ item.name }}</div>
+                        <div v-show="item.mfCode" class="mfCode black--text">
+                          {{ item.mfCode }}
+                        </div>
+                      </div>
                     </v-list-item-content>
                   </v-list-item>
                 </div>
@@ -949,7 +965,12 @@
                     <v-list-item-content
                       class="field-name align-self-start d-inline section-header"
                     >
-                      <span>{{ item.name }}</span>
+                      <div class="d-flex flex-column">
+                        <div>{{ item.name }}</div>
+                        <div v-show="item.mfCode" class="mfCode black--text">
+                          {{ item.mfCode }}
+                        </div>
+                      </div>
                     </v-list-item-content>
                   </v-list-item>
                   <!-- Section Header Item -->
@@ -1265,7 +1286,12 @@
                       <v-list-item-content
                         class="field-name align-self-start section-header"
                       >
-                        {{ item.name }}
+                        <div class="d-flex flex-column">
+                          <div>{{ item.name }}</div>
+                          <div v-show="item.mfCode" class="mfCode black--text">
+                            {{ item.mfCode }}
+                          </div>
+                        </div>
                       </v-list-item-content>
                     </v-list-item>
                   </div>
@@ -1763,7 +1789,12 @@
                       <v-list-item-content
                         class="field-name align-self-start section-header"
                       >
-                        <span>{{ item.name }}</span>
+                        <div class="d-flex flex-column">
+                          <div>{{ item.name }}</div>
+                          <div v-show="item.mfCode" class="mfCode black--text">
+                            {{ item.mfCode }}
+                          </div>
+                        </div>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Section Header Item -->

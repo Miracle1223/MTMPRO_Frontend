@@ -2,8 +2,29 @@
   <div>
     <v-container>
       <v-card flat>
+        <div class="px-6 d-flex flex-row align-center pb-6">
+          <v-card-title class="px-0 headline pb-0">Order</v-card-title>
+          <div class="ml-auto">
+            <v-btn
+              small
+              :text="!pinOrder"
+              :depressed="pinOrder"
+              :color="pinOrder ? 'yellow darken-2' : ''"
+              :dark="pinOrder"
+              @click="pinOrder = !pinOrder"
+            >
+              <v-icon size="16" left v-if="!pinOrder">mdi-pin</v-icon
+              ><v-icon v-else size="16" left>mdi-pin-off</v-icon>
+
+              <div class="d-flex justify-self-start">
+                <span v-if="!pinOrder">Pin</span
+                ><span v-else>Unpin</span>&nbsp;Order
+              </div>
+              <!--  style="width: 72px" -->
+            </v-btn>
+          </div>
+        </div>
         <v-card-text>
-          <v-card-title class="px-0 pt-0 headline pb-6">Order</v-card-title>
           <v-row class="mx-n6">
             <v-col
               class="col-12 col-xs-12 col-sm-6 px-6"
@@ -377,9 +398,9 @@
                 </div>
               </v-card>
             </v-col>
-          </v-row>
-        </v-card-text></v-card
-      ></v-container
+          </v-row></v-card-text
+        >
+      </v-card></v-container
     >
 
     <div style="position: sticky; top: 0; z-index: 2" class="white">
@@ -681,6 +702,7 @@ export default {
         { text: "Created by", value: "createdBy" },
         { text: false, value: "action", sortable: false },
       ],
+      pinOrder: false,
       notes: null,
       customerFullName: null,
       customer: null,
