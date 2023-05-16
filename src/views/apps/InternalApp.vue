@@ -279,7 +279,7 @@
             > -->
           </v-list>
         </v-menu>
-        <v-tooltip bottom>
+        <!-- <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
             <v-btn
               v-if="!$auth.isGlobalAdmin"
@@ -296,7 +296,53 @@
             </v-btn>
           </template>
           <span>Help</span>
-        </v-tooltip>
+        </v-tooltip> -->
+        <!-- Pin Icon -->
+        <v-menu
+          left
+          bottom
+          offset-y
+          persistent
+          nudge-bottom="12"
+          :close-on-content-click="false"
+          transition="slide-y-transition"
+        >
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
+              <v-icon size="18" style="margin-top: 0.1em">mdi-pin</v-icon>
+              <v-scale-transition
+                ><div
+                  class="notify-badge pin-color d-flex align-center justify-center"
+                >
+                  3
+                </div></v-scale-transition
+              >
+            </v-btn>
+          </template>
+          <v-card flat max-width="400" min-width="400" width="400" class="mb-0">
+            <v-list dense class="my-1">
+              <v-list-item>
+                <v-list-item-content style="min-width: 126px">
+                  <v-list-item-title>Jonathan Smith</v-list-item-title>
+                </v-list-item-content>
+                <v-list-item-content>
+                  <v-list-item-title>5/12/23</v-list-item-title>
+                </v-list-item-content>
+                <v-list-item-content>
+                  <v-list-item-title>2418</v-list-item-title>
+                </v-list-item-content>
+                <v-list-item-content>
+                  <v-list-item-title>2 Garments</v-list-item-title>
+                </v-list-item-content>
+                <v-list-item-action style="max-width: max-content" class="ml-0"
+                  ><v-btn icon text small
+                    ><v-icon size="18">mdi-pin-off</v-icon></v-btn
+                  ></v-list-item-action
+                >
+              </v-list-item>
+            </v-list>
+          </v-card>
+        </v-menu>
         <!-- Notification Icon -->
         <v-menu
           left
@@ -310,15 +356,15 @@
           transition="slide-y-transition"
         >
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-3">
-              <span class="notify-badge" v-if="hasUnreadNotifications">
-                <v-icon size="17" style="margin-top: 0.1em" class=""
-                  >mdi-bell</v-icon
+            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
+              <v-icon size="17" style="margin-top: 0.1em">mdi-bell</v-icon>
+              <v-scale-transition
+                ><div
+                  class="notify-badge unread-color d-flex align-center justify-center"
+                  v-if="hasUnreadNotifications"
                 >
-                {{ numberOfUnreadNotifications }}
-              </span>
-              <v-icon v-else size="17" style="margin-top: 0.1em"
-                >mdi-bell</v-icon
+                  {{ numberOfUnreadNotifications }}
+                </div></v-scale-transition
               >
             </v-btn>
           </template>
