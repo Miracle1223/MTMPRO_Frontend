@@ -297,11 +297,11 @@
                   <v-icon
                     size="20"
                     color="grey lighten-2"
-                    v-on="{ ...onTooltip }"
                     class="cursor-default"
                     style="padding-left: 2px"
                     >mdi-minus-box</v-icon
                   >
+                  <!-- v-on="{ ...onTooltip }" -->
                 </div>
                 <!-- In stock -->
                 <div v-else-if="isInStock(item)">

@@ -111,9 +111,17 @@
               >
                 <template v-if="hasLastLockedField(item)">
                   <span class="highlighted-field">
-                    {{ item.selectedItem }}
+                    {{
+                      getNumericConv(
+                        item.selectedItem,
+                        isShowConversions && manufacturerData
+                      )
+                    }}
                     <template v-if="item.isDividedByTwo">{{
-                      item.selectedItem | dividedByTwo
+                      getNumericConv(
+                        item.selectedItem,
+                        isShowConversions && manufacturerData
+                      ) | dividedByTwo
                     }}</template>
                   </span>
                   <br />
@@ -122,9 +130,17 @@
                   }}</span>
                 </template>
                 <template v-else>
-                  {{ item.selectedItem }}
+                  {{
+                    getNumericConv(
+                      item.selectedItem,
+                      isShowConversions && manufacturerData
+                    )
+                  }}
                   <template v-if="item.isDividedByTwo">{{
-                    item.selectedItem | dividedByTwo
+                    getNumericConv(
+                      item.selectedItem,
+                      isShowConversions && manufacturerData
+                    ) | dividedByTwo
                   }}</template>
                 </template>
               </v-list-item-content>
@@ -165,7 +181,14 @@
                 <template v-if="hasLastLockedField(item)">
                   <span
                     class="highlighted-field"
-                    v-html="$options.filters.allowance(item.selectedItem)"
+                    v-html="
+                      $options.filters.allowance(
+                        getNumericAllowanceConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      )
+                    "
                   ></span>
                   <br />
                   <span
@@ -176,7 +199,14 @@
                   ></span>
                 </template>
                 <span
-                  v-html="$options.filters.allowance(item.selectedItem)"
+                  v-html="
+                    $options.filters.allowance(
+                      getNumericAllowanceConv(
+                        item.selectedItem,
+                        isShowConversions && manufacturerData
+                      )
+                    )
+                  "
                   v-else
                 ></span>
               </v-list-item-content>
@@ -187,7 +217,14 @@
                 <template v-if="hasLastLockedField(item)">
                   <span
                     class="highlighted-field"
-                    v-html="$options.filters.tryon(item.selectedItem)"
+                    v-html="
+                      $options.filters.tryon(
+                        getTryonSizeConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      )
+                    "
                   ></span>
                   <br />
                   <span
@@ -196,8 +233,15 @@
                   ></span>
                 </template>
                 <span
-                  v-html="$options.filters.tryon(item.selectedItem)"
                   v-else
+                  v-html="
+                    $options.filters.tryon(
+                      getTryonSizeConv(
+                        item.selectedItem,
+                        isShowConversions && manufacturerData
+                      )
+                    )
+                  "
                 ></span>
               </v-list-item-content>
               <v-list-item-content
@@ -207,7 +251,14 @@
                 <template v-if="hasLastLockedField(item)">
                   <span
                     class="highlighted-field"
-                    v-html="$options.filters.alteration(item.selectedItem)"
+                    v-html="
+                      $options.filters.alteration(
+                        getAlterationConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      )
+                    "
                   ></span>
                   <br />
                   <span
@@ -218,8 +269,15 @@
                   ></span>
                 </template>
                 <span
-                  v-html="$options.filters.alteration(item.selectedItem)"
                   v-else
+                  v-html="
+                    $options.filters.alteration(
+                      getAlterationConv(
+                        item.selectedItem,
+                        isShowConversions && manufacturerData
+                      )
+                    )
+                  "
                 ></span>
               </v-list-item-content>
               <v-list-item-content
@@ -372,6 +430,10 @@ import {
   filters,
   checkEmpty,
   getTryonValues,
+  getNumericConv,
+  getNumericAllowanceConv,
+  getTryonSizeConv,
+  getAlterationConv,
   isVisibleField,
   checkVisibleFields,
   checkLastSectionField,
@@ -418,6 +480,14 @@ export default {
       default: false,
     },
     isDisplayPostureField: {
+      type: Boolean,
+      default: true,
+    },
+    manufacturerData: {
+      type: Object,
+      default: null,
+    },
+    isShowConversions: {
       type: Boolean,
       default: true,
     },
@@ -572,6 +642,10 @@ export default {
   },
   filters,
   methods: {
+    getNumericConv,
+    getNumericAllowanceConv,
+    getTryonSizeConv,
+    getAlterationConv,
     selectText(element) {
       var range;
       if (document.selection) {

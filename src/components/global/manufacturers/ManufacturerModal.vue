@@ -76,12 +76,9 @@
             hide-details
             class="mb-4 mt-2"
           >
-            <v-radio :value="true" label="User decides" color="black"></v-radio>
-            <v-radio
-              :value="false"
-              label="CM (and height option) or Inches (and height option)"
-              color="black"
-            ></v-radio>
+            <v-radio :value="1" label="User decides" color="black"></v-radio>
+            <v-radio :value="2" label="Inches" color="black"></v-radio>
+            <v-radio :value="3" label="Centimeters" color="black"></v-radio>
           </v-radio-group>
         </v-form>
         <v-card-actions>
@@ -107,7 +104,7 @@ const defaultForm = Object.freeze({
   image: null,
   isGlobal: true,
   storeId: [],
-  isUserOption: true,
+  isUserOption: 1,
 });
 export default {
   props: {

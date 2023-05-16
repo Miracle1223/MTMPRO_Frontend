@@ -155,7 +155,7 @@
               </v-card-text>
               <v-radio-group
                 v-model="manufacturer.targetUnit"
-                :disabled="manufacturer.isUserOption"
+                :disabled="manufacturer.isUserOption != 1"
                 dense
                 hide-details
                 class="pt-0 mt-2"
@@ -170,7 +170,7 @@
               >
               <v-radio-group
                 v-model="manufacturer.targetHeightUnit"
-                :disabled="manufacturer.isUserOption"
+                :disabled="manufacturer.isUserOption != 1"
                 dense
                 hide-details
                 class="pt-0 mt-2"
@@ -238,7 +238,7 @@ export default {
     return {
       manufacturer: {
         isAutomatic: true,
-        isUserOption: true,
+        isUserOption: 1,
         prefix: "",
         unit: 0,
         targetUnit: 0,
@@ -403,28 +403,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.updatingUnit = false;
-    },
-    async updateUserOption() {
-      const vm = this;
-      try {
-        const payload = {
-          isUserOption: vm.manufacturer.isUserOption,
-          storeId: vm.storeId,
-        };
-        await vm.$http.put("/manufacturers/conversion/" + vm.manu.id, payload);
-
-        const obj = {
-          message: "Conversion setting updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
     },
   },
   computed: {

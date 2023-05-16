@@ -383,21 +383,33 @@
                     <v-list-item-content
                       class="field-value"
                       v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
-                      v-html="$options.filters.allowance(item.value)"
+                      v-html="
+                        $options.filters.allowance(
+                          getNumericAllowanceConv(item.value, manufacturerData)
+                        )
+                      "
                     ></v-list-item-content>
 
                     <!-- try-on adjustment -->
                     <v-list-item-content
                       class="field-value"
                       v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
-                      v-html="$options.filters.tryon(item.value)"
+                      v-html="
+                        $options.filters.tryon(
+                          getTryonSizeConv(item.value, manufacturerData)
+                        )
+                      "
                     ></v-list-item-content>
 
                     <!-- alteration type -->
                     <v-list-item-content
                       class="field-value d-inline"
                       v-else-if="item.inputType == 'ALTERATION_TYPE'"
-                      v-html="$options.filters.alteration(item.value)"
+                      v-html="
+                        $options.filters.alteration(
+                          getAlterationConv(item.value, manufacturerData)
+                        )
+                      "
                     ></v-list-item-content>
 
                     <!-- boolean adjustment -->
@@ -422,16 +434,17 @@
                       class="field-value"
                       v-else-if="item.inputType == 'NUMERIC'"
                     >
-                      {{ item.value }}
-                      <template v-if="item.isDividedByTwo">
-                        {{ item.value | dividedByTwo }}
-                      </template>
+                      {{ getNumericConv(item.value, manufacturerData) }}
+                      <template v-if="item.isDividedByTwo">{{
+                        getNumericConv(item.value, manufacturerData)
+                          | dividedByTwo
+                      }}</template>
                     </v-list-item-content>
 
                     <!-- all other fields -->
                     <v-list-item-content
-                      class="field-value"
                       v-else
+                      class="field-value"
                       v-html="item.value"
                     ></v-list-item-content>
                   </v-list-item>
@@ -732,7 +745,14 @@
                       <template v-if="hasLastLockedField(item)">
                         <span
                           class="highlighted-field"
-                          v-html="$options.filters.allowance(item.value)"
+                          v-html="
+                            $options.filters.allowance(
+                              getNumericAllowanceConv(
+                                item.value,
+                                manufacturerData
+                              )
+                            )
+                          "
                         ></span>
                         <br />
                         <span
@@ -743,8 +763,15 @@
                         ></span>
                       </template>
                       <span
-                        v-html="$options.filters.allowance(item.value)"
                         v-else
+                        v-html="
+                          $options.filters.allowance(
+                            getNumericAllowanceConv(
+                              item.value,
+                              manufacturerData
+                            )
+                          )
+                        "
                       ></span>
                     </v-list-item-content>
 
@@ -756,7 +783,11 @@
                       <template v-if="hasLastLockedField(item)">
                         <span
                           class="highlighted-field"
-                          v-html="$options.filters.tryon(item.value)"
+                          v-html="
+                            $options.filters.tryon(
+                              getTryonSizeConv(item.value, manufacturerData)
+                            )
+                          "
                         ></span>
                         <br />
                         <span
@@ -767,8 +798,12 @@
                         ></span>
                       </template>
                       <span
-                        v-html="$options.filters.tryon(item.value)"
                         v-else
+                        v-html="
+                          $options.filters.tryon(
+                            getTryonSizeConv(item.value, manufacturerData)
+                          )
+                        "
                       ></span>
                     </v-list-item-content>
 
@@ -780,7 +815,11 @@
                       <template v-if="hasLastLockedField(item)">
                         <span
                           class="highlighted-field"
-                          v-html="$options.filters.alteration(item.value)"
+                          v-html="
+                            $options.filters.alteration(
+                              getAlterationConv(item.value, manufacturerData)
+                            )
+                          "
                         ></span>
                         <br />
                         <span
@@ -793,8 +832,12 @@
                         ></span>
                       </template>
                       <span
-                        v-html="$options.filters.alteration(item.value)"
                         v-else
+                        v-html="
+                          $options.filters.alteration(
+                            getAlterationConv(item.value, manufacturerData)
+                          )
+                        "
                       ></span>
                     </v-list-item-content>
 
@@ -832,10 +875,11 @@
                     >
                       <template v-if="hasLastLockedField(item)">
                         <span class="highlighted-field">
-                          {{ item.value }}
-                          <template v-if="item.isDividedByTwo">
-                            {{ item.value | dividedByTwo }}
-                          </template>
+                          {{ getNumericConv(item.value, manufacturerData) }}
+                          <template v-if="item.isDividedByTwo">{{
+                            getNumericConv(item.value, manufacturerData)
+                              | dividedByTwo
+                          }}</template>
                         </span>
                         <br />
                         <span class="locked-field">
@@ -843,10 +887,11 @@
                         </span>
                       </template>
                       <template v-else>
-                        {{ item.value }}
-                        <template v-if="item.isDividedByTwo">
-                          {{ item.value | dividedByTwo }}
-                        </template>
+                        {{ getNumericConv(item.value, manufacturerData) }}
+                        <template v-if="item.isDividedByTwo">{{
+                          getNumericConv(item.value, manufacturerData)
+                            | dividedByTwo
+                        }}</template>
                       </template>
                     </v-list-item-content>
 
@@ -1109,21 +1154,36 @@
                       <v-list-item-content
                         class="field-value"
                         v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
-                        v-html="$options.filters.allowance(item.value)"
+                        v-html="
+                          $options.filters.allowance(
+                            getNumericAllowanceConv(
+                              item.value,
+                              manufacturerData
+                            )
+                          )
+                        "
                       ></v-list-item-content>
 
                       <!-- try-on adjustment -->
                       <v-list-item-content
                         class="field-value"
                         v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
-                        v-html="$options.filters.tryon(item.value)"
+                        v-html="
+                          $options.filters.tryon(
+                            getTryonSizeConv(item.value, manufacturerData)
+                          )
+                        "
                       ></v-list-item-content>
 
                       <!-- alteration type -->
                       <v-list-item-content
                         class="field-value d-inline"
                         v-else-if="item.inputType == 'ALTERATION_TYPE'"
-                        v-html="$options.filters.alteration(item.value)"
+                        v-html="
+                          $options.filters.alteration(
+                            getAlterationConv(item.value, manufacturerData)
+                          )
+                        "
                       ></v-list-item-content>
 
                       <!-- boolean adjustment -->
@@ -1149,10 +1209,11 @@
                         class="field-value"
                         v-else-if="item.inputType == 'NUMERIC'"
                       >
-                        {{ item.value }}
-                        <template v-if="item.isDividedByTwo">
-                          {{ item.value | dividedByTwo }}
-                        </template>
+                        {{ getNumericConv(item.value, manufacturerData) }}
+                        <template v-if="item.isDividedByTwo">{{
+                          getNumericConv(item.value, manufacturerData)
+                            | dividedByTwo
+                        }}</template>
                       </v-list-item-content>
 
                       <!-- all other fields -->
@@ -1485,7 +1546,14 @@
                         <template v-if="hasLastLockedField(item)">
                           <span
                             class="highlighted-field"
-                            v-html="$options.filters.allowance(item.value)"
+                            v-html="
+                              $options.filters.allowance(
+                                getNumericAllowanceConv(
+                                  item.value,
+                                  manufacturerData
+                                )
+                              )
+                            "
                           ></span>
                           <br />
                           <span
@@ -1498,8 +1566,15 @@
                           ></span>
                         </template>
                         <span
-                          v-html="$options.filters.allowance(item.value)"
                           v-else
+                          v-html="
+                            $options.filters.allowance(
+                              getNumericAllowanceConv(
+                                item.value,
+                                manufacturerData
+                              )
+                            )
+                          "
                         ></span>
                       </v-list-item-content>
 
@@ -1511,7 +1586,11 @@
                         <template v-if="hasLastLockedField(item)">
                           <span
                             class="highlighted-field"
-                            v-html="$options.filters.tryon(item.value)"
+                            v-html="
+                              $options.filters.tryon(
+                                getTryonSizeConv(item.value, manufacturerData)
+                              )
+                            "
                           ></span>
                           <br />
                           <span
@@ -1522,8 +1601,12 @@
                           ></span>
                         </template>
                         <span
-                          v-html="$options.filters.tryon(item.value)"
                           v-else
+                          v-html="
+                            $options.filters.tryon(
+                              getTryonSizeConv(item.value, manufacturerData)
+                            )
+                          "
                         ></span>
                       </v-list-item-content>
 
@@ -1535,7 +1618,11 @@
                         <template v-if="hasLastLockedField(item)">
                           <span
                             class="highlighted-field"
-                            v-html="$options.filters.alteration(item.value)"
+                            v-html="
+                              $options.filters.alteration(
+                                getAlterationConv(item.value, manufacturerData)
+                              )
+                            "
                           ></span>
                           <br />
                           <span
@@ -1548,8 +1635,12 @@
                           ></span>
                         </template>
                         <span
-                          v-html="$options.filters.alteration(item.value)"
                           v-else
+                          v-html="
+                            $options.filters.alteration(
+                              getAlterationConv(item.value, manufacturerData)
+                            )
+                          "
                         ></span>
                       </v-list-item-content>
 
@@ -1587,10 +1678,11 @@
                       >
                         <template v-if="hasLastLockedField(item)">
                           <span class="highlighted-field">
-                            {{ item.value }}
-                            <template v-if="item.isDividedByTwo">
-                              {{ item.value | dividedByTwo }}
-                            </template>
+                            {{ getNumericConv(item.value, manufacturerData) }}
+                            <template v-if="item.isDividedByTwo">{{
+                              getNumericConv(item.value, manufacturerData)
+                                | dividedByTwo
+                            }}</template>
                           </span>
                           <br />
                           <span class="locked-field">
@@ -1598,10 +1690,11 @@
                           </span>
                         </template>
                         <template v-else>
-                          {{ item.value }}
-                          <template v-if="item.isDividedByTwo">
-                            {{ item.value | dividedByTwo }}
-                          </template>
+                          {{ getNumericConv(item.value, manufacturerData) }}
+                          <template v-if="item.isDividedByTwo">{{
+                            getNumericConv(item.value, manufacturerData)
+                              | dividedByTwo
+                          }}</template>
                         </template>
                       </v-list-item-content>
 
@@ -1770,6 +1863,10 @@ import {
   checkEmpty,
   getParsedJson,
   getTryonValues,
+  getNumericConv,
+  getNumericAllowanceConv,
+  getTryonSizeConv,
+  getAlterationConv,
   isVisibleField,
   checkVisibleFields,
 } from "@/utils/utils";
@@ -1816,6 +1913,7 @@ export default {
         isStockFabric: false,
       },
       isPOEnabled: false,
+      manufacturerData: null,
     };
   },
   created() {
@@ -2575,6 +2673,10 @@ export default {
     },
   },
   methods: {
+    getNumericConv,
+    getNumericAllowanceConv,
+    getTryonSizeConv,
+    getAlterationConv,
     async fetchGarmentCards() {
       this.fabricRotate = null;
       this.fabricRotate2 = null;
@@ -2588,6 +2690,7 @@ export default {
         this.customer = resp.data.customer;
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
+        this.manufacturerData = resp.data.manufacturerData;
         this.lockedData.forEach((el) => {
           if (el.field) {
             el["logic"] = el.field.logic;
