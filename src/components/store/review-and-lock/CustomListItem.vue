@@ -27,9 +27,20 @@
 
       <!--Field Value-->
       <v-list-item-content class="field-value">
-        <span v-if="item && item.inputType === 'DATE'">
+        <span v-if="item.selectedItem && item.inputType === 'DATE'">
           {{ item.selectedItem | twoformatyear }}
         </span>
+        <span v-else-if="item.name == 'priority'">
+          <v-chip
+            x-small
+            label
+            color="error"
+            dark
+            class="px-2"
+            style="letter-spacing: 0.05rem; height: 20px !important"
+            >RUSH</v-chip
+          ></span
+        >
         <span v-else> {{ item | emptify }} </span>
       </v-list-item-content>
       <!-- <v-list-item-action
