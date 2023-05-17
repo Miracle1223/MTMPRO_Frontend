@@ -159,6 +159,12 @@
 <script lang="ts">
 export default {
   name: "keypad",
+  props: {
+    measurementUnit: {
+      type: Number,
+      default: 0,
+    },
+  },
   data() {
     return {
       showFraction: true,
@@ -166,6 +172,7 @@ export default {
     };
   },
   mounted() {
+    this.showFraction = !this.measurementUnit;
     // window.addEventListener("keydown", this.keyPressed);
   },
   beforeDestroy() {

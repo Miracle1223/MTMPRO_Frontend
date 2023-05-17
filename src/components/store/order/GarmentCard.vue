@@ -1551,6 +1551,14 @@ export default {
         ? this.garment.isDisplayPostureField
         : this.garment.form.isDisplayPostureField;
     },
+    manuId() {
+      if (!this.garment) {
+        return null;
+      }
+      return this.garment.form
+        ? this.garment.form.manufacturer.id
+        : this.garment.manufacturerId;
+    },
   },
   watch: {
     defaultFormatDate(value) {
@@ -2511,7 +2519,10 @@ export default {
 
           if (!bLinked) {
             setTimeout(() => {
-              vm.$refs.addMeasurementsModal.open(vm.garment.showManuCode);
+              vm.$refs.addMeasurementsModal.open(
+                vm.garment.showManuCode,
+                vm.manuId
+              );
             }, 0);
           }
         }
@@ -2610,7 +2621,7 @@ export default {
 
           if (!bLinked) {
             setTimeout(() => {
-              vm.$refs.addMeasurementsModal.open();
+              vm.$refs.addMeasurementsModal.open(true, vm.manuId);
             }, 0);
           }
         }

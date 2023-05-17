@@ -136,7 +136,11 @@
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
-      <Keypad ref="keypad" @key-pressed="handleKeyPad" />
+      <Keypad
+        ref="keypad"
+        :measurementUnit="measurementUnit"
+        @key-pressed="handleKeyPad"
+      />
     </div>
     <overwrite-modal
       ref="overwriteModal"
@@ -193,6 +197,10 @@ export default {
     isIos: {
       type: Boolean,
       default: false,
+    },
+    measurementUnit: {
+      type: Number,
+      default: 0,
     },
   },
   data() {

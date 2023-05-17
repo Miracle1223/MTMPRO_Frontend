@@ -947,6 +947,7 @@
                     :isMobile="isMobile"
                     :isIos="isIos"
                     :bTemplate="templateMode"
+                    :measurementUnit="measurementUnit(selectedChildElement)"
                   />
                 </v-fade-transition>
               </v-card-text>
@@ -1109,6 +1110,7 @@ export default {
       curTryonSize: null,
       curTryonLength: null,
       curGarmentTypeId: null,
+      manufacturerData: [],
       // showMeasurement: new Array(100).fill(false),
       showTryonSize: new Array(100).fill(false),
       templateData: [],
@@ -1725,6 +1727,7 @@ export default {
       this.curGarmentTypeId = null;
       this.sizeIndex = null;
       this.lengthIndex = null;
+      this.manufacturerData = [];
       this.manuId = manuId;
       this.tryonSizeFields = [];
       this.searchTemplates.fill("");
@@ -1733,7 +1736,13 @@ export default {
       this.showTryonSize.fill(false);
 
       if (manuId && this.storeId) {
-        this.getShowManuCode(manuId);
+        const manuIds = [];
+        if (Array.isArray(manuId)) {
+          manuIds.push(...manuId);
+        } else {
+          manuIds.push(manuId);
+        }
+        this.getShowManuCode(manuIds);
       }
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
@@ -2023,20 +2032,25 @@ export default {
       }
       return str;
     },
-    async getShowManuCode(manuId) {
+    async getShowManuCode(manuIds) {
+      const vm = this;
+      if (!manuIds.length) {
+        return;
+      }
       try {
-        const resp = await this.$http.get(
-          `garment/get-show-manu-code/${this.storeId}/${manuId}`
+        const resp = await vm.$http.get(
+          `garment/get-show-manu-code-batch/${vm.storeId}/${manuIds.join()}`
         );
         if (resp.data) {
-          this.showManuCode = resp.data.showManuCode;
+          vm.manufacturerData = resp.data;
+          vm.showManuCode = resp.data[0].showManuCode;
         }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
     },
     isDisplaySearch(field) {
@@ -2286,6 +2300,28 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    measurementUnit(curItem) {
+      const headerItem = this.childFields.find((el) => {
+        if (el.form.indexOf(curItem) >= 0) {
+          return true;
+        }
+        return false;
+      });
+      if (
+        !headerItem ||
+        !headerItem.manufacturer ||
+        !headerItem.manufacturer.id
+      ) {
+        return 0;
+      }
+      const data = this.manufacturerData.find(
+        (el) => el.manuId === headerItem.manufacturer.id
+      );
+      if (!data) {
+        return 0;
+      }
+      return data.unit;
     },
   },
   filters,

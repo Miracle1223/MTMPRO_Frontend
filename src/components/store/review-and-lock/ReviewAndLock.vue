@@ -41,6 +41,18 @@
         </v-toolbar-title>
         <v-spacer></v-spacer>
 
+        <v-switch
+          dense
+          class="mr-3"
+          color="white"
+          hide-details
+          v-model="isShowConversions"
+          @change="saveIsShowConversion"
+        >
+          <template v-slot:label>
+            <div style="color: white">Show Conversions</div>
+          </template>
+        </v-switch>
         <v-btn
           dark
           depressed
@@ -334,6 +346,8 @@
                   :status="garment.garmentStatus"
                   :section="section.design"
                   :showHighlight="garment.showHighlight"
+                  :manufacturerData="manufacturerData"
+                  :isShowConversions="isShowConversions"
                 />
               </v-col>
               <v-col class="col-12 col-sm-5 col-md-5">
@@ -347,6 +361,8 @@
                   :lockedFields="lastLockedMeasurementFields"
                   :showHighlight="garment.showHighlight"
                   :isDisplayPostureField="isDisplayPostureField"
+                  :manufacturerData="manufacturerData"
+                  :isShowConversions="isShowConversions"
                 />
               </v-col>
             </v-row>
@@ -368,6 +384,8 @@
                     :status="garment.garmentStatus"
                     :section="section.design"
                     :showHighlight="garment.showHighlight"
+                    :manufacturerData="manufacturerData"
+                    :isShowConversions="isShowConversions"
                   />
                 </template>
               </v-col>
@@ -385,6 +403,8 @@
                     :lockedFields="getLastLockedFieldForGarment(n.gType)"
                     :composite="true"
                     :showHighlight="garment.showHighlight"
+                    :manufacturerData="manufacturerData"
+                    :isShowConversions="isShowConversions"
                   />
                 </template>
               </v-col>
@@ -548,6 +568,8 @@ export default {
       disableLock: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
       lastLockedMeasurementFields: [],
+      isShowConversions: false,
+      manufacturerData: null,
     };
   },
   mounted() {
@@ -750,8 +772,13 @@ export default {
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.secondFabricObj.form.splice(3, 1);
       this.lastLockedMeasurementFields = [];
+      this.manufacturerData = null;
 
+      this.getUserOption();
       this.fetchLastMeasurement();
+      if (this.garment.form && this.garment.form.manufacturer) {
+        await this.getManufacturerData(this.garment.form.manufacturer.id);
+      }
       await this.fetchTryonFields();
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
@@ -1983,6 +2010,57 @@ export default {
           garmentTypeIds,
         });
         vm.tryonSizeFields = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getUserOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.isShowConversions = resp.data.bShowConversion;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveIsShowConversion() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/show-conversion/${vm.$auth.user.sub}`, {
+          value: vm.isShowConversions,
+        });
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturerData(manuId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `garment/get-show-manu-code/${vm.storeId}/${manuId}`
+        );
+        if (resp.data) {
+          vm.manufacturerData = resp.data;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

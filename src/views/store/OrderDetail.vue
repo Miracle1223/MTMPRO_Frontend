@@ -1168,7 +1168,7 @@ export default {
       vm.curSel = _.cloneDeep(item);
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/${this.ongoingCustomer.id}/${vm.storeId}`
         );
         if (item.length) {
           let childfieldsData = await vm.$http.get(
@@ -1176,9 +1176,16 @@ export default {
           );
           childfieldsData.data.forEach((el) => {
             for (let val of item) {
-              if (el.garmentType && el.manufacturer && val.form.garmentType) {
+              if (
+                el.garmentType &&
+                el.manufacturer &&
+                (val.form.garmentType || val.garmentType)
+              ) {
                 if (
-                  el.garmentType.id == val.form.garmentType.id &&
+                  ((val.form.garmentType &&
+                    el.garmentType.id == val.form.garmentType.id) ||
+                    (val.garmentType &&
+                      el.garmentType.id == val.garmentType.id)) &&
                   val.manufacturer.id == el.manufacturer.id
                 ) {
                   formIds.push(el.id);
@@ -1277,7 +1284,7 @@ export default {
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           if (!bLinked) {
-            vm.$refs.addMeasurementsModal.open();
+            vm.$refs.addMeasurementsModal.open(true, manuIds);
           }
         }
       } catch (error) {

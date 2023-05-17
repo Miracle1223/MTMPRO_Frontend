@@ -70,6 +70,16 @@
               chips
             ></v-autocomplete>
           </div>
+          <v-radio-group
+            v-model="form.isUserOption"
+            dense
+            hide-details
+            class="mb-4 mt-2"
+          >
+            <v-radio :value="1" label="User decides" color="black"></v-radio>
+            <v-radio :value="2" label="Inches" color="black"></v-radio>
+            <v-radio :value="3" label="Centimeters" color="black"></v-radio>
+          </v-radio-group>
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -94,6 +104,7 @@ const defaultForm = Object.freeze({
   image: null,
   isGlobal: true,
   storeId: [],
+  isUserOption: 1,
 });
 export default {
   props: {
@@ -168,6 +179,9 @@ export default {
       this.fixedMail = "";
       this.emailArray = [];
       this.$refs.form.reset();
+      this.$nextTick(() => {
+        this.form = Object.assign({}, defaultForm);
+      });
     },
     async createManufacturer() {
       const vm = this;
@@ -182,6 +196,7 @@ export default {
           name: vm.form.name,
           storeId: null,
           isGlobal: vm.form.isGlobal,
+          isUserOption: vm.form.isUserOption,
         };
         if (this.fixedMail) {
           formData["email"] = this.fixedMail;
@@ -249,6 +264,7 @@ export default {
           if (!this.form.isGlobal) {
             formData["manuStoresIds"] = this.form.storeId;
           }
+          formData["isUserOption"] = this.form.isUserOption;
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();
