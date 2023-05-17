@@ -279,7 +279,7 @@
             > -->
           </v-list>
         </v-menu>
-        <!-- <v-tooltip bottom>
+        <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
             <v-btn
               v-if="!$auth.isGlobalAdmin"
@@ -288,7 +288,7 @@
               :to="'/help/new'"
               v-bind="attrs"
               v-on="on"
-              class="toolbar-btn mr-2"
+              class="toolbar-btn mr-3"
             >
               <v-icon dark color="white" size="16"
                 >mdi-help-circle-outline</v-icon
@@ -296,9 +296,9 @@
             </v-btn>
           </template>
           <span>Help</span>
-        </v-tooltip> -->
+        </v-tooltip>
         <!-- Pin Icon -->
-        <v-menu
+        <!-- <v-menu
           left
           bottom
           offset-y
@@ -342,7 +342,7 @@
               </v-list-item>
             </v-list>
           </v-card>
-        </v-menu>
+        </v-menu> -->
         <!-- Notification Icon -->
         <v-menu
           left
