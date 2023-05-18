@@ -94,9 +94,9 @@
           </div>
         </div>
       </v-card-text>
-      <!-- <v-divider></v-divider> -->
-      <!-- Conversion -->
-      <!-- <v-card-title class="pt-8">Units and Conversion</v-card-title>
+      <!-- Conversion Options -->
+      <!-- <v-divider></v-divider>
+      <v-card-title class="pt-8">Units and Conversion</v-card-title>
       <v-card-text class="pt-0 mb-4">
         <div class="pb-6">
           Placeholder text: When ordering fabric, fabric lengths can be entered
@@ -109,7 +109,12 @@
             <v-card-text class="pa-0 font-weight-bold grey--text text--darken-2"
               >Enter measurements as</v-card-text
             >
-            <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
+            <v-radio-group
+              v-model="manufacturer.unit"
+              dense
+              hide-details
+              class="pt-0 mt-2"
+            >
               <v-radio :value="0" label="Inches" color="black"> </v-radio>
               <v-radio :value="1" label="Centimeters" color="black"> </v-radio>
             </v-radio-group>
@@ -118,14 +123,19 @@
               class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
               >Enter height format as</v-card-text
             >
-            <v-radio-group dense hide-details class="pt-0 mt-2">
+            <v-radio-group
+              v-model="manufacturer.heightUnit"
+              dense
+              hide-details
+              class="pt-0 mt-2"
+            >
               <v-radio
-                :value="false"
+                :value="0"
                 label="Feet and Inches (5' 11&quot;)"
                 color="black"
               >
               </v-radio>
-              <v-radio :value="true" label='Total Inches (142")' color="black">
+              <v-radio :value="1" label='Total Inches (142")' color="black">
               </v-radio>
             </v-radio-group>
           </div>
@@ -138,41 +148,67 @@
               style="position: absolute; left: -56px; margin-top: -2px"
               >mdi-arrow-right-thin</v-icon
             >
-            <v-card-text
-              class="pa-0 font-weight-bold grey--text text--darken-2"
-            >
-              Order measurements as
-            </v-card-text>
-            <v-radio-group
-              v-model="targetUnit"
-              dense
-              hide-details
-              class="pt-0 mt-2"
-            >
-              <v-radio :value="0" label="Inches" color="black"> </v-radio>
-              <v-radio :value="1" label="Centimeters" color="black"> </v-radio>
-            </v-radio-group>
-            <v-card-text
-              class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-              >Order height format as</v-card-text
-            >
-            <v-radio-group dense hide-details class="pt-0 mt-2">
-              <v-radio :value="false" label="Meters (1.8)" color="black">
-              </v-radio>
-              <v-radio :value="true" label="Centimeters (180)" color="black">
-              </v-radio>
-            </v-radio-group>
+            <v-card flat>
+              <v-card-text
+                class="pa-0 font-weight-bold grey--text text--darken-2"
+              >
+                Order measurements as
+              </v-card-text>
+              <v-radio-group
+                v-model="manufacturer.targetUnit"
+                :disabled="manufacturer.isUserOption != 1"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
+                <v-radio :value="0" label="Inches" color="black"> </v-radio>
+                <v-radio :value="1" label="Centimeters" color="black">
+                </v-radio>
+              </v-radio-group>
+              <v-card-text
+                class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+                >Order height format as</v-card-text
+              >
+              <v-radio-group
+                v-model="manufacturer.targetHeightUnit"
+                :disabled="manufacturer.isUserOption != 1"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
+                <v-radio :value="0" label="Meters (1.8)" color="black">
+                </v-radio>
+                <v-radio :value="1" label="Centimeters (180)" color="black">
+                </v-radio>
+              </v-radio-group>
+            </v-card>
           </div>
         </div>
         <div class="mt-8">
-          <v-icon v-if="unit !== targetUnit" size="30" class="mr-2" color="blue"
-            >mdi-calculator-variant</v-icon
-          ><v-icon v-else size="30" class="mr-2"
-            >mdi-calculator-variant-outline</v-icon
-          ><span :class="unit !== targetUnit ? 'blue--text text--darken-1' : ''"
-            >Unit conversion is <span v-if="unit !== targetUnit">on</span
-            ><span v-else>off</span>.</span
+          <v-icon
+            v-if="manufacturer.unit !== manufacturer.targetUnit"
+            size="30"
+            class="mr-2"
+            color="blue"
           >
+            mdi-calculator-variant
+          </v-icon>
+          <v-icon v-else size="30" class="mr-2">
+            mdi-calculator-variant-outline
+          </v-icon>
+          <span
+            :class="
+              manufacturer.unit !== manufacturer.targetUnit
+                ? 'blue--text text--darken-1'
+                : ''
+            "
+          >
+            Unit conversion is
+            <span v-if="manufacturer.unit !== manufacturer.targetUnit">
+              on
+            </span>
+            <span v-else>off</span>.
+          </span>
         </div>
         <div class="mt-12">
           <v-btn
@@ -203,12 +239,18 @@ export default {
     return {
       manufacturer: {
         isAutomatic: true,
+        isUserOption: 1,
         prefix: "",
+        unit: 0,
+        targetUnit: 0,
+        heightUnit: 0,
+        targetHeightUnit: 0,
         // showManuCode: false,
       },
       displayName: "",
       autoNumber: false,
       active: false,
+      updatingUnit: false,
     };
   },
   async mounted() {
@@ -217,7 +259,12 @@ export default {
       this.displayName = this.manu.showName;
     }
     this.manufacturer.isAutomatic = this.manu.isAutomatic;
+    this.manufacturer.isUserOption = this.manu.isUserOption;
     this.manufacturer.prefix = this.manu.prefix;
+    this.manufacturer.unit = this.manu.unit;
+    this.manufacturer.targetUnit = this.manu.targetUnit;
+    this.manufacturer.heightUnit = this.manu.heightUnit;
+    this.manufacturer.targetHeightUnit = this.manu.targetHeightUnit;
   },
   methods: {
     close() {
@@ -280,7 +327,7 @@ export default {
           color: "success",
         };
         vm.$root.openSnackbar(obj);
-      } catch {
+      } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -302,7 +349,7 @@ export default {
           color: "success",
         };
         vm.$root.openSnackbar(obj);
-      } catch {
+      } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -330,6 +377,33 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async updateUnit() {
+      const vm = this;
+      try {
+        vm.updatingUnit = true;
+        const payload = {
+          unit: vm.manufacturer.unit,
+          targetUnit: vm.manufacturer.targetUnit,
+          heightUnit: vm.manufacturer.heightUnit,
+          targetHeightUnit: vm.manufacturer.targetHeightUnit,
+          storeId: vm.storeId,
+        };
+        await vm.$http.put("/manufacturers/unit/" + vm.manu.id, payload);
+
+        const obj = {
+          message: "Unit conversion updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.updatingUnit = false;
     },
   },
   computed: {

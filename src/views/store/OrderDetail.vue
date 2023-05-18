@@ -2,8 +2,28 @@
   <div>
     <v-container>
       <v-card flat>
+        <div class="px-6 d-flex flex-row align-center pb-6">
+          <v-card-title class="px-0 headline pb-0">Order</v-card-title>
+          <!-- <div class="ml-auto">
+            <v-btn
+              small
+              :text="!pinOrder"
+              :depressed="pinOrder"
+              :color="pinOrder ? 'yellow darken-2' : ''"
+              :dark="pinOrder"
+              @click="pinOrder = !pinOrder"
+            >
+              <v-icon size="16" left v-if="!pinOrder">mdi-pin</v-icon
+              ><v-icon v-else size="16" left>mdi-pin-off</v-icon>
+
+              <div class="d-flex justify-self-start">
+                <span v-if="!pinOrder">Pin</span
+                ><span v-else>Unpin</span>&nbsp;Order
+              </div>
+            </v-btn>
+          </div> -->
+        </div>
         <v-card-text>
-          <v-card-title class="px-0 pt-0 headline pb-6">Order</v-card-title>
           <v-row class="mx-n6">
             <v-col
               class="col-12 col-xs-12 col-sm-6 px-6"
@@ -377,9 +397,9 @@
                 </div>
               </v-card>
             </v-col>
-          </v-row>
-        </v-card-text></v-card
-      ></v-container
+          </v-row></v-card-text
+        >
+      </v-card></v-container
     >
 
     <div style="position: sticky; top: 0; z-index: 2" class="white">
@@ -681,6 +701,7 @@ export default {
         { text: "Created by", value: "createdBy" },
         { text: false, value: "action", sortable: false },
       ],
+      pinOrder: false,
       notes: null,
       customerFullName: null,
       customer: null,
@@ -1147,7 +1168,7 @@ export default {
       vm.curSel = _.cloneDeep(item);
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/${this.ongoingCustomer.id}/${vm.storeId}`
         );
         if (item.length) {
           let childfieldsData = await vm.$http.get(
@@ -1155,9 +1176,16 @@ export default {
           );
           childfieldsData.data.forEach((el) => {
             for (let val of item) {
-              if (el.garmentType && el.manufacturer && val.form.garmentType) {
+              if (
+                el.garmentType &&
+                el.manufacturer &&
+                (val.form.garmentType || val.garmentType)
+              ) {
                 if (
-                  el.garmentType.id == val.form.garmentType.id &&
+                  ((val.form.garmentType &&
+                    el.garmentType.id == val.form.garmentType.id) ||
+                    (val.garmentType &&
+                      el.garmentType.id == val.garmentType.id)) &&
                   val.manufacturer.id == el.manufacturer.id
                 ) {
                   formIds.push(el.id);
@@ -1256,7 +1284,7 @@ export default {
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           if (!bLinked) {
-            vm.$refs.addMeasurementsModal.open();
+            vm.$refs.addMeasurementsModal.open(true, manuIds);
           }
         }
       } catch (error) {
@@ -1305,7 +1333,7 @@ export default {
     async handleReviewed() {
       this.setLoading(true);
       const customerId = this.ongoingCustomer.id;
-      await this.fetchCustomer({ customerId });
+      await this.fetchCustomerWithNoLoading({ customerId });
       await this.fetchGarmentType();
       // await this.fetchOrders();
       await this.fetchGarmentCards();

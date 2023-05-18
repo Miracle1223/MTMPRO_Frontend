@@ -139,7 +139,7 @@ export default {
         { text: "Customer", value: "user" },
         { text: "Order #", value: "orderNo" },
         { text: "Rep", value: "createdBy" },
-        { text: "Units", value: "garments" },
+        { text: "Garments", value: "garments" },
         { text: "Notes", value: "notes" },
         {
           text: "",
