@@ -94,7 +94,8 @@
           </div>
         </div>
       </v-card-text>
-      <v-divider></v-divider>
+      <!-- Conversion Options -->
+      <!-- <v-divider></v-divider>
       <v-card-title class="pt-8">Units and Conversion</v-card-title>
       <v-card-text class="pt-0 mb-4">
         <div class="pb-6">
@@ -219,7 +220,7 @@
             Save
           </v-btn>
         </div>
-      </v-card-text>
+      </v-card-text> -->
     </div>
   </v-card>
 </template>

@@ -6,9 +6,6 @@
     scrollable
     fullscreen
   >
-    <!--:fullscreen="$vuetify.breakpoint.smAndDown"
-      max-width="1240"
- -->
     <v-card>
       <!-- TOOLBAR -->
       <v-toolbar
@@ -40,8 +37,8 @@
           <span class="ml-2">{{ garment.garmentNumber }}</span>
         </v-toolbar-title>
         <v-spacer></v-spacer>
-
-        <v-switch
+        <!-- Conversion Switch -->
+        <!-- <v-switch
           dense
           class="mr-3"
           color="white"
@@ -52,7 +49,8 @@
           <template v-slot:label>
             <div style="color: white">Show Conversions</div>
           </template>
-        </v-switch>
+        </v-switch> -->
+        <!-- Download PDF Button -->
         <v-btn
           dark
           depressed
@@ -64,6 +62,7 @@
           <v-icon left size="18">mdi-tray-arrow-down</v-icon>
           Download PDF
         </v-btn>
+        <!-- Close Button -->
         <v-btn color="primary" @click="close(), $emit('modalhide')">
           Close
           <v-chip
