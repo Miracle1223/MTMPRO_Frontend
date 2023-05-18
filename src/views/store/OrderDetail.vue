@@ -1333,7 +1333,7 @@ export default {
     async handleReviewed() {
       this.setLoading(true);
       const customerId = this.ongoingCustomer.id;
-      await this.fetchCustomer({ customerId });
+      await this.fetchCustomerWithNoLoading({ customerId });
       await this.fetchGarmentType();
       // await this.fetchOrders();
       await this.fetchGarmentCards();

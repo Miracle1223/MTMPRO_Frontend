@@ -2428,15 +2428,15 @@ export default {
             this.garment.garmentStatus === "locked"
           ) {
             el.value = getParsedJson(el.value);
-            // const selectedArray = [];
-            // el.value.forEach((element) => {
-            //   const selectedVal = element.split("->");
-            //   selectedArray.push({
-            //     value: selectedVal ? selectedVal[0] : "",
-            //     mfCode: selectedVal[1] ? selectedVal[1] : "",
-            //   });
-            // });
-            // el.value = selectedArray;
+            const selectedArray = [];
+            el.value.forEach((element) => {
+              const selectedVal = (element || "").split("->");
+              selectedArray.push({
+                value: selectedVal ? selectedVal[0] : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              });
+            });
+            el.value = selectedArray;
           }
           const typeOF = typeof el.value;
           if (

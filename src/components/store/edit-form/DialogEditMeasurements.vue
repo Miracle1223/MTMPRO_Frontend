@@ -1584,7 +1584,6 @@ export default {
       // }
     },
     selectedTemplate(param, index) {
-      // debugger;
       setTimeout(() => {
         this.$refs.dialogapplytemplate.open(param);
       }, 0);
@@ -2290,6 +2289,9 @@ export default {
           }
         }
         cf.form = cf.form.filter((el) => !el.tryonSizeField);
+        vm.tryonSizeFields = vm.tryonSizeFields.filter(
+          (el) => el !== tryonSizeField
+        );
         vm.saveData();
         vm.$forceUpdate();
       } catch (error) {
