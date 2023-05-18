@@ -92,9 +92,7 @@
         <v-card-text class="pt-0">
           <v-row class="mb-2">
             <!-- Field Name -->
-            <v-col
-              class="col-12"
-              :class="field.inputType == 'SECTION' ? 'col-md-12' : 'col-md-7'"
+            <v-col class="col-12 col-md-7"
               ><form autocomplete="off">
                 <v-text-field
                   ref="firstField"
@@ -114,7 +112,7 @@
               </form>
             </v-col>
             <!-- manufacturer code for field -->
-            <v-col class="col-12 col-md-5" v-if="field.inputType != 'SECTION'">
+            <v-col class="col-12 col-md-5">
               <form autocomplete="off">
                 <v-text-field
                   @keydown.enter.prevent

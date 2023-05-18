@@ -622,7 +622,7 @@ const filters = {
       return "";
     }
     const a = getValues(value);
-    const sum = +a[0] + +a[1];
+    const sum = (+a[0] + +a[1]).toFixed(2);
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
   },
@@ -651,7 +651,7 @@ const filters = {
     if (!a[1]) {
       a[1] = 0;
     }
-    const sum = +a[0] + +a[1];
+    const sum = (+a[0] + +a[1]).toFixed(2);
     const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
     return `
       <div class="d-flex justify-space-between">
@@ -1445,6 +1445,111 @@ const alterationActions = [
   },
 ];
 
+const getNumericConv = (v, manuData) => {
+  if (isNullish(v) || v === "") {
+    return v;
+  }
+  if (!manuData) {
+    return v;
+  }
+  const { unit, targetUnit } = manuData;
+  if (unit == targetUnit) {
+    return v;
+  }
+  if (unit == 0) {
+    return (v * 2.54).toFixed(2);
+  } else {
+    return (v * 0.393701).toFixed(2);
+  }
+};
+
+const getNumericAllowanceConv = (v, manuData) => {
+  if (isNullish(v) || v === "" || v === "#") {
+    return v;
+  }
+  if (!manuData) {
+    return v;
+  }
+  const { unit, targetUnit } = manuData;
+  let [first, second] = getValues(v);
+
+  if (unit == targetUnit) {
+    return v;
+  }
+  if (unit == 0) {
+    if (first) {
+      first = (first * 2.54).toFixed(2);
+    }
+    if (second) {
+      second = (second * 2.54).toFixed(2);
+    }
+  } else {
+    if (first) {
+      first = (first * 0.393701).toFixed(2);
+    }
+    if (second) {
+      second = (second * 0.393701).toFixed(2);
+    }
+  }
+  return `${first}#${second}`;
+};
+
+const getTryonSizeConv = (v, manuData) => {
+  if (isNullish(v) || v === "" || v === "#") {
+    return v;
+  }
+  if (!manuData) {
+    return v;
+  }
+  const { unit, targetUnit } = manuData;
+  let [first, second] = getValues(v);
+
+  if (unit == targetUnit) {
+    return v;
+  }
+  if (unit == 0) {
+    if (first) {
+      first = (first * 2.54).toFixed(2);
+    }
+    if (second) {
+      second = (second * 2.54).toFixed(2);
+    }
+  } else {
+    if (first) {
+      first = (first * 0.393701).toFixed(2);
+    }
+    if (second) {
+      second = (second * 0.393701).toFixed(2);
+    }
+  }
+  return `${first}#${second}`;
+};
+
+const getAlterationConv = (v, manuData) => {
+  if (isNullish(v) || v === "" || v === "#") {
+    return v;
+  }
+  if (!manuData) {
+    return v;
+  }
+  const { unit, targetUnit } = manuData;
+  let [first, second] = getValues(v);
+
+  if (unit == targetUnit) {
+    return v;
+  }
+  if (unit == 0) {
+    if (second) {
+      second = (second * 2.54).toFixed(2);
+    }
+  } else {
+    if (second) {
+      second = (second * 0.393701).toFixed(2);
+    }
+  }
+  return `${first}#${second}`;
+};
+
 export {
   checkLastSectionField,
   convertMeasurementTemplates,
@@ -1485,4 +1590,8 @@ export {
   PREFIX_CLOUDINARY,
   SECOND_FABRIC,
   LONG_TAP_TIMEOUT,
+  getNumericConv,
+  getNumericAllowanceConv,
+  getTryonSizeConv,
+  getAlterationConv,
 };

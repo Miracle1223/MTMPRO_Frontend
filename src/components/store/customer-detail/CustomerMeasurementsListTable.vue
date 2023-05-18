@@ -374,7 +374,7 @@ export default {
             vm.loadingEMModal = false;
           }
           if (!bLinked) {
-            vm.$refs.addMeasurementsModal.open();
+            vm.$refs.addMeasurementsModal.open(true, manuIds[0]);
           }
         }
       } catch (error) {
