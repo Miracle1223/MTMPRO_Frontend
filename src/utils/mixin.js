@@ -72,6 +72,13 @@ export default {
     checkValueChanged() {
       const item = this.item ? this.item : null;
       const typeOfInitialVal = typeof this.initialVal;
+      if (
+        item &&
+        item.inputType === "SINGLE_SELECT" &&
+        this.item.selected !== this.initialVal
+      ) {
+        return true;
+      }
       if (item && this.item.selected !== undefined) {
         if (
           typeOfInitialVal === "string" &&
