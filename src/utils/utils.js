@@ -118,7 +118,8 @@ const convertMeasurementTemplates = (templates) => {
 const checkCondition = (curField, obj) => {
   const index =
     curField.selectedItem ||
-    (curField.inputType != "MULTI_SELECT" && curField.value);
+    (curField.inputType != "MULTI_SELECT" && curField.value) ||
+    (curField.inputType == "MULTI_SELECT" && curField.value);
   if (curField.inputType == "BOOLEAN") {
     const value = index == "true" || index == true ? "Yes" : "No";
     if (obj.isChosen == 2 && !value) {
