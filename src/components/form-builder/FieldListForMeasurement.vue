@@ -1172,7 +1172,7 @@ export default {
   }
 }
 .slide-element {
-  overflow: hidden;
+  // overflow: hidden;
   transition: max-height 500ms ease;
   max-height: 0px;
   transition-delay: 0.7s;
