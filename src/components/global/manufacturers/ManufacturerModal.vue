@@ -78,7 +78,47 @@
           >
             <v-radio :value="1" label="User decides" color="black"></v-radio>
             <v-radio :value="2" label="Inches" color="black"></v-radio>
+            <v-fade-transition>
+              <v-radio-group
+                v-if="form.isUserOption == 2"
+                v-model="form.targetHeightUnit"
+                dense
+                hide-details
+                class="mb-4 ml-3 mt-0"
+              >
+                <v-radio
+                  :value="0"
+                  label="Feet and Inches (5' 11&quot;)"
+                  color="black"
+                ></v-radio>
+                <v-radio
+                  :value="1"
+                  label='Total Inches (142")'
+                  color="black"
+                ></v-radio>
+              </v-radio-group>
+            </v-fade-transition>
             <v-radio :value="3" label="Centimeters" color="black"></v-radio>
+            <v-fade-transition>
+              <v-radio-group
+                v-if="form.isUserOption == 3"
+                v-model="form.targetHeightUnit"
+                dense
+                hide-details
+                class="mb-4 ml-3 mt-0"
+              >
+                <v-radio
+                  :value="0"
+                  label="Meters (1.8)"
+                  color="black"
+                ></v-radio>
+                <v-radio
+                  :value="1"
+                  label="Centimeters (180)"
+                  color="black"
+                ></v-radio>
+              </v-radio-group>
+            </v-fade-transition>
           </v-radio-group>
         </v-form>
         <v-card-actions>
@@ -105,6 +145,7 @@ const defaultForm = Object.freeze({
   isGlobal: true,
   storeId: [],
   isUserOption: 1,
+  targetHeightUnit: 0,
 });
 export default {
   props: {
@@ -197,6 +238,7 @@ export default {
           storeId: null,
           isGlobal: vm.form.isGlobal,
           isUserOption: vm.form.isUserOption,
+          targetHeightUnit: vm.form.targetHeightUnit,
         };
         if (this.fixedMail) {
           formData["email"] = this.fixedMail;
@@ -265,6 +307,7 @@ export default {
             formData["manuStoresIds"] = this.form.storeId;
           }
           formData["isUserOption"] = this.form.isUserOption;
+          formData["targetHeightUnit"] = this.form.targetHeightUnit;
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();

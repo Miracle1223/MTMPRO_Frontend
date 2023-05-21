@@ -1005,6 +1005,7 @@
 </template>
 
 <script>
+import EditDesignHeightField from "@/components/store/edit-form/child-fields/HeightField.vue";
 import EditDesignSelectField from "@/components/store/edit-form/child-fields/SelectSingle.vue";
 import EditDesignMultipleSelectField from "@/components/store/edit-form/child-fields/SelectMulti.vue";
 import EditDesignSingleLineTextField from "@/components/store/edit-form/child-fields/TextSingleLine.vue";
@@ -1077,6 +1078,7 @@ export default {
     },
   },
   components: {
+    EditDesignHeightField,
     EditDesignSelectField,
     EditDesignMultipleSelectField,
     EditDesignSingleLineTextField,
@@ -1822,40 +1824,47 @@ export default {
     setComponent() {
       this.showComponent = false;
       this.search = "";
-      switch (this.selectedChildElement.inputType) {
-        case "BOOLEAN":
-          this.isComponent = "EditDesignSelectBoolean";
-          break;
-        case "MULTI_SELECT":
-          this.isComponent = "EditDesignMultipleSelectField";
-          break;
-        case "SINGLE_SELECT":
-          this.isComponent = "EditDesignSelectField";
-          break;
-        case "TEXT":
-          this.isComponent = "EditDesignTextArea";
-          break;
-        case "ALPHA_NUM":
-          this.isComponent = "EditDesignSingleLineTextField";
-          break;
-        case "IMAGE":
-          this.isComponent = "EditDesignUploadPhoto";
-          break;
-        case "NUMERIC":
-          this.isComponent = "EditDesignSelectNumeric";
-          break;
-        case "NUMERIC_ALLOWANCE":
-          this.isComponent = "EditDesignSelectNumericAllowance";
-          break;
-        case "TRY_ON_ADJUSTMENT":
-          this.isComponent = "EditDesignSelectNumericTryOn";
-          break;
-        case "ALTERATION_TYPE":
-          this.isComponent = "EditDesignAlterationField";
-          break;
-        default:
-          this.isComponent = null;
-          break;
+      if (
+        this.selectedChildElement.bookendType === "BOOKEND_MEASUREMENT_TOP" &&
+        this.selectedChildElement.name === "Height"
+      ) {
+        this.isComponent = "EditDesignHeightField";
+      } else {
+        switch (this.selectedChildElement.inputType) {
+          case "BOOLEAN":
+            this.isComponent = "EditDesignSelectBoolean";
+            break;
+          case "MULTI_SELECT":
+            this.isComponent = "EditDesignMultipleSelectField";
+            break;
+          case "SINGLE_SELECT":
+            this.isComponent = "EditDesignSelectField";
+            break;
+          case "TEXT":
+            this.isComponent = "EditDesignTextArea";
+            break;
+          case "ALPHA_NUM":
+            this.isComponent = "EditDesignSingleLineTextField";
+            break;
+          case "IMAGE":
+            this.isComponent = "EditDesignUploadPhoto";
+            break;
+          case "NUMERIC":
+            this.isComponent = "EditDesignSelectNumeric";
+            break;
+          case "NUMERIC_ALLOWANCE":
+            this.isComponent = "EditDesignSelectNumericAllowance";
+            break;
+          case "TRY_ON_ADJUSTMENT":
+            this.isComponent = "EditDesignSelectNumericTryOn";
+            break;
+          case "ALTERATION_TYPE":
+            this.isComponent = "EditDesignAlterationField";
+            break;
+          default:
+            this.isComponent = null;
+            break;
+        }
       }
       setTimeout(() => {
         this.showComponent = true;

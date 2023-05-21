@@ -95,7 +95,7 @@
         </div>
       </v-card-text>
       <!-- Conversion Options -->
-      <!-- <v-divider></v-divider>
+      <v-divider></v-divider>
       <v-card-title class="pt-8">Units and Conversion</v-card-title>
       <v-card-text class="pt-0 mb-4">
         <div class="pb-6">
@@ -129,14 +129,21 @@
               hide-details
               class="pt-0 mt-2"
             >
-              <v-radio
-                :value="0"
-                label="Feet and Inches (5' 11&quot;)"
-                color="black"
-              >
-              </v-radio>
-              <v-radio :value="1" label='Total Inches (142")' color="black">
-              </v-radio>
+              <template v-if="!manufacturer.unit">
+                <v-radio
+                  :value="0"
+                  label="Feet and Inches (5' 11&quot;)"
+                  color="black"
+                ></v-radio>
+                <v-radio :value="1" label='Total Inches (142")' color="black">
+                </v-radio>
+              </template>
+              <template v-else>
+                <v-radio :value="0" label="Meters (1.8)" color="black">
+                </v-radio>
+                <v-radio :value="1" label="Centimeters (180)" color="black">
+                </v-radio>
+              </template>
             </v-radio-group>
           </div>
 
@@ -176,10 +183,21 @@
                 hide-details
                 class="pt-0 mt-2"
               >
-                <v-radio :value="0" label="Meters (1.8)" color="black">
-                </v-radio>
-                <v-radio :value="1" label="Centimeters (180)" color="black">
-                </v-radio>
+                <template v-if="!manufacturer.targetUnit">
+                  <v-radio
+                    :value="0"
+                    label="Feet and Inches (5' 11&quot;)"
+                    color="black"
+                  ></v-radio>
+                  <v-radio :value="1" label='Total Inches (142")' color="black">
+                  </v-radio>
+                </template>
+                <template v-else>
+                  <v-radio :value="0" label="Meters (1.8)" color="black">
+                  </v-radio>
+                  <v-radio :value="1" label="Centimeters (180)" color="black">
+                  </v-radio>
+                </template>
               </v-radio-group>
             </v-card>
           </div>
@@ -198,13 +216,19 @@
           </v-icon>
           <span
             :class="
-              manufacturer.unit !== manufacturer.targetUnit
+              manufacturer.unit !== manufacturer.targetUnit ||
+              manufacturer.heightUnit !== manufacturer.targetHeightUnit
                 ? 'blue--text text--darken-1'
                 : ''
             "
           >
             Unit conversion is
-            <span v-if="manufacturer.unit !== manufacturer.targetUnit">
+            <span
+              v-if="
+                manufacturer.unit !== manufacturer.targetUnit ||
+                manufacturer.heightUnit !== manufacturer.targetHeightUnit
+              "
+            >
               on
             </span>
             <span v-else>off</span>.
@@ -220,7 +244,7 @@
             Save
           </v-btn>
         </div>
-      </v-card-text> -->
+      </v-card-text>
     </div>
   </v-card>
 </template>
