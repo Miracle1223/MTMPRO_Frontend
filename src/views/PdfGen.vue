@@ -434,7 +434,7 @@
                       class="field-value"
                       v-else-if="item.inputType == 'FIXED_VALUE'"
                     >
-                      {{ item.value }}
+                      {{ item.hint || item.value }}
                       <span v-show="item.extraMfCode" class="mfCode">
                         {{ item.extraMfCode }}
                       </span>
@@ -878,7 +878,7 @@
                       class="field-value"
                       v-else-if="item.inputType == 'FIXED_VALUE'"
                     >
-                      {{ item.value }}
+                      {{ item.hint || item.value }}
                       <span v-show="item.extraMfCode" class="mfCode">
                         {{ item.extraMfCode }}
                       </span>
@@ -1691,7 +1691,7 @@
                         class="field-value"
                         v-else-if="item.inputType == 'FIXED_VALUE'"
                       >
-                        {{ item.value }}
+                        {{ item.hint || item.value }}
                         <span v-show="item.extraMfCode" class="mfCode">
                           {{ item.extraMfCode }}
                         </span>
