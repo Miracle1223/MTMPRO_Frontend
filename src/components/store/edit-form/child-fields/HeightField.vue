@@ -154,6 +154,10 @@ export default {
       type: Number,
       default: 0,
     },
+    heightUnit: {
+      type: Number,
+      default: 0,
+    },
   },
   data() {
     return {
@@ -166,6 +170,7 @@ export default {
     };
   },
   mounted() {
+    console.log(this.measurementUnit, this.heightUnit);
     this.setDefault();
   },
   beforeDestroy() {

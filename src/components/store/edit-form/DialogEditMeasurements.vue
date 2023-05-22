@@ -948,6 +948,7 @@
                     :isIos="isIos"
                     :bTemplate="templateMode"
                     :measurementUnit="measurementUnit(selectedChildElement)"
+                    :heightUnit="heightUnit(selectedChildElement)"
                   />
                 </v-fade-transition>
               </v-card-text>
@@ -2333,6 +2334,28 @@ export default {
         return 0;
       }
       return data.unit;
+    },
+    heightUnit(curItem) {
+      const headerItem = this.childFields.find((el) => {
+        if (el.form.indexOf(curItem) >= 0) {
+          return true;
+        }
+        return false;
+      });
+      if (
+        !headerItem ||
+        !headerItem.manufacturer ||
+        !headerItem.manufacturer.id
+      ) {
+        return 0;
+      }
+      const data = this.manufacturerData.find(
+        (el) => el.manuId === headerItem.manufacturer.id
+      );
+      if (!data) {
+        return 0;
+      }
+      return data.heightUnit;
     },
   },
   filters,
