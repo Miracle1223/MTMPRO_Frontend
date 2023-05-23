@@ -119,32 +119,34 @@
               <v-radio :value="1" label="Centimeters" color="black"> </v-radio>
             </v-radio-group>
 
-            <v-card-text
-              class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-              >Enter height format as</v-card-text
-            >
-            <v-radio-group
-              v-model="manufacturer.heightUnit"
-              dense
-              hide-details
-              class="pt-0 mt-2"
-            >
-              <template v-if="!manufacturer.unit">
-                <v-radio
-                  :value="0"
-                  label="Feet and Inches (5' 11&quot;)"
-                  color="black"
-                ></v-radio>
-                <v-radio :value="1" label='Total Inches (142")' color="black">
-                </v-radio>
-              </template>
-              <template v-else>
-                <v-radio :value="0" label="Meters (1.8)" color="black">
-                </v-radio>
-                <v-radio :value="1" label="Centimeters (180)" color="black">
-                </v-radio>
-              </template>
-            </v-radio-group>
+            <template v-if="manufacturer.unit == 0">
+              <v-card-text
+                class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+                >Enter height format as</v-card-text
+              >
+              <v-radio-group
+                v-model="manufacturer.heightUnit"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
+                <template v-if="!manufacturer.unit">
+                  <v-radio
+                    :value="0"
+                    label="Feet and Inches (5' 11&quot;)"
+                    color="black"
+                  ></v-radio>
+                  <v-radio :value="1" label='Total Inches (142")' color="black">
+                  </v-radio>
+                </template>
+                <template v-else>
+                  <v-radio :value="0" label="Meters (1.8)" color="black">
+                  </v-radio>
+                  <v-radio :value="1" label="Centimeters (180)" color="black">
+                  </v-radio>
+                </template>
+              </v-radio-group>
+            </template>
           </div>
 
           <div class="d-flex flex-column relative">
@@ -172,33 +174,38 @@
                 <v-radio :value="1" label="Centimeters" color="black">
                 </v-radio>
               </v-radio-group>
-              <v-card-text
-                class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-                >Order height format as</v-card-text
-              >
-              <v-radio-group
-                v-model="manufacturer.targetHeightUnit"
-                :disabled="manufacturer.isUserOption != 1"
-                dense
-                hide-details
-                class="pt-0 mt-2"
-              >
-                <template v-if="!manufacturer.targetUnit">
-                  <v-radio
-                    :value="0"
-                    label="Feet and Inches (5' 11&quot;)"
-                    color="black"
-                  ></v-radio>
-                  <v-radio :value="1" label='Total Inches (142")' color="black">
-                  </v-radio>
-                </template>
-                <template v-else>
-                  <v-radio :value="0" label="Meters (1.8)" color="black">
-                  </v-radio>
-                  <v-radio :value="1" label="Centimeters (180)" color="black">
-                  </v-radio>
-                </template>
-              </v-radio-group>
+              <template v-if="manufacturer.targetUnit == 0">
+                <v-card-text
+                  class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+                  >Order height format as</v-card-text
+                >
+                <v-radio-group
+                  v-model="manufacturer.targetHeightUnit"
+                  :disabled="manufacturer.isUserOption != 1"
+                  dense
+                  hide-details
+                  class="pt-0 mt-2"
+                >
+                  <template v-if="!manufacturer.targetUnit">
+                    <v-radio
+                      :value="0"
+                      label="Feet and Inches (5' 11&quot;)"
+                      color="black"
+                    ></v-radio>
+                    <v-radio
+                      :value="1"
+                      label='Total Inches (142")'
+                      color="black"
+                    ></v-radio>
+                  </template>
+                  <template v-else>
+                    <v-radio :value="0" label="Meters (1.8)" color="black">
+                    </v-radio>
+                    <v-radio :value="1" label="Centimeters (180)" color="black">
+                    </v-radio>
+                  </template>
+                </v-radio-group>
+              </template>
             </v-card>
           </div>
         </div>
@@ -217,7 +224,8 @@
           <span
             :class="
               manufacturer.unit !== manufacturer.targetUnit ||
-              manufacturer.heightUnit !== manufacturer.targetHeightUnit
+              (manufacturer.unit == 0 &&
+                manufacturer.heightUnit !== manufacturer.targetHeightUnit)
                 ? 'blue--text text--darken-1'
                 : ''
             "
@@ -226,7 +234,8 @@
             <span
               v-if="
                 manufacturer.unit !== manufacturer.targetUnit ||
-                manufacturer.heightUnit !== manufacturer.targetHeightUnit
+                (manufacturer.unit == 0 &&
+                  manufacturer.heightUnit !== manufacturer.targetHeightUnit)
               "
             >
               on
@@ -432,6 +441,11 @@ export default {
   },
   computed: {
     ...mapGetters({ storeId: "storeId" }),
+  },
+  watch: {
+    "manufacturer.unit"() {
+      // alert();
+    },
   },
 };
 </script>

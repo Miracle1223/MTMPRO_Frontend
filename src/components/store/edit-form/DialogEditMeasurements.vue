@@ -1714,7 +1714,7 @@ export default {
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
-    open(showManuCode = true, manuId) {
+    async open(showManuCode = true, manuId) {
       this.isOpen = true;
       this.dataChanged = false;
       this.enableDeviation = false;
@@ -1744,7 +1744,7 @@ export default {
         } else {
           manuIds.push(manuId);
         }
-        this.getShowManuCode(manuIds);
+        await this.getShowManuCode(manuIds);
       }
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
@@ -1773,7 +1773,8 @@ export default {
     },
     nextItem() {
       if (
-        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        (this.isComponent == "EditDesignSelectNumericAllowance" ||
+          this.isComponent == "EditDesignHeightField") &&
         this.$refs.curComponent &&
         this.$refs.curComponent.next &&
         !this.$refs.curComponent.next()
@@ -1796,7 +1797,8 @@ export default {
     },
     previousItem() {
       if (
-        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        (this.isComponent == "EditDesignSelectNumericAllowance" ||
+          this.isComponent == "EditDesignHeightField") &&
         this.$refs.curComponent &&
         this.$refs.curComponent.prev &&
         !this.$refs.curComponent.prev()
@@ -2321,15 +2323,13 @@ export default {
         return false;
       });
       if (
-        !headerItem ||
-        !headerItem.manufacturer ||
-        !headerItem.manufacturer.id
+        !this.manuId &&
+        (!headerItem || !headerItem.manufacturer || !headerItem.manufacturer.id)
       ) {
         return 0;
       }
-      const data = this.manufacturerData.find(
-        (el) => el.manuId === headerItem.manufacturer.id
-      );
+      let manuId = headerItem.manufacturer.id || this.manuId;
+      const data = this.manufacturerData.find((el) => el.manuId === manuId);
       if (!data) {
         return 0;
       }
@@ -2343,15 +2343,13 @@ export default {
         return false;
       });
       if (
-        !headerItem ||
-        !headerItem.manufacturer ||
-        !headerItem.manufacturer.id
+        !this.manuId &&
+        (!headerItem || !headerItem.manufacturer || !headerItem.manufacturer.id)
       ) {
         return 0;
       }
-      const data = this.manufacturerData.find(
-        (el) => el.manuId === headerItem.manufacturer.id
-      );
+      let manuId = headerItem.manufacturer.id || this.manuId;
+      const data = this.manufacturerData.find((el) => el.manuId === manuId);
       if (!data) {
         return 0;
       }

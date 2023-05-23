@@ -7,6 +7,7 @@
     >
       <form autocomplete="off">
         <v-text-field
+          v-if="heightUnit == 1 || measurementUnit == 1"
           ref="textField"
           autofocus
           spellcheck="false"
@@ -20,65 +21,71 @@
           :class="isIos ? 'v-input--is-focused' : ''"
           inputmode="decimal"
           pattern="[0-9]*"
-          @blur="setFocus"
+          @focus="setFocus"
           virtualkeyboardpolicy="manual"
           :readonly="isIos"
-          suffix="inches"
+          :suffix="suffix"
         />
-        <v-btn
-          style="position: absolute; right: 0; margin-top: -42px"
-          text
-          class="link-button"
-          @click="checkLinked"
-          v-if="isLinkedField && !bTemplate"
-          :disabled="!numeric"
-          large
-          :color="applied ? 'success' : ''"
-        >
-          <span v-if="applied">Applied</span>
-          <span v-else>Apply Connection</span>
-          <v-icon v-if="applied" size="24" right
-            >mdi-checkbox-multiple-marked</v-icon
-          >
-          <v-icon v-else size="26" right>mdi-link-box-variant</v-icon>
-        </v-btn>
-        <!-- <v-btn
-          icon
-          depressed
-          class="my-1"
-          @click="handleClickMinus"
-          tabindex="5"
-          outlined
-        >
-          <v-icon>mdi-minus</v-icon>
-        </v-btn>
-        <v-btn
-          icon
-          depressed
-          class="ml-2 my-1"
-          @click="handleClickPlus"
-          tabindex="6"
-          outlined
-        >
-          <v-icon>mdi-plus</v-icon>
-        </v-btn> -->
-        <!-- <v-btn
-          icon
-          depressed
-          class="ml-2 my-1"
-          @click="focus"
-          tabindex="6"
-          outlined
-        >
-          Focus
-        </v-btn> -->
+        <template v-else>
+          <div class="d-flex height-input-group">
+            <v-text-field
+              ref="textField1"
+              autofocus
+              spellcheck="false"
+              v-on:keydown.enter.prevent
+              v-model="feet"
+              v-on:keypress="isNumber($event)"
+              solo
+              flat
+              hide-details
+              class="col input-border show-focus"
+              :class="
+                isIos && curInput == $refs.textField1
+                  ? 'v-input--is-focused'
+                  : ''
+              "
+              inputmode="decimal"
+              pattern="[0-9]*"
+              @focus="curInput = $refs.textField1"
+              virtualkeyboardpolicy="manual"
+              :readonly="isIos"
+              suffix="ft"
+            />
+            <v-text-field
+              ref="textField2"
+              spellcheck="false"
+              v-on:keydown.enter.prevent
+              v-model="inches"
+              v-on:keypress="isNumber($event, true)"
+              solo
+              flat
+              hide-details
+              class="col input-border show-focus"
+              :class="
+                isIos && curInput == $refs.textField2
+                  ? 'v-input--is-focused'
+                  : ''
+              "
+              inputmode="decimal"
+              pattern="[0-9]*"
+              @focus="curInput = $refs.textField2"
+              virtualkeyboardpolicy="manual"
+              :readonly="isIos"
+              suffix="in"
+            />
+          </div>
+        </template>
+        <div v-if="previousData" class="mt-2">
+          Previous measurement {{ previousData }}
+        </div>
       </form>
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad
         ref="keypad"
-        :measurementUnit="measurementUnit"
+        :measurementUnit="1"
+        :showDecimal="true"
         @key-pressed="handleKeyPad"
       />
     </div>
@@ -94,26 +101,18 @@
         Clear</v-btn
       >
     </div> -->
-    <overwrite-modal
-      ref="overwriteModal"
-      @apply-to-empty="applyToEmpty"
-      @overwrite="applyToLinked"
-      :items="fields"
-    ></overwrite-modal>
   </div>
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
-import { formatFabricLengthForAttrs, fractions } from "@/utils/utils";
+import { fractions, SEP_HEIGHT } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
 
 export default {
   name: "EditDesignHeightField",
   components: {
-    OverwriteModal,
     Keypad,
   },
   mixins: [mixin],
@@ -167,25 +166,26 @@ export default {
       applied: false,
       applying: false,
       fields: [],
+      feet: "",
+      inches: "",
+      curInput: null,
     };
   },
   mounted() {
-    console.log(this.measurementUnit, this.heightUnit);
     this.setDefault();
-  },
-  beforeDestroy() {
-    if (
-      this.bAutoLink &&
-      this.initialVal != this.numeric &&
-      !this.applied &&
-      this.numeric
-    ) {
-      this.applyToEmpty(true);
-    }
   },
   watch: {
     numeric() {
       this.update();
+    },
+    feet() {
+      this.numeric = this.feet * 12 + +this.inches;
+    },
+    inches() {
+      this.numeric = this.feet * 12 + +this.inches;
+    },
+    measurementUnit() {
+      this.setDefault();
     },
   },
   computed: {
@@ -195,6 +195,30 @@ export default {
         return data.fields.some((f) => f.field.id == this.item.id);
       });
     },
+    previousData() {
+      const str = this.item.selected || "";
+      return str.split(SEP_HEIGHT)[0] || "";
+    },
+    curHeightData() {
+      const str = this.item.selected || "";
+      const num = str.split(SEP_HEIGHT)[1] || "";
+      return (+num).toFixed(0);
+    },
+    curHeightDataCentimeters() {
+      const str = this.item.selected || "";
+      const num = str.split(SEP_HEIGHT)[1] || "";
+      return (num * 2.54).toFixed(0);
+    },
+    suffix() {
+      if (this.measurementUnit == 1) {
+        return "cm";
+      } else {
+        return "total inches";
+      }
+    },
+    // showDecimal() {
+    //   return this.measurementUnit == 1 && this.heightUnit == 0;
+    // },
   },
   methods: {
     setFocus(e) {
@@ -210,206 +234,98 @@ export default {
     //     activeEl.focus();
     //   }, 0);
     // },
-    isNumber(evt) {
+    isNumber(evt, inches = false) {
       if (this._isDestroyed) {
         return;
       }
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
-      if (
-        charCode > 31 &&
-        (charCode < 48 || charCode > 57) &&
-        charCode !== 46 &&
-        charCode !== 45
-      ) {
+      if (charCode > 31 && (charCode < 48 || charCode > 57)) {
         evt.preventDefault();
       } else {
+        if (inches) {
+          const num = +this.inches * 10 + (charCode - 48);
+          if (num > 11) {
+            evt.preventDefault();
+            return;
+          }
+        }
         return true;
       }
     },
     update() {
       let updatedVal = this.item;
-      updatedVal["selected"] = this.numeric;
+      if (this.measurementUnit) {
+        updatedVal["selected"] = `${this.previousData}${SEP_HEIGHT}${(
+          this.numeric * 0.393701
+        ).toFixed(3)}`;
+      } else {
+        updatedVal["selected"] = `${this.previousData}${SEP_HEIGHT}${(+this
+          .numeric).toFixed(3)}`;
+      }
       this.$emit("update", updatedVal);
     },
     setDefault() {
       if (Object.keys(this.item).length) {
-        this.numeric = this.item.selected;
-        this.initialVal = this.item.selected ? this.item.selected : -1;
-      }
-    },
-    handleClickMinus() {
-      this.numeric = formatFabricLengthForAttrs(this.numeric, true);
-    },
-    handleClickPlus() {
-      this.numeric = formatFabricLengthForAttrs(this.numeric, false);
-    },
-    async checkLinked() {
-      const vm = this;
-      if (vm.applying) {
-        return;
-      }
-
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
-          return linkedField;
-        });
-        if (!linked || !linkedField) {
-          return;
-        }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.numeric,
-          gtfsId: vm.item.gtfsId,
-          customerId: vm.ongoingCustomer.id,
-        };
-        const resp = await vm.$http.post("/linked-measurement/check", {
-          payload,
-        });
-        resp.data.forEach((item) => {
-          const manu = item.field.parentManufacturer;
-          if (manu.displayName && manu.displayName.length) {
-            manu.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                item["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
-          } else {
-            item["showName"] = manu.name;
-          }
-          if (!item.showName) {
-            item.showName = manu.name;
-          }
-          item.garmentType = item.field.parentGarmentType.name;
-          item.fieldName = item.field.name;
-        });
-        vm.fields = resp.data;
-
-        if (vm.fields.length) {
-          vm.$refs.overwriteModal.open();
+        if (this.measurementUnit) {
+          this.numeric = this.curHeightDataCentimeters;
         } else {
-          vm.applyToLinked();
+          this.numeric = this.curHeightData;
+          if (!this.measurementUnit && !this.heightUnit) {
+            this.feet = Math.floor(this.curHeightData / 12);
+            this.inches = this.curHeightData % 12;
+          }
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        this.initialVal = this.item.selected ? this.item.selected : "";
       }
-    },
-    async applyToLinked() {
-      const vm = this;
-      if (vm.applying) {
-        return;
-      }
-      vm.applying = true;
-
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
-          return linkedField;
-        });
-        if (!linked || !linkedField) {
-          vm.applying = false;
-          return;
-        }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.numeric,
-          customerId: vm.ongoingCustomer.id,
-        };
-        await vm.$http.post("/linked-measurement/apply", { payload });
-        vm.$emit("linked-applied");
-        const obj = {
-          message: "Link successfully applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.applied = true;
-        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.applying = false;
-    },
-    async applyToEmpty(bAutoLink = false) {
-      const vm = this;
-      if (vm.applying) {
-        return;
-      }
-      vm.applying = true;
-
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
-          return linkedField;
-        });
-        if (!linked || !linkedField) {
-          vm.applying = false;
-          return;
-        }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.numeric,
-          customerId: vm.ongoingCustomer.id,
-          bAutoLink,
-        };
-        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
-        if (vm._isDestroyed) {
-          vm.$listeners["linked-applied"]();
-        } else {
-          vm.$emit("linked-applied");
-        }
-        const obj = {
-          message: "Link successfully applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.applied = true;
-        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.applying = false;
     },
     handleKeyPad(key) {
-      if (key == "enter") {
-        this.$emit("next");
-      } else if (key == -1) {
-        if (this.numeric) {
-          this.numeric = this.numeric.slice(0, this.numeric.length - 1);
+      if (this.$refs.textField1 && this.$refs.textField2) {
+        let numeric = "";
+        if (this.curInput == this.$refs.textField1) {
+          numeric = this.feet;
+        } else if (this.curInput == this.$refs.textField2) {
+          numeric = this.inches;
         }
-      } else if (typeof key == "string") {
-        if (this.numeric) {
-          this.numeric += key;
-        } else {
-          this.numeric = key;
+        if (key == "enter") {
+          this.$emit("next");
+        } else if (key == -1) {
+          if (numeric) {
+            numeric = `${numeric}`.slice(0, `${numeric}`.length - 1);
+          }
+        } else if (typeof key == "string") {
+          if (numeric) {
+            numeric += key;
+          } else {
+            numeric = key;
+          }
+        } else if (typeof key == "number") {
+          numeric = this.changeFloat1(numeric, key);
         }
-      } else if (typeof key == "number") {
-        this.changeFloat(key);
+        if (this.curInput == this.$refs.textField1) {
+          this.feet = numeric;
+        } else if (this.curInput == this.$refs.textField2 && numeric < 12) {
+          this.inches = numeric;
+        }
+      } else {
+        if (key == "enter") {
+          this.$emit("next");
+        } else if (key == -1) {
+          if (this.numeric) {
+            this.numeric = `${this.numeric}`.slice(
+              0,
+              `${this.numeric}`.length - 1
+            );
+          }
+        } else if (typeof key == "string") {
+          if (this.numeric) {
+            this.numeric += key;
+          } else {
+            this.numeric = key;
+          }
+        } else if (typeof key == "number") {
+          this.changeFloat(key);
+        }
       }
     },
     changeFloat(key) {
@@ -425,9 +341,54 @@ export default {
         this.numeric = fractions[key];
       }
     },
+    changeFloat1(numeric, key) {
+      if (numeric) {
+        let pos = `${numeric}`.indexOf(".");
+        if (pos != -1) {
+          numeric = `${numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+        } else {
+          numeric += `${fractions[key]}`.slice(1);
+        }
+      } else {
+        numeric = fractions[key];
+      }
+      return numeric;
+    },
+    next() {
+      if (this.$refs.textField) {
+        return true;
+      }
+      if (this.curInput == this.$refs.textField2) {
+        return true;
+      }
+      if (this.curInput == this.$refs.textField1) {
+        this.$nextTick(() => {
+          this.$refs.textField2.$refs.input.focus();
+        });
+      }
+      return false;
+    },
+    prev() {
+      if (this.$refs.textField) {
+        return true;
+      }
+      if (this.curInput == this.$refs.textField1) {
+        return true;
+      }
+      if (this.curInput == this.$refs.textField2) {
+        this.$nextTick(() => {
+          this.$refs.textField1.$refs.input.focus();
+        });
+      }
+      return false;
+    },
   },
 };
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
-<style lang="css"></style>
+<style lang="scss" scoped>
+.height-input-group {
+  gap: 20%;
+}
+</style>
