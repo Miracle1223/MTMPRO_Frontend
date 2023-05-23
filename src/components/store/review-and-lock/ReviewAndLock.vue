@@ -773,7 +773,7 @@ export default {
       this.lastLockedMeasurementFields = [];
       this.manufacturerData = null;
 
-      // this.getUserOption();
+      this.getUserOption();
       this.fetchLastMeasurement();
       if (this.garment.form && this.garment.form.manufacturer) {
         await this.getManufacturerData(this.garment.form.manufacturer.id);

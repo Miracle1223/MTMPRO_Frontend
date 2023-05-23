@@ -164,11 +164,14 @@ export default {
       type: Number,
       default: 0,
     },
+    showDecimal: {
+      type: Boolean,
+      default: true,
+    },
   },
   data() {
     return {
       showFraction: true,
-      showDecimal: true,
     };
   },
   mounted() {

@@ -76,9 +76,18 @@
             hide-details
             class="mb-4 mt-2"
           >
-            <v-radio :value="1" label="User decides" color="black"></v-radio>
-            <v-radio :value="2" label="Inches" color="black"></v-radio>
-            <v-radio :value="3" label="Centimeters" color="black"></v-radio>
+            <v-radio :value="1" label="User Selects" color="black"></v-radio>
+            <v-radio
+              :value="2"
+              label="Imperial (feet and Inches)"
+              color="black"
+            ></v-radio>
+            <v-radio
+              :value="3"
+              label="Imperial (total inches)"
+              color="black"
+            ></v-radio>
+            <v-radio :value="4" label="Metric" color="black"></v-radio>
           </v-radio-group>
         </v-form>
         <v-card-actions>

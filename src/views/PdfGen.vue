@@ -2721,7 +2721,7 @@ export default {
         this.customer = resp.data.customer;
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
-        // this.manufacturerData = resp.data.manufacturerData;
+        this.manufacturerData = resp.data.manufacturerData;
         this.manufacturerData = null;
         this.lockedData.forEach((el) => {
           if (el.field) {
