@@ -921,6 +921,7 @@
               >
               <!-- Child Field -->
               <v-card-text
+                v-if="!manuId || isLoadedManuInfo"
                 :class="$vuetify.breakpoint.xs ? 'px-6 pt-0' : 'ma-0 px-3 pt-3'"
               >
                 <v-fade-transition leave-absolute>
@@ -1137,6 +1138,7 @@ export default {
       isClearAll: false,
       handleDoneLoading: false,
       dataChanged: false,
+      isLoadedManuInfo: false,
     };
   },
   watch: {
@@ -1736,6 +1738,7 @@ export default {
       this.searchSize.fill("");
       // this.showMeasurement.fill(false);
       this.showTryonSize.fill(false);
+      this.isLoadedManuInfo = false;
 
       if (manuId && this.storeId) {
         const manuIds = [];
@@ -1746,6 +1749,7 @@ export default {
         }
         await this.getShowManuCode(manuIds);
       }
+      this.isLoadedManuInfo = true;
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
       if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
@@ -2055,6 +2059,7 @@ export default {
         if (resp.data) {
           vm.manufacturerData = resp.data;
           vm.showManuCode = resp.data[0].showManuCode;
+          console.log(vm.manufacturerData);
         }
       } catch (error) {
         const obj = {

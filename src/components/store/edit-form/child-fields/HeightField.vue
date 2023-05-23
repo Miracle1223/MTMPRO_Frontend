@@ -266,6 +266,7 @@ export default {
       this.$emit("update", updatedVal);
     },
     setDefault() {
+      console.log(this.measurementUnit);
       if (Object.keys(this.item).length) {
         if (this.measurementUnit) {
           this.numeric = this.curHeightDataCentimeters;
