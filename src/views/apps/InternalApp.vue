@@ -598,7 +598,7 @@
             indeterminate
             color="success lighten-3"
             size="19"
-            width="1"
+            width="2"
           ></v-progress-circular>
         </div>
       </template>
