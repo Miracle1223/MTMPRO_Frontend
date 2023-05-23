@@ -2427,7 +2427,7 @@ export default {
             typeof el.value == "string" &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = getParsedJson(el.value);
+            el.value = getParsedJson(el.value) || [];
             const selectedArray = [];
             el.value.forEach((element) => {
               const selectedVal = (element || "").split("->");
