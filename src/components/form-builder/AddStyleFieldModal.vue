@@ -1,7 +1,7 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="500">
     <v-card class="pa-1">
-      <v-card-title>Copy field from another form</v-card-title>
+      <v-card-title>Copy fields from another form</v-card-title>
       <v-card-text>
         <v-form ref="form" autocomplete="off">
           <!-- Source -->
@@ -25,7 +25,6 @@
             item-value="id"
             v-model="curStore"
             hide-details
-            dense
             clearable
             tabindex="1"
             class="mb-6"
@@ -77,7 +76,7 @@
             </template>
           </v-autocomplete>
           <!-- Field -->
-          <v-autocomplete
+          <!-- <v-autocomplete
             label="Field"
             :items="fields"
             item-text="name"
@@ -95,7 +94,68 @@
                 <v-list-item-title>No Fields</v-list-item-title>
               </v-list-item>
             </template>
-          </v-autocomplete>
+          </v-autocomplete> -->
+          <v-card
+            outlined
+            class="custom-scroll"
+            style="max-height: 300px; height: 300px; overflow: auto"
+          >
+            <v-fade-transition>
+              <div v-if="filteredFields.length">
+                <div>
+                  <v-text-field
+                    v-model="search"
+                    label="Search"
+                    prepend-inner-icon="mdi-magnify"
+                    clearable
+                    flat
+                    solo
+                    hide-details
+                    dense
+                  ></v-text-field>
+                </div>
+                <v-divider></v-divider>
+                <v-list dense class="py-0 mt-2" style="border-radius: 6px">
+                  <v-list-item-group
+                    v-model="curField"
+                    color="primary"
+                    multiple
+                  >
+                    <v-list-item
+                      v-for="(item, i) in filteredFields"
+                      :key="i"
+                      selectable
+                      @click="toggleSelection(item)"
+                    >
+                      <v-list-item-action class="mr-4">
+                        <v-checkbox
+                          :value="isSelected(item)"
+                          hide-details
+                          dense
+                        ></v-checkbox>
+                      </v-list-item-action>
+                      <v-list-item-content
+                        ><v-list-item-title>{{
+                          item.name
+                        }}</v-list-item-title></v-list-item-content
+                      >
+                      <v-list-item-content
+                        ><v-list-item-title>{{
+                          item.fieldId
+                        }}</v-list-item-title></v-list-item-content
+                      ></v-list-item
+                    ></v-list-item-group
+                  >
+                </v-list>
+              </div>
+              <div v-else>
+                <v-card-text
+                  >Select a manufacturer and garment to view the available
+                  fields to copy.</v-card-text
+                >
+              </div></v-fade-transition
+            >
+          </v-card>
         </v-form>
       </v-card-text>
       <v-card-actions class="pt-0">
@@ -106,7 +166,7 @@
           @click="applyStyleField()"
           :disabled="!curField"
         >
-          Copy Field
+          Copy Fields
         </v-btn>
         <v-btn
           text
@@ -147,10 +207,17 @@ export default {
       ],
       curField: null,
       isFirstOpen: true,
+      search: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+    filteredFields() {
+      const search = this.search.toLowerCase();
+      return this.fields.filter((item) =>
+        item.name.toLowerCase().includes(search)
+      );
+    },
   },
   watch: {
     curSource(v) {
@@ -181,6 +248,17 @@ export default {
     },
   },
   methods: {
+    toggleSelection(item) {
+      const index = this.curField.indexOf(item);
+      if (index !== -1) {
+        this.curField.splice(index, 1);
+      } else {
+        this.curField.push(item);
+      }
+    },
+    isSelected(item) {
+      return this.curField && this.curField.includes(item);
+    },
     open() {
       this.dialog = true;
       this.resetForm();
