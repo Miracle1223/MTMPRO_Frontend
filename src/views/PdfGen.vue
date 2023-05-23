@@ -434,7 +434,7 @@
                       class="field-value"
                       v-else-if="item.inputType == 'FIXED_VALUE'"
                     >
-                      {{ item.value }}
+                      {{ item.hint || item.value }}
                       <span v-show="item.extraMfCode" class="mfCode">
                         {{ item.extraMfCode }}
                       </span>
@@ -878,7 +878,7 @@
                       class="field-value"
                       v-else-if="item.inputType == 'FIXED_VALUE'"
                     >
-                      {{ item.value }}
+                      {{ item.hint || item.value }}
                       <span v-show="item.extraMfCode" class="mfCode">
                         {{ item.extraMfCode }}
                       </span>
@@ -1691,7 +1691,7 @@
                         class="field-value"
                         v-else-if="item.inputType == 'FIXED_VALUE'"
                       >
-                        {{ item.value }}
+                        {{ item.hint || item.value }}
                         <span v-show="item.extraMfCode" class="mfCode">
                           {{ item.extraMfCode }}
                         </span>
@@ -2427,7 +2427,7 @@ export default {
             typeof el.value == "string" &&
             this.garment.garmentStatus === "locked"
           ) {
-            el.value = getParsedJson(el.value);
+            el.value = getParsedJson(el.value) || [];
             const selectedArray = [];
             el.value.forEach((element) => {
               const selectedVal = (element || "").split("->");
@@ -2722,6 +2722,7 @@ export default {
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
         this.manufacturerData = resp.data.manufacturerData;
+        this.manufacturerData = null;
         this.lockedData.forEach((el) => {
           if (el.field) {
             el["logic"] = el.field.logic;

@@ -1,5 +1,14 @@
 import moment from "moment";
 
+const SEP_HEIGHT = "&&-HEIGHT-&&";
+const SEP_WEIGHT = "&&-WEIGHT-&&";
+
+const getNewHeightValue = function (v) {
+  const arr = (v || "").split(SEP_HEIGHT);
+  const num = arr[1] || "";
+  return num ? (+num).toFixed(2) : num;
+};
+
 const isNotNullish = function (v) {
   return v !== null && v !== undefined;
 };
@@ -118,7 +127,8 @@ const convertMeasurementTemplates = (templates) => {
 const checkCondition = (curField, obj) => {
   const index =
     curField.selectedItem ||
-    (curField.inputType != "MULTI_SELECT" && curField.value);
+    (curField.inputType != "MULTI_SELECT" && curField.value) ||
+    (curField.inputType == "MULTI_SELECT" && curField.value);
   if (curField.inputType == "BOOLEAN") {
     const value = index == "true" || index == true ? "Yes" : "No";
     if (obj.isChosen == 2 && !value) {
@@ -698,7 +708,14 @@ const filters = {
           returnVal = value.selected;
           break;
         case "ALPHA_NUM":
-          returnVal = value.selected;
+          if (
+            value.bookendType === "BOOKEND_MEASUREMENT_TOP" &&
+            value.name === "Height"
+          ) {
+            returnVal = getNewHeightValue(value.selected);
+          } else {
+            returnVal = value.selected;
+          }
           break;
         case "IMAGE":
           returnVal = value.selected ? "selected" : "";
@@ -1551,6 +1568,8 @@ const getAlterationConv = (v, manuData) => {
 };
 
 export {
+  SEP_HEIGHT,
+  SEP_WEIGHT,
   checkLastSectionField,
   convertMeasurementTemplates,
   isNotNullish,
