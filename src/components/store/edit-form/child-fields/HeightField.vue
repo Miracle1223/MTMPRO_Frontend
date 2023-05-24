@@ -201,14 +201,16 @@ export default {
       const str = this.item.selected || "";
       return str.split(SEP_HEIGHT)[0] || "";
     },
-    curHeightData() {
+    newData() {
       const str = this.item.selected || "";
-      const num = str.split(SEP_HEIGHT)[1] || "";
-      return (+num).toFixed(0);
+      return str.split(SEP_HEIGHT)[1] || "";
+    },
+    curHeightData() {
+      const num = this.newData;
+      return num == "" ? num : (+num).toFixed(0);
     },
     curHeightDataCentimeters() {
-      const str = this.item.selected || "";
-      const num = str.split(SEP_HEIGHT)[1] || "";
+      const num = this.newData;
       return (num * 2.54).toFixed(0);
     },
     suffix() {
@@ -268,15 +270,16 @@ export default {
       this.$emit("update", updatedVal);
     },
     setDefault() {
-      console.log(this.measurementUnit);
       if (Object.keys(this.item).length) {
-        if (this.measurementUnit) {
-          this.numeric = this.curHeightDataCentimeters;
-        } else {
-          this.numeric = this.curHeightData;
-          if (!this.measurementUnit && !this.heightUnit) {
-            this.feet = Math.floor(this.curHeightData / 12);
-            this.inches = this.curHeightData % 12;
+        if (this.newData) {
+          if (this.measurementUnit) {
+            this.numeric = this.curHeightDataCentimeters;
+          } else {
+            this.numeric = this.curHeightData;
+            if (!this.measurementUnit && !this.heightUnit) {
+              this.feet = Math.floor(this.curHeightData / 12);
+              this.inches = this.curHeightData % 12;
+            }
           }
         }
         this.initialVal = this.item.selected ? this.item.selected : "";

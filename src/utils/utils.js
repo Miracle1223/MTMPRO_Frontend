@@ -4,9 +4,41 @@ const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 
 const getNewHeightValue = function (v) {
-  const arr = (v || "").split(SEP_HEIGHT);
+  const value = v.selected;
+  const arr = (value || "").split(SEP_HEIGHT);
   const num = arr[1] || "";
-  return num ? (+num).toFixed(2) : num;
+  const { manufacturerData } = v;
+  let result = num;
+  if (manufacturerData) {
+    const { unit, heightUnit } = manufacturerData;
+    if (unit) {
+      result = `${(result * 2.54).toFixed(0)} cm`;
+    } else {
+      if (heightUnit) {
+        result = `${(+result).toFixed(0)} inches`;
+      } else {
+        result = `${Math.floor(result / 12)}' ${Math.floor(result % 12)}"`;
+      }
+    }
+  }
+  return result;
+};
+
+const getNewWeightValue = function (v) {
+  const value = v.selected;
+  const arr = (value || "").split(SEP_WEIGHT);
+  const num = arr[1] || "";
+  const { manufacturerData } = v;
+  let result = num;
+  if (manufacturerData) {
+    const { unit } = manufacturerData;
+    if (unit) {
+      result = `${(result * 0.453592).toFixed(1)} kg`;
+    } else {
+      result = `${(+result).toFixed(0)} lbs`;
+    }
+  }
+  return result;
 };
 
 const isNotNullish = function (v) {
@@ -712,7 +744,7 @@ const filters = {
             value.bookendType === "BOOKEND_MEASUREMENT_TOP" &&
             value.name === "Height"
           ) {
-            returnVal = getNewHeightValue(value.selected);
+            returnVal = getNewHeightValue(value);
           } else {
             returnVal = value.selected;
           }
@@ -721,7 +753,14 @@ const filters = {
           returnVal = value.selected ? "selected" : "";
           break;
         case "NUMERIC":
-          returnVal = value.selected;
+          if (
+            value.bookendType === "BOOKEND_MEASUREMENT_TOP" &&
+            value.name === "Weight"
+          ) {
+            returnVal = getNewWeightValue(value);
+          } else {
+            returnVal = value.selected;
+          }
           break;
         case "NUMERIC_ALLOWANCE":
           {
@@ -884,6 +923,52 @@ const filters = {
       return "Draft";
     }
     return v;
+  },
+  heightField(v) {
+    const value = v.value;
+    const arr = (value || "").split(SEP_HEIGHT);
+    const num = arr[1] || "";
+    const { manufacturerData, isShowConversions } = v;
+    let result = num;
+    if (!num || +num == 0) {
+      return "";
+    }
+    if (manufacturerData) {
+      const { unit, targetUnit, heightUnit, targetHeightUnit } =
+        manufacturerData;
+      const srcUnit = isShowConversions ? targetUnit : unit;
+      const dstUnit = isShowConversions ? targetHeightUnit : heightUnit;
+      if (srcUnit) {
+        result = `${(result * 2.54).toFixed(0)} cm`;
+      } else {
+        if (dstUnit) {
+          result = `${(+result).toFixed(0)} inches`;
+        } else {
+          result = `${Math.floor(result / 12)}' ${Math.floor(result % 12)}"`;
+        }
+      }
+    }
+    return result;
+  },
+  weightField(v) {
+    const value = v.value;
+    const arr = (value || "").split(SEP_WEIGHT);
+    const num = arr[1] || "";
+    const { manufacturerData, isShowConversions } = v;
+    let result = num;
+    if (!num || +num == 0) {
+      return "";
+    }
+    if (manufacturerData) {
+      const { unit, targetUnit } = manufacturerData;
+      const srcUnit = isShowConversions ? targetUnit : unit;
+      if (srcUnit) {
+        result = `${(result * 0.453592).toFixed(1)} kg`;
+      } else {
+        result = `${(+result).toFixed(0)} lbs`;
+      }
+    }
+    return result;
   },
 };
 

@@ -1008,6 +1008,7 @@
 
 <script>
 import EditDesignHeightField from "@/components/store/edit-form/child-fields/HeightField.vue";
+import EditDesignWeightField from "@/components/store/edit-form/child-fields/WeightField.vue";
 import EditDesignSelectField from "@/components/store/edit-form/child-fields/SelectSingle.vue";
 import EditDesignMultipleSelectField from "@/components/store/edit-form/child-fields/SelectMulti.vue";
 import EditDesignSingleLineTextField from "@/components/store/edit-form/child-fields/TextSingleLine.vue";
@@ -1081,6 +1082,7 @@ export default {
   },
   components: {
     EditDesignHeightField,
+    EditDesignWeightField,
     EditDesignSelectField,
     EditDesignMultipleSelectField,
     EditDesignSingleLineTextField,
@@ -1831,11 +1833,12 @@ export default {
     setComponent() {
       this.showComponent = false;
       this.search = "";
-      if (
-        this.selectedChildElement.bookendType === "BOOKEND_MEASUREMENT_TOP" &&
-        this.selectedChildElement.name === "Height"
-      ) {
-        this.isComponent = "EditDesignHeightField";
+      if (this.selectedChildElement.bookendType === "BOOKEND_MEASUREMENT_TOP") {
+        if (this.selectedChildElement.name === "Height") {
+          this.isComponent = "EditDesignHeightField";
+        } else if (this.selectedChildElement.name === "Weight") {
+          this.isComponent = "EditDesignWeightField";
+        }
       } else {
         switch (this.selectedChildElement.inputType) {
           case "BOOLEAN":
@@ -2059,7 +2062,11 @@ export default {
         if (resp.data) {
           vm.manufacturerData = resp.data;
           vm.showManuCode = resp.data[0].showManuCode;
-          console.log(vm.manufacturerData);
+        }
+        if (vm.manuId && vm.childFields.length) {
+          vm.childFields[0].form.forEach((item) => {
+            item.manufacturerData = vm.manufacturerData[0];
+          });
         }
       } catch (error) {
         const obj = {
