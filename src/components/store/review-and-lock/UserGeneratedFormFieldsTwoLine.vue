@@ -27,7 +27,19 @@
                 </v-list-item-content>
 
                 <!--Field Value-->
-                <v-list-item-content class="field-value">
+                <v-list-item-content
+                  v-if="i.name === 'Height'"
+                  class="field-value"
+                >
+                  {{ i | heightField }}
+                </v-list-item-content>
+                <v-list-item-content
+                  v-else-if="i.name === 'Weight'"
+                  class="field-value"
+                >
+                  {{ i | weightField }}
+                </v-list-item-content>
+                <v-list-item-content v-else class="field-value">
                   {{ i.value }}
                 </v-list-item-content>
               </v-list-item>
@@ -638,6 +650,8 @@ export default {
         var BMT = this.whFields.filter((el) => allowed.includes(el.name));
         BMT.forEach((item) => {
           item.value = item.selected;
+          item.manufacturerData = this.manufacturerData;
+          item.isShowConversions = this.isShowConversions;
         });
         return BMT;
       } else {
