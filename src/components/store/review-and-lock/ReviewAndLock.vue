@@ -39,6 +39,13 @@
         <v-spacer></v-spacer>
         <!-- Conversion Switch -->
         <v-switch
+          v-if="
+            manufacturerData &&
+            (manufacturerData.unit !== manufacturerData.targetUnit ||
+              (manufacturerData.unit == 0 &&
+                manufacturerData.heightUnit !==
+                  manufacturerData.targetHeightUnit))
+          "
           dense
           class="mr-5"
           color="white"
