@@ -667,7 +667,7 @@
         </v-btn>
       </v-card-actions>
     </v-card>
-    <order-confirmation-modal ref="orderConfirmation" />
+    <order-confirmation-modal ref="orderConfirmation" :loader="isSubmitting" />
   </v-dialog>
 </template>
 
@@ -695,6 +695,7 @@ export default {
     return {
       isOpen: false,
       isLoading: false,
+      isSubmitting: false,
       disableBtn: true,
       headers: [
         {
@@ -757,6 +758,7 @@ export default {
       this.booleanForHeaderWatch = true;
       this.booleanForHeaderPOWatch = true;
       this.toggleBtn = false;
+      this.isSubmitting = false;
     },
     cancel() {
       this.isOpen = false;
@@ -818,6 +820,7 @@ export default {
         if (!this.selectedCount) {
           return;
         }
+        this.isSubmitting = true;
         this.$refs.orderConfirmation.open();
         this.cancel();
         const filteredArray = this.submitOrderData.filter((el) => el.action);
@@ -969,6 +972,7 @@ export default {
       } catch (error) {
         console.log(error);
       }
+      this.isSubmitting = false;
     },
     checkHeaderBox(param) {
       this.booleanForHeaderWatch = false;
