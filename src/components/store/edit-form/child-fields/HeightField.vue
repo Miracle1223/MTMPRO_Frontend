@@ -2,7 +2,7 @@
   <div :class="$vuetify.breakpoint.xsOnly ? 'pt-0' : 'pt-3'">
     <div
       :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'"
-      :style="$vuetify.breakpoint.mdAndUp ? 'max-width:380px' : ''"
+      :style="$vuetify.breakpoint.mdAndUp ? 'max-width:280px' : ''"
       style="position: relative"
     >
       <form autocomplete="off">
@@ -27,7 +27,7 @@
           :suffix="suffix"
         />
         <template v-else>
-          <div class="d-flex height-input-group">
+          <div class="d-flex">
             <v-text-field
               ref="textField1"
               autofocus
@@ -38,7 +38,7 @@
               solo
               flat
               hide-details
-              class="col input-border show-focus"
+              class="input-border show-focus mr-8"
               :class="
                 isIos && curInput == $refs.textField1
                   ? 'v-input--is-focused'
@@ -49,7 +49,8 @@
               @focus="curInput = $refs.textField1"
               virtualkeyboardpolicy="manual"
               :readonly="isIos"
-              suffix="ft"
+              suffix="&#39;"
+              style="max-width: 36px"
             />
             <v-text-field
               ref="textField2"
@@ -60,7 +61,7 @@
               solo
               flat
               hide-details
-              class="col input-border show-focus"
+              class="input-border show-focus"
               :class="
                 isIos && curInput == $refs.textField2
                   ? 'v-input--is-focused'
@@ -71,7 +72,8 @@
               @focus="curInput = $refs.textField2"
               virtualkeyboardpolicy="manual"
               :readonly="isIos"
-              suffix="in"
+              suffix='"'
+              style="max-width: 54px"
             />
           </div>
         </template>

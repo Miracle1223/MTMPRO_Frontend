@@ -38,18 +38,18 @@
         </v-toolbar-title>
         <v-spacer></v-spacer>
         <!-- Conversion Switch -->
-        <!-- <v-switch
+        <v-switch
           dense
-          class="mr-3"
+          class="mr-5"
           color="white"
           hide-details
           v-model="isShowConversions"
           @change="saveIsShowConversion"
         >
           <template v-slot:label>
-            <div style="color: white">Show Conversions</div>
+            <div class="grey--text text--lighten-3">Show Conversions</div>
           </template>
-        </v-switch> -->
+        </v-switch>
         <!-- Download PDF Button -->
         <v-btn
           dark
