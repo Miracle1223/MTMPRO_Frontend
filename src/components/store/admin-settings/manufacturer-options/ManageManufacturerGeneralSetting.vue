@@ -115,22 +115,32 @@
               hide-details
               class="pt-0 mt-2"
             >
-              <v-radio :value="0" label="Inches" color="black"> </v-radio>
-              <v-radio :value="1" label="Centimeters" color="black"> </v-radio>
+              <v-radio
+                :value="0"
+                label="Imperial (Inches and Pounds)"
+                color="black"
+              >
+              </v-radio>
+              <v-radio
+                :value="1"
+                label="Metric (Centimeters and Kilograms"
+                color="black"
+              >
+              </v-radio>
             </v-radio-group>
 
-            <template v-if="manufacturer.unit == 0">
-              <v-card-text
-                class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-                >Enter height format as</v-card-text
-              >
-              <v-radio-group
-                v-model="manufacturer.heightUnit"
-                dense
-                hide-details
-                class="pt-0 mt-2"
-              >
-                <template v-if="!manufacturer.unit">
+            <v-slide-y-transition>
+              <div v-if="manufacturer.unit == 0">
+                <v-card-text
+                  class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+                  >Enter height format as</v-card-text
+                >
+                <v-radio-group
+                  v-model="manufacturer.heightUnit"
+                  dense
+                  hide-details
+                  class="pt-0 mt-2"
+                >
                   <v-radio
                     :value="0"
                     label="Feet and Inches (5' 11&quot;)"
@@ -138,15 +148,9 @@
                   ></v-radio>
                   <v-radio :value="1" label='Total Inches (142")' color="black">
                   </v-radio>
-                </template>
-                <template v-else>
-                  <v-radio :value="0" label="Meters (1.8)" color="black">
-                  </v-radio>
-                  <v-radio :value="1" label="Centimeters (180)" color="black">
-                  </v-radio>
-                </template>
-              </v-radio-group>
-            </template>
+                </v-radio-group>
+              </div>
+            </v-slide-y-transition>
           </div>
 
           <div class="d-flex flex-column relative">
@@ -240,7 +244,7 @@
             >
               on
             </span>
-            <span v-else>off</span>.
+            <span v-else>off</span>
           </span>
         </div>
         <div class="mt-12">

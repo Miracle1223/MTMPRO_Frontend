@@ -89,10 +89,9 @@
                   )
                 "
               >
-                {{ missingShippingInformationManufs.length }}Purchase orders
-                shipping information for
-                {{ missingShippingInformationManufs.join(", ") }}
-                is missing for in the settings.
+                There is missing shipping information for
+                {{ missingShippingInformationManufs.join(", ") }} in the
+                settings.
                 <span v-if="!$auth.isStoreUser">
                   <router-link
                     to="/admin-settings?tab=fabric_pos"
@@ -127,6 +126,8 @@
                 {{ getTotalFabricIssue() }} fabrics are missing information.
                 'Supplier', 'Fabric #', and 'Length' fields are required to send
                 fabric purchase orders. Please ensure all values are filled.
+                Hover over the X on the specific fabric below to see which
+                values are missing.
               </div>
             </div>
           </div>
