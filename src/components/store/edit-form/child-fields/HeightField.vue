@@ -253,6 +253,15 @@ export default {
             evt.preventDefault();
             return;
           }
+        } else {
+          const num = +this.feet * 10 + (charCode - 48);
+          if (num >= 10) {
+            this.feet = `${charCode - 48}`;
+            evt.preventDefault();
+          }
+          setTimeout(() => {
+            this.next();
+          }, 200);
         }
         return true;
       }
@@ -300,7 +309,7 @@ export default {
             numeric = `${numeric}`.slice(0, `${numeric}`.length - 1);
           }
         } else if (typeof key == "string") {
-          if (numeric) {
+          if (numeric && this.curInput == this.$refs.textField2) {
             numeric += key;
           } else {
             numeric = key;
@@ -310,6 +319,9 @@ export default {
         }
         if (this.curInput == this.$refs.textField1) {
           this.feet = numeric;
+          setTimeout(() => {
+            this.next();
+          }, 200);
         } else if (this.curInput == this.$refs.textField2 && numeric < 12) {
           this.inches = numeric;
         }
