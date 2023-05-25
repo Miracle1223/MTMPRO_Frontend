@@ -1559,7 +1559,7 @@ const getNumericConv = (v, manuData) => {
     return v;
   }
   if (unit == 0) {
-    return (v * 2.54).toFixed(2);
+    return (v * 2.54).toFixed(1);
   } else {
     return (v * 0.393701).toFixed(2);
   }
@@ -1580,10 +1580,10 @@ const getNumericAllowanceConv = (v, manuData) => {
   }
   if (unit == 0) {
     if (first) {
-      first = (first * 2.54).toFixed(2);
+      first = (first * 2.54).toFixed(1);
     }
     if (second) {
-      second = (second * 2.54).toFixed(2);
+      second = (second * 2.54).toFixed(1);
     }
   } else {
     if (first) {
@@ -1611,10 +1611,10 @@ const getTryonSizeConv = (v, manuData) => {
   }
   if (unit == 0) {
     if (first) {
-      first = (first * 2.54).toFixed(2);
+      first = (first * 2.54).toFixed(1);
     }
     if (second) {
-      second = (second * 2.54).toFixed(2);
+      second = (second * 2.54).toFixed(1);
     }
   } else {
     if (first) {
@@ -1642,7 +1642,7 @@ const getAlterationConv = (v, manuData) => {
   }
   if (unit == 0) {
     if (second) {
-      second = (second * 2.54).toFixed(2);
+      second = (second * 2.54).toFixed(1);
     }
   } else {
     if (second) {
