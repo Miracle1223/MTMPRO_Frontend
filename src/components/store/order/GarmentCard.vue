@@ -322,7 +322,7 @@
     <v-card-text class="py-0 d-flex justify-end">
       <div
         class="d-flex"
-        style="padding-top: 6px; margin-right: -6px; padding-bottom: 2px"
+        style="padding-top: 8px; margin-right: -6px; padding-bottom: 2px"
         id="icon-bar"
       >
         <!-- Garment Info -->
@@ -814,7 +814,7 @@
               v-on="{ ...onTooltip }"
               class="mr-1"
             >
-              <v-icon size="19" style="margin-top: 1px"
+              <v-icon size="19" style="margin-top: 0px"
                 >mdi-file-eye-outline</v-icon
               >
             </v-btn>
@@ -902,11 +902,10 @@
         </v-menu>
       </div>
     </v-card-text>
-    <!-- Card Header -->
+    <!-- CARD HEADER -->
     <!--Garment Type-->
     <v-card-title
-      class="pt-2"
-      style="line-height: 1.3; padding-bottom: 2px; padding-top: 4px"
+      style="line-height: 1.3; padding-bottom: 2px; padding-top: 6px"
     >
       <span v-if="garment.form && garment.form.garmentType">
         {{ garment.form.garmentType.name }}
@@ -943,7 +942,7 @@
       >
     </v-card-text>
     <!-- Status Chip -->
-    <v-card-text style="padding-top: 14px; padding-bottom: 18px">
+    <v-card-text style="padding-top: 12px; padding-bottom: 12px">
       <v-menu offset-y transition="slide-y-transition">
         <template v-slot:activator="{ on: onMenu }">
           <v-chip
@@ -1019,7 +1018,7 @@
         mdi-truck
       </v-icon>
     </v-card-text>
-    <v-card-text class="pt-0 pb-6">
+    <v-card-text class="pt-0" style="padding-bottom: 22px">
       <v-row no-gutters class="mx-n2" id="edit-form-buttons">
         <v-col cols="6" class="px-2">
           <v-btn
