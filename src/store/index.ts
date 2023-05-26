@@ -166,8 +166,6 @@ export default new Vuex.Store({
     isReviewProcess: (state) => state.store && state.store.isReviewProcess,
     isUseReviewProcess: (state) =>
       state.store && state.store.isUseReviewProcess,
-    isMeasurementConversionEnabled: (state) =>
-      state.store && state.store.isMeasurementConversionEnabled,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     curPortalName: (state) =>
       state.portal && state.portal.manufacturer
