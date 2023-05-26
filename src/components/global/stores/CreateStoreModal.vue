@@ -154,6 +154,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Measurement Conversion"
+                v-model="form.isMeasurementConversionEnabled"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -197,6 +204,7 @@ export default {
       permittedUsers: 1,
       isMultiStoreEnabled: false,
       isReviewProcess: false,
+      isMeasurementConversionEnabled: false,
     });
     return {
       isOpen: false,
@@ -248,6 +256,7 @@ export default {
         this.form.permittedUsers = 1;
         this.form.isMultiStoreEnabled = false;
         this.form.isReviewProcess = false;
+        this.form.isMeasurementConversionEnabled = false;
       }
       this.isOpen = true;
     },
@@ -325,6 +334,8 @@ export default {
             permittedUsers: +vm.form.permittedUsers,
             isMultiStoreEnabled: vm.form.isMultiStoreEnabled,
             isReviewProcess: vm.form.isReviewProcess,
+            isMeasurementConversionEnabled:
+              vm.form.isMeasurementConversionEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

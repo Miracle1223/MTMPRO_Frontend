@@ -102,7 +102,7 @@
           When placing garment orders, measurements (length and weight) can be
           entered as imperial units, and automatically converted to metric
           units, or vice versa. Converted units can be easily be toggled on and
-          off with a switch on the order preview screen.
+          off with a switch on the order preview screen. Learn more
         </div>
         <div v-if="manufacturer.isUserOption != 1" class="mb-3">
           <v-card flat class="notice-info"
@@ -433,18 +433,6 @@ export default {
     },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" }),
-  },
-  watch: {
-    "manufacturer.unit"() {
-      // alert();
-    },
+    ...mapGetters(["storeId"]),
   },
 };
-</script>
-
-<style scoped lang="scss">
-.recipient-email::v-deep .v-input__append-outer .v-icon {
-  color: var(--v-error-base) !important;
-}
-</style>

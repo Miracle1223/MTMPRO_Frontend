@@ -3,6 +3,13 @@ import moment from "moment";
 const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 
+const trimZero = function (v) {
+  if (v == Math.floor(v)) {
+    return Math.floor(v);
+  }
+  return v;
+};
+
 const getNewHeightValue = function (v) {
   const value = v.selected;
   const arr = (value || "").split(SEP_HEIGHT);
@@ -659,12 +666,17 @@ const filters = {
       console.log(e.message);
     }
   },
-  allowance(value) {
-    if (!value || value == "#") {
+  allowance(v) {
+    const value = typeof v === "object" && v ? v.value : v;
+    if (!value || value == "#" || value.value) {
       return "";
     }
+    let digit = 2;
+    if (typeof v === "object") {
+      digit = v.digit;
+    }
     const a = getValues(value);
-    const sum = (+a[0] + +a[1]).toFixed(2);
+    const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
   },
@@ -682,9 +694,14 @@ const filters = {
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `<span style="margin-right: 10px;">${a[0]}</span>${a[1]}`;
   },
-  tryon(value) {
-    if (!value || value == "#") {
+  tryon(v) {
+    const value = typeof v === "object" && v ? v.value : v;
+    if (!value || value == "#" || value.value) {
       return "";
+    }
+    let digit = 2;
+    if (typeof v === "object") {
+      digit = v.digit;
     }
     const a = getValues(value);
     if (!a[0]) {
@@ -693,7 +710,7 @@ const filters = {
     if (!a[1]) {
       a[1] = 0;
     }
-    const sum = (+a[0] + +a[1]).toFixed(2);
+    const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
     return `
       <div class="d-flex justify-space-between">
@@ -1593,7 +1610,10 @@ const getNumericAllowanceConv = (v, manuData) => {
       second = (second * 0.393701).toFixed(2);
     }
   }
-  return `${first}#${second}`;
+  return {
+    value: `${first}#${second}`,
+    digit: unit == 0 ? 1 : 2,
+  };
 };
 
 const getTryonSizeConv = (v, manuData) => {
@@ -1624,7 +1644,10 @@ const getTryonSizeConv = (v, manuData) => {
       second = (second * 0.393701).toFixed(2);
     }
   }
-  return `${first}#${second}`;
+  return {
+    value: `${first}#${second}`,
+    digit: unit == 0 ? 1 : 2,
+  };
 };
 
 const getAlterationConv = (v, manuData) => {
