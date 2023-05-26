@@ -38,18 +38,25 @@
         </v-toolbar-title>
         <v-spacer></v-spacer>
         <!-- Conversion Switch -->
-        <!-- <v-switch
+        <v-switch
+          v-if="
+            manufacturerData &&
+            (manufacturerData.unit !== manufacturerData.targetUnit ||
+              (manufacturerData.unit == 0 &&
+                manufacturerData.heightUnit !==
+                  manufacturerData.targetHeightUnit))
+          "
           dense
-          class="mr-3"
+          class="mr-5"
           color="white"
           hide-details
           v-model="isShowConversions"
           @change="saveIsShowConversion"
         >
           <template v-slot:label>
-            <div style="color: white">Show Conversions</div>
+            <div class="grey--text text--lighten-3">Show Conversions</div>
           </template>
-        </v-switch> -->
+        </v-switch>
         <!-- Download PDF Button -->
         <v-btn
           dark
@@ -773,7 +780,7 @@ export default {
       this.lastLockedMeasurementFields = [];
       this.manufacturerData = null;
 
-      // this.getUserOption();
+      this.getUserOption();
       this.fetchLastMeasurement();
       if (this.garment.form && this.garment.form.manufacturer) {
         await this.getManufacturerData(this.garment.form.manufacturer.id);

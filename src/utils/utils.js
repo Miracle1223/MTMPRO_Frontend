@@ -1,5 +1,53 @@
 import moment from "moment";
 
+const SEP_HEIGHT = "&&-HEIGHT-&&";
+const SEP_WEIGHT = "&&-WEIGHT-&&";
+
+const trimZero = function (v) {
+  if (v == Math.floor(v)) {
+    return Math.floor(v);
+  }
+  return v;
+};
+
+const getNewHeightValue = function (v) {
+  const value = v.selected;
+  const arr = (value || "").split(SEP_HEIGHT);
+  const num = arr[1] || "";
+  const { manufacturerData } = v;
+  let result = num;
+  if (manufacturerData) {
+    const { unit, heightUnit } = manufacturerData;
+    if (unit) {
+      result = `${(result * 2.54).toFixed(0)} cm`;
+    } else {
+      if (heightUnit) {
+        result = `${(+result).toFixed(0)} inches`;
+      } else {
+        result = `${Math.floor(result / 12)}' ${Math.floor(result % 12)}"`;
+      }
+    }
+  }
+  return result;
+};
+
+const getNewWeightValue = function (v) {
+  const value = v.selected;
+  const arr = (value || "").split(SEP_WEIGHT);
+  const num = arr[1] || "";
+  const { manufacturerData } = v;
+  let result = num;
+  if (manufacturerData) {
+    const { unit } = manufacturerData;
+    if (unit) {
+      result = `${(result * 0.453592).toFixed(1)} kg`;
+    } else {
+      result = `${(+result).toFixed(0)} lbs`;
+    }
+  }
+  return result;
+};
+
 const isNotNullish = function (v) {
   return v !== null && v !== undefined;
 };
@@ -618,12 +666,17 @@ const filters = {
       console.log(e.message);
     }
   },
-  allowance(value) {
-    if (!value || value == "#") {
+  allowance(v) {
+    const value = typeof v === "object" && v ? v.value : v;
+    if (!value || value == "#" || value.value) {
       return "";
     }
+    let digit = 2;
+    if (typeof v === "object") {
+      digit = v.digit;
+    }
     const a = getValues(value);
-    const sum = (+a[0] + +a[1]).toFixed(2);
+    const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
   },
@@ -641,9 +694,14 @@ const filters = {
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `<span style="margin-right: 10px;">${a[0]}</span>${a[1]}`;
   },
-  tryon(value) {
-    if (!value || value == "#") {
+  tryon(v) {
+    const value = typeof v === "object" && v ? v.value : v;
+    if (!value || value == "#" || value.value) {
       return "";
+    }
+    let digit = 2;
+    if (typeof v === "object") {
+      digit = v.digit;
     }
     const a = getValues(value);
     if (!a[0]) {
@@ -652,7 +710,7 @@ const filters = {
     if (!a[1]) {
       a[1] = 0;
     }
-    const sum = (+a[0] + +a[1]).toFixed(2);
+    const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
     return `
       <div class="d-flex justify-space-between">
@@ -699,13 +757,27 @@ const filters = {
           returnVal = value.selected;
           break;
         case "ALPHA_NUM":
-          returnVal = value.selected;
+          if (
+            value.bookendType === "BOOKEND_MEASUREMENT_TOP" &&
+            value.name === "Height"
+          ) {
+            returnVal = getNewHeightValue(value);
+          } else {
+            returnVal = value.selected;
+          }
           break;
         case "IMAGE":
           returnVal = value.selected ? "selected" : "";
           break;
         case "NUMERIC":
-          returnVal = value.selected;
+          if (
+            value.bookendType === "BOOKEND_MEASUREMENT_TOP" &&
+            value.name === "Weight"
+          ) {
+            returnVal = getNewWeightValue(value);
+          } else {
+            returnVal = value.selected;
+          }
           break;
         case "NUMERIC_ALLOWANCE":
           {
@@ -868,6 +940,52 @@ const filters = {
       return "Draft";
     }
     return v;
+  },
+  heightField(v) {
+    const value = v.value;
+    const arr = (value || "").split(SEP_HEIGHT);
+    const num = arr[1] || "";
+    const { manufacturerData, isShowConversions } = v;
+    let result = num;
+    if (!num || +num == 0) {
+      return "";
+    }
+    if (manufacturerData) {
+      const { unit, targetUnit, heightUnit, targetHeightUnit } =
+        manufacturerData;
+      const srcUnit = isShowConversions ? targetUnit : unit;
+      const dstUnit = isShowConversions ? targetHeightUnit : heightUnit;
+      if (srcUnit) {
+        result = `${(result * 2.54).toFixed(0)} cm`;
+      } else {
+        if (dstUnit) {
+          result = `${(+result).toFixed(0)} inches`;
+        } else {
+          result = `${Math.floor(result / 12)}' ${Math.floor(result % 12)}"`;
+        }
+      }
+    }
+    return result;
+  },
+  weightField(v) {
+    const value = v.value;
+    const arr = (value || "").split(SEP_WEIGHT);
+    const num = arr[1] || "";
+    const { manufacturerData, isShowConversions } = v;
+    let result = num;
+    if (!num || +num == 0) {
+      return "";
+    }
+    if (manufacturerData) {
+      const { unit, targetUnit } = manufacturerData;
+      const srcUnit = isShowConversions ? targetUnit : unit;
+      if (srcUnit) {
+        result = `${(result * 0.453592).toFixed(1)} kg`;
+      } else {
+        result = `${(+result).toFixed(0)} lbs`;
+      }
+    }
+    return result;
   },
 };
 
@@ -1458,7 +1576,7 @@ const getNumericConv = (v, manuData) => {
     return v;
   }
   if (unit == 0) {
-    return (v * 2.54).toFixed(2);
+    return (v * 2.54).toFixed(1);
   } else {
     return (v * 0.393701).toFixed(2);
   }
@@ -1479,10 +1597,10 @@ const getNumericAllowanceConv = (v, manuData) => {
   }
   if (unit == 0) {
     if (first) {
-      first = (first * 2.54).toFixed(2);
+      first = (first * 2.54).toFixed(1);
     }
     if (second) {
-      second = (second * 2.54).toFixed(2);
+      second = (second * 2.54).toFixed(1);
     }
   } else {
     if (first) {
@@ -1492,7 +1610,10 @@ const getNumericAllowanceConv = (v, manuData) => {
       second = (second * 0.393701).toFixed(2);
     }
   }
-  return `${first}#${second}`;
+  return {
+    value: `${first}#${second}`,
+    digit: unit == 0 ? 1 : 2,
+  };
 };
 
 const getTryonSizeConv = (v, manuData) => {
@@ -1510,10 +1631,10 @@ const getTryonSizeConv = (v, manuData) => {
   }
   if (unit == 0) {
     if (first) {
-      first = (first * 2.54).toFixed(2);
+      first = (first * 2.54).toFixed(1);
     }
     if (second) {
-      second = (second * 2.54).toFixed(2);
+      second = (second * 2.54).toFixed(1);
     }
   } else {
     if (first) {
@@ -1523,7 +1644,10 @@ const getTryonSizeConv = (v, manuData) => {
       second = (second * 0.393701).toFixed(2);
     }
   }
-  return `${first}#${second}`;
+  return {
+    value: `${first}#${second}`,
+    digit: unit == 0 ? 1 : 2,
+  };
 };
 
 const getAlterationConv = (v, manuData) => {
@@ -1541,7 +1665,7 @@ const getAlterationConv = (v, manuData) => {
   }
   if (unit == 0) {
     if (second) {
-      second = (second * 2.54).toFixed(2);
+      second = (second * 2.54).toFixed(1);
     }
   } else {
     if (second) {
@@ -1552,6 +1676,8 @@ const getAlterationConv = (v, manuData) => {
 };
 
 export {
+  SEP_HEIGHT,
+  SEP_WEIGHT,
   checkLastSectionField,
   convertMeasurementTemplates,
   isNotNullish,

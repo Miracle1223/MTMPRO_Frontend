@@ -89,10 +89,9 @@
                   )
                 "
               >
-                {{ missingShippingInformationManufs.length }}Purchase orders
-                shipping information for
-                {{ missingShippingInformationManufs.join(", ") }}
-                is missing for in the settings.
+                There is missing shipping information for
+                {{ missingShippingInformationManufs.join(", ") }} in the
+                settings.
                 <span v-if="!$auth.isStoreUser">
                   <router-link
                     to="/admin-settings?tab=fabric_pos"
@@ -127,6 +126,8 @@
                 {{ getTotalFabricIssue() }} fabrics are missing information.
                 'Supplier', 'Fabric #', and 'Length' fields are required to send
                 fabric purchase orders. Please ensure all values are filled.
+                Hover over the X on the specific fabric below to see which
+                values are missing.
               </div>
             </div>
           </div>
@@ -667,7 +668,7 @@
         </v-btn>
       </v-card-actions>
     </v-card>
-    <order-confirmation-modal ref="orderConfirmation" />
+    <order-confirmation-modal ref="orderConfirmation" :loader="isSubmitting" />
   </v-dialog>
 </template>
 
@@ -695,6 +696,7 @@ export default {
     return {
       isOpen: false,
       isLoading: false,
+      isSubmitting: false,
       disableBtn: true,
       headers: [
         {
@@ -757,6 +759,7 @@ export default {
       this.booleanForHeaderWatch = true;
       this.booleanForHeaderPOWatch = true;
       this.toggleBtn = false;
+      this.isSubmitting = false;
     },
     cancel() {
       this.isOpen = false;
@@ -818,6 +821,7 @@ export default {
         if (!this.selectedCount) {
           return;
         }
+        this.isSubmitting = true;
         this.$refs.orderConfirmation.open();
         this.cancel();
         const filteredArray = this.submitOrderData.filter((el) => el.action);
@@ -969,6 +973,7 @@ export default {
       } catch (error) {
         console.log(error);
       }
+      this.isSubmitting = false;
     },
     checkHeaderBox(param) {
       this.booleanForHeaderWatch = false;

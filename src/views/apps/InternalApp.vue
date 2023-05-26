@@ -596,9 +596,9 @@
             class="d-flex ml-auto"
             style="margin-top: -2px"
             indeterminate
-            color="success lighten-3"
+            color="success lighten-2"
             size="19"
-            width="1"
+            width="2"
           ></v-progress-circular>
         </div>
       </template>
