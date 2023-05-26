@@ -921,6 +921,7 @@
               >
               <!-- Child Field -->
               <v-card-text
+                v-if="!manuId || isLoadedManuInfo"
                 :class="$vuetify.breakpoint.xs ? 'px-6 pt-0' : 'ma-0 px-3 pt-3'"
               >
                 <v-fade-transition leave-absolute>
@@ -948,6 +949,7 @@
                     :isIos="isIos"
                     :bTemplate="templateMode"
                     :measurementUnit="measurementUnit(selectedChildElement)"
+                    :heightUnit="heightUnit(selectedChildElement)"
                   />
                 </v-fade-transition>
               </v-card-text>
@@ -1005,6 +1007,8 @@
 </template>
 
 <script>
+import EditDesignHeightField from "@/components/store/edit-form/child-fields/HeightField.vue";
+import EditDesignWeightField from "@/components/store/edit-form/child-fields/WeightField.vue";
 import EditDesignSelectField from "@/components/store/edit-form/child-fields/SelectSingle.vue";
 import EditDesignMultipleSelectField from "@/components/store/edit-form/child-fields/SelectMulti.vue";
 import EditDesignSingleLineTextField from "@/components/store/edit-form/child-fields/TextSingleLine.vue";
@@ -1077,6 +1081,8 @@ export default {
     },
   },
   components: {
+    EditDesignHeightField,
+    EditDesignWeightField,
     EditDesignSelectField,
     EditDesignMultipleSelectField,
     EditDesignSingleLineTextField,
@@ -1134,6 +1140,7 @@ export default {
       isClearAll: false,
       handleDoneLoading: false,
       dataChanged: false,
+      isLoadedManuInfo: false,
     };
   },
   watch: {
@@ -1711,7 +1718,7 @@ export default {
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
-    open(showManuCode = true, manuId) {
+    async open(showManuCode = true, manuId) {
       this.isOpen = true;
       this.dataChanged = false;
       this.enableDeviation = false;
@@ -1733,6 +1740,7 @@ export default {
       this.searchSize.fill("");
       // this.showMeasurement.fill(false);
       this.showTryonSize.fill(false);
+      this.isLoadedManuInfo = false;
 
       if (manuId && this.storeId) {
         const manuIds = [];
@@ -1741,8 +1749,9 @@ export default {
         } else {
           manuIds.push(manuId);
         }
-        this.getShowManuCode(manuIds);
+        await this.getShowManuCode(manuIds);
       }
+      this.isLoadedManuInfo = true;
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
       if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
@@ -1770,7 +1779,8 @@ export default {
     },
     nextItem() {
       if (
-        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        (this.isComponent == "EditDesignSelectNumericAllowance" ||
+          this.isComponent == "EditDesignHeightField") &&
         this.$refs.curComponent &&
         this.$refs.curComponent.next &&
         !this.$refs.curComponent.next()
@@ -1793,7 +1803,8 @@ export default {
     },
     previousItem() {
       if (
-        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        (this.isComponent == "EditDesignSelectNumericAllowance" ||
+          this.isComponent == "EditDesignHeightField") &&
         this.$refs.curComponent &&
         this.$refs.curComponent.prev &&
         !this.$refs.curComponent.prev()
@@ -1822,40 +1833,48 @@ export default {
     setComponent() {
       this.showComponent = false;
       this.search = "";
-      switch (this.selectedChildElement.inputType) {
-        case "BOOLEAN":
-          this.isComponent = "EditDesignSelectBoolean";
-          break;
-        case "MULTI_SELECT":
-          this.isComponent = "EditDesignMultipleSelectField";
-          break;
-        case "SINGLE_SELECT":
-          this.isComponent = "EditDesignSelectField";
-          break;
-        case "TEXT":
-          this.isComponent = "EditDesignTextArea";
-          break;
-        case "ALPHA_NUM":
-          this.isComponent = "EditDesignSingleLineTextField";
-          break;
-        case "IMAGE":
-          this.isComponent = "EditDesignUploadPhoto";
-          break;
-        case "NUMERIC":
-          this.isComponent = "EditDesignSelectNumeric";
-          break;
-        case "NUMERIC_ALLOWANCE":
-          this.isComponent = "EditDesignSelectNumericAllowance";
-          break;
-        case "TRY_ON_ADJUSTMENT":
-          this.isComponent = "EditDesignSelectNumericTryOn";
-          break;
-        case "ALTERATION_TYPE":
-          this.isComponent = "EditDesignAlterationField";
-          break;
-        default:
-          this.isComponent = null;
-          break;
+      if (this.selectedChildElement.bookendType === "BOOKEND_MEASUREMENT_TOP") {
+        if (this.selectedChildElement.name === "Height") {
+          this.isComponent = "EditDesignHeightField";
+        } else if (this.selectedChildElement.name === "Weight") {
+          this.isComponent = "EditDesignWeightField";
+        }
+      } else {
+        switch (this.selectedChildElement.inputType) {
+          case "BOOLEAN":
+            this.isComponent = "EditDesignSelectBoolean";
+            break;
+          case "MULTI_SELECT":
+            this.isComponent = "EditDesignMultipleSelectField";
+            break;
+          case "SINGLE_SELECT":
+            this.isComponent = "EditDesignSelectField";
+            break;
+          case "TEXT":
+            this.isComponent = "EditDesignTextArea";
+            break;
+          case "ALPHA_NUM":
+            this.isComponent = "EditDesignSingleLineTextField";
+            break;
+          case "IMAGE":
+            this.isComponent = "EditDesignUploadPhoto";
+            break;
+          case "NUMERIC":
+            this.isComponent = "EditDesignSelectNumeric";
+            break;
+          case "NUMERIC_ALLOWANCE":
+            this.isComponent = "EditDesignSelectNumericAllowance";
+            break;
+          case "TRY_ON_ADJUSTMENT":
+            this.isComponent = "EditDesignSelectNumericTryOn";
+            break;
+          case "ALTERATION_TYPE":
+            this.isComponent = "EditDesignAlterationField";
+            break;
+          default:
+            this.isComponent = null;
+            break;
+        }
       }
       setTimeout(() => {
         this.showComponent = true;
@@ -2043,6 +2062,11 @@ export default {
         if (resp.data) {
           vm.manufacturerData = resp.data;
           vm.showManuCode = resp.data[0].showManuCode;
+        }
+        if (vm.manuId && vm.childFields.length) {
+          vm.childFields[0].form.forEach((item) => {
+            item.manufacturerData = vm.manufacturerData[0];
+          });
         }
       } catch (error) {
         const obj = {
@@ -2311,19 +2335,37 @@ export default {
         return false;
       });
       if (
-        !headerItem ||
-        !headerItem.manufacturer ||
-        !headerItem.manufacturer.id
+        !this.manuId &&
+        (!headerItem || !headerItem.manufacturer || !headerItem.manufacturer.id)
       ) {
         return 0;
       }
-      const data = this.manufacturerData.find(
-        (el) => el.manuId === headerItem.manufacturer.id
-      );
+      let manuId = headerItem.manufacturer.id || this.manuId;
+      const data = this.manufacturerData.find((el) => el.manuId === manuId);
       if (!data) {
         return 0;
       }
       return data.unit;
+    },
+    heightUnit(curItem) {
+      const headerItem = this.childFields.find((el) => {
+        if (el.form.indexOf(curItem) >= 0) {
+          return true;
+        }
+        return false;
+      });
+      if (
+        !this.manuId &&
+        (!headerItem || !headerItem.manufacturer || !headerItem.manufacturer.id)
+      ) {
+        return 0;
+      }
+      let manuId = headerItem.manufacturer.id || this.manuId;
+      const data = this.manufacturerData.find((el) => el.manuId === manuId);
+      if (!data) {
+        return 0;
+      }
+      return data.heightUnit;
     },
   },
   filters,

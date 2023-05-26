@@ -95,14 +95,26 @@
         </div>
       </v-card-text>
       <!-- Conversion Options -->
-      <!-- <v-divider></v-divider>
+      <v-divider></v-divider>
       <v-card-title class="pt-8">Units and Conversion</v-card-title>
       <v-card-text class="pt-0 mb-4">
         <div class="pb-6">
-          Placeholder text: When ordering fabric, fabric lengths can be entered
-          in yards, and automatically converted to meters, or vice versa. The
-          converted units are displayed on fabric purchase orders and finished
-          garment orders.
+          When placing garment orders, measurements (length and weight) can be
+          entered as imperial units, and automatically converted to metric
+          units, or vice versa. Converted units can be easily be toggled on and
+          off with a switch on the order preview screen. Learn more
+        </div>
+        <div v-if="manufacturer.isUserOption != 1" class="mb-3">
+          <v-card flat class="notice-info"
+            ><v-card-text class="notice-text"
+              ><v-icon size="19" class="mr-2" style="margin-top: -3px"
+                >mdi-factory</v-icon
+              >{{ manu.name }} has a preselected preference in MTMPRO for
+              receiving orders in '<span v-if="manufacturer.targetUnit"
+                >metric</span
+              ><span v-else>imperial</span>' units.</v-card-text
+            ></v-card
+          >
         </div>
         <div class="d-flex flex-row">
           <div class="d-flex flex-column" style="min-width: 238px">
@@ -115,29 +127,32 @@
               hide-details
               class="pt-0 mt-2"
             >
-              <v-radio :value="0" label="Inches" color="black"> </v-radio>
-              <v-radio :value="1" label="Centimeters" color="black"> </v-radio>
+              <v-radio :value="0" label="Imperial" color="black"> </v-radio>
+              <v-radio :value="1" label="Metric" color="black"> </v-radio>
             </v-radio-group>
 
-            <v-card-text
-              class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-              >Enter height format as</v-card-text
-            >
-            <v-radio-group
-              v-model="manufacturer.heightUnit"
-              dense
-              hide-details
-              class="pt-0 mt-2"
-            >
-              <v-radio
-                :value="0"
-                label="Feet and Inches (5' 11&quot;)"
-                color="black"
-              >
-              </v-radio>
-              <v-radio :value="1" label='Total Inches (142")' color="black">
-              </v-radio>
-            </v-radio-group>
+            <v-slide-y-transition>
+              <div v-if="manufacturer.unit == 0">
+                <v-card-text
+                  class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+                  >Enter height format as</v-card-text
+                >
+                <v-radio-group
+                  v-model="manufacturer.heightUnit"
+                  dense
+                  hide-details
+                  class="pt-0 mt-2"
+                >
+                  <v-radio
+                    :value="0"
+                    label="Feet and Inches (5' 11&quot;)"
+                    color="black"
+                  ></v-radio>
+                  <v-radio :value="1" label='Total Inches (142")' color="black">
+                  </v-radio>
+                </v-radio-group>
+              </div>
+            </v-slide-y-transition>
           </div>
 
           <div class="d-flex flex-column relative">
@@ -146,9 +161,10 @@
               size="28"
               color="grey darken-2"
               style="position: absolute; left: -56px; margin-top: -2px"
+              :disabled="manufacturer.isUserOption != 1"
               >mdi-arrow-right-thin</v-icon
             >
-            <v-card flat>
+            <v-card flat :disabled="manufacturer.isUserOption != 1">
               <v-card-text
                 class="pa-0 font-weight-bold grey--text text--darken-2"
               >
@@ -156,31 +172,38 @@
               </v-card-text>
               <v-radio-group
                 v-model="manufacturer.targetUnit"
-                :disabled="manufacturer.isUserOption != 1"
                 dense
                 hide-details
                 class="pt-0 mt-2"
               >
-                <v-radio :value="0" label="Inches" color="black"> </v-radio>
-                <v-radio :value="1" label="Centimeters" color="black">
-                </v-radio>
+                <v-radio :value="0" label="Imperial" color="black"> </v-radio>
+                <v-radio :value="1" label="Metric" color="black"> </v-radio>
               </v-radio-group>
-              <v-card-text
-                class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-                >Order height format as</v-card-text
-              >
-              <v-radio-group
-                v-model="manufacturer.targetHeightUnit"
-                :disabled="manufacturer.isUserOption != 1"
-                dense
-                hide-details
-                class="pt-0 mt-2"
-              >
-                <v-radio :value="0" label="Meters (1.8)" color="black">
-                </v-radio>
-                <v-radio :value="1" label="Centimeters (180)" color="black">
-                </v-radio>
-              </v-radio-group>
+              <template v-if="manufacturer.targetUnit == 0">
+                <v-card-text
+                  class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
+                  >Order height format as</v-card-text
+                >
+                <v-radio-group
+                  v-model="manufacturer.targetHeightUnit"
+                  dense
+                  hide-details
+                  class="pt-0 mt-2"
+                >
+                  <template v-if="!manufacturer.targetUnit">
+                    <v-radio
+                      :value="0"
+                      label="Feet and Inches (5' 11&quot;)"
+                      color="black"
+                    ></v-radio>
+                    <v-radio
+                      :value="1"
+                      label='Total Inches (142")'
+                      color="black"
+                    ></v-radio>
+                  </template>
+                </v-radio-group>
+              </template>
             </v-card>
           </div>
         </div>
@@ -198,29 +221,32 @@
           </v-icon>
           <span
             :class="
-              manufacturer.unit !== manufacturer.targetUnit
+              manufacturer.unit !== manufacturer.targetUnit ||
+              (manufacturer.unit == 0 &&
+                manufacturer.heightUnit !== manufacturer.targetHeightUnit)
                 ? 'blue--text text--darken-1'
                 : ''
             "
           >
             Unit conversion is
-            <span v-if="manufacturer.unit !== manufacturer.targetUnit">
+            <span
+              v-if="
+                manufacturer.unit !== manufacturer.targetUnit ||
+                (manufacturer.unit == 0 &&
+                  manufacturer.heightUnit !== manufacturer.targetHeightUnit)
+              "
+            >
               on
             </span>
-            <span v-else>off</span>.
+            <span v-else>off</span>
           </span>
         </div>
-        <div class="mt-12">
-          <v-btn
-            color="primary"
-            depressed
-            @click="updateUnit()"
-            :loading="updatingUnit"
-          >
+        <div class="mt-8">
+          <v-btn depressed @click="updateUnit()" :loading="updatingUnit">
             Save
           </v-btn>
         </div>
-      </v-card-text> -->
+      </v-card-text>
     </div>
   </v-card>
 </template>
@@ -407,13 +433,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" }),
+    ...mapGetters(["storeId"]),
   },
 };
 </script>
-
-<style scoped lang="scss">
-.recipient-email::v-deep .v-input__append-outer .v-icon {
-  color: var(--v-error-base) !important;
-}
-</style>

@@ -318,11 +318,11 @@
         </v-slide-y-reverse-transition>
       </v-img>
     </div>
-    <!-- Icon Menu -->
+    <!-- Toolbar Icon Menu -->
     <v-card-text class="py-0 d-flex justify-end">
       <div
         class="d-flex"
-        style="padding-top: 5px; margin-right: -4px; padding-bottom: 2px"
+        style="padding-top: 8px; margin-right: -6px; padding-bottom: 2px"
         id="icon-bar"
       >
         <!-- Garment Info -->
@@ -523,7 +523,7 @@
                   class="fabric-icon mr-1"
                   :disabled="garment.garmentStatus == 'locked'"
                 >
-                  <v-icon size="18">$fabricIcon</v-icon>
+                  <v-icon size="17">$fabricIcon</v-icon>
                 </v-btn> </template
               >Edit Fabric</v-tooltip
             >
@@ -814,7 +814,9 @@
               v-on="{ ...onTooltip }"
               class="mr-1"
             >
-              <v-icon size="20">mdi-file-eye-outline</v-icon>
+              <v-icon size="19" style="margin-top: 0px"
+                >mdi-file-eye-outline</v-icon
+              >
             </v-btn>
           </template>
           <span>Preview</span>
@@ -900,9 +902,11 @@
         </v-menu>
       </div>
     </v-card-text>
-    <!-- Card Header -->
+    <!-- CARD HEADER -->
     <!--Garment Type-->
-    <v-card-title class="pt-2" style="line-height: 1.3; padding-bottom: 4px">
+    <v-card-title
+      style="line-height: 1.3; padding-bottom: 2px; padding-top: 6px"
+    >
       <span v-if="garment.form && garment.form.garmentType">
         {{ garment.form.garmentType.name }}
       </span>
@@ -914,28 +918,31 @@
       </span>
     </v-card-title>
     <!--Name and Garment Number-->
-    <v-card-text class="py-0 mfr-number">
-      <v-fade-transition leave-absolute>
-        <span v-if="garment.form && garment.form.manufacturer"
-          >{{ garment.form.manufacturer.showName }}
-          <!-- <span class="text-sep" v-if="garment.garmentNumber">·</span> -->
-          <span v-if="garment.garmentNumber" class="ml-1">#</span>
-        </span>
-        <span
-          v-else-if="garment.garmentStatus === 'locked' && garment.lockedData"
-          >{{
-            garment.lockedData.manufacturerDisplayName
-              ? garment.lockedData.manufacturerDisplayName
-              : garment.lockedData.manufacturerName
-          }}
-          <!-- <span class="text-sep" v-if="garment.garmentNumber">·</span> -->
-          <span v-if="garment.garmentNumber" class="ml-2">#</span>
-        </span>
-      </v-fade-transition>
-      <span>{{ garment.garmentNumber }}</span>
+    <v-card-text class="py-0" style="margin-bottom: 4px">
+      <span v-if="garment.form && garment.form.manufacturer">{{
+        garment.form.manufacturer.showName
+      }}</span>
+      <span
+        v-else-if="garment.garmentStatus === 'locked' && garment.lockedData"
+        >{{
+          garment.lockedData.manufacturerDisplayName
+            ? garment.lockedData.manufacturerDisplayName
+            : garment.lockedData.manufacturerName
+        }}</span
+      >
+      <v-fade-transition>
+        <span class="text-sep" v-if="garment.garmentNumber"
+          >·</span
+        ></v-fade-transition
+      >
+      <v-slide-y-reverse-transition>
+        <div v-if="garment.garmentNumber" class="d-inline-block">
+          {{ garment.garmentNumber }}
+        </div></v-slide-y-reverse-transition
+      >
     </v-card-text>
     <!-- Status Chip -->
-    <v-card-text class="pt-2 pb-4">
+    <v-card-text style="padding-top: 12px; padding-bottom: 12px">
       <v-menu offset-y transition="slide-y-transition">
         <template v-slot:activator="{ on: onMenu }">
           <v-chip
@@ -1011,7 +1018,7 @@
         mdi-truck
       </v-icon>
     </v-card-text>
-    <v-card-text class="pt-0 pb-6">
+    <v-card-text class="pt-0" style="padding-bottom: 22px">
       <v-row no-gutters class="mx-n2" id="edit-form-buttons">
         <v-col cols="6" class="px-2">
           <v-btn
@@ -1022,55 +1029,45 @@
             :disabled="garment.garmentStatus === 'locked'"
             text
           >
-            <!-- details none -->
-            <v-icon
-              size="18"
-              color="grey"
-              v-if="
-                garment.statusDesign === 'NEW' ||
-                garment.statusDesign === 'NONE'
-              "
-              >mdi-plus-circle-outline
-            </v-icon>
-            <!-- required field missing -->
-            <v-icon
-              size="19"
-              v-else-if="
-                !(
-                  garment.statusDesign === 'NEW' ||
-                  garment.statusDesign === 'NONE'
-                ) && garment.statusDesign === 'REQUIRED'
-              "
-              color="error lighten-1"
-              style="z-index: 1"
-              >mdi-alert</v-icon
-            >
-            <!-- details available -->
-            <v-icon
-              size="18"
-              v-else
-              color="success lighten-1"
-              style="z-index: 1"
-              >mdi-check-circle
-            </v-icon>
-            <!-- <v-icon
-              v-show="
-                !(
-                  garment.statusDesign === 'NEW' ||
-                  garment.statusDesign === 'NONE' ||
-                  garment.garmentStatus === 'locked'
-                )
-              "
-              size="18"
-              color="white"
-              :class="
-                garment.statusDesign === 'REQUIRED' ? 'glow-red' : 'glow-green'
-              "
-              class="glow-green"
-              style="position: absolute"
-              >mdi-circle
-            </v-icon> -->
-            <span class="ml-2">Style</span>
+            <div class="absolute">
+              <v-scroll-y-reverse-transition mode="out-in">
+                <!-- details none -->
+                <v-icon
+                  key="1"
+                  v-if="
+                    garment.statusDesign === 'NEW' ||
+                    garment.statusDesign === 'NONE'
+                  "
+                  size="18"
+                  color="grey"
+                  >mdi-plus-circle-outline
+                </v-icon>
+                <!-- required field missing -->
+                <v-icon
+                  key="2"
+                  v-else-if="
+                    !(
+                      garment.statusDesign === 'NEW' ||
+                      garment.statusDesign === 'NONE'
+                    ) && garment.statusDesign === 'REQUIRED'
+                  "
+                  size="19"
+                  color="error lighten-1"
+                  style="z-index: 1"
+                  >mdi-alert</v-icon
+                >
+                <!-- details available -->
+                <v-icon
+                  key="3"
+                  v-else
+                  size="18"
+                  color="success lighten-1"
+                  style="z-index: 1"
+                  >mdi-check-circle
+                </v-icon>
+              </v-scroll-y-reverse-transition>
+            </div>
+            <span style="margin: -2px 0 0 28px">Style</span>
           </v-btn></v-col
         >
         <v-col cols="6" class="px-2"
@@ -1082,56 +1079,44 @@
             class="edit-btn px-3"
             :disabled="garment.garmentStatus === 'locked'"
           >
-            <!-- measurements none -->
-            <v-icon
-              size="18"
-              v-if="
-                isMasterMeasurementAvailable.toLowerCase() === 'none' ||
-                !isMeasurementSaved
-              "
-              color="grey"
-            >
-              <!-- // !garment.isSavedMeasurement -->
-              mdi-plus-circle-outline
-            </v-icon>
-            <!-- measurements required field missing -->
-            <v-icon
-              size="19"
-              v-else-if="
-                isMasterMeasurementAvailable.toLowerCase() === 'required'
-              "
-              color="error lighten-1"
-              style="z-index: 1"
-              >mdi-alert</v-icon
-            >
-            <!-- measurements available -->
-            <v-icon
-              size="18"
-              v-else
-              color="success lighten-1"
-              style="z-index: 1"
-              >mdi-check-circle
-            </v-icon>
-            <!-- <v-icon
-              v-show="
-                !(
-                  isMasterMeasurementAvailable.toLowerCase() === 'none' ||
-                  !isMeasurementSaved ||
-                  garment.garmentStatus === 'locked'
-                )
-              "
-              size="18"
-              color="white"
-              :class="
-                isMasterMeasurementAvailable.toLowerCase() === 'required'
-                  ? 'glow-red'
-                  : 'glow-green'
-              "
-              class="pr-1 glow-green"
-              style="position: absolute"
-              >mdi-circle
-            </v-icon> -->
-            <span class="ml-2">Measurements</span>
+            <div class="absolute">
+              <v-scroll-y-reverse-transition mode="out-in">
+                <!-- measurements none -->
+                <v-icon
+                  key="1"
+                  size="18"
+                  v-if="
+                    isMasterMeasurementAvailable.toLowerCase() === 'none' ||
+                    !isMeasurementSaved
+                  "
+                  color="grey"
+                >
+                  <!-- // !garment.isSavedMeasurement -->
+                  mdi-plus-circle-outline
+                </v-icon>
+                <!-- measurements required field missing -->
+                <v-icon
+                  key="2"
+                  size="19"
+                  v-else-if="
+                    isMasterMeasurementAvailable.toLowerCase() === 'required'
+                  "
+                  color="error lighten-1"
+                  style="z-index: 1"
+                  >mdi-alert</v-icon
+                >
+                <!-- measurements available -->
+                <v-icon
+                  key="3"
+                  size="18"
+                  v-else
+                  color="success lighten-1"
+                  style="z-index: 1"
+                  >mdi-check-circle
+                </v-icon></v-scroll-y-reverse-transition
+              >
+            </div>
+            <span style="margin: -2px 0 0 28px">Measure</span>
           </v-btn>
         </v-col>
       </v-row>
@@ -2943,11 +2928,11 @@ export default {
 
 <style lang="scss" scoped>
 .theme--light.v-btn.v-btn--icon {
-  color: rgba(0, 0, 0, 0.42);
+  color: rgba(0, 0, 0, 0.44);
 }
 .fabric-icon::v-deep {
   .v-icon {
-    opacity: 0.42 !important;
+    opacity: 0.44 !important;
   }
   &.v-btn--disabled .v-icon {
     opacity: 0.2 !important;

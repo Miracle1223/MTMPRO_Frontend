@@ -41,25 +41,40 @@
 
 <script lang="ts">
 export default {
+  props: {
+    loader: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       isOpen: false,
-      loader: true,
+      // loader: true,
     };
+  },
+  watch: {
+    loader(v) {
+      if (!v) {
+        setTimeout(() => {
+          this.close();
+        }, 3000);
+      }
+    },
   },
   methods: {
     open() {
       this.isOpen = true;
-      setTimeout(() => {
-        this.loader = false;
-      }, 5000);
-      setTimeout(() => {
-        this.close();
-      }, 8000);
+      // setTimeout(() => {
+      //   this.loader = false;
+      // }, 5000);
+      // setTimeout(() => {
+      //   this.close();
+      // }, 8000);
     },
     close() {
       this.isOpen = false;
-      this.loader = true;
+      // this.loader = true;
     },
   },
 };

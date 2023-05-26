@@ -545,8 +545,19 @@
                       </v-list-item-content>
 
                       <!--Field Value-->
-
-                      <v-list-item-content class="field-value">
+                      <v-list-item-content
+                        v-if="i.name === 'Height'"
+                        class="field-value"
+                      >
+                        {{ i | heightField }}
+                      </v-list-item-content>
+                      <v-list-item-content
+                        v-else-if="i.name === 'Weight'"
+                        class="field-value"
+                      >
+                        {{ i | weightField }}
+                      </v-list-item-content>
+                      <v-list-item-content v-else class="field-value">
                         {{ i.value }}
                       </v-list-item-content>
                     </v-list-item>
@@ -1335,8 +1346,19 @@
                           </v-list-item-content>
 
                           <!--Field Value-->
-
-                          <v-list-item-content class="field-value">
+                          <v-list-item-content
+                            v-if="i.name === 'Height'"
+                            class="field-value"
+                          >
+                            {{ i | heightField }}
+                          </v-list-item-content>
+                          <v-list-item-content
+                            v-else-if="i.name === 'Weight'"
+                            class="field-value"
+                          >
+                            {{ i | weightField }}
+                          </v-list-item-content>
+                          <v-list-item-content v-else class="field-value">
                             {{ i.value }}
                           </v-list-item-content>
                         </v-list-item>
@@ -2356,6 +2378,10 @@ export default {
       if (this.lockedData && this.lockedData.length) {
         const allowed = ["Height", "Weight"];
         var BMT = this.lockedData.filter((el) => allowed.includes(el.name));
+        BMT.forEach((item) => {
+          item.manufacturerData = this.manufacturerData;
+          item.isShowConversions = true;
+        });
         return BMT;
       } else {
         return [];
@@ -2721,8 +2747,7 @@ export default {
         this.customer = resp.data.customer;
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
-        // this.manufacturerData = resp.data.manufacturerData;
-        this.manufacturerData = null;
+        this.manufacturerData = resp.data.manufacturerData;
         this.lockedData.forEach((el) => {
           if (el.field) {
             el["logic"] = el.field.logic;

@@ -27,7 +27,26 @@
                 </v-list-item-content>
 
                 <!--Field Value-->
-                <v-list-item-content class="field-value">
+                <v-list-item-content
+                  v-if="i.name === 'Height'"
+                  class="field-value"
+                >
+                  <v-fade-transition mode="out-in">
+                    <div v-if="i" :key="i | heightField">
+                      {{ i | heightField }}
+                    </div>
+                  </v-fade-transition>
+                </v-list-item-content>
+                <v-list-item-content
+                  v-else-if="i.name === 'Weight'"
+                  class="field-value"
+                  ><v-fade-transition mode="out-in">
+                    <div v-if="i" :key="i | weightField">
+                      {{ i | weightField }}
+                    </div></v-fade-transition
+                  >
+                </v-list-item-content>
+                <v-list-item-content v-else class="field-value">
                   {{ i.value }}
                 </v-list-item-content>
               </v-list-item>
@@ -130,12 +149,29 @@
                   }}</span>
                 </template>
                 <template v-else>
-                  {{
-                    getNumericConv(
-                      item.selectedItem,
-                      isShowConversions && manufacturerData
-                    )
-                  }}
+                  <v-fade-transition mode="out-in">
+                    <div
+                      :key="
+                        getNumericConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      "
+                      v-if="
+                        getNumericConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      "
+                    >
+                      {{
+                        getNumericConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      }}
+                    </div>
+                  </v-fade-transition>
                   <template v-if="item.isDividedByTwo">{{
                     getNumericConv(
                       item.selectedItem,
@@ -174,13 +210,44 @@
                   {{ item.selectedItem | boolean }}
                 </template>
               </v-list-item-content>
+
+              <!-- Numeric + Allowance -->
               <v-list-item-content
                 class="field-value"
                 v-else-if="item.inputType === 'NUMERIC_ALLOWANCE'"
               >
-                <template v-if="hasLastLockedField(item)">
+                <v-fade-transition mode="out-in">
+                  <template v-if="hasLastLockedField(item)">
+                    <span
+                      class="highlighted-field"
+                      v-html="
+                        $options.filters.allowance(
+                          getNumericAllowanceConv(
+                            item.selectedItem,
+                            isShowConversions && manufacturerData
+                          )
+                        )
+                      "
+                    ></span>
+                    <br />
+                    <span
+                      class="locked-field"
+                      v-html="
+                        $options.filters.allowance(getLastLockedField(item))
+                      "
+                    ></span>
+                  </template>
+
                   <span
-                    class="highlighted-field"
+                    v-else
+                    :key="
+                      $options.filters.allowance(
+                        getNumericAllowanceConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      )
+                    "
                     v-html="
                       $options.filters.allowance(
                         getNumericAllowanceConv(
@@ -189,34 +256,42 @@
                         )
                       )
                     "
-                  ></span>
-                  <br />
-                  <span
-                    class="locked-field"
-                    v-html="
-                      $options.filters.allowance(getLastLockedField(item))
-                    "
-                  ></span>
-                </template>
-                <span
-                  v-html="
-                    $options.filters.allowance(
-                      getNumericAllowanceConv(
-                        item.selectedItem,
-                        isShowConversions && manufacturerData
-                      )
-                    )
-                  "
-                  v-else
-                ></span>
+                  ></span
+                ></v-fade-transition>
               </v-list-item-content>
               <v-list-item-content
                 class="field-value"
                 v-else-if="item.inputType === 'TRY_ON_ADJUSTMENT'"
               >
-                <template v-if="hasLastLockedField(item)">
+                <v-fade-transition mode="out-in">
+                  <template v-if="hasLastLockedField(item)">
+                    <span
+                      class="highlighted-field"
+                      v-html="
+                        $options.filters.tryon(
+                          getTryonSizeConv(
+                            item.selectedItem,
+                            isShowConversions && manufacturerData
+                          )
+                        )
+                      "
+                    ></span>
+                    <br />
+                    <span
+                      class="locked-field"
+                      v-html="$options.filters.tryon(getLastLockedField(item))"
+                    ></span>
+                  </template>
                   <span
-                    class="highlighted-field"
+                    v-else
+                    :key="
+                      $options.filters.tryon(
+                        getTryonSizeConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      )
+                    "
                     v-html="
                       $options.filters.tryon(
                         getTryonSizeConv(
@@ -225,32 +300,46 @@
                         )
                       )
                     "
-                  ></span>
-                  <br />
-                  <span
-                    class="locked-field"
-                    v-html="$options.filters.tryon(getLastLockedField(item))"
-                  ></span>
-                </template>
-                <span
-                  v-else
-                  v-html="
-                    $options.filters.tryon(
-                      getTryonSizeConv(
-                        item.selectedItem,
-                        isShowConversions && manufacturerData
-                      )
-                    )
-                  "
-                ></span>
+                  ></span
+                ></v-fade-transition>
               </v-list-item-content>
+
+              <!-- Alteration -->
               <v-list-item-content
                 class="field-value"
                 v-else-if="item.inputType === 'ALTERATION_TYPE'"
               >
-                <template v-if="hasLastLockedField(item)">
+                <v-fade-transition mode="out-in">
+                  <template v-if="hasLastLockedField(item)">
+                    <span
+                      class="highlighted-field"
+                      v-html="
+                        $options.filters.alteration(
+                          getAlterationConv(
+                            item.selectedItem,
+                            isShowConversions && manufacturerData
+                          )
+                        )
+                      "
+                    ></span>
+                    <br />
+                    <span
+                      class="locked-field"
+                      v-html="
+                        $options.filters.alteration(getLastLockedField(item))
+                      "
+                    ></span>
+                  </template>
                   <span
-                    class="highlighted-field"
+                    v-else
+                    :key="
+                      $options.filters.alteration(
+                        getAlterationConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        )
+                      )
+                    "
                     v-html="
                       $options.filters.alteration(
                         getAlterationConv(
@@ -259,27 +348,11 @@
                         )
                       )
                     "
-                  ></span>
-                  <br />
-                  <span
-                    class="locked-field"
-                    v-html="
-                      $options.filters.alteration(getLastLockedField(item))
-                    "
-                  ></span>
-                </template>
-                <span
-                  v-else
-                  v-html="
-                    $options.filters.alteration(
-                      getAlterationConv(
-                        item.selectedItem,
-                        isShowConversions && manufacturerData
-                      )
-                    )
-                  "
-                ></span>
+                  ></span
+                ></v-fade-transition>
               </v-list-item-content>
+
+              <!-- Multi-Select -->
               <v-list-item-content
                 class="field-value multi-select-content"
                 v-else-if="item.inputType === 'MULTI_SELECT'"
@@ -324,6 +397,8 @@
                   </ul>
                 </template>
               </v-list-item-content>
+
+              <!-- Single Select -->
               <v-list-item-content
                 class="field-value"
                 v-else-if="item.inputType === 'SINGLE_SELECT'"
@@ -351,6 +426,8 @@
                 </template>
               </v-list-item-content>
             </v-list-item>
+
+            <!-- Text -->
             <v-list-item
               v-else-if="item.inputType === 'TEXT'"
               class="flex-column text-area-item field"
@@ -383,6 +460,8 @@
                 </v-list-item-content>
               </template>
             </v-list-item>
+
+            <!-- Section Header -->
             <v-list-item v-else-if="item.inputType == 'SECTION'" class="header">
               <v-list-item-content
                 class="field-name align-self-start section-header"
@@ -395,6 +474,8 @@
                 </div>
               </v-list-item-content>
             </v-list-item>
+
+            <!-- Selected Try-on Size -->
             <v-list-item v-else-if="item.inputType == 'TRY_ON_SIZE'">
               <v-list-item-content class="field-name align-self-start d-inline">
                 <v-icon size="17">mdi-hanger</v-icon>
@@ -638,6 +719,8 @@ export default {
         var BMT = this.whFields.filter((el) => allowed.includes(el.name));
         BMT.forEach((item) => {
           item.value = item.selected;
+          item.manufacturerData = this.manufacturerData;
+          item.isShowConversions = this.isShowConversions;
         });
         return BMT;
       } else {
