@@ -426,13 +426,14 @@
               </v-list-item> -->
             </v-list>
             <v-overlay v-model="fieldModalOpened"></v-overlay>
-            <field-modal
+            <!-- <field-modal
               ref="fieldModal"
               :fields="fields"
+              :topFields="topFields"
               @fieldCreated="addField"
               @fieldUpdated="fieldUpdate"
             >
-            </field-modal>
+            </field-modal> -->
             <dialog-delete-item
               :isLoading="loadingRemove"
               :item="'field'"
@@ -826,6 +827,7 @@
       <field-modal
         ref="fieldModal"
         :fields="fields"
+        :topFields="topFields"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       >
