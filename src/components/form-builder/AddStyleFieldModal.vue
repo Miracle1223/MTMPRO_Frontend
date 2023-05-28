@@ -81,7 +81,7 @@
             :items="fields"
             item-text="name"
             item-value="id"
-            v-model="curField"
+            v-model="curFields"
             hide-details
             outlined
             clearable
@@ -101,7 +101,7 @@
             style="max-height: 300px; height: 300px; overflow: auto"
           >
             <v-fade-transition>
-              <div v-if="filteredFields.length">
+              <div>
                 <div>
                   <v-text-field
                     v-model="search"
@@ -115,9 +115,14 @@
                   ></v-text-field>
                 </div>
                 <v-divider></v-divider>
-                <v-list dense class="py-0 mt-2" style="border-radius: 6px">
+                <v-list
+                  v-if="filteredFields.length"
+                  dense
+                  class="py-0 mt-2"
+                  style="border-radius: 6px"
+                >
                   <v-list-item-group
-                    v-model="curField"
+                    v-model="curFieldIndices"
                     color="primary"
                     multiple
                   >
@@ -129,7 +134,7 @@
                     >
                       <v-list-item-action class="mr-4">
                         <v-checkbox
-                          :value="isSelected(item)"
+                          v-model="item.selected"
                           hide-details
                           dense
                         ></v-checkbox>
@@ -147,14 +152,14 @@
                     ></v-list-item-group
                   >
                 </v-list>
+                <div v-else>
+                  <v-card-text
+                    >Select a manufacturer and garment to view the available
+                    fields to copy.</v-card-text
+                  >
+                </div>
               </div>
-              <div v-else>
-                <v-card-text
-                  >Select a manufacturer and garment to view the available
-                  fields to copy.</v-card-text
-                >
-              </div></v-fade-transition
-            >
+            </v-fade-transition>
           </v-card>
         </v-form>
       </v-card-text>
@@ -164,7 +169,7 @@
           color="primary"
           depressed
           @click="applyStyleField()"
-          :disabled="!curField"
+          :disabled="!curFields.length"
         >
           Copy Fields
         </v-btn>
@@ -205,7 +210,8 @@ export default {
         // { id: 1, name: "dafsf" },
         // { id: 2, name: "4444" },
       ],
-      curField: null,
+      curFields: [],
+      curFieldIndices: [],
       isFirstOpen: true,
       search: "",
     };
@@ -213,7 +219,7 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     filteredFields() {
-      const search = this.search.toLowerCase();
+      const search = (this.search || "").toLowerCase();
       return this.fields.filter((item) =>
         item.name.toLowerCase().includes(search)
       );
@@ -234,30 +240,42 @@ export default {
       if (!v) {
         this.forms = [];
         this.curForm = null;
+        this.curFieldIndices = [];
       } else {
         this.fetchForms();
+        this.curForm = null;
+        this.curFieldIndices = [];
       }
     },
     curForm(v) {
       if (v) {
+        this.curFieldIndices = [];
         this.fetchStyleFields();
       } else {
         this.fields = [];
-        this.curField = null;
+        this.curFields = [];
+        this.curFieldIndices = [];
       }
+    },
+    search() {
+      this.curFieldIndices = this.curFields
+        .map((el) => this.filteredFields.indexOf(el))
+        .filter((el) => el != -1);
     },
   },
   methods: {
     toggleSelection(item) {
-      const index = this.curField.indexOf(item);
+      const index = this.curFields.indexOf(item);
       if (index !== -1) {
-        this.curField.splice(index, 1);
+        this.curFields.splice(index, 1);
+        item.selected = false;
       } else {
-        this.curField.push(item);
+        this.curFields.push(item);
+        item.selected = true;
       }
     },
     isSelected(item) {
-      return this.curField && this.curField.includes(item);
+      return this.curFields && this.curFields.find((el) => el.id == item.id);
     },
     open() {
       this.dialog = true;
@@ -278,10 +296,15 @@ export default {
         }
         this.curManufacturer = null;
         this.curForm = null;
-        this.curField = null;
+        this.curFields = [];
+        this.curFieldIndices = [];
       } else {
-        this.curField = null;
+        this.curFields = [];
+        this.curFieldIndices = [];
       }
+      this.fields.forEach((field) => {
+        field.selected = false;
+      });
     },
     async fetchStores() {
       const vm = this;
@@ -356,6 +379,7 @@ export default {
           .map((field) => ({
             id: field.id,
             name: field.name,
+            selected: false,
           }));
       } catch (error) {
         const obj = {
@@ -366,10 +390,10 @@ export default {
       }
     },
     applyStyleField() {
-      if (!this.curField) {
+      if (!this.curFields.length) {
         return;
       }
-      this.$emit("apply-style-field", this.curField);
+      this.$emit("apply-style-fields", this.curFields);
       this.dialog = false;
     },
   },

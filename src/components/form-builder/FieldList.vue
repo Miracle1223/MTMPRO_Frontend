@@ -462,6 +462,7 @@
       <add-style-field-modal
         ref="addStyleFieldModal"
         @apply-style-field="applyStyleField"
+        @apply-style-fields="applyMultipleStyleField"
       ></add-style-field-modal>
       <field-modal
         ref="fieldModal"
@@ -666,6 +667,32 @@ export default {
           globalStatus,
         };
         await vm.$http.post("/forms/apply-field", payload);
+        vm.$emit("fetch-fields");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyMultipleStyleField(fieldIds) {
+      const vm = this;
+      try {
+        const ids = vm.fields.map((field) => field.id);
+        let globalStatus = true;
+        if (vm.$route.name === "admin-settings") {
+          globalStatus = false;
+        }
+        const payload = {
+          fieldIds: fieldIds.map((el) => el.id),
+          ids,
+          storeId: vm.storeId,
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+          globalStatus,
+        };
+        await vm.$http.post("/forms/apply-fields", payload);
         vm.$emit("fetch-fields");
       } catch (error) {
         const obj = {
