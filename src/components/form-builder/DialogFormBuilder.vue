@@ -585,7 +585,7 @@ export default {
         });
         FileSaver.saveAs(
           resp.data,
-          `${vm.parentGarInfo.manufacturer.name} - ${vm.parentGarInfo.garmentName}.xlsx`
+          `${vm.manufacturer.name} - ${vm.garmentType}.xlsx`
         );
       } catch (error) {
         const obj = {

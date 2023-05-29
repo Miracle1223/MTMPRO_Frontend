@@ -84,27 +84,24 @@
             class="custom-scroll"
             style="max-height: 300px; height: 300px; overflow: auto"
           >
-            <v-fade-transition>
-              <div>
-                <div>
-                  <v-text-field
-                    v-model="search"
-                    label="Search"
-                    prepend-inner-icon="mdi-magnify"
-                    clearable
-                    flat
-                    solo
-                    hide-details
-                    dense
-                  ></v-text-field>
-
-                  <v-divider></v-divider>
-                </div>
+            <v-fade-transition mode="out-in">
+              <div v-if="curForm" key="1">
+                <v-text-field
+                  v-model="search"
+                  label="Search"
+                  prepend-inner-icon="mdi-magnify"
+                  clearable
+                  flat
+                  solo
+                  hide-details
+                  dense
+                ></v-text-field>
+                <v-divider></v-divider>
                 <v-list
-                  v-if="filteredFields.length"
                   dense
                   class="py-0 mt-2"
                   style="border-radius: 6px"
+                  key="1"
                 >
                   <v-list-item-group
                     v-model="curFieldIndices"
@@ -124,13 +121,13 @@
                           dense
                         ></v-checkbox>
                       </v-list-item-action>
-                      <v-list-item-content
+                      <v-list-item-content style="width: 40%"
                         ><v-list-item-title>{{
                           item.name
                         }}</v-list-item-title></v-list-item-content
                       >
-                      <v-list-item-content
-                        ><v-list-item-title
+                      <v-list-item-content class="justify-end"
+                        ><v-list-item-title class="grey--text"
                           ><div v-if="item.inputType == 'ALPHA_NUM'">
                             <!-- <v-icon class="mr-2" size="16" color="grey"
                           >mdi-form-textbox</v-icon
@@ -191,11 +188,11 @@
                     ></v-list-item-group
                   >
                 </v-list>
-                <div v-else>
-                  <v-card-text class="grey--text font-italic"
-                    >No fields available</v-card-text
-                  >
-                </div>
+              </div>
+              <div v-else key="2">
+                <v-card-text class="grey--text font-italic"
+                  >No fields available</v-card-text
+                >
               </div>
             </v-fade-transition>
           </v-card>

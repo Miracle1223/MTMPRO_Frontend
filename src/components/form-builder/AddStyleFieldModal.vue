@@ -85,7 +85,7 @@
             style="max-height: 300px; height: 300px; overflow: auto"
           >
             <v-fade-transition mode="out-in">
-              <div v-if="filteredFields.length" key="1">
+              <div v-if="curForm" key="1">
                 <v-text-field
                   v-model="search"
                   label="Search"
