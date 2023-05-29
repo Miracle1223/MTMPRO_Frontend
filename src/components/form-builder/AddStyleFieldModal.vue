@@ -2,7 +2,10 @@
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="500">
     <v-card class="pa-1">
       <v-card-title>Copy fields from another form</v-card-title>
-      <v-card-text>
+      <v-card-text class="pt-0">
+        <div class="mb-6">
+          Select a manufacturer and garment type to view the available fields.
+        </div>
         <v-form ref="form" autocomplete="off">
           <!-- Source -->
           <v-select
@@ -57,7 +60,7 @@
           </v-autocomplete>
           <!-- Garment -->
           <v-autocomplete
-            label="Garment"
+            label="Garment Type"
             :items="forms"
             item-text="garmentType.name"
             item-value="id"
@@ -76,25 +79,6 @@
             </template>
           </v-autocomplete>
           <!-- Field -->
-          <!-- <v-autocomplete
-            label="Field"
-            :items="fields"
-            item-text="name"
-            item-value="id"
-            v-model="curFields"
-            hide-details
-            outlined
-            clearable
-            tabindex="4"
-            class="mb-6"
-            :disabled="!curForm"
-          >
-            <template v-slot:no-data>
-              <v-list-item>
-                <v-list-item-title>No Fields</v-list-item-title>
-              </v-list-item>
-            </template>
-          </v-autocomplete> -->
           <v-card
             outlined
             class="custom-scroll"
@@ -102,7 +86,7 @@
           >
             <v-fade-transition>
               <div>
-                <div>
+                <div v-if="filteredFields.length">
                   <v-text-field
                     v-model="search"
                     label="Search"
@@ -113,8 +97,9 @@
                     hide-details
                     dense
                   ></v-text-field>
+
+                  <v-divider></v-divider>
                 </div>
-                <v-divider></v-divider>
                 <v-list
                   v-if="filteredFields.length"
                   dense
@@ -145,17 +130,70 @@
                         }}</v-list-item-title></v-list-item-content
                       >
                       <v-list-item-content
-                        ><v-list-item-title>{{
-                          item.fieldId
-                        }}</v-list-item-title></v-list-item-content
+                        ><v-list-item-title
+                          ><div v-if="field.inputType == 'ALPHA_NUM'">
+                            <!-- <v-icon class="mr-2" size="16" color="grey"
+                          >mdi-form-textbox</v-icon
+                        > -->
+                            Text Field
+                          </div>
+                          <div v-else-if="field.inputType == 'TEXT'">
+                            <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-form-textarea</v-icon
+                        > -->
+                            Formatted Notes
+                          </div>
+                          <div v-else-if="field.inputType == 'SINGLE_SELECT'">
+                            <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-order-bool-descending-variant</v-icon
+                        > -->
+                            Select Single
+                          </div>
+                          <div v-else-if="field.inputType == 'MULTI_SELECT'">
+                            <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-format-list-checkbox</v-icon
+                        > -->
+                            Select Multiple
+                          </div>
+                          <div v-else-if="field.inputType == 'NUMERIC'">
+                            <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-numeric</v-icon
+                        > -->
+                            Measurement
+                          </div>
+                          <div v-else-if="field.inputType == 'BOOLEAN'">
+                            Checkbox
+                          </div>
+                          <div v-else-if="field.inputType == 'SECTION'">
+                            <!-- <v-icon class="mr-3" size="16" color="grey"
+                          >mdi-format-size</v-icon
+                        > -->
+                            Section Header
+                          </div>
+                          <div
+                            v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'"
+                          >
+                            Measurement + Allowance
+                          </div>
+                          <div
+                            v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'"
+                          >
+                            Try-on ± Adjustment
+                          </div>
+                          <div v-else-if="field.inputType == 'FIXED_VALUE'">
+                            Fixed Value
+                          </div>
+                          <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
+                            Alteration
+                          </div></v-list-item-title
+                        ></v-list-item-content
                       ></v-list-item
                     ></v-list-item-group
                   >
                 </v-list>
                 <div v-else>
-                  <v-card-text
-                    >Select a manufacturer and garment to view the available
-                    fields to copy.</v-card-text
+                  <v-card-text class="grey--text font-italic"
+                    >No fields available</v-card-text
                   >
                 </div>
               </div>
@@ -380,6 +418,7 @@ export default {
             id: field.id,
             name: field.name,
             selected: false,
+            inputType: field.inputType,
           }));
       } catch (error) {
         const obj = {
@@ -395,6 +434,11 @@ export default {
       }
       this.$emit("apply-style-fields", this.curFields);
       this.dialog = false;
+    },
+  },
+  filters: {
+    inputType(v) {
+      return inputTypeMap[v];
     },
   },
 };
