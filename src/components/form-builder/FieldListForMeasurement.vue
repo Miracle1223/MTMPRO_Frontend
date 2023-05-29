@@ -80,21 +80,6 @@
           ></v-switch>
         </div>
       </v-card-text>
-      <!-- Add field from another form btn -->
-      <!-- <div class="text-right">
-        <v-btn
-          text
-          @click="$refs.addMeasurementFieldModal.open(true)"
-          class="mt-8 mb-n3"
-          :block="$vuetify.breakpoint.xs"
-          v-if="!$auth.isGlobalAdmin && !isGarmentTypePage"
-        >
-          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-            mdi-content-duplicate
-          </v-icon>
-          Copy field from another form
-        </v-btn>
-      </div> -->
       <!-- Top Fields -->
       <div class="slide-element" :class="isDisplayPostureField ? 'open' : ''">
         <v-slide-y-reverse-transition>
@@ -478,7 +463,7 @@
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
           mdi-content-duplicate
         </v-icon>
-        Copy field from another form
+        Copy fields from another form
       </v-btn>
     </div>
     <v-card outlined class="mt-7 mb-12">
