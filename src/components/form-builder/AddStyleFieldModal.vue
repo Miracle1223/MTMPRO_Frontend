@@ -86,7 +86,7 @@
           >
             <v-fade-transition>
               <div>
-                <div v-if="filteredFields.length">
+                <div>
                   <v-text-field
                     v-model="search"
                     label="Search"
@@ -131,59 +131,59 @@
                       >
                       <v-list-item-content
                         ><v-list-item-title
-                          ><div v-if="field.inputType == 'ALPHA_NUM'">
+                          ><div v-if="item.inputType == 'ALPHA_NUM'">
                             <!-- <v-icon class="mr-2" size="16" color="grey"
                           >mdi-form-textbox</v-icon
                         > -->
                             Text Field
                           </div>
-                          <div v-else-if="field.inputType == 'TEXT'">
+                          <div v-else-if="item.inputType == 'TEXT'">
                             <!-- <v-icon class="mr-3" size="16" color="grey"
                           >mdi-form-textarea</v-icon
                         > -->
                             Formatted Notes
                           </div>
-                          <div v-else-if="field.inputType == 'SINGLE_SELECT'">
+                          <div v-else-if="item.inputType == 'SINGLE_SELECT'">
                             <!-- <v-icon class="mr-3" size="16" color="grey"
                           >mdi-order-bool-descending-variant</v-icon
                         > -->
                             Select Single
                           </div>
-                          <div v-else-if="field.inputType == 'MULTI_SELECT'">
+                          <div v-else-if="item.inputType == 'MULTI_SELECT'">
                             <!-- <v-icon class="mr-3" size="16" color="grey"
                           >mdi-format-list-checkbox</v-icon
                         > -->
                             Select Multiple
                           </div>
-                          <div v-else-if="field.inputType == 'NUMERIC'">
+                          <div v-else-if="item.inputType == 'NUMERIC'">
                             <!-- <v-icon class="mr-3" size="16" color="grey"
                           >mdi-numeric</v-icon
                         > -->
                             Measurement
                           </div>
-                          <div v-else-if="field.inputType == 'BOOLEAN'">
+                          <div v-else-if="item.inputType == 'BOOLEAN'">
                             Checkbox
                           </div>
-                          <div v-else-if="field.inputType == 'SECTION'">
+                          <div v-else-if="item.inputType == 'SECTION'">
                             <!-- <v-icon class="mr-3" size="16" color="grey"
                           >mdi-format-size</v-icon
                         > -->
                             Section Header
                           </div>
                           <div
-                            v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'"
+                            v-else-if="item.inputType == 'NUMERIC_ALLOWANCE'"
                           >
                             Measurement + Allowance
                           </div>
                           <div
-                            v-else-if="field.inputType == 'TRY_ON_ADJUSTMENT'"
+                            v-else-if="item.inputType == 'TRY_ON_ADJUSTMENT'"
                           >
                             Try-on ± Adjustment
                           </div>
-                          <div v-else-if="field.inputType == 'FIXED_VALUE'">
+                          <div v-else-if="item.inputType == 'FIXED_VALUE'">
                             Fixed Value
                           </div>
-                          <div v-else-if="field.inputType == 'ALTERATION_TYPE'">
+                          <div v-else-if="item.inputType == 'ALTERATION_TYPE'">
                             Alteration
                           </div></v-list-item-title
                         ></v-list-item-content
@@ -227,6 +227,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import { inputTypeMap } from "@/utils/utils";
 import _ from "lodash";
 
 export default {
@@ -323,6 +324,7 @@ export default {
       }
     },
     resetForm() {
+      this.search = "";
       if (this.$auth.isGlobalAdmin || this.isFirstOpen) {
         this.curSource = "Account";
         this.isFirstOpen = false;

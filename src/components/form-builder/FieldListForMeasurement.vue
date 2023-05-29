@@ -823,6 +823,7 @@
       <add-measurement-field-modal
         ref="addMeasurementFieldModal"
         @apply-measurement-field="applyMeasurementField"
+        @apply-measurement-fields="applyMultipleMeasurementField"
       ></add-measurement-field-modal>
       <field-modal
         ref="fieldModal"
@@ -1105,6 +1106,32 @@ export default {
           globalStatus,
         };
         await vm.$http.post("/forms/apply-field", payload);
+        vm.$emit("fetch-fields");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyMultipleMeasurementField(fieldIds) {
+      const vm = this;
+      try {
+        const ids = vm.fields.map((field) => field.id);
+        let globalStatus = true;
+        if (vm.$route.name === "admin-settings") {
+          globalStatus = false;
+        }
+        const payload = {
+          fieldIds: fieldIds.map((el) => el.id),
+          ids,
+          storeId: vm.storeId,
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+          globalStatus,
+        };
+        await vm.$http.post("/forms/apply-fields", payload);
         vm.$emit("fetch-fields");
       } catch (error) {
         const obj = {
