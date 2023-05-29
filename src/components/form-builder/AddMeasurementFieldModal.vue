@@ -121,12 +121,12 @@
                           dense
                         ></v-checkbox>
                       </v-list-item-action>
-                      <v-list-item-content style="width: 40%"
+                      <v-list-item-content style="min-width: 50%"
                         ><v-list-item-title>{{
                           item.name
                         }}</v-list-item-title></v-list-item-content
                       >
-                      <v-list-item-content class="justify-end"
+                      <v-list-item-content
                         ><v-list-item-title class="grey--text"
                           ><div v-if="item.inputType == 'ALPHA_NUM'">
                             <!-- <v-icon class="mr-2" size="16" color="grey"
