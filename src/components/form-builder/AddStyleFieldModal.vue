@@ -2,7 +2,10 @@
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="500">
     <v-card class="pa-1">
       <v-card-title>Copy fields from another form</v-card-title>
-      <v-card-text>
+      <v-card-text class="pt-0">
+        <div class="mb-6">
+          Select a manufacturer and garment type to view the available fields.
+        </div>
         <v-form ref="form" autocomplete="off">
           <!-- Source -->
           <v-select
@@ -76,25 +79,6 @@
             </template>
           </v-autocomplete>
           <!-- Field -->
-          <!-- <v-autocomplete
-            label="Field"
-            :items="fields"
-            item-text="name"
-            item-value="id"
-            v-model="curFields"
-            hide-details
-            outlined
-            clearable
-            tabindex="4"
-            class="mb-6"
-            :disabled="!curForm"
-          >
-            <template v-slot:no-data>
-              <v-list-item>
-                <v-list-item-title>No Fields</v-list-item-title>
-              </v-list-item>
-            </template>
-          </v-autocomplete> -->
           <v-card
             outlined
             class="custom-scroll"
@@ -102,7 +86,7 @@
           >
             <v-fade-transition>
               <div>
-                <div>
+                <div v-if="filteredFields.length">
                   <v-text-field
                     v-model="search"
                     label="Search"
@@ -113,8 +97,9 @@
                     hide-details
                     dense
                   ></v-text-field>
+
+                  <v-divider></v-divider>
                 </div>
-                <v-divider></v-divider>
                 <v-list
                   v-if="filteredFields.length"
                   dense
@@ -146,16 +131,15 @@
                       >
                       <v-list-item-content
                         ><v-list-item-title>{{
-                          item.fieldId
+                          item
                         }}</v-list-item-title></v-list-item-content
                       ></v-list-item
                     ></v-list-item-group
                   >
                 </v-list>
                 <div v-else>
-                  <v-card-text
-                    >Select a manufacturer and garment to view the available
-                    fields to copy.</v-card-text
+                  <v-card-text class="grey--text font-italic"
+                    >No fields available</v-card-text
                   >
                 </div>
               </div>
