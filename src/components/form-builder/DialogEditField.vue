@@ -931,7 +931,7 @@
     <edit-logic-modal
       ref="editLogicModal"
       :saveFieldHandler="save"
-      :fields="fields"
+      :fields="filteredFields"
       :fieldId="field ? field.id : null"
       @logic="setLogic"
     ></edit-logic-modal>
@@ -955,6 +955,10 @@ export default {
   props: {
     editField: Object,
     fields: {
+      type: Array,
+      default: () => [],
+    },
+    topFields: {
       type: Array,
       default: () => [],
     },
@@ -1422,7 +1426,7 @@ export default {
     },
     logicObj() {
       const obj = parseLogicString(this.field.logic);
-      const field = this.fields.find((f) => f.id == obj.fieldId);
+      const field = this.filteredFields.find((f) => f.id == obj.fieldId);
 
       if (field) {
         obj.fieldName = field.name;
@@ -1432,6 +1436,9 @@ export default {
     },
     filteredInputTypes() {
       return this.inputTypes.filter((el) => el.type);
+    },
+    filteredFields() {
+      return this.field.isTopField ? this.topFields : this.fields;
     },
   },
 };
