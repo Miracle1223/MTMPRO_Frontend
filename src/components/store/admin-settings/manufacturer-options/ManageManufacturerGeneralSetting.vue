@@ -101,8 +101,8 @@
         <div class="pb-6">
           When placing garment orders, measurements (length and weight) can be
           entered as imperial units, and automatically converted to metric
-          units, or vice versa. Converted units can be easily be toggled on and
-          off with a switch on the order preview screen. Learn more
+          units, or vice versa. Converted units can be previewed with a switch
+          on the order preview screen.
         </div>
         <div v-if="manufacturer.isUserOption != 1" class="mb-3">
           <v-card flat class="notice-info"

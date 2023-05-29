@@ -80,21 +80,6 @@
           ></v-switch>
         </div>
       </v-card-text>
-      <!-- Add field from another form btn -->
-      <!-- <div class="text-right">
-        <v-btn
-          text
-          @click="$refs.addMeasurementFieldModal.open(true)"
-          class="mt-8 mb-n3"
-          :block="$vuetify.breakpoint.xs"
-          v-if="!$auth.isGlobalAdmin && !isGarmentTypePage"
-        >
-          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-            mdi-content-duplicate
-          </v-icon>
-          Copy field from another form
-        </v-btn>
-      </div> -->
       <!-- Top Fields -->
       <div class="slide-element" :class="isDisplayPostureField ? 'open' : ''">
         <v-slide-y-reverse-transition>
@@ -426,13 +411,14 @@
               </v-list-item> -->
             </v-list>
             <v-overlay v-model="fieldModalOpened"></v-overlay>
-            <field-modal
+            <!-- <field-modal
               ref="fieldModal"
               :fields="fields"
+              :topFields="topFields"
               @fieldCreated="addField"
               @fieldUpdated="fieldUpdate"
             >
-            </field-modal>
+            </field-modal> -->
             <dialog-delete-item
               :isLoading="loadingRemove"
               :item="'field'"
@@ -477,7 +463,7 @@
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
           mdi-content-duplicate
         </v-icon>
-        Copy field from another form
+        Copy fields from another form
       </v-btn>
     </div>
     <v-card outlined class="mt-7 mb-12">
@@ -822,10 +808,12 @@
       <add-measurement-field-modal
         ref="addMeasurementFieldModal"
         @apply-measurement-field="applyMeasurementField"
+        @apply-measurement-fields="applyMultipleMeasurementField"
       ></add-measurement-field-modal>
       <field-modal
         ref="fieldModal"
         :fields="fields"
+        :topFields="topFields"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       >
@@ -1103,6 +1091,32 @@ export default {
           globalStatus,
         };
         await vm.$http.post("/forms/apply-field", payload);
+        vm.$emit("fetch-fields");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async applyMultipleMeasurementField(fieldIds) {
+      const vm = this;
+      try {
+        const ids = vm.fields.map((field) => field.id);
+        let globalStatus = true;
+        if (vm.$route.name === "admin-settings") {
+          globalStatus = false;
+        }
+        const payload = {
+          fieldIds: fieldIds.map((el) => el.id),
+          ids,
+          storeId: vm.storeId,
+          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+          globalStatus,
+        };
+        await vm.$http.post("/forms/apply-fields", payload);
         vm.$emit("fetch-fields");
       } catch (error) {
         const obj = {
