@@ -23,12 +23,29 @@ export default {
       type: Object,
       default: () => {},
     },
+    bAutoNext: {
+      type: Boolean,
+      default: true,
+    },
   },
   mounted() {
     this.setDefault();
+    //TIMER
+    this.timer = setInterval(() => {
+      if (!this.bAutoNext) {
+        return;
+      }
+      if (this.startTimer) {
+        this.progress += 15; //2.5
+      }
+      if (this.progress > 100) {
+        this.$emit("next");
+      }
+    }, 50); //3.8actual timer
     document.addEventListener("keydown", this.keyToggle);
   },
   beforeDestroy() {
+    clearInterval(this.timer);
     document.removeEventListener("keydown", this.keyToggle);
   },
   data() {
@@ -36,6 +53,9 @@ export default {
       switchToggle: false,
       initialVal: null,
       pulseReady: false,
+      timer: null,
+      progress: 0,
+      startTimer: false,
     };
   },
   methods: {
@@ -44,6 +64,16 @@ export default {
       updatedVal["selected"] = this.switchToggle;
       this.$emit("update", updatedVal);
       this.pulseReady = true;
+      if (!this.switchToggle) {
+        this.settings = undefined;
+        this.startTimer = false;
+        this.progress = 0;
+      } else {
+        if (this.bAutoNext) {
+          this.startTimer = true;
+        }
+        this.progress = 0;
+      }
     },
     setDefault() {
       if (Object.keys(this.item).length) {
