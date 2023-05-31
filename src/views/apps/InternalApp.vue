@@ -298,7 +298,7 @@
           <span>Help</span>
         </v-tooltip>
         <!-- Pin Icon -->
-        <!-- <v-menu
+        <v-menu
           left
           bottom
           offset-y
@@ -312,37 +312,71 @@
               <v-icon size="18" style="margin-top: 0.1em">mdi-pin</v-icon>
               <v-scale-transition
                 ><div
+                  v-if="pinnedOrders.length"
                   class="notify-badge pin-color d-flex align-center justify-center"
                 >
-                  3
+                  {{ pinnedOrders.length }}
                 </div></v-scale-transition
               >
             </v-btn>
           </template>
           <v-card flat max-width="400" min-width="400" width="400" class="mb-0">
             <v-list dense class="my-1">
-              <v-list-item>
-                <v-list-item-content style="min-width: 126px">
-                  <v-list-item-title>Jonathan Smith</v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-content>
-                  <v-list-item-title>5/12/23</v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-content>
-                  <v-list-item-title>2418</v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-content>
-                  <v-list-item-title>2 Garments</v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-action style="max-width: max-content" class="ml-0"
-                  ><v-btn icon text small
-                    ><v-icon size="18">mdi-pin-off</v-icon></v-btn
-                  ></v-list-item-action
-                >
-              </v-list-item>
+              <draggable
+                v-if="pinnedOrders.length"
+                :list="pinnedOrders"
+                animation="200"
+                :options="{ animation: 200, scroll: true }"
+                handle=".handle"
+                force-fallback="true"
+                @change="updateDragSortOrder"
+              >
+                <transition-group name="field" tag="div">
+                  <v-list-item
+                    v-for="pinnedOrder in pinnedOrders"
+                    :key="pinnedOrder.id"
+                  >
+                    <v-list-item-content
+                      style="max-width: 20px; margin-right: 5px"
+                    >
+                      <v-icon class="handle move" size="20"
+                        >mdi-drag-horizontal-variant</v-icon
+                      >
+                    </v-list-item-content>
+                    <v-list-item-content style="min-width: 126px">
+                      <v-list-item-title>
+                        {{ pinnedOrder.order.customer | name }}
+                      </v-list-item-title>
+                    </v-list-item-content>
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        {{ pinnedOrder.order.createdDate | filteredDate1 }}
+                      </v-list-item-title>
+                    </v-list-item-content>
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        {{ `${storeId}${pinnedOrder.order.aliasId}` }}
+                      </v-list-item-title>
+                    </v-list-item-content>
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        {{ pinnedOrder.order.garments.length }} Garments
+                      </v-list-item-title>
+                    </v-list-item-content>
+                    <v-list-item-action
+                      style="max-width: max-content"
+                      class="ml-0"
+                      ><v-btn icon text small @click="unpinOrder(pinnedOrder)"
+                        ><v-icon size="18">mdi-pin-off</v-icon></v-btn
+                      ></v-list-item-action
+                    >
+                  </v-list-item>
+                </transition-group>
+              </draggable>
+              <v-card-text v-else>No pinned orders</v-card-text>
             </v-list>
           </v-card>
-        </v-menu> -->
+        </v-menu>
         <!-- Notification Icon -->
         <v-menu
           left
@@ -651,9 +685,11 @@ import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import DownloadPopup from "@/components/DownloadPopup.vue";
 import { getSocket } from "@/utils/socket";
+import { filters } from "@/utils/utils";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
+import draggable from "vuedraggable";
 
 LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(VTooltip, {
@@ -667,7 +703,9 @@ import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
   mixins: [ServiceWorkerMixin],
+  filters,
   components: {
+    draggable,
     Snackbar,
     Prompt,
     DownloadPopup,
@@ -780,6 +818,7 @@ export default Vue.extend({
     if (this.storeId) {
       this.setStore(await this.fetchStore());
       await this.getStoreNotifications();
+      await this.getPinnedOrders(this.$auth.user.sub);
       if (this.isReviewProcess && this.isUseReviewProcess) {
         this.createSocket();
       }
@@ -813,6 +852,9 @@ export default Vue.extend({
       "setNotifications",
       "setNotificationRead",
       "removeNotification",
+      "getPinnedOrders",
+      "pinOrder",
+      "updateOrder",
     ]),
     createSocket() {
       this.$socket = getSocket(this.$auth.user.sub);
@@ -1000,6 +1042,22 @@ export default Vue.extend({
         this.openSnackbar(obj);
       }
     },
+    getCustomerName(pinnedOrder) {
+      const customer = pinnedOrder.order.customer;
+      return `${customer.firstName} ${customer.lastName}`;
+    },
+    async unpinOrder(pinnedOrder) {
+      await this.pinOrder({
+        userId: this.$auth.user.sub,
+        orderId: pinnedOrder.order.id,
+        isPinned: false,
+      });
+      await this.getPinnedOrders(this.$auth.user.sub);
+    },
+    async updateDragSortOrder() {
+      await this.updateOrder(this.pinnedOrders.map((po) => po.id));
+      await this.getPinnedOrders(this.$auth.user.sub);
+    },
   },
   computed: {
     ...mapGetters([
@@ -1016,6 +1074,7 @@ export default Vue.extend({
       "curPortalName",
       "hasUnreadNotifications",
       "numberOfUnreadNotifications",
+      "pinnedOrders",
     ]),
     routerKey() {
       if (this.$route.name === "orders-details") {
@@ -1049,6 +1108,7 @@ export default Vue.extend({
       } else {
         this.setStore(await this.fetchStore());
         this.getStoreNotifications();
+        this.getPinnedOrders(this.$auth.user.sub);
         if (this.isReviewProcess && this.isUseReviewProcess) {
           this.createSocket();
         }
