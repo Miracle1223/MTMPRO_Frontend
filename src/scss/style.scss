@@ -1498,3 +1498,8 @@ nav.v-navigation-drawer {
 .v-menu__content:has(.notification-menu) {
   max-width: none !important;
 }
+
+.pin-menu-content {
+  max-height: fit-content;
+  overflow: hidden;
+}

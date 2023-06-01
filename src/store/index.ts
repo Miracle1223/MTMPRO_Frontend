@@ -176,7 +176,7 @@ export default new Vuex.Store({
           message: isPinned
             ? "Order has been pinned"
             : "Order has been unpinned",
-          color: "success",
+          color: "info",
         };
         commit("snackbar/showMessage", obj, { root: true });
       } catch (error) {

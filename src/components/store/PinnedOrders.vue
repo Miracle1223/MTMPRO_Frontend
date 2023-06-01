@@ -30,11 +30,11 @@
                 {{ pinnedOrder.order.createdDate | filteredDate1 }}
               </v-list-item-title>
             </v-list-item-content>
-            <v-list-item-content>
+            <!-- <v-list-item-content>
               <v-list-item-title>
                 {{ `${storeId}${pinnedOrder.order.aliasId}` }}
               </v-list-item-title>
-            </v-list-item-content>
+            </v-list-item-content> -->
             <v-list-item-content>
               <v-list-item-title>
                 {{ pinnedOrder.order.garments.length }} Garments
@@ -53,32 +53,33 @@
   </v-card>
 </template>
 
-<script lang="ts">
+<script>
+import { mapGetters, mapActions } from "vuex";
+import { filters } from "@/utils/utils";
+import draggable from "vuedraggable";
+
 export default {
+  components: {
+    draggable,
+  },
   data() {
     return {};
   },
-  async mounted() {
-    // window.addEventListener("storeName-ls", (event) => {
-    //   this.storeName = event["detail"].storage;
-    // });
-    if (this.storeId) {
-      this.setStore(await this.fetchStore());
-      await this.getStoreNotifications();
-      await this.getPinnedOrders(this.$auth.user.sub);
-      if (this.isReviewProcess && this.isUseReviewProcess) {
-        this.createSocket();
-      }
-    }
+  filters,
+  props: {
+    loading: {
+      default: false,
+      type: Boolean,
+    },
+  },
+  computed: {
+    ...mapGetters(["storeId", "pinnedOrders"]),
   },
   methods: {
-    navigateToOrder(pinnedOrder, storeId) {
-      const orderAliasId = pinnedOrder.order.aliasId;
-      this.$router.push(`/orders/${storeId}/${orderAliasId}`);
-    },
-    getCustomerName(pinnedOrder) {
-      const customer = pinnedOrder.order.customer;
-      return `${customer.firstName} ${customer.lastName}`;
+    ...mapActions(["pinOrder", "updateOrder", "getPinnedOrders"]),
+    async updateDragSortOrder() {
+      await this.updateOrder(this.pinnedOrders.map((po) => po.id));
+      await this.getPinnedOrders(this.$auth.user.sub);
     },
     async unpinOrder(pinnedOrder) {
       await this.pinOrder({
@@ -87,11 +88,15 @@ export default {
         isPinned: false,
       });
       await this.getPinnedOrders(this.$auth.user.sub);
+      this.$emit("close");
     },
-    async updateDragSortOrder() {
-      await this.updateOrder(this.pinnedOrders.map((po) => po.id));
-      await this.getPinnedOrders(this.$auth.user.sub);
+    navigateToOrder(pinnedOrder, storeId) {
+      const orderAliasId = pinnedOrder.order.aliasId;
+      this.$router.push(`/orders/${storeId}/${orderAliasId}`);
+      this.$emit("close");
     },
   },
 };
 </script>
+
+<style scoped lang="scss"></style>
