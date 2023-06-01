@@ -19,7 +19,7 @@
               <div v-for="post in category.posts" :key="post.id">
                 <v-icon class="mr-2" v-if="category.name === 'Getting Started'"
                   >mdi-shimmer</v-icon
-                ><router-link :to="`/help/${post.id}`"
+                ><router-link :to="`/help/${post.id}`" class="font-weight-bold"
                   >{{ post.title.rendered }}
                 </router-link>
                 <div

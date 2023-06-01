@@ -106,6 +106,10 @@ export default {
     margin-bottom: 14px;
     margin-top: 28px;
   }
+  a {
+    border-bottom: 1px solid !important;
+    border-color: var(--v-link-darken4);
+  }
   strong {
     font-weight: bolder;
     color: rgba(0, 0, 0, 0.7) !important;
