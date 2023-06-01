@@ -1333,7 +1333,9 @@ export default {
     missingShippingInformationManufs() {
       const v = this.submitOrderData
         .filter((item) => !this.hasShippingInfo(item.manufacturer.id))
-        .map((item) => item.manufacturer.showDisplayName);
+        .map(
+          (item) => item.manufacturer.showDisplayName || item.manufacturer.name
+        );
       return _.uniq(v);
     },
     storeReplyEmail() {

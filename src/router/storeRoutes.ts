@@ -11,7 +11,14 @@ import { storeAdminGuard } from "../auth/storeAdminGuard.js";
 import { authGuard } from "../auth/authGuard";
 import { nullStoreGuard } from "../auth/nullStoreGuard";
 import { multiguard } from "../auth/multiguard";
+
 export const storeRoutes = [
+  {
+    path: "/help/:postId",
+    name: "HelpArticle",
+    component: () => import("@/views/store/Help.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
   {
     path: "/pricing",
     name: "pricing",

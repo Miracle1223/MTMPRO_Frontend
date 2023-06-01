@@ -1,5 +1,10 @@
 <template>
-  <v-snackbar v-model="show" :color="color">
+  <v-snackbar
+    v-model="show"
+    color="rgba(0, 0, 0, 0.75)"
+    transition="slide-y-reverse-transition"
+    :timeout="2800"
+  >
     {{ message }}
     <!-- <v-btn text @click="show = false">Close</v-btn> -->
   </v-snackbar>
