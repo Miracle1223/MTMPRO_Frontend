@@ -8,9 +8,8 @@
             <v-btn
               small
               :text="!isPinnedOrder"
-              :depressed="isPinnedOrder"
-              :class="isPinnedOrder ? 'pin-active' : ''"
-              :dark="isPinnedOrder"
+              :outlined="isPinnedOrder"
+              color="primary darken-1"
               @click="togglePinOrder"
             >
               <v-icon size="16" left v-if="!isPinnedOrder">mdi-pin</v-icon
