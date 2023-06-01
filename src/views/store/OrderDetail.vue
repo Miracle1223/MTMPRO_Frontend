@@ -9,7 +9,7 @@
               small
               :text="!isPinnedOrder"
               :depressed="isPinnedOrder"
-              :color="isPinnedOrder ? 'yellow darken-2' : ''"
+              :class="isPinnedOrder ? 'pin-active' : ''"
               :dark="isPinnedOrder"
               @click="togglePinOrder"
             >
@@ -1940,6 +1940,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.pin-active {
+  background: #c8a73c !important;
+}
 .v-list.list-table::v-deep {
   .v-list-item {
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
