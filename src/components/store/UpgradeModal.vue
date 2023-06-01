@@ -1,10 +1,5 @@
 <template>
-  <v-dialog
-    transition="dialog-bottom-transition"
-    v-model="dialog"
-    :activator="activator"
-    fullscreen
-  >
+  <v-dialog v-model="dialog" :activator="activator">
     <v-card>
       <v-card-text class="pb-5">
         <div style="max-width: 500px; margin: 0 auto">

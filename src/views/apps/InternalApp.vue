@@ -285,7 +285,7 @@
               v-if="!$auth.isGlobalAdmin"
               icon
               small
-              :to="'/help/new'"
+              :to="'/help/1'"
               v-bind="attrs"
               v-on="on"
               class="toolbar-btn mr-3"
@@ -299,7 +299,6 @@
         </v-tooltip>
         <!-- Pin Icon -->
         <v-menu
-          left
           bottom
           offset-y
           persistent
@@ -310,7 +309,7 @@
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
               <v-icon size="18" style="margin-top: 0.1em">mdi-pin</v-icon>
-              <v-scale-transition
+              <v-scale-transition appear="false"
                 ><div
                   v-if="pinnedOrders.length"
                   class="notify-badge pin-color d-flex align-center justify-center"
@@ -320,13 +319,19 @@
               >
             </v-btn>
           </template>
-          <v-card flat max-width="400" min-width="400" width="400" class="mb-0">
-            <v-list dense class="my-1">
+          <v-card
+            flat
+            max-width="400"
+            min-width="400"
+            width="400"
+            class="mb-0 pin-container"
+          >
+            <v-list dense class="my-0">
               <draggable
                 v-if="pinnedOrders.length"
                 :list="pinnedOrders"
                 animation="200"
-                :options="{ animation: 200, scroll: true }"
+                :options="{ animation: 200, scroll: true, group: 'my-group' }"
                 handle=".handle"
                 force-fallback="true"
                 @change="updateDragSortOrder"
@@ -335,16 +340,18 @@
                   <v-list-item
                     v-for="pinnedOrder in pinnedOrders"
                     :key="pinnedOrder.id"
+                    class="px-2"
+                    @click="navigateToOrder(pinnedOrder, storeId)"
                   >
                     <v-list-item-content
-                      style="max-width: 20px; margin-right: 5px"
+                      style="max-width: 20px; margin-right: 8px"
                     >
-                      <v-icon class="handle move" size="20"
-                        >mdi-drag-horizontal-variant</v-icon
+                      <v-icon class="handle move vertical" size="20"
+                        >mdi-drag-vertical</v-icon
                       >
                     </v-list-item-content>
-                    <v-list-item-content style="min-width: 126px">
-                      <v-list-item-title>
+                    <v-list-item-content style="min-width: 150px">
+                      <v-list-item-title class="font-weight-bold">
                         {{ pinnedOrder.order.customer | name }}
                       </v-list-item-title>
                     </v-list-item-content>
@@ -353,20 +360,25 @@
                         {{ pinnedOrder.order.createdDate | filteredDate1 }}
                       </v-list-item-title>
                     </v-list-item-content>
-                    <v-list-item-content>
+                    <!-- <v-list-item-content>
                       <v-list-item-title>
                         {{ `${storeId}${pinnedOrder.order.aliasId}` }}
                       </v-list-item-title>
-                    </v-list-item-content>
+                    </v-list-item-content> -->
                     <v-list-item-content>
                       <v-list-item-title>
-                        {{ pinnedOrder.order.garments.length }} Garments
+                        {{ pinnedOrder.order.garments.length
+                        }}<span class="ml-1">garments</span>
                       </v-list-item-title>
                     </v-list-item-content>
                     <v-list-item-action
                       style="max-width: max-content"
                       class="ml-0"
-                      ><v-btn icon text small @click="unpinOrder(pinnedOrder)"
+                      ><v-btn
+                        icon
+                        text
+                        small
+                        @click.stop="unpinOrder(pinnedOrder)"
                         ><v-icon size="18">mdi-pin-off</v-icon></v-btn
                       ></v-list-item-action
                     >
@@ -392,7 +404,7 @@
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
               <v-icon size="17" style="margin-top: 0.1em">mdi-bell</v-icon>
-              <v-scale-transition
+              <v-scale-transition appear="false"
                 ><div
                   class="notify-badge unread-color d-flex align-center justify-center"
                   v-if="hasUnreadNotifications"
@@ -504,7 +516,7 @@
               </v-list-item-icon>
               <v-list-item-title>Slack Community </v-list-item-title>
             </v-list-item>
-            <v-list-item @click="$router.push('/help/new')" class="pl-4 pr-10">
+            <v-list-item @click="$router.push('/help/1')" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
@@ -874,7 +886,10 @@ export default Vue.extend({
         });
       }
     },
-    openSupportSite,
+    navigateToOrder(pinnedOrder, storeId) {
+      const orderAliasId = pinnedOrder.order.aliasId;
+      this.$router.push(`/orders/${storeId}/${orderAliasId}`);
+    },
     login() {
       this.$auth.loginWithRedirect();
     },
@@ -1125,6 +1140,18 @@ export default Vue.extend({
 });
 </script>
 <style lang="scss" scoped>
+.pin-container {
+  .custom-list-container {
+    max-height: 300px; /* Adjust the value as needed */
+    overflow: auto;
+  }
+  .v-list-item__title {
+    font-size: 0.82rem !important;
+    &.font-weight-bold {
+      font-weight: 600 !important;
+    }
+  }
+}
 .img-loader::v-deep {
   .v-image__image {
     background-size: contain;
