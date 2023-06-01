@@ -4,6 +4,7 @@ import customer from "./modules/customer.store";
 import snackbar from "./modules/snackbar.store";
 import measurement from "./modules/measurement.store";
 // import createPlugin from "logrocket-vuex";
+import { http } from "@/plugins/http";
 
 Vue.use(Vuex);
 
@@ -22,6 +23,7 @@ export default new Vuex.Store({
 
     parentGarInfo: null,
     notifications: [],
+    pinnedOrders: [],
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -106,6 +108,9 @@ export default new Vuex.Store({
         notification.readHover = false;
       }
     },
+    setPinnedOrders(state, pinnedOrders) {
+      state.pinnedOrders = pinnedOrders;
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -143,6 +148,58 @@ export default new Vuex.Store({
     },
     removeNotification(context, notificationId) {
       context.commit("removeNotification", notificationId);
+    },
+    async getPinnedOrders(context, userId) {
+      const { commit } = context;
+      try {
+        const resp = await http.get(`/orders/pin-order/${userId}`);
+        commit("setPinnedOrders", resp.data);
+        return resp;
+      } catch (error) {
+        const obj = {
+          message: "Pinned Orders not found",
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
+    async pinOrder(context, { userId, orderId, isPinned }) {
+      const { commit } = context;
+      try {
+        const resp = await http.put(`/orders/pin-order/${orderId}`, {
+          userId,
+          isPinned,
+        });
+
+        const obj = {
+          message: isPinned ? "Order pinned" : "Order unpinned",
+          color: "info",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
+    async updateOrder(context, pinnedOrderIds) {
+      const { commit } = context;
+      try {
+        await http.put(`/orders/pin-order/update-order`, {
+          pinnedOrderIds,
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
     },
   },
   getters: {
@@ -188,6 +245,7 @@ export default new Vuex.Store({
       state.notifications.some((el) => !el.isRead),
     numberOfUnreadNotifications: (state) =>
       state.notifications.filter((el) => !el.isRead).length,
+    pinnedOrders: (state) => state.pinnedOrders,
   },
   modules: {
     customer,

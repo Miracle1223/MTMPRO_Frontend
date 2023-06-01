@@ -4,24 +4,23 @@
       <v-card flat>
         <div class="px-6 d-flex flex-row align-center pb-6">
           <v-card-title class="px-0 headline pb-0">Order</v-card-title>
-          <!-- <div class="ml-auto">
+          <div class="ml-auto">
             <v-btn
               small
-              :text="!pinOrder"
-              :depressed="pinOrder"
-              :color="pinOrder ? 'yellow darken-2' : ''"
-              :dark="pinOrder"
-              @click="pinOrder = !pinOrder"
+              :text="!isPinnedOrder"
+              :outlined="isPinnedOrder"
+              color="primary darken-1"
+              @click="togglePinOrder"
             >
-              <v-icon size="16" left v-if="!pinOrder">mdi-pin</v-icon
+              <v-icon size="16" left v-if="!isPinnedOrder">mdi-pin</v-icon
               ><v-icon v-else size="16" left>mdi-pin-off</v-icon>
 
               <div class="d-flex justify-self-start">
-                <span v-if="!pinOrder">Pin</span
+                <span v-if="!isPinnedOrder">Pin</span
                 ><span v-else>Unpin</span>&nbsp;Order
               </div>
             </v-btn>
-          </div> -->
+          </div>
         </div>
         <v-card-text>
           <v-row class="mx-n6">
@@ -701,7 +700,6 @@ export default {
         { text: "Created by", value: "createdBy" },
         { text: false, value: "action", sortable: false },
       ],
-      pinOrder: false,
       notes: null,
       customerFullName: null,
       customer: null,
@@ -751,6 +749,7 @@ export default {
       "isMultiStoreEnabled",
       "isUseReviewProcess",
       "isReviewProcess",
+      "pinnedOrders",
     ]),
     originalStoreLocationName() {
       if (!this.originStoreLocationId) {
@@ -776,6 +775,9 @@ export default {
       }
       return "";
     },
+    isPinnedOrder() {
+      return this.pinnedOrders.some((po) => po.order.id == this.order.id);
+    },
   },
   methods: {
     openSupportSite,
@@ -784,6 +786,8 @@ export default {
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
       fetchGarmentType: "customer/fetchGarmentType",
       handleImgUpload: "measurement/handleImgUpload",
+      getPinnedOrders: "getPinnedOrders",
+      pinOrder: "pinOrder",
     }),
     async fetchStatuses() {
       try {
@@ -1921,12 +1925,23 @@ export default {
     // callMultipleLock(ids) {
     //   this.lockMultipleIds = ids;
     // },
+    async togglePinOrder() {
+      await this.pinOrder({
+        userId: this.$auth.user.sub,
+        orderId: this.order.id,
+        isPinned: !this.isPinnedOrder,
+      });
+      await this.getPinnedOrders(this.$auth.user.sub);
+    },
   },
   filters,
 };
 </script>
 
 <style scoped lang="scss">
+.pin-active {
+  background: #c8a73c !important;
+}
 .v-list.list-table::v-deep {
   .v-list-item {
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);

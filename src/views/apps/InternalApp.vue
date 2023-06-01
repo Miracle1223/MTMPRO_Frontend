@@ -285,7 +285,7 @@
               v-if="!$auth.isGlobalAdmin"
               icon
               small
-              :to="'/help/new'"
+              :to="'/help/1'"
               v-bind="attrs"
               v-on="on"
               class="toolbar-btn mr-3"
@@ -298,51 +298,31 @@
           <span>Help</span>
         </v-tooltip>
         <!-- Pin Icon -->
-        <!-- <v-menu
-          left
+        <v-menu
+          v-model="showPinMenu"
           bottom
           offset-y
           persistent
           nudge-bottom="12"
           :close-on-content-click="false"
           transition="slide-y-transition"
+          content-class="pin-menu-content"
         >
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
               <v-icon size="18" style="margin-top: 0.1em">mdi-pin</v-icon>
-              <v-scale-transition
+              <v-scale-transition :appear="false"
                 ><div
+                  v-if="pinnedOrders.length"
                   class="notify-badge pin-color d-flex align-center justify-center"
                 >
-                  3
+                  {{ pinnedOrders.length }}
                 </div></v-scale-transition
               >
             </v-btn>
           </template>
-          <v-card flat max-width="400" min-width="400" width="400" class="mb-0">
-            <v-list dense class="my-1">
-              <v-list-item>
-                <v-list-item-content style="min-width: 126px">
-                  <v-list-item-title>Jonathan Smith</v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-content>
-                  <v-list-item-title>5/12/23</v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-content>
-                  <v-list-item-title>2418</v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-content>
-                  <v-list-item-title>2 Garments</v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-action style="max-width: max-content" class="ml-0"
-                  ><v-btn icon text small
-                    ><v-icon size="18">mdi-pin-off</v-icon></v-btn
-                  ></v-list-item-action
-                >
-              </v-list-item>
-            </v-list>
-          </v-card>
-        </v-menu> -->
+          <PinnedOrders ref="pinnedOrdersRef" @close="showPinMenu = false" />
+        </v-menu>
         <!-- Notification Icon -->
         <v-menu
           left
@@ -358,7 +338,7 @@
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
               <v-icon size="17" style="margin-top: 0.1em">mdi-bell</v-icon>
-              <v-scale-transition
+              <v-scale-transition :appear="false"
                 ><div
                   class="notify-badge unread-color d-flex align-center justify-center"
                   v-if="hasUnreadNotifications"
@@ -470,7 +450,7 @@
               </v-list-item-icon>
               <v-list-item-title>Slack Community </v-list-item-title>
             </v-list-item>
-            <v-list-item @click="$router.push('/help/new')" class="pl-4 pr-10">
+            <v-list-item @click="$router.push('/help/1')" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-help-circle-outline</v-icon>
               </v-list-item-icon>
@@ -643,6 +623,7 @@ import BillingPrompt from "@/components/store/BillingPromptModal.vue";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo.vue";
 import DialogAddOrder from "@/components/store/DialogAddOrder.vue";
 import Notifications from "@/components/Notifications.vue";
+import PinnedOrders from "@/components/store/PinnedOrders.vue";
 import VSnackbars from "v-snackbars";
 import ServiceWorkerMixin from "@/serviceWorkerMixin.js";
 import Vue from "vue";
@@ -676,6 +657,7 @@ export default Vue.extend({
     DialogAddOrder,
     BillingPrompt,
     Notifications,
+    PinnedOrders,
   },
   data: () => ({
     snackbarVisible: false,
@@ -769,6 +751,7 @@ export default Vue.extend({
     notificationMenu: false,
     messages: [],
     objects: [],
+    showPinMenu: false,
   }),
   created() {
     this.resetSnackbar();
@@ -780,6 +763,7 @@ export default Vue.extend({
     if (this.storeId) {
       this.setStore(await this.fetchStore());
       await this.getStoreNotifications();
+      await this.getPinnedOrders(this.$auth.user.sub);
       if (this.isReviewProcess && this.isUseReviewProcess) {
         this.createSocket();
       }
@@ -813,6 +797,9 @@ export default Vue.extend({
       "setNotifications",
       "setNotificationRead",
       "removeNotification",
+      "getPinnedOrders",
+      "pinOrder",
+      "updateOrder",
     ]),
     createSocket() {
       this.$socket = getSocket(this.$auth.user.sub);
@@ -832,7 +819,6 @@ export default Vue.extend({
         });
       }
     },
-    openSupportSite,
     login() {
       this.$auth.loginWithRedirect();
     },
@@ -1016,6 +1002,7 @@ export default Vue.extend({
       "curPortalName",
       "hasUnreadNotifications",
       "numberOfUnreadNotifications",
+      "pinnedOrders",
     ]),
     routerKey() {
       if (this.$route.name === "orders-details") {
@@ -1049,6 +1036,7 @@ export default Vue.extend({
       } else {
         this.setStore(await this.fetchStore());
         this.getStoreNotifications();
+        this.getPinnedOrders(this.$auth.user.sub);
         if (this.isReviewProcess && this.isUseReviewProcess) {
           this.createSocket();
         }
@@ -1065,6 +1053,18 @@ export default Vue.extend({
 });
 </script>
 <style lang="scss" scoped>
+.pin-container {
+  .custom-list-container {
+    max-height: 300px; /* Adjust the value as needed */
+    overflow: auto;
+  }
+  .v-list-item__title {
+    font-size: 0.82rem !important;
+    &.font-weight-bold {
+      font-weight: 600 !important;
+    }
+  }
+}
 .img-loader::v-deep {
   .v-image__image {
     background-size: contain;

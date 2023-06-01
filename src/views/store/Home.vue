@@ -68,7 +68,6 @@
       >Good {{ timeOfDay }},
       {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}</v-card-title
     >
-
     <v-row class="mt-3">
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
