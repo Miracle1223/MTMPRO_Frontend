@@ -17,8 +17,16 @@
             class="px-2"
             @click="navigateToOrder(pinnedOrder, storeId)"
           >
-            <v-list-item-content style="max-width: 20px; margin-right: 5px">
-              <v-icon class="handle move" size="20" @click="handleClickDrag">
+            <v-list-item-content
+              style="max-width: 20px; margin-right: 5px"
+              class="move vertical"
+            >
+              <v-icon
+                class="handle move vertical"
+                size="20"
+                @click="handleClickDrag"
+                v-ripple="false"
+              >
                 mdi-drag-vertical
               </v-icon>
             </v-list-item-content>
@@ -103,4 +111,11 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.move.vertical {
+  cursor: ns-resize !important;
+}
+.handle:after {
+  opacity: 0 !important;
+}
+</style>
