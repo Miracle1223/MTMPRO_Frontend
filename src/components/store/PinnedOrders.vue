@@ -58,7 +58,12 @@
           </v-list-item>
         </transition-group>
       </draggable>
-      <v-card-text v-else>No pinned orders</v-card-text>
+      <v-card-text v-else
+        >No pinned orders.
+        <router-link to="/help/53"
+          >Learn more about pins</router-link
+        ></v-card-text
+      >
     </v-list>
   </v-card>
 </template>
