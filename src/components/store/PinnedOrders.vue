@@ -18,7 +18,9 @@
             @click="navigateToOrder(pinnedOrder, storeId)"
           >
             <v-list-item-content style="max-width: 20px; margin-right: 5px">
-              <v-icon class="handle move" size="20">mdi-drag-vertical</v-icon>
+              <v-icon class="handle move" size="20" @click="handleClickDrag">
+                mdi-drag-vertical
+              </v-icon>
             </v-list-item-content>
             <v-list-item-content style="min-width: 126px">
               <v-list-item-title>
@@ -88,12 +90,14 @@ export default {
         isPinned: false,
       });
       await this.getPinnedOrders(this.$auth.user.sub);
-      this.$emit("close");
     },
     navigateToOrder(pinnedOrder, storeId) {
       const orderAliasId = pinnedOrder.order.aliasId;
       this.$router.push(`/orders/${storeId}/${orderAliasId}`);
       this.$emit("close");
+    },
+    handleClickDrag(e) {
+      e.stopPropagation();
     },
   },
 };
