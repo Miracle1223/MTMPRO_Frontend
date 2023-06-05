@@ -354,7 +354,7 @@ export default {
   min-width: 280px;
   input {
     padding: 18px 0 18px 4px !important;
-    margin-top: -20px;
+    margin-top: -2px;
   }
   .v-chip {
     position: relative;
