@@ -24,6 +24,7 @@ export default new Vuex.Store({
     parentGarInfo: null,
     notifications: [],
     pinnedOrders: [],
+    savedFilters: [],
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -110,6 +111,9 @@ export default new Vuex.Store({
     },
     setPinnedOrders(state, pinnedOrders) {
       state.pinnedOrders = pinnedOrders;
+    },
+    setSavedFilters(state, savedFilters) {
+      state.savedFilters = savedFilters;
     },
   },
   actions: {
@@ -245,7 +249,9 @@ export default new Vuex.Store({
       state.notifications.some((el) => !el.isRead),
     numberOfUnreadNotifications: (state) =>
       state.notifications.filter((el) => !el.isRead).length,
+
     pinnedOrders: (state) => state.pinnedOrders,
+    savedFilters: (state) => state.savedFilters,
   },
   modules: {
     customer,
