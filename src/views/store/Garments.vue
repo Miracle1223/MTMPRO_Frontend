@@ -135,6 +135,7 @@
               offset-y
               transition="slide-y-transition"
               :close-on-content-click="false"
+              :close-on-click="false"
               v-model="showFilters"
               lazy
             >
@@ -158,6 +159,7 @@
               <v-card flat>
                 <v-card-text class="text-right pt-3 pb-2 pr-4">
                   <v-btn
+                    v-if="!$auth.isGlobalAdmin"
                     depressed
                     small
                     class="mr-2"
@@ -504,11 +506,13 @@
               <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>Clear
               Filter
             </v-btn>
-            <!-- Manufactuer -->
-            <v-autocomplete
+            <!-- Saved Filters -->
+            <saved-filters @apply-filter="applyFilter" @empty="initOptions" />
+            <!-- <v-autocomplete
+              v-if="!$auth.isGlobalAdmin"
               label="Saved Filters"
               :items="savedFilters"
-              item-text="showName"
+              item-text="name"
               item-value="id"
               v-model="curFilter"
               hide-details
@@ -522,7 +526,8 @@
                   <v-list-item-title>No saved filters</v-list-item-title>
                 </v-list-item>
               </template>
-            </v-autocomplete>
+            </v-autocomplete> -->
+
             <!-- Select Cols -->
             <!-- <v-menu
               offset-y
@@ -1024,7 +1029,10 @@
         ref="dialogDatePicker2"
         @update="updateEstShippingDate"
       />
-      <DialogAddFilter ref="dialogAddFilter" @added="fetchFilters" />
+      <DialogAddFilter
+        ref="dialogAddFilter"
+        @added="getSavedFilters($auth.user.sub)"
+      />
       <LockPromptModal
         ref="lockPromptModal"
         multiple
@@ -1079,6 +1087,7 @@ import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
 import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
 import DialogAddFilter from "@/components/store/garments/DialogAddFilter";
+import SavedFilters from "@/components/store/garments/SavedFilters";
 import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
 import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
@@ -1100,6 +1109,7 @@ export default {
     DialogLookup,
     DialogDatePicker,
     DialogAddFilter,
+    SavedFilters,
     DialogEditGarmentNumber,
     DialogRadio,
     FabricOrderStatus,
@@ -1124,6 +1134,7 @@ export default {
     this.getManufacturers();
     this.getGarmentTypes();
     this.fetchStoreTags();
+    this.getSavedFilters(this.$auth.user.sub);
   },
   mounted() {
     const wrapper = this.$refs.dataTable.$el.children[0];
@@ -1282,7 +1293,6 @@ export default {
       bAppend: false,
       initingOptions: false,
       curGarmentStatusList: null,
-      savedFilters: [],
       curFilter: null,
     };
   },
@@ -1374,6 +1384,7 @@ export default {
       "ongoingCustomer",
       "isPOEnabled",
       "isAltsEnabled",
+      "savedFilters",
     ]),
 
     // items() {
@@ -1670,6 +1681,7 @@ export default {
       fetchGarmentType: "customer/fetchGarmentType",
       fetchCustomer: "customer/fetchCustomer",
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
+      getSavedFilters: "getSavedFilters",
     }),
     normalDate(date) {
       if (!date) return null;
@@ -2824,9 +2836,25 @@ export default {
       return status;
     },
     saveFilter() {
-      this.$refs.dialogAddFilter.open();
+      this.$refs.dialogAddFilter.open(this.extraOptions);
     },
-    fetchFilters() {},
+    applyFilter(filter) {
+      try {
+        const extraOptions = JSON.parse(filter);
+        this.selectedStatuses = extraOptions.statuses;
+        this.curManufacturer = extraOptions.manuId;
+        this.curGarmentType = extraOptions.garmentType;
+        this.curFabricSource = extraOptions.fabricSourceId;
+        this.selectedUserId = extraOptions.userId;
+        this.curTag = extraOptions.tagId;
+        this.dates = extraOptions.dates;
+        this.dates1 = extraOptions.dates1;
+        this.selected = extraOptions.selected;
+        this.search = extraOptions.search;
+      } catch (error) {
+        console.log(error);
+      }
+    },
   },
 };
 </script>

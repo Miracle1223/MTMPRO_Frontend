@@ -11,6 +11,7 @@
               placeholder="Name"
               v-model="name"
               required
+              @keydown.enter.prevent
             ></v-text-field>
           </div>
         </v-form>
@@ -41,7 +42,7 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 
 export default {
   props: {
@@ -53,45 +54,41 @@ export default {
       valid: false,
       addingFilter: false,
       name: "",
+      filter: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    open() {
+    ...mapActions(["createSavedFilter"]),
+    open(filter) {
       this.resetForm();
       this.dialog = true;
+      this.filter = JSON.stringify(filter);
     },
     resetForm() {
       this.addingFilter = false;
       this.name = "";
+      this.filter = "";
     },
     async addFilter() {
       const vm = this;
       try {
         vm.addingFilter = true;
-        const resp = await vm.$http.post(
-          `/garment/add-filter/${vm.fabricPOId}`,
-          {
-            name: this.name,
-          }
-        );
-        if (resp.data == "failed") {
-          const obj = {
-            message: "Cannot update name.",
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
-          return;
-        }
+        await vm.createSavedFilter({
+          userId: vm.$auth.user.sub,
+          name: vm.name,
+          filter: vm.filter,
+        });
         const obj = {
-          message: "name updated!",
+          message: "Saved filter created!",
           color: "success",
         };
         vm.addingFilter = false;
         vm.$root.openSnackbar(obj);
         vm.dialog = false;
+        vm.$emit("added");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
