@@ -931,10 +931,12 @@
             </template>
             <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
-              <div v-if="item.isExpired" class="expired-day">
-                {{ diffDate(item.status_date) }}
-              </div>
-              <div v-else>{{ diffDate(item.status_date) }}</div>
+              <template v-if="isTimerStatus(item)">
+                <div v-if="item.isExpired" class="expired-day">
+                  {{ diffDate(item.status_date) }}
+                </div>
+                <div v-else>{{ diffDate(item.status_date) }}</div>
+              </template>
             </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-menu
@@ -2932,6 +2934,14 @@ export default {
     handleAddedFilter() {
       this.getSavedFilters(this.$auth.user.sub);
       this.filterAdded = true;
+    },
+    isTimerStatus(item) {
+      const status = (item.status || "").toUpperCase();
+      return (
+        status !== "Delivered".toUpperCase() &&
+        status !== "Shipped to Customer".toUpperCase() &&
+        status !== "Cancelled".toUpperCase()
+      );
     },
   },
 };

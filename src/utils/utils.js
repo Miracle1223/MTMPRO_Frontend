@@ -1150,6 +1150,7 @@ const importantStatuses = [
   "Fabric Ordered", // only if isPOEnabled
   "Alterations", // only if isAltsEnabled
   "Issue",
+  "Shipped to Customer",
   "Delivered",
   "Cancelled",
 ];
