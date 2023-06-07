@@ -1501,6 +1501,6 @@ nav.v-navigation-drawer {
 
 .pin-menu-content, .saved-filter-menu-content {
   max-height: fit-content;
-  overflow: hidden;
+  overflow: hidden !important;
   background-color: white;
 }

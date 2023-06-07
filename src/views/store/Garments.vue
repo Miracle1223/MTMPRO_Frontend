@@ -159,7 +159,7 @@
               <v-card flat>
                 <v-card-text class="text-right pt-3 pb-2 pr-4">
                   <v-btn
-                    v-if="!$auth.isGlobalAdmin"
+                    v-if="!$auth.isGlobalAdmin && !filterAdded"
                     depressed
                     small
                     class="mr-2"
@@ -168,6 +168,13 @@
                   >
                     Save Filter
                   </v-btn>
+                  <span
+                    v-else-if="filterAdded"
+                    class="mr-3"
+                    style="color: #3d8f7d"
+                  >
+                    Filter Saved!
+                  </span>
                   <v-btn depressed small @click="showFilters = false">
                     Done
                     <!-- <v-icon size="20">mdi-close</v-icon> -->
@@ -1061,10 +1068,7 @@
         ref="dialogDatePicker2"
         @update="updateEstShippingDate"
       />
-      <DialogAddFilter
-        ref="dialogAddFilter"
-        @added="getSavedFilters($auth.user.sub)"
-      />
+      <DialogAddFilter ref="dialogAddFilter" @added="handleAddedFilter" />
       <LockPromptModal
         ref="lockPromptModal"
         multiple
@@ -1330,6 +1334,7 @@ export default {
       curFilter: null,
       locations: [],
       curLocation: null,
+      filterAdded: false,
     };
   },
   watch: {
@@ -1419,6 +1424,11 @@ export default {
       this.debounceTimer = setTimeout(() => {
         this.fetchAllOrders();
       }, 600);
+    },
+    showFilters() {
+      if (this.showFilters) {
+        this.filterAdded = false;
+      }
     },
   },
   computed: {
@@ -2918,6 +2928,10 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleAddedFilter() {
+      this.getSavedFilters(this.$auth.user.sub);
+      this.filterAdded = true;
     },
   },
 };
