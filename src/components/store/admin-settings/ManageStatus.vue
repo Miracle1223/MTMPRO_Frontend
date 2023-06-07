@@ -140,7 +140,9 @@
                 <!--  Add Timer GENERAL-->
                 <template
                   v-else-if="
-                    status.name != 'Cancelled' && status.name != 'Delivered'
+                    status.name != 'Cancelled' &&
+                    status.name != 'Delivered' &&
+                    status.name != 'Shipped to Customer'
                   "
                 >
                   <v-card-text
