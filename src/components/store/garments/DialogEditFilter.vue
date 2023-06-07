@@ -11,7 +11,7 @@
               placeholder="Name"
               v-model="name"
               required
-              @keydown.enter.prevent
+              @keydown.enter.prevent="editFilter"
             ></v-text-field>
           </div>
         </v-form>
