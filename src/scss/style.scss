@@ -1499,7 +1499,8 @@ nav.v-navigation-drawer {
   max-width: none !important;
 }
 
-.pin-menu-content {
+.pin-menu-content, .saved-filter-menu-content {
   max-height: fit-content;
-  overflow: hidden;
+  overflow: hidden !important;
+  background-color: white;
 }

@@ -24,6 +24,7 @@ export default new Vuex.Store({
     parentGarInfo: null,
     notifications: [],
     pinnedOrders: [],
+    savedFilters: [],
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -110,6 +111,9 @@ export default new Vuex.Store({
     },
     setPinnedOrders(state, pinnedOrders) {
       state.pinnedOrders = pinnedOrders;
+    },
+    setSavedFilters(state, savedFilters) {
+      state.savedFilters = savedFilters;
     },
   },
   actions: {
@@ -201,6 +205,83 @@ export default new Vuex.Store({
         return error;
       }
     },
+    async getSavedFilters(context, userId) {
+      const { commit } = context;
+      try {
+        const resp = await http.get(`/garment/saved-filter/${userId}`);
+        commit("setSavedFilters", resp.data);
+        return resp;
+      } catch (error) {
+        const obj = {
+          message: "Saved filters not found",
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
+    async createSavedFilter(context, { userId, name, filter }) {
+      const { commit } = context;
+      try {
+        const resp = await http.post(`/garment/saved-filter/${userId}`, {
+          name,
+          filter,
+        });
+        return resp;
+      } catch (error) {
+        const obj = {
+          message: "Saved filters not found",
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
+    async removeSavedFilter(context, filterId) {
+      const { commit } = context;
+      try {
+        const resp = await http.delete(`/garment/saved-filter/${filterId}`);
+        return resp;
+      } catch (error) {
+        const obj = {
+          message: "Failed to remove saved filter",
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
+    async updateSavedFilter(context, { filterId, name }) {
+      const { commit } = context;
+      try {
+        const resp = await http.put(`/garment/saved-filter/${filterId}`, {
+          name,
+        });
+        return resp;
+      } catch (error) {
+        const obj = {
+          message: "Failed to update saved filter",
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
+    async updateSavedFilterOrder(context, filterOrderIds) {
+      const { commit } = context;
+      try {
+        await http.put(`/garment/saved-filter/update-order`, {
+          filterOrderIds,
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
@@ -245,7 +326,9 @@ export default new Vuex.Store({
       state.notifications.some((el) => !el.isRead),
     numberOfUnreadNotifications: (state) =>
       state.notifications.filter((el) => !el.isRead).length,
+
     pinnedOrders: (state) => state.pinnedOrders,
+    savedFilters: (state) => state.savedFilters,
   },
   modules: {
     customer,
