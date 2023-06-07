@@ -306,6 +306,7 @@
                           :items="locations"
                           item-text="location"
                           item-value="id"
+                          placeholder="Unassigned"
                           v-model="curLocation"
                           hide-details
                           dense
