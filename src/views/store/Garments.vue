@@ -292,6 +292,27 @@
                           </template>
                         </v-autocomplete>
 
+                        <!-- Multi Store -->
+                        <v-autocomplete
+                          v-if="isMultiStoreEnabled"
+                          label="Store"
+                          :items="locations"
+                          item-text="location"
+                          item-value="id"
+                          v-model="curLocation"
+                          hide-details
+                          dense
+                          clearable
+                          tabindex="1"
+                          class="mb-4"
+                        >
+                          <template v-slot:no-data>
+                            <v-list-item>
+                              <v-list-item-title>No Store</v-list-item-title>
+                            </v-list-item>
+                          </template>
+                        </v-autocomplete>
+
                         <!-- User -->
                         <v-autocomplete
                           v-if="
@@ -384,6 +405,17 @@
 
                         <!-- Checkbox -->
 
+                        <v-checkbox
+                          v-model="selected"
+                          dense
+                          flat
+                          color="grey darken-4"
+                          inset
+                          hide-details
+                          label="Expired Timers"
+                          value="Expired Timers"
+                          class="mt-0 pt-0 mb-1 ml-n1 status-check"
+                        ></v-checkbox>
                         <v-checkbox
                           v-model="selected"
                           dense
@@ -1134,6 +1166,7 @@ export default {
     this.getManufacturers();
     this.getGarmentTypes();
     this.fetchStoreTags();
+    this.getStoreLocations();
     this.getSavedFilters(this.$auth.user.sub);
   },
   mounted() {
@@ -1273,6 +1306,7 @@ export default {
         fabricSourceId: null,
         userId: null,
         tagId: null,
+        locationId: null,
         dates: [],
         dates1: [],
         selected: [],
@@ -1294,6 +1328,8 @@ export default {
       initingOptions: false,
       curGarmentStatusList: null,
       curFilter: null,
+      locations: [],
+      curLocation: null,
     };
   },
   watch: {
@@ -1345,6 +1381,13 @@ export default {
       }
       this.fetchAllOrders();
     },
+    curLocation() {
+      this.extraOptions.locationId = this.curLocation;
+      if (this.initingOptions) {
+        return;
+      }
+      this.fetchAllOrders();
+    },
     dates() {
       this.extraOptions.dates = this.dates;
       if (this.initingOptions) {
@@ -1384,6 +1427,7 @@ export default {
       "ongoingCustomer",
       "isPOEnabled",
       "isAltsEnabled",
+      "isMultiStoreEnabled",
       "savedFilters",
     ]),
 
@@ -1571,6 +1615,9 @@ export default {
       if (this.extraOptions.tagId) {
         count++;
       }
+      if (this.extraOptions.locationId) {
+        count++;
+      }
       if (this.extraOptions.dates1.length) {
         count++;
       }
@@ -1629,6 +1676,7 @@ export default {
         fabricSourceId: null,
         userId: null,
         tagId: null,
+        locationId: null,
         dates: [],
         dates1: [],
         selected: [],
@@ -2847,12 +2895,28 @@ export default {
         this.curFabricSource = extraOptions.fabricSourceId;
         this.selectedUserId = extraOptions.userId;
         this.curTag = extraOptions.tagId;
+        this.curLocation = extraOptions.locationId;
         this.dates = extraOptions.dates;
         this.dates1 = extraOptions.dates1;
         this.selected = extraOptions.selected;
         this.search = extraOptions.search;
       } catch (error) {
         console.log(error);
+      }
+    },
+    async getStoreLocations() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/store-location/${this.storeId}`
+        );
+        this.locations = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },

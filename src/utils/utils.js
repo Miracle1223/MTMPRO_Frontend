@@ -935,9 +935,14 @@ const filters = {
     return ` / 2 = ${value / 2}`;
   },
   status(v) {
-    const st = v || "";
-    if (v.toLowerCase() === "new") {
-      return "Draft";
+    const st = (v || "").toLowerCase();
+    switch (st) {
+      case "new":
+        return "Draft";
+      case "delivered":
+        return "Picked Up";
+      case "client contacted":
+        return "Customer Contacted";
     }
     return v;
   },
@@ -1108,6 +1113,7 @@ const garmentStatuses = [
     color: "#55a490",
     icon: "mdi-check-bold",
   },
+  { name: "Shipped to Customer", color: "#62041a", icon: "mdi-cube-send" },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
