@@ -267,6 +267,21 @@ export default new Vuex.Store({
         return error;
       }
     },
+    async updateSavedFilterOrder(context, filterOrderIds) {
+      const { commit } = context;
+      try {
+        await http.put(`/garment/saved-filter/update-order`, {
+          filterOrderIds,
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
