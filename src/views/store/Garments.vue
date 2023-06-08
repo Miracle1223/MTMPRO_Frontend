@@ -306,10 +306,9 @@
                         <v-autocomplete
                           v-if="isMultiStoreEnabled"
                           label="Store"
-                          :items="locations"
+                          :items="allLocations"
                           item-text="location"
                           item-value="id"
-                          placeholder="Unassigned"
                           v-model="curLocation"
                           hide-details
                           dense
@@ -320,6 +319,24 @@
                           <template v-slot:no-data>
                             <v-list-item>
                               <v-list-item-title>No Store</v-list-item-title>
+                            </v-list-item>
+                          </template>
+                          <template v-slot:item="{ item, on, props }">
+                            <v-list-item
+                              v-on="on"
+                              v-bind="props"
+                              v-if="item.id == -1"
+                              style="display: block; padding: 0"
+                            >
+                              <v-divider v-if="item.id == -1" />
+                              <v-list-item-title style="padding: 10px 16px">
+                                {{ item.location }}
+                              </v-list-item-title>
+                            </v-list-item>
+                            <v-list-item v-else v-on="on" v-bind="props">
+                              <v-list-item-title>
+                                {{ item.location }}
+                              </v-list-item-title>
                             </v-list-item>
                           </template>
                         </v-autocomplete>
@@ -1587,6 +1604,9 @@ export default {
         count++;
       }
       return count;
+    },
+    allLocations() {
+      return [...this.locations, { id: -1, location: "Unassigned" }];
     },
   },
   methods: {
