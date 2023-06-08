@@ -11,7 +11,6 @@
             <!-- Search -->
             <div class="d-flex">
               <v-text-field
-                class="mr-12"
                 outlined
                 placeholder="Search"
                 prepend-inner-icon="mdi-magnify"
@@ -25,7 +24,7 @@
 
             <!-- Show # of garments selected -->
             <div
-              class="ml-12 mr-2 d-flex grey--text"
+              class="ml-10 mr-2 d-flex grey--text"
               :class="{ 'text--darken-4': selectedGarments.length > 1 }"
             >
               {{ selectedGarments.length }} garments selected
@@ -130,7 +129,6 @@
             </v-btn>
 
             <!-- Filters -->
-
             <v-menu
               offset-y
               transition="slide-y-transition"
@@ -157,7 +155,9 @@
                 </v-btn>
               </template>
               <v-card flat>
-                <v-card-text class="text-right pt-3 pb-2 pr-4">
+                <v-card-text
+                  class="pt-3 pb-2 pr-4 d-flex flex-row align-center justify-end"
+                >
                   <v-btn
                     v-if="!$auth.isGlobalAdmin && !filterAdded"
                     depressed
@@ -168,13 +168,16 @@
                   >
                     Save Filter
                   </v-btn>
-                  <span
+                  <div
                     v-else-if="filterAdded"
-                    class="mr-3"
-                    style="color: #3d8f7d"
+                    class="mr-5 success--text d-inline-block"
                   >
-                    Filter Saved!
-                  </span>
+                    <span class="d-flex flex-row align-center">
+                      <v-icon color="success" size="19" class="mr-1"
+                        >mdi-check</v-icon
+                      >Filter saved
+                    </span>
+                  </div>
                   <v-btn depressed small @click="showFilters = false">
                     Done
                     <!-- <v-icon size="20">mdi-close</v-icon> -->
@@ -182,7 +185,7 @@
                 >
 
                 <div class="d-flex flex-row">
-                  <div style="min-width: 260px">
+                  <div style="width: 260px">
                     <!-- <v-card-subtitle class="px-5 pb-0 caps"
                       >More
                     </v-card-subtitle> -->
@@ -521,7 +524,7 @@
                                 dark
                                 class="status-chip"
                                 :color="status.color"
-                                style="min-width: 122px; cursor: pointer"
+                                style="min-width: 134px; cursor: pointer"
                               >
                                 {{ status.name | status }}
                               </v-chip>
@@ -546,71 +549,14 @@
               <v-icon size="17" class="ml-n1 pr-1">mdi-close</v-icon>Clear
               Filter
             </v-btn>
+
             <!-- Saved Filters -->
-            <saved-filters @apply-filter="applyFilter" @empty="initOptions" />
-            <!-- <v-autocomplete
-              v-if="!$auth.isGlobalAdmin"
-              label="Saved Filters"
-              :items="savedFilters"
-              item-text="name"
-              item-value="id"
-              v-model="curFilter"
-              hide-details
-              dense
-              clearable
-              tabindex="1"
-              class="ml-10 filter-control"
-            >
-              <template v-slot:no-data>
-                <v-list-item>
-                  <v-list-item-title>No saved filters</v-list-item-title>
-                </v-list-item>
-              </template>
-            </v-autocomplete> -->
-
-            <!-- Select Cols -->
-            <!-- <v-menu
-              offset-y
-              transition="slide-y-reverse-transition"
-              :close-on-content-click="false"
-              class="ml-auto"
-            >
-              <template v-slot:activator="{ on: onMenu }">
-                <v-btn v-on="onMenu" icon
-                  ><v-icon>mdi-table-cog</v-icon></v-btn
-                ></template
-              >
-
-              <v-card tile flat>
-                <v-card-subtitle class="caps">Columns</v-card-subtitle>
-                <v-list dense class="">
-                  <div v-for="(header, i) in headers" :key="i">
-                    <v-list-item
-                      selectable
-                      v-if="
-                        !['Fabric #', 'Fabric Source', ''].includes(header.text)
-                      "
-                      class="pl-2 pr-6"
-                      style="min-height: 32px; height: 32px"
-                    >
-                      <v-checkbox
-                        dense
-                        v-model="header.show"
-                        :label="header.text"
-                        class="pa-0 ma-0"
-                        color="primary darken-1"
-                        hide-details
-                      ></v-checkbox>
-                    </v-list-item>
-                  </div>
-                </v-list>
-                <div>
-                  <v-btn block color="primary" depressed>Save Setting</v-btn>
-                </div>
-              </v-card>
-            </v-menu> -->
-          </div></v-card-text
-        >
+            <saved-filters
+              @apply-filter="applyFilter"
+              @empty="initOptions"
+              class="ml-10"
+            /></div
+        ></v-card-text>
         <v-card-text class="pa-0">
           <v-data-table
             flat

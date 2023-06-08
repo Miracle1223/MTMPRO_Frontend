@@ -10,10 +10,10 @@
     <transition-group name="field" tag="div"> -->
   <!-- </transition-group>
   </draggable> -->
-  <div class="ml-10">
+  <div>
     <v-text-field
       outlined
-      placeholder="Search filters"
+      placeholder="Saved Filters"
       v-model="search"
       hide-details
       dense
@@ -23,24 +23,26 @@
       <template v-slot:append>
         <v-menu
           v-model="isMenuOpen"
-          :close-on-click="false"
-          transition="slide-y-reverse-transition"
+          close-on-click
+          transition="slide-y-transition"
           offset-y
-          max-width="200px"
+          max-width="400px"
+          min-width="340px"
           bottom
           left
           content-class="saved-filter-menu-content"
           nudge-top="-10"
-          nudge-right="12"
+          nudge-right="158"
         >
           <template v-slot:activator="{ on, attrs }">
             <v-icon
-              size="24"
+              size="19"
               v-bind="attrs"
               @click="isMenuOpen = !isMenuOpen"
-              style="margin-top: -4px !important"
+              style="margin-top: -1px !important"
+              :class="{ 'menu-up': isMenuOpen }"
             >
-              {{ isMenuOpen ? "mdi-menu-up" : "mdi-menu-down" }}
+              mdi-menu-down
             </v-icon>
           </template>
           <draggable
@@ -52,30 +54,32 @@
             force-fallback="true"
             @change="updateDragSortOrder"
           >
-            <transition-group name="field" tag="div">
+            <transition-group name="field" tag="div" class="py-2">
               <v-list-item
+                dense
                 v-for="item in computedFilters"
                 :key="item.id"
                 class="px-2"
                 @click="applyFilter(item, storeId)"
+                style="cursor: "
               >
                 <v-list-item-content
-                  style="max-width: 20px; margin-right: 5px"
-                  class="move vertical"
+                  v-if="!search"
+                  style="max-width: 20px; margin-right: 8px"
+                  class="move vertical handle"
+                  v-ripple
+                  @click.stop="handleClickDrag"
                 >
                   <v-icon
-                    v-if="!search"
-                    class="handle move vertical"
+                    class="move vertical"
                     size="20"
-                    @click="handleClickDrag"
                     v-ripple="false"
+                    color="grey lighten-1"
                   >
                     mdi-drag-vertical
                   </v-icon>
                 </v-list-item-content>
-                <v-list-item-content
-                  :style="{ minWidth: search ? '126px' : '100px' }"
-                >
+                <v-list-item-content :class="search ? 'pl-2' : ''">
                   <v-list-item-title>{{ item.name }}</v-list-item-title>
                 </v-list-item-content>
                 <v-list-item-action
@@ -83,10 +87,12 @@
                   class="ml-0 d-flex flex-row align-center"
                 >
                   <v-btn icon text small @click.stop="editFilter(item)">
-                    <v-icon size="18">mdi-pencil</v-icon>
+                    <v-icon size="16" color="grey-darken-3">mdi-pencil</v-icon>
                   </v-btn>
                   <v-btn icon text small @click.stop="removeFilter(item)">
-                    <v-icon size="18">mdi-close</v-icon>
+                    <v-icon size="15" color="error"
+                      >mdi-trash-can-outline</v-icon
+                    >
                   </v-btn>
                 </v-list-item-action>
               </v-list-item>
@@ -178,10 +184,30 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.move.vertical {
-  cursor: ns-resize !important;
+.handle {
+  &:after {
+    opacity: 0 !important;
+    position: relative;
+  }
 }
-.handle:after {
-  opacity: 0 !important;
+.v-list-item__content::v-deep {
+  > span.v-ripple__container {
+    display: none;
+  }
+}
+i.mdi-drag-vertical {
+  transition: color 0s;
+}
+.sortable-chosen {
+  &:before {
+    display: none; //hides background color on click
+  }
+
+  i.mdi-drag-vertical {
+    color: black !important;
+  }
+}
+.menu-up {
+  transform: rotate(180deg) !important;
 }
 </style>

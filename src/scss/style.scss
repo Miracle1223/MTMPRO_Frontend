@@ -1068,7 +1068,7 @@ nav.v-navigation-drawer {
 .v-text-field--outlined.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
 .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot {
   min-height: 33px !important;
-  height: 33px !important;
+  // height: 33px;
 
   i {
     margin-top: -8px !important;
@@ -1499,7 +1499,8 @@ nav.v-navigation-drawer {
   max-width: none !important;
 }
 
-.pin-menu-content, .saved-filter-menu-content {
+.pin-menu-content,
+.saved-filter-menu-content {
   max-height: fit-content;
   overflow: hidden !important;
   background-color: white;
