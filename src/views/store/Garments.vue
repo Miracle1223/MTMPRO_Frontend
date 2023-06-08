@@ -305,8 +305,8 @@
                         <!-- Multi Store -->
                         <v-autocomplete
                           v-if="isMultiStoreEnabled"
-                          label="Store"
-                          :items="allLocations"
+                          label="Store Origin"
+                          :items="locations"
                           item-text="location"
                           item-value="id"
                           v-model="curLocation"
