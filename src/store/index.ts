@@ -25,6 +25,7 @@ export default new Vuex.Store({
     notifications: [],
     pinnedOrders: [],
     savedFilters: [],
+    columnSetting: [],
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -114,6 +115,9 @@ export default new Vuex.Store({
     },
     setSavedFilters(state, savedFilters) {
       state.savedFilters = savedFilters;
+    },
+    setColumnSetting(state, columnSetting) {
+      state.columnSetting = columnSetting;
     },
   },
   actions: {
@@ -282,6 +286,43 @@ export default new Vuex.Store({
         return error;
       }
     },
+    async getColumnSetting(context, userId) {
+      const { commit } = context;
+      try {
+        const resp = await http.get(`/garment/column-setting/${userId}`);
+        const data = resp.data.content || "";
+        const columnSetting = data.split(",").map((el) => +el);
+        commit("setColumnSetting", columnSetting);
+        return resp;
+      } catch (error) {
+        const obj = {
+          message: "Column Setting not found",
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
+    async saveColumnSetting(context, { userId, colIds }) {
+      const { commit } = context;
+      try {
+        await http.put(`/garment/column-setting/${userId}`, {
+          colIds,
+        });
+        const obj = {
+          message: "Column setting updated",
+          color: "info",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+      } catch (error) {
+        const obj = {
+          message: "Column Setting not found",
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
@@ -329,6 +370,7 @@ export default new Vuex.Store({
 
     pinnedOrders: (state) => state.pinnedOrders,
     savedFilters: (state) => state.savedFilters,
+    columnSetting: (state) => state.columnSetting,
   },
   modules: {
     customer,

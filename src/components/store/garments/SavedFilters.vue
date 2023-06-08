@@ -1,15 +1,4 @@
 <template>
-  <!-- <draggable
-    :list="savedFilters"
-    animation="200"
-    :options="{ animation: 200, scroll: true }"
-    handle=".handle"
-    force-fallback="true"
-    @change="updateDragSortOrder"
-  >
-    <transition-group name="field" tag="div"> -->
-  <!-- </transition-group>
-  </draggable> -->
   <div>
     <v-text-field
       outlined

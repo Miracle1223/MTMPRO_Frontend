@@ -447,6 +447,13 @@
                     hide-details
                     dense
                   ></v-checkbox>
+                  <v-text-field
+                    v-model="mfrRef"
+                    label="Mfr Ref #"
+                    hide-details
+                    tabindex="1"
+                    clearable
+                  ></v-text-field>
                   <v-menu
                     ref="estShippingDateMenu"
                     v-model="estShippingDateMenu"
@@ -1311,6 +1318,7 @@ export default {
       estShippingDateMenu: false,
       defaultFormatDate: "",
       defaultFormatDate1: "",
+      mfrRef: "",
       priority: false,
       shipToClient: false,
       hoverFabric: false,
@@ -1666,6 +1674,11 @@ export default {
           value: vm.shipToClient,
           garmentId: vm.garment.id,
         });
+        payload.data.push({
+          id: -3,
+          value: vm.mfrRef,
+          garmentId: vm.garment.id,
+        });
         await vm.$http.post("/garment/designFields/add", payload);
         if (vm.hasSaleType) {
           await vm.$http.put(`/garment/saleType/${vm.garment.id}`, {
@@ -1679,6 +1692,7 @@ export default {
         vm.garment.last_order = vm.previousOrder;
         vm.garment.shipToClient = vm.shipToClient;
         vm.garment.estShippingDate = vm.estShippingDate;
+        vm.garment.mfrRef = vm.mfrRef;
         const obj = {
           message: "Order info updated",
           color: "success",
@@ -2691,6 +2705,7 @@ export default {
       vm.priority = vm.garment.priority === "rush" ? true : false;
       vm.estShippingDate = vm.garment.estShippingDate;
       vm.shipToClient = vm.garment.shipToClient;
+      vm.mfrRef = vm.garment.mfrRef;
       const manufacturerId = vm.garment.form
         ? vm.garment.form.manufacturer.id
         : vm.garment.manufacturerId;

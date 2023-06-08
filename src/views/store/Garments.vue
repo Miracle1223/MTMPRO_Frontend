@@ -309,7 +309,6 @@
                           :items="locations"
                           item-text="location"
                           item-value="id"
-                          placeholder="Unassigned"
                           v-model="curLocation"
                           hide-details
                           dense
@@ -320,6 +319,24 @@
                           <template v-slot:no-data>
                             <v-list-item>
                               <v-list-item-title>No Store</v-list-item-title>
+                            </v-list-item>
+                          </template>
+                          <template v-slot:item="{ item, on, props }">
+                            <v-list-item
+                              v-on="on"
+                              v-bind="props"
+                              v-if="item.id == -1"
+                              style="display: block; padding: 0"
+                            >
+                              <v-divider v-if="item.id == -1" />
+                              <v-list-item-title style="padding: 10px 16px">
+                                {{ item.location }}
+                              </v-list-item-title>
+                            </v-list-item>
+                            <v-list-item v-else v-on="on" v-bind="props">
+                              <v-list-item-title>
+                                {{ item.location }}
+                              </v-list-item-title>
                             </v-list-item>
                           </template>
                         </v-autocomplete>
@@ -555,8 +572,12 @@
               @apply-filter="applyFilter"
               @empty="initOptions"
               class="ml-10"
-            /></div
-        ></v-card-text>
+            />
+
+            <!-- Saved Filters -->
+            <garment-columns :cols="headers" class="ml-10" />
+          </div>
+        </v-card-text>
         <v-card-text class="pa-0">
           <v-data-table
             flat
@@ -570,7 +591,7 @@
             loading-text="Loading garments..."
             disable-pagination
             show-select
-            :headers="headers"
+            :headers="filteredHeaders"
             :items="garments"
             :search="search"
             :options.sync="options"
@@ -1073,6 +1094,7 @@ import DialogLookup from "@/components/store/garments/DialogLookup";
 import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
 import DialogAddFilter from "@/components/store/garments/DialogAddFilter";
 import SavedFilters from "@/components/store/garments/SavedFilters";
+import GarmentColumns from "@/components/store/garments/GarmentColumns";
 import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
 import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
@@ -1095,6 +1117,7 @@ export default {
     DialogDatePicker,
     DialogAddFilter,
     SavedFilters,
+    GarmentColumns,
     DialogEditGarmentNumber,
     DialogRadio,
     FabricOrderStatus,
@@ -1121,6 +1144,7 @@ export default {
     this.fetchStoreTags();
     this.getStoreLocations();
     this.getSavedFilters(this.$auth.user.sub);
+    this.getColumnSetting(this.$auth.user.sub);
   },
   mounted() {
     const wrapper = this.$refs.dataTable.$el.children[0];
@@ -1134,16 +1158,18 @@ export default {
       panel: 0,
       modelPlaceholder: null,
       headers: [
-        { text: "Date", value: "created", width: 60, show: true },
+        { id: 1, text: "Date", value: "created", width: 60, show: true },
         {
+          id: 2,
           text: "Rep",
           value: "createdBy",
           width: 50,
           sortable: false,
           show: true,
         },
-        { text: "Order #", value: "orderNo", width: "1%", show: true },
+        { id: 3, text: "Order #", value: "orderNo", width: "1%", show: true },
         {
+          id: 4,
           text: "Customer",
           value: "customer",
           width: "1%",
@@ -1152,38 +1178,65 @@ export default {
           // width: "180px",
         },
         {
+          id: 5,
           text: "Type",
           value: "garmentType",
           cellClass: "garmenttype",
           show: true,
         },
         {
+          id: 6,
           text: "Manufacturer",
           value: "form.manufacturer.showName",
           show: true,
         }, //form.manufacturer.showName
         // { text: "Manf", value: "manf" },
         {
+          id: 7,
           text: "Garment #",
           value: "garmentNumber",
           sortable: false,
           show: true,
         },
-        { text: "Fabric", value: "fabric", sortable: false, show: true },
         {
+          id: 8,
+          text: "Mfr Ref #",
+          value: "mfrRef",
+          sortable: false,
+          show: false,
+        },
+        {
+          id: 9,
+          text: "Fabric",
+          value: "fabric",
+          sortable: false,
+          show: true,
+        },
+        {
+          id: 10,
           text: "Fabric Source",
           value: "fabricName",
           align: " d-none",
+          show: true,
         },
         {
+          id: 11,
           text: "Fabric #",
           value: "fabricNumber",
           align: " d-none",
+          show: true,
         },
-        { text: "Need By", value: "expectedBy", show: true },
-        { text: "Est. Ship", value: "estShippingDate", show: true },
-        { text: "Status", value: "status", sortable: false, show: true },
+        { id: 12, text: "Need By", value: "expectedBy", show: true },
+        { id: 13, text: "Est. Ship", value: "estShippingDate", show: true },
         {
+          id: 14,
+          text: "Status",
+          value: "status",
+          sortable: false,
+          show: true,
+        },
+        {
+          id: 15,
           text: "Timer",
           value: "statusDate",
           align: "center",
@@ -1192,11 +1245,13 @@ export default {
           show: true,
         },
         {
+          id: 16,
           text: "",
           value: "action",
           sortable: false,
           width: 24,
           show: true,
+          action: true,
         },
       ],
       orders: [],
@@ -1379,6 +1434,14 @@ export default {
         this.filterAdded = false;
       }
     },
+    columnSetting() {
+      if (!this.columnSetting || !this.columnSetting.length) {
+        return;
+      }
+      this.headers.forEach((el) => {
+        el.show = this.columnSetting.some((id) => el.id == id);
+      });
+    },
   },
   computed: {
     ...mapGetters([
@@ -1388,6 +1451,7 @@ export default {
       "isAltsEnabled",
       "isMultiStoreEnabled",
       "savedFilters",
+      "columnSetting",
     ]),
 
     // items() {
@@ -1588,6 +1652,12 @@ export default {
       }
       return count;
     },
+    allLocations() {
+      return [...this.locations, { id: -1, location: "Unassigned" }];
+    },
+    filteredHeaders() {
+      return this.headers.filter((el) => el.show);
+    },
   },
   methods: {
     //hover class on mouseover
@@ -1689,6 +1759,7 @@ export default {
       fetchCustomer: "customer/fetchCustomer",
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
       getSavedFilters: "getSavedFilters",
+      getColumnSetting: "getColumnSetting",
     }),
     normalDate(date) {
       if (!date) return null;
@@ -2129,6 +2200,7 @@ export default {
       obj.firstFabricSendDate = item.firstFabricSendDate;
       obj.secondFabricStatus = item.secondFabricStatus;
       obj.secondFabricSendDate = item.secondFabricSendDate;
+      obj.mfrRef = item.mfrRef;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
       obj.customer_id = item.order.customer.id;
