@@ -291,8 +291,10 @@ export default new Vuex.Store({
       try {
         const resp = await http.get(`/garment/column-setting/${userId}`);
         const data = resp.data.content || "";
-        const columnSetting = data.split(",").map((el) => +el);
-        commit("setColumnSetting", columnSetting);
+        if (data) {
+          const columnSetting = data.split(",").map((el) => +el);
+          commit("setColumnSetting", columnSetting);
+        }
         return resp;
       } catch (error) {
         const obj = {
