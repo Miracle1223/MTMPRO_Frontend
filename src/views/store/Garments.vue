@@ -305,7 +305,7 @@
                         <!-- Multi Store -->
                         <v-autocomplete
                           v-if="isMultiStoreEnabled"
-                          label="Store"
+                          label="Store Origin"
                           :items="locations"
                           item-text="location"
                           item-value="id"
