@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title>Name Filter</v-card-title>
+      <v-card-title class="pb-0">Filter Name</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -16,7 +16,7 @@
           </div>
         </v-form>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
@@ -26,6 +26,15 @@
           @click="addFilter()"
         >
           Save
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-2 white--text"
+            :class="!name ? 'grey--text text--lighten-1' : 'white--text'"
+            x-small
+            label
+            style="padding-left: 8px; padding-right: 8px"
+            >Enter
+          </v-chip>
         </v-btn>
         <v-btn
           depressed
@@ -82,7 +91,7 @@ export default {
           filter: vm.filter,
         });
         const obj = {
-          message: "Saved filter created!",
+          message: "Filter saved",
           color: "success",
         };
         vm.addingFilter = false;
