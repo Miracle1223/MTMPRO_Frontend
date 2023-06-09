@@ -1163,11 +1163,18 @@ export default {
           id: 2,
           text: "Rep",
           value: "createdBy",
-          width: 50,
+          width: 46,
           sortable: false,
           show: true,
         },
-        { id: 3, text: "Order #", value: "orderNo", width: "1%", show: true },
+        {
+          id: 3,
+          text: "Order #",
+          value: "orderNo",
+          width: "1%",
+          show: true,
+          sortable: false,
+        },
         {
           id: 4,
           text: "Customer",
@@ -1181,7 +1188,7 @@ export default {
           id: 5,
           text: "Type",
           value: "garmentType",
-          cellClass: "garmenttype",
+          cellClass: "col-garment-type",
           show: true,
         },
         {
@@ -1197,6 +1204,7 @@ export default {
           value: "garmentNumber",
           sortable: false,
           show: true,
+          cellClass: "col-garment-no",
         },
         {
           id: 8,
@@ -1204,6 +1212,7 @@ export default {
           value: "mfrRef",
           sortable: false,
           show: false,
+          cellClass: "col-mfr-ref-no",
         },
         {
           id: 9,
@@ -3088,6 +3097,23 @@ export default {
   }
 }
 .v-data-table::v-deep {
+  //column widths
+  .col-garment-type {
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+  .col-garment-no {
+    width: fit-content;
+    white-space: nowrap;
+  }
+  .col-mfr-ref-no {
+    width: fit-content;
+    white-space: nowrap;
+  }
+
   //prevent sort icon from wrapping
   > .v-data-table__wrapper > table > thead > tr > th {
     white-space: nowrap;
@@ -3103,9 +3129,6 @@ export default {
     left: 0;
     right: 0;
     top: 36px !important;
-  }
-  td.garmenttype {
-    font-weight: 600 !important;
   }
   tr:not(.v-data-table__progress) {
     height: 40px !important;
