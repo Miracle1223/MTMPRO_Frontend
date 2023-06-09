@@ -666,7 +666,9 @@ const filters = {
       console.log(e.message);
     }
   },
-  allowance(v) {
+  allowance(arr) {
+    const v = arr[0];
+    const isDividedByTwo = arr[1];
     const value = typeof v === "object" && v ? v.value : v;
     if (!value || value == "#" || value.value) {
       return "";
@@ -677,8 +679,11 @@ const filters = {
     }
     const a = getValues(value);
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
+    const dividedByTwo = isDividedByTwo
+      ? ` (${trimZero((sum / 2).toFixed(digit))})`
+      : "";
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
-    return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
+    return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}${dividedByTwo}`;
   },
   alteration(value) {
     if (!value || value == "#") {
@@ -694,7 +699,9 @@ const filters = {
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `<span style="margin-right: 10px;">${a[0]}</span>${a[1]}`;
   },
-  tryon(v) {
+  tryon(arr) {
+    const v = arr[0];
+    const isDividedByTwo = arr[1];
     const value = typeof v === "object" && v ? v.value : v;
     if (!value || value == "#" || value.value) {
       return "";
@@ -712,6 +719,9 @@ const filters = {
     }
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
+    const dividedByTwo = isDividedByTwo
+      ? ` (${trimZero((sum / 2).toFixed(digit))})`
+      : "";
     return `
       <div class="d-flex justify-space-between">
         <span>Adjust</span>
@@ -719,7 +729,7 @@ const filters = {
       </div>
       <div class="d-flex justify-space-between mt-1">
         <span>Final</span>
-        <span class="text-right">${sum}</span>
+        <span class="text-right">${sum}${dividedByTwo}</span>
       </div>
     `;
   },
