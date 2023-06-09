@@ -7,7 +7,11 @@ const trimZero = function (v) {
   if (v == Math.floor(v)) {
     return Math.floor(v);
   }
-  return v;
+  const value = `${v}`;
+  if (!value.includes(".")) {
+    return value;
+  }
+  return value.replace(/0+$/, "");
 };
 
 const getNewHeightValue = function (v) {
@@ -680,7 +684,7 @@ const filters = {
     const a = getValues(value);
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const dividedByTwo = isDividedByTwo
-      ? ` (${trimZero((sum / 2).toFixed(digit))})`
+      ? ` (${trimZero((sum / 2).toFixed(digit + 1))})`
       : "";
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}${dividedByTwo}`;
@@ -720,7 +724,7 @@ const filters = {
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
     const dividedByTwo = isDividedByTwo
-      ? ` (${trimZero((sum / 2).toFixed(digit))})`
+      ? ` (${trimZero((sum / 2).toFixed(digit + 1))})`
       : "";
     return `
       <div class="d-flex justify-space-between">
