@@ -6,10 +6,10 @@
     >
       <v-list-item-group v-model="index" :multiple="false" class="options">
         <div v-for="(op, i) in fabricSources" :key="'item' + i">
-          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-0">
+          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
             Provided Fabric
           </v-card-subtitle>
-          <v-card-subtitle v-if="i == 1" class="caps pl-8 mt-4">
+          <v-card-subtitle v-if="i == 1" class="caps pl-8 mt-5 pb-2">
             CMT
           </v-card-subtitle>
           <v-list-item

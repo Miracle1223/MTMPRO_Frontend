@@ -209,16 +209,26 @@
         </div>
         <div class="mt-8">
           <v-icon
-            v-if="manufacturer.unit !== manufacturer.targetUnit"
             size="30"
             class="mr-2"
-            color="blue"
+            style="transition: all 0s"
+            :color="
+              manufacturer.unit !== manufacturer.targetUnit ||
+              manufacturer.heightUnit !== manufacturer.targetHeightUnit
+                ? 'blue'
+                : ''
+            "
           >
-            mdi-calculator-variant
+            {{
+              manufacturer.unit !== manufacturer.targetUnit ||
+              manufacturer.heightUnit !== manufacturer.targetHeightUnit
+                ? "mdi-calculator-variant"
+                : "mdi-calculator-variant-outline"
+            }}
           </v-icon>
-          <v-icon v-else size="30" class="mr-2">
+          <!-- <v-icon v-else size="30" class="mr-2">
             mdi-calculator-variant-outline
-          </v-icon>
+          </v-icon> -->
           <span
             :class="
               manufacturer.unit !== manufacturer.targetUnit ||
