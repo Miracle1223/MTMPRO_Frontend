@@ -575,7 +575,7 @@
             />
 
             <!-- Saved Filters -->
-            <garment-columns :cols="headers" class="ml-10" />
+            <garment-columns :cols="filteredShowColumns" class="ml-10" />
           </div>
         </v-card-text>
         <v-card-text class="pa-0">
@@ -1221,13 +1221,13 @@ export default {
           sortable: false,
           show: true,
         },
-        {
-          id: 10,
-          text: "Fabric Source",
-          value: "fabricName",
-          align: " d-none",
-          show: true,
-        },
+        // {
+        //   id: 10,
+        //   text: "Fabric Source",
+        //   value: "fabricName",
+        //   align: " d-none",
+        //   show: true,
+        // },
         {
           id: 11,
           text: "Fabric #",
@@ -1666,6 +1666,9 @@ export default {
     },
     filteredHeaders() {
       return this.headers.filter((el) => el.show);
+    },
+    filteredShowColumns() {
+      return this.headers.filter((el) => el.value !== "fabricNumber");
     },
   },
   methods: {
