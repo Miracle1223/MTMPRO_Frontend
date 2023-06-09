@@ -162,31 +162,36 @@
                   <span
                     class="highlighted-field"
                     v-html="
-                      $options.filters.allowance(
+                      $options.filters.allowance([
                         getNumericAllowanceConv(
                           item.selectedItem,
                           isShowConversions && manufacturerData
-                        )
-                      )
+                        ),
+                        item.isDividedByTwo,
+                      ])
                     "
                   ></span>
                   <br />
                   <span
                     class="locked-field"
                     v-html="
-                      $options.filters.allowance(getLastLockedField(item))
+                      $options.filters.allowance([
+                        getLastLockedField(item),
+                        item.isDividedByTwo,
+                      ])
                     "
                   ></span>
                 </template>
                 <span
                   v-else
                   v-html="
-                    $options.filters.allowance(
+                    $options.filters.allowance([
                       getNumericAllowanceConv(
                         item.selectedItem,
                         isShowConversions && manufacturerData
-                      )
-                    )
+                      ),
+                      item.isDividedByTwo,
+                    ])
                   "
                 ></span>
               </v-list-item-content>
@@ -198,36 +203,39 @@
                   <span
                     class="highlighted-field"
                     v-html="
-                      $options.filters.tryon(
+                      $options.filters.tryon([
                         getTryonSizeConv(
                           item.selectedItem,
                           isShowConversions && manufacturerData
-                        )
-                      )
+                        ),
+                        item.isDividedByTwo,
+                      ])
                     "
                   ></span>
                   <br />
                   <span
                     class="locked-field"
                     v-html="
-                      $options.filters.tryon(
+                      $options.filters.tryon([
                         getTryonSizeConv(
                           item.selectedItem,
                           isShowConversions && manufacturerData
-                        )
-                      )
+                        ),
+                        item.isDividedByTwo,
+                      ])
                     "
                   ></span>
                 </template>
                 <span
                   v-else
                   v-html="
-                    $options.filters.tryon(
+                    $options.filters.tryon([
                       getTryonSizeConv(
                         item.selectedItem,
                         isShowConversions && manufacturerData
-                      )
-                    )
+                      ),
+                      item.isDividedByTwo,
+                    ])
                   "
                 ></span>
               </v-list-item-content>

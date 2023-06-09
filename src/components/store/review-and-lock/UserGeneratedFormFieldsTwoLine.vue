@@ -221,19 +221,23 @@
                     <span
                       class="highlighted-field"
                       v-html="
-                        $options.filters.allowance(
+                        $options.filters.allowance([
                           getNumericAllowanceConv(
                             item.selectedItem,
                             isShowConversions && manufacturerData
-                          )
-                        )
+                          ),
+                          item.isDividedByTwo,
+                        ])
                       "
                     ></span>
                     <br />
                     <span
                       class="locked-field"
                       v-html="
-                        $options.filters.allowance(getLastLockedField(item))
+                        $options.filters.allowance([
+                          getLastLockedField(item),
+                          item.isDividedByTwo,
+                        ])
                       "
                     ></span>
                   </template>
@@ -241,20 +245,22 @@
                   <span
                     v-else
                     :key="
-                      $options.filters.allowance(
+                      $options.filters.allowance([
                         getNumericAllowanceConv(
                           item.selectedItem,
                           isShowConversions && manufacturerData
-                        )
-                      )
+                        ),
+                        item.isDividedByTwo,
+                      ])
                     "
                     v-html="
-                      $options.filters.allowance(
+                      $options.filters.allowance([
                         getNumericAllowanceConv(
                           item.selectedItem,
                           isShowConversions && manufacturerData
-                        )
-                      )
+                        ),
+                        item.isDividedByTwo,
+                      ])
                     "
                   ></span
                 ></v-fade-transition>
@@ -268,37 +274,45 @@
                     <span
                       class="highlighted-field"
                       v-html="
-                        $options.filters.tryon(
+                        $options.filters.tryon([
                           getTryonSizeConv(
                             item.selectedItem,
                             isShowConversions && manufacturerData
-                          )
-                        )
+                          ),
+                          item.isDividedByTwo,
+                        ])
                       "
                     ></span>
                     <br />
                     <span
                       class="locked-field"
-                      v-html="$options.filters.tryon(getLastLockedField(item))"
+                      v-html="
+                        $options.filters.tryon([
+                          getLastLockedField(item),
+                          item.isDividedByTwo,
+                        ])
+                      "
                     ></span>
                   </template>
                   <span
                     v-else
                     :key="
-                      $options.filters.tryon(
+                      $options.filters.tryon([
                         getTryonSizeConv(
                           item.selectedItem,
                           isShowConversions && manufacturerData
-                        )
-                      )
+                        ),
+                        item.isDividedByTwo,
+                      ])
                     "
                     v-html="
-                      $options.filters.tryon(
+                      $options.filters.tryon([
                         getTryonSizeConv(
                           item.selectedItem,
                           isShowConversions && manufacturerData
-                        )
-                      )
+                        ),
+                        item.isDividedByTwo,
+                      ])
                     "
                   ></span
                 ></v-fade-transition>

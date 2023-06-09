@@ -822,12 +822,16 @@
                   </v-list>
                 </v-card>
               </div>
+            </v-slide-y-reverse-transition>
+            <v-slide-y-reverse-transition>
               <!-- Show divided by two field -->
               <div
-                class="ml-n1 mb-1"
+                class="mb-1"
                 style="max-width: fit-content"
                 v-if="
-                  field.inputType == 'NUMERIC' &&
+                  (field.inputType == 'NUMERIC' ||
+                    field.inputType == 'TRY_ON_ADJUSTMENT' ||
+                    field.inputType == 'NUMERIC_ALLOWANCE') &&
                   parentGarInfo &&
                   parentGarInfo.manufacturer &&
                   parentGarInfo.manufacturer.name.search(/trands/i) >= 0
