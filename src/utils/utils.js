@@ -1123,7 +1123,7 @@ const garmentStatuses = [
     color: "#55a490",
     icon: "mdi-check-bold",
   },
-  { name: "Shipped to Customer", color: "#62041a", icon: "mdi-cube-send" },
+  { name: "Shipped to Customer", color: "#55a490", icon: "mdi-cube-send" },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
