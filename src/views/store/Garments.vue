@@ -823,13 +823,19 @@
                 >
                   {{ item.statuses.prependIcon }}
                 </v-icon> -->
-                  <v-menu offset-y eager transition="slide-y-transition">
+                  <v-menu
+                    offset-y
+                    eager
+                    content-class="elevation-2"
+                    transition="slide-y-transition"
+                    nudge-left="14"
+                  >
                     <template v-slot:activator="{ on: onMenu }">
                       <div class="status-dropdown" v-on="onMenu">
                         <v-icon color="white" size="15">mdi-menu-down</v-icon>
                       </div>
                     </template>
-                    <v-card>
+                    <v-card class="px-4 py-2">
                       <GarmentStatusList
                         :ref="'garmentStatusList' + item.id"
                         :garmentId="item.garmentId"
@@ -3022,7 +3028,7 @@ export default {
     height: -webkit-fill-available;
     padding: 1px 8px 0 8px;
     cursor: pointer;
-    min-width: 116px;
+    min-width: 127px;
 
     .status-hover-icon {
       display: none;
@@ -3102,7 +3108,7 @@ export default {
 .v-data-table::v-deep {
   //column widths
   .col-garment-type {
-    max-width: 150px;
+    max-width: 122px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -6,19 +6,15 @@
         <v-list-item
           :key="i"
           @click="handleClickStatus(status)"
-          style="min-height: 32px; max-height: 32px"
-          class="d-flex align-center px-0 py-0"
+          style="min-height: 30px; max-height: 30px; margin-bottom: 3px"
+          class="px-0 py-0"
           dark
           :color="status.color"
           :disabled="isManufacturer && status.name == 'New'"
+          :class="status.name == 'Issue' ? 'mt-4' : ''"
         >
-          <v-list-item-content class="d-flex align-center">
-            <v-chip
-              label
-              dark
-              :color="status.color"
-              class="rounded-0 pointer px-4"
-            >
+          <v-list-item-content>
+            <v-chip label dark :color="status.color" class="pointer px-3">
               <!-- <v-icon
                 size="17"
                 color="white"
@@ -37,6 +33,7 @@
         ></v-divider> -->
       </template>
     </v-list>
+    <v-btn block class="mt-4">Show All</v-btn>
   </div>
 </template>
 

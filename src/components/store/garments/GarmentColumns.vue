@@ -98,6 +98,7 @@ export default {
         colIds: this.columns.filter((el) => el.show).map((el) => el.id),
       });
       await this.getColumnSetting(this.$auth.user.sub);
+      this.isMenuOpen = false;
     },
     handleClickShow(e) {
       e.stopPropagation();

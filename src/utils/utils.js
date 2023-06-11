@@ -1106,17 +1106,18 @@ const garmentStatuses = [
     color: "#917cb7", //36676d
     icon: "mdi-sticker-check-outline",
   },
+  {
+    name: "Client Contacted",
+    color: "#4e847e", //36676d
+    icon: "mdi-chat-processing",
+  },
   { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
   {
     name: "Alts Complete",
     color: "#99567a", //752626
     icon: "mdi-tag-check",
   },
-  {
-    name: "Client Contacted",
-    color: "#4e847e", //36676d
-    icon: "mdi-chat-processing",
-  },
+
   //   {
   //   name: "Fitting Scheduled",
   //   color: "#4e847e",
