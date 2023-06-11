@@ -1106,17 +1106,18 @@ const garmentStatuses = [
     color: "#917cb7", //36676d
     icon: "mdi-sticker-check-outline",
   },
+  {
+    name: "Client Contacted",
+    color: "#4e847e", //36676d
+    icon: "mdi-chat-processing",
+  },
   { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
   {
     name: "Alts Complete",
     color: "#99567a", //752626
     icon: "mdi-tag-check",
   },
-  {
-    name: "Client Contacted",
-    color: "#4e847e", //36676d
-    icon: "mdi-chat-processing",
-  },
+
   //   {
   //   name: "Fitting Scheduled",
   //   color: "#4e847e",
@@ -1127,7 +1128,7 @@ const garmentStatuses = [
     color: "#55a490",
     icon: "mdi-check-bold",
   },
-  { name: "Shipped to Customer", color: "#62041a", icon: "mdi-cube-send" },
+  { name: "Shipped to Customer", color: "#55a490", icon: "mdi-cube-send" },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },

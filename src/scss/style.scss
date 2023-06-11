@@ -34,6 +34,12 @@ html {
   overflow-y: auto;
 }
 
+.custom-scroll::-webkit-scrollbar,
+.custom-scroll>.v-navigation-drawer__content::-webkit-scrollbar,
+.custom-scroll>.v-data-table__wrapper::-webkit-scrollbar {
+  height: 18px; //ajust horizontal height scrollbar to match vertical width
+}
+
 // .container {
 //   padding-top: 20px;
 //   // &.with-help-bar {
