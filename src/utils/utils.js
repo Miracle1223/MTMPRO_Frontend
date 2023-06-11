@@ -686,8 +686,9 @@ const filters = {
     const dividedByTwo = isDividedByTwo
       ? ` (${trimZero((sum / 2).toFixed(digit + 1))})`
       : "";
-    // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
-    return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}${dividedByTwo}`;
+    return isDividedByTwo
+      ? `<div class="d-flex text-right"><span>${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}<br/><span class="grey--text">half ${dividedByTwo}</span></div>`
+      : `<div class="d-flex text-right"><span>${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}</div>`;
   },
   alteration(value) {
     if (!value || value == "#") {
@@ -726,16 +727,26 @@ const filters = {
     const dividedByTwo = isDividedByTwo
       ? ` (${trimZero((sum / 2).toFixed(digit + 1))})`
       : "";
-    return `
+    const content = `
       <div class="d-flex justify-space-between">
         <span>Adjust</span>
         <span class="text-right">${str}</span>
       </div>
       <div class="d-flex justify-space-between mt-1">
         <span>Final</span>
-        <span class="text-right">${sum}${dividedByTwo}</span>
+        <span class="text-right">${sum}</span>
       </div>
     `;
+    if (isDividedByTwo) {
+      return (
+        content +
+        `<div class="d-flex justify-end mt-1">
+          <span>half&nbsp;</span>
+          <span class="text-right grey--text">${dividedByTwo}</span>
+        </div>`
+      );
+    }
+    return content;
   },
   isSelected(value) {
     const { inputType } = value || {};
