@@ -82,11 +82,6 @@ export default {
       return this.columns.filter((el) => !el.action);
     },
   },
-  watch: {
-    cols(v) {
-      this.columns = _.cloneDeep(v);
-    },
-  },
   mounted() {
     this.columns = _.cloneDeep(this.cols);
   },
@@ -101,6 +96,9 @@ export default {
     },
     handleClickShow(e) {
       e.stopPropagation();
+    },
+    updateColumns() {
+      this.columns = _.cloneDeep(this.cols);
     },
   },
 };

@@ -575,7 +575,11 @@
             />
 
             <!-- Saved Filters -->
-            <garment-columns :cols="filteredShowColumns" class="ml-10" />
+            <garment-columns
+              ref="garmentColumns"
+              :cols="filteredShowColumns"
+              class="ml-10"
+            />
           </div>
         </v-card-text>
         <v-card-text class="pa-0">
@@ -1450,6 +1454,7 @@ export default {
       this.headers.forEach((el) => {
         el.show = this.columnSetting.some((id) => el.id == id);
       });
+      this.$refs.garmentColumns.updateColumns();
     },
   },
   computed: {
