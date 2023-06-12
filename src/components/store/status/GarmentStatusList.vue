@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <v-card class="px-4 py-2">
     <!-- Select List -->
     <v-list dense class="py-0">
       <template v-for="(status, i) in nextFiveStatuses">
@@ -14,7 +14,12 @@
           :class="status.name == 'Issue' ? 'mt-4' : ''"
         >
           <v-list-item-content>
-            <v-chip label dark :color="status.color" class="pointer px-3">
+            <v-chip
+              label
+              dark
+              :color="status.color"
+              class="pointer px-3 chip-width"
+            >
               <!-- <v-icon
                 size="17"
                 color="white"
@@ -36,7 +41,7 @@
     <v-btn v-if="!showAll" block class="mt-4" @click="handleClickShowAll">
       Show All
     </v-btn>
-  </div>
+  </v-card>
 </template>
 
 <script lang="ts">
@@ -182,6 +187,9 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.chip-width {
+  min-width: 145px;
+}
 .status-icon {
   position: absolute;
   right: 76px;
