@@ -684,10 +684,10 @@ const filters = {
     const a = getValues(value);
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const dividedByTwo = isDividedByTwo
-      ? ` (${trimZero((sum / 2).toFixed(digit + 1))})`
+      ? ` ${trimZero((sum / 2).toFixed(digit + 1))}`
       : "";
     return isDividedByTwo
-      ? `<div class="d-flex text-right"><span>${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}<br/><span class="grey--text">half ${dividedByTwo}</span></div>`
+      ? `<div class="d-flex text-right"><span>${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}<br/><span class="grey--text"><span class="mr-2">half</span>${dividedByTwo}</span></div>`
       : `<div class="d-flex text-right"><span>${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}</div>`;
   },
   alteration(value) {
@@ -725,7 +725,7 @@ const filters = {
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
     const dividedByTwo = isDividedByTwo
-      ? ` (${trimZero((sum / 2).toFixed(digit + 1))})`
+      ? ` ${trimZero((sum / 2).toFixed(digit + 1))}`
       : "";
     const content = `
       <div class="d-flex justify-space-between">
@@ -740,9 +740,9 @@ const filters = {
     if (isDividedByTwo) {
       return (
         content +
-        `<div class="d-flex justify-end mt-1">
-          <span>half&nbsp;</span>
-          <span class="text-right grey--text">${dividedByTwo}</span>
+        `<div class="d-flex justify-end mt-1 grey--text">
+          <span class="mr-2">half</span>
+          <span>${dividedByTwo}</span>
         </div>`
       );
     }
