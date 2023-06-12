@@ -8,6 +8,7 @@
       dense
       style="max-width: 200px"
       @focus="isMenuOpen = true"
+      :disabled="!savedFilters.length"
     >
       <template v-slot:append>
         <v-menu
@@ -30,6 +31,7 @@
               @click="isMenuOpen = !isMenuOpen"
               style="margin-top: -1px !important"
               :class="{ 'menu-up': isMenuOpen }"
+              :disabled="!savedFilters.length"
             >
               mdi-menu-down
             </v-icon>
@@ -132,6 +134,11 @@ export default {
     isMenuOpen(v) {
       if (v) {
         // alert();
+      }
+    },
+    savedFilters() {
+      if (!this.savedFilters.length) {
+        this.isMenuOpen = false;
       }
     },
   },
