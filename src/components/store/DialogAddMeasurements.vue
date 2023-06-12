@@ -31,6 +31,7 @@
             :items-per-page="-1"
             hide-default-footer
             @click:row="(item) => selectItem(item, 'Table')"
+            group-by="manufacturer.showName"
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-simple-checkbox

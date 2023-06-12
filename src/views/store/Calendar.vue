@@ -192,7 +192,7 @@ export default {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
       obj.isTimer = false;
-      obj.isHighlight = false;
+      // obj.isHighlight = false;
       obj.isDueDate = false;
       obj.timer = 0;
 
@@ -256,7 +256,7 @@ export default {
               this.statuses[index].isVisible = item.isVisible;
             }
             this.statuses[index].isTimer = item.isTimer;
-            this.statuses[index].isHighlight = item.isHighlight;
+            // this.statuses[index].isHighlight = item.isHighlight;
             this.statuses[index].timer = item.timer || 0;
             this.statuses[index].isDueDate = item.isDueDate;
           }

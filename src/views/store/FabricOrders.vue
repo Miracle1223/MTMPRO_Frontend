@@ -726,20 +726,8 @@ export default {
           `/fabric-po/mark-as-confirmed/${item.id}`
         );
 
-        if (resp.data == "failed") {
-          const obj = {
-            message: "Failed to update the status",
-            color: "error",
-          };
-          this.$root.openSnackbar(obj);
-          return;
-        }
-        if (resp.data == "Update") {
-          await this.fetchFabricPOs();
-        } else {
-          item.status = resp.data;
-          this.calcFabricsCount();
-        }
+        item.status = "Confirmed";
+        this.calcFabricsCount();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

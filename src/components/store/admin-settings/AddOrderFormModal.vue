@@ -308,7 +308,7 @@ export default {
     },
     garmentArray() {
       const gta = this.garmentTypes;
-      if (!this.$auth.isGlobalAdmin && !this.$auth.isStoreOwner) {
+      if (!this.$auth.isGlobalAdmin) {
         if (!gta.length) {
           return [];
         }
@@ -326,7 +326,7 @@ export default {
           gta[4], // Shirt Jacket
 
           //Outerwear
-          { separator: true, name: "Outwear" },
+          { separator: true, name: "Outerwear" },
           gta[5], // Overcoat
           gta[42], // Topcoat
           gta[7], // Leather Jacket
