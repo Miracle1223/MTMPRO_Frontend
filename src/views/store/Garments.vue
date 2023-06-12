@@ -833,6 +833,7 @@
                     content-class="elevation-2"
                     transition="slide-y-transition"
                     nudge-left="14"
+                    @input="(v) => handleMenuOpen(v, item.id)"
                   >
                     <template v-slot:activator="{ on: onMenu }">
                       <div class="status-dropdown" v-on="onMenu">
@@ -843,6 +844,7 @@
                       <GarmentStatusList
                         :ref="'garmentStatusList' + item.id"
                         :garmentId="item.garmentId"
+                        :curGarmentStatus="item.status"
                         :statuses="statuses"
                         @fetch-data="fetchGarment(item.garmentId)"
                         @prompt="
@@ -2984,6 +2986,11 @@ export default {
         status !== "Shipped to Customer".toUpperCase() &&
         status !== "Cancelled".toUpperCase()
       );
+    },
+    handleMenuOpen(v, garmentId) {
+      if (v) {
+        this.$refs["garmentStatusList" + garmentId].reset();
+      }
     },
   },
 };
