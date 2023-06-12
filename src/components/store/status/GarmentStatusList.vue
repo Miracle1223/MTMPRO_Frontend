@@ -104,16 +104,18 @@ export default {
         return this.statuses;
       }
       const nextStatuses = [];
+      const issuePosition = this.statuses.findIndex(
+        (el) => el.name.toLowerCase() === "Issue".toLowerCase()
+      );
+      if (issuePosition === -1) {
+        return this.statuses;
+      }
       // next 5 statuses
-      for (
-        let i = index + 1;
-        i < this.statuses.length - 3 && i < index + 6;
-        i++
-      ) {
+      for (let i = index + 1; i < issuePosition && i < index + 6; i++) {
         nextStatuses.push(this.statuses[i]);
       }
       // last 3 statuses
-      for (let i = this.statuses.length - 3; i < this.statuses.length; i++) {
+      for (let i = issuePosition; i < this.statuses.length; i++) {
         nextStatuses.push(this.statuses[i]);
       }
       return nextStatuses;
