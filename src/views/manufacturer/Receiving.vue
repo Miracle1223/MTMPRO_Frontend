@@ -610,7 +610,12 @@
                   :color="item.statuses.color"
                   v-if="item.statuses"
                 >
-                  <v-menu offset-y eager transition="slide-y-transition">
+                  <v-menu
+                    offset-y
+                    eager
+                    transition="slide-y-transition"
+                    @input="(v) => handleMenuOpen(v, item.id)"
+                  >
                     <template v-slot:activator="{ on: onMenu }">
                       <div class="status-dropdown" v-on="onMenu">
                         <v-icon color="white" size="15">mdi-menu-down</v-icon>
@@ -620,6 +625,7 @@
                       <GarmentStatusList
                         :ref="'garmentStatusList' + item.id"
                         :garmentId="item.garmentId"
+                        :curGarmentStatus="item.status"
                         :statuses="orderStatuses"
                         isManufacturer
                         @fetch-data="fetchGarment(item.garmentId)"
@@ -2352,6 +2358,11 @@ export default {
         return count + (garment.status == "Submitted");
       }, 0);
       return count ? count : "";
+    },
+    handleMenuOpen(v, garmentId) {
+      if (v) {
+        this.$refs["garmentStatusList" + garmentId].reset();
+      }
     },
   },
 };

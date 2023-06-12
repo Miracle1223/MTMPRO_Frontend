@@ -1,23 +1,24 @@
 <template>
-  <div>
+  <v-card class="px-4 py-2">
     <!-- Select List -->
     <v-list dense class="py-0">
-      <template v-for="(status, i) in statuses">
+      <template v-for="(status, i) in nextFiveStatuses">
         <v-list-item
           :key="i"
           @click="handleClickStatus(status)"
-          style="min-height: 32px; max-height: 32px"
-          class="d-flex align-center px-0 py-0"
+          style="min-height: 30px; max-height: 30px; margin-bottom: 3px"
+          class="px-0 py-0"
           dark
           :color="status.color"
           :disabled="isManufacturer && status.name == 'New'"
+          :class="status.name == 'Issue' ? 'mt-4' : ''"
         >
-          <v-list-item-content class="d-flex align-center">
+          <v-list-item-content>
             <v-chip
               label
               dark
               :color="status.color"
-              class="rounded-0 pointer px-4"
+              class="pointer px-3 chip-width"
             >
               <!-- <v-icon
                 size="17"
@@ -37,17 +38,15 @@
         ></v-divider> -->
       </template>
     </v-list>
-  </div>
+    <v-btn v-if="!showAll" block class="mt-4" @click="handleClickShowAll">
+      Show All
+    </v-btn>
+  </v-card>
 </template>
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import {
-  filters,
-  garmentStatuses,
-  isEmptyNote,
-  importantStatuses,
-} from "@/utils/utils";
+import { filters, garmentStatuses } from "@/utils/utils";
 
 export default {
   props: {
@@ -63,10 +62,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    curGarmentStatus: {
+      type: String,
+      default: "",
+    },
   },
-  created() {
-    //    this.fetchAllWorkflowStatuses();
-  },
+  created() {},
   filters,
   data() {
     return {
@@ -85,57 +86,47 @@ export default {
       garmentStatuses,
       // statuses: [],
       status: null,
-      importantStatuses,
+      showAll: false,
     };
   },
-  mounted() {
-    this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
-        return false;
-      }
-      if (status == "Alterations" && !this.isAltsEnabled) {
-        return false;
-      }
-      return true;
-    });
-    // this.fetchStatuses();
-  },
+  mounted() {},
   computed: {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
+    nextFiveStatuses() {
+      const curStatus = (this.curGarmentStatus || "").toLowerCase();
+      if (
+        curStatus === "Issue".toLowerCase() ||
+        curStatus === "Cancelled".toLowerCase() ||
+        curStatus === "Hold".toLowerCase() ||
+        this.showAll
+      ) {
+        return this.statuses;
+      }
+      const index = this.statuses.findIndex(
+        (el) => el.name.toLowerCase() === curStatus
+      );
+      if (index === -1) {
+        return this.statuses;
+      }
+      const nextStatuses = [];
+      const issuePosition = this.statuses.findIndex(
+        (el) => el.name.toLowerCase() === "Issue".toLowerCase()
+      );
+      if (issuePosition === -1) {
+        return this.statuses;
+      }
+      // next 5 statuses
+      for (let i = index + 1; i < issuePosition && i < index + 6; i++) {
+        nextStatuses.push(this.statuses[i]);
+      }
+      // last 3 statuses
+      for (let i = issuePosition; i < this.statuses.length; i++) {
+        nextStatuses.push(this.statuses[i]);
+      }
+      return nextStatuses;
+    },
   },
   methods: {
-    isEmptyNote,
-    // async fetchStatuses() {
-    //   try {
-    //     const resp = await this.$http.get("/stores/statuses/" + this.storeId);
-
-    //     this.statuses = this.garmentStatuses.filter((item) => {
-    //       if (
-    //         this.importantStatuses.find(
-    //           (status) => status.toUpperCase() == item.name.toUpperCase()
-    //         )
-    //       ) {
-    //         return true;
-    //       }
-
-    //       let status = resp.data.find(
-    //         (st) => st.name.toUpperCase() == item.name.toUpperCase()
-    //       );
-
-    //       if (status && !status.isVisible) {
-    //         return false;
-    //       }
-
-    //       return true;
-    //     });
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     this.$root.openSnackbar(obj);
-    //   }
-    // },
     focusStatusNote(workflowStatus, i) {
       workflowStatus.textFocusStatus = true;
       this.$nextTick(() => {
@@ -185,14 +176,20 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    handleClickShowAll(e) {
+      e.stopPropagation();
+      this.showAll = true;
+    },
+    reset() {
+      this.showAll = false;
+    },
   },
 };
-function diffDate(arg0: Date, arg1: Date = null) {
-  const secondDate = arg1 ? arg1 : new Date();
-  return Math.round(Math.abs(+arg0 - +secondDate) / 8.64e7);
-}
 </script>
 <style scoped lang="scss">
+.chip-width {
+  min-width: 145px;
+}
 .status-icon {
   position: absolute;
   right: 76px;

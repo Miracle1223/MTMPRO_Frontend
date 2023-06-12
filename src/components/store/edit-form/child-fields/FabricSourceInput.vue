@@ -5,23 +5,29 @@
       :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8 mt-n2'"
     >
       <v-list-item-group v-model="index" :multiple="false" class="options">
-        <v-list-item
-          v-for="(op, i) in fabricSources"
-          @click="select(i)"
-          :key="i"
-          tabindex="-1"
-          class="pl-8 d-flex align-center"
-          v-ripple="{ class: `primary--text`, center: true }"
-        >
-          <template v-slot:default="{ active }">
-            <v-list-item-action>
-              <v-checkbox :input-value="active" color="primary"></v-checkbox>
-            </v-list-item-action>
-            <v-list-item-content>
-              <div>{{ op.name }}</div>
-            </v-list-item-content>
-          </template>
-        </v-list-item>
+        <div v-for="(op, i) in fabricSources" :key="'item' + i">
+          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
+            Provided Fabric
+          </v-card-subtitle>
+          <v-card-subtitle v-if="i == 1" class="caps pl-8 mt-5 pb-2">
+            CMT
+          </v-card-subtitle>
+          <v-list-item
+            @click="select(i)"
+            tabindex="-1"
+            class="pl-8 d-flex align-center"
+            v-ripple="{ class: `primary--text`, center: true }"
+          >
+            <template v-slot:default="{ active }">
+              <v-list-item-action>
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+              <v-list-item-content>
+                <div>{{ op.name }}</div>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
+        </div>
       </v-list-item-group>
     </v-list>
     <!-- <v-spacer></v-spacer>
@@ -170,7 +176,7 @@ export default {
     updateInStockFabricName() {
       const inStockFabric = this.fabricSources[0];
       if (inStockFabric && this.showName) {
-        inStockFabric.name += ` (${this.showName})`;
+        inStockFabric.name = this.showName;
       }
     },
     select(i) {

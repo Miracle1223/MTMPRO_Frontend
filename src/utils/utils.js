@@ -7,7 +7,11 @@ const trimZero = function (v) {
   if (v == Math.floor(v)) {
     return Math.floor(v);
   }
-  return v;
+  const value = `${v}`;
+  if (!value.includes(".")) {
+    return value;
+  }
+  return value.replace(/0+$/, "");
 };
 
 const getNewHeightValue = function (v) {
@@ -666,7 +670,9 @@ const filters = {
       console.log(e.message);
     }
   },
-  allowance(v) {
+  allowance(arr) {
+    const v = arr[0];
+    const isDividedByTwo = arr[1];
     const value = typeof v === "object" && v ? v.value : v;
     if (!value || value == "#" || value.value) {
       return "";
@@ -677,8 +683,12 @@ const filters = {
     }
     const a = getValues(value);
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
-    // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
-    return `${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`;
+    const dividedByTwo = isDividedByTwo
+      ? ` ${trimZero((sum / 2).toFixed(digit + 1))}`
+      : "";
+    return isDividedByTwo
+      ? `<div class="d-flex text-right"><span>${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}<br/><span class="grey--text"><span class="mr-2">half</span>${dividedByTwo}</span></div>`
+      : `<div class="d-flex text-right"><span>${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}</div>`;
   },
   alteration(value) {
     if (!value || value == "#") {
@@ -694,7 +704,9 @@ const filters = {
     // console.log(`${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}`);
     return `<span style="margin-right: 10px;">${a[0]}</span>${a[1]}`;
   },
-  tryon(v) {
+  tryon(arr) {
+    const v = arr[0];
+    const isDividedByTwo = arr[1];
     const value = typeof v === "object" && v ? v.value : v;
     if (!value || value == "#" || value.value) {
       return "";
@@ -712,7 +724,10 @@ const filters = {
     }
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
-    return `
+    const dividedByTwo = isDividedByTwo
+      ? ` ${trimZero((sum / 2).toFixed(digit + 1))}`
+      : "";
+    const content = `
       <div class="d-flex justify-space-between">
         <span>Adjust</span>
         <span class="text-right">${str}</span>
@@ -722,6 +737,16 @@ const filters = {
         <span class="text-right">${sum}</span>
       </div>
     `;
+    if (isDividedByTwo) {
+      return (
+        content +
+        `<div class="d-flex justify-end mt-1 grey--text">
+          <span class="mr-2">half</span>
+          <span>${dividedByTwo}</span>
+        </div>`
+      );
+    }
+    return content;
   },
   isSelected(value) {
     const { inputType } = value || {};
@@ -935,9 +960,14 @@ const filters = {
     return ` / 2 = ${value / 2}`;
   },
   status(v) {
-    const st = v || "";
-    if (v.toLowerCase() === "new") {
-      return "Draft";
+    const st = (v || "").toLowerCase();
+    switch (st) {
+      case "new":
+        return "Draft";
+      case "delivered":
+        return "Picked Up";
+      case "client contacted":
+        return "Customer Contacted";
     }
     return v;
   },
@@ -1087,17 +1117,18 @@ const garmentStatuses = [
     color: "#917cb7", //36676d
     icon: "mdi-sticker-check-outline",
   },
+  {
+    name: "Client Contacted",
+    color: "#4e847e", //36676d
+    icon: "mdi-chat-processing",
+  },
   { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
   {
     name: "Alts Complete",
     color: "#99567a", //752626
     icon: "mdi-tag-check",
   },
-  {
-    name: "Client Contacted",
-    color: "#4e847e", //36676d
-    icon: "mdi-chat-processing",
-  },
+
   //   {
   //   name: "Fitting Scheduled",
   //   color: "#4e847e",
@@ -1108,6 +1139,7 @@ const garmentStatuses = [
     color: "#55a490",
     icon: "mdi-check-bold",
   },
+  { name: "Shipped to Customer", color: "#55a490", icon: "mdi-cube-send" },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
   { name: "Hold", color: "#333333", icon: "mdi-pause" },
   { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
@@ -1144,6 +1176,7 @@ const importantStatuses = [
   "Fabric Ordered", // only if isPOEnabled
   "Alterations", // only if isAltsEnabled
   "Issue",
+  "Shipped to Customer",
   "Delivered",
   "Cancelled",
 ];

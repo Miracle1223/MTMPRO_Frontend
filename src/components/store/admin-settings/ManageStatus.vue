@@ -120,7 +120,7 @@
                           </v-slide-x-transition>
                         </div>
                         <!-- Change Status -->
-                        <div class="d-flex align-center mb-3">
+                        <!-- <div class="d-flex align-center mb-3">
                           <v-switch
                             v-model="manu.isHighlight"
                             :disabled="!manu.isTimer"
@@ -132,7 +132,7 @@
                             hide-details
                             class="mt-0 pt-0"
                           ></v-switch>
-                        </div>
+                        </div> -->
                       </v-expansion-panel-content>
                     </v-expansion-panel>
                   </v-expansion-panels>
@@ -140,7 +140,9 @@
                 <!--  Add Timer GENERAL-->
                 <template
                   v-else-if="
-                    status.name != 'Cancelled' && status.name != 'Delivered'
+                    status.name != 'Cancelled' &&
+                    status.name != 'Delivered' &&
+                    status.name != 'Shipped to Customer'
                   "
                 >
                   <v-card-text
@@ -301,7 +303,7 @@
                         </v-slide-x-transition>
                       </div>
                       <!-- Highlight Switch -->
-                      <div class="d-flex align-center">
+                      <!-- <div class="d-flex align-center">
                         <v-switch
                           v-model="status.isHighlight"
                           :disabled="
@@ -315,7 +317,7 @@
                           hide-details
                           class="mt-0 pt-0"
                         ></v-switch>
-                      </div>
+                      </div> -->
                     </v-card-text>
                   </template>
                 </template>
@@ -381,7 +383,7 @@ export default {
       let obj = { ...garmentStatus };
       obj.isVisible = true;
       obj.isTimer = false;
-      obj.isHighlight = false;
+      // obj.isHighlight = false;
       obj.isDueDate = false;
       obj.timer = null;
 
@@ -414,7 +416,7 @@ export default {
               this.statuses[index].isVisible = item.isVisible;
             }
             this.statuses[index].isTimer = item.isTimer;
-            this.statuses[index].isHighlight = item.isHighlight;
+            // this.statuses[index].isHighlight = item.isHighlight;
             this.statuses[index].timer = item.timer;
             this.statuses[index].isDueDate = item.isDueDate;
           }
@@ -465,7 +467,7 @@ export default {
           name: status.name,
           isVisible: !!status.isVisible,
           isTimer: status.isTimer,
-          isHighlight: status.isHighlight,
+          // isHighlight: status.isHighlight,
           isDueDate: status.isDueDate,
           timer: status.timer,
           storeId: this.storeId,
@@ -504,7 +506,7 @@ export default {
             manu.active = true;
           }
           manu.isTimer = false;
-          manu.isHighlight = false;
+          // manu.isHighlight = false;
           manu.timer = null;
         });
         vm.manufacturers = resp.data;
@@ -527,7 +529,7 @@ export default {
             name: manu.name,
             manuId: manu.id,
             isTimer: false,
-            isHighlight: false,
+            // isHighlight: false,
             timer: 0,
             status: "Production",
           };
@@ -537,7 +539,7 @@ export default {
             name: manu.name,
             manuId: manu.id,
             isTimer: false,
-            isHighlight: false,
+            // isHighlight: false,
             timer: 0,
             status: "Rush Production",
           };
@@ -557,28 +559,28 @@ export default {
       }
       if (!status.isTimer) {
         status.isTimer = true;
-        status.isHighlight = false;
+        // status.isHighlight = false;
       }
       this.onChangeSetting(status);
     },
     onChangeIsTimer(status) {
       if (!status.isTimer) {
-        status.isHighlight = false;
+        // status.isHighlight = false;
         status.timer = null;
       } else {
         status.timer = 5;
       }
       this.onChangeSetting(status);
     },
-    onChangeHighlight(status) {
-      this.onChangeSetting(status);
-    },
+    // onChangeHighlight(status) {
+    //   this.onChangeSetting(status);
+    // },
     onChangeDueDate(status) {
       this.onChangeSetting(status);
     },
     onChangeIsTimerForProduction(manu) {
       if (!manu.isTimer) {
-        manu.isHighlight = false;
+        // manu.isHighlight = false;
         manu.timer = null;
       } else {
         manu.timer = 5;
@@ -589,7 +591,7 @@ export default {
     onChangeTimerForProduction(manu) {
       if (!manu.isTimer) {
         manu.isTimer = true;
-        manu.isHighlight = false;
+        // manu.isHighlight = false;
       }
       this.$forceUpdate();
       this.onChangeSettingForProduction(manu);
@@ -602,7 +604,7 @@ export default {
       try {
         const payload = {
           isTimer: manu.isTimer,
-          isHighlight: manu.isHighlight,
+          // isHighlight: manu.isHighlight,
           timer: manu.timer,
           name: manu.name,
           storeId: vm.storeId,
@@ -639,7 +641,7 @@ export default {
           );
           if (timerStatus) {
             timerStatus.isTimer = item.isTimer;
-            timerStatus.isHighlight = item.isHighlight;
+            // timerStatus.isHighlight = item.isHighlight;
             timerStatus.timer = item.timer;
           }
         });
