@@ -6,7 +6,7 @@
     transition="slide-y-transition"
     offset-y
     bottom
-    right
+    left
     content-class="saved-filter-menu-content"
   >
     <template v-slot:activator="{ on, attrs }">
@@ -30,7 +30,7 @@
               v-model="item.show"
               dense
               flat
-              color="grey darken-4"
+              color="primary darken-1"
               inset
               hide-details
               class="mt-0 pt-0 pl-2 status-check"
