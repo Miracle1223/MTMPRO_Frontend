@@ -950,7 +950,7 @@
     </v-card-text>
     <!-- Status Chip -->
     <v-card-text style="padding-top: 12px; padding-bottom: 12px">
-      <v-menu offset-y transition="slide-y-transition">
+      <v-menu offset-y transition="slide-y-transition" @input="handleMenuOpen">
         <template v-slot:activator="{ on: onMenu }">
           <v-chip
             class="px-0"
@@ -990,6 +990,7 @@
           <GarmentStatusList
             ref="garmentStatusList"
             :garmentId="garment.id"
+            :curGarmentStatus="garment.statusWorkflow"
             :statuses="statuses"
             @fetch-data="fetchData"
             @prompt="
@@ -2934,6 +2935,11 @@ export default {
         this.garment.form.manufacturer
       ) {
         inStockFabric.name += ` (${this.garment.form.manufacturer.showName})`;
+      }
+    },
+    handleMenuOpen(v) {
+      if (v) {
+        this.$refs.garmentStatusList.reset();
       }
     },
   },

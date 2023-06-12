@@ -2,7 +2,7 @@
   <div>
     <!-- Select List -->
     <v-list dense class="py-0">
-      <template v-for="(status, i) in statuses">
+      <template v-for="(status, i) in nextFiveStatuses">
         <v-list-item
           :key="i"
           @click="handleClickStatus(status)"
@@ -33,18 +33,15 @@
         ></v-divider> -->
       </template>
     </v-list>
-    <v-btn block class="mt-4">Show All</v-btn>
+    <v-btn v-if="!showAll" block class="mt-4" @click="handleClickShowAll">
+      Show All
+    </v-btn>
   </div>
 </template>
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import {
-  filters,
-  garmentStatuses,
-  isEmptyNote,
-  importantStatuses,
-} from "@/utils/utils";
+import { filters, garmentStatuses, isEmptyNote } from "@/utils/utils";
 
 export default {
   props: {
@@ -60,10 +57,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    curGarmentStatus: {
+      type: String,
+      default: "",
+    },
   },
-  created() {
-    //    this.fetchAllWorkflowStatuses();
-  },
+  created() {},
   filters,
   data() {
     return {
@@ -82,23 +81,43 @@ export default {
       garmentStatuses,
       // statuses: [],
       status: null,
-      importantStatuses,
+      showAll: false,
     };
   },
-  mounted() {
-    this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
-        return false;
-      }
-      if (status == "Alterations" && !this.isAltsEnabled) {
-        return false;
-      }
-      return true;
-    });
-    // this.fetchStatuses();
-  },
+  mounted() {},
   computed: {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
+    nextFiveStatuses() {
+      const curStatus = (this.curGarmentStatus || "").toLowerCase();
+      if (
+        curStatus === "Issue".toLowerCase() ||
+        curStatus === "Cancelled".toLowerCase() ||
+        curStatus === "Hold".toLowerCase() ||
+        this.showAll
+      ) {
+        return this.statuses;
+      }
+      const index = this.statuses.findIndex(
+        (el) => el.name.toLowerCase() === curStatus
+      );
+      if (index === -1) {
+        return this.statuses;
+      }
+      const nextStatuses = [];
+      // next 5 statuses
+      for (
+        let i = index + 1;
+        i < this.statuses.length - 3 && i < index + 6;
+        i++
+      ) {
+        nextStatuses.push(this.statuses[i]);
+      }
+      // last 3 statuses
+      for (let i = this.statuses.length - 3; i < this.statuses.length; i++) {
+        nextStatuses.push(this.statuses[i]);
+      }
+      return nextStatuses;
+    },
   },
   methods: {
     isEmptyNote,
@@ -182,12 +201,15 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    handleClickShowAll(e) {
+      e.stopPropagation();
+      this.showAll = true;
+    },
+    reset() {
+      this.showAll = false;
+    },
   },
 };
-function diffDate(arg0: Date, arg1: Date = null) {
-  const secondDate = arg1 ? arg1 : new Date();
-  return Math.round(Math.abs(+arg0 - +secondDate) / 8.64e7);
-}
 </script>
 <style scoped lang="scss">
 .status-icon {
