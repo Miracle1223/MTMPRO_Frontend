@@ -832,7 +832,7 @@
                     eager
                     content-class="elevation-2"
                     transition="slide-y-transition"
-                    nudge-left="14"
+                    nudge-left="13"
                     @input="(v) => handleMenuOpen(v, item.id)"
                   >
                     <template v-slot:activator="{ on: onMenu }">
@@ -840,22 +840,22 @@
                         <v-icon color="white" size="15">mdi-menu-down</v-icon>
                       </div>
                     </template>
-                    <v-card class="px-4 py-2">
-                      <GarmentStatusList
-                        :ref="'garmentStatusList' + item.id"
-                        :garmentId="item.garmentId"
-                        :curGarmentStatus="item.status"
-                        :statuses="statuses"
-                        @fetch-data="fetchGarment(item.garmentId)"
-                        @prompt="
-                          garment = item;
-                          curGarmentStatusList =
-                            $refs['garmentStatusList' + item.id];
-                          garment.garmentStatus != 'locked'
-                            ? $refs.submitPromptModal.open()
-                            : curGarmentStatusList.selectUpdateStatus();
-                        "
-                    /></v-card>
+
+                    <GarmentStatusList
+                      :ref="'garmentStatusList' + item.id"
+                      :garmentId="item.garmentId"
+                      :curGarmentStatus="item.status"
+                      :statuses="statuses"
+                      @fetch-data="fetchGarment(item.garmentId)"
+                      @prompt="
+                        garment = item;
+                        curGarmentStatusList =
+                          $refs['garmentStatusList' + item.id];
+                        garment.garmentStatus != 'locked'
+                          ? $refs.submitPromptModal.open()
+                          : curGarmentStatusList.selectUpdateStatus();
+                      "
+                    />
                   </v-menu>
 
                   <!-- timeline menu -->
