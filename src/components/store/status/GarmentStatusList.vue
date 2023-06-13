@@ -46,7 +46,8 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import { filters, garmentStatuses } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { garmentStatuses } from "@/utils/statusUtils";
 
 export default {
   props: {

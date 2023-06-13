@@ -627,13 +627,9 @@ import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import { mapActions, mapGetters } from "vuex";
-import {
-  filters,
-  convertMeasurementTemplates,
-  importantStatuses,
-  orderStatuses,
-  garmentStatuses,
-} from "@/utils/utils";
+import { convertMeasurementTemplates } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { importantStatuses, garmentStatuses } from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";

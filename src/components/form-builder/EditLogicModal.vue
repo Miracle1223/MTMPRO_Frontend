@@ -154,12 +154,9 @@
 <script lang="ts">
 import { mapGetters } from "vuex";
 import _ from "lodash";
-import {
-  filters,
-  formInputRules,
-  generateLogicString,
-  parseLogicString,
-} from "@/utils/utils";
+import { formInputRules } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { generateLogicString, parseLogicString } from "@/utils/logicUtils";
 
 export default {
   props: {

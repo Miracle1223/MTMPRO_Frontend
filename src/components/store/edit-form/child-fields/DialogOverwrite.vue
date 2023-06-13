@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts">
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 
 export default {
   props: {

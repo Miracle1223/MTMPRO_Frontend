@@ -1023,14 +1023,9 @@ import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vu
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
-import {
-  filters,
-  checkVisibleFields,
-  filterSectionFields,
-  isVisibleFieldForForm,
-  isHideFixed,
-  getAllowance,
-} from "@/utils/utils";
+import { isHideFixed, getAllowance, filterSectionFields } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
 import { mapGetters } from "vuex";
 
 export default {

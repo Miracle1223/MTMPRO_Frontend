@@ -123,7 +123,7 @@
 <script>
 import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 export default {
   name: "Orders",
   components: {

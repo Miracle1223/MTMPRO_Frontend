@@ -331,7 +331,8 @@
 </template>
 
 <script lang="ts">
-import { filters, garmentStatuses, importantStatuses } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { garmentStatuses, importantStatuses } from "@/utils/statusUtils";
 import { mapGetters } from "vuex";
 
 export default {

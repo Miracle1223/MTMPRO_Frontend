@@ -948,7 +948,9 @@ import EditLogicModal from "@/components/form-builder/EditLogicModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
-import { filters, isNotNullish, parseLogicString } from "@/utils/utils";
+import { isNotNullish } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { parseLogicString } from "@/utils/logicUtils";
 
 export default {
   components: {

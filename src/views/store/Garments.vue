@@ -1086,16 +1086,15 @@
 <script>
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
+import { updateDisplayName, LONG_TAP_TIMEOUT } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import {
-  garmentStatuses,
-  updateDisplayName,
-  importantStatuses,
-  filters,
-  orderStatuses,
   invalidStatus,
+  orderStatuses,
+  garmentStatuses,
+  importantStatuses,
   convertSpecialStatus,
-  LONG_TAP_TIMEOUT,
-} from "@/utils/utils";
+} from "@/utils/statusUtils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
@@ -2989,7 +2988,8 @@ export default {
     },
     handleMenuOpen(v, garmentId) {
       if (v) {
-        this.$refs["garmentStatusList" + garmentId].reset();
+        this.$refs["garmentStatusList" + garmentId] &&
+          this.$refs["garmentStatusList" + garmentId].reset();
       }
     },
   },
