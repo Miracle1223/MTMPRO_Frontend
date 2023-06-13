@@ -95,7 +95,7 @@
 </template>
 
 <script>
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import { mapGetters } from "vuex";
 export default {
   name: "CustomerOrderListTable",

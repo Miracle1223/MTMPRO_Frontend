@@ -789,11 +789,8 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
-import {
-  filters,
-  formatFabricLengthForAlterations,
-  isNullish,
-} from "@/utils/utils";
+import { formatFabricLengthForAlterations, isNullish } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import {
   TiptapVuetify,
   Heading,

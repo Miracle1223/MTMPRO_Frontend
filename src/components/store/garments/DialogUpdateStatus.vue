@@ -75,7 +75,7 @@ import {
   ListItem,
   Link,
 } from "tiptap-vuetify";
-import { garmentStatuses, importantStatuses } from "@/utils/utils";
+import { garmentStatuses, importantStatuses } from "@/utils/statusUtils";
 import { mapGetters } from "vuex";
 
 export default {

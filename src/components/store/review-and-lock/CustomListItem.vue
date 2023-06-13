@@ -62,7 +62,7 @@
 <script>
 // import EditPopupReviewLock from "./EditPopupReviewLock";
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 export default {
   name: "",
   props: {
