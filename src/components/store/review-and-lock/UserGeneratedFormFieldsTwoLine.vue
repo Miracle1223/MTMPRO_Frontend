@@ -526,18 +526,17 @@
 
 <script>
 // import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
+import { checkLastSectionField } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import {
-  filters,
   checkEmpty,
   getTryonValues,
   getNumericConv,
   getNumericAllowanceConv,
   getTryonSizeConv,
   getAlterationConv,
-  isVisibleField,
-  checkVisibleFields,
-  checkLastSectionField,
-} from "@/utils/utils";
+} from "@/utils/pdfUtils";
+import { isVisibleField, checkVisibleFields } from "@/utils/logicUtils";
 import { mapGetters } from "vuex";
 export default {
   data: function () {

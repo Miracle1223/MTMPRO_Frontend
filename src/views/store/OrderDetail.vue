@@ -461,7 +461,7 @@
                 "
                 :loading="loadingReviewOrderModal"
                 class="mr-2"
-                @click="openMarkForReviewModal"
+                @click="showIncompleteModal(1)"
                 :block="$vuetify.breakpoint.xs"
                 elevation="1"
               >
@@ -479,7 +479,7 @@
                     order.isOrderSubmission)
                 "
                 :loading="loadingsubmitOrderModal"
-                @click="openSOModal"
+                @click="showIncompleteModal(2)"
                 :block="$vuetify.breakpoint.xs"
                 id="submit-garments"
                 elevation="1"
@@ -615,6 +615,11 @@
         @updateCard="updateCard"
         ref="markForReviewModal"
       />
+      <alert-incomplete-orders-modal
+        ref="incompleteModal"
+        :incompleteGarments="incompleteGarments"
+        @continue="continueToModal"
+      />
     </v-container>
   </div>
 </template>
@@ -627,18 +632,15 @@ import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import { mapActions, mapGetters } from "vuex";
-import {
-  filters,
-  convertMeasurementTemplates,
-  importantStatuses,
-  orderStatuses,
-  garmentStatuses,
-} from "@/utils/utils";
+import { convertMeasurementTemplates } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { importantStatuses, garmentStatuses } from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import { openSupportSite } from "@/utils/supportSite";
 import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
+import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
 import {
@@ -671,6 +673,7 @@ export default {
     draggable,
     SubmitOrderModal,
     TiptapVuetify,
+    AlertIncompleteOrdersModal,
     // StoreLocationModal,
   },
   created() {
@@ -732,6 +735,7 @@ export default {
       statuses: [],
       importantStatuses,
       garmentStatuses,
+      modalType: 0,
     };
   },
   watch: {
@@ -777,6 +781,23 @@ export default {
     },
     isPinnedOrder() {
       return this.pinnedOrders.some((po) => po.order.id == this.order.id);
+    },
+    incompleteGarments() {
+      return this.garmentCards.filter((el) => {
+        const statusDesign = el.statusDesign;
+        const statusMeasurement = el.statusMeasurement;
+        if (
+          statusDesign !== "NEW" &&
+          statusDesign !== "NONE" &&
+          statusDesign !== "REQUIRED" &&
+          statusMeasurement !== "NEW" &&
+          statusMeasurement !== "NONE" &&
+          statusMeasurement !== "REQUIRED"
+        ) {
+          return false;
+        }
+        return true;
+      });
     },
   },
   methods: {
@@ -1687,6 +1708,23 @@ export default {
         vm.$root.openSnackbar(obj);
       } finally {
         this.setLoading(false);
+      }
+    },
+    showIncompleteModal(type) {
+      // if all garments has design and measurement fields
+      if (!this.incompleteGarments.length) {
+        this.continueToModal();
+        return;
+      }
+      // 1: review modal, 2: submit modal
+      this.modalType = type;
+      this.$refs.incompleteModal.open();
+    },
+    continueToModal() {
+      if (this.modalType == 1) {
+        this.openMarkForReviewModal();
+      } else {
+        this.openSOModal();
       }
     },
     async openSOModal() {

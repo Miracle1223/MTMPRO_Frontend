@@ -197,7 +197,7 @@ import EditTicketModal from "@/components/store/alterations/EditTicketModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack.vue";
 import ReviewTicket from "@/components/store/alterations/ReviewTicket";
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import { mapGetters } from "vuex";
 
 export default {

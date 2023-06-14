@@ -363,7 +363,7 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import OrderOneOffModal from "@/components/store/fabric-orders/OrderOneOffModal.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 export default {
   name: "FabricOrders",
   components: {

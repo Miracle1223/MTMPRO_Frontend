@@ -498,7 +498,8 @@ import UserGeneratedFormFieldsTwoLine from "@/components/store/review-and-lock/U
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
-import { SECOND_FABRIC, filters } from "@/utils/utils";
+import { SECOND_FABRIC } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import _ from "lodash";
 
 export default {

@@ -523,7 +523,8 @@ import CustomerAlterations from "@/components/store/customer-detail/CustomerAlte
 import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
 import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { isNullish, filters, updateDisplayName } from "@/utils/utils";
+import { isNullish, updateDisplayName } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 
 export default {
   name: "CustomerDetails",

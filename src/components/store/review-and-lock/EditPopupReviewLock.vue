@@ -41,7 +41,7 @@ import EditDesignSelectBoolean from "@/components/store/edit-form/EditDesignSele
 import EditDesignSelectNumeric from "@/components/store/edit-form/EditDesignSelectNumeric.vue";
 import EditDesignSelectDate from "@/components/store/edit-form/EditDesignSelectDate.vue";
 import mixin from "@/utils/mixin";
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 export default {
   name: "EditDesignModal",
   mixins: [mixin],

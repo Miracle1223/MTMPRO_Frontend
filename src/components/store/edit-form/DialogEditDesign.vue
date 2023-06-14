@@ -830,15 +830,14 @@ import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vu
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import {
-  filters,
   isNullish,
   getAllowance,
-  checkVisibleFields,
   filterSectionFields,
-  isVisibleFieldForForm,
   SECOND_FABRIC,
   isHideFixed,
 } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
 import _ from "lodash";
 import { mapGetters } from "vuex";
 
