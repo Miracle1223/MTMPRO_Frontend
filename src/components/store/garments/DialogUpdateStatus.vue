@@ -143,6 +143,8 @@ export default {
           ids,
           note: this.note,
           status: this.status,
+          createdBy: this.$auth.user.picture,
+          submittedUser: this.$auth.user.sub,
         });
 
         const obj = {
