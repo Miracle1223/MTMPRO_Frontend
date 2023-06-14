@@ -672,8 +672,8 @@ import {
   garmentStatuses,
   updateDisplayName,
   importantStatuses,
-  filters,
 } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";

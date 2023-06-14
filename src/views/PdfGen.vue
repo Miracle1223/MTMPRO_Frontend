@@ -1933,18 +1933,17 @@
 </template>
 
 <script>
+import { getParsedJson } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import {
-  filters,
   checkEmpty,
-  getParsedJson,
   getTryonValues,
   getNumericConv,
   getNumericAllowanceConv,
   getTryonSizeConv,
   getAlterationConv,
-  isVisibleField,
-  checkVisibleFields,
-} from "@/utils/utils";
+} from "@/utils/pdfUtils";
+import { isVisibleField, checkVisibleFields } from "@/utils/logicUtils";
 import { SECOND_FABRIC } from "@/utils/utils";
 import _ from "lodash";
 

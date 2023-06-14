@@ -398,8 +398,8 @@
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 // import DialogWelcome from "@/components/store/DialogWelcome";
 import DialogAddOrder from "@/components/store/DialogAddOrder";
-import { filters } from "@/utils/utils";
-import { garmentStatuses } from "@/utils/utils";
+import { filters } from "@/utils/filters";
+import { garmentStatuses } from "@/utils/statusUtils";
 import checkApp from "@/utils/checkApp";
 import { mapGetters, mapActions } from "vuex";
 export default {

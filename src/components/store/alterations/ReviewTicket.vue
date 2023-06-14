@@ -240,7 +240,7 @@
 <script>
 import _ from "lodash";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 
 export default {
   name: "ReviewAndLock",
