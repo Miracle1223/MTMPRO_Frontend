@@ -1,11 +1,16 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="330">
     <v-card>
-      <v-card-title>Missing Required Fields</v-card-title>
-      <v-card-text>
+      <v-card-title
+        ><v-icon color="error" size="24" class="mr-2">mdi-alert</v-icon>Required
+        Fields</v-card-title
+      >
+      <v-card-text class="pt-0">
         <div>
-          {{ incompleteGarments.length }} garment(s) are missing required
-          fields. Are you sure you wish to continue?
+          {{ incompleteGarments.length }}
+          <span v-if="incompleteGarments.length === 1">garment is</span
+          ><span v-else>garments are</span> missing required information.
+          <div class="mt-2">Are you sure you want to continue?</div>
         </div>
       </v-card-text>
 
@@ -20,7 +25,8 @@
         </v-btn>
         <v-btn
           depressed
-          color="primary"
+          color="error"
+          dark
           @click="continueToModal"
           :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-4'"
         >
