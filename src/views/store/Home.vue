@@ -385,7 +385,7 @@
       </v-col>
       -->
     </v-row>
-    <DialogWelcome ref="welcome" />
+    <!-- <DialogWelcome ref="welcome" /> -->
     <DialogCustomerInfo
       ref="DialogCustomerInfo"
       @customerCreated="addNewCustomer"
@@ -396,7 +396,7 @@
 
 <script>
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
-import DialogWelcome from "@/components/store/DialogWelcome";
+// import DialogWelcome from "@/components/store/DialogWelcome";
 import DialogAddOrder from "@/components/store/DialogAddOrder";
 import { filters } from "@/utils/utils";
 import { garmentStatuses } from "@/utils/utils";
@@ -406,7 +406,7 @@ export default {
   components: {
     DialogCustomerInfo,
     DialogAddOrder,
-    DialogWelcome,
+    // DialogWelcome,
   },
   mixins: [checkApp],
   async created() {
@@ -459,7 +459,7 @@ export default {
   },
   data() {
     return {
-      showWelcome: false,
+      // showWelcome: false,
       garmentStatuses,
       timeOfDay: null,
       expectedData: null,
@@ -561,10 +561,10 @@ export default {
     },
   },
   async mounted() {
-    if (this.$route.params.path == "welcome") {
-      console.log("hi!");
-      this.$refs.welcome.open();
-    }
+    // if (this.$route.params.path == "welcome") {
+    //   console.log("hi!");
+    //   this.$refs.welcome.open();
+    // }
     this.calcTimeOfDay();
     this.getIssuedGarments();
     // this.displayAppNotice();
