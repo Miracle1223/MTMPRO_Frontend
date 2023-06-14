@@ -168,7 +168,7 @@
 </template>
 
 <script>
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import _ from "lodash";
 
 export default {

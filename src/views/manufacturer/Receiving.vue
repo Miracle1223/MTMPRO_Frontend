@@ -853,15 +853,14 @@
 <script>
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
+import { updateDisplayName, LONG_TAP_TIMEOUT } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import {
   garmentStatuses,
-  updateDisplayName,
   importantStatuses,
   orderStatuses,
-  filters,
   invalidStatus,
-  LONG_TAP_TIMEOUT,
-} from "@/utils/utils";
+} from "@/utils/statusUtils";
 import GarmentStatusTimelineForManufacturer from "@/components/manufacturer/status/GarmentStatusTimelineForManufacturer";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
@@ -2361,7 +2360,8 @@ export default {
     },
     handleMenuOpen(v, garmentId) {
       if (v) {
-        this.$refs["garmentStatusList" + garmentId].reset();
+        this.$refs["garmentStatusList" + garmentId] &&
+          this.$refs["garmentStatusList" + garmentId].reset();
       }
     },
   },

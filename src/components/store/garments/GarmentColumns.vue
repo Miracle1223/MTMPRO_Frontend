@@ -54,7 +54,7 @@
 <script>
 import _ from "lodash";
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 
 export default {
   data() {

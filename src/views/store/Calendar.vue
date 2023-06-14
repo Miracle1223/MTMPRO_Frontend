@@ -162,14 +162,14 @@
 </template>
 
 <script>
+import { filters } from "@/utils/filters";
 import {
   garmentStatuses,
   importantStatuses,
-  filters,
   invalidStatus,
   orderStatuses,
   convertSpecialStatus,
-} from "@/utils/utils";
+} from "@/utils/statusUtils";
 import { mapGetters } from "vuex";
 import moment from "moment";
 import CalendarGarmentTable from "@/components/store/calendar/CalendarGarmentTable";

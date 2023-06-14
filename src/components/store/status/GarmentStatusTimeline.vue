@@ -269,12 +269,14 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import { isEmptyNote } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import {
-  filters,
-  isEmptyNote,
+  orderStatuses,
+  garmentStatuses,
   importantStatuses,
   convertSpecialStatus,
-} from "@/utils/utils";
+} from "@/utils/statusUtils";
 import moment from "moment";
 import {
   TiptapVuetify,
@@ -296,7 +298,6 @@ import {
 } from "tiptap-vuetify";
 import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
-import { garmentStatuses, orderStatuses } from "@/utils/utils";
 
 export default {
   props: ["lockGarment"],

@@ -75,7 +75,7 @@ import {
   ListItem,
   Link,
 } from "tiptap-vuetify";
-import { garmentStatuses, importantStatuses } from "@/utils/utils";
+import { garmentStatuses, importantStatuses } from "@/utils/statusUtils";
 import { mapGetters } from "vuex";
 
 export default {
@@ -143,6 +143,8 @@ export default {
           ids,
           note: this.note,
           status: this.status,
+          createdBy: this.$auth.user.picture,
+          submittedUser: this.$auth.user.sub,
         });
 
         const obj = {

@@ -1217,16 +1217,15 @@ import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
+import { formatFabricLength, convertMeasurementTemplates } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import {
-  filters,
-  formatFabricLength,
   invalidStatus,
   importantStatuses,
   orderStatuses,
   garmentStatuses,
   convertSpecialStatus,
-  convertMeasurementTemplates,
-} from "@/utils/utils";
+} from "@/utils/statusUtils";
 import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
@@ -2939,7 +2938,7 @@ export default {
     },
     handleMenuOpen(v) {
       if (v) {
-        this.$refs.garmentStatusList.reset();
+        this.$refs.garmentStatusList && this.$refs.garmentStatusList.reset();
       }
     },
   },

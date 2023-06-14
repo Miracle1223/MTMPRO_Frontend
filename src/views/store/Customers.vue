@@ -177,7 +177,7 @@ import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import DialogCustomerQuickAdd from "@/components/store/DialogCustomerQuickAdd";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/utils";
+import { filters } from "@/utils/filters";
 import _ from "lodash";
 
 export default {
