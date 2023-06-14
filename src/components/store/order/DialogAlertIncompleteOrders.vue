@@ -1,11 +1,11 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title>Missing Required Fields</v-card-title>
-      <v-card-text>
+      <v-card-title>Required Fields</v-card-title>
+      <v-card-text class="pt-0">
         <div>
           {{ garmentNumbers }} garments are missing required fields. Are you
-          sure you wish to continue?
+          sure you want to continue?
         </div>
       </v-card-text>
 
@@ -20,7 +20,7 @@
         </v-btn>
         <v-btn
           depressed
-          color="primary"
+          color="error"
           @click="continueToModal"
           :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-4'"
         >
