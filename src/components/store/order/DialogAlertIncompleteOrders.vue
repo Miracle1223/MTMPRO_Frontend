@@ -4,8 +4,8 @@
       <v-card-title>Required Fields</v-card-title>
       <v-card-text class="pt-0">
         <div>
-          {{ garmentNumbers }} garments are missing required fields. Are you
-          sure you want to continue?
+          {{ incompleteGarments.length }} garment(s) are missing required
+          fields. Are you sure you wish to continue?
         </div>
       </v-card-text>
 
@@ -44,11 +44,6 @@ export default {
     return {
       isOpen: false,
     };
-  },
-  computed: {
-    garmentNumbers() {
-      return this.incompleteGarments.map((el) => el.garmentNumber).join(", ");
-    },
   },
   methods: {
     open() {
