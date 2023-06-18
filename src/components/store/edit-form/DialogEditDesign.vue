@@ -2377,9 +2377,7 @@ export default {
               (!vm.$refs.curComponent.checkValueChanged() &&
                 !vm.$refs.curComponent.item.header.startsWith("fabric")))
           ) {
-            if (vm.fabricDataChanged) {
-              await vm.$http.put("/garment/assignValue", data);
-            }
+            await vm.$http.put("/garment/assignValue", data);
             vm.close(false);
             vm.handleDoneLoading = false;
             return;
