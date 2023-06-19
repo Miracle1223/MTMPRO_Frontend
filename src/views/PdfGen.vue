@@ -3010,7 +3010,7 @@ export default {
       return output;
     },
     UpdateFabricURL(url) {
-      const dynamicWidth = "w_500,f_auto,q_auto:eco,e_sharpen/";
+      const dynamicWidth = "w_400,f_auto,q_auto:eco/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
