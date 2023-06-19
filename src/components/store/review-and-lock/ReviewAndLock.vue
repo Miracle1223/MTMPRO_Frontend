@@ -227,11 +227,12 @@
                         fabricAndButton.img[0].selectedItem
                       "
                       class="photo-container fabric d-flex justify-center align-center"
-                      @click="imgSrc(fabricAndButton.img[0].selectedItem)"
                     >
                       <img
                         :class="{ rotate: fabricRotate }"
-                        :src="imgSrc(fabricAndButton.img[0].selectedItem)"
+                        :src="
+                          UpdateFabricURL(fabricAndButton.img[0].selectedItem)
+                        "
                         class="photo img-optimize rlfabric"
                       />
                     </div>
@@ -275,11 +276,14 @@
                       >
                         <div
                           class="photo-container fabric d-flex justify-center align-center"
-                          @click="imgSrc(fabricAndButton.img[0].selectedItem)"
                         >
                           <img
                             :class="{ rotate: fabricRotate }"
-                            :src="imgSrc(fabricAndButton.img[0].selectedItem)"
+                            :src="
+                              UpdateFabricURL(
+                                fabricAndButton.img[0].selectedItem
+                              )
+                            "
                             class="photo img-optimize rlfabric"
                           />
                         </div>
@@ -318,11 +322,10 @@
                       <v-col class="col-md-12" v-if="garment.fabric_image2">
                         <div
                           class="photo-container fabric d-flex justify-center align-center"
-                          @click="imgSrc(garment.fabric_image2)"
                         >
                           <img
                             :class="{ rotate: fabricRotate2 }"
-                            :src="imgSrc(garment.fabric_image2)"
+                            :src="UpdateFabricURL(garment.fabric_image2)"
                             class="photo img-optimize rlfabric"
                           />
                         </div>
@@ -1944,6 +1947,12 @@ export default {
       return output;
     },
     UpdateFabricURL(url) {
+      if (!url) {
+        return "";
+      }
+      if (url.includes("f_auto,q_auto")) {
+        return url;
+      }
       const dynamicWidth = "w_400,f_auto,q_auto:eco/";
       const position = url.indexOf("upload/") + 7;
       const output = [
