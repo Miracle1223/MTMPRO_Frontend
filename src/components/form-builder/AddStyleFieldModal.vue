@@ -124,49 +124,34 @@
                         ></v-checkbox>
                       </v-list-item-action>
                       <v-list-item-content style="min-width: 50%"
-                        ><v-list-item-title>{{
-                          item.name
-                        }}</v-list-item-title></v-list-item-content
+                        ><v-list-item-title
+                          :class="{
+                            'font-weight-bold': item.inputType == 'SECTION',
+                          }"
+                          >{{ item.name }}</v-list-item-title
+                        ></v-list-item-content
                       >
                       <v-list-item-content
                         ><v-list-item-title class="grey--text"
                           ><div v-if="item.inputType == 'ALPHA_NUM'">
-                            <!-- <v-icon class="mr-2" size="16" color="grey"
-                          >mdi-form-textbox</v-icon
-                        > -->
                             Text Field
                           </div>
                           <div v-else-if="item.inputType == 'TEXT'">
-                            <!-- <v-icon class="mr-3" size="16" color="grey"
-                          >mdi-form-textarea</v-icon
-                        > -->
                             Formatted Notes
                           </div>
                           <div v-else-if="item.inputType == 'SINGLE_SELECT'">
-                            <!-- <v-icon class="mr-3" size="16" color="grey"
-                          >mdi-order-bool-descending-variant</v-icon
-                        > -->
                             Select Single
                           </div>
                           <div v-else-if="item.inputType == 'MULTI_SELECT'">
-                            <!-- <v-icon class="mr-3" size="16" color="grey"
-                          >mdi-format-list-checkbox</v-icon
-                        > -->
                             Select Multiple
                           </div>
                           <div v-else-if="item.inputType == 'NUMERIC'">
-                            <!-- <v-icon class="mr-3" size="16" color="grey"
-                          >mdi-numeric</v-icon
-                        > -->
                             Measurement
                           </div>
                           <div v-else-if="item.inputType == 'BOOLEAN'">
                             Checkbox
                           </div>
                           <div v-else-if="item.inputType == 'SECTION'">
-                            <!-- <v-icon class="mr-3" size="16" color="grey"
-                          >mdi-format-size</v-icon
-                        > -->
                             Section Header
                           </div>
                           <div
