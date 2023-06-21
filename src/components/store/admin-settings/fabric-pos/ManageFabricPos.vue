@@ -50,7 +50,7 @@
             Automatic Sending
           </v-tab>
           <!-- <v-tab href="#supplier_emails"> Email Sending </v-tab> -->
-          <v-tab href="#shipping_info"> Shipping Info </v-tab>
+          <!-- <v-tab href="#shipping_info"> Shipping Info </v-tab> -->
 
           <!-- Sending -->
           <v-tab-item value="auto_sending" class="mb-10" :transition="false">
@@ -318,7 +318,7 @@
               </v-card-text>
             </v-card>
           </v-tab-item>
-          <v-tab-item value="shipping_info" class="mb-10" :transition="false">
+          <!-- <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
               <v-card-title class="pb-2"
                 >Manufacturer Shipping Information</v-card-title
@@ -358,7 +358,7 @@
                 </v-data-table>
               </v-card-text>
             </v-card></v-tab-item
-          >
+          > -->
         </v-tabs>
       </v-card>
     </v-card>

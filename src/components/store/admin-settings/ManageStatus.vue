@@ -271,6 +271,18 @@
                       "
                     >
                       <!-- Timer Switch -->
+                      <v-switch
+                        v-if="status.name === 'Fabric Ordered'"
+                        v-model="isAutoUpdateFabricPOValue"
+                        :disabled="!isPOEnabled"
+                        dense
+                        inset
+                        color="black"
+                        label="Automatically update status if all fabric purchase orders are submitted"
+                        @change="handleChangeAutoUpdateFabricPO"
+                        hide-details
+                        class="mt-0 pt-0 mb-2"
+                      ></v-switch>
                       <div
                         class="d-flex align-center mb-3"
                         v-if="status.name != 'Alterations'"
@@ -333,7 +345,7 @@
 <script lang="ts">
 import { filters } from "@/utils/filters";
 import { garmentStatuses, importantStatuses } from "@/utils/statusUtils";
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 
 export default {
   components: {},
@@ -345,6 +357,7 @@ export default {
       importantStatuses,
       // isCalendarEnabled: false,
       timerStatuses: {},
+      isAutoUpdateFabricPOValue: false,
     };
   },
   filters,
@@ -355,6 +368,7 @@ export default {
       "isPOEnabled",
       "isCalendarEnabled",
       "isUseReviewProcess",
+      "isAutoUpdateFabricPO",
     ]),
   },
   watch: {
@@ -371,6 +385,7 @@ export default {
     },
   },
   async created() {
+    this.isAutoUpdateFabricPOValue = this.isAutoUpdateFabricPO;
     this.importantStatuses = this.importantStatuses.filter((status) => {
       if (status == "Fabric Ordered" && !this.isPOEnabled) {
         return false;
@@ -404,6 +419,7 @@ export default {
     await this.getManufacturerTimers();
   },
   methods: {
+    ...mapActions(["setAutoUpdatePO"]),
     async fetchStatuses() {
       try {
         const resp = await this.$http.get("/stores/statuses/" + this.storeId);
@@ -653,6 +669,21 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    async handleChangeAutoUpdateFabricPO() {
+      const vm = this;
+      try {
+        await vm.$http.put("/stores/auto-update-po/" + vm.storeId, {
+          isAutoUpdateFabricPO: vm.isAutoUpdateFabricPOValue,
+        });
+        vm.setAutoUpdatePO(vm.isAutoUpdateFabricPOValue);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
