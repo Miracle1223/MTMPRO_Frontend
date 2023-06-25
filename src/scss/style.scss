@@ -678,7 +678,7 @@ nav.v-navigation-drawer {
 
       .v-tabs-slider {
         background-color: #444 !important;
-        border-radius: 3px;
+        // border-radius: 3px;
       }
     }
 
@@ -693,6 +693,11 @@ nav.v-navigation-drawer {
 
   // vertical tabs
   &.v-tabs--vertical {
+
+    .v-tabs-slider-wrapper {
+      width: 4px;
+    }
+
     .v-tabs-bar__content {
       margin-top: 10px;
     }
@@ -1082,10 +1087,10 @@ nav.v-navigation-drawer {
 }
 
 //outline field height
-.v-text-field--outlined:not(.v-input--dense) {
+.v-text-field--outlined:not(.v-input--dense):not(.v-textarea) {
   >.v-input__control>.v-input__slot {
     min-height: 42px !important;
-    max-height: 42px !important;
+    max-height: 42px;
   }
 
   //icon on field
