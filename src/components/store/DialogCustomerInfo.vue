@@ -30,7 +30,8 @@
               <v-col class="py-0" cols="12" sm="6" md="6">
                 <v-text-field
                   hide-details
-                  autocomplete="new-password"
+                  autoComplete="off"
+                  autoCorrect="off"
                   dense
                   :autofocus="!editing"
                   v-model="form.firstName"
@@ -42,7 +43,7 @@
               </v-col>
               <!-- <v-col class="py-0" cols="12" sm="5" md="5">
                 <v-text-field
-                  autocomplete="new-password"
+                  autoComplete="off"
                   dense
                   data-private
                   v-model="form.middleName"
@@ -57,7 +58,7 @@
                   hide-details
                   class="pb-5"
                   dense
-                  autocomplete="new-password"
+                  autoComplete="off"
                   v-model="form.lastName"
                   label="Last Name*"
                   :rules="[rules.required]"
@@ -68,7 +69,7 @@
               <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
-                  autocomplete="new-password"
+                  autoComplete="off"
                   data-private
                   label="Title"
                   v-model="form.title"
@@ -78,7 +79,7 @@
               <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
-                  autocomplete="new-password"
+                  autoComplete="off"
                   data-private
                   label="Company"
                   v-model="form.company"
@@ -110,7 +111,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   prepend-icon="mdi-phone-outline"
                   label="Primary Phone"
                   v-model="form.phonePrimary"
@@ -137,7 +138,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   prepend-icon="mdi-phone-outline"
                   label="Secondary Phone"
                   v-model="form.phoneSecondary"
@@ -164,7 +165,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   prepend-icon="mdi-email-outline"
                   label="Email"
                   v-model="form.email"
@@ -178,7 +179,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   prepend-icon="mdi-earth"
                   label="Website"
                   v-model="form.websiteUrl"
@@ -189,7 +190,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   prepend-icon="mdi-linkedin"
                   label="LinkedIn"
                   v-model="form.linkedinUrl"
@@ -213,7 +214,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   label="Address Line 1"
                   v-model="form.streetl1"
                   tabindex="14"
@@ -223,7 +224,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   label="Address Line 2"
                   v-model="form.streetl2"
                   tabindex="15"
@@ -233,7 +234,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   label="City"
                   v-model="form.city"
                   tabindex="16"
@@ -243,7 +244,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   label="State"
                   v-model="form.state"
                   tabindex="17"
@@ -253,7 +254,7 @@
                 <v-text-field
                   dense
                   data-private
-                  autocomplete="new-password"
+                  autoComplete="off"
                   label="ZIP"
                   v-model="form.zip"
                   :rules="[rules.zip]"

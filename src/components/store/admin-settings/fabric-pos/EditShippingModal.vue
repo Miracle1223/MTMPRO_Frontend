@@ -1,17 +1,22 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="500">
     <v-card>
       <v-card-title>Shipping Address for {{ fabricSourceName }}</v-card-title>
       <v-card-text class="pt-0">
+        <div class="mb-4">
+          Enter the complete shipping address for [Fabric Supplier Name] to ship
+          fabric to {{ fabricSourceName }}. Include line breaks where
+          applicable.
+        </div>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             <v-textarea
+              outlined
               autofocus
               hide-details
               auto-grow
-              placeholder="Enter the complete shipping address for your fabric suppliers to ship fabric to this manufacturer."
               v-model="shippingAddress"
-              rows="5"
+              rows="8"
             ></v-textarea>
           </div>
         </v-form>
@@ -119,4 +124,8 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-input::v-deep textarea {
+  white-space: nowrap;
+}
+</style>
