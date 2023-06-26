@@ -378,7 +378,7 @@
                   </template>
                 </v-data-table>
               </v-card-text>
-              <v-divider></v-divider>
+              <!--<v-divider></v-divider>
               <v-card-title class="pt-8 pb-2"
                 >Special Shipping Address</v-card-title
               ><v-card-text>
@@ -392,8 +392,9 @@
                 </div>
                 <div><v-btn depressed color="primary">Add </v-btn></div>
                 <div><v-data-table></v-data-table></div>
-              </v-card-text> </v-card
-          ></v-tab-item>
+              </v-card-text>-->
+            </v-card></v-tab-item
+          >
         </v-tabs>
       </v-card>
     </v-card>

@@ -142,7 +142,7 @@ export default {
         { text: "Name", value: "name" },
         { text: "Status", value: "status" },
         { text: "Unit", value: "unit" },
-        { value: "action", align: "right", sortable: false, width: 142 },
+        { value: "action", align: "right", sortable: false, width: "148px" },
       ],
       search: "",
       loadingRemove: false,
