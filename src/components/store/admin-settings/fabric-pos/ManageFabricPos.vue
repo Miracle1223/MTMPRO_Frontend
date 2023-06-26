@@ -45,13 +45,16 @@
         </div>
       </v-card-text>
       <v-card flat :disabled="!isPOEnabled">
-        <v-tabs>
+        <v-tabs
+          ><v-tab href="#shipping_info">
+            <v-icon class="mr-2">mdi-map-marker-multiple-outline</v-icon
+            >Shipping Addresses
+          </v-tab>
           <v-tab href="#auto_sending" id="auto_sending">
-            Automatic Sending
+            <v-icon class="mr-2">mdi-clock-star-four-points-outline</v-icon
+            >Automatic Submission
           </v-tab>
           <!-- <v-tab href="#supplier_emails"> Email Sending </v-tab> -->
-          <!-- <v-tab href="#shipping_info"> Shipping Info </v-tab> -->
-
           <!-- Sending -->
           <v-tab-item value="auto_sending" class="mb-10" :transition="false">
             <v-card flat>
@@ -166,8 +169,8 @@
               </v-card-text></v-card
             >
           </v-tab-item>
-          <!--  -->
-          <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
+          <!--  Emails -->
+          <!-- <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
             <v-card flat>
               <v-card-title class="pb-2">Email Recipients</v-card-title>
               <v-card-text class="pt-0 pb-14">
@@ -190,7 +193,6 @@
                           <v-col class="col-12 col-md-7">
                             <v-card-text class="pl-0 pt-0">
                               <form autocomplete="off">
-                                <!-- <transition-group name="slide-x-transition" tag="div"> -->
                                 <v-text-field
                                   outlined
                                   v-model="fabricSource.fixedMail"
@@ -234,7 +236,6 @@
                                     </v-btn>
                                   </template></v-text-field
                                 >
-                                <!-- </transition-group> -->
                               </form>
                               <v-btn
                                 depressed
@@ -317,19 +318,19 @@
                 </div>
               </v-card-text>
             </v-card>
-          </v-tab-item>
-          <!-- <v-tab-item value="shipping_info" class="mb-10" :transition="false">
+          </v-tab-item> -->
+          <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
               <v-card-title class="pb-2"
-                >Manufacturer Shipping Information</v-card-title
+                >Manufacturer Shipping Addresses</v-card-title
               >
               <v-card-text class="pb-7">
                 This information will appear an purchase orders sent through
-                MTMPRO. Be sure to include your manufacturers shipping address,
-                email, or other important information that needs to be incuded.
-                A value is required in order to send purchase orders.
+                MTMPRO. Be sure to include the manufacturer's shipping address,
+                email, or other information that needs to be incuded. Purchase
+                orders cannot be submitted if no address is provided.
               </v-card-text>
-              <v-card-text class="pt-0">
+              <v-card-text class="pt-0 pb-8">
                 <v-data-table
                   :headers="headers"
                   :items="manufacturers ? manufacturers : []"
@@ -341,24 +342,58 @@
                   :search="search"
                   hide-default-footer
                 >
+                  <template v-slot:[`item.mfrName`]="{ item }">
+                    <div class="d-flex h-100 align-start pt-1">
+                      {{ item.name }}
+                    </div>
+                  </template>
                   <template v-slot:[`item.shippingAddress`]="{ item }">
                     <div class="show-note" v-html="item.shippingAddress"></div>
                   </template>
                   <template v-slot:[`item.action`]="{ item }">
-                    <v-btn
-                      small
-                      elevation="1"
-                      id="manage-manufacturer-displayName"
-                      @click="editShippingAddress(item)"
-                    >
-                      <v-icon size="14" left>mdi-pencil</v-icon>
-                      Edit Info
-                    </v-btn>
+                    <div class="d-flex h-100 align-start justify-end">
+                      <v-btn
+                        v-if="!item.shippingAddress"
+                        small
+                        depressed
+                        color="error"
+                        dark
+                        id="manage-manufacturer-displayName"
+                        @click="editShippingAddress(item)"
+                      >
+                        <v-icon size="17" left>mdi-plus</v-icon>
+                        Add
+                      </v-btn>
+                      <v-btn
+                        v-else
+                        small
+                        elevation="1"
+                        id="manage-manufacturer-displayName"
+                        @click="editShippingAddress(item)"
+                      >
+                        <v-icon size="14" left>mdi-pencil</v-icon>
+                        Edit
+                      </v-btn>
+                    </div>
                   </template>
                 </v-data-table>
               </v-card-text>
-            </v-card></v-tab-item
-          > -->
+              <v-divider></v-divider>
+              <v-card-title class="pt-8 pb-2"
+                >Special Shipping Address</v-card-title
+              ><v-card-text>
+                <div>
+                  Special shipping addresses can be added for fabric suppliers
+                  that ship their fabrics to a unique destination. For example,
+                  a fabric supplier may ship to a shipping hub in Hong Kong
+                  before forwarding the shipment to a manufacturer in mainland
+                  China. Addresses added here will override any of the general
+                  shipping addresses above.
+                </div>
+                <div><v-btn depressed color="primary">Add </v-btn></div>
+                <div><v-data-table></v-data-table></div>
+              </v-card-text> </v-card
+          ></v-tab-item>
         </v-tabs>
       </v-card>
     </v-card>
@@ -393,7 +428,7 @@ export default {
     return {
       manufacturers: [],
       headers: [
-        { text: "Manufacturer", value: "name" },
+        { text: "Manufacturer", value: "mfrName" },
         { text: "Shipping Info", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],
@@ -697,6 +732,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-data-table::v-deep {
+  td {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+}
 @media only screen and (max-width: 600px) {
   .theme--light.v-data-table
     > .v-data-table__wrapper
@@ -706,11 +747,11 @@ export default {
     > td:last-child {
     display: none;
   }
-  .v-data-table::v-deep
-    > .v-data-table__wrapper
-    .v-data-table__mobile-row:last-child {
-    padding: 24px 0 22px;
-    margin-bottom: 0px;
+  .v-data-table::v-deep {
+    > .v-data-table__wrapper .v-data-table__mobile-row:last-child {
+      padding: 24px 0 22px;
+      margin-bottom: 0px;
+    }
   }
 }
 .show-note {

@@ -37,6 +37,8 @@
           "
           class="mr-3"
           :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
+          autoCorrect="off"
+          autoComplete="off"
         ></v-text-field>
         <v-autocomplete
           class="search-tags"

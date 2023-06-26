@@ -244,7 +244,7 @@ a.back-link {
 .v-list-item .v-list-item__title,
 .v-list-item .v-list-item__subtitle {
   font-size: 0.875rem !important;
-  font-weight: 400 !important;
+  font-weight: 400;
 }
 
 .v-list-item--highlighted {
@@ -678,7 +678,7 @@ nav.v-navigation-drawer {
 
       .v-tabs-slider {
         background-color: #444 !important;
-        border-radius: 3px;
+        // border-radius: 3px;
       }
     }
 
@@ -693,6 +693,11 @@ nav.v-navigation-drawer {
 
   // vertical tabs
   &.v-tabs--vertical {
+
+    .v-tabs-slider-wrapper {
+      width: 4px;
+    }
+
     .v-tabs-bar__content {
       margin-top: 10px;
     }
@@ -911,7 +916,8 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
-  padding: 0 6px !important;
+  padding-left: 6px;
+  padding-right: 6px;
 }
 
 // cell padding
@@ -1082,10 +1088,10 @@ nav.v-navigation-drawer {
 }
 
 //outline field height
-.v-text-field--outlined:not(.v-input--dense) {
+.v-text-field--outlined:not(.v-input--dense):not(.v-textarea) {
   >.v-input__control>.v-input__slot {
     min-height: 42px !important;
-    max-height: 42px !important;
+    max-height: 42px;
   }
 
   //icon on field
