@@ -23,6 +23,8 @@
           prepend-inner-icon="mdi-magnify"
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:200px' : ''"
+          autoCorrect="off"
+          autoComplete="off"
         ></v-text-field>
       </v-card-text>
       <v-card-text>

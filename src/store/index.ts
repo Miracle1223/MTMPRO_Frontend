@@ -119,6 +119,9 @@ export default new Vuex.Store({
     setColumnSetting(state, columnSetting) {
       state.columnSetting = columnSetting;
     },
+    setAutoUpdatePO(state, isAutoUpdateFabricPO) {
+      state.store.isAutoUpdateFabricPO = isAutoUpdateFabricPO;
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -156,6 +159,9 @@ export default new Vuex.Store({
     },
     removeNotification(context, notificationId) {
       context.commit("removeNotification", notificationId);
+    },
+    setAutoUpdatePO(context, isAutoUpdateFabricPO) {
+      context.commit("setAutoUpdatePO", isAutoUpdateFabricPO);
     },
     async getPinnedOrders(context, userId) {
       const { commit } = context;
@@ -347,6 +353,10 @@ export default new Vuex.Store({
     isReviewProcess: (state) => state.store && state.store.isReviewProcess,
     isUseReviewProcess: (state) =>
       state.store && state.store.isUseReviewProcess,
+    isAutoUpdateFabricPO: (state) =>
+      state.store &&
+      state.store.isPOEnabled &&
+      state.store.isAutoUpdateFabricPO,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
     curPortalName: (state) =>
       state.portal && state.portal.manufacturer

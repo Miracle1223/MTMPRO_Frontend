@@ -10,26 +10,43 @@
 
     <v-tabs ref="tabs2" v-model="tab2">
       <v-tab href="#general" id="general"> General Settings </v-tab>
-      <v-tab href="#emailManagement" id="email-management">
+      <v-tab v-if="isPOEnabled" href="#emailManagement" id="email-management">
         Email Sending
       </v-tab>
+      <!-- <v-tab v-if="isPOEnabled" href="#shippingAddress" id="shipping-address">
+        Shipping Info
+      </v-tab> -->
       <v-tab-item value="general" :transition="false">
         <ManageUnitSetting :supplier="supplier"></ManageUnitSetting>
       </v-tab-item>
-      <v-tab-item value="emailManagement" :transition="false">
+      <v-tab-item
+        v-if="isPOEnabled"
+        value="emailManagement"
+        :transition="false"
+      >
         <ManageEmailSetting :supplier="supplier"></ManageEmailSetting>
       </v-tab-item>
+      <!-- <v-tab-item
+        v-if="isPOEnabled"
+        value="shippingAddress"
+        :transition="false"
+      >
+        <ManageShippingInfo :supplier="supplier"></ManageShippingInfo>
+      </v-tab-item> -->
     </v-tabs>
   </v-card>
 </template>
 <script>
 import ManageUnitSetting from "@/components/store/admin-settings/fabric-suppliers/ManageUnitSetting";
 import ManageEmailSetting from "@/components/store/admin-settings/fabric-suppliers/ManageEmailSetting";
+// import ManageShippingInfo from "@/components/store/admin-settings/fabric-suppliers/ManageShippingInfo";
+import { mapGetters } from "vuex";
 
 export default {
   components: {
     ManageUnitSetting,
     ManageEmailSetting,
+    // ManageShippingInfo,
   },
   props: {
     supplier: {
@@ -41,6 +58,9 @@ export default {
     return {
       tab2: "general",
     };
+  },
+  computed: {
+    ...mapGetters(["isPOEnabled"]),
   },
 };
 </script>

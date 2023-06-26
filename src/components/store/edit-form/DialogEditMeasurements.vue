@@ -161,6 +161,8 @@
                   hide-details
                   v-model="searchFields"
                   v-on:keydown.enter.prevent
+                  autoComplete="off"
+                  autoCorrect="off"
                 ></v-text-field>
               </form>
               <v-chip
@@ -337,6 +339,8 @@
                               flat
                               prepend-inner-icon="mdi-magnify"
                               placeholder="Search"
+                              autoComplete="off"
+                              autoCorrect="off"
                             ></v-text-field>
                           </form>
                         </div>
