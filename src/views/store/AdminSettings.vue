@@ -51,7 +51,9 @@
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text
               >
-              <v-tab href="#fabrics">Suppliers</v-tab>
+              <v-tab href="#fabrics" @click="curSupplier = null">
+                Suppliers
+              </v-tab>
               <v-tab href="#fabric_pos">
                 Purchase Orders
                 <v-icon
@@ -103,7 +105,9 @@
             <v-tab href="#template">Style Templates</v-tab>
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#tryon_template">Try-on Sizes</v-tab>
-            <v-tab href="#fabrics">Fabric Suppliers</v-tab>
+            <v-tab href="#fabrics" @click="curSupplier = null">
+              Fabric Suppliers
+            </v-tab>
             <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
             <v-tab href="#fabric_pos">Purchase Orders</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
