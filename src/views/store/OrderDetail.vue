@@ -1024,6 +1024,9 @@ export default {
         await this.fetchGarmentCards();
       }
       await this.getStoreLocations();
+      await this.fetchCustomerWithNoLoading({
+        customerId: this.order.customer.id,
+      });
       this.setLoading(false);
     },
     async setAvailableMM() {

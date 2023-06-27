@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-8">Purchase Orders</v-card-title>
+      <v-card-title class="headline pb-10">Purchase Orders</v-card-title>
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
         style="background: #eff9ff; border-bottom: #4b9ed6 2px solid"
@@ -45,12 +45,22 @@
         </div>
       </v-card-text>
       <v-card flat :disabled="!isPOEnabled">
-        <v-tabs>
-          <v-tab href="#auto_sending" id="auto_sending">
-            Automatic Sending
+        <v-tabs ref="tabs"
+          ><v-tab href="#shipping_info">
+            <v-icon class="mr-2">mdi-map-marker-multiple-outline</v-icon
+            >Shipping Addresses
           </v-tab>
-          <!-- <v-tab href="#supplier_emails"> Email Sending </v-tab> -->
-          <!-- <v-tab href="#shipping_info"> Shipping Info </v-tab> -->
+          <v-tab href="#supplier_emails"
+            ><v-icon class="mr-2">mdi-email-outline</v-icon> Email Recipients
+            <v-icon v-if="isEmailMissingValue" class="ml-2"
+              >mdi-alert-circle</v-icon
+            >
+          </v-tab>
+          <v-tab href="#auto_sending" id="auto_sending">
+            <v-icon class="mr-2">mdi-clock-star-four-points-outline</v-icon
+            >Automatic Scheduling
+          </v-tab>
+          <!-- <div class="v-tabs-slider" :style="{ width: sliderWidth }"></div> -->
 
           <!-- Sending -->
           <v-tab-item value="auto_sending" class="mb-10" :transition="false">
@@ -166,7 +176,7 @@
               </v-card-text></v-card
             >
           </v-tab-item>
-          <!--  -->
+          <!--  Emails -->
           <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
             <v-card flat>
               <v-card-title class="pb-2">Email Recipients</v-card-title>
@@ -182,7 +192,10 @@
                     :key="fabricSource.id"
                   >
                     <v-expansion-panel-header>
-                      {{ fabricSource.name }}
+                      <span>{{ fabricSource.name }}</span
+                      ><v-chip>
+                        {{ fabricSource.count }}
+                      </v-chip>
                     </v-expansion-panel-header>
                     <v-expansion-panel-content class="pt-5">
                       <div class="mt-n5 mb-4">
@@ -190,7 +203,6 @@
                           <v-col class="col-12 col-md-7">
                             <v-card-text class="pl-0 pt-0">
                               <form autocomplete="off">
-                                <!-- <transition-group name="slide-x-transition" tag="div"> -->
                                 <v-text-field
                                   outlined
                                   v-model="fabricSource.fixedMail"
@@ -234,7 +246,6 @@
                                     </v-btn>
                                   </template></v-text-field
                                 >
-                                <!-- </transition-group> -->
                               </form>
                               <v-btn
                                 depressed
@@ -318,18 +329,18 @@
               </v-card-text>
             </v-card>
           </v-tab-item>
-          <!-- <v-tab-item value="shipping_info" class="mb-10" :transition="false">
+          <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
               <v-card-title class="pb-2"
-                >Manufacturer Shipping Information</v-card-title
+                >Manufacturer Shipping Addresses</v-card-title
               >
               <v-card-text class="pb-7">
                 This information will appear an purchase orders sent through
-                MTMPRO. Be sure to include your manufacturers shipping address,
-                email, or other important information that needs to be incuded.
-                A value is required in order to send purchase orders.
+                MTMPRO. Be sure to include the manufacturer's shipping address,
+                email, or other information that needs to be incuded. Purchase
+                orders cannot be submitted if no address is provided.
               </v-card-text>
-              <v-card-text class="pt-0">
+              <v-card-text class="pt-0 pb-8">
                 <v-data-table
                   :headers="headers"
                   :items="manufacturers ? manufacturers : []"
@@ -341,24 +352,58 @@
                   :search="search"
                   hide-default-footer
                 >
+                  <template v-slot:[`item.mfrName`]="{ item }">
+                    <div class="d-flex h-100 align-start pt-1">
+                      {{ item.name }}
+                    </div>
+                  </template>
                   <template v-slot:[`item.shippingAddress`]="{ item }">
                     <div class="show-note" v-html="item.shippingAddress"></div>
                   </template>
                   <template v-slot:[`item.action`]="{ item }">
-                    <v-btn
-                      small
-                      elevation="1"
-                      id="manage-manufacturer-displayName"
-                      @click="editShippingAddress(item)"
-                    >
-                      <v-icon size="14" left>mdi-pencil</v-icon>
-                      Edit Info
-                    </v-btn>
+                    <div class="d-flex h-100 align-start justify-end">
+                      <v-btn
+                        v-if="!item.shippingAddress"
+                        small
+                        depressed
+                        color="error"
+                        dark
+                        id="manage-manufacturer-displayName"
+                        @click="editShippingAddress(item)"
+                      >
+                        <v-icon size="17" left>mdi-plus</v-icon>
+                        Add
+                      </v-btn>
+                      <v-btn
+                        v-else
+                        small
+                        elevation="1"
+                        id="manage-manufacturer-displayName"
+                        @click="editShippingAddress(item)"
+                      >
+                        <v-icon size="14" left>mdi-pencil</v-icon>
+                        Edit
+                      </v-btn>
+                    </div>
                   </template>
                 </v-data-table>
               </v-card-text>
-            </v-card></v-tab-item
-          > -->
+              <v-divider></v-divider>
+              <v-card-title class="pt-8 pb-2"
+                >Special Shipping Address</v-card-title
+              ><v-card-text>
+                <div>
+                  Special shipping addresses can be added for fabric suppliers
+                  that ship their fabrics to a unique destination. For example,
+                  a fabric supplier may ship to a shipping hub in Hong Kong
+                  before forwarding the shipment to a manufacturer in mainland
+                  China. Addresses added here will override any of the general
+                  shipping addresses above.
+                </div>
+                <div><v-btn depressed color="primary">Add </v-btn></div>
+                <div><v-data-table></v-data-table></div>
+              </v-card-text> </v-card
+          ></v-tab-item>
         </v-tabs>
       </v-card>
     </v-card>
@@ -388,16 +433,19 @@ export default {
     this.fetchReplyEmail();
     await this.fetchSelectedFabricSources();
     await this.fetchSelectedFabricSourceEmails();
+    this.initializeEmailCounts();
   },
   data() {
     return {
       manufacturers: [],
       headers: [
-        { text: "Manufacturer", value: "name" },
+        { text: "Manufacturer", value: "mfrName" },
         { text: "Shipping Info", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],
       fabricSources: [],
+      isEmailMissing: false,
+      previousIsEmailMissing: false, //compares to adjust slider
       times,
       am_pm,
       timezones,
@@ -427,6 +475,23 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isPOEnabled"]),
+    isEmailMissingValue() {
+      return this.fabricSources.some(
+        (fabricSource) => fabricSource.count === 0
+      );
+    },
+  },
+  watch: {
+    isEmailMissingValue(newVal) {
+      if (newVal !== this.previousIsEmailMissing) {
+        this.previousIsEmailMissing = newVal;
+        if (this.$refs.tabs) {
+          this.$nextTick(() => {
+            this.$refs.tabs.callSlider();
+          });
+        }
+      }
+    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -585,6 +650,8 @@ export default {
           color: "success",
         };
         this.$root.openSnackbar(obj);
+
+        item.count = this.calculateEmailCount(item); // Update the email count
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -592,6 +659,20 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    // show email on page load
+    initializeEmailCounts() {
+      this.fabricSources.forEach((fabricSource) => {
+        fabricSource.count = this.calculateEmailCount(fabricSource);
+      });
+    },
+    // calculate number of saved emails
+    calculateEmailCount(fabricSource) {
+      let count = fabricSource.emails.length;
+      if (fabricSource.fixedMail) {
+        count++;
+      }
+      return count;
     },
     async saveSchedule() {
       if (!this.$refs.form.validate()) {
@@ -697,6 +778,17 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-tabs:v-deep {
+  .v-tabs-slider {
+    will-change: width;
+  }
+}
+.v-data-table::v-deep {
+  td {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+}
 @media only screen and (max-width: 600px) {
   .theme--light.v-data-table
     > .v-data-table__wrapper
@@ -706,11 +798,11 @@ export default {
     > td:last-child {
     display: none;
   }
-  .v-data-table::v-deep
-    > .v-data-table__wrapper
-    .v-data-table__mobile-row:last-child {
-    padding: 24px 0 22px;
-    margin-bottom: 0px;
+  .v-data-table::v-deep {
+    > .v-data-table__wrapper .v-data-table__mobile-row:last-child {
+      padding: 24px 0 22px;
+      margin-bottom: 0px;
+    }
   }
 }
 .show-note {

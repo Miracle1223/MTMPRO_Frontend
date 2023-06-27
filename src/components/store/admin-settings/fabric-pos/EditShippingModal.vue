@@ -4,9 +4,8 @@
       <v-card-title>Shipping Address for {{ fabricSourceName }}</v-card-title>
       <v-card-text class="pt-0">
         <div class="mb-4">
-          Enter the complete shipping address for [Fabric Supplier Name] to ship
-          fabric to {{ fabricSourceName }}. Include line breaks where
-          applicable.
+          Enter the complete shipping address to ship fabrics to
+          {{ fabricSourceName }}. Include line breaks using the Enter key.
         </div>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
