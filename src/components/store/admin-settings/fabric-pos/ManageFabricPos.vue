@@ -390,10 +390,69 @@
                   China. Addresses added here will override any of the general
                   shipping addresses above.
                 </div>
-                <div><v-btn depressed color="primary">Add </v-btn></div>
-                <div><v-data-table></v-data-table></div>
-              </v-card-text> </v-card
-          ></v-tab-item>
+                <div class="mt-2">
+                  <v-btn
+                    depressed
+                    color="primary"
+                    @click="$refs.addSpecialShippingAddressModal.open()"
+                  >
+                    Add
+                  </v-btn>
+                </div>
+                <div>
+                  <v-data-table
+                    :headers="headers"
+                    :items="fabricShippings ? fabricShippings : []"
+                    :items-per-page="-1"
+                    sort-by="name"
+                    :loading="fabricShippings === null"
+                    no-data-text="No manufacturer shipping info available. Please add order forms to get started."
+                    :mobile-breakpoint="200"
+                    :search="search"
+                    hide-default-footer
+                  >
+                    <template v-slot:[`item.mfrName`]="{ item }">
+                      <div class="d-flex h-100 align-start pt-1">
+                        {{ item.name }}
+                      </div>
+                    </template>
+                    <template v-slot:[`item.shippingAddress`]="{ item }">
+                      <div
+                        class="show-note"
+                        v-html="item.shippingAddress"
+                      ></div>
+                    </template>
+                    <template v-slot:[`item.action`]="{ item }">
+                      <div class="d-flex h-100 align-start justify-end">
+                        <v-btn
+                          v-if="!item.shippingAddress"
+                          small
+                          depressed
+                          color="error"
+                          dark
+                          id="manage-manufacturer-displayName"
+                          @click="editShippingAddress(item)"
+                        >
+                          <v-icon size="17" left>mdi-plus</v-icon>
+                          Add
+                        </v-btn>
+                        <v-btn
+                          v-else
+                          small
+                          elevation="1"
+                          id="manage-manufacturer-displayName"
+                          @click="editShippingAddress(item)"
+                        >
+                          <v-icon size="14" left>mdi-pencil</v-icon>
+                          Edit
+                        </v-btn>
+                      </div>
+                    </template>
+                  </v-data-table>
+                </div>
+              </v-card-text>
+            </v-card>
+          </v-tab-item>
         </v-tabs>
       </v-card>
     </v-card>
@@ -401,6 +460,7 @@
     <add-note-modal ref="editShippingModal" />
     <edit-shipping-modal ref="shippingModal"></edit-shipping-modal>
     <upgrade-modal ref="upgradeModal" />
+    <add-special-shipping-address-modal ref="addSpecialShippingAddressModal" />
   </div>
 </template>
 
@@ -409,6 +469,7 @@ import { mapActions, mapGetters } from "vuex";
 import { formInputRules, times, am_pm, timezones } from "@/utils/utils";
 import EditShippingModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal";
 import AddNoteModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal.vue";
+import AddSpecialShippingAddressModal from "@/components/store/admin-settings/fabric-pos/AddSpecialShippingAddressModal.vue";
 import UpgradeModal from "@/components/store/UpgradeModal";
 
 export default {
@@ -416,6 +477,7 @@ export default {
     EditShippingModal,
     AddNoteModal,
     UpgradeModal,
+    AddSpecialShippingAddressModal,
   },
   async mounted() {
     this.getManufacturers();
@@ -427,6 +489,7 @@ export default {
   data() {
     return {
       manufacturers: [],
+      fabricShippings: null,
       headers: [
         { text: "Manufacturer", value: "mfrName" },
         { text: "Shipping Info", value: "shippingAddress" },
