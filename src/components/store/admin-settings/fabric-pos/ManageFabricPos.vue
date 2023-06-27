@@ -378,7 +378,7 @@
                   </template>
                 </v-data-table>
               </v-card-text>
-              <!--<v-divider></v-divider>
+              <v-divider></v-divider>
               <v-card-title class="pt-8 pb-2"
                 >Special Shipping Address</v-card-title
               ><v-card-text>
