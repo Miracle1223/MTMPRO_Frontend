@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-8">Purchase Orders</v-card-title>
+      <v-card-title class="headline pb-10">Purchase Orders</v-card-title>
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
         style="background: #eff9ff; border-bottom: #4b9ed6 2px solid"
@@ -50,11 +50,14 @@
             <v-icon class="mr-2">mdi-map-marker-multiple-outline</v-icon
             >Shipping Addresses
           </v-tab>
+          <v-tab href="#supplier_emails"
+            ><v-icon class="mr-2">mdi-email-outline</v-icon> Email Recipients
+          </v-tab>
           <v-tab href="#auto_sending" id="auto_sending">
             <v-icon class="mr-2">mdi-clock-star-four-points-outline</v-icon
-            >Automatic Submission
+            >Automatic Scheduling
           </v-tab>
-          <!-- <v-tab href="#supplier_emails"> Email Sending </v-tab> -->
+
           <!-- Sending -->
           <v-tab-item value="auto_sending" class="mb-10" :transition="false">
             <v-card flat>
@@ -170,7 +173,7 @@
             >
           </v-tab-item>
           <!--  Emails -->
-          <!-- <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
+          <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
             <v-card flat>
               <v-card-title class="pb-2">Email Recipients</v-card-title>
               <v-card-text class="pt-0 pb-14">
@@ -185,7 +188,10 @@
                     :key="fabricSource.id"
                   >
                     <v-expansion-panel-header>
-                      {{ fabricSource.name }}
+                      <span>{{ fabricSource.name }}</span
+                      ><v-chip>
+                        {{ fabricSource.count }}
+                      </v-chip>
                     </v-expansion-panel-header>
                     <v-expansion-panel-content class="pt-5">
                       <div class="mt-n5 mb-4">
@@ -318,7 +324,7 @@
                 </div>
               </v-card-text>
             </v-card>
-          </v-tab-item> -->
+          </v-tab-item>
           <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
               <v-card-title class="pb-2"
@@ -497,6 +503,7 @@ export default {
     await this.fetchSelectedFabricSources();
     await this.fetchSelectedFabricSourceEmails();
     await this.fetchSpecialShippingAddresses();
+    this.initializeEmailCounts();
   },
   data() {
     return {
@@ -706,6 +713,8 @@ export default {
           color: "success",
         };
         this.$root.openSnackbar(obj);
+
+        item.count = this.calculateEmailCount(item); // Update the email count
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -713,6 +722,20 @@ export default {
         };
         this.$root.openSnackbar(obj);
       }
+    },
+    // show email on page load
+    initializeEmailCounts() {
+      this.fabricSources.forEach((fabricSource) => {
+        fabricSource.count = this.calculateEmailCount(fabricSource);
+      });
+    },
+    // calculate number of saved emails
+    calculateEmailCount(fabricSource) {
+      let count = fabricSource.emails.length;
+      if (fabricSource.fixedMail) {
+        count++;
+      }
+      return count;
     },
     async saveSchedule() {
       if (!this.$refs.form.validate()) {
