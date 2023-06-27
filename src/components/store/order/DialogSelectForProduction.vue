@@ -745,6 +745,7 @@ export default {
       availableManufIds: [],
       fabricSourceEmails: [],
       shippingAddresses: [],
+      fabricShippings: [],
     };
   },
   methods: {
@@ -752,6 +753,9 @@ export default {
       await this.getEmails();
       await this.fetchSelectedFabricSourceEmails();
       await this.fetchShippingAddresses(
+        this.submitOrderData.map((item) => item.manufacturer.id)
+      );
+      await this.fetchSpecialShippingAddresses(
         this.submitOrderData.map((item) => item.manufacturer.id)
       );
       this.isOpen = true;
@@ -1194,9 +1198,13 @@ export default {
       }
     },
     hasShippingInfo(manuId) {
-      return this.shippingAddresses.some((shipping) => {
+      const hasShippingInfo = this.shippingAddresses.some((shipping) => {
         return shipping.manu.id == manuId && !!shipping.shippingAddress;
       });
+      const hasSpecialShippingInfo = this.fabricShippings.some((shipping) => {
+        return shipping.manu.id == manuId && !!shipping.shippingAddress;
+      });
+      return hasShippingInfo || hasSpecialShippingInfo;
     },
     hasFabricInfo(item) {
       let firstFabric =
@@ -1278,6 +1286,24 @@ export default {
     handleCheckbox(e) {
       if (e) {
         e.stopPropagation();
+      }
+    },
+    async fetchSpecialShippingAddresses(manuIds) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(
+          `/fabric-sources/special-shipping/${vm.storeId}`,
+          {
+            manuIds,
+          }
+        );
+        vm.fabricShippings = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
