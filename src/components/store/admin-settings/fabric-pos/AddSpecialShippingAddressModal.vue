@@ -123,6 +123,7 @@ export default {
       this.manufacturers = [];
       this.fabricSourceId = null;
       this.manufacturerId = null;
+      this.shippingAddress = "";
     },
     async addSpecialShippingAddress(enterKey = false) {
       if (
@@ -156,7 +157,7 @@ export default {
           };
           vm.$root.openSnackbar(obj);
           vm.resetForm();
-          vm.$emit("selected");
+          vm.$emit("added");
           vm.dialog = false;
         } catch (error) {
           const obj = {
