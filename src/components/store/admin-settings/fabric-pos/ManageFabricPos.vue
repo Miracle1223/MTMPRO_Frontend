@@ -778,11 +778,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.v-tabs:v-deep {
-  .v-tabs-slider {
-    will-change: width;
-  }
-}
 .v-data-table::v-deep {
   td {
     padding-top: 12px !important;
