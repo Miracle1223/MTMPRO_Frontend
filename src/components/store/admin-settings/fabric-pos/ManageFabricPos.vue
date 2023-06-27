@@ -45,18 +45,22 @@
         </div>
       </v-card-text>
       <v-card flat :disabled="!isPOEnabled">
-        <v-tabs
+        <v-tabs ref="tabs"
           ><v-tab href="#shipping_info">
             <v-icon class="mr-2">mdi-map-marker-multiple-outline</v-icon
             >Shipping Addresses
           </v-tab>
           <v-tab href="#supplier_emails"
             ><v-icon class="mr-2">mdi-email-outline</v-icon> Email Recipients
+            <v-icon v-if="isEmailMissingValue" class="ml-2"
+              >mdi-alert-circle</v-icon
+            >
           </v-tab>
           <v-tab href="#auto_sending" id="auto_sending">
             <v-icon class="mr-2">mdi-clock-star-four-points-outline</v-icon
             >Automatic Scheduling
           </v-tab>
+          <!-- <div class="v-tabs-slider" :style="{ width: sliderWidth }"></div> -->
 
           <!-- Sending -->
           <v-tab-item value="auto_sending" class="mb-10" :transition="false">
@@ -521,6 +525,8 @@ export default {
         { value: "action", align: "right", sortable: false },
       ],
       fabricSources: [],
+      isEmailMissing: false,
+      previousIsEmailMissing: false, //compares to adjust slider
       times,
       am_pm,
       timezones,
@@ -551,6 +557,23 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isPOEnabled"]),
+    isEmailMissingValue() {
+      return this.fabricSources.some(
+        (fabricSource) => fabricSource.count === 0
+      );
+    },
+  },
+  watch: {
+    isEmailMissingValue(newVal) {
+      if (newVal !== this.previousIsEmailMissing) {
+        this.previousIsEmailMissing = newVal;
+        if (this.$refs.tabs) {
+          this.$nextTick(() => {
+            this.$refs.tabs.callSlider();
+          });
+        }
+      }
+    },
   },
   methods: {
     ...mapActions(["setLoading"]),
@@ -887,6 +910,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-tabs:v-deep {
+  .v-tabs-slider {
+    will-change: width;
+  }
+}
 .v-data-table::v-deep {
   td {
     padding-top: 12px !important;
