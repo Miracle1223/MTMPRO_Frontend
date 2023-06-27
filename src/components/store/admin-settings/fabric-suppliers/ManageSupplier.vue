@@ -9,9 +9,11 @@
     </v-card-title>
 
     <v-tabs ref="tabs2" v-model="tab2">
-      <v-tab href="#general" id="general"> General Settings </v-tab>
+      <v-tab href="#general" id="general"
+        ><v-icon class="mr-2">mdi-cog-outline</v-icon>General Settings
+      </v-tab>
       <v-tab v-if="isPOEnabled" href="#emailManagement" id="email-management">
-        Email Sending
+        <v-icon class="mr-2">mdi-email-fast-outline</v-icon>Email Sending
       </v-tab>
       <!-- <v-tab v-if="isPOEnabled" href="#shippingAddress" id="shipping-address">
         Shipping Info
