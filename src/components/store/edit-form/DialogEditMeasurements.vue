@@ -1880,7 +1880,11 @@ export default {
       }, 0);
     },
     handleDone() {
-      if (
+      // in case of customermeasurement
+      if (!this.garmentId && !this.templateMode && !this.previewMode) {
+        this.$emit("done", this.garment);
+        return;
+      } else if (
         !this.dataChanged &&
         this.$refs.curComponent &&
         !this.$refs.curComponent.checkValueChanged()
