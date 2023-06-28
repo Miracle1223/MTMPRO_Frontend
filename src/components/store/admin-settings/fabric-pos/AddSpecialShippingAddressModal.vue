@@ -3,10 +3,78 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    max-width="400"
+    max-width="500"
     @keydown.enter="addSpecialShippingAddress(true)"
   >
     <v-card>
+      <v-stepper
+        class="pb-5"
+        v-model="formStep"
+        vertical
+        style="box-shadow: none"
+      >
+        <v-stepper-step dark step="1" :complete="formStep > 1">
+          Select a Manufacturer
+          <v-fade-transition>
+            <v-card-text class="pa-0 mt-1 step-subtitle" v-if="formStep > 1"
+              >Name here</v-card-text
+            >
+          </v-fade-transition>
+        </v-stepper-step>
+        <v-stepper-content step="1">
+          <v-card-text class="pa-0"
+            >Which manufacturer would you like to add order forms
+            for?</v-card-text
+          >
+
+          <div class="mb-5">
+            <v-btn
+              color="primary"
+              elevation="0"
+              @click="formStep = 2"
+              class="mr-2"
+            >
+              Next
+            </v-btn>
+            <v-btn text> Cancel </v-btn>
+          </div>
+        </v-stepper-content>
+        <v-stepper-step step="2">
+          <span>Select Garments</span>
+        </v-stepper-step>
+        <v-stepper-content step="2">
+          <v-card-text class="pa-0">
+            Which order forms would you like to add?
+          </v-card-text>
+
+          <div class="pb-3">
+            <v-btn
+              elevation="0"
+              color="primary"
+              class="mr-2"
+              @click="formStep = 3"
+            >
+              Add Order Forms
+            </v-btn>
+            <!-- <v-btn text @click="formStep = 1"> Back </v-btn> -->
+          </div>
+        </v-stepper-content>
+        <v-stepper-step step="3">
+          <span>Select Garments</span>
+        </v-stepper-step>
+        <v-stepper-content step="3">
+          <v-card-text class="pa-0">
+            Which order forms would you like to add?
+          </v-card-text>
+
+          <div class="pb-3">
+            <v-btn elevation="0" color="primary" class="mr-2">
+              Add Order Forms
+            </v-btn>
+            <!-- <v-btn text @click="formStep = 1"> Back </v-btn> -->
+          </div>
+        </v-stepper-content>
+      </v-stepper>
       <v-card-title>Add Special Shipping Address</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
@@ -17,7 +85,6 @@
             label="Select fabric supplier"
             v-model="fabricSourceId"
             outlined
-            dense
             @keydown.enter.prevent="handleEnter"
             ref="fabricSourceInput"
           ></v-autocomplete>
@@ -28,7 +95,6 @@
             label="Select manufacturer"
             v-model="manufacturerId"
             outlined
-            dense
             @keydown.enter.prevent="handleEnter"
             ref="fabricSourceInput"
           ></v-autocomplete>
@@ -37,30 +103,14 @@
             autofocus
             hide-details
             auto-grow
-            v-model="shippingAddress"
             rows="8"
           ></v-textarea>
         </v-form>
       </v-card-text>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
-        <v-btn
-          color="primary"
-          depressed
-          @click="addSpecialShippingAddress()"
-          :loading="savingFabricSource"
-        >
-          Save
-        </v-btn>
-        <v-btn
-          text
-          @click="
-            resetForm();
-            dialog = false;
-          "
-        >
-          Cancel
-        </v-btn>
+        <v-btn color="primary" depressed> Save </v-btn>
+        <v-btn text @click="dialog = false"> Cancel </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -83,6 +133,8 @@ export default {
       fabricSourceId: null,
       manufacturerId: null,
       shippingAddress: "",
+      formStep: 1,
+      steps: 3,
     };
   },
   computed: {
