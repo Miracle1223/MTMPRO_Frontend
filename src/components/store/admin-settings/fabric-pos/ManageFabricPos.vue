@@ -52,7 +52,7 @@
           </v-tab>
           <v-tab href="#supplier_emails"
             ><v-icon class="mr-2">mdi-email-outline</v-icon> Email Recipients
-            <v-icon v-if="isEmailMissingValue" class="ml-2"
+            <v-icon v-if="isEmailMissingValue" class="ml-2" color="error"
               >mdi-alert-circle</v-icon
             >
           </v-tab>
@@ -192,13 +192,39 @@
                     :key="fabricSource.id"
                   >
                     <v-expansion-panel-header>
-                      <span>{{ fabricSource.name }}</span
-                      ><v-chip>
-                        {{ fabricSource.count }}
-                      </v-chip>
+                      <div class="flex-row d-flex align-center">
+                        <div style="min-width: 280px">
+                          {{ fabricSource.name }}
+                        </div>
+                        <!-- <v-chip
+                            v-if="fabricSource.count === 0"
+                            label
+                            color="grey lighten-4"
+                            ><v-icon color="error" class="mr-2">mdi-alert</v-icon
+                            >Add recipients</v-chip
+                          >
+                          <v-chip v-else label color="grey lighten-4"
+                            >{{ fabricSource.count }} recipients</v-chip
+                          > -->
+                        <div v-if="fabricSource.count === 0">
+                          <v-icon
+                            class="mr-2 absolute"
+                            color="white"
+                            style="
+                              font-size: 17px !important;
+                              margin-top: 1px;
+                              margin-left: 1px;
+                            "
+                            >mdi-circle</v-icon
+                          ><v-icon class="mr-2 alert-icon"
+                            >mdi-alert-circle</v-icon
+                          >No recipients
+                        </div>
+                        <div v-else>{{ fabricSource.count }} recipients</div>
+                      </div>
                     </v-expansion-panel-header>
-                    <v-expansion-panel-content class="pt-5">
-                      <div class="mt-n5 mb-4">
+                    <v-expansion-panel-content>
+                      <div class="my-4">
                         <v-row class="py-3">
                           <v-col class="col-12 col-md-7">
                             <v-card-text class="pl-0 pt-0">
@@ -287,7 +313,7 @@
                             elevation="0"
                             class="px-4"
                           >
-                            Save order recipients for {{ fabricSource.name }}
+                            Save {{ fabricSource.name }}
                           </v-btn>
                         </v-card-actions>
                       </div>
@@ -400,17 +426,86 @@
                   China. Addresses added here will override any of the general
                   shipping addresses above.
                 </div>
-                <div><v-btn depressed color="primary">Add </v-btn></div>
-                <div><v-data-table></v-data-table></div>
-              </v-card-text> </v-card
-          ></v-tab-item>
+                <div class="mt-2">
+                  <v-btn
+                    depressed
+                    color="primary"
+                    @click="$refs.addSpecialShippingAddressModal.open()"
+                  >
+                    Add
+                  </v-btn>
+                </div>
+                <div>
+                  <v-data-table
+                    :headers="headers1"
+                    :items="fabricShippings ? fabricShippings : []"
+                    :items-per-page="-1"
+                    sort-by="name"
+                    :loading="fabricShippings === null"
+                    no-data-text="No manufacturer shipping info available. Please add order forms to get started."
+                    :mobile-breakpoint="200"
+                    :search="search"
+                    hide-default-footer
+                  >
+                    <template v-slot:[`item.mfrName`]="{ item }">
+                      <div class="d-flex h-100 align-start pt-1">
+                        {{ item.manu && item.manu.name }}
+                      </div>
+                    </template>
+                    <template v-slot:[`item.fabricSourceName`]="{ item }">
+                      <div class="d-flex h-100 align-start pt-1">
+                        {{ item.fabricSource && item.fabricSource.name }}
+                      </div>
+                    </template>
+                    <template v-slot:[`item.shippingAddress`]="{ item }">
+                      <div
+                        class="show-note"
+                        v-html="item.shippingAddress"
+                      ></div>
+                    </template>
+                    <template v-slot:[`item.action`]="{ item }">
+                      <div class="d-flex h-100 align-start justify-end">
+                        <v-btn
+                          small
+                          elevation="1"
+                          id="manage-manufacturer-displayName"
+                          @click="editSpecialShippingAddress(item)"
+                        >
+                          <v-icon size="14" left>mdi-pencil</v-icon>
+                          Edit
+                        </v-btn>
+                        <v-btn
+                          small
+                          @click="showDeleteSpecialShipping(item)"
+                          color="error"
+                          icon
+                        >
+                          <v-icon size="15">mdi-trash-can-outline</v-icon>
+                        </v-btn>
+                      </div>
+                    </template>
+                  </v-data-table>
+                </div>
+              </v-card-text>
+            </v-card>
+          </v-tab-item>
         </v-tabs>
       </v-card>
     </v-card>
 
-    <add-note-modal ref="editShippingModal" />
-    <edit-shipping-modal ref="shippingModal"></edit-shipping-modal>
+    <edit-shipping-modal ref="editShippingModal" />
+    <edit-special-shipping-modal ref="editSpecialShippingModal" />
     <upgrade-modal ref="upgradeModal" />
+    <add-special-shipping-address-modal
+      ref="addSpecialShippingAddressModal"
+      @added="fetchSpecialShippingAddresses"
+    />
+    <dialog-delete-item
+      :item="'special shipping address'"
+      :isLoading="loadingRemove"
+      @remove="removeSpecialShippingAddress()"
+      ref="removeModal"
+    />
   </div>
 </template>
 
@@ -418,14 +513,18 @@
 import { mapActions, mapGetters } from "vuex";
 import { formInputRules, times, am_pm, timezones } from "@/utils/utils";
 import EditShippingModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal";
-import AddNoteModal from "@/components/store/admin-settings/fabric-pos/EditShippingModal.vue";
+import EditSpecialShippingModal from "@/components/store/admin-settings/fabric-pos/EditSpecialShippingModal";
+import AddSpecialShippingAddressModal from "@/components/store/admin-settings/fabric-pos/AddSpecialShippingAddressModal.vue";
 import UpgradeModal from "@/components/store/UpgradeModal";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 
 export default {
   components: {
     EditShippingModal,
-    AddNoteModal,
+    EditSpecialShippingModal,
     UpgradeModal,
+    AddSpecialShippingAddressModal,
+    DialogDeleteItem,
   },
   async mounted() {
     this.getManufacturers();
@@ -433,12 +532,20 @@ export default {
     this.fetchReplyEmail();
     await this.fetchSelectedFabricSources();
     await this.fetchSelectedFabricSourceEmails();
+    await this.fetchSpecialShippingAddresses();
     this.initializeEmailCounts();
   },
   data() {
     return {
       manufacturers: [],
+      fabricShippings: null,
       headers: [
+        { text: "Manufacturer", value: "mfrName" },
+        { text: "Shipping Info", value: "shippingAddress" },
+        { value: "action", align: "right", sortable: false },
+      ],
+      headers1: [
+        { text: "Fabric Supplier", value: "fabricSourceName" },
         { text: "Manufacturer", value: "mfrName" },
         { text: "Shipping Info", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
@@ -462,6 +569,7 @@ export default {
       tempManuf: [],
       rules: formInputRules,
       valid: true,
+      specialAddressToDelete: null,
       weeks: [
         { enabled: false, day: "Sunday", time: null, am: "AM" },
         { enabled: false, day: "Monday", time: null, am: "AM" },
@@ -495,13 +603,14 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"]),
-    async init() {
-      this.getManufacturers();
-      this.fetchScheduleData();
-      this.fetchReplyEmail();
-      await this.fetchSelectedFabricSources();
-      await this.fetchSelectedFabricSourceEmails();
-    },
+    // async init() {
+    //   this.getManufacturers();
+    //   this.fetchScheduleData();
+    //   this.fetchReplyEmail();
+    //   await this.fetchSelectedFabricSources();
+    //   await this.fetchSelectedFabricSourceEmails();
+    //   await this.fetchSpecialShippingAddresses();
+    // },
     async fetchSelectedFabricSources() {
       try {
         const resp = await this.$http.get(
@@ -584,6 +693,9 @@ export default {
     },
     editShippingAddress(item) {
       this.$refs.editShippingModal.open(item);
+    },
+    editSpecialShippingAddress(item) {
+      this.$refs.editSpecialShippingModal.open(item);
     },
     async fetchSelectedFabricSourceEmails() {
       try {
@@ -773,11 +885,65 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    async fetchSpecialShippingAddresses() {
+      const vm = this;
+      vm.fabricShippings = null;
+      try {
+        const resp = await vm.$http.get(
+          `/fabric-sources/special-shipping/${vm.storeId}`
+        );
+        vm.fabricShippings = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    showDeleteSpecialShipping(param) {
+      this.specialAddressToDelete = param;
+      this.$refs.removeModal.open();
+    },
+    async removeSpecialShippingAddress() {
+      const vm = this;
+      vm.loadingRemove = true;
+      try {
+        console.log(vm.specialAddressToDelete);
+        const specialShippingId = vm.specialAddressToDelete.id;
+        await vm.$http.delete(
+          `/fabric-sources/special-shipping/${specialShippingId}`
+        );
+        const obj = {
+          message: "Shipping address deleted",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$refs.removeModal.cancel();
+        vm.fetchSpecialShippingAddresses();
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+    },
   },
 };
 </script>
 
 <style scoped lang="scss">
+.v-expansion-panel-header::v-deep {
+  .alert-icon {
+    color: var(--v-error-base);
+  }
+  &.v-expansion-panel-header--active .alert-icon {
+    color: var(--v-error-lighten1) !important;
+  }
+}
 .v-data-table::v-deep {
   td {
     padding-top: 12px !important;
