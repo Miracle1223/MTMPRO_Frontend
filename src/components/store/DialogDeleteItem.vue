@@ -4,14 +4,24 @@
       <v-card-title class="pb-3">Delete this {{ item }}?</v-card-title>
       <v-card-text v-if="fieldName" class="pt-0">{{ fieldName }}</v-card-text>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
-      <v-card-text class="pt-0" v-if="hasPurchasedFabrics">
-        <v-icon color="orange" class="mr-2">mdi-alert</v-icon>This garment has
-        submitted fabrics orders. Deleting this garment will also delete the its
-        fabric orders that are pending or have been sent.
+      <v-card-text class="pt-0 mt-n2" v-if="hasPurchasedFabrics">
+        <div
+          class="notice-error notice--text px-4 py-4 mt-4 mb-3 d-flex flex-row align-start"
+        >
+          <v-icon color="error" class="mr-3" style="margin-top: 6px"
+            >mdi-alert</v-icon
+          >
+          <div>
+            This garment has related fabrics orders. Deleting this garment will
+            also delete the related fabric orders that are pending or have been
+            submitted.
+          </div>
+        </div>
       </v-card-text>
 
       <v-card-actions>
         <v-spacer></v-spacer>
+        <v-btn text @click="cancel"> Go Back </v-btn>
         <v-btn
           depressed
           dark
@@ -21,7 +31,6 @@
         >
           Delete
         </v-btn>
-        <v-btn text @click="cancel"> Go Back </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
