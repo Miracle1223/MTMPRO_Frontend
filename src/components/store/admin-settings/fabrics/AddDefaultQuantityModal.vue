@@ -255,10 +255,6 @@ export default {
   padding-top: 0;
 }
 .v-stepper::v-deep {
-  .step-subtitle {
-    font-family: "Lato";
-    color: rgba(0, 0, 0, 0.38) !important;
-  }
   .v-stepper__step--active {
     padding-bottom: 12px;
   }
