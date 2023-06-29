@@ -52,7 +52,7 @@
           </v-tab>
           <v-tab href="#supplier_emails"
             ><v-icon class="mr-2">mdi-email-outline</v-icon> Email Recipients
-            <v-icon v-if="isEmailMissingValue" class="ml-2"
+            <v-icon v-if="isEmailMissingValue" class="ml-2" color="error"
               >mdi-alert-circle</v-icon
             >
           </v-tab>
@@ -192,13 +192,29 @@
                     :key="fabricSource.id"
                   >
                     <v-expansion-panel-header>
-                      <span>{{ fabricSource.name }}</span
-                      ><v-chip>
-                        {{ fabricSource.count }}
-                      </v-chip>
+                      <div class="flex-row d-flex align-center">
+                        <div style="min-width: 280px">
+                          {{ fabricSource.name }}
+                        </div>
+                        <div v-if="fabricSource.count === 0">
+                          <v-icon
+                            class="mr-2 absolute"
+                            color="white"
+                            style="
+                              font-size: 17px !important;
+                              margin-top: 1px;
+                              margin-left: 1px;
+                            "
+                            >mdi-circle</v-icon
+                          ><v-icon class="mr-2 alert-icon"
+                            >mdi-alert-circle</v-icon
+                          >No recipients
+                        </div>
+                        <div v-else>{{ fabricSource.count }} recipients</div>
+                      </div>
                     </v-expansion-panel-header>
-                    <v-expansion-panel-content class="pt-5">
-                      <div class="mt-n5 mb-4">
+                    <v-expansion-panel-content>
+                      <div class="my-4">
                         <v-row class="py-3">
                           <v-col class="col-12 col-md-7">
                             <v-card-text class="pl-0 pt-0">
@@ -287,7 +303,7 @@
                             elevation="0"
                             class="px-4"
                           >
-                            Save order recipients for {{ fabricSource.name }}
+                            Save {{ fabricSource.name }}
                           </v-btn>
                         </v-card-actions>
                       </div>
@@ -329,6 +345,7 @@
               </v-card-text>
             </v-card>
           </v-tab-item>
+          <!-- Shipping Info Table -->
           <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
               <v-card-title class="pb-2"
@@ -358,24 +375,30 @@
                     </div>
                   </template>
                   <template v-slot:[`item.shippingAddress`]="{ item }">
-                    <div class="show-note" v-html="item.shippingAddress"></div>
+                    <div
+                      class="show-note"
+                      v-if="item.shippingAddress"
+                      v-html="item.shippingAddress"
+                    ></div>
+                    <div v-else class="d-flex flex-row align-center">
+                      <v-icon class="mr-2" color="error"
+                        >mdi-alert-circle</v-icon
+                      >No address
+                    </div>
                   </template>
                   <template v-slot:[`item.action`]="{ item }">
                     <div class="d-flex h-100 align-start justify-end">
-                      <v-btn
+                      <!-- <v-btn
                         v-if="!item.shippingAddress"
                         small
-                        depressed
-                        color="error"
-                        dark
+                        elevation="1"
                         id="manage-manufacturer-displayName"
                         @click="editShippingAddress(item)"
                       >
                         <v-icon size="17" left>mdi-plus</v-icon>
                         Add
-                      </v-btn>
+                      </v-btn> -->
                       <v-btn
-                        v-else
                         small
                         elevation="1"
                         id="manage-manufacturer-displayName"
@@ -389,6 +412,7 @@
                 </v-data-table>
               </v-card-text>
               <v-divider></v-divider>
+              <!-- Special Shipping Address -->
               <v-card-title class="pt-8 pb-2"
                 >Special Shipping Address</v-card-title
               ><v-card-text>
@@ -400,13 +424,14 @@
                   China. Addresses added here will override any of the general
                   shipping addresses above.
                 </div>
-                <div class="mt-2">
+                <div class="mt-6 mb-5">
                   <v-btn
                     depressed
                     color="primary"
                     @click="$refs.addSpecialShippingAddressModal.open()"
                   >
-                    Add
+                    <v-icon size="17" left>mdi-plus</v-icon>
+                    Add Address
                   </v-btn>
                 </div>
                 <div>
@@ -444,6 +469,7 @@
                           elevation="1"
                           id="manage-manufacturer-displayName"
                           @click="editSpecialShippingAddress(item)"
+                          class="mr-2"
                         >
                           <v-icon size="14" left>mdi-pencil</v-icon>
                           Edit
@@ -515,13 +541,13 @@ export default {
       fabricShippings: null,
       headers: [
         { text: "Manufacturer", value: "mfrName" },
-        { text: "Shipping Info", value: "shippingAddress" },
+        { text: "Shipping Address", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],
       headers1: [
         { text: "Fabric Supplier", value: "fabricSourceName" },
         { text: "Manufacturer", value: "mfrName" },
-        { text: "Shipping Info", value: "shippingAddress" },
+        { text: "Shipping Address", value: "shippingAddress" },
         { value: "action", align: "right", sortable: false },
       ],
       fabricSources: [],
@@ -910,9 +936,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.v-tabs:v-deep {
-  .v-tabs-slider {
-    will-change: width;
+.v-expansion-panel-header::v-deep {
+  .alert-icon {
+    color: var(--v-error-base);
+  }
+  &.v-expansion-panel-header--active .alert-icon {
+    color: var(--v-error-lighten1) !important;
   }
 }
 .v-data-table::v-deep {

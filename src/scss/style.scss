@@ -544,7 +544,7 @@ nav.v-navigation-drawer {
   font-size: 19px !important;
 }
 
-.v-expansion-panel-header:not(.v-expansion-panel-header--active) .v-icon.v-icon {
+.v-expansion-panel-header:not(.v-expansion-panel-header--active) .v-icon.v-icon.mdi-chevron-down {
   color: #aaa !important;
 }
 
@@ -886,6 +886,22 @@ nav.v-navigation-drawer {
   vertical-align: bottom;
 }
 
+// cell padding table heading
+.v-data-table>.v-data-table__wrapper>table>thead>tr>td,
+.v-data-table>.v-data-table__wrapper>table>thead>tr>th {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+// cell padding table body
+.v-data-table>.v-data-table__wrapper>table>tbody>tr>td,
+.v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
+.v-data-table>.v-data-table__wrapper>table>tfoot>tr>td,
+.v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+
 // table row hover color
 .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper):not(.v-row-group__header) {
   background: $hover-row-background-color;
@@ -911,21 +927,9 @@ nav.v-navigation-drawer {
   height: 3px !important;
 }
 
-//horizontal cell padding
-.v-data-table>.v-data-table__wrapper>table>tbody>tr>td,
-.v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
-.v-data-table>.v-data-table__wrapper>table>tfoot>tr>td,
-.v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
-  padding-left: 6px;
-  padding-right: 6px;
-}
 
-// cell padding
-.v-data-table>.v-data-table__wrapper>table>thead>tr>td,
-.v-data-table>.v-data-table__wrapper>table>thead>tr>th {
-  padding-left: 6px;
-  padding-right: 6px;
-}
+
+
 
 //pagination icon size
 // .v-data-footer__icons-before .v-data-footer,
