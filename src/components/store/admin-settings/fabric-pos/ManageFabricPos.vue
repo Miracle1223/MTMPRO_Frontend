@@ -49,10 +49,19 @@
           ><v-tab href="#shipping_info">
             <v-icon class="mr-2">mdi-map-marker-multiple-outline</v-icon
             >Shipping Addresses
+            <v-icon
+              v-if="isAddressMissingValue"
+              class="ml-2 tab-alert"
+              color="error"
+              >mdi-alert-circle</v-icon
+            >
           </v-tab>
           <v-tab href="#supplier_emails"
             ><v-icon class="mr-2">mdi-email-outline</v-icon> Email Recipients
-            <v-icon v-if="isEmailMissingValue" class="ml-2" color="error"
+            <v-icon
+              v-if="isEmailMissingValue"
+              class="ml-2 tab-alert"
+              color="error"
               >mdi-alert-circle</v-icon
             >
           </v-tab>
@@ -501,7 +510,7 @@
       @added="fetchSpecialShippingAddresses"
     />
     <dialog-delete-item
-      :item="'special shipping address'"
+      :item="'shipping address'"
       :isLoading="loadingRemove"
       @remove="removeSpecialShippingAddress()"
       ref="removeModal"
@@ -553,6 +562,7 @@ export default {
       fabricSources: [],
       isEmailMissing: false,
       previousIsEmailMissing: false, //compares to adjust slider
+      previousIsAddressMissing: false, //compares to adjust slider
       times,
       am_pm,
       timezones,
@@ -583,6 +593,16 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isPOEnabled"]),
+    isAddressMissingValue() {
+      if (this.manufacturers && this.manufacturers.length > 0) {
+        for (const item of this.manufacturers) {
+          if (!item.shippingAddress || item.shippingAddress.trim() === "") {
+            return true; // Return true if any item has a null or empty address
+          }
+        }
+      }
+      return false; // Return false if all addresses are present or there are no manufacturers
+    },
     isEmailMissingValue() {
       return this.fabricSources.some(
         (fabricSource) => fabricSource.count === 0
@@ -590,6 +610,17 @@ export default {
     },
   },
   watch: {
+    isAddressMissingValue(newVal) {
+      if (newVal !== this.previousIsAddressMissing) {
+        this.previousIsAddressMissing = newVal;
+        if (this.$refs.tabs) {
+          this.$nextTick(() => {
+            this.$refs.tabs.callSlider();
+          });
+        }
+      }
+      this.emitMissingFabricPosInfo();
+    },
     isEmailMissingValue(newVal) {
       if (newVal !== this.previousIsEmailMissing) {
         this.previousIsEmailMissing = newVal;
@@ -599,6 +630,7 @@ export default {
           });
         }
       }
+      this.emitMissingFabricPosInfo();
     },
   },
   methods: {
@@ -931,11 +963,19 @@ export default {
       }
       vm.loadingRemove = false;
     },
+    emitMissingFabricPosInfo() {
+      const missingInfo =
+        this.isAddressMissingValue || this.isEmailMissingValue;
+      this.$emit("missing-fabric-pos-info", missingInfo);
+    },
   },
 };
 </script>
 
 <style scoped lang="scss">
+.v-tab::v-deep i {
+  margin-bottom: -2px;
+}
 .v-expansion-panel-header::v-deep {
   .alert-icon {
     color: var(--v-error-base);

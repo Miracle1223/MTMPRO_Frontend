@@ -63,6 +63,12 @@
                   color="upgrade"
                   >mdi-arrow-up-bold-circle</v-icon
                 >
+                <v-icon
+                  class="d-flex ml-auto"
+                  v-else-if="isPOEnabled && missingFabricPosInfo"
+                  color="error"
+                  >mdi-alert-circle</v-icon
+                >
               </v-tab>
               <v-tab href="#fabric_quantities">Default Lengths </v-tab>
 
@@ -187,7 +193,10 @@
               ></manage-fabric-quantities>
             </v-tab-item>
             <v-tab-item value="fabric_pos" class="mb-10" :transition="false">
-              <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
+              <manage-fabric-pos
+                ref="fabricPos"
+                @missing-fabric-pos-info="handleMissingFabricPosInfo"
+              ></manage-fabric-pos>
             </v-tab-item>
             <v-tab-item
               value="measurement_template"
@@ -279,6 +288,7 @@ export default {
       loading: false,
       curManu: null,
       curSupplier: null,
+      missingFabricPosInfo: false,
     };
   },
   mounted() {
@@ -323,6 +333,9 @@ export default {
     },
     showSupplierSetting(supplier) {
       this.curSupplier = supplier;
+    },
+    handleMissingFabricPosInfo(missingInfo) {
+      this.missingFabricPosInfo = missingInfo;
     },
   },
 };
