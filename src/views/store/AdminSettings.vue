@@ -63,6 +63,12 @@
                   color="upgrade"
                   >mdi-arrow-up-bold-circle</v-icon
                 >
+                <v-icon
+                  class="d-flex ml-auto"
+                  v-else-if="isPOEnabled && missingFabricPosInfo"
+                  color="error"
+                  >mdi-alert-circle</v-icon
+                >
               </v-tab>
               <v-tab href="#fabric_quantities">Default Lengths </v-tab>
 
@@ -154,16 +160,16 @@
               <ManageTemplates ref="templates"></ManageTemplates>
             </v-tab-item>
             <v-tab-item value="fabrics" class="mb-10" :transition="false">
-              <manage-supplier
+              <manage-supplier-setting
                 v-if="curSupplier"
                 :supplier="curSupplier"
                 @back="curSupplier = null"
-              ></manage-supplier>
-              <manage-fabrics
+              ></manage-supplier-setting>
+              <manage-supplier-general-setting
                 v-else
                 ref="manageFabrics"
                 @manage-supplier="showSupplierSetting"
-              ></manage-fabrics>
+              ></manage-supplier-general-setting>
             </v-tab-item>
             <v-tab-item value="status" class="mb-10" :transition="false">
               <Status ref="status"></Status>
@@ -187,7 +193,10 @@
               ></manage-fabric-quantities>
             </v-tab-item>
             <v-tab-item value="fabric_pos" class="mb-10" :transition="false">
-              <manage-fabric-pos ref="fabricPos"></manage-fabric-pos>
+              <manage-fabric-pos
+                ref="fabricPos"
+                @missing-fabric-pos-info="handleMissingFabricPosInfo"
+              ></manage-fabric-pos>
             </v-tab-item>
             <v-tab-item
               value="measurement_template"
@@ -244,8 +253,8 @@ import Status from "@/components/store/admin-settings/ManageStatus";
 import ManageReview from "@/components/store/admin-settings/review/ManageReview";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
-import ManageFabrics from "@/components/store/admin-settings/fabric-suppliers/ManageFabrics";
-import ManageSupplier from "@/components/store/admin-settings/fabric-suppliers/ManageSupplier";
+import ManageSupplierGeneralSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierGeneralSetting";
+import ManageSupplierSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
@@ -263,8 +272,8 @@ export default {
     ManageTryonSizes,
     Status,
     Users,
-    ManageFabrics,
-    ManageSupplier,
+    ManageSupplierGeneralSetting,
+    ManageSupplierSetting,
     ManageFabricPos,
     ManageFabricQuantities,
     Tags,
@@ -279,9 +288,13 @@ export default {
       loading: false,
       curManu: null,
       curSupplier: null,
+      missingFabricPosInfo: false,
     };
   },
   mounted() {
+    const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
+    this.$emit("missing-fabric-pos-info", missingInfo);
+
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 1000);
@@ -323,6 +336,9 @@ export default {
     },
     showSupplierSetting(supplier) {
       this.curSupplier = supplier;
+    },
+    handleMissingFabricPosInfo(missingInfo) {
+      this.missingFabricPosInfo = missingInfo;
     },
   },
 };
