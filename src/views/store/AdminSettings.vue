@@ -292,12 +292,12 @@ export default {
     };
   },
   mounted() {
+    const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
+    this.$emit("missing-fabric-pos-info", missingInfo);
+
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 1000);
-    this.$nextTick(() => {
-      this.handleMissingFabricPosInfo(this.isMissingInfo());
-    });
   },
   computed: {
     ...mapGetters([
@@ -339,22 +339,6 @@ export default {
     },
     handleMissingFabricPosInfo(missingInfo) {
       this.missingFabricPosInfo = missingInfo;
-    },
-    isMissingInfo() {
-      // Access the child component using the ref
-      const childComponent = this.$refs.fabricPos;
-
-      // Check if the child component is available and the method exists
-      if (childComponent && childComponent.isAddressMissingValue) {
-        // Check if either the address or email is missing
-        const missingInfo =
-          childComponent.isAddressMissingValue() ||
-          childComponent.isEmailMissingValue();
-
-        return missingInfo;
-      }
-
-      return false;
     },
   },
 };
