@@ -160,16 +160,16 @@
               <ManageTemplates ref="templates"></ManageTemplates>
             </v-tab-item>
             <v-tab-item value="fabrics" class="mb-10" :transition="false">
-              <manage-supplier
+              <manage-supplier-setting
                 v-if="curSupplier"
                 :supplier="curSupplier"
                 @back="curSupplier = null"
-              ></manage-supplier>
-              <manage-fabrics
+              ></manage-supplier-setting>
+              <manage-supplier-general-setting
                 v-else
                 ref="manageFabrics"
                 @manage-supplier="showSupplierSetting"
-              ></manage-fabrics>
+              ></manage-supplier-general-setting>
             </v-tab-item>
             <v-tab-item value="status" class="mb-10" :transition="false">
               <Status ref="status"></Status>
@@ -253,8 +253,8 @@ import Status from "@/components/store/admin-settings/ManageStatus";
 import ManageReview from "@/components/store/admin-settings/review/ManageReview";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
-import ManageFabrics from "@/components/store/admin-settings/fabric-suppliers/ManageFabrics";
-import ManageSupplier from "@/components/store/admin-settings/fabric-suppliers/ManageSupplier";
+import ManageSupplierGeneralSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierGeneralSetting";
+import ManageSupplierSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
@@ -272,8 +272,8 @@ export default {
     ManageTryonSizes,
     Status,
     Users,
-    ManageFabrics,
-    ManageSupplier,
+    ManageSupplierGeneralSetting,
+    ManageSupplierSetting,
     ManageFabricPos,
     ManageFabricQuantities,
     Tags,
@@ -295,6 +295,9 @@ export default {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 1000);
+    this.$nextTick(() => {
+      this.handleMissingFabricPosInfo(this.isMissingInfo());
+    });
   },
   computed: {
     ...mapGetters([
@@ -336,6 +339,22 @@ export default {
     },
     handleMissingFabricPosInfo(missingInfo) {
       this.missingFabricPosInfo = missingInfo;
+    },
+    isMissingInfo() {
+      // Access the child component using the ref
+      const childComponent = this.$refs.fabricPos;
+
+      // Check if the child component is available and the method exists
+      if (childComponent && childComponent.isAddressMissingValue) {
+        // Check if either the address or email is missing
+        const missingInfo =
+          childComponent.isAddressMissingValue() ||
+          childComponent.isEmailMissingValue();
+
+        return missingInfo;
+      }
+
+      return false;
     },
   },
 };

@@ -2,7 +2,7 @@
   <v-card ref="options" flat>
     <!-- <v-divider></v-divider> -->
     <div class="scrollable">
-      <v-card-title class="pt-6">Status</v-card-title>
+      <v-card-title class="pt-6">Active Status</v-card-title>
       <v-card-text class="pb-10">
         <div>
           An Active status will display the manufacturer when creating new
@@ -13,8 +13,8 @@
           @click="updateManufacturerShow"
           dense
           inset
-          color="success lighten-1"
-          :label="true ? 'Active' : 'Inactive'"
+          color="success"
+          :label="active ? 'Active' : 'Inactive'"
           class="pt-0"
           hide-details
         ></v-switch>
@@ -226,9 +226,6 @@
                 : "mdi-calculator-variant-outline"
             }}
           </v-icon>
-          <!-- <v-icon v-else size="30" class="mr-2">
-            mdi-calculator-variant-outline
-          </v-icon> -->
           <span
             :class="
               manufacturer.unit !== manufacturer.targetUnit ||
@@ -261,7 +258,7 @@
   </v-card>
 </template>
 
-<script>
+<script lang="ts">
 import { mapGetters } from "vuex";
 export default {
   props: {
