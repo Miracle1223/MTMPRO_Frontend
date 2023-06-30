@@ -21,7 +21,7 @@
 
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text @click="cancel"> Go Back </v-btn>
+
         <v-btn
           depressed
           dark
@@ -29,8 +29,8 @@
           @click="removeItem"
           :loading="isLoading"
         >
-          Delete
-        </v-btn>
+          Delete </v-btn
+        ><v-btn text @click="cancel"> Go Back </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
