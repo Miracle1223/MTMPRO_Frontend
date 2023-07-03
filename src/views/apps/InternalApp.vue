@@ -472,6 +472,9 @@
         </v-menu>
       </v-app-bar>
 
+      <!-- Reload Notification -->
+      <UpdateReloadModal ref="UpdateReloadModal" />
+
       <!--Content-->
       <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
@@ -635,6 +638,7 @@ import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
+import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
 
 LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(VTooltip, {
@@ -658,6 +662,7 @@ export default Vue.extend({
     BillingPrompt,
     Notifications,
     PinnedOrders,
+    UpdateReloadModal,
   },
   data: () => ({
     snackbarVisible: false,
