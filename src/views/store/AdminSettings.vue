@@ -292,8 +292,8 @@ export default {
     };
   },
   mounted() {
-    const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
-    this.$emit("missing-fabric-pos-info", missingInfo);
+    // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
+    // this.$emit("missing-fabric-pos-info", missingInfo);
 
     setTimeout(() => {
       this.$refs.tabs.callSlider();
