@@ -581,7 +581,7 @@ export default {
           )} m`;
         } else {
           purchasedFabric.quantity1 = `${purchasedFabric.quantity1.toFixed(
-            2
+            3
           )} yd`;
         }
       }
