@@ -239,12 +239,12 @@ a.back-link {
 // .v-list-item--dense .v-list-item__subtitle,
 // .v-list--dense .v-list-item .v-list-item__title,
 // .v-list--dense .v-list-item .v-list-item__subtitle,
-.v-list-item__title,
-.v-list-item__subtitle,
-.v-list-item .v-list-item__title,
-.v-list-item .v-list-item__subtitle {
-  font-size: 0.875rem !important;
-  font-weight: 400;
+.v-list--dense .v-list-item .v-list-item__subtitle,
+.v-list--dense .v-list-item .v-list-item__title,
+.v-list-item--dense .v-list-item__subtitle,
+.v-list-item--dense .v-list-item__title {
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
 }
 
 .v-list-item--highlighted {
@@ -544,7 +544,7 @@ nav.v-navigation-drawer {
   font-size: 19px !important;
 }
 
-.v-expansion-panel-header:not(.v-expansion-panel-header--active) .v-icon.v-icon {
+.v-expansion-panel-header:not(.v-expansion-panel-header--active) .v-icon.v-icon.mdi-chevron-down {
   color: #aaa !important;
 }
 
@@ -600,6 +600,11 @@ nav.v-navigation-drawer {
     font-weight: 400;
     margin-top: 0px;
     transition: all 0.3s ease;
+
+    i {
+      //adjust all icons
+      margin-bottom: -2px;
+    }
 
     .v-icon--left {
       margin-right: 12px !important;
@@ -694,7 +699,7 @@ nav.v-navigation-drawer {
   // vertical tabs
   &.v-tabs--vertical {
 
-    .v-tabs-slider-wrapper {
+    >.v-tabs-bar .v-tabs-slider {
       width: 4px;
     }
 
@@ -721,6 +726,27 @@ nav.v-navigation-drawer {
 .v-stepper__step--inactive,
 .v-stepper__label {
   color: rgba(0, 0, 0, 0.45) !important;
+  text-shadow: none !important;
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+.v-stepper__content {
+  min-height: 36px;
+}
+
+.step-subtitle {
+  font-family: "Lato";
+  color: rgba(0, 0, 0, 0.44) !important;
+  position: absolute;
+}
+
+.v-stepper--vertical .v-stepper__step {
+  place-items: flex-start;
+}
+
+.theme--light.v-stepper .v-stepper__step--active .v-stepper__label {
+  color: black !important;
 }
 
 .theme--light.v-stepper .v-stepper__step:not(.v-stepper__step--active):not(.v-stepper__step--complete):not(.v-stepper__step--error) .v-stepper__step__step {
@@ -886,6 +912,22 @@ nav.v-navigation-drawer {
   vertical-align: bottom;
 }
 
+// cell padding table heading
+.v-data-table>.v-data-table__wrapper>table>thead>tr>td,
+.v-data-table>.v-data-table__wrapper>table>thead>tr>th {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+// cell padding table body
+.v-data-table>.v-data-table__wrapper>table>tbody>tr>td,
+.v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
+.v-data-table>.v-data-table__wrapper>table>tfoot>tr>td,
+.v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+
 // table row hover color
 .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper):not(.v-row-group__header) {
   background: $hover-row-background-color;
@@ -911,21 +953,9 @@ nav.v-navigation-drawer {
   height: 3px !important;
 }
 
-//horizontal cell padding
-.v-data-table>.v-data-table__wrapper>table>tbody>tr>td,
-.v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
-.v-data-table>.v-data-table__wrapper>table>tfoot>tr>td,
-.v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
-  padding-left: 6px;
-  padding-right: 6px;
-}
 
-// cell padding
-.v-data-table>.v-data-table__wrapper>table>thead>tr>td,
-.v-data-table>.v-data-table__wrapper>table>thead>tr>th {
-  padding-left: 6px;
-  padding-right: 6px;
-}
+
+
 
 //pagination icon size
 // .v-data-footer__icons-before .v-data-footer,
@@ -1055,9 +1085,14 @@ nav.v-navigation-drawer {
   cursor: pointer !important;
 }
 
-//height for list items inside standard size autocomplete
+//list items inside standard size autocomplete
 .v-autocomplete__content>.v-list>.v-list-item {
-  min-height: 40px;
+  min-height: 38px;
+  height: 38px;
+
+  .v-list-item__title {
+    font-size: .875rem !important;
+  }
 }
 
 //backgroudn color grey on disabled fields

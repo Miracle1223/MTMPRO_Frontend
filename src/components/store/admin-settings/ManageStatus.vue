@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Garment Status</v-card-title>
+    <v-card-title class="headline pb-4">Garment Statuses</v-card-title>
     <v-card-text class="pb-3">
       Every garment in MTMPRO can be managed using statuses, which indicate
       where the garment is in the production cycle. Some statuses have
@@ -19,42 +19,44 @@
     </v-card-text>
     <v-card-text class="pt-8">
       <v-row>
-        <v-col cols="12" class="col-md-4" style="position: relative">
-          <div class="sticky-top">
-            <v-card-subtitle class="caps pa-0 pb-3"
-              >Statuses to Display</v-card-subtitle
-            >
-            <div v-for="(status, i) in statuses" :key="i">
-              <v-checkbox
-                :label="$options.filters.status(status.name)"
-                hide-details=""
-                class="status-checkbox mt-2 pt-0"
-                v-model="status.isVisible"
-                color="grey-darken-2"
-                :true-value="status.isVisible != 2"
-                :disabled="status.isVisible == 2"
-                @change="onChangeVisible(status)"
-              ></v-checkbox>
-            </div>
+        <v-col cols="12" class="col-md-4">
+          <v-card-subtitle class="caps pa-0 pb-5"
+            >Statuses to Display</v-card-subtitle
+          >
+          <div v-for="(status, i) in statuses" :key="i">
+            <v-checkbox
+              :label="$options.filters.status(status.name)"
+              hide-details=""
+              class="status-checkbox mt-2 pt-0"
+              v-model="status.isVisible"
+              color="primary darken-1"
+              :true-value="status.isVisible != 2"
+              :disabled="status.isVisible == 2"
+              @change="onChangeVisible(status)"
+            ></v-checkbox>
           </div>
         </v-col>
-        <v-col cols="12" class="col-md-7 pt-12">
+        <v-col cols="12" class="col-md-7">
+          <v-card-subtitle class="caps pa-0 pb-7"
+            >Status Timers and Options</v-card-subtitle
+          >
           <div v-for="(status, i) in statuses" :key="i" class="mb-5">
             <v-slide-y-reverse-transition>
-              <v-card v-if="status.isVisible" outlined>
+              <v-card v-if="status.isVisible">
                 <v-toolbar
                   :id="status.name"
                   :color="!status.isVisible ? 'grey lighten-2' : status.color"
                   dark
                   dense
-                  ><v-icon
+                >
+                  <!-- <v-icon
                     class="mr-2"
                     color="white"
                     size="17"
                     style="opacity: 0.6"
                   >
                     {{ status.icon }}
-                  </v-icon>
+                  </v-icon> -->
                   <div class="text--white">
                     {{ status.name | status }}
                   </div>
@@ -85,7 +87,7 @@
                               v-if="manu.isTimer"
                               class="ml-1 my-n1"
                               style="font-size: 17px !important"
-                              color="grey darken-2"
+                              color="primary darken-2"
                               >mdi-timer-outline</v-icon
                             ></v-fade-transition
                           >
@@ -97,7 +99,7 @@
                             v-model="manu.isTimer"
                             dense
                             inset
-                            color="black"
+                            color="primary darken-2"
                             label="Calendar Timer"
                             @change="onChangeIsTimerForProduction(manu)"
                             hide-details
@@ -178,19 +180,6 @@
                       <div>
                         This status is automatically applied when a garment
                         order is sent through MTMPRO
-                      </div>
-                    </div>
-                    <!-- Info - Fabric Ordered -->
-                    <div
-                      v-if="status.name == 'Fabric Ordered' && isPOEnabled"
-                      class="d-flex align-start mb-5"
-                    >
-                      <v-icon size="18" color="orange" class="mt-1 mr-2"
-                        >mdi-lightning-bolt</v-icon
-                      >
-                      <div>
-                        This status is automatically applied when a garment's
-                        fabric is ordered through MTMPRO
                       </div>
                     </div>
                     <!-- Info - Alts -->
@@ -277,12 +266,27 @@
                         :disabled="!isPOEnabled"
                         dense
                         inset
-                        color="black"
-                        label="Automatically update status if all fabric purchase orders are submitted"
+                        color="primary darken-2"
                         @change="handleChangeAutoUpdateFabricPO"
                         hide-details
-                        class="mt-0 pt-0 mb-2"
-                      ></v-switch>
+                        class="mt-0 pt-0 mb-6"
+                      >
+                        <template v-slot:label>
+                          <div class="d-flex align-start">
+                            <v-icon
+                              size="18"
+                              color="orange"
+                              class="ml-n1 mt-1 mr-2"
+                              >mdi-lightning-bolt</v-icon
+                            >
+                            <div>
+                              Automatically update status when all fabric
+                              purchase orders for the garment have been
+                              submitted
+                            </div>
+                          </div>
+                        </template>
+                      </v-switch>
                       <div
                         class="d-flex align-center mb-3"
                         v-if="status.name != 'Alterations'"
@@ -292,7 +296,7 @@
                           v-model="status.isTimer"
                           dense
                           inset
-                          color="black"
+                          color="primary darken-2"
                           label="Calendar Timer"
                           @change="onChangeIsTimer(status)"
                           hide-details

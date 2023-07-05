@@ -18,41 +18,46 @@
             @click="navigateToOrder(pinnedOrder, storeId)"
           >
             <v-list-item-content
-              style="max-width: 20px; margin-right: 5px"
+              style="max-width: 20px; margin-right: 8px"
               class="move vertical"
+              @click.stop
             >
               <v-icon
+                @click.stop="handleClickDrag"
+                @mousedown.stop
+                @touchstart.stop
                 class="handle move vertical"
                 size="20"
-                @click="handleClickDrag"
                 v-ripple="false"
+                color="grey lighten-1"
               >
                 mdi-drag-vertical
               </v-icon>
             </v-list-item-content>
-            <v-list-item-content style="min-width: 126px">
+            <v-list-item-content style="min-width: 154px" class="pr-2">
               <v-list-item-title>
                 {{ pinnedOrder.order.customer | name }}
               </v-list-item-title>
             </v-list-item-content>
-            <v-list-item-content>
+            <v-list-item-content style="min-width: 54px">
               <v-list-item-title>
-                {{ pinnedOrder.order.createdDate | filteredDate1 }}
+                {{ pinnedOrder.order.createdDate | filteredDate2 }}
               </v-list-item-title>
             </v-list-item-content>
-            <!-- <v-list-item-content>
+            <v-list-item-content>
               <v-list-item-title>
                 {{ `${storeId}${pinnedOrder.order.aliasId}` }}
               </v-list-item-title>
-            </v-list-item-content> -->
-            <v-list-item-content>
+            </v-list-item-content>
+            <v-list-item-content class="pr-3">
               <v-list-item-title>
-                {{ pinnedOrder.order.garments.length }} Garments
+                <span class="mr-2">{{ pinnedOrder.order.garments.length }}</span
+                >items
               </v-list-item-title>
             </v-list-item-content>
             <v-list-item-action style="max-width: max-content" class="ml-0"
               ><v-btn icon text small @click.stop="unpinOrder(pinnedOrder)"
-                ><v-icon size="18">mdi-pin-off</v-icon></v-btn
+                ><v-icon size="17">mdi-pin-off</v-icon></v-btn
               ></v-list-item-action
             >
           </v-list-item>
@@ -122,5 +127,19 @@ export default {
 }
 .handle:after {
   opacity: 0 !important;
+}
+.v-list-item::v-deep {
+  button.mdi-drag-vertical {
+    transition: color 0s;
+  }
+  &.sortable-chosen {
+    &:before {
+      display: none; //hides background color on click
+    }
+
+    button.mdi-drag-vertical {
+      color: black !important;
+    }
+  }
 }
 </style>

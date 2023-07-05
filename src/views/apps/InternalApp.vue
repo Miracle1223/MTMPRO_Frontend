@@ -472,6 +472,9 @@
         </v-menu>
       </v-app-bar>
 
+      <!-- Reload Notification -->
+      <UpdateReloadModal v-if="isMergeUpdate" ref="UpdateReloadModal" />
+
       <!--Content-->
       <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
@@ -635,6 +638,7 @@ import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
+import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
 
 LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(VTooltip, {
@@ -658,8 +662,10 @@ export default Vue.extend({
     BillingPrompt,
     Notifications,
     PinnedOrders,
+    UpdateReloadModal,
   },
   data: () => ({
+    isMergeUpdate: process.env.VUE_APP_MERGE_UPDATE,
     snackbarVisible: false,
     timeout: 2800,
     snackbarColor: null,
@@ -735,6 +741,14 @@ export default Vue.extend({
         title: "Fabric Orders",
         path: "/fabric-orders",
       },
+      // {
+      //   title: "Issues",
+      //   path: "/issues",
+      // },
+      // {
+      //   title: "Activity",
+      //   path: "/activity",
+      // },
       // {
       //   title: "Alterations",
       //   path: "/alterations",
