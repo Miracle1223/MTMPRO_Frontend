@@ -75,7 +75,7 @@
               <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text
               >
-              <v-tab href="#status">Statuses & Timers</v-tab>
+              <v-tab href="#status">Garment Status</v-tab>
               <v-tab href="#review">
                 Review Process
                 <v-icon

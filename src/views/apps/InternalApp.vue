@@ -742,6 +742,14 @@ export default Vue.extend({
         path: "/fabric-orders",
       },
       // {
+      //   title: "Issues",
+      //   path: "/issues",
+      // },
+      // {
+      //   title: "Activity",
+      //   path: "/activity",
+      // },
+      // {
       //   title: "Alterations",
       //   path: "/alterations",
       //   icon: "mdi-tag",
