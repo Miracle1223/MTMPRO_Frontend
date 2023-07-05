@@ -473,7 +473,7 @@
       </v-app-bar>
 
       <!-- Reload Notification -->
-      <UpdateReloadModal ref="UpdateReloadModal" />
+      <UpdateReloadModal v-if="isMergeUpdate" ref="UpdateReloadModal" />
 
       <!--Content-->
       <v-main class="white mb-5">
@@ -665,6 +665,7 @@ export default Vue.extend({
     UpdateReloadModal,
   },
   data: () => ({
+    isMergeUpdate: process.env.VUE_APP_MERGE_UPDATE,
     snackbarVisible: false,
     timeout: 2800,
     snackbarColor: null,

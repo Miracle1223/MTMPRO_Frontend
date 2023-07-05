@@ -2382,7 +2382,7 @@ export default {
                 !vm.$refs.curComponent.item.header.startsWith("fabric")))
           ) {
             await vm.$http.put("/garment/assignValue", data);
-            vm.close(false);
+            vm.close();
             vm.handleDoneLoading = false;
             return;
           }
