@@ -1580,16 +1580,6 @@ export default {
 }
 
 .v-stepper::v-deep {
-  .step-subtitle {
-    font-family: "Lato";
-    color: rgba(0, 0, 0, 0.38) !important;
-  }
-  // .v-stepper__header {
-  //   height: 60px;
-  // }
-  // .v-stepper__step {
-  //   padding: 18px 24px;
-  // }
   .v-stepper__label {
     margin-top: -4px;
   }

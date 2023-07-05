@@ -1,14 +1,14 @@
 <template>
   <v-card flat>
-    <v-card-title class="pt-6">Status</v-card-title>
+    <v-card-title class="pt-4">Active Status</v-card-title>
     <v-card-text class="pt-0 pb-10">
       <div>An active status will display the fabric supplier in MTMPRO.</div>
       <v-switch
         v-model="status"
         dense
         inset
-        color="success lighten-1"
-        :label="true ? 'Active' : 'Inactive'"
+        color="success"
+        :label="status ? 'Active' : 'Inactive'"
         class="pt-0"
         hide-details
         @click="updateUnit(true)"
@@ -67,16 +67,11 @@
           >mdi-calculator-variant-outline</v-icon
         ><span :class="unit !== targetUnit ? 'blue--text text--darken-1' : ''"
           >Unit conversion is <span v-if="unit !== targetUnit">on</span
-          ><span v-else>off</span>.</span
+          ><span v-else>off</span></span
         >
       </div>
-      <div class="mt-12">
-        <v-btn
-          color="primary"
-          depressed
-          @click="updateUnit()"
-          :loading="updatingUnit"
-        >
+      <div class="mt-8">
+        <v-btn depressed @click="updateUnit()" :loading="updatingUnit">
           Save
         </v-btn>
       </div>

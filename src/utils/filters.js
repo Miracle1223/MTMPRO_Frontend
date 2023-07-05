@@ -157,6 +157,7 @@ const filters = {
     return `${m}/${d}/${formatedyear}`;
   },
   filteredDate1(date) {
+    // format M/D/YY
     if (isNullish(date)) return "--";
     if (date === "") return "";
     const a = date.split("T")[0];
@@ -165,6 +166,16 @@ const filters = {
     const y = a.split("-")[0];
     const formatedyear = y.toString().substr(-2);
     return `${parseInt(m)}/${parseInt(d)}/${formatedyear}`;
+  },
+  filteredDate2(date) {
+    // format M/D
+    if (isNullish(date)) return "--";
+    if (date === "") return "";
+    const a = date.split("T")[0];
+    const d = a.split("-")[2];
+    const m = a.split("-")[1];
+    const y = a.split("-")[0];
+    return `${parseInt(m)}/${parseInt(d)}`;
   },
   normalDate(date) {
     if (!date) return null;

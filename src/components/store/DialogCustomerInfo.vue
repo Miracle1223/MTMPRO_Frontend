@@ -59,6 +59,7 @@
                   class="pb-5"
                   dense
                   autoComplete="off"
+                  autoCorrect="off"
                   v-model="form.lastName"
                   label="Last Name*"
                   :rules="[rules.required]"
@@ -70,6 +71,7 @@
                 <v-text-field
                   dense
                   autoComplete="off"
+                  autoCorrect="off"
                   data-private
                   label="Title"
                   v-model="form.title"
@@ -80,6 +82,7 @@
                 <v-text-field
                   dense
                   autoComplete="off"
+                  autoCorrect="off"
                   data-private
                   label="Company"
                   v-model="form.company"
