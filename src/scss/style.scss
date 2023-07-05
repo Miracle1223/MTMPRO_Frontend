@@ -699,7 +699,7 @@ nav.v-navigation-drawer {
   // vertical tabs
   &.v-tabs--vertical {
 
-    .v-tabs-slider-wrapper {
+    >.v-tabs-bar .v-tabs-slider {
       width: 4px;
     }
 

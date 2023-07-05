@@ -92,7 +92,7 @@
                 @click="editLinkedMeasurement(item)"
               >
                 <v-icon size="14" left>mdi-pencil</v-icon>
-                Edit Connection
+                Edit
               </v-btn>
               <v-btn
                 small

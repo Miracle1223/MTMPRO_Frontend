@@ -7,7 +7,7 @@
       >
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn elevation="1" dark color="blue darken-2" @click="reload()"
+        <v-btn elevation="0" dark color="blue darken-3" @click="reload()"
           >Click to Update</v-btn
         >
       </v-card-actions>
