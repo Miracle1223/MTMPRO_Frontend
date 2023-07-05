@@ -40,7 +40,7 @@
           <v-card-subtitle class="caps pa-0 pb-7"
             >Status Timers and Options</v-card-subtitle
           >
-          <div v-for="(status, i) in statuses" :key="i" class="mb-5">
+          <div v-for="(status, i) in statuses" :key="i" class="mb-7">
             <v-slide-y-reverse-transition>
               <v-card v-if="status.isVisible">
                 <v-toolbar
