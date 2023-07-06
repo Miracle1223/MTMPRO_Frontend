@@ -192,7 +192,12 @@
                 ref="fabricQuantities"
               ></manage-fabric-quantities>
             </v-tab-item>
-            <v-tab-item value="fabric_pos" class="mb-10" :transition="false">
+            <v-tab-item
+              eager
+              value="fabric_pos"
+              class="mb-10"
+              :transition="false"
+            >
               <manage-fabric-pos
                 ref="fabricPos"
                 @missing-fabric-pos-info="handleMissingFabricPosInfo"
