@@ -1467,9 +1467,9 @@ export default {
     isMasterMeasurementAvailable() {
       //  NONE / AVAILABLE / MODIFIED
       let status = "None";
-      if (this.garment.garmentStatus === "locked") {
-        return (status = "Locked");
-      }
+      // if (this.garment.garmentStatus === "locked") {
+      //   return (status = "Locked");
+      // }
       if (
         this.garment &&
         Object.keys(this.garment).length &&
