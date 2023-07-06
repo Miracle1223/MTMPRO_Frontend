@@ -473,7 +473,7 @@
       </v-app-bar>
 
       <!-- Reload Notification -->
-      <UpdateReloadModal v-if="isMergeUpdate" ref="UpdateReloadModal" />
+      <!-- <UpdateReloadModal v-if="isMergeUpdate" ref="UpdateReloadModal" /> -->
 
       <!--Content-->
       <v-main class="white mb-5">
@@ -638,7 +638,7 @@ import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
-import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
+// import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
 
 LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(VTooltip, {
@@ -662,7 +662,7 @@ export default Vue.extend({
     BillingPrompt,
     Notifications,
     PinnedOrders,
-    UpdateReloadModal,
+    // UpdateReloadModal,
   },
   data: () => ({
     isMergeUpdate: process.env.VUE_APP_MERGE_UPDATE,
