@@ -784,6 +784,9 @@ export default {
     },
     incompleteGarments() {
       return this.garmentCards.filter((el) => {
+        if (el.garmentStatus === "locked") {
+          return false;
+        }
         const statusDesign = el.statusDesign;
         const statusMeasurement = el.statusMeasurement;
         if (
