@@ -907,7 +907,7 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
 .v-data-table>.v-data-table__wrapper>table>thead>tr>th,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
-  height: 36px !important;
+  height: 38px !important; //36px
   padding: 0 6px 8px 6px !important;
   vertical-align: bottom;
 }
@@ -970,7 +970,7 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>thead>tr>td,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td {
   font-size: 0.82rem !important;
-  height: 36px !important;
+  height: 38px !important; //36
 }
 
 //empty table text
@@ -1161,6 +1161,7 @@ nav.v-navigation-drawer {
 
 .explainer {
   font-size: 0.82rem !important;
+  line-height: 1.2rem !important;
 }
 
 //adjust position of elements in dense solo flat (search bars)

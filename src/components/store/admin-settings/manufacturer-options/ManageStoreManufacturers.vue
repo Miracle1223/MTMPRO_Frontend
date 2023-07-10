@@ -137,7 +137,7 @@ export default {
       manufacturers: null,
       headers: [
         { text: "Manufacturer", value: "name" },
-        { text: "Display Name", value: "showName" },
+        { text: "Custom Name", value: "showName" },
         { text: "Status", value: "active" },
         { value: "action", align: "right", sortable: false },
       ],
