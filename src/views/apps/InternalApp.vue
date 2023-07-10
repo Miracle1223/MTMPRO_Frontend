@@ -473,7 +473,7 @@
       </v-app-bar>
 
       <!-- Reload Notification -->
-      <!-- <UpdateReloadModal v-if="isMergeUpdate" ref="UpdateReloadModal" /> -->
+      <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
 
       <!--Content-->
       <v-main class="white mb-5">
@@ -638,7 +638,7 @@ import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
-// import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
+import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
 
 LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(VTooltip, {
@@ -662,10 +662,9 @@ export default Vue.extend({
     BillingPrompt,
     Notifications,
     PinnedOrders,
-    // UpdateReloadModal,
+    UpdateReloadModal,
   },
   data: () => ({
-    isMergeUpdate: process.env.VUE_APP_MERGE_UPDATE,
     snackbarVisible: false,
     timeout: 2800,
     snackbarColor: null,
@@ -713,6 +712,11 @@ export default Vue.extend({
         title: "Mfr Portals",
         path: "/portals",
         icon: "mdi-factory",
+      },
+      {
+        title: "Deploy",
+        path: "/deploy",
+        icon: "mdi-pen",
       },
     ],
     storeLinks: [
@@ -782,6 +786,11 @@ export default Vue.extend({
         this.createSocket();
       }
     }
+    this.getLatestAppVersion();
+    // fetch version info every hour.
+    setTimeout(() => {
+      this.getLatestAppVersion();
+    }, 3600000);
     if (this.portalId) {
       this.setPortal(await this.fetchPortal());
     }
@@ -814,6 +823,7 @@ export default Vue.extend({
       "getPinnedOrders",
       "pinOrder",
       "updateOrder",
+      "getLatestAppVersion",
     ]),
     createSocket() {
       this.$socket = getSocket(this.$auth.user.sub);
@@ -1017,6 +1027,7 @@ export default Vue.extend({
       "hasUnreadNotifications",
       "numberOfUnreadNotifications",
       "pinnedOrders",
+      "isReloadRequired",
     ]),
     routerKey() {
       if (this.$route.name === "orders-details") {
