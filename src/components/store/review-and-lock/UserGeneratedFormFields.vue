@@ -337,23 +337,32 @@
                   <span class="highlighted-field">
                     <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
                     <span>{{ item.selectedItem | selectValue }}</span>
-                    <span v-show="item.selectedItem.mfCode" class="mfCode">{{
-                      item.selectedItem | selectMfCode
-                    }}</span>
+                    <span
+                      v-show="item.selectedItem && item.selectedItem.mfCode"
+                      class="mfCode"
+                    >
+                      {{ item.selectedItem | selectMfCode }}
+                    </span>
                   </span>
                   <br />
                   <span class="locked-field">
                     <span>{{ getLastLockedField(item) | selectValue }}</span>
-                    <span v-show="item.selectedItem.mfCode" class="mfCode">{{
-                      item.selectedItem | selectMfCode
-                    }}</span>
+                    <span
+                      v-show="item.selectedItem && item.selectedItem.mfCode"
+                      class="mfCode"
+                    >
+                      {{ item.selectedItem | selectMfCode }}
+                    </span>
                   </span>
                 </template>
                 <template v-else>
                   <span>{{ item.selectedItem | selectValue }}</span>
-                  <span v-show="item.selectedItem.mfCode" class="mfCode">{{
-                    item.selectedItem | selectMfCode
-                  }}</span>
+                  <span
+                    v-show="item.selectedItem && item.selectedItem.mfCode"
+                    class="mfCode"
+                  >
+                    {{ item.selectedItem | selectMfCode }}
+                  </span>
                 </template>
               </v-list-item-content>
             </v-list-item>
