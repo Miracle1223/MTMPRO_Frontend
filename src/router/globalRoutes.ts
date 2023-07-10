@@ -95,4 +95,15 @@ export const globalRoutes = [
       resetPortalIdGuard,
     ]),
   },
+  {
+    path: "/deploy",
+    name: "manage-deploy",
+    component: () => import("@/views/global/ManageDeployHistory.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      globalAdminGuard,
+      resetStoreIdGuard,
+      resetPortalIdGuard,
+    ]),
+  },
 ];
