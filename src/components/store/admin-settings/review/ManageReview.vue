@@ -58,6 +58,7 @@
             @keydown.enter.prevent="handleEnter"
             ref="reviewerInput"
             @change="addReviewer()"
+            style="max-width: 350px"
           >
             <template v-slot:item="{ props, on, item }">
               <v-list-item v-bind="props" v-on="on">
