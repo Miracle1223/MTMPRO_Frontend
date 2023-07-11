@@ -15,8 +15,9 @@
         >
           <template v-if="$vuetify.breakpoint.smAndUp">
             <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
-              <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
-                >Order Management</v-card-text
+              <v-card-text class="pb-2 pl-0 pt-2 font-weight-bold black--text"
+                ><v-icon class="mr-2">mdi-file-document-outline</v-icon>Order
+                Management</v-card-text
               >
               <v-tab href="#manufacturers" @click="curManu = null"
                 >Manufacturers & Forms
@@ -41,7 +42,8 @@
                 ></v-tab
               >
 
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
+              <v-card-text class="pb-2 pt-8 pl-0 font-weight-bold black--text"
+                ><v-icon class="mr-2">mdi-format-list-bulleted-type</v-icon
                 >Templates</v-card-text
               >
               <v-tab href="#template">Style Templates</v-tab>
@@ -52,7 +54,7 @@
                 >Fabrics</v-card-text
               >
               <v-tab href="#fabrics" @click="curSupplier = null">
-                Suppliers
+                CMT Fabric Suppliers
               </v-tab>
               <v-tab href="#fabric_pos">
                 Purchase Orders
@@ -98,7 +100,7 @@
               </v-tab>
               <v-tab href="#users">Team Members</v-tab>
               <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-                Multi-Store
+                Store Locations
               </v-tab>
             </v-card>
           </template>
@@ -112,7 +114,7 @@
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#tryon_template">Try-on Sizes</v-tab>
             <v-tab href="#fabrics" @click="curSupplier = null">
-              Fabric Suppliers
+              CMT Fabric Suppliers
             </v-tab>
             <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
             <v-tab href="#fabric_pos">Purchase Orders</v-tab>
@@ -348,4 +350,11 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-tabs.v-tabs--vertical .v-tab {
+  padding: 11px 20px 11px 20px;
+}
+.v-tabs.v-tabs--vertical > .v-tabs-bar .v-tabs-slider {
+  // background: var(prin)
+}
+</style>
