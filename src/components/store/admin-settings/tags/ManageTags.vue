@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Tags</v-card-title>
+      <v-card-title class="headline pb-2">Tags</v-card-title>
       <v-card-text>
         Add tags in the settings below or in any client profile to quickly
         categorize, search, and sort groups of customers. Ideal for wedding

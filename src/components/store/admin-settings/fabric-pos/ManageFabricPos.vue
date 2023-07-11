@@ -52,142 +52,175 @@
             <v-icon
               v-if="isAddressMissingValue"
               class="ml-2 tab-alert"
-              color="error"
-              >mdi-alert-circle</v-icon
+              color="error lighten-1"
+              >mdi-alert-circle-outline</v-icon
             >
           </v-tab>
           <v-tab href="#supplier_emails"
-            ><v-icon class="mr-2">mdi-email-outline</v-icon> Email Recipients
+            ><v-icon class="mr-2">mdi-account-check-outline</v-icon> Email
+            Recipients
             <v-icon
               v-if="isEmailMissingValue"
               class="ml-2 tab-alert"
-              color="error"
-              >mdi-alert-circle</v-icon
+              color="error lighten-1"
+              >mdi-alert-circle-outline</v-icon
             >
           </v-tab>
           <v-tab href="#auto_sending" id="auto_sending">
             <v-icon class="mr-2">mdi-clock-star-four-points-outline</v-icon
             >Automatic Scheduling
           </v-tab>
-          <!-- <div class="v-tabs-slider" :style="{ width: sliderWidth }"></div> -->
 
-          <!-- Sending -->
-          <v-tab-item value="auto_sending" class="mb-10" :transition="false">
+          <!-- Shipping Info Table -->
+          <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
-              <v-card-title class="pb-2">Order Sending Schedule</v-card-title>
-              <v-card-text class="pt-0">
-                <div class="pb-0">
-                  Select times when fabric orders will automatically be sent
-                  from MTMPRO. If no schedule is selected, fabric orders can be
-                  sent manually from the Fabric Orders screen.
-                </div>
-                <v-form
-                  ref="form"
-                  autocomplete="off"
-                  v-model="valid"
-                  lazy-validation
+              <div class="mt-2 mb-4 mx-6">
+                <v-card-text
+                  v-if="isAddressMissingValue"
+                  class="notice-error error--text"
+                  >Please ensure that all shipping information is
+                  complete.</v-card-text
                 >
-                  <div class="pt-0 ml-n3">
-                    <v-list max-width="480">
-                      <!-- Timezone -->
-                      <div class="pt-3 pb-7 pl-0 pr-2">
-                        <v-select
-                          label="Timezone"
-                          outlined
-                          :items="timezones"
-                          item-text="timezone"
-                          item-value="value"
-                          v-model="timezone"
-                          autocomplete
-                          hide-details
-                          :menu-props="{ offsetY: true }"
-                          class="mx-2 mt-4"
-                          :rules="[rules.required]"
-                        ></v-select>
-                      </div>
-                      <!-- Day of Week Item -->
-                      <v-list-item
-                        class="d-flex align-center ml-n2"
-                        v-for="(week, i) in weeks"
-                        :key="i"
+              </div>
+              <v-card-title class="pb-2"
+                >Manufacturer Shipping Addresses</v-card-title
+              >
+              <v-card-text class="pb-7">
+                This information will appear an purchase orders sent through
+                MTMPRO. Be sure to include the manufacturer's shipping address,
+                email, or other information that needs to be incuded. Purchase
+                orders cannot be submitted if no address is provided.
+              </v-card-text>
+              <v-card-text class="pt-0 pb-8">
+                <v-data-table
+                  :headers="headers"
+                  :items="manufacturers ? manufacturers : []"
+                  :items-per-page="-1"
+                  sort-by="name"
+                  :loading="manufacturers === null"
+                  no-data-text="No manufacturer shipping info available. Please add order forms to get started."
+                  :mobile-breakpoint="200"
+                  :search="search"
+                  hide-default-footer
+                >
+                  <template v-slot:[`item.mfrName`]="{ item }">
+                    <div class="d-flex h-100 align-start pt-1">
+                      {{ item.name }}
+                    </div>
+                  </template>
+                  <template v-slot:[`item.shippingAddress`]="{ item }">
+                    <div
+                      class="show-note"
+                      v-if="item.shippingAddress"
+                      v-html="item.shippingAddress"
+                    ></div>
+                    <div v-else class="d-flex flex-row align-center">
+                      <v-icon class="mr-2" color="error"
+                        >mdi-alert-circle</v-icon
+                      >No address
+                    </div>
+                  </template>
+                  <template v-slot:[`item.action`]="{ item }">
+                    <div class="d-flex h-100 align-start justify-end">
+                      <v-btn
+                        small
+                        elevation="1"
+                        id="manage-manufacturer-displayName"
+                        @click="editShippingAddress(item)"
                       >
-                        <v-list-item-content class="py-0">
-                          <v-switch
-                            inset
-                            dense
-                            class="my-1 pa-0 mr-n2 ml-1"
-                            hide-details
-                            v-model="week.enabled"
-                            color="primary darken-1"
-                          ></v-switch>
-                          {{ week.day }}
-                        </v-list-item-content>
-                        <v-list-item-content class="d-flex align-center py-0">
-                          <!-- Time -->
-                          <v-select
-                            v-if="week.enabled"
-                            outlined
-                            :items="times"
-                            item-text="time"
-                            item-value="value"
-                            v-model="week.time"
-                            autocomplete
-                            placeholder="Select Time"
-                            hide-details
-                            dense
-                            :menu-props="{ offsetY: true }"
-                            :rules="[rules.required]"
-                            :disabled="!week.enabled"
-                          ></v-select>
-                          <v-select
-                            v-else
-                            outlined
-                            :items="times"
-                            item-text="time"
-                            item-value="value"
-                            v-model="week.time"
-                            autocomplete
-                            placeholder="Select Time"
-                            hide-details
-                            dense
-                            clearable
-                            :menu-props="{ offsetY: true }"
-                            :disabled="!week.enabled"
-                          ></v-select>
-                        </v-list-item-content>
-                        <v-list-item-content
-                          class="d-flex align-center py-0 am-dropdown ml-2"
-                        >
-                          <!-- AM/PM Dropdown -->
-                          <v-select
-                            outlined
-                            :items="am_pm"
-                            item-text="text"
-                            item-value="value"
-                            v-model="weeks[i].am"
-                            autocomplete
-                            placeholder=""
-                            hide-details
-                            dense
-                            :menu-props="{ offsetY: true }"
-                            :disabled="!week.enabled"
-                          ></v-select>
-                        </v-list-item-content>
-                      </v-list-item>
-                    </v-list>
-                  </div>
-                  <div class="mt-4 mb-8">
-                    <v-btn depressed @click="saveSchedule()">
-                      Save Schedule
-                    </v-btn>
-                  </div>
-                </v-form>
-              </v-card-text></v-card
-            >
+                        <v-icon size="14" left>mdi-pencil</v-icon>
+                        Edit
+                      </v-btn>
+                    </div>
+                  </template>
+                </v-data-table>
+              </v-card-text>
+              <v-divider></v-divider>
+
+              <!-- Special Shipping Address -->
+              <v-card-title class="pt-8 pb-2"
+                >Special Shipping Address</v-card-title
+              ><v-card-text>
+                <div>
+                  Special shipping addresses can be added for fabric suppliers
+                  that ship their fabrics to a unique destination. For example,
+                  a fabric supplier may ship to a shipping hub in Hong Kong
+                  before forwarding the shipment to a manufacturer in mainland
+                  China. Addresses added here will override any of the general
+                  shipping addresses above.
+                </div>
+
+                <v-btn
+                  elevation="1"
+                  @click="$refs.addSpecialShippingAddressModal.open()"
+                  class="mt-8 mb-5"
+                >
+                  <v-icon size="17" left>mdi-plus</v-icon>
+                  Add Address
+                </v-btn>
+
+                <v-data-table
+                  :headers="headers1"
+                  :items="fabricShippings ? fabricShippings : []"
+                  :items-per-page="-1"
+                  sort-by="name"
+                  :loading="fabricShippings === null"
+                  no-data-text="No manufacturer shipping info available. Please add order forms to get started."
+                  :mobile-breakpoint="200"
+                  :search="search"
+                  hide-default-footer
+                >
+                  <template v-slot:[`item.mfrName`]="{ item }">
+                    <div class="d-flex h-100 align-start pt-1">
+                      {{ item.manu && item.manu.name }}
+                    </div>
+                  </template>
+                  <template v-slot:[`item.fabricSourceName`]="{ item }">
+                    <div class="d-flex h-100 align-start pt-1">
+                      {{ item.fabricSource && item.fabricSource.name }}
+                    </div>
+                  </template>
+                  <template v-slot:[`item.shippingAddress`]="{ item }">
+                    <div class="show-note" v-html="item.shippingAddress"></div>
+                  </template>
+                  <template v-slot:[`item.action`]="{ item }">
+                    <div class="d-flex h-100 align-start justify-end">
+                      <v-btn
+                        small
+                        elevation="1"
+                        id="manage-manufacturer-displayName"
+                        @click="editSpecialShippingAddress(item)"
+                        class="mr-2"
+                      >
+                        <v-icon size="14" left>mdi-pencil</v-icon>
+                        Edit
+                      </v-btn>
+                      <v-btn
+                        small
+                        @click="showDeleteSpecialShipping(item)"
+                        color="error"
+                        icon
+                      >
+                        <v-icon size="15">mdi-trash-can-outline</v-icon>
+                      </v-btn>
+                    </div>
+                  </template>
+                </v-data-table>
+              </v-card-text>
+            </v-card>
           </v-tab-item>
+
           <!--  Emails -->
           <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
             <v-card flat>
+              <div class="mt-2 mb-4 mx-6">
+                <v-card-text
+                  v-if="isEmailMissingValue"
+                  class="notice-error error--text"
+                  >Please ensure that each supplier has at least one email
+                  recipient.</v-card-text
+                >
+              </div>
               <v-card-title class="pb-2">Email Recipients</v-card-title>
               <v-card-text class="pt-0 pb-14">
                 <div class="pb-6">
@@ -354,149 +387,120 @@
               </v-card-text>
             </v-card>
           </v-tab-item>
-          <!-- Shipping Info Table -->
-          <v-tab-item value="shipping_info" class="mb-10" :transition="false">
+
+          <!-- Auto Schedule -->
+          <v-tab-item value="auto_sending" class="mb-10" :transition="false">
             <v-card flat>
-              <v-card-title class="pb-2"
-                >Manufacturer Shipping Addresses</v-card-title
-              >
-              <v-card-text class="pb-7">
-                This information will appear an purchase orders sent through
-                MTMPRO. Be sure to include the manufacturer's shipping address,
-                email, or other information that needs to be incuded. Purchase
-                orders cannot be submitted if no address is provided.
-              </v-card-text>
-              <v-card-text class="pt-0 pb-8">
-                <v-data-table
-                  :headers="headers"
-                  :items="manufacturers ? manufacturers : []"
-                  :items-per-page="-1"
-                  sort-by="name"
-                  :loading="manufacturers === null"
-                  no-data-text="No manufacturer shipping info available. Please add order forms to get started."
-                  :mobile-breakpoint="200"
-                  :search="search"
-                  hide-default-footer
+              <v-card-title class="pb-2">Order Sending Schedule</v-card-title>
+              <v-card-text class="pt-0">
+                <div class="pb-0">
+                  Select times when fabric orders will automatically be sent
+                  from MTMPRO. If no schedule is selected, fabric orders can be
+                  sent manually from the Fabric Orders screen.
+                </div>
+                <v-form
+                  ref="form"
+                  autocomplete="off"
+                  v-model="valid"
+                  lazy-validation
                 >
-                  <template v-slot:[`item.mfrName`]="{ item }">
-                    <div class="d-flex h-100 align-start pt-1">
-                      {{ item.name }}
-                    </div>
-                  </template>
-                  <template v-slot:[`item.shippingAddress`]="{ item }">
-                    <div
-                      class="show-note"
-                      v-if="item.shippingAddress"
-                      v-html="item.shippingAddress"
-                    ></div>
-                    <div v-else class="d-flex flex-row align-center">
-                      <v-icon class="mr-2" color="error"
-                        >mdi-alert-circle</v-icon
-                      >No address
-                    </div>
-                  </template>
-                  <template v-slot:[`item.action`]="{ item }">
-                    <div class="d-flex h-100 align-start justify-end">
-                      <!-- <v-btn
-                        v-if="!item.shippingAddress"
-                        small
-                        elevation="1"
-                        id="manage-manufacturer-displayName"
-                        @click="editShippingAddress(item)"
+                  <div class="pt-0 ml-n3">
+                    <v-list max-width="480">
+                      <!-- Timezone -->
+                      <div class="pt-3 pb-7 pl-0 pr-2">
+                        <v-select
+                          label="Timezone"
+                          outlined
+                          :items="timezones"
+                          item-text="timezone"
+                          item-value="value"
+                          v-model="timezone"
+                          autocomplete
+                          hide-details
+                          :menu-props="{ offsetY: true }"
+                          class="mx-2 mt-4"
+                          :rules="[rules.required]"
+                        ></v-select>
+                      </div>
+                      <!-- Day of Week Item -->
+                      <v-list-item
+                        class="d-flex align-center ml-n2"
+                        v-for="(week, i) in weeks"
+                        :key="i"
                       >
-                        <v-icon size="17" left>mdi-plus</v-icon>
-                        Add
-                      </v-btn> -->
-                      <v-btn
-                        small
-                        elevation="1"
-                        id="manage-manufacturer-displayName"
-                        @click="editShippingAddress(item)"
-                      >
-                        <v-icon size="14" left>mdi-pencil</v-icon>
-                        Edit
-                      </v-btn>
-                    </div>
-                  </template>
-                </v-data-table>
-              </v-card-text>
-              <v-divider></v-divider>
-              <!-- Special Shipping Address -->
-              <v-card-title class="pt-8 pb-2"
-                >Special Shipping Address</v-card-title
-              ><v-card-text>
-                <div>
-                  Special shipping addresses can be added for fabric suppliers
-                  that ship their fabrics to a unique destination. For example,
-                  a fabric supplier may ship to a shipping hub in Hong Kong
-                  before forwarding the shipment to a manufacturer in mainland
-                  China. Addresses added here will override any of the general
-                  shipping addresses above.
-                </div>
-                <div class="mt-6 mb-5">
-                  <v-btn
-                    depressed
-                    color="primary"
-                    @click="$refs.addSpecialShippingAddressModal.open()"
-                  >
-                    <v-icon size="17" left>mdi-plus</v-icon>
-                    Add Address
-                  </v-btn>
-                </div>
-                <div>
-                  <v-data-table
-                    :headers="headers1"
-                    :items="fabricShippings ? fabricShippings : []"
-                    :items-per-page="-1"
-                    sort-by="name"
-                    :loading="fabricShippings === null"
-                    no-data-text="No manufacturer shipping info available. Please add order forms to get started."
-                    :mobile-breakpoint="200"
-                    :search="search"
-                    hide-default-footer
-                  >
-                    <template v-slot:[`item.mfrName`]="{ item }">
-                      <div class="d-flex h-100 align-start pt-1">
-                        {{ item.manu && item.manu.name }}
-                      </div>
-                    </template>
-                    <template v-slot:[`item.fabricSourceName`]="{ item }">
-                      <div class="d-flex h-100 align-start pt-1">
-                        {{ item.fabricSource && item.fabricSource.name }}
-                      </div>
-                    </template>
-                    <template v-slot:[`item.shippingAddress`]="{ item }">
-                      <div
-                        class="show-note"
-                        v-html="item.shippingAddress"
-                      ></div>
-                    </template>
-                    <template v-slot:[`item.action`]="{ item }">
-                      <div class="d-flex h-100 align-start justify-end">
-                        <v-btn
-                          small
-                          elevation="1"
-                          id="manage-manufacturer-displayName"
-                          @click="editSpecialShippingAddress(item)"
-                          class="mr-2"
+                        <v-list-item-content class="py-0">
+                          <v-switch
+                            inset
+                            dense
+                            class="my-1 pa-0 mr-n2 ml-1"
+                            hide-details
+                            v-model="week.enabled"
+                            color="primary darken-1"
+                          ></v-switch>
+                          {{ week.day }}
+                        </v-list-item-content>
+                        <v-list-item-content class="d-flex align-center py-0">
+                          <!-- Time -->
+                          <v-select
+                            v-if="week.enabled"
+                            outlined
+                            :items="times"
+                            item-text="time"
+                            item-value="value"
+                            v-model="week.time"
+                            autocomplete
+                            placeholder="Select Time"
+                            hide-details
+                            dense
+                            :menu-props="{ offsetY: true }"
+                            :rules="[rules.required]"
+                            :disabled="!week.enabled"
+                          ></v-select>
+                          <v-select
+                            v-else
+                            outlined
+                            :items="times"
+                            item-text="time"
+                            item-value="value"
+                            v-model="week.time"
+                            autocomplete
+                            placeholder="Select Time"
+                            hide-details
+                            dense
+                            clearable
+                            :menu-props="{ offsetY: true }"
+                            :disabled="!week.enabled"
+                          ></v-select>
+                        </v-list-item-content>
+                        <v-list-item-content
+                          class="d-flex align-center py-0 am-dropdown ml-2"
                         >
-                          <v-icon size="14" left>mdi-pencil</v-icon>
-                          Edit
-                        </v-btn>
-                        <v-btn
-                          small
-                          @click="showDeleteSpecialShipping(item)"
-                          color="error"
-                          icon
-                        >
-                          <v-icon size="15">mdi-trash-can-outline</v-icon>
-                        </v-btn>
-                      </div>
-                    </template>
-                  </v-data-table>
-                </div>
-              </v-card-text>
-            </v-card>
+                          <!-- AM/PM Dropdown -->
+                          <v-select
+                            outlined
+                            :items="am_pm"
+                            item-text="text"
+                            item-value="value"
+                            v-model="weeks[i].am"
+                            autocomplete
+                            placeholder=""
+                            hide-details
+                            dense
+                            :menu-props="{ offsetY: true }"
+                            :disabled="!week.enabled"
+                          ></v-select>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list>
+                  </div>
+                  <div class="mt-4 mb-8">
+                    <v-btn depressed @click="saveSchedule()">
+                      Save Schedule
+                    </v-btn>
+                  </div>
+                </v-form>
+              </v-card-text></v-card
+            >
           </v-tab-item>
         </v-tabs>
       </v-card>

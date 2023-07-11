@@ -40,7 +40,7 @@
                 @click="openEMModal([item], 'item')"
                 class="float-right"
               >
-                <v-icon size="15" left>mdi-pencil</v-icon>
+                <v-icon size="14" left>mdi-pencil</v-icon>
                 Edit
               </v-btn>
             </template>

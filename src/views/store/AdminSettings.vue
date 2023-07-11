@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <!-- <v-container class="with-help-bar"> -->
-    <v-card flat>
+    <v-card flat class="pt-2">
       <v-card-text
         class="py-0"
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
@@ -10,6 +10,7 @@
           v-model="tab"
           ref="tabs"
           :vertical="$vuetify.breakpoint.smAndUp"
+          :class="$vuetify.breakpoint.mdAndUp ? 'gap' : ''"
           color="#444"
           :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
         >
@@ -52,7 +53,7 @@
                 >Fabrics</v-card-text
               >
               <v-tab href="#fabrics" @click="curSupplier = null">
-                Suppliers
+                CMT Fabric Suppliers
               </v-tab>
               <v-tab href="#fabric_pos">
                 Purchase Orders
@@ -66,8 +67,8 @@
                 <v-icon
                   class="d-flex ml-auto"
                   v-else-if="isPOEnabled && missingFabricPosInfo"
-                  color="error"
-                  >mdi-alert-circle</v-icon
+                  color="error lighten-1"
+                  >mdi-alert-circle-outline</v-icon
                 >
               </v-tab>
               <v-tab href="#fabric_quantities">Default Lengths </v-tab>
@@ -98,7 +99,7 @@
               </v-tab>
               <v-tab href="#users">Team Members</v-tab>
               <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-                Multi-Store
+                Store Locations
               </v-tab>
             </v-card>
           </template>
@@ -112,7 +113,7 @@
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#tryon_template">Try-on Sizes</v-tab>
             <v-tab href="#fabrics" @click="curSupplier = null">
-              Fabric Suppliers
+              CMT Fabric Suppliers
             </v-tab>
             <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
             <v-tab href="#fabric_pos">Purchase Orders</v-tab>
@@ -130,7 +131,7 @@
             </v-tab>
             <v-tab href="#review">Review Process</v-tab>
           </template>
-          <v-tabs-items :value="tab">
+          <v-tabs-items :value="tab" class="pt-1">
             <v-tab-item value="email" class="mb-10" :transition="false">
               <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
             </v-tab-item>
@@ -348,4 +349,11 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-tabs.v-tabs--vertical .v-tab {
+  padding: 11px 20px 11px 20px;
+}
+.v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
+  margin-right: 16px;
+}
+</style>

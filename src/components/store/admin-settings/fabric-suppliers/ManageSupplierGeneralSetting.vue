@@ -1,30 +1,25 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Fabric Suppliers</v-card-title>
-      <v-card-text class="pb-5 pt-0">
-        <div class="pb-7">
-          Add your preferred mills or distributors to be selected when ordering
-          garments. Fabrics can be ordered automatically with
-          <router-link to="?tab=fabric_pos" class="hover-link"
-            >Purchase Orders</router-link
-          >.
-        </div>
-        <div :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''">
-          <v-btn
-            color="primary"
-            id="new-form"
-            @click="$refs.chooseModal.open()"
-            :block="$vuetify.breakpoint.xs"
-            :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
-            elevation="0"
-          >
-            <v-icon left size="17" dark>mdi-plus</v-icon>Add Supplier
-          </v-btn>
-        </div>
+      <v-card-title class="headline pb-2">CMT Fabric Suppliers</v-card-title>
+      <v-card-text>
+        Add your preferred mills or distributors to be selected when creating
+        new garments. Fabrics can be ordered using
+        <router-link to="?tab=fabric_pos" class="hover-link"
+          >Purchase Orders</router-link
+        >.
       </v-card-text>
-
-      <v-card-text class="pt-0">
+      <v-card-text class="pt-3">
+        <v-btn
+          id="new-form"
+          @click="$refs.chooseModal.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
+          elevation="1"
+          class="mb-5"
+        >
+          <v-icon left size="17" dark>mdi-plus</v-icon>Add Supplier
+        </v-btn>
         <v-data-table
           :headers="headers"
           :items="fabricSources ? fabricSources : []"
