@@ -76,6 +76,10 @@ html {
   will-change: auto;
 }
 
+.container {
+  padding-top: 20px;
+}
+
 //container overwrites vuetify.css
 @media (min-width: 960px) {
   .container:not(.container--fluid) {
@@ -625,6 +629,7 @@ nav.v-navigation-drawer {
       // color: #333 !important;
       // color: var(--v-primary-base) !important;
       color: #444 !important;
+      // background: linear-gradient(0deg, rgba(250, 250, 250, 1) 0%, rgba(255, 255, 255, 1) 100%) !important;
 
       >.theme--light.v-icon {
         // color: var(--v-primary-base) !important;
@@ -633,7 +638,7 @@ nav.v-navigation-drawer {
       }
 
       &:before {
-        opacity: .04 !important;
+        opacity: .03 !important;
       }
     }
 
@@ -957,10 +962,6 @@ nav.v-navigation-drawer {
   height: 3px !important;
 }
 
-
-
-
-
 //pagination icon size
 // .v-data-footer__icons-before .v-data-footer,
 // .v-data-footer__icons-after .v-data-footer {
@@ -974,7 +975,7 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>thead>tr>td,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td {
   font-size: 0.82rem !important;
-  height: 38px !important; //36
+  height: 40px !important; //36
 }
 
 //empty table text

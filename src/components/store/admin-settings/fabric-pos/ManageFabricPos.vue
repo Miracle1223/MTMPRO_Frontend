@@ -74,12 +74,14 @@
           <!-- Shipping Info Table -->
           <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
-              <v-card-text
-                v-if="isAddressMissingValue"
-                class="notice-error notice--text mt-2 mb-4 mx-6"
-                >Please ensure that all shipping information is
-                complete.</v-card-text
-              >
+              <div class="mt-2 mb-4 mx-6">
+                <v-card-text
+                  v-if="isAddressMissingValue"
+                  class="notice-error error--text"
+                  >Please ensure that all shipping information is
+                  complete.</v-card-text
+                >
+              </div>
               <v-card-title class="pb-2"
                 >Manufacturer Shipping Addresses</v-card-title
               >
@@ -216,12 +218,14 @@
           <!--  Emails -->
           <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
             <v-card flat>
-              <v-card-text
-                v-if="isEmailMissingValue"
-                class="notice-error notice--text mt-2 mb-4 mx-6"
-                >Please ensure that each supplier has at least one email
-                recipient.</v-card-text
-              >
+              <div class="mt-2 mb-4 mx-6">
+                <v-card-text
+                  v-if="isEmailMissingValue"
+                  class="notice-error error--text"
+                  >Please ensure that each supplier has at least one email
+                  recipient.</v-card-text
+                >
+              </div>
               <v-card-title class="pb-2">Email Recipients</v-card-title>
               <v-card-text class="pt-0 pb-14">
                 <div class="pb-6">

@@ -1,6 +1,5 @@
 <template>
   <v-card ref="options" flat>
-    <!-- <v-divider></v-divider> -->
     <v-row>
       <v-col class="col-md-5">
         <v-card-title class="pt-6 pb-2">Active Status</v-card-title>
@@ -23,22 +22,6 @@
         </v-card-text>
       </v-col>
     </v-row>
-    <!-- <v-card-title class="pt-6">Active Status</v-card-title>
-    <v-card-text class="pb-10">
-      <div>
-        An Active status will display the manufacturer when creating new orders.
-      </div>
-      <v-switch
-        v-model="active"
-        @click="updateManufacturerShow"
-        dense
-        inset
-        color="success"
-        :label="active ? 'Active' : 'Inactive'"
-        class="pt-0"
-        hide-details
-      ></v-switch>
-    </v-card-text> -->
     <v-divider class="ml-6"></v-divider>
     <v-row class="pt-5 pb-7">
       <v-col class="col-md-5">
@@ -135,14 +118,13 @@
       </v-col>
     </v-row>
     <v-divider class="ml-6"></v-divider>
-    <!-- Conversion Options -->
+    <!-- Measurement Unit Conversion -->
     <v-row class="pt-5 pb-7">
       <v-col class="col-md-5">
         <v-card-title class="pb-2">Units and Conversion</v-card-title>
         <v-card-text class="pt-0 pb-8">
           When creating orders, measurements can be entered as imperial units,
           and automatically converted to metric units, or vice versa.
-          <a>Learn more</a>
           <div class="mt-8">
             <v-icon
               size="30"
