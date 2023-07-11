@@ -108,30 +108,30 @@
           </v-data-table>
         </v-card>
       </v-card-text>
-      <add-reviewer-modal
+      <!-- <add-reviewer-modal
         ref="reviewerModal"
         :users="filteredUsers"
         @added="getReviewers"
-      ></add-reviewer-modal>
-      <dialog-delete-item
+      ></add-reviewer-modal> -->
+      <!-- <dialog-delete-item
         :item="'reviewer'"
         :isLoading="loadingRemove"
         @remove="doRemoveReviewer()"
         ref="removeModal"
-      />
+      /> -->
     </v-card>
   </div>
 </template>
 
 <script>
 import { mapGetters, mapActions } from "vuex";
-import AddReviewerModal from "@/components/store/admin-settings/review/AddReviewerModal";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+// import AddReviewerModal from "@/components/store/admin-settings/review/AddReviewerModal";
+// import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 
 export default {
   components: {
-    AddReviewerModal,
-    DialogDeleteItem,
+    // AddReviewerModal,
+    // DialogDeleteItem,
   },
   data() {
     return {
@@ -313,7 +313,8 @@ export default {
     },
     handleRemoveReviewer(reviewer) {
       this.curReviewer = reviewer;
-      this.$refs.removeModal.open();
+      this.doRemoveReviewer();
+      // this.$refs.removeModal.open();
     },
     async doRemoveReviewer() {
       const vm = this;
@@ -325,6 +326,11 @@ export default {
         await vm.$http.delete(
           `/stores/reviewer/${vm.storeId}/${vm.curReviewer.id}`
         );
+        const obj = {
+          message: "Reviewer deleted",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -333,7 +339,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.loadingRemove = false;
-      vm.$refs.removeModal.cancel();
+      // vm.$refs.removeModal.cancel();
       await vm.getReviewers();
     },
   },
