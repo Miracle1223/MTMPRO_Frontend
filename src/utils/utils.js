@@ -1,5 +1,3 @@
-import moment from "moment";
-
 const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 
