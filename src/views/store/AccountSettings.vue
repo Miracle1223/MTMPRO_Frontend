@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container v-if="$auth.isGlobalAdmin || $auth.isStoreOwner">
     <!-- <v-container class="with-help-bar"> -->
     <v-card flat class="pt-2">
       <v-card-text
@@ -19,87 +19,16 @@
               <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
                 >Order Management</v-card-text
               >
-              <v-tab href="#manufacturers" @click="curManu = null"
-                >Manufacturers & Forms
-              </v-tab>
-              <v-tab href="#linked_measurements" class="text-left">
-                Connected Measurements
-                <v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isLinkedEnabled"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                >
-              </v-tab>
-              <v-tab href="#alterations"
-                >Alterations<v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isAltsEnabled"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                ></v-tab
-              >
 
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >Templates</v-card-text
-              >
-              <v-tab href="#template">Style Templates</v-tab>
-              <v-tab href="#measurement_template">Measurement Templates</v-tab>
-              <v-tab href="#tryon_template">Try-on Sizes</v-tab>
-
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >Fabrics</v-card-text
-              >
-              <v-tab href="#fabrics" @click="curSupplier = null">
-                CMT Fabric Suppliers
+              <v-tab href="#users">Team Members</v-tab>
+              <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
+                Store Locations
               </v-tab>
-              <v-tab href="#fabric_pos">
-                Purchase Orders
-                <v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isPOEnabled"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                >
-                <v-icon
-                  class="d-flex ml-auto"
-                  v-else-if="isPOEnabled && missingFabricPosInfo"
-                  color="error lighten-1"
-                  >mdi-alert-circle-outline</v-icon
-                >
-              </v-tab>
-              <v-tab href="#fabric_quantities">Default Lengths </v-tab>
-
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >Workflow</v-card-text
-              >
-              <v-tab href="#status">Garment Status</v-tab>
-              <v-tab href="#review">
-                Review Process
-                <v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isReviewProcess"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                >
-              </v-tab>
-              <v-tab href="#tags">Customer Tags</v-tab>
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >Account Management</v-card-text
-              >
               <v-tab
                 href="#account_options"
                 v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
               >
-                Account Options
-              </v-tab>
-              <v-tab href="#users">Team Members</v-tab>
-              <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-                Store Locations
+                App Branding
               </v-tab>
             </v-card>
           </template>
