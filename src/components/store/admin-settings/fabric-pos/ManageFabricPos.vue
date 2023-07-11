@@ -149,68 +149,63 @@
                   China. Addresses added here will override any of the general
                   shipping addresses above.
                 </div>
-                <div class="mt-6 mb-5">
-                  <v-btn
-                    depressed
-                    color="primary"
-                    @click="$refs.addSpecialShippingAddressModal.open()"
-                  >
-                    <v-icon size="17" left>mdi-plus</v-icon>
-                    Add Address
-                  </v-btn>
-                </div>
-                <div>
-                  <v-data-table
-                    :headers="headers1"
-                    :items="fabricShippings ? fabricShippings : []"
-                    :items-per-page="-1"
-                    sort-by="name"
-                    :loading="fabricShippings === null"
-                    no-data-text="No manufacturer shipping info available. Please add order forms to get started."
-                    :mobile-breakpoint="200"
-                    :search="search"
-                    hide-default-footer
-                  >
-                    <template v-slot:[`item.mfrName`]="{ item }">
-                      <div class="d-flex h-100 align-start pt-1">
-                        {{ item.manu && item.manu.name }}
-                      </div>
-                    </template>
-                    <template v-slot:[`item.fabricSourceName`]="{ item }">
-                      <div class="d-flex h-100 align-start pt-1">
-                        {{ item.fabricSource && item.fabricSource.name }}
-                      </div>
-                    </template>
-                    <template v-slot:[`item.shippingAddress`]="{ item }">
-                      <div
-                        class="show-note"
-                        v-html="item.shippingAddress"
-                      ></div>
-                    </template>
-                    <template v-slot:[`item.action`]="{ item }">
-                      <div class="d-flex h-100 align-start justify-end">
-                        <v-btn
-                          small
-                          elevation="1"
-                          id="manage-manufacturer-displayName"
-                          @click="editSpecialShippingAddress(item)"
-                          class="mr-2"
-                        >
-                          <v-icon size="14" left>mdi-pencil</v-icon>
-                          Edit
-                        </v-btn>
-                        <v-btn
-                          small
-                          @click="showDeleteSpecialShipping(item)"
-                          color="error"
-                          icon
-                        >
-                          <v-icon size="15">mdi-trash-can-outline</v-icon>
-                        </v-btn>
-                      </div>
-                    </template>
-                  </v-data-table>
-                </div>
+
+                <v-btn
+                  elevation="1"
+                  @click="$refs.addSpecialShippingAddressModal.open()"
+                  class="mt-8 mb-5"
+                >
+                  <v-icon size="17" left>mdi-plus</v-icon>
+                  Add Address
+                </v-btn>
+
+                <v-data-table
+                  :headers="headers1"
+                  :items="fabricShippings ? fabricShippings : []"
+                  :items-per-page="-1"
+                  sort-by="name"
+                  :loading="fabricShippings === null"
+                  no-data-text="No manufacturer shipping info available. Please add order forms to get started."
+                  :mobile-breakpoint="200"
+                  :search="search"
+                  hide-default-footer
+                >
+                  <template v-slot:[`item.mfrName`]="{ item }">
+                    <div class="d-flex h-100 align-start pt-1">
+                      {{ item.manu && item.manu.name }}
+                    </div>
+                  </template>
+                  <template v-slot:[`item.fabricSourceName`]="{ item }">
+                    <div class="d-flex h-100 align-start pt-1">
+                      {{ item.fabricSource && item.fabricSource.name }}
+                    </div>
+                  </template>
+                  <template v-slot:[`item.shippingAddress`]="{ item }">
+                    <div class="show-note" v-html="item.shippingAddress"></div>
+                  </template>
+                  <template v-slot:[`item.action`]="{ item }">
+                    <div class="d-flex h-100 align-start justify-end">
+                      <v-btn
+                        small
+                        elevation="1"
+                        id="manage-manufacturer-displayName"
+                        @click="editSpecialShippingAddress(item)"
+                        class="mr-2"
+                      >
+                        <v-icon size="14" left>mdi-pencil</v-icon>
+                        Edit
+                      </v-btn>
+                      <v-btn
+                        small
+                        @click="showDeleteSpecialShipping(item)"
+                        color="error"
+                        icon
+                      >
+                        <v-icon size="15">mdi-trash-can-outline</v-icon>
+                      </v-btn>
+                    </div>
+                  </template>
+                </v-data-table>
               </v-card-text>
             </v-card>
           </v-tab-item>

@@ -17,19 +17,20 @@
             placeholder="Select user"
             v-model="userId"
             outlined
-            dense
             @keydown.enter.prevent="handleEnter"
             ref="reviewerInput"
           >
             <template v-slot:item="{ props, on, item }">
               <v-list-item v-bind="props" v-on="on">
-                <v-list-item-icon>
+                <v-list-item-icon class="mr-4 my-2">
                   <v-avatar size="24">
                     <img :src="item.avatar" />
                   </v-avatar>
                 </v-list-item-icon>
                 <v-list-item-title>{{ item.name }}</v-list-item-title>
-                <v-list-item-subtitle>{{ item.type }}</v-list-item-subtitle>
+                <v-list-item-subtitle class="text-right pr-4">{{
+                  item.type
+                }}</v-list-item-subtitle>
               </v-list-item>
             </template>
           </v-autocomplete>
