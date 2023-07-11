@@ -899,7 +899,7 @@ nav.v-navigation-drawer {
 .v-data-table tr.v-data-table__progress>th.column {
   height: 0px !important;
   padding: 0px !important;
-  position: inherit;
+  position: relative;
 
   .v-progress-linear {
     height: 2px !important;
