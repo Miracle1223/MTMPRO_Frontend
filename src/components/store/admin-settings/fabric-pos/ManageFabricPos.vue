@@ -57,7 +57,8 @@
             >
           </v-tab>
           <v-tab href="#supplier_emails"
-            ><v-icon class="mr-2">mdi-email-outline</v-icon> Email Recipients
+            ><v-icon class="mr-2">mdi-account-check-outline</v-icon> Email
+            Recipients
             <v-icon
               v-if="isEmailMissingValue"
               class="ml-2 tab-alert"

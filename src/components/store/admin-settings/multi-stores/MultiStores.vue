@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Multi-Store</v-card-title>
+    <v-card-title class="headline pb-2">Multi-Store</v-card-title>
     <!-- <v-card-text>Manage multi-stores.</v-card-text> -->
     <v-card-title>Store Locations</v-card-title>
     <v-card-text

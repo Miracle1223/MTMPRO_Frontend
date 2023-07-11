@@ -1,26 +1,18 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Manufacturers</v-card-title>
-    <v-card-text class="pb-3">
+    <v-card-title class="headline pb-2">Manufacturers</v-card-title>
+    <v-card-text>
       Manage all of your manufacturer settings and order forms.
     </v-card-text>
     <v-card-text class="pt-3">
-      <!-- @click="$refs.createModal.open()" -->
       <v-btn
-        color="primary"
+        elevation="1"
         id="new-form"
         @click="$refs.createModal.open()"
         :block="$vuetify.breakpoint.xs"
-        :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
-        elevation="0"
       >
         <v-icon left size="17" dark>mdi-plus</v-icon>Add Manufacturer
       </v-btn>
-
-      <!-- <div class="my-8 font-weight-bold">
-        {{ activeManu }}/{{ totalManu }} manufacturers are active
-      </div> -->
-
       <v-data-table
         :headers="headers"
         :items="manufacturers ? manufacturers : []"
@@ -55,7 +47,7 @@
                 small
                 text
                 id="edit-forms"
-                v-if="!item.hasManagedForms"
+                v-if="!item.hasManagedForms && $vuetify.breakpoint.mdAndUp"
                 class="mr-2"
                 @click="searchGarmentType = ''"
               >
@@ -329,21 +321,6 @@ export default {
   },
   computed: {
     ...mapGetters({ storeId: "storeId" }),
-    activeManu() {
-      if (!this.manufacturers) {
-        return 0;
-      }
-
-      return this.manufacturers.reduce((sum, manu) => {
-        if (manu.active) {
-          return sum + 1;
-        }
-        return sum;
-      }, 0);
-    },
-    totalManu() {
-      return this.manufacturers ? this.manufacturers.length : 0;
-    },
   },
 };
 </script>

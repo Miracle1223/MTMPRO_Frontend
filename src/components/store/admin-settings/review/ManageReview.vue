@@ -13,7 +13,7 @@
       </v-card-text>
     </v-card>
     <v-card flat :disabled="!isReviewProcess">
-      <v-card-title class="headline pb-4">Review Process</v-card-title>
+      <v-card-title class="headline pb-2">Review Process</v-card-title>
       <v-card-text class="pb-3">
         The review process adds a button on the order screen labled 'Mark for
         Review', which allows users to place selected garments in a 'Ready for

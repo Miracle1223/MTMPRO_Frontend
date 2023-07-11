@@ -712,12 +712,16 @@ nav.v-navigation-drawer {
       padding: 12px 20px 12px 20px;
       justify-content: left;
       // min-width: 250px;
-      // border-bottom-right-radius: 5px;
-      // border-top-right-radius: 5px;
+      border-bottom-right-radius: $tab-border-radius;
+      border-top-right-radius: $tab-border-radius;
+
       // &::before {
       // border-bottom-right-radius: 5px;
       // border-top-right-radius: 5px;
       // }
+      &:before {
+        border-radius: $tab-border-radius;
+      }
     }
   }
 }
@@ -907,7 +911,7 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
 .v-data-table>.v-data-table__wrapper>table>thead>tr>th,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
-  height: 38px !important; //36px
+  height: 40px !important; //36px
   padding: 0 6px 8px 6px !important;
   vertical-align: bottom;
 }

@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Default Lengths</v-card-title>
+      <v-card-title class="headline pb-2">Default Lengths</v-card-title>
 
       <!-- <v-card-text>
         Manage fabric stuff!

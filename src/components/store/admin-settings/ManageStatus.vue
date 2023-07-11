@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Garment Statuses</v-card-title>
+    <v-card-title class="headline pb-2">Garment Statuses</v-card-title>
     <v-card-text class="pb-3">
       Every garment in MTMPRO can be managed using statuses, which indicate
       where the garment is in the production cycle. Some statuses have

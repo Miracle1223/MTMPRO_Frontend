@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <!-- <v-container class="with-help-bar"> -->
-    <v-card flat>
+    <v-card flat class="pt-2">
       <v-card-text
         class="py-0"
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
@@ -10,14 +10,14 @@
           v-model="tab"
           ref="tabs"
           :vertical="$vuetify.breakpoint.smAndUp"
+          :class="$vuetify.breakpoint.mdAndUp ? 'gap' : ''"
           color="#444"
           :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
         >
           <template v-if="$vuetify.breakpoint.smAndUp">
             <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
-              <v-card-text class="pb-2 pl-0 pt-2 font-weight-bold black--text"
-                ><v-icon class="mr-2">mdi-file-document-outline</v-icon>Order
-                Management</v-card-text
+              <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
+                >Order Management</v-card-text
               >
               <v-tab href="#manufacturers" @click="curManu = null"
                 >Manufacturers & Forms
@@ -42,8 +42,7 @@
                 ></v-tab
               >
 
-              <v-card-text class="pb-2 pt-8 pl-0 font-weight-bold black--text"
-                ><v-icon class="mr-2">mdi-format-list-bulleted-type</v-icon
+              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
                 >Templates</v-card-text
               >
               <v-tab href="#template">Style Templates</v-tab>
@@ -132,7 +131,7 @@
             </v-tab>
             <v-tab href="#review">Review Process</v-tab>
           </template>
-          <v-tabs-items :value="tab">
+          <v-tabs-items :value="tab" class="pt-1">
             <v-tab-item value="email" class="mb-10" :transition="false">
               <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
             </v-tab-item>
@@ -354,7 +353,7 @@ export default {
 .v-tabs.v-tabs--vertical .v-tab {
   padding: 11px 20px 11px 20px;
 }
-.v-tabs.v-tabs--vertical > .v-tabs-bar .v-tabs-slider {
-  // background: var(prin)
+.v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
+  margin-right: 16px;
 }
 </style>

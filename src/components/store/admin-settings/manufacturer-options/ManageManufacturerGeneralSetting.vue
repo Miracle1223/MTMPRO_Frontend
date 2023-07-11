@@ -241,49 +241,44 @@
             <v-divider vertical></v-divider>
 
             <div class="d-flex flex-column relative pl-8">
-              <!-- <v-icon
-                v-if="$vuetify.breakpoint.smAndUp"
-                size="28"
-                color="grey darken-2"
-                style="position: absolute; left: -26px; margin-top: -2px"
-                :disabled="manufacturer.isUserOption != 1"
-                >mdi-arrow-right-thin</v-icon
-              > -->
-              <div flat :disabled="manufacturer.isUserOption != 1">
-                <div>Order measurements as</div>
-                <v-radio-group
-                  v-model="manufacturer.targetUnit"
-                  dense
-                  hide-details
-                  class="pt-0 mt-2"
-                >
-                  <v-radio :value="0" label="Imperial" color="primary">
-                  </v-radio>
-                  <v-radio :value="1" label="Metric" color="primary"> </v-radio>
-                </v-radio-group>
-                <template v-if="manufacturer.targetUnit == 0">
-                  <div class="mt-6">Order height format as</div>
+              <v-card flat :disabled="manufacturer.isUserOption != 1">
+                <v-card-text class="pa-0">
+                  <div>Order measurements as</div>
                   <v-radio-group
-                    v-model="manufacturer.targetHeightUnit"
+                    v-model="manufacturer.targetUnit"
                     dense
                     hide-details
                     class="pt-0 mt-2"
                   >
-                    <template v-if="!manufacturer.targetUnit">
-                      <v-radio
-                        :value="0"
-                        label="Feet and Inches (5' 11&quot;)"
-                        color="primary"
-                      ></v-radio>
-                      <v-radio
-                        :value="1"
-                        label='Total Inches (142")'
-                        color="primary"
-                      ></v-radio>
-                    </template>
+                    <v-radio :value="0" label="Imperial" color="primary">
+                    </v-radio>
+                    <v-radio :value="1" label="Metric" color="primary">
+                    </v-radio>
                   </v-radio-group>
-                </template>
-              </div>
+                  <template v-if="manufacturer.targetUnit == 0">
+                    <div class="mt-6">Order height format as</div>
+                    <v-radio-group
+                      v-model="manufacturer.targetHeightUnit"
+                      dense
+                      hide-details
+                      class="pt-0 mt-2"
+                    >
+                      <template v-if="!manufacturer.targetUnit">
+                        <v-radio
+                          :value="0"
+                          label="Feet and Inches (5' 11&quot;)"
+                          color="primary"
+                        ></v-radio>
+                        <v-radio
+                          :value="1"
+                          label='Total Inches (142")'
+                          color="primary"
+                        ></v-radio>
+                      </template>
+                    </v-radio-group>
+                  </template>
+                </v-card-text>
+              </v-card>
             </div>
           </div>
           <div class="mt-8">
