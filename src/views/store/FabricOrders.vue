@@ -114,7 +114,7 @@
           class="elevation-0 custom-action-icon"
           no-data-text="There are currently no pending fabrics. Fabrics can be ordered from the Order screen by clicking the 'Select for Production' button."
         >
-          <template v-slot:[`item.added`]="{ item }">
+          <template v-slot:[`item.createdDate`]="{ item }">
             {{ item.createdDate | twoformatyear1 }}
           </template>
           <template v-slot:[`item.status`]="{ item }">
@@ -363,7 +363,7 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import OrderOneOffModal from "@/components/store/fabric-orders/OrderOneOffModal.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/filters";
+import { filters, trimZero } from "@/utils/filters";
 export default {
   name: "FabricOrders",
   components: {
@@ -401,7 +401,7 @@ export default {
         },
       ],
       fabricHeaders: [
-        { text: "Added", value: "added" },
+        { text: "Added", value: "createdDate" },
         { text: "Customer", value: "customer" },
         { text: "Garment #", value: "garmentName" },
         // { text: "Type", value: "garmentType" },
@@ -551,6 +551,9 @@ export default {
           this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
         this.fabricPOs = fabricPOs;
+        this.purchasedFabrics.sort((pf1, pf2) => {
+          return pf2.createdDate.getTime() - pf1.createdDate.getTime();
+        });
         this.calcFabricsCount();
       } catch (error) {
         const obj = {
@@ -576,14 +579,16 @@ export default {
           purchasedFabric.quantity1 = 0;
         }
         if (fsStore.targetUnit) {
-          purchasedFabric.quantity1 = `${purchasedFabric.quantity1.toFixed(
-            1
+          purchasedFabric.quantity1 = `${trimZero(
+            purchasedFabric.quantity1.toFixed(1)
           )} m`;
         } else {
-          purchasedFabric.quantity1 = `${purchasedFabric.quantity1.toFixed(
-            3
+          purchasedFabric.quantity1 = `${trimZero(
+            purchasedFabric.quantity1.toFixed(3)
           )} yd`;
         }
+      } else {
+        purchasedFabric.quantity1 = trimZero(purchasedFabric.quantity1);
       }
     },
     async fetchFsUnits() {

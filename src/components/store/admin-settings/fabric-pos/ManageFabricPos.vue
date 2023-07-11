@@ -673,6 +673,19 @@ export default {
         const resp = await vm.$http.get(
           `/manufacturers?storeId=${this.storeId}`
         );
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        resp.data.forEach((manu) => {
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id == manu.id
+          );
+          if (manuShow) {
+            manu.active = manuShow.isShow;
+          } else {
+            manu.active = true;
+          }
+        });
         resp.data.forEach((el) => {
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach((ele) => {
@@ -689,9 +702,9 @@ export default {
           el.shippingAddress = "";
           el.shippingId = 0;
         });
-        this.manufacturers = resp.data;
-        await this.fetchShippingAddresses(
-          this.manufacturers.map((manu) => manu.id)
+        vm.manufacturers = resp.data.filter((el) => el.active);
+        await vm.fetchShippingAddresses(
+          vm.manufacturers.map((manu) => manu.id)
         );
       } catch (error) {
         const obj = {

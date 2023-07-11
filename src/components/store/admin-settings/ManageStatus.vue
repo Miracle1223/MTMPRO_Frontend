@@ -530,7 +530,7 @@ export default {
           // manu.isHighlight = false;
           manu.timer = null;
         });
-        vm.manufacturers = resp.data;
+        vm.manufacturers = resp.data.filter((el) => el.active);
         vm.manufacturers.forEach((el) => {
           if (el.displayName && el.displayName.length) {
             el.displayName.forEach((ele) => {
@@ -544,6 +544,15 @@ export default {
           if (!el.showName) {
             el.showName = el.name;
           }
+        });
+        vm.manufacturers.sort((m1, m2) => {
+          if (m1.name < m2.name) {
+            return -1;
+          }
+          if (m1.name > m2.name) {
+            return 1;
+          }
+          return 0;
         });
         vm.timerStatuses["Production"] = vm.manufacturers.map((manu) => {
           return {

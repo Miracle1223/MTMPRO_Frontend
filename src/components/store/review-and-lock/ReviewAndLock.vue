@@ -1290,8 +1290,9 @@ export default {
             found.field.inputType === "SINGLE_SELECT" &&
             found.value
           ) {
+            const value = found.value.split("->")[0];
             el["selected"] = found.field.options.findIndex(
-              (el) => el.value === found.value
+              (el) => el.value === value
             );
           } else if (
             found &&
