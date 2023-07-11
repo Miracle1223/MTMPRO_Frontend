@@ -67,8 +67,8 @@
                 <v-icon
                   class="d-flex ml-auto"
                   v-else-if="isPOEnabled && missingFabricPosInfo"
-                  color="error"
-                  >mdi-alert-circle</v-icon
+                  color="error lighten-1"
+                  >mdi-alert-circle-outline</v-icon
                 >
               </v-tab>
               <v-tab href="#fabric_quantities">Default Lengths </v-tab>
