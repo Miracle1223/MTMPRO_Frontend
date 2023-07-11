@@ -81,11 +81,11 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
-    path: "/admin-settings",
+    path: "/settings",
     name: "admin-settings",
     component: () => import("../views/store/AdminSettings.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
-    alias: ["/admin-settings/edit", "/admin-settings/edit/field"],
+    alias: ["/settings/edit", "/settings/edit/field"],
   },
   {
     path: "/help",

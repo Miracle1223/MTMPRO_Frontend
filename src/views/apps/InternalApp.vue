@@ -355,7 +355,7 @@
             <v-btn
               icon
               small
-              :to="'/admin-settings'"
+              :to="'/settings'"
               v-bind="attrs"
               v-on="on"
               :disabled="storeId === null"

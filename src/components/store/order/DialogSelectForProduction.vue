@@ -35,9 +35,7 @@
                 The reply email for fabric purchase orders is missing in the
                 settings.
                 <span v-if="!$auth.isStoreUser">
-                  <router-link
-                    to="/admin-settings?tab=fabric_pos"
-                    target="_blank"
+                  <router-link to="/settings?tab=fabric_pos" target="_blank"
                     >Go to settings</router-link
                   ><v-icon size="16" color="grey" class="ml-1"
                     >mdi-open-in-new</v-icon
@@ -57,9 +55,7 @@
                 Email addresses for sending garment orders are missing in the
                 settings.
                 <span v-if="!$auth.isStoreUser">
-                  <router-link
-                    to="/admin-settings?tab=manufacturers"
-                    target="_blank"
+                  <router-link to="/settings?tab=manufacturers" target="_blank"
                     >Go to settings</router-link
                   ><v-icon size="16" color="grey" class="ml-1"
                     >mdi-open-in-new</v-icon
@@ -71,9 +67,7 @@
                 The reply email for sending orders to manufacturers is missing
                 in the settings.
                 <span v-if="!$auth.isStoreUser">
-                  <router-link
-                    to="/admin-settings?tab=manufacturers"
-                    target="_blank"
+                  <router-link to="/settings?tab=manufacturers" target="_blank"
                     >Go to settings</router-link
                   ><v-icon size="16" color="grey" class="ml-1"
                     >mdi-open-in-new</v-icon
@@ -93,9 +87,7 @@
                 {{ missingShippingInformationManufs.join(", ") }} in the
                 settings.
                 <span v-if="!$auth.isStoreUser">
-                  <router-link
-                    to="/admin-settings?tab=fabric_pos"
-                    target="_blank"
+                  <router-link to="/settings?tab=fabric_pos" target="_blank"
                     >Go to settings</router-link
                   ><v-icon size="16" color="grey" class="ml-1"
                     >mdi-open-in-new</v-icon

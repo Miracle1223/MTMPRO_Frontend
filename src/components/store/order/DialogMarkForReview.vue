@@ -50,7 +50,7 @@
               Add users to be notified when garments are marked for review.
             </div>
             <div class="mt-2">
-              <router-link target="_blank" to="/admin-settings?tab=review"
+              <router-link target="_blank" to="/settings?tab=review"
                 >Go to review settings</router-link
               >
               <v-icon size="16" color="grey" class="ml-1"
@@ -64,7 +64,7 @@
               garments are marked for review.
             </div>
             <div class="mt-2">
-              <router-link target="_blank" to="/admin-settings?tab=review"
+              <router-link target="_blank" to="/settings?tab=review"
                 >Review Process settings</router-link
               >
               <v-icon size="16" color="grey" class="ml-1"
