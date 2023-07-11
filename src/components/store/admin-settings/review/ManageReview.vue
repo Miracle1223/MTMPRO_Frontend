@@ -38,7 +38,7 @@
         review.
       </v-card-text>
       <v-card-text>
-        <v-btn
+        <!-- <v-btn
           elevation="1"
           id="add-reviewer"
           @click="$refs.reviewerModal.open()"
@@ -46,10 +46,10 @@
           class="mb-7"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Reviewer
-        </v-btn>
+        </v-btn> -->
         <v-form ref="form" autocomplete="off" lazy-validation>
           <v-autocomplete
-            :items="users"
+            :items="filteredUsers"
             item-text="name"
             item-value="id"
             placeholder="Add Reviewer"
@@ -57,9 +57,10 @@
             outlined
             @keydown.enter.prevent="handleEnter"
             ref="reviewerInput"
+            @change="addReviewer()"
           >
             <template v-slot:item="{ props, on, item }">
-              <v-list-item v-bind="props" v-on="on" @click="addReviewer()">
+              <v-list-item v-bind="props" v-on="on">
                 <v-list-item-icon class="mr-4 my-2">
                   <v-avatar size="24">
                     <img :src="item.avatar" />
@@ -173,6 +174,9 @@ export default {
   methods: {
     ...mapActions(["setStore"]),
     async addReviewer(enterKey = false) {
+      if (!this.userId) {
+        return;
+      }
       if (
         enterKey &&
         this.$refs.reviewerInput.$el.contains(window.document.activeElement)
@@ -181,7 +185,6 @@ export default {
       }
       const vm = this;
       try {
-        this.addingFabricSource = true;
         const resp = await vm.$http.post(`/stores/reviewer/${vm.storeId}`, {
           userId: vm.userId,
         });
@@ -190,9 +193,8 @@ export default {
           color: "success",
         };
         vm.$root.openSnackbar(obj);
-        vm.resetForm();
-        this.$emit("added");
-        vm.dialog = false;
+        vm.userId = null;
+        vm.getReviewers();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -200,8 +202,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-
-      vm.addingFabricSource = false;
     },
     async toggleReviewProcess() {
       const vm = this;
