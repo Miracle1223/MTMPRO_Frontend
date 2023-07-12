@@ -127,6 +127,7 @@ export default new Vuex.Store({
     setAppVersion(state, appVersion) {
       if (appVersion !== state.appVersion) {
         state.isReloadRequired = true;
+        localStorage.setItem("isReloadRequired", "true");
       }
       state.appVersion = appVersion;
       localStorage.setItem("appVersion", appVersion);
