@@ -7,7 +7,7 @@
         to customer measurements.
       </v-card-text>
       <v-card-text
-        class="pb-3"
+        class="pt-3"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
         <v-btn
@@ -29,9 +29,9 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
       </v-card-text>
-      <v-card-text class="pt-0 pb-12">
+      <v-card-text class="pt-0">
         <v-data-table
-          class="mt-n12"
+          class="mt-n14"
           :headers="headers"
           :items="dataforTable"
           :loading="false"

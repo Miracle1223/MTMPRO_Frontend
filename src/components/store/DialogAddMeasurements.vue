@@ -58,9 +58,7 @@
         <v-card-title>Garment Form Required</v-card-title>
         <v-card-text class="pt-0 pb-8">
           You must first
-          <router-link :to="'/admin-settings#forms'"
-            >add a garment form</router-link
-          >
+          <router-link :to="'/settings#forms'">add a garment form</router-link>
           before you can add any customer measurements.
         </v-card-text>
         <v-card-actions>
@@ -70,7 +68,7 @@
             large
             depressed
             color="primary"
-            :to="'/admin-settings'"
+            :to="'/settings'"
             class="px-12"
           >
             Add A Form

@@ -355,7 +355,7 @@
             <v-btn
               icon
               small
-              :to="'/admin-settings'"
+              :to="'/settings'"
               v-bind="attrs"
               v-on="on"
               :disabled="storeId === null"
@@ -430,14 +430,13 @@
             >
             <v-list-item
               v-if="$auth.isStoreOwner"
-              @click="$refs.BillingPrompt.open()"
-              target="_blank"
+              to="/account"
               class="pl-4 pr-4"
             >
               <v-list-item-icon class="mr-2">
-                <v-icon size="17">mdi-credit-card-outline </v-icon>
+                <v-icon size="17">mdi-store-cog</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>Account Billing </v-list-item-title>
+              <v-list-item-title>Account Settings </v-list-item-title>
             </v-list-item>
             <v-list-item
               v-if="$auth.isStoreAdmin || $auth.isStoreOwner"

@@ -12,7 +12,7 @@
         <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
       </v-card-text>
       <v-card-text
-        class="pb-5"
+        class="pb-5 pt-3"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
         <v-btn

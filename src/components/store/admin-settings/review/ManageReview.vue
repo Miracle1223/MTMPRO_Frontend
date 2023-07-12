@@ -32,82 +32,76 @@
         ></v-switch>
       </v-card-text>
       <v-divider class="ml-6"></v-divider>
-      <v-card-title class="pt-10 pb-2">Notifications</v-card-title>
-      <v-card-text>
-        The following team members will be notified when orders are marked for
-        review.
-      </v-card-text>
-      <v-card-text>
-        <!-- <v-btn
-          elevation="1"
-          id="add-reviewer"
-          @click="$refs.reviewerModal.open()"
-          :block="$vuetify.breakpoint.xs"
-          class="mb-7"
-        >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Reviewer
-        </v-btn> -->
-        <v-form ref="form" autocomplete="off" lazy-validation>
-          <v-autocomplete
-            :items="filteredUsers"
-            item-text="name"
-            item-value="id"
-            placeholder="Add Reviewer"
-            v-model="userId"
-            outlined
-            @keydown.enter.prevent="handleEnter"
-            ref="reviewerInput"
-            @change="addReviewer()"
-          >
-            <template v-slot:item="{ props, on, item }">
-              <v-list-item v-bind="props" v-on="on">
-                <v-list-item-icon class="mr-4 my-2">
-                  <v-avatar size="24">
-                    <img :src="item.avatar" />
-                  </v-avatar>
-                </v-list-item-icon>
-                <v-list-item-title>{{ item.name }}</v-list-item-title>
-                <v-list-item-subtitle class="text-right pr-4">{{
-                  item.type
-                }}</v-list-item-subtitle>
-              </v-list-item>
-            </template>
-          </v-autocomplete>
-        </v-form>
-        <v-card outlined class="pa-5" width="600">
-          <v-data-table
-            class="mt-n10"
-            :headers="headers"
-            :items="reviewers ? reviewers : []"
-            :items-per-page="-1"
-            sort-by="name"
-            :loading="reviewers === null"
-            no-data-text="Click 'Add Reviewer' to add a reviewer for this account"
-            :mobile-breakpoint="200"
-            :search="search"
-            hide-default-footer
-          >
-            <template v-slot:[`item.avatar`]="{ item }">
-              <v-avatar size="30px" v-if="item.avatar">
-                <img alt="Avatar" :src="item.avatar" class="img-optimize" />
-              </v-avatar>
-              <v-avatar color="purple lighten-5" size="30" v-else>
-                {{ item.noAvatar }}
-              </v-avatar>
-            </template>
-            <template v-slot:[`item.action`]="{ item }">
-              <v-btn
-                small
-                @click="handleRemoveReviewer(item)"
-                color="error"
-                icon
-              >
-                <v-icon size="16">mdi-trash-can-outline</v-icon>
-              </v-btn>
-            </template>
-          </v-data-table>
-        </v-card>
-      </v-card-text>
+      <v-card :disabled="!isUse" flat>
+        <v-card-title class="pt-10 pb-2">Notifications</v-card-title>
+        <v-card-text>
+          The following team members will be notified when orders are marked for
+          review.
+        </v-card-text>
+        <v-card-text>
+          <v-form ref="form" autocomplete="off" lazy-validation>
+            <v-autocomplete
+              :items="filteredUsers"
+              item-text="name"
+              item-value="id"
+              placeholder="Add Reviewer"
+              v-model="userId"
+              outlined
+              @keydown.enter.prevent="handleEnter"
+              ref="reviewerInput"
+              @change="addReviewer()"
+              style="max-width: 350px"
+            >
+              <template v-slot:item="{ props, on, item }">
+                <v-list-item v-bind="props" v-on="on">
+                  <v-list-item-icon class="mr-4 my-2">
+                    <v-avatar size="24">
+                      <img :src="item.avatar" />
+                    </v-avatar>
+                  </v-list-item-icon>
+                  <v-list-item-title>{{ item.name }}</v-list-item-title>
+                  <v-list-item-subtitle class="text-right pr-4">{{
+                    item.type
+                  }}</v-list-item-subtitle>
+                </v-list-item>
+              </template>
+            </v-autocomplete>
+          </v-form>
+          <v-card outlined class="pa-5" width="600">
+            <v-data-table
+              class="mt-n10"
+              :headers="headers"
+              :items="reviewers ? reviewers : []"
+              :items-per-page="-1"
+              sort-by="name"
+              :loading="reviewers === null"
+              no-data-text="Click 'Add Reviewer' to add a reviewer for this account"
+              :mobile-breakpoint="200"
+              :search="search"
+              hide-default-footer
+            >
+              <template v-slot:[`item.avatar`]="{ item }">
+                <v-avatar size="30px" v-if="item.avatar">
+                  <img alt="Avatar" :src="item.avatar" class="img-optimize" />
+                </v-avatar>
+                <v-avatar color="purple lighten-5" size="30" v-else>
+                  {{ item.noAvatar }}
+                </v-avatar>
+              </template>
+              <template v-slot:[`item.action`]="{ item }">
+                <v-btn
+                  small
+                  @click="handleRemoveReviewer(item)"
+                  color="error"
+                  icon
+                >
+                  <v-icon size="16">mdi-trash-can-outline</v-icon>
+                </v-btn>
+              </template>
+            </v-data-table>
+          </v-card>
+        </v-card-text>
+      </v-card>
       <!-- <add-reviewer-modal
         ref="reviewerModal"
         :users="filteredUsers"
