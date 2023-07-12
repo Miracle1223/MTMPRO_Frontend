@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-4">Team Members</v-card-title>
+    <v-card-title class="headline pb-2">Team Members</v-card-title>
     <v-card-text>
       Manage user accounts and client access
       <!-- <a

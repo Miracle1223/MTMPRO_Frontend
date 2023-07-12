@@ -186,6 +186,7 @@ export default {
   methods: {
     open() {
       this.dialog = true;
+      this.formStep = 1;
 
       this.fetchSelectedFabricSourcesForUnit();
       this.getManufacturers();
@@ -232,12 +233,7 @@ export default {
         return;
       }
       const vm = this;
-      if (
-        vm.$refs.form.validate() &&
-        vm.fabricSourceId &&
-        vm.manufacturerId &&
-        vm.shippingAddress
-      ) {
+      if (vm.fabricSourceId && vm.manufacturerId && vm.shippingAddress) {
         const payload = {
           storeId: vm.storeId,
           fabricSourceId: vm.fabricSourceId,

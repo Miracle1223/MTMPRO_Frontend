@@ -598,4 +598,4 @@ const filters = {
   },
 };
 
-export { filters };
+export { trimZero, filters };

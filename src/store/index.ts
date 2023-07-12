@@ -26,6 +26,8 @@ export default new Vuex.Store({
     pinnedOrders: [],
     savedFilters: [],
     columnSetting: [],
+    appVersion: localStorage.getItem("appVersion") || "",
+    isReloadRequired: localStorage.getItem("isReloadRequired") === "true",
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -121,6 +123,13 @@ export default new Vuex.Store({
     },
     setAutoUpdatePO(state, isAutoUpdateFabricPO) {
       state.store.isAutoUpdateFabricPO = isAutoUpdateFabricPO;
+    },
+    setAppVersion(state, appVersion) {
+      if (appVersion !== state.appVersion) {
+        state.isReloadRequired = true;
+      }
+      state.appVersion = appVersion;
+      localStorage.setItem("appVersion", appVersion);
     },
   },
   actions: {
@@ -331,6 +340,24 @@ export default new Vuex.Store({
         return error;
       }
     },
+    async getLatestAppVersion(context) {
+      const { commit } = context;
+      try {
+        const resp = await http.get(`/deploy-history/latest`);
+        const deployHistory = resp.data;
+        if (!deployHistory) {
+          return;
+        }
+        commit("setAppVersion", deployHistory.name);
+      } catch (error) {
+        const obj = {
+          message: "Column Setting not found",
+          color: "error",
+        };
+        commit("snackbar/showMessage", obj, { root: true });
+        return error;
+      }
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
@@ -383,6 +410,7 @@ export default new Vuex.Store({
     pinnedOrders: (state) => state.pinnedOrders,
     savedFilters: (state) => state.savedFilters,
     columnSetting: (state) => state.columnSetting,
+    isReloadRequired: (state) => state.isReloadRequired,
   },
   modules: {
     customer,

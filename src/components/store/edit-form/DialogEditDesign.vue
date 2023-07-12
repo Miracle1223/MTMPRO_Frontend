@@ -367,7 +367,7 @@
                       There are no templates available for this garment.
                       <div class="mt-2">
                         <router-link
-                          :to="'/admin-settings?tab=template'"
+                          :to="'/settings?tab=template'"
                           target="_blank"
                           >Click here to create a template</router-link
                         >

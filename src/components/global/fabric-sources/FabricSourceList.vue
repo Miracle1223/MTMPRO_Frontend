@@ -2,11 +2,11 @@
   <v-card>
     <v-card-title class="headline">
       <v-row>
-        <v-col> Fabric Suppliers </v-col>
+        <v-col>CMT Fabric Suppliers </v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
           <v-btn
-            id="create-fabric-source-button"
+            id="add-supplier-button"
             color="primary"
             @click="allStores = []"
           >

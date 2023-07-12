@@ -1,33 +1,26 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Try-On Sizes</v-card-title>
+      <v-card-title class="headline pb-2">Try-On Sizes</v-card-title>
       <v-card-text>
         Create try-on sizes to apply preselected measurements on any garment.
-        For custom size names that do not meet the size and length format (i.e.
-        Small, Medium, Large), Please use
+        For sizes that do not meet the standard size and length format (such as
+        Small, Medium, Large), please use
         <router-link to="?tab=measurement_template" class="hover-link"
           >Measurement Templates</router-link
         >
-        <!-- <a
-          href="https://my.mtmpro.com/support-site#/76"
-          target="_blank"
-          class="ml-2"
-          >Learn more</a
-        > -->
         <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
       </v-card-text>
       <v-card-text
-        class="pb-3"
+        class="pb-5 pt-3"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
         <v-btn
-          color="primary"
           id="new-form"
           @click="$refs.addTemplateModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
-          elevation="0"
+          elevation="1"
         >
           <v-icon left size="17">mdi-plus</v-icon>Add Try-On Size
         </v-btn>
@@ -61,6 +54,7 @@
                 group
               }}</v-card-title>
             </td>
+            <td></td>
             <td></td>
             <td></td>
           </template>
@@ -175,8 +169,8 @@ export default {
     return {
       stores: null,
       headers: [
-        { text: "Garment", value: "garmentName", width: "200px" },
-        { text: "Size", value: "size", width: "100px" },
+        { text: "Garment", value: "garmentName", width: "33%" },
+        { text: "Size", value: "size", width: "50px" },
         { text: "Length", value: "length", width: "100px" },
         { value: "action", sortable: false, align: "right", width: "300px" },
       ],

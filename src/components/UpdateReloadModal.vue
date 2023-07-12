@@ -20,6 +20,7 @@ export default {
   // data() {},
   methods: {
     reload() {
+      localStorage.setItem("isReloadRequired", "false");
       location.reload(true);
     },
   },

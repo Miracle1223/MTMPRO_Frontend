@@ -1,78 +1,63 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Default Lengths</v-card-title>
-
-      <!-- <v-card-text>
-        Manage fabric stuff!
-        <a
-          href="https://my.mtmpro.com/support-site#/103"
-          target="_blank"
-          class="ml-2"
-          >Learn more</a
+      <v-card-title class="headline pb-2">Default Fabric Lengths</v-card-title>
+      <v-card-text>
+        Add a preloaded fabric length (yardage) to be ordered for any specific
+        garment type from different manufacturers.
+      </v-card-text>
+      <v-card-text class="pt-3">
+        <v-btn
+          elevation="1"
+          :block="$vuetify.breakpoint.xs"
+          @click="$refs.defaultQuantityModal.open()"
+          class="mb-5"
         >
-        <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
-      </v-card-text> -->
-      <v-card-text class="pt-0">
-        <div class="pb-7">
-          Add a default fabric length for any garment type. The selected length
-          will automatically load when a new garment is created and a fabric
-          supplier is selected.
-        </div>
-        <div class="pb-7">
-          <v-btn
-            depressed
-            color="primary"
-            @click="$refs.defaultQuantityModal.open()"
-          >
-            <v-icon left size="17" dark>mdi-plus</v-icon>
-            Add Default Length
-          </v-btn>
-        </div>
-        <div class="pt-0">
-          <v-data-table
-            :headers="headersForDefaultQuantity"
-            :items="dataforTable"
-            :loading="false"
-            no-data-text="Click '+ Add Default Length' to add a default fabric quantity for any garment"
-            :search="search"
-            :items-per-page="-1"
-            hide-default-footer
-            :sort-by="['garmentName']"
-            :sort-desc="[false]"
-          >
-            <template v-slot:[`group.header`]="{ group }">
-              <td class="font-weight-bold">{{ group }}</td>
-              <td></td>
-              <td></td>
-            </template>
+          <v-icon left size="17" dark>mdi-plus</v-icon>
+          Add Default Length
+        </v-btn>
 
-            <template v-slot:[`item.action`]="{ item }">
-              <v-btn
-                small
-                depressed
-                class="mr-2 primary--text"
-                @click="editDefaultQuantity(item)"
-                :loading="btnloader === item.id"
-              >
-                <v-icon size="15" class="mr-2" color="primary">
-                  mdi-pencil
-                </v-icon>
-                Edit
-              </v-btn>
-              <v-btn
-                small
-                v-if="item.garmentType"
-                @click="deleteSelectedDefaultQuantity(item)"
-                color="error"
-                icon
-              >
-                <v-icon size="16">mdi-trash-can-outline</v-icon>
-                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-              </v-btn>
-            </template>
-          </v-data-table>
-        </div>
+        <v-data-table
+          :headers="headersForDefaultQuantity"
+          :items="dataforTable"
+          :loading="false"
+          no-data-text="Click '+ Add Default Length' to add a default fabric quantity for any garment"
+          :search="search"
+          :items-per-page="-1"
+          hide-default-footer
+          :sort-by="['garmentName']"
+          :sort-desc="[false]"
+        >
+          <template v-slot:[`group.header`]="{ group }">
+            <td class="font-weight-bold">{{ group }}</td>
+            <td></td>
+            <td></td>
+          </template>
+
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn
+              small
+              elevation="1"
+              class="mr-2"
+              @click="editDefaultQuantity(item)"
+              :loading="btnloader === item.id"
+            >
+              <v-icon size="14" class="mr-2" color="primary">
+                mdi-pencil
+              </v-icon>
+              Edit
+            </v-btn>
+            <v-btn
+              small
+              v-if="item.garmentType"
+              @click="deleteSelectedDefaultQuantity(item)"
+              color="error"
+              icon
+            >
+              <v-icon size="15">mdi-trash-can-outline</v-icon>
+            </v-btn>
+          </template>
+        </v-data-table>
       </v-card-text>
     </v-card>
     <dialog-delete-item
