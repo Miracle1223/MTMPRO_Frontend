@@ -47,21 +47,18 @@
           </div> -->
         </div>
       </v-card-text>
-      <v-card-text>
+      <v-card-text class="pt-3">
         <v-card flat :disabled="!isLinkedEnabled">
-          <div
-            class="pb-6"
-            :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+          <v-btn
+            id="new-form"
+            @click="$refs.addLinkedMeasurementsModal.open()"
+            :block="$vuetify.breakpoint.xs"
+            elevation="1"
+            class="mb-5"
           >
-            <v-btn
-              id="new-form"
-              @click="$refs.addLinkedMeasurementsModal.open()"
-              :block="$vuetify.breakpoint.xs"
-              elevation="1"
-            >
-              <v-icon left size="17" dark>mdi-plus</v-icon>Add Connection
-            </v-btn>
-            <!-- <v-text-field
+            <v-icon left size="17" dark>mdi-plus</v-icon>Add Connection
+          </v-btn>
+          <!-- <v-text-field
           placeholder="Search Templates"
           v-model="search"
           solo
@@ -71,7 +68,6 @@
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field> -->
-          </div>
           <v-data-table
             :headers="headers"
             :items="items"

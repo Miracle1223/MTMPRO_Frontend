@@ -8,14 +8,14 @@
         parties, events, sports teams, and more.
       </v-card-text>
       <v-card-text
-        class="pb-7"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+        class="pt-3 pb-9"
       >
         <v-btn
           id="new-template"
           @click="$refs.addTagModal.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-5' : 'mb-3'"
           elevation="1"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Tag
@@ -30,7 +30,7 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
       </v-card-text>
-      <v-card-text class="pt-0 pb-12">
+      <v-card-text class="pt-0">
         <v-card outlined class="pa-5" width="600">
           <v-data-table
             :headers="headers"
