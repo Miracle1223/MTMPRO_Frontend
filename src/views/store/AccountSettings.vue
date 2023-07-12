@@ -83,7 +83,7 @@
   </v-container>
 </template>
 
-<script lang="ts">
+<script>
 import { mapGetters } from "vuex";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
