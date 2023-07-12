@@ -125,7 +125,6 @@ export default new Vuex.Store({
       state.store.isAutoUpdateFabricPO = isAutoUpdateFabricPO;
     },
     setAppVersion(state, appVersion) {
-      console.log(appVersion, state.appVersion);
       if (appVersion !== state.appVersion) {
         state.isReloadRequired = true;
       }
