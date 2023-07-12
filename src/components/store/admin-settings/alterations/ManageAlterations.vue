@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Alterations</v-card-title>
+      <v-card-title class="headline pb-2">Alterations</v-card-title>
       <v-card-text v-if="isAltsEnabled">
         Customize alteration options for different garment types.
       </v-card-text>
@@ -39,31 +39,34 @@
       </v-card-text>
 
       <v-card flat :disabled="!isAltsEnabled">
-        <v-card-text class="pt-0">
-          <v-data-table
-            :headers="headers"
-            :items="garmentTypes ? garmentTypes : []"
-            :items-per-page="-1"
-            sort-by="name"
-            :loading="garmentTypes === null"
-            no-data-text="Add an Order Form to view garment types here."
-            :mobile-breakpoint="200"
-            hide-default-footer
-          >
-            <template v-slot:[`item.action`]="{ item }">
-              <v-btn
-                small
-                elevation="1"
-                id="manage-manufacturer-displayName"
-                @click="editAlteration(item)"
-                class="float-right"
-              >
-                <v-icon size="13" left>mdi-cog</v-icon>
-                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-                Manage
-              </v-btn>
-            </template>
-          </v-data-table>
+        <v-card-text class="pt-2">
+          <v-card outlined class="pa-5" width="600">
+            <v-data-table
+              :headers="headers"
+              hide-default-header
+              :items="garmentTypes ? garmentTypes : []"
+              :items-per-page="-1"
+              sort-by="name"
+              :loading="garmentTypes === null"
+              no-data-text="Add an Order Form to view garment types here."
+              :mobile-breakpoint="200"
+              hide-default-footer
+            >
+              <template v-slot:[`item.action`]="{ item }">
+                <v-btn
+                  small
+                  elevation="1"
+                  id="manage-manufacturer-displayName"
+                  @click="editAlteration(item)"
+                  class="float-right"
+                >
+                  <v-icon size="13" left>mdi-tools</v-icon>
+                  <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+                  Customize
+                </v-btn>
+              </template>
+            </v-data-table>
+          </v-card>
         </v-card-text>
       </v-card>
     </v-card>

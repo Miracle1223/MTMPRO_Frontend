@@ -62,7 +62,7 @@
 <script>
 // import EditPopupReviewLock from "./EditPopupReviewLock";
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/filters";
+import { filters, trimZero } from "@/utils/filters";
 export default {
   name: "",
   props: {
@@ -203,17 +203,19 @@ export default {
           : this.fabric.isStockFabric;
         if (isStockFabric) {
           if (unit) {
-            item.selectedItem = `${item.selectedItem.toFixed(1)} m`;
+            item.selectedItem = `${trimZero(item.selectedItem.toFixed(1))} m`;
           } else {
-            item.selectedItem = `${item.selectedItem.toFixed(2)} y`;
+            item.selectedItem = `${trimZero(item.selectedItem.toFixed(3))} y`;
           }
         } else {
           if (targetUnit) {
-            item.selectedItem = `${item.selectedItem.toFixed(1)} m`;
+            item.selectedItem = `${trimZero(item.selectedItem.toFixed(1))} m`;
           } else {
-            item.selectedItem = `${item.selectedItem.toFixed(2)} y`;
+            item.selectedItem = `${trimZero(item.selectedItem.toFixed(3))} y`;
           }
         }
+      } else if (item) {
+        item.selectedItem = trimZero(item.selectedItem || "");
       }
     },
     selectText(element) {

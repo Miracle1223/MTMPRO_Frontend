@@ -1,81 +1,100 @@
 <template>
   <v-card flat>
-    <v-card-title class="pt-4">Active Status</v-card-title>
-    <v-card-text class="pt-0 pb-10">
-      <div>An active status will display the fabric supplier in MTMPRO.</div>
-      <v-switch
-        v-model="status"
-        dense
-        inset
-        color="success"
-        :label="status ? 'Active' : 'Inactive'"
-        class="pt-0"
-        hide-details
-        @click="updateUnit(true)"
-      ></v-switch>
-    </v-card-text>
-    <v-divider></v-divider>
-    <v-card-title class="pt-8"
-      >Units<span v-if="isPOEnabled">&nbsp;and Conversion</span></v-card-title
-    >
-    <v-card-text class="pt-0 mb-4">
-      <div class="pb-6" v-if="isPOEnabled">
-        When ordering fabric, fabric lengths can be entered in yards, and
-        automatically converted to meters, or vice versa. The converted units
-        are displayed on fabric purchase orders and finished garment orders.
-      </div>
-      <div class="d-flex flex-row">
-        <div class="d-flex flex-column" style="min-width: 206px">
-          <v-card-text class="pa-0 font-weight-bold grey--text text--darken-2"
-            >Enter fabric length as</v-card-text
-          >
-          <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
-            <v-radio :value="0" label="Yards" color="black"> </v-radio>
-            <v-radio :value="1" label="Meters" color="black"> </v-radio>
-          </v-radio-group>
-        </div>
-        <v-card flat v-if="isPOEnabled">
-          <div class="d-flex flex-column relative">
-            <v-icon
-              v-if="$vuetify.breakpoint.smAndUp"
-              size="28"
-              color="grey darken-2"
-              style="position: absolute; left: -50px; margin-top: -2px"
-              >mdi-arrow-right-thin</v-icon
-            >
-            <v-card-text
-              class="pa-0 font-weight-bold grey--text text--darken-2"
-            >
-              Order fabric length as
-            </v-card-text>
-            <v-radio-group
-              v-model="targetUnit"
-              dense
-              hide-details
-              class="pt-0 mt-2"
-            >
-              <v-radio :value="0" label="Yards" color="black"> </v-radio>
-              <v-radio :value="1" label="Meters" color="black"> </v-radio>
-            </v-radio-group>
-          </div>
-        </v-card>
-      </div>
-      <div class="mt-6" v-if="isPOEnabled">
-        <v-icon v-if="unit !== targetUnit" size="30" class="mr-2" color="blue"
-          >mdi-calculator-variant</v-icon
-        ><v-icon v-else size="30" class="mr-2"
-          >mdi-calculator-variant-outline</v-icon
-        ><span :class="unit !== targetUnit ? 'blue--text text--darken-1' : ''"
-          >Unit conversion is <span v-if="unit !== targetUnit">on</span
-          ><span v-else>off</span></span
+    <v-row>
+      <v-col class="col-md-5">
+        <v-card-title class="pt-6 pb-2">Active Status</v-card-title>
+        <v-card-text class="pt-0 pb-10">
+          Show or hide the fabric supplier everywhere in MTMPRO.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pb-10">
+          <v-switch
+            v-model="status"
+            @click="updateUnit(true)"
+            dense
+            inset
+            color="success"
+            :label="active ? 'Active' : 'Inactive'"
+            class="pt-0"
+            hide-details
+          ></v-switch>
+        </v-card-text>
+      </v-col>
+    </v-row>
+
+    <v-divider class="ml-6"></v-divider>
+    <!-- Fabric Unit Conversion -->
+    <v-row class="pt-5 pb-7">
+      <v-col class="col-md-5">
+        <v-card-title class="pb-2"
+          >Units<span v-if="isPOEnabled"
+            >&nbsp;and Conversion</span
+          ></v-card-title
         >
-      </div>
-      <div class="mt-8">
-        <v-btn depressed @click="updateUnit()" :loading="updatingUnit">
-          Save
-        </v-btn>
-      </div>
-    </v-card-text>
+        <v-card-text class="pt-0 pb-8">
+          When ordering fabric, fabric lengths can be entered in yards, and
+          automatically converted to meters, or vice versa. The converted units
+          are displayed on fabric purchase orders and finished garment orders.
+          <div class="mt-8" v-if="isPOEnabled">
+            <v-icon
+              size="30"
+              class="mr-2"
+              style="transition: all 0s"
+              :color="unit !== targetUnit ? 'blue' : ''"
+              >mdi-calculator-variant
+
+              {{
+                unit !== targetUnit
+                  ? "mdi-calculator-variant"
+                  : "mdi-calculator-variant-outline"
+              }}
+            </v-icon>
+            <span
+              :class="unit !== targetUnit ? 'blue--text text--darken-1' : ''"
+              >Unit conversion is <span v-if="unit !== targetUnit">on</span
+              ><span v-else>off</span></span
+            >
+          </div>
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pb-10">
+          <div class="d-flex flex-row pt-1">
+            <div class="d-flex flex-column pr-7">
+              <div>Enter fabric length as</div>
+              <v-radio-group
+                v-model="unit"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
+                <v-radio :value="0" label="Yards" color="primary"> </v-radio>
+                <v-radio :value="1" label="Meters" color="primary"> </v-radio>
+              </v-radio-group>
+            </div>
+            <v-divider vertical></v-divider>
+            <div v-if="isPOEnabled" class="d-flex flex-column relative pl-8">
+              <div>Order fabric length as</div>
+              <v-radio-group
+                v-model="targetUnit"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
+                <v-radio :value="0" label="Yards" color="primary"> </v-radio>
+                <v-radio :value="1" label="Meters" color="primary"> </v-radio>
+              </v-radio-group>
+            </div>
+          </div>
+          <div class="mt-8">
+            <v-btn depressed @click="updateUnit()" :loading="updatingUnit">
+              Save
+            </v-btn>
+          </div></v-card-text
+        ></v-col
+      ></v-row
+    >
   </v-card>
 </template>
 

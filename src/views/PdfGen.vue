@@ -1934,7 +1934,7 @@
 
 <script>
 import { getParsedJson } from "@/utils/utils";
-import { filters } from "@/utils/filters";
+import { filters, trimZero } from "@/utils/filters";
 import {
   checkEmpty,
   getTryonValues,
@@ -2111,15 +2111,15 @@ export default {
             }
             if (this.fabric.isStockFabric) {
               if (this.fabric.fabric_unit) {
-                item.value = `${item.value.toFixed(1)} m`;
+                item.value = `${trimZero(item.value.toFixed(1))} m`;
               } else {
-                item.value = `${item.value.toFixed(2)} y`;
+                item.value = `${trimZero(item.value.toFixed(3))} y`;
               }
             } else {
               if (this.fabric.fabric_target_unit) {
-                item.value = `${item.value.toFixed(1)} m`;
+                item.value = `${trimZero(item.value.toFixed(1))} m`;
               } else {
-                item.value = `${item.value.toFixed(2)} y`;
+                item.value = `${trimZero(item.value.toFixed(3))} y`;
               }
             }
           }

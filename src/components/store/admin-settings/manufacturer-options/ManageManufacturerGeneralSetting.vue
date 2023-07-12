@@ -1,73 +1,95 @@
 <template>
   <v-card ref="options" flat>
-    <!-- <v-divider></v-divider> -->
-    <div class="scrollable">
-      <v-card-title class="pt-6">Active Status</v-card-title>
-      <v-card-text class="pb-10">
-        <div>
-          An Active status will display the manufacturer when creating new
-          orders.
-        </div>
-        <v-switch
-          v-model="active"
-          @click="updateManufacturerShow"
-          dense
-          inset
-          color="success"
-          :label="active ? 'Active' : 'Inactive'"
-          class="pt-0"
-          hide-details
-        ></v-switch>
-      </v-card-text>
-      <v-divider></v-divider>
-      <v-card-title class="pt-8">Custom Name</v-card-title>
-      <v-card-text class="pt-0">
-        <div class="pb-5">
+    <v-row>
+      <v-col class="col-md-5">
+        <v-card-title class="pt-6 pb-2">Active Status</v-card-title>
+        <v-card-text class="pt-0 pb-10">
+          Show or hide {{ manu.name }} everywhere in MTMPRO.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pb-10">
+          <v-switch
+            v-model="active"
+            @click="updateManufacturerShow"
+            dense
+            inset
+            color="success"
+            :label="active ? 'Active' : 'Inactive'"
+            class="pt-0"
+            hide-details
+          ></v-switch>
+        </v-card-text>
+      </v-col>
+    </v-row>
+    <v-divider class="ml-6"></v-divider>
+    <v-row class="pt-5 pb-7">
+      <v-col class="col-md-5">
+        <v-card-title class="pb-2">Custom Name</v-card-title>
+        <v-card-text class="pt-0">
           Setting a custom name will replace the name '{{ manu.name }}' in
           MTMPRO. The original manufacturer name will still be visible in the
           settings.
-        </div>
-        <div class="d-flex align-center pt-2 pb-7">
-          <v-text-field
-            v-model="displayName"
-            placeholder="Custom Name"
-            outlined
-            style="max-width: 250px"
-            hide-details
-            clearable
-          ></v-text-field>
-          <v-btn depressed class="ml-3 primary--text" @click="saveDisplayName()"
-            >Save</v-btn
-          >
-        </div>
-      </v-card-text>
-      <v-divider></v-divider>
-      <!-- Garment Numbers -->
-      <v-card-title class="pt-8">Automatic Garment Numbers</v-card-title>
-      <v-card-text>
-        <div class="pb-0">
-          Automatically generate a unique garment number for each new
-          {{ manu.name }} garment. Garment numbers can still be edited after
-          they are generated. If this option is not selected, garment numbers
-          will be blank by default.
-        </div>
-        <v-switch
-          dense
-          inset
-          color="primary darken-1"
-          v-model="manufacturer.isAutomatic"
-          label="Automatically generate garment numbers"
-          @click="updateManufacturer"
-        ></v-switch>
-        <div v-if="manufacturer.isAutomatic" class="mb-7">
-          <v-card-subtitle class="caps pl-0 pt-6 pb-1"
-            >Number Prefix</v-card-subtitle
-          >
-          <div class="pb-6">
-            Add a custom prefix to your garment numbers for
-            {{ manu.name }}. For example, a prefix of ABC will create a garment
-            number of ABC-xxxx. Leave this field blank to omit this option.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pb-10">
+          <div class="d-flex align-center pt-2 pb-7">
+            <v-text-field
+              v-model="displayName"
+              placeholder="Custom Name"
+              outlined
+              style="max-width: 250px"
+              hide-details
+              clearable
+            ></v-text-field>
+            <v-btn
+              depressed
+              class="ml-3 primary--text"
+              @click="saveDisplayName()"
+              >Save</v-btn
+            >
           </div>
+        </v-card-text>
+      </v-col>
+    </v-row>
+    <v-divider class="ml-5"></v-divider>
+    <!-- Garment Numbers -->
+    <v-row class="pt-5 pb-7">
+      <v-col class="col-md-5">
+        <v-card-title class="pb-2">Automatic Garment Numbers</v-card-title>
+        <v-card-text class="pt-0">
+          Automatically generates a unique garment number for each new garment.
+          Garment numbers can be edited even after they are automatically
+          created. If this option is not selected, garment numbers will be blank
+          by default.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pb-10">
+          <v-switch
+            dense
+            inset
+            color="primary darken-1"
+            v-model="manufacturer.isAutomatic"
+            label="Automatically generate garment numbers"
+            @click="updateManufacturer"
+          ></v-switch>
+        </v-card-text>
+      </v-col>
+    </v-row>
+    <!-- Number Prefix -->
+    <v-row class="mt-n14 pb-7" v-if="manufacturer.isAutomatic">
+      <v-col class="col-md-5">
+        <v-card-subtitle class="caps pb-2">Number Prefix</v-card-subtitle>
+        <v-card-text class="pt-0">
+          Adds a custom prefix to your garment numbers for
+          {{ manu.name }}. For example, a prefix of ABC will create a garment
+          number of ABC-xxxx. Leave this field blank to omit this option.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pb-10">
           <div class="d-flex align-center">
             <v-text-field
               v-if="manufacturer.isAutomatic"
@@ -92,18 +114,59 @@
               Save
             </v-btn>
           </div>
-        </div>
-      </v-card-text>
-      <!-- Conversion Options -->
-      <v-divider></v-divider>
-      <v-card-title class="pt-8">Units and Conversion</v-card-title>
-      <v-card-text class="pt-0 mb-4">
-        <div class="pb-6">
-          When placing garment orders, measurements (length and weight) can be
-          entered as imperial units, and automatically converted to metric
-          units, or vice versa. Converted units can be previewed with a switch
-          on the order preview screen.
-        </div>
+        </v-card-text>
+      </v-col>
+    </v-row>
+    <v-divider class="ml-6"></v-divider>
+    <!-- Measurement Unit Conversion -->
+    <v-row class="pt-5 pb-7">
+      <v-col class="col-md-5">
+        <v-card-title class="pb-2">Units and Conversion</v-card-title>
+        <v-card-text class="pt-0 pb-8">
+          When creating orders, measurements can be entered as imperial units,
+          and automatically converted to metric units, or vice versa.
+          <div class="mt-8">
+            <v-icon
+              size="30"
+              class="mr-2"
+              style="transition: all 0s"
+              :color="
+                manufacturer.unit !== manufacturer.targetUnit ||
+                manufacturer.heightUnit !== manufacturer.targetHeightUnit
+                  ? 'blue'
+                  : ''
+              "
+            >
+              {{
+                manufacturer.unit !== manufacturer.targetUnit ||
+                manufacturer.heightUnit !== manufacturer.targetHeightUnit
+                  ? "mdi-calculator-variant"
+                  : "mdi-calculator-variant-outline"
+              }}
+            </v-icon>
+            <span
+              :class="
+                manufacturer.unit !== manufacturer.targetUnit ||
+                (manufacturer.unit == 0 &&
+                  manufacturer.heightUnit !== manufacturer.targetHeightUnit)
+                  ? 'blue--text text--darken-1'
+                  : ''
+              "
+            >
+              Unit conversion is
+              <span
+                v-if="
+                  manufacturer.unit !== manufacturer.targetUnit ||
+                  (manufacturer.unit == 0 &&
+                    manufacturer.heightUnit !== manufacturer.targetHeightUnit)
+                "
+              >
+                on
+              </span>
+              <span v-else>off</span>
+            </span>
+          </div>
+        </v-card-text>
         <div v-if="manufacturer.isUserOption != 1" class="mb-3">
           <v-card flat class="notice-info"
             ><v-card-text class="notice-text"
@@ -113,148 +176,101 @@
               receiving orders in '<span v-if="manufacturer.targetUnit"
                 >metric</span
               ><span v-else>imperial</span>' units.</v-card-text
-            ></v-card
-          >
+            >
+          </v-card>
         </div>
-        <div class="d-flex flex-row">
-          <div class="d-flex flex-column" style="min-width: 238px">
-            <v-card-text class="pa-0 font-weight-bold grey--text text--darken-2"
-              >Enter measurements as</v-card-text
-            >
-            <v-radio-group
-              v-model="manufacturer.unit"
-              dense
-              hide-details
-              class="pt-0 mt-2"
-            >
-              <v-radio :value="0" label="Imperial" color="black"> </v-radio>
-              <v-radio :value="1" label="Metric" color="black"> </v-radio>
-            </v-radio-group>
-
-            <v-slide-y-transition>
-              <div v-if="manufacturer.unit == 0">
-                <v-card-text
-                  class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-                  >Enter height format as</v-card-text
-                >
-                <v-radio-group
-                  v-model="manufacturer.heightUnit"
-                  dense
-                  hide-details
-                  class="pt-0 mt-2"
-                >
-                  <v-radio
-                    :value="0"
-                    label="Feet and Inches (5' 11&quot;)"
-                    color="black"
-                  ></v-radio>
-                  <v-radio :value="1" label='Total Inches (142")' color="black">
-                  </v-radio>
-                </v-radio-group>
-              </div>
-            </v-slide-y-transition>
-          </div>
-
-          <div class="d-flex flex-column relative">
-            <v-icon
-              v-if="$vuetify.breakpoint.smAndUp"
-              size="28"
-              color="grey darken-2"
-              style="position: absolute; left: -56px; margin-top: -2px"
-              :disabled="manufacturer.isUserOption != 1"
-              >mdi-arrow-right-thin</v-icon
-            >
-            <v-card flat :disabled="manufacturer.isUserOption != 1">
-              <v-card-text
-                class="pa-0 font-weight-bold grey--text text--darken-2"
-              >
-                Order measurements as
-              </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pb-10">
+          <div class="d-flex flex-row pt-1">
+            <div class="d-flex flex-column pr-7">
+              <div>Enter measurements as</div>
               <v-radio-group
-                v-model="manufacturer.targetUnit"
+                v-model="manufacturer.unit"
                 dense
                 hide-details
                 class="pt-0 mt-2"
               >
-                <v-radio :value="0" label="Imperial" color="black"> </v-radio>
-                <v-radio :value="1" label="Metric" color="black"> </v-radio>
+                <v-radio :value="0" label="Imperial" color="primary"> </v-radio>
+                <v-radio :value="1" label="Metric" color="primary"> </v-radio>
               </v-radio-group>
-              <template v-if="manufacturer.targetUnit == 0">
-                <v-card-text
-                  class="mt-6 pa-0 font-weight-bold grey--text text--darken-2"
-                  >Order height format as</v-card-text
-                >
-                <v-radio-group
-                  v-model="manufacturer.targetHeightUnit"
-                  dense
-                  hide-details
-                  class="pt-0 mt-2"
-                >
-                  <template v-if="!manufacturer.targetUnit">
+
+              <v-slide-y-transition>
+                <div v-if="manufacturer.unit == 0" class="pt-6">
+                  <div>Enter height format as</div>
+                  <v-radio-group
+                    v-model="manufacturer.heightUnit"
+                    dense
+                    hide-details
+                    class="pt-0 mt-2"
+                  >
                     <v-radio
                       :value="0"
                       label="Feet and Inches (5' 11&quot;)"
-                      color="black"
+                      color="primary"
                     ></v-radio>
                     <v-radio
                       :value="1"
                       label='Total Inches (142")'
-                      color="black"
-                    ></v-radio>
+                      color="primary"
+                    >
+                    </v-radio>
+                  </v-radio-group>
+                </div>
+              </v-slide-y-transition>
+            </div>
+
+            <v-divider vertical></v-divider>
+
+            <div class="d-flex flex-column relative pl-8">
+              <v-card flat :disabled="manufacturer.isUserOption != 1">
+                <v-card-text class="pa-0">
+                  <div>Order measurements as</div>
+                  <v-radio-group
+                    v-model="manufacturer.targetUnit"
+                    dense
+                    hide-details
+                    class="pt-0 mt-2"
+                  >
+                    <v-radio :value="0" label="Imperial" color="primary">
+                    </v-radio>
+                    <v-radio :value="1" label="Metric" color="primary">
+                    </v-radio>
+                  </v-radio-group>
+                  <template v-if="manufacturer.targetUnit == 0">
+                    <div class="mt-6">Order height format as</div>
+                    <v-radio-group
+                      v-model="manufacturer.targetHeightUnit"
+                      dense
+                      hide-details
+                      class="pt-0 mt-2"
+                    >
+                      <template v-if="!manufacturer.targetUnit">
+                        <v-radio
+                          :value="0"
+                          label="Feet and Inches (5' 11&quot;)"
+                          color="primary"
+                        ></v-radio>
+                        <v-radio
+                          :value="1"
+                          label='Total Inches (142")'
+                          color="primary"
+                        ></v-radio>
+                      </template>
+                    </v-radio-group>
                   </template>
-                </v-radio-group>
-              </template>
-            </v-card>
+                </v-card-text>
+              </v-card>
+            </div>
           </div>
-        </div>
-        <div class="mt-8">
-          <v-icon
-            size="30"
-            class="mr-2"
-            style="transition: all 0s"
-            :color="
-              manufacturer.unit !== manufacturer.targetUnit ||
-              manufacturer.heightUnit !== manufacturer.targetHeightUnit
-                ? 'blue'
-                : ''
-            "
-          >
-            {{
-              manufacturer.unit !== manufacturer.targetUnit ||
-              manufacturer.heightUnit !== manufacturer.targetHeightUnit
-                ? "mdi-calculator-variant"
-                : "mdi-calculator-variant-outline"
-            }}
-          </v-icon>
-          <span
-            :class="
-              manufacturer.unit !== manufacturer.targetUnit ||
-              (manufacturer.unit == 0 &&
-                manufacturer.heightUnit !== manufacturer.targetHeightUnit)
-                ? 'blue--text text--darken-1'
-                : ''
-            "
-          >
-            Unit conversion is
-            <span
-              v-if="
-                manufacturer.unit !== manufacturer.targetUnit ||
-                (manufacturer.unit == 0 &&
-                  manufacturer.heightUnit !== manufacturer.targetHeightUnit)
-              "
-            >
-              on
-            </span>
-            <span v-else>off</span>
-          </span>
-        </div>
-        <div class="mt-8">
-          <v-btn depressed @click="updateUnit()" :loading="updatingUnit">
-            Save
-          </v-btn>
-        </div>
-      </v-card-text>
-    </div>
+          <div class="mt-8">
+            <v-btn depressed @click="updateUnit()" :loading="updatingUnit">
+              Save
+            </v-btn>
+          </div>
+        </v-card-text>
+      </v-col>
+    </v-row>
   </v-card>
 </template>
 

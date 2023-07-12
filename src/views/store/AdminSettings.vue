@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <!-- <v-container class="with-help-bar"> -->
-    <v-card flat>
+    <v-card flat class="pt-2">
       <v-card-text
         class="py-0"
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
@@ -10,11 +10,16 @@
           v-model="tab"
           ref="tabs"
           :vertical="$vuetify.breakpoint.smAndUp"
+          :class="$vuetify.breakpoint.mdAndUp ? 'gap' : ''"
           color="#444"
           :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
         >
           <template v-if="$vuetify.breakpoint.smAndUp">
-            <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
+            <v-card
+              flat
+              :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'"
+              class="mb-10"
+            >
               <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
                 >Order Management</v-card-text
               >
@@ -41,18 +46,18 @@
                 ></v-tab
               >
 
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
+              <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
                 >Templates</v-card-text
               >
               <v-tab href="#template">Style Templates</v-tab>
               <v-tab href="#measurement_template">Measurement Templates</v-tab>
               <v-tab href="#tryon_template">Try-on Sizes</v-tab>
 
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
+              <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
                 >Fabrics</v-card-text
               >
               <v-tab href="#fabrics" @click="curSupplier = null">
-                Suppliers
+                CMT Fabric Suppliers
               </v-tab>
               <v-tab href="#fabric_pos">
                 Purchase Orders
@@ -66,13 +71,13 @@
                 <v-icon
                   class="d-flex ml-auto"
                   v-else-if="isPOEnabled && missingFabricPosInfo"
-                  color="error"
-                  >mdi-alert-circle</v-icon
+                  color="error lighten-1"
+                  >mdi-alert-circle-outline</v-icon
                 >
               </v-tab>
               <v-tab href="#fabric_quantities">Default Lengths </v-tab>
 
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
+              <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text
               >
               <v-tab href="#status">Garment Status</v-tab>
@@ -87,50 +92,25 @@
                 >
               </v-tab>
               <v-tab href="#tags">Customer Tags</v-tab>
-              <v-card-text class="pb-2 pt-8 pl-5 font-weight-bold black--text"
-                >Account Management</v-card-text
-              >
-              <v-tab
-                href="#account_options"
-                v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
-              >
-                Account Options
-              </v-tab>
-              <v-tab href="#users">Team Members</v-tab>
-              <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-                Multi-Store
-              </v-tab>
             </v-card>
           </template>
           <template v-else>
             <v-tab href="#manufacturers" @click="curManu = null"
-              >Manufacturers
+              >Manufacturers & Forms
             </v-tab>
+            <v-tab href="#linked_measurements">Connected Measurements</v-tab>
             <v-tab href="#alterations">Alterations</v-tab>
-            <v-tab href="#linked_measurements">Linked Measurements</v-tab>
             <v-tab href="#template">Style Templates</v-tab>
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#tryon_template">Try-on Sizes</v-tab>
-            <v-tab href="#fabrics" @click="curSupplier = null">
-              Fabric Suppliers
-            </v-tab>
-            <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
+            <v-tab href="#fabrics">CMT Fabric Suppliers </v-tab>
             <v-tab href="#fabric_pos">Purchase Orders</v-tab>
+            <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
-            <v-tab
-              href="#account_options"
-              v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
-            >
-              Account Options
-            </v-tab>
-            <v-tab href="#users">Team Members</v-tab>
-            <v-tab href="#tags">Tags</v-tab>
-            <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-              Multi-Store
-            </v-tab>
             <v-tab href="#review">Review Process</v-tab>
+            <v-tab href="#tags">Tags</v-tab>
           </template>
-          <v-tabs-items :value="tab">
+          <v-tabs-items :value="tab" class="pt-1">
             <v-tab-item value="email" class="mb-10" :transition="false">
               <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
             </v-tab-item>
@@ -192,7 +172,12 @@
                 ref="fabricQuantities"
               ></manage-fabric-quantities>
             </v-tab-item>
-            <v-tab-item value="fabric_pos" class="mb-10" :transition="false">
+            <v-tab-item
+              eager
+              value="fabric_pos"
+              class="mb-10"
+              :transition="false"
+            >
               <manage-fabric-pos
                 ref="fabricPos"
                 @missing-fabric-pos-info="handleMissingFabricPosInfo"
@@ -343,4 +328,11 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-tabs.v-tabs--vertical .v-tab {
+  padding: 11px 20px 11px 20px;
+}
+.v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
+  margin-right: 16px;
+}
+</style>

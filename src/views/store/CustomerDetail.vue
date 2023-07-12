@@ -11,7 +11,7 @@
           <div class="relative mb-4">
             <router-link to="/customers" class="back-link mb-3"
               ><v-icon>mdi-chevron-left</v-icon
-              ><span>All Customers</span></router-link
+              ><span>Customers</span></router-link
             >
           </div>
           <v-row>

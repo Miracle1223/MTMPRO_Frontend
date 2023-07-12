@@ -1,13 +1,16 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Connected Measurements</v-card-title>
+      <v-card-title class="headline pb-2">
+        <!-- <v-icon size="28" style="margin-right: 6px"
+          >mdi-link-box-variant-outline</v-icon
+        > -->
+        Connected Measurements</v-card-title
+      >
       <v-card-text v-if="isLinkedEnabled">
         Connected measurements automatically copy measurements across different
         garments and manufacturers. This allows the user to enter a measurement
-        once, and have it automatically appear on different garments. You can
-        connect measurement numbers, or single-select options like posture. You
-        have the option to apply connections automatically or manually.
+        once, and have it automatically appear on different garments.
       </v-card-text>
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
@@ -44,23 +47,18 @@
           </div> -->
         </div>
       </v-card-text>
-      <v-card-text>
+      <v-card-text class="pt-3">
         <v-card flat :disabled="!isLinkedEnabled">
-          <div
-            class="pb-6"
-            :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
+          <v-btn
+            id="new-form"
+            @click="$refs.addLinkedMeasurementsModal.open()"
+            :block="$vuetify.breakpoint.xs"
+            elevation="1"
+            class="mb-5"
           >
-            <v-btn
-              color="primary"
-              id="new-form"
-              @click="$refs.addLinkedMeasurementsModal.open()"
-              :block="$vuetify.breakpoint.xs"
-              :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-6'"
-              elevation="0"
-            >
-              <v-icon left size="17" dark>mdi-plus</v-icon>Add Connection
-            </v-btn>
-            <!-- <v-text-field
+            <v-icon left size="17" dark>mdi-plus</v-icon>Add Connection
+          </v-btn>
+          <!-- <v-text-field
           placeholder="Search Templates"
           v-model="search"
           solo
@@ -70,7 +68,6 @@
           dense
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
         ></v-text-field> -->
-          </div>
           <v-data-table
             :headers="headers"
             :items="items"

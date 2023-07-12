@@ -1,21 +1,20 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-4">Style Templates</v-card-title>
+      <v-card-title class="headline pb-2">Style Templates</v-card-title>
       <v-card-text>
         Create pre-loaded templates to quickly apply styles to your garments.
       </v-card-text>
       <v-card-text
-        class="pb-3"
+        class="pt-3"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
         <v-btn
-          color="primary"
-          id="new-form"
+          id="new-template"
           @click="$refs.addTemplateModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
-          elevation="0"
+          elevation="1"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Style Template
         </v-btn>
@@ -29,12 +28,13 @@
           :style="$vuetify.breakpoint.smAndUp ? 'max-width:220px' : ''"
         ></v-text-field>
       </v-card-text>
-      <v-card-text class="pt-0 pb-12">
+      <v-card-text class="pt-0">
         <v-data-table
+          class="mt-n14"
           :headers="headers"
           :items="dataforTable"
           :loading="false"
-          no-data-text="There are currently no templates. Click 'Add Template' to get started."
+          no-data-text="There are currently no style templates. Click 'Add Template' to get started."
           :search="search"
           :items-per-page="-1"
           hide-default-footer
@@ -509,4 +509,8 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.v-data-table::v-deep th {
+  visibility: hidden;
+}
+</style>

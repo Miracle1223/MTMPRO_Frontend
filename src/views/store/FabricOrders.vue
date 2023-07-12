@@ -114,7 +114,7 @@
           class="elevation-0 custom-action-icon"
           no-data-text="There are currently no pending fabrics. Fabrics can be ordered from the Order screen by clicking the 'Select for Production' button."
         >
-          <template v-slot:[`item.added`]="{ item }">
+          <template v-slot:[`item.createdDate`]="{ item }">
             {{ item.createdDate | twoformatyear1 }}
           </template>
           <template v-slot:[`item.status`]="{ item }">
@@ -363,7 +363,7 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import OrderOneOffModal from "@/components/store/fabric-orders/OrderOneOffModal.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/filters";
+import { filters, trimZero } from "@/utils/filters";
 export default {
   name: "FabricOrders",
   components: {
@@ -401,7 +401,7 @@ export default {
         },
       ],
       fabricHeaders: [
-        { text: "Added", value: "added" },
+        { text: "Added", value: "createdDate" },
         { text: "Customer", value: "customer" },
         { text: "Garment #", value: "garmentName" },
         // { text: "Type", value: "garmentType" },
@@ -409,6 +409,7 @@ export default {
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },
         { text: "Length", value: "quantity1" },
+        { text: "Manufacturer", value: "manufacturerName" },
         { text: "PO #", value: "aliasId" },
         {
           text: "Status",
@@ -484,14 +485,17 @@ export default {
       this.fabricPOs = [];
       this.purchasedFabrics = [];
     },
-    async fetchFabricPOs() {
+    async fetchFabricPOs(isReload = true) {
       try {
-        this.init();
+        if (isReload) {
+          this.init(isReload);
+        }
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
         const { fabricPOs, garmentNames } = resp.data;
         const [unlockedNames, lockedNames] = garmentNames;
+        const purchasedFabrics = [];
         fabricPOs.forEach((fabricPO) => {
           const manu = fabricPO.manufacturer;
           if (manu) {
@@ -511,6 +515,7 @@ export default {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.sendDate = fabricPO.sendDate;
             purchasedFabric.aliasId = fabricPO.aliasId;
+            purchasedFabric.manufacturerName = fabricPO.manufacturer.name;
             if (purchasedFabric.garment) {
               purchasedFabric.customer =
                 purchasedFabric.garment.order.customer.firstName +
@@ -548,9 +553,13 @@ export default {
               purchasedFabric.garmentName = purchasedFabric.garmentNumber;
             }
           });
-          this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
+          purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
         this.fabricPOs = fabricPOs;
+        purchasedFabrics.sort((pf1, pf2) => {
+          return pf2.createdDate.getTime() - pf1.createdDate.getTime();
+        });
+        this.purchasedFabrics = purchasedFabrics;
         this.calcFabricsCount();
       } catch (error) {
         const obj = {
@@ -576,14 +585,16 @@ export default {
           purchasedFabric.quantity1 = 0;
         }
         if (fsStore.targetUnit) {
-          purchasedFabric.quantity1 = `${purchasedFabric.quantity1.toFixed(
-            1
+          purchasedFabric.quantity1 = `${trimZero(
+            purchasedFabric.quantity1.toFixed(1)
           )} m`;
         } else {
-          purchasedFabric.quantity1 = `${purchasedFabric.quantity1.toFixed(
-            3
+          purchasedFabric.quantity1 = `${trimZero(
+            purchasedFabric.quantity1.toFixed(3)
           )} yd`;
         }
+      } else {
+        purchasedFabric.quantity1 = trimZero(purchasedFabric.quantity1);
       }
     },
     async fetchFsUnits() {
@@ -629,7 +640,7 @@ export default {
           return;
         }
 
-        await this.fetchFabricPOs();
+        await this.fetchFabricPOs(false);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

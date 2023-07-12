@@ -81,45 +81,21 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
-    path: "/admin-settings",
+    path: "/settings",
     name: "admin-settings",
     component: () => import("../views/store/AdminSettings.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
-    alias: ["/admin-settings/edit", "/admin-settings/edit/field"],
+    alias: ["/settings/edit", "/settings/edit/field"],
+  },
+  {
+    path: "/account",
+    name: "account-settings",
+    component: () => import("../views/store/AccountSettings.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
     path: "/help",
     component: () => import("@/views/store/Help.vue"),
-    children: [
-      {
-        path: "new",
-        component: () => import("@/components/help/WhatsNew.vue"),
-      },
-      {
-        path: "1",
-        component: () => import("@/components/help/HelpContent1.vue"),
-      },
-      {
-        path: "2",
-        component: () => import("@/components/help/HelpContent2.vue"),
-      },
-      {
-        path: "3",
-        component: () => import("@/components/help/HelpContent3.vue"),
-      },
-      {
-        path: "4",
-        component: () => import("@/components/help/HelpContent4.vue"),
-      },
-      {
-        path: "5",
-        component: () => import("@/components/help/HelpContent5.vue"),
-      },
-      {
-        path: "6",
-        component: () => import("@/components/help/HelpContent6.vue"),
-      },
-    ],
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {

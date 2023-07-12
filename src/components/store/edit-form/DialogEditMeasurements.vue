@@ -369,7 +369,7 @@
                           There are no templates available for this garment.
                           <div class="mt-2">
                             <router-link
-                              :to="'/admin-settings?tab=measurement_template'"
+                              :to="'/settings?tab=measurement_template'"
                               target="_blank"
                               class="hover-link"
                               >Click here to create a template</router-link
@@ -519,7 +519,7 @@
                           There are no templates available for this garment.
                           <div class="mt-2">
                             <router-link
-                              :to="'/admin-settings?tab=measurement_template'"
+                              :to="'/settings?tab=measurement_template'"
                               target="_blank"
                               >Click here to create a template</router-link
                             >
