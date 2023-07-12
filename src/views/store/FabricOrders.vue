@@ -409,6 +409,7 @@ export default {
         { text: "Fabric #", value: "number" },
         { text: "Description", value: "description" },
         { text: "Length", value: "quantity1" },
+        { text: "Manufacturer", value: "manufacturerName" },
         { text: "PO #", value: "aliasId" },
         {
           text: "Status",
@@ -514,6 +515,7 @@ export default {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             purchasedFabric.sendDate = fabricPO.sendDate;
             purchasedFabric.aliasId = fabricPO.aliasId;
+            purchasedFabric.manufacturerName = fabricPO.manufacturer.name;
             if (purchasedFabric.garment) {
               purchasedFabric.customer =
                 purchasedFabric.garment.order.customer.firstName +
