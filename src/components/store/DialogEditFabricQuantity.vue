@@ -151,8 +151,9 @@ export default {
           color: "success",
         };
         vm.$root.openSnackbar(obj);
+        vm.item.quantity = vm.quantity;
         vm.resetForm();
-        this.$emit("updated");
+        vm.$emit("updated");
         vm.dialog = false;
       } catch (error) {
         const obj = {

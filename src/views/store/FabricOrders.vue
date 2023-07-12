@@ -484,14 +484,17 @@ export default {
       this.fabricPOs = [];
       this.purchasedFabrics = [];
     },
-    async fetchFabricPOs() {
+    async fetchFabricPOs(isReload = true) {
       try {
-        this.init();
+        if (isReload) {
+          this.init(isReload);
+        }
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
         const { fabricPOs, garmentNames } = resp.data;
         const [unlockedNames, lockedNames] = garmentNames;
+        const purchasedFabrics = [];
         fabricPOs.forEach((fabricPO) => {
           const manu = fabricPO.manufacturer;
           if (manu) {
@@ -548,12 +551,13 @@ export default {
               purchasedFabric.garmentName = purchasedFabric.garmentNumber;
             }
           });
-          this.purchasedFabrics.push(...fabricPO.purchasedFabrics);
+          purchasedFabrics.push(...fabricPO.purchasedFabrics);
         });
         this.fabricPOs = fabricPOs;
-        this.purchasedFabrics.sort((pf1, pf2) => {
+        purchasedFabrics.sort((pf1, pf2) => {
           return pf2.createdDate.getTime() - pf1.createdDate.getTime();
         });
+        this.purchasedFabrics = purchasedFabrics;
         this.calcFabricsCount();
       } catch (error) {
         const obj = {
@@ -634,7 +638,7 @@ export default {
           return;
         }
 
-        await this.fetchFabricPOs();
+        await this.fetchFabricPOs(false);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
