@@ -235,7 +235,7 @@
       :garmentType="garmentType"
       ref="mt"
       :showManuCode="showManuCode"
-      @closed="$router.push('/admin-settings?tab=manufacturers')"
+      @closed="$router.push('/settings?tab=manufacturers')"
     />
   </div>
 </template>
@@ -261,8 +261,8 @@ export default {
     this.showManuCode = this.manu.showManuCode;
     this.showHighlight = this.manu.showHighlight;
     await this.fetchForms();
-    if (this.$route.path != "/admin-settings") {
-      this.$router.push("/admin-settings?tab=manufacturers");
+    if (this.$route.path != "/settings") {
+      this.$router.push("/settings?tab=manufacturers");
     }
   },
   data() {
@@ -363,7 +363,7 @@ export default {
       }
     },
     manageDefaultTemplate(gt, item) {
-      this.$router.push("/admin-settings/edit?tab=manufacturers");
+      this.$router.push("/settings/edit?tab=manufacturers");
       this.garmentType = item.garmentName;
       this.manufacturer = item.manufacturer;
       this.$refs.mt.open(gt, item);
