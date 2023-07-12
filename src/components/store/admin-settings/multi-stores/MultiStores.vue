@@ -1,24 +1,18 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-2">Multi-Store</v-card-title>
-    <!-- <v-card-text>Manage multi-stores.</v-card-text> -->
-    <v-card-title>Store Locations</v-card-title>
-    <v-card-text
-      class="pb-3"
-      :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-    >
+    <v-card-title class="headline pb-2">Store Locations</v-card-title>
+    <v-card-text>Add multiple locations and assign users.</v-card-text>
+    <v-card-text class="pt-3 pb-10">
       <v-btn
-        color="primary"
         id="new-form"
         @click="$refs.addStoreLocationModal.open()"
         :block="$vuetify.breakpoint.xs"
-        :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
-        elevation="0"
+        elevation="1"
+        class="mb-5"
       >
         <v-icon left size="17" dark>mdi-plus</v-icon>Add Store
       </v-btn>
-    </v-card-text>
-    <v-card-text class="pt-0 mb-8">
+
       <v-data-table
         :headers="headers"
         :items="locations"
@@ -48,7 +42,7 @@
       </v-data-table>
     </v-card-text>
     <v-divider></v-divider>
-    <v-card-title class="mt-3">Assign Users</v-card-title>
+    <v-card-title class="pt-10 pb-2">Assign Users</v-card-title>
     <v-card-text
       >Each users must be assigned to a specific store to track orders and
       customers by store location.</v-card-text

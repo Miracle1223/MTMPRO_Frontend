@@ -135,6 +135,7 @@ export default {
 <style scoped lang="scss">
 .v-tabs.v-tabs--vertical .v-tab {
   padding: 11px 20px 11px 20px;
+  min-width: 212px;
 }
 .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
   margin-right: 16px;
