@@ -786,10 +786,6 @@ export default Vue.extend({
       }
     }
     this.getLatestAppVersion();
-    // fetch version info every hour.
-    setTimeout(() => {
-      this.getLatestAppVersion();
-    }, 3600000);
     if (this.portalId) {
       this.setPortal(await this.fetchPortal());
     }
@@ -839,6 +835,9 @@ export default Vue.extend({
         });
         this.$socket.on("notification_deleted", (data) => {
           this.removeNotification(data);
+        });
+        this.$socket.on("new_version_deployed", () => {
+          this.getLatestAppVersion();
         });
       }
     },
