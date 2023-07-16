@@ -602,6 +602,11 @@
             </template>
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
+                <!-- Show button if status is new. Change status to "Received" onclick -->
+                <v-btn small outlined color="success">
+                  <v-icon left>mdi-check</v-icon>Mark Received
+                </v-btn>
+                <!-- Show chip with any other status (including Received) -->
                 <v-chip
                   class="px-0 status-chip"
                   dark
