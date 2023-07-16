@@ -201,9 +201,15 @@
               </v-tooltip>
             </div> -->
           </template>
-          <template v-slot:[`item.sentDate`]="{ item }">
-            <div v-if="item.status !== 'Pending' && item.status !== 'Hold'">
-              {{ new Date(item.sendDate) | twoformatyear1 }}
+          <template v-slot:[`item.sendDate`]="{ item }">
+            <div
+              v-if="
+                item.status !== 'Pending' &&
+                item.status !== 'Hold' &&
+                item.sendDate
+              "
+            >
+              {{ item.sendDate | twoformatyear1 }}
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
@@ -418,7 +424,7 @@ export default {
         },
         {
           text: "Submit Date",
-          value: "sentDate",
+          value: "sendDate",
           // width: "164px",
         },
         {
@@ -513,7 +519,9 @@ export default {
           const fsStore = fsItems.find((el) => el.store.id === this.storeId);
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
-            purchasedFabric.sendDate = fabricPO.sendDate;
+            if (fabricPO.sendDate) {
+              purchasedFabric.sendDate = new Date(fabricPO.sendDate);
+            }
             purchasedFabric.aliasId = fabricPO.aliasId;
             purchasedFabric.manufacturerName = fabricPO.manufacturer.name;
             if (purchasedFabric.garment) {

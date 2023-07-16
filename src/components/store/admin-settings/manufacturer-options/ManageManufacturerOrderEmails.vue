@@ -91,7 +91,7 @@
         </div>
       </v-card-text>
       <v-divider></v-divider>
-      <v-card-title class="pt-8 pb-6">Carbon Copy</v-card-title>
+      <!-- <v-card-title class="pt-8 pb-6">Carbon Copy</v-card-title>
       <v-card-text class="pt-0 pb-12">
         <div>
           <v-radio-group
@@ -129,7 +129,7 @@
             </v-radio>
           </v-radio-group>
         </div>
-      </v-card-text>
+      </v-card-text> -->
     </div>
 
     <v-divider></v-divider>
