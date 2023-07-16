@@ -43,11 +43,20 @@
           <v-switch
             class="mt-5"
             color="primary"
+            v-model="form.isSearchable"
+            @change="isGlobalSwitched"
+            :true-value="true"
+            :false-value="false"
+            label="Searchable"
+          ></v-switch>
+          <v-switch
+            class="mt-5"
+            color="primary"
             v-model="form.isGlobal"
             @change="isGlobalSwitched"
             :true-value="true"
             :false-value="false"
-            label="Gobal"
+            label="Global"
           ></v-switch>
           <!-- <v-switch
             class="mt-5"
@@ -111,6 +120,7 @@ import { formInputRules } from "@/utils/utils";
 const defaultForm = Object.freeze({
   name: "",
   image: null,
+  isSearchable: true,
   isGlobal: true,
   storeId: [],
   isUserOption: 1,
@@ -204,6 +214,7 @@ export default {
         const formData = {
           name: vm.form.name,
           storeId: null,
+          isSearchable: vm.form.isSearchable,
           isGlobal: vm.form.isGlobal,
           isUserOption: vm.form.isUserOption,
         };
@@ -274,6 +285,7 @@ export default {
             formData["manuStoresIds"] = this.form.storeId;
           }
           formData["isUserOption"] = this.form.isUserOption;
+          formData["isSearchable"] = this.form.isSearchable;
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();

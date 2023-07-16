@@ -738,10 +738,12 @@ export default {
       fabricSourceEmails: [],
       shippingAddresses: [],
       fabricShippings: [],
+      manufacturers: [],
     };
   },
   methods: {
     async open() {
+      await this.getManufacturers();
       await this.getEmails();
       await this.fetchSelectedFabricSourceEmails();
       await this.fetchShippingAddresses(
@@ -807,6 +809,19 @@ export default {
         } else {
           this.checkHeaderBoxPO(param);
         }
+      }
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
+        vm.manufacturers = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     async continueSending() {
@@ -1040,6 +1055,17 @@ export default {
             this.availableManufIds.push(el.manu.id);
           }
         });
+        this.manufacturers.forEach((el) => {
+          if (!el.portals.length) {
+            return;
+          }
+          if (!this.availableManufMails.includes(el.name)) {
+            this.availableManufMails.push(el.name);
+          }
+          if (!this.availableManufIds.includes(el.id)) {
+            this.availableManufIds.push(el.id);
+          }
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1239,6 +1265,7 @@ export default {
       this.submitOrderData.forEach((item) => {
         total += this.countFabricIssue(item);
       });
+      console.log(total);
       return total;
     },
     getPOEnabled(item) {
@@ -1422,7 +1449,8 @@ export default {
       }
       if (
         this.isPOEnabled &&
-        !this.submitOrderData.every((item) => this.hasFabricInfo(item))
+        !this.submitOrderData.every((item) => this.hasFabricInfo(item)) &&
+        this.getTotalFabricIssue() > 0
       ) {
         return true;
       }
