@@ -74,6 +74,8 @@
             v-model="manufacturer.isAutomatic"
             label="Automatically generate garment numbers"
             @click="updateManufacturer"
+            class="pt-2 mt-0"
+            hide-details
           ></v-switch>
         </v-card-text>
       </v-col>
