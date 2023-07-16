@@ -304,7 +304,10 @@ export default {
             word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
         );
       }
-      return searchResult.slice(0, 4).sort(compare);
+      return searchResult
+        .slice(0, 4)
+        .sort(compare)
+        .filter((el) => el.isSearchable);
     },
     garmentArray() {
       const gta = this.garmentTypes;
