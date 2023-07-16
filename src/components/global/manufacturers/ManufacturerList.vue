@@ -44,6 +44,16 @@
         <div class="ml-5 d-inline-block">{{ item.name }}</div>
       </template> -->
 
+        <template v-slot:[`item.isSearchable`]="{ item }">
+          <v-icon
+            class="pr-2"
+            size="20"
+            color="grey lighten-1"
+            v-if="item.isSearchable"
+            >mdi-check-circle
+          </v-icon>
+        </template>
+
         <template
           v-slot:[`item.action`]="{ item }"
           v-if="this.$auth.isGlobalAdmin"
@@ -90,6 +100,7 @@ export default {
       manufacturers: null,
       headers: [
         { text: "Name", value: "name" },
+        { text: "Searchable", value: "isSearchable", align: "center" },
         { text: "", value: "action", align: "right" },
       ],
       search: "",
