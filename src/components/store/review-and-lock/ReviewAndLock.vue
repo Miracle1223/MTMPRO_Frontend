@@ -786,7 +786,7 @@ export default {
 
       this.getUserOption();
       this.fetchLastMeasurement();
-      if (this.garment.form && this.garment.form.manufacturer) {
+      if (this.storeId && this.garment.form && this.garment.form.manufacturer) {
         await this.getManufacturerData(this.garment.form.manufacturer.id);
       }
       await this.fetchTryonFields();

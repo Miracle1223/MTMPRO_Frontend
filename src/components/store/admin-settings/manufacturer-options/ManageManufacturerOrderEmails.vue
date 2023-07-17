@@ -1,11 +1,16 @@
 <template>
-  <v-card flat v-if="isConnectedToPortal">
-    <v-card-text
-      >Your account is connected directly to the manufacturer.</v-card-text
-    >
-  </v-card>
-  <v-card flat v-else>
+  <v-card flat>
     <v-row>
+      <v-col class="col-md-12">
+        <v-card flat v-if="isConnectedToPortal">
+          <v-card-text
+            >Your account is connected directly to the
+            manufacturer.</v-card-text
+          >
+        </v-card>
+      </v-col>
+    </v-row>
+    <v-row v-if="manufacturer">
       <v-col class="col-md-5">
         <v-card-title class="pt-6 pb-2">Email Recipients</v-card-title>
         <v-card-text class="pt-0 pb-10">
@@ -16,82 +21,77 @@
       </v-col>
       <v-col class="col-md-7">
         <v-card-text class="pt-8 pb-10" style="margin-top: 2px">
-          <div
-            v-for="(manufacturer, index) in manufacturers"
-            :key="manufacturer.id"
-          >
-            <form autocomplete="off">
-              <v-text-field
-                outlined
-                :disabled="manufacturer.isSetByGlobalAdmin"
-                :readonly="manufacturer.isSetByGlobalAdmin"
-                v-model="manufacturer.fixedMail"
-                placeholder="Recipient Email"
-                v-on:keydown.enter.prevent
-                :rules="[rules.email]"
-                style="width: 250px"
-              >
-                <template v-slot:append>
-                  <v-tooltip bottom max-width="200">
-                    <template
-                      v-slot:activator="{ on }"
-                      v-if="manufacturer.isSetByGlobalAdmin"
+          <form autocomplete="off">
+            <v-text-field
+              outlined
+              :disabled="manufacturer.isSetByGlobalAdmin"
+              :readonly="manufacturer.isSetByGlobalAdmin"
+              v-model="manufacturer.fixedMail"
+              placeholder="Recipient Email"
+              v-on:keydown.enter.prevent
+              :rules="[rules.email]"
+              style="width: 250px"
+            >
+              <template v-slot:append>
+                <v-tooltip bottom max-width="200">
+                  <template
+                    v-slot:activator="{ on }"
+                    v-if="manufacturer.isSetByGlobalAdmin"
+                  >
+                    <v-icon
+                      v-on="on"
+                      size="18"
+                      color="grey"
+                      style="margin-top: 1px; cursor: pointer"
                     >
-                      <v-icon
-                        v-on="on"
-                        size="18"
-                        color="grey"
-                        style="margin-top: 1px; cursor: pointer"
-                      >
-                        mdi-info-circle-outline
-                      </v-icon>
-                    </template>
-                    <span
-                      >This is the default email address for
-                      {{ manufacturer.name }}
-                      and cannot be changed
-                    </span>
-                  </v-tooltip>
-                </template>
-              </v-text-field>
-              <div
-                v-for="(email, indexE) in manufacturer.emails"
-                :key="email + indexE"
-                class="d-flex align-start"
+                      mdi-info-circle-outline
+                    </v-icon>
+                  </template>
+                  <span
+                    >This is the default email address for
+                    {{ manufacturer.name }}
+                    and cannot be changed
+                  </span>
+                </v-tooltip>
+              </template>
+            </v-text-field>
+            <div
+              v-for="(email, indexE) in manufacturer.emails"
+              :key="email + indexE"
+              class="d-flex align-start"
+            >
+              <v-text-field
+                :autofocus="
+                  indexE === manufacturer.emails.length - 1 && addNewEmail
+                "
+                outlined
+                v-on:keydown.enter.prevent
+                v-model="email.email"
+                class="mt-n1 primary--text"
+                placeholder="Recipient Email"
+                :rules="[rules.email]"
+                style="max-width: 250px"
               >
-                <v-text-field
-                  :autofocus="
-                    indexE === manufacturer.emails.length - 1 && addNewEmail
-                  "
-                  outlined
-                  v-on:keydown.enter.prevent
-                  v-model="email.email"
-                  class="mt-n1 primary--text"
-                  placeholder="Recipient Email"
-                  :rules="[rules.email]"
-                  style="max-width: 250px"
-                >
-                </v-text-field
-                ><v-btn
-                  class="mt-1 ml-2"
-                  icon
-                  small
-                  color="error"
-                  @click="deleteEmailField(email, index, indexE)"
-                >
-                  <v-icon size="15">mdi-trash-can-outline</v-icon>
-                </v-btn>
-              </div>
-            </form>
-            <v-btn elevation="1" @click="addEmailField(index)" class="mt-n2">
-              <v-icon size="18" left class="mr-2"
-                >mdi-account-plus-outline</v-icon
+              </v-text-field
+              ><v-btn
+                class="mt-1 ml-2"
+                icon
+                small
+                color="error"
+                @click="deleteEmailField(email, indexE)"
               >
-              CC Additional Recipient
-            </v-btn>
-            <div class="mt-12">
-              <v-btn depressed @click="saveEmails(index)"> Save </v-btn>
+                <v-icon size="15">mdi-trash-can-outline</v-icon>
+              </v-btn>
             </div>
+          </form>
+          <v-btn elevation="1" @click="addEmailField()" class="mt-n2">
+            <v-icon size="18" left class="mr-2"
+              >mdi-account-plus-outline</v-icon
+            >
+            CC Additional Recipient
+          </v-btn>
+          <div class="mt-12">
+            <v-btn depressed @click="saveEmails()"> Save </v-btn>
           </div>
         </v-card-text>
       </v-col>
@@ -142,19 +142,19 @@ export default {
       tempManuf: [],
       rules: formInputRules,
       manufacturers: [],
+      manufacturer: null,
       isSaving: false,
       addNewEmail: false,
     };
   },
   async mounted() {
     await this.getEmails();
-    await this.getManufacturers();
+    await this.getManufacturer();
   },
   computed: {
     ...mapGetters(["storeId"]),
     isConnectedToPortal() {
-      const manufacturer = this.manufacturers[0];
-      if (manufacturer && manufacturer.portals.length) {
+      if (this.manufacturer && this.manufacturer.portals.length) {
         return true;
       }
       return false;
@@ -200,42 +200,40 @@ export default {
         }
       }
     },
-    async getManufacturers() {
+    async getManufacturer() {
       // get all manufacturers
       const vm = this;
       try {
-        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
-        const dataArray = resp.data;
-        for (const el of dataArray) {
-          const emails = await vm.getAllEmails(el.id);
-          el.emails = [];
-          el.carbonType = `cc`;
-          for (const [i, v] of emails.entries()) {
-            if (i === 0) {
-              el["fixedMail"] = v.email;
-              el["fixedMailId"] = v.id;
-              el["isSetByGlobalAdmin"] = v.isPrimary;
-              el["carbonType"] = v.carbonType;
-            } else {
-              el.emails.push({ email: v.email, id: v.id });
-            }
-          }
-          if (el.displayName && el.displayName.length) {
-            el.displayName.forEach((ele) => {
-              if (ele.storeId === vm.storeId) {
-                el["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
+        const resp = await vm.$http.get(`/manufacturers/${vm.manu.id}`);
+        const el = resp.data;
+        const emails = await vm.getAllEmails(el.id);
+        el.emails = [];
+        el.carbonType = `cc`;
+        for (const [i, v] of emails.entries()) {
+          if (i === 0) {
+            el["fixedMail"] = v.email;
+            el["fixedMailId"] = v.id;
+            el["isSetByGlobalAdmin"] = v.isPrimary;
+            el["carbonType"] = v.carbonType;
           } else {
-            el["showName"] = el.name;
-          }
-          if (!el.showName) {
-            el.showName = el.name;
+            el.emails.push({ email: v.email, id: v.id });
           }
         }
-        vm.manufacturers = dataArray.filter((item) => item.id == vm.manu.id);
+        if (el.displayName && el.displayName.length) {
+          el.displayName.forEach((ele) => {
+            if (ele.storeId === vm.storeId) {
+              el["showName"] = ele.displayName ? ele.displayName : null;
+            }
+          });
+        } else {
+          el["showName"] = el.name;
+        }
+        if (!el.showName) {
+          el.showName = el.name;
+        }
+        vm.manufacturer = el;
         // make a copy of manufacturers to check wether user added or modified order emails
-        vm.tempManuf = JSON.parse(JSON.stringify([...vm.manufacturers]));
+        vm.tempManuf = JSON.parse(JSON.stringify(vm.manufacturer));
       } catch (error) {
         const obj = {
           message: `${error}`,
@@ -272,13 +270,13 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    addEmailField(index) {
-      this.manufacturers[index].emails.push({ id: null, email: "" });
+    addEmailField() {
+      this.manufacturer.emails.push({ id: null, email: "" });
       this.addNewEmail = true;
     },
-    async deleteEmailField(data, index, indexE) {
-      this.manufacturers[index].emails.splice(indexE, 1);
-      this.tempManuf[index].emails.splice(indexE, 1);
+    async deleteEmailField(data, indexE) {
+      this.manufacturer.emails.splice(indexE, 1);
+      this.tempManuf.emails.splice(indexE, 1);
       if (data && data.id) {
         await this.$http.delete(
           `/manufacturers/email/${this.storeId}/${data.id}`
@@ -286,7 +284,7 @@ export default {
       }
     },
     // save Emails
-    async saveEmails(index, bCarbonSave = false) {
+    async saveEmails(bCarbonSave = false) {
       if (this.isSaving) {
         return;
       }
@@ -294,42 +292,35 @@ export default {
         this.isSaving = true;
         let addedMail = [];
         // if fixedEmail (primary email) is added
-        if (
-          !this.tempManuf[index].fixedMail &&
-          this.manufacturers[index].fixedMail
-        ) {
+        if (!this.tempManuf.fixedMail && this.manufacturer.fixedMail) {
           addedMail.push({
             id: null,
-            email: this.manufacturers[index].fixedMail,
+            email: this.manufacturer.fixedMail,
           });
         }
         if (
-          this.manufacturers[index].fixedMailId &&
-          this.tempManuf[index].fixedMail !==
-            this.manufacturers[index].fixedMail
+          this.manufacturer.fixedMailId &&
+          this.tempManuf.fixedMail !== this.manufacturer.fixedMail
         ) {
           addedMail.push({
-            id: this.manufacturers[index].fixedMailId,
-            email: this.manufacturers[index].fixedMail,
+            id: this.manufacturer.fixedMailId,
+            email: this.manufacturer.fixedMail,
           });
         }
         if (
-          !this.manufacturers[index].fixedMail &&
-          this.manufacturers[index].emails[0] &&
-          this.manufacturers[index].emails[0].email
+          !this.manufacturer.fixedMail &&
+          this.manufacturer.emails[0] &&
+          this.manufacturer.emails[0].email
         ) {
           await this.$http.delete(
-            `/manufacturers/email/${this.storeId}/${this.manufacturers[index].emails[0].id}`
+            `/manufacturers/email/${this.storeId}/${this.manufacturer.emails[0].id}`
           );
         }
 
         // rest of the mails except fixed mail (primary email)
-        if (
-          this.manufacturers[index].emails[0] &&
-          this.manufacturers[index].emails[0].email
-        ) {
-          this.manufacturers[index].emails.forEach((el) => {
-            const foundMail = this.tempManuf[index].emails.filter(
+        if (this.manufacturer.emails[0] && this.manufacturer.emails[0].email) {
+          this.manufacturer.emails.forEach((el) => {
+            const foundMail = this.tempManuf.emails.filter(
               (ele) => ele.email === el.email
             );
             if (!foundMail.length && el.email) {
@@ -337,17 +328,17 @@ export default {
             }
           });
         }
-        if (addedMail.length || this.manufacturers[index].carbonType) {
+        if (addedMail.length || this.manufacturer.carbonType) {
           const payload2 = {
-            manuId: this.manufacturers[index].id,
+            manuId: this.manufacturer.id,
             email: addedMail,
             storeId: this.storeId,
-            carbonType: this.manufacturers[index].carbonType,
+            carbonType: this.manufacturer.carbonType,
           };
           await this.$http.put("/manufacturers/email", payload2);
         }
         this.$emit("updateData");
-        await this.getManufacturers();
+        await this.getManufacturer();
 
         const obj = {
           message: bCarbonSave

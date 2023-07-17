@@ -839,7 +839,8 @@ export default {
         const filteredArray = this.submitOrderData.filter((el) => el.action);
         let garments = [];
         let toEmails = [];
-        let lockGarmentIds = [];
+        let lockGarmentIds = [],
+          portalManuIds = [];
         filteredArray.forEach((el) => {
           let obj = {};
           obj["garmentId"] = el.id ? el.id : "--";
@@ -883,6 +884,8 @@ export default {
                 });
               }
             });
+          } else if (hasPortal) {
+            portalManuIds.push(el.manufacturer.id);
           }
         });
         const customerName =
@@ -906,7 +909,12 @@ export default {
           this.$root.openSnackbar(obj);
         }
 
-        const uniqueManu = [...new Set(toEmails.map((item) => item.manufId))]; // [ 'A', 'B']
+        const uniqueManu = [
+          ...new Set([
+            ...toEmails.map((item) => item.manufId),
+            ...portalManuIds,
+          ]),
+        ]; // [ 'A', 'B']
 
         for (const data of uniqueManu) {
           const isPortalManufacturer = toEmails.some(
@@ -1265,7 +1273,6 @@ export default {
       this.submitOrderData.forEach((item) => {
         total += this.countFabricIssue(item);
       });
-      console.log(total);
       return total;
     },
     getPOEnabled(item) {
