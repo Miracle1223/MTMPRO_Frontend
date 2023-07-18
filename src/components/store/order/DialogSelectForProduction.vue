@@ -738,10 +738,12 @@ export default {
       fabricSourceEmails: [],
       shippingAddresses: [],
       fabricShippings: [],
+      manufacturers: [],
     };
   },
   methods: {
     async open() {
+      await this.getManufacturers();
       await this.getEmails();
       await this.fetchSelectedFabricSourceEmails();
       await this.fetchShippingAddresses(
@@ -809,6 +811,19 @@ export default {
         }
       }
     },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
+        vm.manufacturers = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async continueSending() {
       try {
         if (this.selectedCountPO) {
@@ -824,7 +839,8 @@ export default {
         const filteredArray = this.submitOrderData.filter((el) => el.action);
         let garments = [];
         let toEmails = [];
-        let lockGarmentIds = [];
+        let lockGarmentIds = [],
+          portalManuIds = [];
         filteredArray.forEach((el) => {
           let obj = {};
           obj["garmentId"] = el.id ? el.id : "--";
@@ -868,6 +884,8 @@ export default {
                 });
               }
             });
+          } else if (hasPortal) {
+            portalManuIds.push(el.manufacturer.id);
           }
         });
         const customerName =
@@ -891,7 +909,12 @@ export default {
           this.$root.openSnackbar(obj);
         }
 
-        const uniqueManu = [...new Set(toEmails.map((item) => item.manufId))]; // [ 'A', 'B']
+        const uniqueManu = [
+          ...new Set([
+            ...toEmails.map((item) => item.manufId),
+            ...portalManuIds,
+          ]),
+        ]; // [ 'A', 'B']
 
         for (const data of uniqueManu) {
           const isPortalManufacturer = toEmails.some(
@@ -1038,6 +1061,17 @@ export default {
           }
           if (!this.availableManufIds.includes(el.manu.id)) {
             this.availableManufIds.push(el.manu.id);
+          }
+        });
+        this.manufacturers.forEach((el) => {
+          if (!el.portals.length) {
+            return;
+          }
+          if (!this.availableManufMails.includes(el.name)) {
+            this.availableManufMails.push(el.name);
+          }
+          if (!this.availableManufIds.includes(el.id)) {
+            this.availableManufIds.push(el.id);
           }
         });
       } catch (error) {
@@ -1422,7 +1456,8 @@ export default {
       }
       if (
         this.isPOEnabled &&
-        !this.submitOrderData.every((item) => this.hasFabricInfo(item))
+        !this.submitOrderData.every((item) => this.hasFabricInfo(item)) &&
+        this.getTotalFabricIssue() > 0
       ) {
         return true;
       }

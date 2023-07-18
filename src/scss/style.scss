@@ -278,6 +278,10 @@ a.back-link {
   // }
 }
 
+.list-item-border-bottom {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
 // ELEMENTS
 
 //top swatch for fabric avatar display
@@ -392,6 +396,10 @@ $notice-background-red: #f8f2f2;
     color: #4b6e9e !important;
     margin-top: 3px;
   }
+}
+
+.notice-info-text {
+  color: #4b6e9e !important;
 }
 
 .notice--text {
@@ -1054,9 +1062,19 @@ nav.v-navigation-drawer {
 //FORMS
 
 // lighten checkbox
-.v-simple-checkbox .v-icon,
-.v-input--checkbox .v-icon {
-  color: rgba(0, 0, 0, .5) !important;
+// .v-simple-checkbox .v-icon,
+// .v-input--checkbox .v-icon {
+//   color: rgba(0, 0, 0, .5) !important;
+// }
+
+// disable checkbox color
+.v-input--selection-controls.v-input--is-disabled:not(.v-input--indeterminate) .v-icon {
+  color: #d7d7d7;
+}
+
+// hover radio checkmark ripple color
+.v-input--selection-controls__ripple {
+  opacity: .5;
 }
 
 // in-line format for dropdown, orderDetail class inline
@@ -1228,7 +1246,7 @@ nav.v-navigation-drawer {
 
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
-  transform: scale(0.76);
+  transform: scale(0.72);
 }
 
 //adjust for cleaner text-field underline

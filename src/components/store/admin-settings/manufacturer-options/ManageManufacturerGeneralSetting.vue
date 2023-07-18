@@ -74,6 +74,8 @@
             v-model="manufacturer.isAutomatic"
             label="Automatically generate garment numbers"
             @click="updateManufacturer"
+            class="pt-2 mt-0"
+            hide-details
           ></v-switch>
         </v-card-text>
       </v-col>
@@ -121,7 +123,25 @@
     <!-- Measurement Unit Conversion -->
     <v-row class="pt-5 pb-7">
       <v-col class="col-md-5">
-        <v-card-title class="pb-2">Units and Conversion</v-card-title>
+        <v-card-title class="pb-2">Units and Conversion </v-card-title>
+        <!-- v-if="manufacturer.isUserOption != 1" -->
+
+        <div v-if="manufacturer.isUserOption != 1" class="mt-n1 mb-4 ml-6">
+          <v-tooltip bottom max-width="250">
+            <template v-slot:activator="{ on }">
+              <v-chip v-on="on" label class="notice-info notice-info-text"
+                ><v-icon size="15" class="mr-2" style="margin-top: -1px"
+                  >mdi-factory</v-icon
+                >Manufacturer Controlled</v-chip
+              ></template
+            >
+            <span
+              >{{ manu.name }} has control of this setting. Controlled settings
+              are disabled (grey).</span
+            >
+          </v-tooltip>
+        </div>
+
         <v-card-text class="pt-0 pb-8">
           When creating orders, measurements can be entered as imperial units,
           and automatically converted to metric units, or vice versa.
@@ -167,18 +187,6 @@
             </span>
           </div>
         </v-card-text>
-        <div v-if="manufacturer.isUserOption != 1" class="mb-3">
-          <v-card flat class="notice-info"
-            ><v-card-text class="notice-text"
-              ><v-icon size="19" class="mr-2" style="margin-top: -3px"
-                >mdi-factory</v-icon
-              >{{ manu.name }} has a preselected preference in MTMPRO for
-              receiving orders in '<span v-if="manufacturer.targetUnit"
-                >metric</span
-              ><span v-else>imperial</span>' units.</v-card-text
-            >
-          </v-card>
-        </div>
       </v-col>
       <v-col class="col-md-7">
         <v-card-text class="pb-10">
