@@ -22,15 +22,32 @@
           <v-card outlined flat class="notice">
             <v-card-text>
               For the best experience, install the MTMPRO mobile app on this
-              iPhone or iPad: Open MTMPRO in Safari. Tap
-              <v-icon
-                color="blue"
-                size="20"
-                class="mt-n1"
-                style="margin-left: 3px; margin-right: 3px"
-                >mdi-export-variant</v-icon
-              >
-              then 'Add to homescreen'
+              iPhone or iPad. To install the app:
+              <ol>
+                <li>
+                  Tap
+                  <v-icon
+                    color="blue"
+                    size="20"
+                    class="mt-n1"
+                    style="margin-left: 3px; margin-right: 3px"
+                    >mdi-export-variant</v-icon
+                  >
+                  on the address bar at the top right (iPad) or on the bottom
+                  center of the screen (iPhone)
+                </li>
+                <li>
+                  Tap
+                  <v-icon
+                    color="blue"
+                    size="20"
+                    class="mt-n1"
+                    style="margin-left: 3px; margin-right: 3px"
+                    >mdi-plus-box-outline</v-icon
+                  >
+                  'Add to Home Screen'
+                </li>
+              </ol>
             </v-card-text>
           </v-card>
         </v-col>

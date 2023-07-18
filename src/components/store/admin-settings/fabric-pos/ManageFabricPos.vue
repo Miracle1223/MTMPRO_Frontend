@@ -315,7 +315,7 @@
                               </v-btn>
                             </v-card-text>
                           </v-col>
-                          <v-divider vertical></v-divider>
+                          <!-- <v-divider vertical></v-divider>
                           <v-col class="col-12 col-md-5">
                             <div class="pl-5">
                               <v-radio-group
@@ -336,7 +336,7 @@
                                 >
                               </v-radio-group>
                             </div>
-                          </v-col>
+                          </v-col> -->
                         </v-row>
                         <v-card-actions class="px-0 pb-0 mb-n3">
                           <v-btn

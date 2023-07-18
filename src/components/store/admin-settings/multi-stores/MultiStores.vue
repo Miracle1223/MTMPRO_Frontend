@@ -4,7 +4,6 @@
     <v-card-text>Add multiple locations and assign users.</v-card-text>
     <v-card-text class="pt-3 pb-10">
       <v-btn
-        id="new-form"
         @click="$refs.addStoreLocationModal.open()"
         :block="$vuetify.breakpoint.xs"
         elevation="1"

@@ -109,50 +109,60 @@
           </div>
         </v-card>
       </v-card-text>
-      <v-divider></v-divider>
+      <v-divider class="ml-6"></v-divider>
       <!-- ShowManuCode Option -->
-      <v-card-title class="pt-8 pb-2">Manufacturer Codes</v-card-title>
-      <v-card-text class="pt-0 pb-7">
-        <v-row>
-          <v-col class="col-12 col-sm-8 col-xs-12">
-            <div class="pb-0 mr-5">
-              Manufacturer codes provide additional data for each field, such as
-              style numbers or language translations. When codes are present,
-              they will always be included on finished PDF orders. Optionally,
-              you can view this information when styling and measuring garments.
-            </div>
+
+      <v-row class="pt-5 pb-7">
+        <v-col class="col-md-5">
+          <v-card-title class="pb-2">Display Manufacturer Codes</v-card-title>
+          <v-card-text class="pt-0">
+            <p>
+              Manufacturer codes provide additional information on your order
+              forms, such as option numbers and language translations.
+            </p>
+            <p>
+              Codes will always be displayed on finished garment orders, but can
+              optionally be hidden when creating new garments.
+            </p>
+          </v-card-text>
+        </v-col>
+        <v-col class="col-md-7">
+          <v-card-text class="pt-1">
             <v-switch
               inset
-              class="mt-5"
               color="primary darken-1"
               dense
               v-model="showManuCode"
               :true-value="true"
               :false-value="false"
-              label="Display manufacturer codes when styling and measuring garments"
+              label="Display codes when creating garment orders"
               @click="updateManufacturer"
             ></v-switch>
-          </v-col>
-          <v-col class="cols-12 col-sm-4 col-xs-12">
-            <v-card-text class="pa-0 pb-1 grey--text">Example</v-card-text>
-            <v-card elevation="2" height="190" width="160">
-              <img
-                v-if="showManuCode"
-                :src="require('../../../../assets/imgs/manfcodes_example.png')"
-                height="180"
-              />
-              <img
-                v-else
-                :src="
-                  require('../../../../assets/imgs/manfcodes_off_example.png')
-                "
-                height="180"
-              />
-            </v-card>
-          </v-col>
-        </v-row>
-      </v-card-text>
-      <v-divider></v-divider>
+            <div class="mt-3">
+              <v-card elevation="4" height="200" width="160">
+                <v-card-text class="pt-2 pb-0 px-4 pb-1 grey--text"
+                  >Example</v-card-text
+                >
+                <img
+                  v-if="showManuCode"
+                  :src="
+                    require('../../../../assets/imgs/manfcodes_example.png')
+                  "
+                  height="160"
+                />
+                <img
+                  v-else
+                  :src="
+                    require('../../../../assets/imgs/manfcodes_off_example.png')
+                  "
+                  height="160"
+                />
+              </v-card>
+            </div>
+          </v-card-text>
+        </v-col>
+      </v-row>
+      <v-divider class="ml-6"></v-divider>
       <!-- Fractions -->
       <v-card-title class="pt-8 pb-2"
         >Highlight Measurement Changes</v-card-title
