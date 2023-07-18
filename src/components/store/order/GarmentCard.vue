@@ -43,7 +43,7 @@
                     mdi-clock
                   </v-icon>
                 </template>
-                Order Pending
+                Purchase Order Pending
               </v-tooltip>
               <v-tooltip
                 bottom
@@ -146,7 +146,7 @@
                       mdi-clock
                     </v-icon>
                   </template>
-                  Fabric Order Pending
+                  Purchase Order Pending
                 </v-tooltip>
                 <v-tooltip
                   bottom

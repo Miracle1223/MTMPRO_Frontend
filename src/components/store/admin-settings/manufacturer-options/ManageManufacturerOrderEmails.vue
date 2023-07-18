@@ -2,10 +2,21 @@
   <v-card flat>
     <v-row>
       <v-col class="col-md-12">
-        <v-card flat v-if="isConnectedToPortal">
+        <v-card flat v-if="isConnectedToPortal" class="mt-2 mx-6">
           <v-card-text
-            >Your account is connected directly to the
-            manufacturer.</v-card-text
+            class="pl-5 notice-info notice-info-text d-flex flex-row"
+          >
+            <div>
+              <v-icon size="42" class="mt-1 mr-4"
+                >mdi-human-greeting-proximity</v-icon
+              >
+            </div>
+            <div>
+              All {{ manu.name }} garments submitted through MTMPRO will
+              automatically be sent directly to the manufacturer. Sending orders
+              by email to the manufacturer is not preferred. Email recipients
+              may still be added for confirmation of the submitted orders.
+            </div></v-card-text
           >
         </v-card>
       </v-col>
