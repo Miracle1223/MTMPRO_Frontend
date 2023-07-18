@@ -7,7 +7,7 @@
       <v-list-item-group v-model="index" :multiple="false" class="options">
         <div v-for="(op, i) in fabricSources" :key="'item' + i">
           <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
-            Provided Fabric
+            Manufacturer
           </v-card-subtitle>
           <v-card-subtitle v-if="i == 1" class="caps pl-8 mt-5 pb-2">
             CMT
