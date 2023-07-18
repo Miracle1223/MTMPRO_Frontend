@@ -950,7 +950,12 @@
     </v-card-text>
     <!-- Status Chip -->
     <v-card-text style="padding-top: 12px; padding-bottom: 12px">
-      <v-menu offset-y transition="slide-y-transition" @input="handleMenuOpen">
+      <v-menu
+        v-if="!isPortalSubmittedGarment"
+        offset-y
+        transition="slide-y-transition"
+        @input="handleMenuOpen"
+      >
         <template v-slot:activator="{ on: onMenu }">
           <v-chip
             class="px-0"
@@ -1000,6 +1005,21 @@
             "
         /></v-card>
       </v-menu>
+      <v-chip
+        v-else
+        class="px-0"
+        dark
+        small
+        label
+        :color="getStatus(garment.statusWorkflow).color"
+      >
+        <div class="status-button d-flex align-center">
+          <v-icon color="white" size="15">mdi-factory</v-icon>
+          <span>
+            &nbsp;{{ getStatus(garment.statusWorkflow).name | status }}
+          </span>
+        </div>
+      </v-chip>
       <!-- Rush Status -->
       <v-chip
         v-if="garment.expected_by"
@@ -1551,6 +1571,20 @@ export default {
       return this.garment.form
         ? this.garment.form.manufacturer.id
         : this.garment.manufacturerId;
+    },
+    isPortalSubmittedGarment() {
+      if (!this.garment.form || !this.garment.form.manufacturer) {
+        return;
+      }
+      const manufacturer = this.garment.form.manufacturer;
+      if (
+        this.garment.submittedDate &&
+        manufacturer.portals &&
+        manufacturer.portals.length
+      ) {
+        return true;
+      }
+      return false;
     },
   },
   watch: {

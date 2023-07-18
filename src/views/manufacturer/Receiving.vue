@@ -603,17 +603,25 @@
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
                 <!-- Show button if status is new. Change status to "Received" onclick -->
-                <v-btn small outlined color="success">
+                <v-btn
+                  small
+                  outlined
+                  color="success"
+                  @click="markReceived(item)"
+                >
                   <v-icon left>mdi-check</v-icon>Mark Received
                 </v-btn>
                 <!-- Show chip with any other status (including Received) -->
                 <v-chip
+                  v-if="
+                    item.statuses &&
+                    (item.statuses.name || '').toLowerCase() !== 'new'
+                  "
                   class="px-0 status-chip"
                   dark
                   small
                   label
                   :color="item.statuses.color"
-                  v-if="item.statuses"
                 >
                   <v-menu
                     offset-y
@@ -632,15 +640,14 @@
                         :garmentId="item.garmentId"
                         :curGarmentStatus="item.status"
                         :statuses="orderStatuses"
+                        :manuPortal="true"
                         isManufacturer
                         @fetch-data="fetchGarment(item.garmentId)"
                         @prompt="
                           garment = item;
                           curGarmentStatusList =
                             $refs['garmentStatusList' + item.id];
-                          garment.garmentStatus != 'locked'
-                            ? $refs.submitPromptModal.open()
-                            : curGarmentStatusList.selectUpdateStatus();
+                          curGarmentStatusList.selectUpdateStatus();
                         " /></v-card
                   ></v-menu>
                   <!-- timeline menu -->
@@ -2368,6 +2375,11 @@ export default {
         this.$refs["garmentStatusList" + garmentId] &&
           this.$refs["garmentStatusList" + garmentId].reset();
       }
+    },
+    async markReceived(item) {
+      this.garment = item;
+      this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
+      this.curGarmentStatusList.selectUpdateStatus({ name: "Received" });
     },
   },
 };
