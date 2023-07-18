@@ -15,6 +15,23 @@
         >
           <v-list-item-content>
             <v-chip
+              v-if="manuPortal && (status.name || '').toLowerCase() === 'new'"
+              label
+              dark
+              :color="status.color"
+              class="pointer px-3 chip-width"
+            >
+              <!-- <v-icon
+                size="17"
+                color="white"
+                class="mr-4"
+                style="opacity: 0.6"
+                >{{ status.icon }}</v-icon
+              > -->
+              New
+            </v-chip>
+            <v-chip
+              v-else
               label
               dark
               :color="status.color"
@@ -66,6 +83,10 @@ export default {
     curGarmentStatus: {
       type: String,
       default: "",
+    },
+    manuPortal: {
+      type: Boolean,
+      default: false,
     },
   },
   created() {},

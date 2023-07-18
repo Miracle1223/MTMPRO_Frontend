@@ -6,7 +6,7 @@
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
           <v-btn
-            id="add-supplier-button"
+            id="create-fabric-source-button"
             color="primary"
             @click="allStores = []"
           >
