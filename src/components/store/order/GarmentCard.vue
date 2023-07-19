@@ -1012,6 +1012,23 @@
         small
         label
         :color="getStatus(garment.statusWorkflow).color"
+        @click="
+          $refs.garmentStatusTimeline.open(
+            garment.id,
+            garment.submittedUser,
+            garment.createdBy,
+            order && order.customer
+              ? order.customer.firstName + ' ' + order.customer.lastName
+              : '',
+            garment.garmentType,
+            garment.garmentImage,
+            garment.garmentNumber,
+            garment.form &&
+              garment.form.manufacturer &&
+              garment.form.manufacturer.showName,
+            garment.garmentStatus
+          )
+        "
       >
         <div class="status-button d-flex align-center">
           <v-icon color="white" size="15">mdi-factory</v-icon>
@@ -1574,7 +1591,10 @@ export default {
     },
     isPortalSubmittedGarment() {
       if (!this.garment.form || !this.garment.form.manufacturer) {
-        return;
+        return false;
+      }
+      if ((this.garment.statusWorkflow || "").toLowerCase() === "shipped") {
+        return false;
       }
       const manufacturer = this.garment.form.manufacturer;
       if (

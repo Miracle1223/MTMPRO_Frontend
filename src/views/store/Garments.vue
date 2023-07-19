@@ -828,6 +828,7 @@
                   {{ item.statuses.prependIcon }}
                 </v-icon> -->
                   <v-menu
+                    v-if="!isPortalSubmittedGarment(item)"
                     offset-y
                     eager
                     content-class="elevation-2"
@@ -838,6 +839,33 @@
                     <template v-slot:activator="{ on: onMenu }">
                       <div class="status-dropdown" v-on="onMenu">
                         <v-icon color="white" size="15">mdi-menu-down</v-icon>
+                      </div>
+                      <!-- timeline menu -->
+                      <div
+                        class="status-button d-flex align-center"
+                        @click="
+                          $refs.garmentStatusTimeline.open(
+                            item.garmentId,
+                            item.submittedUser,
+                            item.createdBy,
+                            item.customer,
+                            item.garmentType,
+                            item.fabric.fabricImage,
+                            item.garmentNumber,
+                            item.form &&
+                              item.form.manufacturer &&
+                              item.form.manufacturer.showName,
+                            item.garmentStatus
+                          )
+                        "
+                      >
+                        {{ item.statuses.name | status }}
+                        <div
+                          :style="'background:' + item.statuses.color"
+                          class="status-hover-icon pl-3 pr-2"
+                        >
+                          <v-icon dark size="16">mdi-clock-outline</v-icon>
+                        </div>
                       </div>
                     </template>
 
@@ -857,10 +885,13 @@
                       "
                     />
                   </v-menu>
-
-                  <!-- timeline menu -->
-                  <div
-                    class="status-button d-flex align-center"
+                  <v-chip
+                    v-else
+                    class="px-0"
+                    dark
+                    small
+                    label
+                    :color="getStatus(item.status).color"
                     @click="
                       $refs.garmentStatusTimeline.open(
                         item.garmentId,
@@ -877,14 +908,13 @@
                       )
                     "
                   >
-                    {{ item.statuses.name | status }}
-                    <div
-                      :style="'background:' + item.statuses.color"
-                      class="status-hover-icon pl-3 pr-2"
-                    >
-                      <v-icon dark size="16">mdi-clock-outline</v-icon>
+                    <div class="status-button d-flex align-center">
+                      <v-icon color="white" size="15">mdi-factory</v-icon>
+                      <span>
+                        &nbsp;{{ getStatus(item.status).name | status }}
+                      </span>
                     </div>
-                  </div>
+                  </v-chip>
                 </v-chip>
 
                 <v-icon
@@ -2212,6 +2242,7 @@ export default {
       obj.created_org = item.createdDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
+      obj.submittedDate = item.submittedDate;
       obj.status = item.statusWorkflow;
       obj.statuses = this.getStatus(item.statusWorkflow);
       obj.fabricName = item.fabric_source;
@@ -2991,6 +3022,23 @@ export default {
         this.$refs["garmentStatusList" + garmentId] &&
           this.$refs["garmentStatusList" + garmentId].reset();
       }
+    },
+    isPortalSubmittedGarment(garment) {
+      if (!garment.form || !garment.form.manufacturer) {
+        return false;
+      }
+      if ((garment.status || "").toLowerCase() === "shipped") {
+        return false;
+      }
+      const manufacturer = garment.form.manufacturer;
+      if (
+        garment.submittedDate &&
+        manufacturer.portals &&
+        manufacturer.portals.length
+      ) {
+        return true;
+      }
+      return false;
     },
   },
 };

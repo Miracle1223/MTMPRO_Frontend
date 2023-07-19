@@ -92,7 +92,12 @@
                       >{{ status.icon }}</v-icon
                     >
 
-                    {{ status.name | status }}
+                    <span v-if="status.name.toLowerCase() === 'new'">
+                      New
+                    </span>
+                    <span v-else>
+                      {{ status.name | status }}
+                    </span>
                   </v-chip>
                 </v-list-item-content>
               </v-list-item>
@@ -163,7 +168,12 @@
                 class="status-card"
               >
                 <v-card-text class="white--text py-2 align-center d-flex">
-                  <div>{{ workflowStatus.statusWorkflow | status }}</div>
+                  <div
+                    v-if="workflowStatus.statusWorkflow.toLowerCase() === 'new'"
+                  >
+                    New
+                  </div>
+                  <div v-else>{{ workflowStatus.statusWorkflow | status }}</div>
                   <v-spacer></v-spacer>
 
                   <div class="d-inline" v-if="workflowStatus.daysPassed != -1">
@@ -386,10 +396,11 @@ export default {
       }, 300);
     },
     handleClickDone() {
-      if (!this.workflowStatuses.length) {
-        return;
-      }
-      this.saveCard();
+      this.isOpen = false;
+      // if (!this.workflowStatuses.length) {
+      //   return;
+      // }
+      // this.saveCard();
     },
     async saveCard() {
       if (!this.workflowStatuses.length) {
