@@ -604,6 +604,10 @@
               <div class="d-flex align-center">
                 <!-- Show button if status is new. Change status to "Received" onclick -->
                 <v-btn
+                  v-if="
+                    item.statuses &&
+                    (item.statuses.name || '').toLowerCase() === 'new'
+                  "
                   small
                   outlined
                   color="success"
@@ -613,7 +617,7 @@
                 </v-btn>
                 <!-- Show chip with any other status (including Received) -->
                 <v-chip
-                  v-if="
+                  v-show="
                     item.statuses &&
                     (item.statuses.name || '').toLowerCase() !== 'new'
                   "
