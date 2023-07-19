@@ -259,6 +259,7 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="margin-left: 2px; margin-right: -2px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
@@ -277,8 +278,9 @@
                       <v-icon
                         size="20"
                         v-on="{ ...onTooltip }"
-                        color="grey lighten-1"
+                        color="grey lighten-2"
                         class="cursor-default"
+                        style="margin-left: 2px; margin-right: -2px"
                         >mdi-checkbox-marked</v-icon
                       >
                     </template>
@@ -323,16 +325,18 @@
                         v-on="{ ...onTooltip }"
                         class="cursor-default"
                         style="padding-left: 22px"
-                        >mdi-cancel</v-icon
+                        >mdi-minus-box</v-icon
                       >
                     </template>
-                    Manufacturer supplied fabric. No order required.</v-tooltip
+                    Manufacturer supplied fabric. No purchase order
+                    required.</v-tooltip
                   >
                 </div>
                 <!-- Missing Manuf Shipping Info -->
                 <div
                   v-else-if="
                     !hasShippingInfo(item.manufacturer.id) &&
+                    isPOEnabled &&
                     (!isInStock(item) || !hasFabricInfo(item))
                   "
                 >
