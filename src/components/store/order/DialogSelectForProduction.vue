@@ -259,6 +259,7 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
+                        style="margin-left: 2px; margin-right: -2px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
@@ -268,6 +269,24 @@
                     >
                     <span v-else
                       >The manufacturer email is missing in the settings.</span
+                    >
+                  </v-tooltip>
+                </div>
+                <div v-else-if="item.submittedDate">
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="grey lighten-2"
+                        class="cursor-default"
+                        style="margin-left: 2px; margin-right: -2px"
+                        >mdi-checkbox-marked</v-icon
+                      >
+                    </template>
+                    <span
+                      >This garment has already been submitted, and cannot be
+                      resubmitted.</span
                     >
                   </v-tooltip>
                 </div>
@@ -305,17 +324,19 @@
                         color="grey lighten-2"
                         v-on="{ ...onTooltip }"
                         class="cursor-default"
-                        style="padding-left: 2px"
-                        >mdi-cancel</v-icon
+                        style="padding-left: 22px"
+                        >mdi-minus-box</v-icon
                       >
                     </template>
-                    In-Stock fabric. No order required.</v-tooltip
+                    Manufacturer supplied fabric. No purchase order
+                    required.</v-tooltip
                   >
                 </div>
                 <!-- Missing Manuf Shipping Info -->
                 <div
                   v-else-if="
                     !hasShippingInfo(item.manufacturer.id) &&
+                    isPOEnabled &&
                     (!isInStock(item) || !hasFabricInfo(item))
                   "
                 >
@@ -331,9 +352,12 @@
                       >
                     </template>
                     <span
-                      >Missing manufacturer shipping address for
-                      {{ item.manufacturer.showDisplayName }}. Please add a
-                      shipping address in Admin Settings.
+                      >Missing shipping address for
+                      {{
+                        item.manufacturer.showDisplayName
+                          ? item.manufacturer.showDisplayName
+                          : item.manufacturer.name
+                      }}. Please add a shipping address in settings.
                     </span>
                   </v-tooltip>
                 </div>
@@ -351,14 +375,18 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
-                        style="padding-left: 2px"
+                        style="padding-left: 22px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
                     <span>
-                      {{ item.manufacturer.showDisplayName }}
-                      is missing an email address to send purchase orders.
-                      Please add and email address in Admin Settings.
+                      {{
+                        item.manufacturer.showDisplayName
+                          ? item.manufacturer.showDisplayName
+                          : item.manufacturer.name
+                      }}
+                      is missing email recipients to send orders. Please add and
+                      email recipient in settings.
                     </span>
                   </v-tooltip>
                 </div>
@@ -376,7 +404,7 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
-                        style="padding-left: 2px"
+                        style="padding-left: 22px"
                         >mdi-cog-box</v-icon
                       >
                     </template>
@@ -392,7 +420,7 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
-                        style="padding-left: 2px"
+                        style="padding-left: 22px"
                         >mdi-close-box</v-icon
                       >
                     </template>
