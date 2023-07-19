@@ -18,6 +18,9 @@
           >mdi-file-document-multiple-outline</v-icon
         >Order Forms
       </v-tab>
+      <v-tab href="#fabrics" id="fabrics">
+        <v-icon class="mr-2" size="17">$fabricIcon</v-icon>Fabric Options
+      </v-tab>
       <v-tab href="#emailManagement" id="email-management">
         <v-icon class="mr-2" size="22">mdi-account-check-outline</v-icon>Email
         Recipients
@@ -28,6 +31,9 @@
       <v-tab-item value="orderForms" :transition="false">
         <OrderForms :manu="manu"></OrderForms>
       </v-tab-item>
+      <v-tab-item value="fabrics" :transition="false">
+        <Fabrics :manu="manu"></Fabrics>
+      </v-tab-item>
       <v-tab-item value="emailManagement" :transition="false">
         <OrderEmails :manu="manu"></OrderEmails>
       </v-tab-item>
@@ -37,6 +43,7 @@
 <script>
 import GeneralSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerGeneralSetting";
 import OrderForms from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderForms";
+import Fabrics from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabrics";
 import OrderEmails from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderEmails";
 
 export default {
@@ -44,6 +51,7 @@ export default {
     GeneralSetting,
     OrderForms,
     OrderEmails,
+    Fabrics,
   },
   props: {
     manu: {
@@ -59,26 +67,10 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-// .v-tabs::v-deep {
-//   .v-slide-group__wrapper {
-//     width: 100%;
-//     margin-right: auto;
-//     margin-left: auto;
-//   }
-//   .v-slide-group__content {
-//     margin-left: 36px !important;
-//   }
-// }
-// @media (min-width: 1904px) {
-//   .v-tabs::v-deep {
-//     .v-slide-group__wrapper {
-//       max-width: 1185px !important;
-//     }
-//   }
-// }
-// @media (min-width: 960px) {
-//   .v-tabs::v-deep .v-slide-group__wrapper {
-//     max-width: 1100px;
-//   }
-// }
+.theme--light.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-icon {
+  fill: rgba(0, 0, 0, 0.54);
+}
+.theme--light.v-tabs > .v-tabs-bar .v-tab.v-tab--active > .v-icon {
+  fill: #444;
+}
 </style>
