@@ -31,7 +31,10 @@
               <v-radio :value="2" label="CMT Fabrics Only" color="primary">
               </v-radio>
             </v-radio-group>
-            <div class="mt-8 explainer" style="min-height: 58px">
+            <div class="mt-4">
+              <v-btn depressed @click="saveSettings()"> Save </v-btn>
+            </div>
+            <div class="mt-4 explainer" style="min-height: 58px">
               <v-fade-transition mode="out-in">
                 <span v-if="availableFabrics === 0" :key="3">
                   Hide 'Fabric Supplier' field when creating garments, and
@@ -121,7 +124,7 @@
               </v-list-item>
               <v-list-item class="px-0 list-item-border-bottom">
                 <v-list-item-content>
-                  <v-tooltip v-model="show" bottom nudge-top="14">
+                  <v-tooltip v-model="show1" bottom nudge-top="14">
                     <template v-slot:activator="{ on, attrs }">
                       <div
                         v-on="on"
@@ -267,6 +270,8 @@ export default {
       fabLength: true,
       fabLengthRequired: null,
       fabLengRequiredType: 0,
+      show: false,
+      show1: false,
     };
   },
   watch: {
@@ -287,7 +292,9 @@ export default {
       },
     },
   },
-  methods: {},
+  methods: {
+    saveSettings() {},
+  },
 };
 </script>
 <style scoped lang="scss">
