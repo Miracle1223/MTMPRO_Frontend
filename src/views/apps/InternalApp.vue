@@ -763,6 +763,10 @@ export default Vue.extend({
         title: "Processing",
         path: "/m/receiving",
       },
+      {
+        title: "Accounts",
+        path: "/m/accounts",
+      },
     ],
     drawer: false,
     notificationMenu: false,

@@ -1,298 +1,7 @@
 <template>
   <div>
-    <!-- <v-navigation-drawer
-      width="300"
-      class="custom-scroll"
-      app
-      temporary
-      v-model="showFilters"
-      clipped
-      style="border-right: 1px solid rgba(0, 0, 0, 0.12)"
-    >
-      <v-card flat>
-        <v-card-subtitle class="caps px-5 pb-4 d-flex justify-space-between">
-          Status Filters
-          <v-btn icon small class="mt-n1 mr-n1" @click="showFilters = false">
-            <v-icon size="20">mdi-close</v-icon>
-          </v-btn>
-        </v-card-subtitle>
-        <v-card-text class="pr-4 pl-4">
-          <div
-            v-for="(status, i) in statuses"
-            style="padding: 2px 0"
-            :key="i"
-            class="hover-check"
-          >
-            <v-checkbox
-              class="mt-0 pt-0 status-check"
-              dense
-              flat
-              :color="status.color"
-              inset
-              hide-details
-              :value="status.name"
-              v-model="selectedStatuses"
-            >
-              <template v-slot:label>
-                <span
-                  class="status-filter-name"
-                  :style="{ color: status.color }"
-                >
-                  {{ status.name }}</span
-                >
-                <span class="status-count d-flex ml-auto">{{
-                  status.count
-                }}</span>
-              </template>
-            </v-checkbox>
-            <v-divider
-              v-if="status.name == 'Delivered to Client'"
-              :key="`${i}-divider`"
-              style="margin: 8px 0 4px"
-            ></v-divider></div
-        ></v-card-text>
-        <v-divider></v-divider>
-        <v-card-subtitle class="px-5 pb-0 caps">More Filters</v-card-subtitle>
-        <v-card-text class="px-5 pt-5 pb-9">
-          <div>
-            <v-autocomplete
-              label="Manufacturer"
-              :items="manufacturers"
-              item-text="showName"
-              item-value="id"
-              v-model="curManufacturer"
-              hide-details
-              dense
-              clearable
-              tabindex="1"
-              class="mb-4"
-            >
-              <template v-slot:no-data>
-                <v-list-item>
-                  <v-list-item-title>No Manufacturers</v-list-item-title>
-                </v-list-item>
-              </template>
-            </v-autocomplete>
-
-            <v-autocomplete
-              label="Garment Type"
-              :items="garmentTypes"
-              item-text="name"
-              item-value="name"
-              v-model="curGarmentType"
-              hide-details
-              dense
-              clearable
-              tabindex="1"
-              class="mb-4"
-            >
-              <template v-slot:no-data>
-                <v-list-item>
-                  <v-list-item-title>No Garment Types</v-list-item-title>
-                </v-list-item>
-              </template>
-            </v-autocomplete>
-
-            <v-autocomplete
-              label="Fabric Source"
-              :items="fabricSources"
-              item-text="name"
-              item-value="id"
-              v-model="curFabricSource"
-              hide-details
-              dense
-              clearable
-              tabindex="1"
-              class="mb-4"
-            >
-              <template v-slot:no-data>
-                <v-list-item>
-                  <v-list-item-title>No Fabric Source</v-list-item-title>
-                </v-list-item>
-              </template>
-            </v-autocomplete>
-
-            <v-select
-              v-if="
-                !UserFilter ||
-                $auth.isGlobalAdmin ||
-                $auth.isStoreOwner ||
-                $auth.isStoreAdmin
-              "
-              :items="users"
-              item-text="name"
-              item-value="id"
-              v-model="selectedUserId"
-              autocomplete
-              label="User"
-              hide-details
-              dense
-              clearable
-              :menu-props="{ offsetY: true }"
-              class="mb-4"
-              append-icon="mdi-menu-down"
-            ></v-select>
-
-            <v-autocomplete
-              label="Client Tag"
-              :items="tags"
-              item-text="tag_name"
-              item-value="id"
-              v-model="curTag"
-              hide-details
-              dense
-              clearable
-              tabindex="1"
-              class="mb-4"
-            >
-              <template v-slot:no-data>
-                <v-list-item>
-                  <v-list-item-title>No Tag</v-list-item-title>
-                </v-list-item>
-              </template>
-            </v-autocomplete>
-
-            <v-menu
-              ref="expectedBymenu"
-              v-model="expectedBymenu"
-              :close-on-content-click="false"
-              :return-value.sync="dates"
-              transition="slide-y"
-            >
-              <template v-slot:activator="{ on }">
-                <v-text-field
-                  class="mb-4"
-                  clearable
-                  dense
-                  v-model="dateRangeText"
-                  label="Date Range"
-                  readonly
-                  hide-details
-                  @click:clear="clearInput()"
-                  v-on="on"
-                  append-icon="mdi-menu-down"
-                >
-                </v-text-field>
-              </template>
-              <v-date-picker range color="accent" v-model="dates" no-title>
-                <v-card-actions class="text-right">
-                  <v-btn
-                    depressed
-                    small
-                    color="primary"
-                    @click="getDateRange(dates)"
-                    >OK</v-btn
-                  >
-                  <v-btn text color="primary" @click="cancelDateRange()" small
-                    >Cancel</v-btn
-                  >
-                </v-card-actions>
-              </v-date-picker>
-            </v-menu>
-
-            <v-menu
-              ref="estShippingDateMenu"
-              v-model="estShippingDateMenu"
-              :close-on-content-click="false"
-              :return-value.sync="dates1"
-              transition="slide-y"
-            >
-              <template v-slot:activator="{ on }">
-                <v-text-field
-                  class="mb-4"
-                  clearable
-                  dense
-                  v-model="dateRangeText1"
-                  label="Est. Shipping"
-                  readonly
-                  hide-details
-                  @click:clear="clearInput1()"
-                  v-on="on"
-                  append-icon="mdi-menu-down"
-                >
-                </v-text-field>
-              </template>
-              <v-date-picker range color="accent" v-model="dates1" no-title>
-                <v-card-actions class="text-right">
-                  <v-btn
-                    depressed
-                    small
-                    color="primary"
-                    @click="getDateRange1(dates1)"
-                    >OK</v-btn
-                  >
-                  <v-btn text color="primary" @click="cancelDateRange1()" small
-                    >Cancel</v-btn
-                  >
-                </v-card-actions>
-              </v-date-picker>
-            </v-menu>
-
-            <v-checkbox
-              v-model="selected"
-              value="Not Submitted"
-              dense
-              flat
-              color="primary"
-              inset
-              hide-details
-              class="mt-0"
-            >
-              <template v-slot:label>
-                Not submitted
-                <v-tooltip bottom max-width="20">
-                  <template v-slot:activator="{ on }">
-                    <v-icon v-on="on" size="15" class="ml-1" color="grey"
-                      >mdi-information-outline</v-icon
-                    >
-                  </template>
-                  <span
-                    >Garments that have not been submitted for production
-                    through MTMPRO</span
-                  >
-                </v-tooltip>
-              </template>
-            </v-checkbox>
-            <v-checkbox
-              v-model="selected"
-              dense
-              flat
-              color="primary"
-              inset
-              hide-details
-              label="Rush"
-              value="Rush"
-              class="mt-0 pt-0"
-            ></v-checkbox>
-            <v-checkbox
-              v-model="selected"
-              dense
-              flat
-              color="primary"
-              inset
-              hide-details
-              label="Ship To Client"
-              value="Ship To Client"
-              class="mt-0 pt-0"
-            ></v-checkbox>
-            <v-checkbox
-              v-model="selected"
-              dense
-              flat
-              color="primary"
-              inset
-              hide-details
-              label="Unlocked"
-              value="Unlocked"
-              class="mt-0 pt-0"
-            ></v-checkbox>
-          </div>
-        </v-card-text>
-      </v-card>
-    </v-navigation-drawer> -->
     <v-container class="px-0 pb-0" style="max-width: 1600px">
       <v-card flat>
-        <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
         <v-card-text class="pt-0 pb-3">
           <div
             class="pt-2 d-flex align-center"
@@ -432,12 +141,31 @@
                 </v-card>
               </v-menu>
             </div>
-          </div></v-card-text
-        >
+            <div class="d-flex ml-auto">
+              <v-switch
+                label="View only my orders"
+                inset
+                dense
+                color="primary darken-1"
+              ></v-switch>
+            </div></div
+        ></v-card-text>
         <!-- Div for horizontal status chips -->
         <div class="d-flex">
-          <div v-for="(status, i) in orderStatuses" :key="i">
-            <v-chip
+          <div>
+            <v-tabs>
+              <v-tab>All</v-tab>
+              <v-tab
+                v-for="(status, i) in orderStatuses"
+                :key="i"
+                @click="handleClickStatus(status)"
+                :class="{ active: selected.indexOf(status) != -1 }"
+                ><v-icon :color="status.color" size="18" class="ml-n2 mr-2"
+                  >mdi-circle</v-icon
+                >{{ status.name }} {{ getNumberOfGarments(status) }}</v-tab
+              >
+            </v-tabs>
+            <!-- <v-chip
               small
               label
               class="mx-2"
@@ -449,7 +177,7 @@
               @click="handleClickStatus(status)"
               :outlined="selected.indexOf(status) == -1"
               >{{ status.name }} {{ getNumberOfGarments(status) }}</v-chip
-            >
+            > -->
           </div>
         </div>
         <v-card-text class="pa-0">
@@ -2359,11 +2087,8 @@ export default {
     },
     handleClickStatus(status) {
       const index = this.selected.indexOf(status);
-      if (index == -1) {
-        this.selected.push(status);
-      } else {
-        this.selected.splice(index, 1);
-      }
+      this.selected.splice(index, 1);
+      this.selected.push(status);
     },
     getNumberOfGarments(status) {
       const count = this.garments.reduce((count, garment) => {
