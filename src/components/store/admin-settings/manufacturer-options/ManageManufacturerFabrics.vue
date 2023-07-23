@@ -36,12 +36,12 @@
             </div>
             <div class="mt-4 explainer" style="min-height: 58px">
               <v-fade-transition mode="out-in">
-                <span v-if="availableFabrics === 0" :key="3">
+                <!-- <span v-if="availableFabrics === 0" :key="3">
                   Hide 'Fabric Supplier' field when creating garments, and
                   always show the fabric supplier as "Manufacturer" on finished
                   PDF orders.
-                </span>
-                <span v-else-if="availableFabrics === 1" :key="1">
+                </span> -->
+                <span v-if="availableFabrics === 1" :key="1">
                   Completely hide the 'Supplier' field when creating new
                   garments, and always show the fabric supplier as "Manufacturer
                   Supplied" on the finished PDF.
@@ -91,6 +91,7 @@
                   <v-slide-x-transition>
                     <v-checkbox
                       v-if="fabSupplier"
+                      v-model="fabSupplierRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -114,6 +115,7 @@
                   <v-slide-x-transition>
                     <v-checkbox
                       v-if="fabCollection"
+                      v-model="fabCollectionRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -145,6 +147,7 @@
                 <v-list-item-content
                   ><v-slide-x-transition>
                     <v-checkbox
+                      v-model="fabNumberRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -169,6 +172,7 @@
                   ><v-slide-x-transition>
                     <v-checkbox
                       v-if="fabDesc"
+                      v-model="fabDescRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -193,6 +197,7 @@
                   ><v-slide-x-transition>
                     <v-checkbox
                       v-if="fabComposition"
+                      v-model="fabCompositionRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -256,6 +261,7 @@
 </template>
 
 <script lang="ts">
+import { mapGetters } from "vuex";
 export default {
   components: {},
   props: {},
@@ -263,10 +269,15 @@ export default {
     return {
       availableFabrics: 2,
       fabSupplier: this.availableFabrics === 1 || this.availableFabrics === 2,
-      fabNumber: true,
+      fabSupplierRequired: false,
       fabCollection: false,
+      fabCollectionRequired: false,
+      fabNumber: true,
+      fabNumberRequired: false,
       fabDesc: true,
+      fabDescRequired: false,
       fabComposition: false,
+      fabCompositionRequired: false,
       fabLength: true,
       fabLengthRequired: null,
       fabLengRequiredType: 0,
@@ -283,6 +294,7 @@ export default {
     this.fabSupplier = this.updateFabSupplier; // Initialize fabSupplier on mount
   },
   computed: {
+    ...mapGetters(["storeId"]),
     updateFabSupplier: {
       get() {
         return this.availableFabrics === 1 || this.availableFabrics === 2;
@@ -293,7 +305,39 @@ export default {
     },
   },
   methods: {
-    saveSettings() {},
+    async saveSettings() {
+      const vm = this;
+      try {
+        const payload = {
+          storeId: vm.storeId,
+          option: vm.availableFabrics,
+          fabricFieldOption: JSON.stringify({
+            fabSupplier: vm.fabSupplierRequired,
+            fabCollection: vm.fabCollectionRequired,
+            fabNumber: vm.fabNumberRequired,
+            fabDesc: vm.fabDescRequired,
+            fabComposition: vm.fabCompositionRequired,
+            fabLength: vm.fabLengthRequired,
+          }),
+        };
+        await vm.$http.put(
+          "/manufacturers/fabric-option/" + vm.manu.id,
+          payload
+        );
+
+        const obj = {
+          message: "Fabric option updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
