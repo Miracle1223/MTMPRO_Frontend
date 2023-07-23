@@ -568,7 +568,4 @@ export default {
   outline-style: solid;
   outline-color: var(--v-primary-lighten-1);
 }
-.cursor-prevent {
-  cursor: not-allowed;
-}
 </style>
