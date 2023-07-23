@@ -99,6 +99,9 @@ const getNewWeightValue = function (v) {
 const filters = {
   emptify(v) {
     if (v.name == "source") {
+      if (v.selectedItem === "In-Stock") {
+        return "Manufacturer";
+      }
       return v.selectedItem;
     }
 
@@ -121,7 +124,7 @@ const filters = {
   },
   updateFabricName(v) {
     if (v === "source") {
-      return "Supplier";
+      return "Fabric Supplier";
     } else if (v === "fabric number") {
       return "Fabric #";
     } else if (v === "fabric length") {

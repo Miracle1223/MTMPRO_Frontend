@@ -605,6 +605,17 @@
                   >
                     <v-fade-transition hide-on-leave>
                       <div
+                        v-if="
+                          selectedChildElement.header === 'fabric' ||
+                          selectedChildElement.header === 'fabric 2'
+                        "
+                        class="text-capitalize"
+                        :key="selectedChildElement.name"
+                      >
+                        {{ selectedChildElement.name | updateFabricName }}
+                      </div>
+                      <div
+                        v-else
                         class="text-capitalize"
                         :key="selectedChildElement.name"
                       >
