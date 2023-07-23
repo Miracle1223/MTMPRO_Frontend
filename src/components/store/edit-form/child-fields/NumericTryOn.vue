@@ -93,9 +93,7 @@
                   ref="textField2"
                   :class="
                     $vuetify.breakpoint.xsOnly
-                      ? 'grey--text                text--darken-1'
-                      : isIncrease == -1
-                      ? 'cursor-prevent'
+                      ? 'grey--text text--darken-1'
                       : ''
                   "
                   spellcheck="false"
