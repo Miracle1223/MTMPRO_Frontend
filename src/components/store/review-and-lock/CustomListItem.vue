@@ -124,10 +124,25 @@ export default {
       );
     },
     filteredItems() {
-      if (!this.hasSaleType || this.isFabricFields) {
+      if (this.isFabricFields) {
+        let items = [...this.items];
+        // in case of manufacturer supplier only
+        if (this.garment.option == 1) {
+          items = items.filter(
+            (el) =>
+              !(
+                el.type === "BOOKEND_DESIGN_TOP" &&
+                el.name == "source" &&
+                el.header.includes("fabric")
+              )
+          );
+        }
+        return items;
+      }
+      if (!this.hasSaleType) {
         return this.items;
       }
-      const items = [...this.items];
+      let items = [...this.items];
       items.push({
         name: "Order Type",
         selectedItem: this.garment.orderType,

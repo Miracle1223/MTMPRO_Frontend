@@ -253,6 +253,9 @@
                 </v-list-item-content>
               </v-list-item>
             </v-list>
+            <div class="mt-4">
+              <v-btn depressed @click="saveSettings()"> Save </v-btn>
+            </div>
           </v-card-text>
         </v-col>
       </v-row>
@@ -264,11 +267,16 @@
 import { mapGetters } from "vuex";
 export default {
   components: {},
-  props: {},
+  props: {
+    manu: {
+      type: Object,
+      default: () => {},
+    },
+  },
   data() {
     return {
       availableFabrics: 2,
-      fabSupplier: this.availableFabrics === 1 || this.availableFabrics === 2,
+      fabSupplier: this.availableFabrics === 0 || this.availableFabrics === 1,
       fabSupplierRequired: false,
       fabCollection: false,
       fabCollectionRequired: false,
@@ -279,30 +287,40 @@ export default {
       fabComposition: false,
       fabCompositionRequired: false,
       fabLength: true,
-      fabLengthRequired: null,
-      fabLengRequiredType: 0,
+      fabLengthRequired: false,
+      fabLengthRequiredType: 0,
       show: false,
       show1: false,
     };
   },
   watch: {
-    updateFabSupplier(newVal) {
-      this.fabSupplier = newVal;
+    availableFabrics(newVal) {
+      this.fabSupplier = newVal === 0;
     },
   },
   mounted() {
-    this.fabSupplier = this.updateFabSupplier; // Initialize fabSupplier on mount
+    this.availableFabrics = this.manu.option;
+    try {
+      const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
+      this.fabSupplier = fabricFieldOption.fabSupplier;
+      this.fabSupplierRequired = fabricFieldOption.fabSupplierRequired;
+      this.fabCollection = fabricFieldOption.fabCollection;
+      this.fabCollectionRequired = fabricFieldOption.fabCollectionRequired;
+      this.fabNumber = fabricFieldOption.fabNumber;
+      this.fabNumberRequired = fabricFieldOption.fabNumberRequired;
+      this.fabDesc = fabricFieldOption.fabDesc;
+      this.fabDescRequired = fabricFieldOption.fabDescRequired;
+      this.fabComposition = fabricFieldOption.fabComposition;
+      this.fabCompositionRequired = fabricFieldOption.fabCompositionRequired;
+      this.fabLength = fabricFieldOption.fabLength;
+      this.fabLengthRequired = fabricFieldOption.fabLengthRequired;
+      this.fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+    } catch (error) {
+      console.log("Failed to parse fabric option", error);
+    }
   },
   computed: {
     ...mapGetters(["storeId"]),
-    updateFabSupplier: {
-      get() {
-        return this.availableFabrics === 1 || this.availableFabrics === 2;
-      },
-      set(newValue) {
-        // Do nothing when trying to set the computed property
-      },
-    },
   },
   methods: {
     async saveSettings() {
@@ -312,12 +330,19 @@ export default {
           storeId: vm.storeId,
           option: vm.availableFabrics,
           fabricFieldOption: JSON.stringify({
-            fabSupplier: vm.fabSupplierRequired,
-            fabCollection: vm.fabCollectionRequired,
-            fabNumber: vm.fabNumberRequired,
-            fabDesc: vm.fabDescRequired,
-            fabComposition: vm.fabCompositionRequired,
-            fabLength: vm.fabLengthRequired,
+            fabSupplier: vm.fabSupplier,
+            fabSupplierRequired: vm.fabSupplierRequired,
+            fabCollection: vm.fabCollection,
+            fabCollectionRequired: vm.fabCollectionRequired,
+            fabNumber: vm.fabNumber,
+            fabNumberRequired: vm.fabNumberRequired,
+            fabDesc: vm.fabDesc,
+            fabDescRequired: vm.fabDescRequired,
+            fabComposition: vm.fabComposition,
+            fabCompositionRequired: vm.fabCompositionRequired,
+            fabLength: vm.fabLength,
+            fabLengthRequired: vm.fabLengthRequired,
+            fabLengthRequiredType: vm.fabLengthRequiredType,
           }),
         };
         await vm.$http.put(

@@ -559,7 +559,9 @@
                         </span>
                         <span v-else>Update Photo</span>
                       </v-btn>
+                      <!-- in case of manufacturer supplier only -->
                       <v-autocomplete
+                        v-if="garment.option != 1"
                         label="Supplier"
                         :items="fabricSourcesForGarment"
                         item-text="name"
@@ -581,7 +583,10 @@
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="fabricSourcesForGarment.indexOf(item) == 0"
+                            v-if="
+                              fabricSourcesForGarment.indexOf(item) == 0 &&
+                              item.isStockFabric
+                            "
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
@@ -1390,9 +1395,15 @@ export default {
       }
       return true;
     });
-    // this.fetchStatuses();
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
-    this.updateInStockFabricName();
+    // in case of CMT fabrics only
+    if (this.garment.option == 2) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
+    } else {
+      this.updateInStockFabricName();
+    }
   },
   computed: {
     ...mapGetters({
