@@ -259,6 +259,8 @@ export default {
         targetUnit,
         heightUnit,
         targetHeightUnit,
+        option,
+        fabricFieldOption,
       } = await this.getManufacturerPrefixes(item.id);
       item.prefix = prefix;
       item.isAutomatic = isAutomatic;
@@ -268,6 +270,8 @@ export default {
       item.targetUnit = targetUnit;
       item.heightUnit = heightUnit;
       item.targetHeightUnit = targetHeightUnit;
+      item.option = option;
+      item.fabricFieldOption = fabricFieldOption;
       this.$emit("manage-manu", item);
     },
     update() {

@@ -1861,6 +1861,11 @@ export default {
         const resp = await this.$http.get(
           `/fabric-sources/select/${this.storeId}`
         );
+        resp.data.forEach((fs) => {
+          if (fs.isStockFabric) {
+            fs.name = "Manufacturer";
+          }
+        });
         this.fabricSources = resp.data;
       } catch (error) {
         const obj = {

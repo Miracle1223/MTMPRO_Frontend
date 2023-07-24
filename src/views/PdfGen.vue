@@ -2090,7 +2090,7 @@ export default {
         const BDT = this.lockedData.filter(
           (el) => !allowed.includes(el.name) && el.type === "BOOKEND_DESIGN_TOP"
         );
-        const newData = _.cloneDeep(BDT);
+        let newData = _.cloneDeep(BDT);
         if (this.isPOEnabled) {
           const item = newData.find((el) => el.name === "fabric length");
           if (
@@ -2123,6 +2123,17 @@ export default {
               }
             }
           }
+        }
+        // in case of manufacturer supplier only
+        if (this.garment.option == 1) {
+          newData = newData.filter(
+            (el) =>
+              !(
+                el.type === "BOOKEND_DESIGN_TOP" &&
+                el.name == "source" &&
+                el.header.includes("fabric")
+              )
+          );
         }
         return newData;
       } else {
@@ -3037,7 +3048,6 @@ export default {
         );
       }
       if (field.inputType == "SINGLE_SELECT") {
-        // debugger;
         if (!field.value) {
           return false;
         }
