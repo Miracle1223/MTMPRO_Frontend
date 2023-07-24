@@ -1991,37 +1991,40 @@ export default {
     //   }
     // },
     async fetchAllOrders(bAppend = false) {
-      const vm = this;
-      if (vm.bAppend && bAppend) {
-        return;
-      }
-      vm.bAppend = bAppend;
-      if (!bAppend) {
-        vm.extraOptions.offset = 1;
-        const wrapper = this.$refs.dataTable.$el.children[0];
-        if (wrapper) {
-          wrapper.scrollTop = 0;
-        }
-      } else {
-        vm.extraOptions.offset++;
-      }
       try {
-        vm.isLoading = true;
-        const resp = await vm.$http.post(
-          "/garment/store/" + parseInt(vm.storeId),
+        this.isLoading = true;
+
+        if (this.bAppend && bAppend) {
+          return;
+        }
+
+        this.bAppend = bAppend;
+
+        if (!bAppend) {
+          this.extraOptions.offset = 1;
+          const wrapper = this.$refs.dataTable.$el.children[0];
+          if (wrapper) {
+            wrapper.scrollTop = 0;
+          }
+        } else {
+          this.extraOptions.offset++;
+        }
+
+        const resp = await this.$http.post(
+          "/garment/store/" + parseInt(this.storeId),
           {
-            options: vm.options,
-            extra: vm.extraOptions,
+            options: this.options,
+            extra: this.extraOptions,
           }
         );
 
         const { total, garments, statuses, options, extra } = resp.data;
-        vm.isLoading = false;
-        vm.bAppend = false;
+        this.isLoading = false;
+        this.bAppend = false;
 
         if (
-          !_.isEqual(options, vm.options) ||
-          !_.isEqual(extra, vm.extraOptions)
+          !_.isEqual(options, this.options) ||
+          !_.isEqual(extra, this.extraOptions)
         ) {
           return;
         }
@@ -2031,53 +2034,54 @@ export default {
         });
 
         if (bAppend) {
-          vm.orders.push(...garments);
-          vm.garments.push(
-            ...garments.map((garment) => {
-              let obj = {};
-              vm.updateGarment(obj, garment);
-              return obj;
-            })
+          this.orders.push(...garments);
+          this.garments.push(
+            ...garments.map((garment) => this.createGarment(garment))
           );
         } else {
-          vm.orders = garments;
-          vm.garments = garments.map((garment) => {
-            let obj = {};
-            vm.updateGarment(obj, garment);
-            return obj;
-          });
+          this.orders = garments;
+          this.garments = garments.map((garment) =>
+            this.createGarment(garment)
+          );
         }
 
-        vm.total = total;
-        vm.updateManufactureShowName();
-        vm.getCountsPerStatus(statuses);
+        this.total = total;
+        this.updateManufactureShowName();
+        this.getCountsPerStatus(statuses);
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        this.handleError(error);
       }
-      vm.bAppend = false;
+      this.bAppend = false;
+    },
+
+    createGarment(garment) {
+      let obj = {};
+      this.updateGarment(obj, garment);
+      return obj;
+    },
+
+    handleError(error) {
+      const obj = {
+        message: `${error.response.statusText}`,
+        color: "error",
+      };
+      this.$root.openSnackbar(obj);
     },
     async fetchGarment(garmentId) {
-      const vm = this;
-      // vm.setLoading(true);
       try {
-        const resp = await vm.$http.get(
-          "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
+        const resp = await this.$http.get(
+          `/garment/store/${Number(this.storeId)}/${garmentId}`
         );
-        vm.replaceGarment(resp.data);
+        this.replaceGarment(resp.data);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
-      } finally {
-        // vm.setLoading(false);
+        this.$root.openSnackbar(obj);
       }
     },
+
     // async fetchGarments(garmentIds) {
     //   const vm = this;
     //   // vm.setLoading(true);
@@ -2231,20 +2235,27 @@ export default {
       // this.getCountsPerStatus();
     },
     updateGarment(obj, item) {
+      // Copying values from `item` to `obj` for each property
       obj.id = item.id;
       obj.order = item.order;
       obj.isExpired = item.isExpired;
+
+      // Checking if `item.createdDate` exists
       if (item.createdDate) {
         obj.created = new Date(item.createdDate);
       } else {
         obj.created = null;
       }
+
       obj.created_org = item.createdDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.submittedDate = item.submittedDate;
       obj.status = item.statusWorkflow;
+
+      // Calling `this.getStatus` to get the statuses
       obj.statuses = this.getStatus(item.statusWorkflow);
+
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
@@ -2256,29 +2267,47 @@ export default {
       obj.secondFabricStatus = item.secondFabricStatus;
       obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.mfrRef = item.mfrRef;
+
+      // Creating `fabric` property with `fabricImage` value
       obj.fabric = { fabricImage: item.garmentImage };
+
+      // Checking if `item.garmentNumber` exists
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+
+      // Accessing `customer.id` property from `item.order`
       obj.customer_id = item.order.customer.id;
+
+      // Checking if `item.expected_by` exists
       if (item.expected_by) {
         obj.expectedBy = new Date(item.expected_by);
       } else {
         obj.expectedBy = null;
       }
+
+      // Applying `normalDate1` filter to `item.estShippingDate`
       obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+
       obj.shipToClient = item.shipToClient;
+
+      // Getting the garment type name
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name
           : item.form.compositeGarmentType.name
         : item.garmentTypeName;
+
+      // Creating `customer` property with first and last name
       obj.customer =
         item.order.customer.firstName + " " + item.order.customer.lastName;
 
       obj.customerObj = item.order.customer;
       obj.storeUserId = item.order ? item.order.storeUserId : "";
       obj.createdBy = item.storeUserPicture;
+
+      // Creating `createdByName` property with first and last name
       obj.createdByName =
         item.storeUserFirstName + " " + item.storeUserLastName;
+
       obj.garmentStatus = item.garmentStatus;
       obj.priority = item.priority;
       obj.productionStatus = item.productionStatus;
@@ -2287,6 +2316,7 @@ export default {
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
     },
+
     viewForm(param) {
       this.ReviewLockParam = {
         openModal: true,
