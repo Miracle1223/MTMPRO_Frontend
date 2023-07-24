@@ -308,11 +308,19 @@ a.back-link {
 
 // Hover card outline
 
-.hover-card-outline {
-  transition: border 0 !important;
+.hover-card-border {
+  transition: border 0 none !important;
 
   &:hover {
     border: 1px solid rgba(0, 0, 0, .36) !important;
+  }
+}
+
+.hover-card-outline {
+  transition: all 0 none !important;
+
+  &:hover {
+    outline: 1px solid rgba(0, 0, 0, .36) !important;
   }
 }
 

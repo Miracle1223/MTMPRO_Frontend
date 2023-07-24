@@ -356,7 +356,7 @@
                     : $vuetify.breakpoint.sm
                     ? 'ml-0'
                     : '') && !isFocused
-                    ? 'hover-card-outline'
+                    ? 'hover-card-border'
                     : isFocused
                     ? 'tiptap-focus-div'
                     : ''
