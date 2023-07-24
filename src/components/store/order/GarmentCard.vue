@@ -3,8 +3,7 @@
     :id="garment.id"
     class="mx-auto mx-2 hover-card-outline"
     style="margin: -1px -1px !important"
-    elevation="1"
-    outlined
+    elevation="2"
   >
     <v-img
       height="72px"
@@ -1463,12 +1462,6 @@ export default {
           ? this.updateFabricURL(this.garment.garmentImage)
           : img;
       }
-      // if (img.startsWith(PREFIX_CLOUDINARY)) {
-      //   img =
-      //     PREFIX_CLOUDINARY +
-      //     "w_500,f_auto,q_auto:eco,e_sharpen/" +
-      //     img.substr(PREFIX_CLOUDINARY.length);
-      // }
       return img;
     },
     Image2() {
@@ -1478,39 +1471,35 @@ export default {
           ? this.updateFabricURL(this.garment.fabric_image2)
           : img;
       }
-      // if (img.startsWith(PREFIX_CLOUDINARY)) {
-      //   img =
-      //     PREFIX_CLOUDINARY +
-      //     "w_500,f_auto,q_auto:eco,e_sharpen/" +
-      //     img.substr(PREFIX_CLOUDINARY.length);
-      // }
       return img;
     },
     hasImage() {
-      if (
-        this.garment &&
-        Object.keys(this.garment).length &&
-        this.garment.garmentImage
-      ) {
+      if (this.garment && this.garment.garmentImage) {
         return true;
       }
       return false;
     },
     hasImage2() {
-      return !!this.fabric2.fabric_image;
+      return Boolean(this.fabric2.fabric_image);
     },
+    /**
+     * Checks if master measurement is available for the garment.
+     * @returns {string} The status of the master measurement availability: "None", "Required", or "Available".
+     */
     isMasterMeasurementAvailable() {
-      //  NONE / AVAILABLE / MODIFIED
       let status = "None";
-      // if (this.garment.garmentStatus === "locked") {
-      //   return (status = "Locked");
-      // }
-      if (
-        this.garment &&
-        Object.keys(this.garment).length &&
+
+      // Check if garment and availableMM are defined and not empty
+      const garmentExists = this.garment && Object.keys(this.garment).length;
+      const availableMMExists =
         this.garment.availableMM &&
-        Object.keys(this.garment.availableMM).length
-      ) {
+        Object.keys(this.garment.availableMM).length;
+
+      // Check if compositeGarmentType exists
+      const compositeGarmentTypeExists = this.garment.form.compositeGarmentType;
+
+      // If garment and availableMM exist
+      if (garmentExists && availableMMExists) {
         if (this.garment.statusMeasurement === "NONE") {
           status = "None";
         } else if (this.garment.statusMeasurement === "REQUIRED") {
@@ -1519,18 +1508,18 @@ export default {
           status = "Available";
         }
       }
-      // for composite garment
-      if (
-        this.garment &&
-        Object.keys(this.garment).length &&
-        this.garment.form &&
-        this.garment.form.compositeGarmentType &&
-        Object.keys(this.garment.form.compositeGarmentType).length
-      ) {
-        const { garmentTypeData } = this.garment.form.compositeGarmentType;
+
+      // If compositeGarmentType exists
+      if (compositeGarmentTypeExists) {
+        const garmentTypeData =
+          this.garment.form.compositeGarmentType.garmentTypeData;
+
+        // Filter out garmentTypeData without availableMM
         const availableMM = garmentTypeData.filter(
-          (el) => el.availableMM && !Object.keys(el.availableMM).length
+          (el) => el.availableMM && Object.keys(el.availableMM).length === 0
         );
+
+        // If availableMM array is not empty, return the current status
         if (availableMM.length) {
           return status;
         } else {
@@ -1543,17 +1532,20 @@ export default {
           }
         }
       }
+
+      // If garment exists, garmentType exists, but availableMM doesn't exist
       if (
-        this.garment &&
-        Object.keys(this.garment).length &&
+        garmentExists &&
         this.garment.form &&
         this.garment.form.garmentType &&
         !this.garment.availableMM
       ) {
         status = this.garment.statusMeasurement;
       }
+
       return status;
     },
+
     isReadyForLock() {
       let isready = false;
       if (
