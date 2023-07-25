@@ -890,13 +890,19 @@
                     )
                   "
                 >
-                  <div class="status-dropdown" v-on="onMenu">
+                  <div class="status-factory" @click.stop>
                     <v-icon color="white" size="13">mdi-factory</v-icon>
                   </div>
                   <div class="status-button d-flex align-center">
                     <span>
                       {{ getStatus(item.status).name | status }}
                     </span>
+                    <div
+                      :style="'background:' + getStatus(item.status).color"
+                      class="status-hover-icon pl-3 pr-2"
+                    >
+                      <v-icon dark size="16">mdi-clock-outline</v-icon>
+                    </div>
                   </div>
                 </v-chip>
 
@@ -2064,58 +2070,31 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-
-    // async fetchGarments(garmentIds) {
-    //   const vm = this;
-    //   // vm.setLoading(true);
-    //   this.selectedGarments = [];
-    //   try {
-    //     const resp = await vm.$http.post(
-    //       "/garment/store/" + parseInt(vm.storeId),
-    //       {
-    //         ids: garmentIds,
-    //       }
-    //     );
-
-    //     resp.data.forEach((garment) => {
-    //       this.replaceGarment(garment);
-    //     });
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   } finally {
-    //     // vm.setLoading(false);
-    //   }
-    // },
     //Get store user data
     async getStoreUsers() {
-      const vm = this;
       try {
-        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
-        let filteredData = [];
-        resp.data.forEach((el) => {
+        const resp = await this.$http.get(`/stores/users/${this.storeId}`);
+        const filteredData = resp.data.map((el) => {
+          const obj = {
+            name: `${el.user_metadata.firstName} ${el.user_metadata.lastName}`,
+            id: el.user_id,
+            blocked: el.blocked || false,
+          };
           if (el.user_id === this.$auth.user.sub) {
             this.UserFilter = el.isActive;
           }
-          let obj = {};
-          obj["name"] =
-            el.user_metadata.firstName + " " + el.user_metadata.lastName;
-          obj["id"] = el.user_id;
-          obj.blocked = el.blocked ? true : false;
-          filteredData.push(obj);
+          return obj;
         });
-        vm.users = filteredData.filter((el) => !el.blocked);
+        this.users = filteredData.filter((el) => !el.blocked);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
+        this.$root.openSnackbar(obj);
       }
     },
+
     async navToOrderDetail(order, customer_id) {
       // localStorage.setItem("orderId", order.id);
       if (
@@ -2191,12 +2170,15 @@ export default {
     //   return items;
     // },
     replaceGarment(garment) {
-      let oldGarment = this.orders.find((g) => g.id == garment.id);
-      let replacedGarment = this.garments.find((g) => g.id == garment.id);
-      if (!oldGarment) {
+      let oldGarmentIndex = this.orders.findIndex((g) => g.id == garment.id);
+      let replacedGarmentIndex = this.garments.findIndex(
+        (g) => g.id == garment.id
+      );
+
+      if (oldGarmentIndex === -1) {
         return false;
       }
-      let obj = {};
+
       let skippedAttrs = [
         "storeUserEmail",
         "storeUserFirstName",
@@ -2206,16 +2188,18 @@ export default {
         "storeUserPicture",
         "form",
       ];
-      for (const attr of skippedAttrs) {
-        garment[attr] = oldGarment[attr];
-      }
-      this.updateGarment(obj, garment);
-      Object.keys(replacedGarment).forEach((key) => {
-        if (skippedAttrs.indexOf(key) == -1) {
-          replacedGarment[key] = obj[key];
+
+      skippedAttrs.forEach((attr) => {
+        garment[attr] = this.orders[oldGarmentIndex][attr];
+      });
+
+      this.updateGarment(this.garments[replacedGarmentIndex], garment);
+
+      Object.keys(this.garments[replacedGarmentIndex]).forEach((key) => {
+        if (skippedAttrs.indexOf(key) === -1) {
+          this.garments[replacedGarmentIndex][key] = garment[key];
         }
       });
-      // this.getCountsPerStatus();
     },
     updateGarment(obj, item) {
       // Copying values from `item` to `obj` for each property
@@ -3095,6 +3079,18 @@ export default {
     &:hover {
       background: rgba(255, 255, 255, 0.3);
     }
+  }
+  .status-factory {
+    height: -webkit-fill-available;
+    padding: 0 4px 0 5px;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: default !important;
+    -webkit-box-align: center !important;
+    -ms-flex-align: center !important;
+    align-items: center !important;
+    display: -webkit-box !important;
+    display: -ms-flexbox !important;
+    display: flex !important;
   }
   .status-button {
     position: relative;
