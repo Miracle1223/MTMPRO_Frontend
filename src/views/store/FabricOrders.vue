@@ -38,7 +38,7 @@
             <v-menu left offset-x>
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn @click="sendNow(item)" small class="mr-2" elevation="1"
-                  >Submit</v-btn
+                  >Send</v-btn
                 >
                 <v-btn
                   icon
@@ -143,7 +143,7 @@
               v-else-if="item.status == 'Sent'"
               color="#a5bfbb"
               dark
-              >Submitted</v-chip
+              >Sent</v-chip
             >
             <v-chip
               x-small
@@ -426,7 +426,7 @@ export default {
           // width: "164px",
         },
         {
-          text: "Submit Date",
+          text: "Send Date",
           value: "sendDate",
           // width: "164px",
         },
