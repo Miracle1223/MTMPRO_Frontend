@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-container class="px-0 pb-0" style="max-width: 1600px">
+    <v-container class="px-0 pt-2 pb-0" style="max-width: 1600px">
       <v-card flat>
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
         <v-card-text class="pt-0 pb-3">
@@ -797,38 +797,19 @@
                 </div>
               </div>
             </template>
+
             <!-- Status -->
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
                 <v-chip
+                  v-if="item.statuses && !isPortalSubmittedGarment(item)"
                   class="px-0 status-chip"
                   dark
                   small
                   label
                   :color="item.statuses.color"
-                  v-if="item.statuses"
                 >
-                  <!-- <v-icon
-                  class="mr-1"
-                  size="14"
-                  style="opacity: 0.5"
-                  v-if="item.statuses"
-                  >{{ item.statuses.icon }}</v-icon
-                >
-                <v-icon
-                  size="13"
-                  style="
-                    position: absolute;
-                    margin-left: 3px;
-                    margin-top: -4px;
-                    opacity: 0.6;
-                  "
-                  v-if="item.statuses.prependIcon"
-                >
-                  {{ item.statuses.prependIcon }}
-                </v-icon> -->
                   <v-menu
-                    v-if="!isPortalSubmittedGarment(item)"
                     offset-y
                     eager
                     content-class="elevation-2"
@@ -885,36 +866,38 @@
                       "
                     />
                   </v-menu>
-                  <v-chip
-                    v-else
-                    class="px-0"
-                    dark
-                    small
-                    label
-                    :color="getStatus(item.status).color"
-                    @click="
-                      $refs.garmentStatusTimeline.open(
-                        item.garmentId,
-                        item.submittedUser,
-                        item.createdBy,
-                        item.customer,
-                        item.garmentType,
-                        item.fabric.fabricImage,
-                        item.garmentNumber,
-                        item.form &&
-                          item.form.manufacturer &&
-                          item.form.manufacturer.showName,
-                        item.garmentStatus
-                      )
-                    "
-                  >
-                    <div class="status-button d-flex align-center">
-                      <v-icon color="white" size="15">mdi-factory</v-icon>
-                      <span>
-                        &nbsp;{{ getStatus(item.status).name | status }}
-                      </span>
-                    </div>
-                  </v-chip>
+                </v-chip>
+                <v-chip
+                  v-else
+                  class="px-0 status-chip"
+                  dark
+                  small
+                  label
+                  :color="getStatus(item.status).color"
+                  @click="
+                    $refs.garmentStatusTimeline.open(
+                      item.garmentId,
+                      item.submittedUser,
+                      item.createdBy,
+                      item.customer,
+                      item.garmentType,
+                      item.fabric.fabricImage,
+                      item.garmentNumber,
+                      item.form &&
+                        item.form.manufacturer &&
+                        item.form.manufacturer.showName,
+                      item.garmentStatus
+                    )
+                  "
+                >
+                  <div class="status-dropdown" v-on="onMenu">
+                    <v-icon color="white" size="13">mdi-factory</v-icon>
+                  </div>
+                  <div class="status-button d-flex align-center">
+                    <span>
+                      {{ getStatus(item.status).name | status }}
+                    </span>
+                  </div>
                 </v-chip>
 
                 <v-icon
@@ -1657,7 +1640,7 @@ export default {
     // },
     tableResponsiveHeight() {
       return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
-        ? "calc(100vh - 115px)"
+        ? "calc(100vh - 110px)"
         : "100%";
     },
     numberOfConditions() {
@@ -3223,11 +3206,10 @@ export default {
   }
   // progress bar
   .v-data-table__progress {
-    position: sticky !important;
-    width: 100%;
-    left: 0;
-    right: 0;
-    top: 36px !important;
+    position: relative !important;
+    .v-progress-linear.v-progress-linear--absolute {
+      position: fixed !important;
+    }
   }
   tr:not(.v-data-table__progress) {
     height: 40px !important;
