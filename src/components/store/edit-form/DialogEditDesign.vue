@@ -1052,6 +1052,26 @@ export default {
             );
           });
         }
+        // if (vm.hasCollectionField) {}
+        if (!vm.hasDescriptionField) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "description" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        // if (vm.hasCompositionField) {}
+        if (!vm.hasLengthField) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "fabric length" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
           singleGarmentFields.forEach((field) => {
@@ -1262,6 +1282,26 @@ export default {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.name == "source" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        // if (vm.hasCollectionField) {}
+        if (!vm.hasDescriptionField) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "description" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        // if (vm.hasCompositionField) {}
+        if (!vm.hasLengthField) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "fabric length" &&
               el.header.includes("fabric")
             );
           });
@@ -1542,6 +1582,34 @@ export default {
         return 0;
       }
       return this.manufacturerData.unit;
+    },
+    hasCollectionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCollection;
+    },
+    hasDescriptionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabDesc;
+    },
+    hasCompositionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabComposition;
+    },
+    hasLengthField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabLength;
     },
   },
 

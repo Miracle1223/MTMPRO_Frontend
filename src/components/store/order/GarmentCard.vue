@@ -606,20 +606,36 @@
                         </template>
                       </v-autocomplete>
                       <v-text-field
+                        v-if="hasCollectionField"
+                        label="Collection"
+                        hide-details
+                        tabindex="3"
+                        v-model="fabric.fabric_collection"
+                      ></v-text-field>
+                      <v-text-field
                         label="Fabric #"
                         hide-details
                         tabindex="2"
                         v-model="fabric.fabric_number"
                       ></v-text-field>
                       <v-text-field
+                        v-if="hasDescriptionField"
                         label="Description"
                         hide-details
                         tabindex="3"
                         v-model="fabric.fabric_description"
                       ></v-text-field>
+                      <v-text-field
+                        v-if="hasCompositionField"
+                        label="Composition"
+                        hide-details
+                        tabindex="3"
+                        v-model="fabric.fabric_composition"
+                      ></v-text-field>
                       <div
                         class="d-flex align-end"
                         v-show="fabric.fabric_source != ''"
+                        v-if="hasLengthField"
                       >
                         <v-text-field
                           label="Length"
@@ -706,7 +722,9 @@
                         </span>
                         <span v-else>Update Photo</span>
                       </v-btn>
+                      <!-- in case of manufacturer supplier only -->
                       <v-autocomplete
+                        v-if="garment.option != 1"
                         label="Supplier"
                         :items="fabricSourcesForGarment"
                         item-text="name"
@@ -728,7 +746,10 @@
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="fabricSourcesForGarment.indexOf(item) == 0"
+                            v-if="
+                              fabricSourcesForGarment.indexOf(item) == 0 &&
+                              item.isStockFabric
+                            "
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
@@ -748,20 +769,36 @@
                         </template>
                       </v-autocomplete>
                       <v-text-field
+                        v-if="hasCollectionField"
+                        label="Collection"
+                        hide-details
+                        tabindex="3"
+                        v-model="fabric2.fabric_collection"
+                      ></v-text-field>
+                      <v-text-field
                         label="Fabric #"
                         hide-details
                         tabindex="9"
                         v-model="fabric2.fabric_number"
                       ></v-text-field>
                       <v-text-field
+                        v-if="hasDescriptionField"
                         label="Description"
                         hide-details
                         tabindex="10"
                         v-model="fabric2.fabric_description"
                       ></v-text-field>
+                      <v-text-field
+                        v-if="hasCompositionField"
+                        label="Composition"
+                        hide-details
+                        tabindex="3"
+                        v-model="fabric2.fabric_composition"
+                      ></v-text-field>
                       <div
                         class="d-flex align-end"
                         v-show="fabric.fabric_source != ''"
+                        v-if="hasLengthField"
                       >
                         <v-text-field
                           label="Length"
@@ -1606,6 +1643,34 @@ export default {
         return true;
       }
       return false;
+    },
+    hasCollectionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCollection;
+    },
+    hasDescriptionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabDesc;
+    },
+    hasCompositionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabComposition;
+    },
+    hasLengthField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabLength;
     },
   },
   watch: {
