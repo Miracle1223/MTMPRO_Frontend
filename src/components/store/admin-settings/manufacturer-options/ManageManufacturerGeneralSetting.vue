@@ -59,7 +59,7 @@
       <v-col class="col-md-5">
         <v-card-title class="pb-2">Automatic Garment Numbers </v-card-title>
         <!-- v-if below div if mfr has portal -->
-        <div class="mt-n1 mb-4 ml-6">
+        <!-- <div class="mt-n1 mb-4 ml-6">
           <v-tooltip bottom max-width="250">
             <template v-slot:activator="{ on }">
               <v-chip v-on="on" label class="notice-info notice-info-text"
@@ -73,7 +73,7 @@
               are disabled (grey).</span
             >
           </v-tooltip>
-        </div>
+        </div> -->
         <v-card-text class="pt-0">
           Automatically generates a unique garment number for each new garment.
           Garment numbers can be edited even after they are automatically
@@ -85,7 +85,6 @@
         <v-card-text class="pb-10">
           <!-- show disabled and always true if mfr has portal -->
           <v-switch
-            disabled
             dense
             inset
             color="primary darken-1"

@@ -256,13 +256,13 @@
         ref="deleteModal"
         @remove="removeStatus"
       ></dialog-delete-status>
-      <submit-prompt-modal
+      <!-- <submit-prompt-modal
         ref="submitPromptModal"
         @lock-confirm="
           lockGarment(garmentId);
           saveCard();
         "
-      ></submit-prompt-modal>
+      ></submit-prompt-modal> -->
     </div>
   </v-navigation-drawer>
 </template>
@@ -297,14 +297,14 @@ import {
   History,
 } from "tiptap-vuetify";
 import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
-import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
+// import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 
 export default {
   props: ["lockGarment"],
   components: {
     TiptapVuetify,
     DialogDeleteStatus,
-    SubmitPromptModal,
+    // SubmitPromptModal,
   },
   created() {
     //    this.fetchAllWorkflowStatuses();
@@ -402,46 +402,49 @@ export default {
         editor.focus();
       });
     },
-    selectUpdateStatus() {
-      var scrollContainer = this.$el.querySelector(
-        ".v-navigation-drawer__content"
-      );
-      this.selectStatus = !this.selectStatus;
-      scrollContainer.scrollTop = 0;
-    },
-    addCard(statusWorkflow, statusColor, statusIcon) {
-      setTimeout(() => {
-        this.workflowStatuses.unshift({
-          statusWorkflow: statusWorkflow,
-          note: "",
-          historyId: 0,
-          statusColor: statusColor,
-          createdBy: this.createdBy,
-          submittedUser: this.submittedUser,
-          statusIcon: statusIcon,
-          noteAdded: false,
-          textFocusStatus: false,
-          createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
-          daysPassed: diffDate(new Date()),
-          originalDate: new Date(),
-          isManualAction: true,
-          transitionKey:
-            moment(String(new Date())).format("M/D/YY h:mma") +
-            `-${this.workflowStatuses.length + 1}`,
-        });
-      }, 300);
-    },
+    // selectUpdateStatus() {
+    //   var scrollContainer = this.$el.querySelector(
+    //     ".v-navigation-drawer__content"
+    //   );
+    //   this.selectStatus = !this.selectStatus;
+    //   scrollContainer.scrollTop = 0;
+    // },
+    // addCard(statusWorkflow, statusColor, statusIcon) {
+    //   setTimeout(() => {
+    //     this.workflowStatuses.unshift({
+    //       statusWorkflow: statusWorkflow,
+    //       note: "",
+    //       historyId: 0,
+    //       statusColor: statusColor,
+    //       createdBy: this.createdBy,
+    //       submittedUser: this.submittedUser,
+    //       statusIcon: statusIcon,
+    //       noteAdded: false,
+    //       textFocusStatus: false,
+    //       createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
+    //       daysPassed: diffDate(new Date()),
+    //       originalDate: new Date(),
+    //       isManualAction: true,
+    //       transitionKey:
+    //         moment(String(new Date())).format("M/D/YY h:mma") +
+    //         `-${this.workflowStatuses.length + 1}`,
+    //     });
+    //   }, 300);
+    // },
     handleClickDone() {
-      if (!this.workflowStatuses.length) {
+      if (this.workflowStatuses.length === 0) {
         this.isOpen = false;
         return;
       }
+
       const lastStatus = this.workflowStatuses[0];
+
       if (this.isDeleted || this.noteChanged) {
+        //needed?
         this.saveCard();
-      } else {
-        this.isOpen = false;
       }
+
+      this.isOpen = false;
     },
     async saveCard() {
       if (!this.workflowStatuses.length) {
@@ -485,11 +488,6 @@ export default {
                 parseInt(this.garmentId)
             );
           }
-          // const obj = {
-          //   message: "Workflow history updated",
-          //   color: "info",
-          // };
-          // this.$root.openSnackbar(obj);
         }
       } catch (error) {
         const obj = {
@@ -499,7 +497,7 @@ export default {
         this.$root.openSnackbar(obj);
       }
 
-      this.isOpen = false;
+      // this.isOpen = false;
       this.$emit("fetch-data", this.garmentId);
     },
     async fetchAllWorkflowStatuses(garmentId) {
