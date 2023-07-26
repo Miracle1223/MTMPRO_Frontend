@@ -609,27 +609,27 @@
                         v-if="hasCollectionField"
                         label="Collection"
                         hide-details
-                        tabindex="3"
+                        tabindex="2"
                         v-model="fabric.fabric_collection"
                       ></v-text-field>
                       <v-text-field
                         label="Fabric #"
                         hide-details
-                        tabindex="2"
+                        tabindex="3"
                         v-model="fabric.fabric_number"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
                         label="Description"
                         hide-details
-                        tabindex="3"
+                        tabindex="4"
                         v-model="fabric.fabric_description"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasCompositionField"
                         label="Composition"
                         hide-details
-                        tabindex="3"
+                        tabindex="5"
                         v-model="fabric.fabric_composition"
                       ></v-text-field>
                       <div
@@ -640,7 +640,7 @@
                         <v-text-field
                           label="Length"
                           hide-details
-                          tabindex="4"
+                          tabindex="6"
                           v-model="fabric.fabric_length"
                           v-on:keypress="isNumber($event)"
                           inputmode="decimal"
@@ -659,7 +659,7 @@
                           depressed
                           class="ml-4 my-1"
                           @click="handleClickMinus"
-                          tabindex="5"
+                          tabindex="7"
                           outlined
                         >
                           <v-icon>mdi-minus</v-icon>
@@ -670,7 +670,7 @@
                           depressed
                           class="ml-2 my-1"
                           @click="handleClickPlus"
-                          tabindex="6"
+                          tabindex="8"
                           outlined
                         >
                           <v-icon>mdi-plus</v-icon>
@@ -698,7 +698,7 @@
                       outlined
                       color="primary"
                       class="primary--text pl-2"
-                      tabindex="7"
+                      tabindex="9"
                     >
                       <v-icon size="16" class="mr-1">mdi-plus</v-icon
                       >Fabric</v-btn
@@ -733,7 +733,7 @@
                         hide-details
                         ref="fabricSourceInput2"
                         @change="handleFabricSourceChange2"
-                        tabindex="8"
+                        tabindex="10"
                       >
                         <template v-slot:no-data>
                           <v-list-item>
@@ -772,27 +772,27 @@
                         v-if="hasCollectionField"
                         label="Collection"
                         hide-details
-                        tabindex="3"
+                        tabindex="11"
                         v-model="fabric2.fabric_collection"
                       ></v-text-field>
                       <v-text-field
                         label="Fabric #"
                         hide-details
-                        tabindex="9"
+                        tabindex="12"
                         v-model="fabric2.fabric_number"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
                         label="Description"
                         hide-details
-                        tabindex="10"
+                        tabindex="13"
                         v-model="fabric2.fabric_description"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasCompositionField"
                         label="Composition"
                         hide-details
-                        tabindex="3"
+                        tabindex="14"
                         v-model="fabric2.fabric_composition"
                       ></v-text-field>
                       <div
@@ -803,7 +803,7 @@
                         <v-text-field
                           label="Length"
                           hide-details
-                          tabindex="11"
+                          tabindex="15"
                           v-model="fabric2.fabric_length"
                           v-on:keypress="isNumber($event)"
                           inputmode="decimal"
@@ -819,7 +819,7 @@
                           outlined
                           class="ml-4 my-1"
                           @click="handleClickMinus2"
-                          tabindex="12"
+                          tabindex="16"
                         >
                           <v-icon>mdi-minus</v-icon>
                         </v-btn>
@@ -830,7 +830,7 @@
                           outlined
                           class="ml-2 my-1"
                           @click="handleClickPlus2"
-                          tabindex="13"
+                          tabindex="17"
                         >
                           <v-icon>mdi-plus</v-icon>
                         </v-btn>
@@ -1401,8 +1401,10 @@ export default {
       fabric: {
         fabric_image: "",
         fabric_source: "",
+        fabric_collection: "",
         fabric_number: "",
         fabric_description: "",
+        fabric_composition: "",
         fabric_length: 0,
         fabric_unit: 0,
         fabric_target_unit: 0,
@@ -1411,8 +1413,10 @@ export default {
       fabric2: {
         fabric_image: "",
         fabric_source: "",
+        fabric_collection: "",
         fabric_number: "",
         fabric_description: "",
+        fabric_composition: "",
         fabric_length: 0,
         fabric_unit: 0,
         fabric_target_unit: 0,
@@ -1441,6 +1445,7 @@ export default {
     } else {
       this.updateInStockFabricName();
     }
+    this.fetchFabricSourceInfo();
   },
   computed: {
     ...mapGetters({
@@ -1698,7 +1703,9 @@ export default {
       if (val) {
         // this.fabric.fabric_source = this.garment.fabric_source;
         this.fabric.fabric_number = this.garment.fabric_number;
+        this.fabric.fabric_collection = this.garment.fabric_collection;
         this.fabric.fabric_description = this.garment.fabric_description;
+        this.fabric.fabric_composition = this.garment.fabric_composition;
         this.fabric.fabric_length = this.garment.fabric_length;
         this.fetchFabricSourceInfo();
       }
@@ -1857,6 +1864,11 @@ export default {
             },
             {
               garmentId: this.garment.id,
+              name: "collection",
+              value: this.fabric.fabric_collection,
+            },
+            {
+              garmentId: this.garment.id,
               name: "fabric number",
               value: this.fabric.fabric_number,
             },
@@ -1864,6 +1876,11 @@ export default {
               garmentId: this.garment.id,
               name: "description",
               value: this.fabric.fabric_description,
+            },
+            {
+              garmentId: this.garment.id,
+              name: "composition",
+              value: this.fabric.fabric_composition,
             },
             {
               garmentId: this.garment.id,
@@ -2973,8 +2990,10 @@ export default {
           this.fabric2.fabric_source = second.id;
           this.fabric2.fabric_unit = second.fabric_unit;
           this.fabric2.fabric_image = second.fabric_image;
+          this.fabric2.fabric_collection = second.fabric_collection;
           this.fabric2.fabric_number = second.fabric_number;
           this.fabric2.fabric_description = second.fabric_description;
+          this.fabric2.fabric_composition = second.fabric_composition;
           this.fabric2.fabric_length = second.fabric_length;
           this.fabric2.fabric_target_unit = second.fabric_target_unit;
           this.fabric2.isStockFabric = second.isStockFabric;
@@ -2984,8 +3003,10 @@ export default {
           this.fabric2.fabric_unit = 0;
           this.fabric2.fabric_target_unit = 0;
           this.fabric2.fabric_image = "";
+          this.fabric2.fabric_collection = "";
           this.fabric2.fabric_number = "";
           this.fabric2.fabric_description = "";
+          this.fabric2.fabric_composition = "";
           this.fabric2.fabric_length = "";
           this.fabric2.isStockFabric = false;
           this.secondFabric = false;
