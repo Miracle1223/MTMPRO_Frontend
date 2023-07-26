@@ -76,7 +76,6 @@
                 >
               </v-tab>
               <v-tab href="#fabric_quantities">Default Lengths </v-tab>
-
               <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text
               >
@@ -115,6 +114,7 @@
               <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
             </v-tab-item>
             <v-tab-item value="manufacturers" class="mb-10" :transition="false">
+              <!-- Order Management -->
               <ManageManufacturerSetting
                 ref="storeManufacturers"
                 v-if="curManu"
@@ -126,9 +126,6 @@
                 v-else
               ></ManageStoreManufacturers>
             </v-tab-item>
-            <v-tab-item value="alterations" class="mb-10" :transition="false">
-              <Alterations ref="alterations"></Alterations>
-            </v-tab-item>
             <v-tab-item
               value="linked_measurements"
               class="mb-10"
@@ -136,9 +133,30 @@
             >
               <LinkedMeasurements></LinkedMeasurements>
             </v-tab-item>
+            <v-tab-item value="alterations" class="mb-10" :transition="false">
+              <Alterations ref="alterations"></Alterations>
+            </v-tab-item>
+            <!-- Templates -->
             <v-tab-item value="template" class="mb-10" :transition="false">
               <ManageTemplates ref="templates"></ManageTemplates>
             </v-tab-item>
+            <v-tab-item
+              value="measurement_template"
+              class="mb-10"
+              :transition="false"
+            >
+              <manage-measurement-templates
+                ref="measurementTemplates"
+              ></manage-measurement-templates>
+            </v-tab-item>
+            <v-tab-item
+              value="tryon_template"
+              class="mb-10"
+              :transition="false"
+            >
+              <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
+            </v-tab-item>
+            <!-- Fabrics -->
             <v-tab-item value="fabrics" class="mb-10" :transition="false">
               <manage-supplier-setting
                 v-if="curSupplier"
@@ -150,18 +168,6 @@
                 ref="manageFabrics"
                 @manage-supplier="showSupplierSetting"
               ></manage-supplier-general-setting>
-            </v-tab-item>
-            <v-tab-item value="status" class="mb-10" :transition="false">
-              <Status ref="status"></Status>
-            </v-tab-item>
-            <v-tab-item value="review" class="mb-10" :transition="false">
-              <ManageReview ref="review"></ManageReview>
-            </v-tab-item>
-            <v-tab-item value="users" class="mb-10" :transition="false">
-              <Users ref="users"></Users>
-            </v-tab-item>
-            <v-tab-item value="tags" class="mb-10" :transition="false">
-              <Tags ref="tags"></Tags>
             </v-tab-item>
             <v-tab-item
               value="fabric_quantities"
@@ -183,39 +189,18 @@
                 @missing-fabric-pos-info="handleMissingFabricPosInfo"
               ></manage-fabric-pos>
             </v-tab-item>
-            <v-tab-item
-              value="measurement_template"
-              class="mb-10"
-              :transition="false"
-            >
-              <manage-measurement-templates
-                ref="measurementTemplates"
-              ></manage-measurement-templates>
+            <!-- Workflow -->
+            <v-tab-item value="status" class="mb-10" :transition="false">
+              <Status ref="status"></Status>
             </v-tab-item>
-            <v-tab-item
-              value="tryon_template"
-              class="mb-10"
-              :transition="false"
-            >
-              <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
+            <v-tab-item value="notifications" class="mb-10" :transition="false">
+              <ManageNotifications ref="nofitications"></ManageNotifications>
             </v-tab-item>
-            <v-tab-item
-              value="multi_stores"
-              class="mb-10"
-              :transition="false"
-              v-if="isMultiStoreEnabled"
-            >
-              <multi-stores ref="multiStores"></multi-stores>
+            <v-tab-item value="review" class="mb-10" :transition="false">
+              <ManageReview ref="review"></ManageReview>
             </v-tab-item>
-            <v-tab-item
-              value="account_options"
-              class="mb-10"
-              :transition="false"
-              v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
-            >
-              <manage-account-option
-                ref="accountOptions"
-              ></manage-account-option>
+            <v-tab-item value="tags" class="mb-10" :transition="false">
+              <Tags ref="tags"></Tags>
             </v-tab-item>
           </v-tabs-items>
         </v-tabs>
@@ -237,14 +222,10 @@ import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmai
 import Status from "@/components/store/admin-settings/ManageStatus";
 import ManageReview from "@/components/store/admin-settings/review/ManageReview";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
-import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageSupplierGeneralSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierGeneralSetting";
 import ManageSupplierSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
-import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
-import ManageAccountOption from "@/components/store/admin-settings/account-options/ManageAccountOption";
-import { openSupportSite } from "@/utils/supportSite";
 
 export default {
   name: "AdminSettings",
@@ -256,7 +237,6 @@ export default {
     ManageOrderEmails,
     ManageTryonSizes,
     Status,
-    Users,
     ManageSupplierGeneralSetting,
     ManageSupplierSetting,
     ManageFabricPos,
@@ -264,8 +244,6 @@ export default {
     Tags,
     ManageMeasurementTemplates,
     Alterations,
-    MultiStores,
-    ManageAccountOption,
     ManageReview,
   },
   data() {
@@ -315,7 +293,6 @@ export default {
     },
   },
   methods: {
-    openSupportSite,
     showManuDetailSetting(manu) {
       this.curManu = manu;
     },
