@@ -135,7 +135,7 @@
                   </template>
                 </v-data-table>
               </v-card-text>
-              <v-divider></v-divider>
+              <v-divider class="ml-6"></v-divider>
 
               <!-- Special Shipping Address -->
               <v-card-title class="pt-8 pb-2"
@@ -235,7 +235,7 @@
                   >
                     <v-expansion-panel-header>
                       <div class="flex-row d-flex align-center">
-                        <div style="min-width: 260px">
+                        <div style="min-width: 250px">
                           {{ fabricSource.name }}
                         </div>
                         <div v-if="fabricSource.count === 0">
@@ -256,7 +256,7 @@
                       </div>
                     </v-expansion-panel-header>
                     <v-expansion-panel-content>
-                      <v-card-text class="pt-8 pl-0">
+                      <v-card-text class="pt-8 pb-4 px-2">
                         <form autocomplete="off">
                           <v-text-field
                             outlined
@@ -264,40 +264,39 @@
                             placeholder="Recipient Email"
                             v-on:keydown.enter.prevent
                             :rules="[rules.email]"
-                            style="width: calc(350px - 40px)"
+                            style="max-width: 250px"
                           ></v-text-field>
-                          <v-text-field
-                            :autofocus="
-                              indexE === fabricSource.emails.length - 1 &&
-                              addNewEmail
-                            "
-                            :ref="'newField'"
-                            dense
-                            outlined
+
+                          <!-- Additional Recipient Field -->
+                          <div
                             v-for="(email, indexE) in fabricSource.emails"
-                            v-on:keydown.enter.prevent
                             :key="email + indexE"
-                            v-model="email.email"
-                            class="recipient-email"
-                            placeholder="name@example.com"
-                            append-outer-icon="mdi-trash-can-outline"
-                            @click:append-outer="
-                              deleteEmailField(email, index, indexE)
-                            "
-                            :rules="[rules.email]"
+                            class="d-flex align-start"
                           >
-                            <template v-slot:append-outer>
-                              <v-btn
-                                icon
-                                small
-                                @click="deleteEmailField(email, index, indexE)"
-                              >
-                                <v-icon color="error" size="16"
-                                  >mdi-trash-can-outline</v-icon
-                                >
-                              </v-btn>
-                            </template></v-text-field
-                          >
+                            <v-text-field
+                              :autofocus="
+                                indexE === fabricSource.emails.length - 1 &&
+                                addNewEmail
+                              "
+                              outlined
+                              v-on:keydown.enter.prevent
+                              v-model="email.email"
+                              class="mt-n1 primary--text"
+                              placeholder="Recipient Email"
+                              :rules="[rules.email]"
+                              style="max-width: 250px"
+                            >
+                            </v-text-field
+                            ><v-btn
+                              class="mt-1 ml-2"
+                              icon
+                              small
+                              color="error"
+                              @click="deleteEmailField(email, index, indexE)"
+                            >
+                              <v-icon size="15">mdi-trash-can-outline</v-icon>
+                            </v-btn>
+                          </div>
                         </form>
                         <v-btn
                           elevation="1"
@@ -319,38 +318,33 @@
                   </v-expansion-panel>
                 </v-expansion-panels>
               </v-card-text>
-              <v-divider></v-divider>
-              <v-card-title class="mt-8 pb-2">Reply Email</v-card-title>
-              <v-card-text class="pt-0 pb-8">
-                <div class="pb-6">
-                  Enter an email address that all fabric suppliers will be
-                  instructed to reply to. This email address will be the same
-                  for all purchase orders sent through MTMPRO.
-                </div>
-                <div class="d-flex align-start">
-                  <form autocomplete="off">
-                    <v-text-field
-                      v-model="replyEmail"
-                      style="width: 250px !important"
-                      outlined
-                      name="name"
-                      placeholder="reply@mycompany.com"
-                      :rules="[rules.email]"
-                      clearable
-                      v-on:keydown.enter.prevent
-                    ></v-text-field>
-                  </form>
-                  <v-btn
-                    depressed
-                    @click="saveReplyEmail"
-                    elevation="0"
-                    class="ml-3 primary--text"
-                    style="margin-top: 5px"
-                  >
-                    Save
-                  </v-btn>
-                </div>
-              </v-card-text>
+              <v-divider class="ml-6"></v-divider>
+              <v-row class="pt-5 pb-7">
+                <v-col class="col-md-5">
+                  <v-card-title class="pt-6 pb-2">Reply Email</v-card-title>
+                  <v-card-text class="pt-0 pb-10">
+                    Enter an email address that all fabric suppliers will be
+                    instructed to reply to. This email address will be the same
+                    for all purchase orders sent through MTMPRO.
+                  </v-card-text>
+                </v-col>
+                <v-col class="col-md-7">
+                  <v-card-text class="pt-8 pb-10">
+                    <form autocomplete="v-input--selection-controls__inputoff">
+                      <v-text-field
+                        v-model="replyEmail"
+                        style="width: 250px !important"
+                        outlined
+                        name="name"
+                        placeholder="reply@mycompany.com"
+                        :rules="[rules.email]"
+                        v-on:keydown.enter.prevent
+                      ></v-text-field>
+                    </form>
+                    <v-btn depressed @click="saveReplyEmail"> Save </v-btn>
+                  </v-card-text>
+                </v-col>
+              </v-row>
             </v-card>
           </v-tab-item>
 
