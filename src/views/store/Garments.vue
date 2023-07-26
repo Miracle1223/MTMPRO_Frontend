@@ -845,7 +845,7 @@
                           :style="'background:' + item.statuses.color"
                           class="status-hover-icon pl-3 pr-2"
                         >
-                          <v-icon dark size="16">mdi-clock-outline</v-icon>
+                          <v-icon dark size="17">mdi-history</v-icon>
                         </div>
                       </div>
                     </template>
@@ -901,7 +901,7 @@
                       :style="'background:' + getStatus(item.status).color"
                       class="status-hover-icon pl-3 pr-2"
                     >
-                      <v-icon dark size="16">mdi-clock-outline</v-icon>
+                      <v-icon dark size="17">mdi-history</v-icon>
                     </div>
                   </div>
                 </v-chip>
