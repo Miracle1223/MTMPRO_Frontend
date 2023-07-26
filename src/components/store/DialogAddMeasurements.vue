@@ -3,19 +3,16 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="600"
+    max-width="450"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
-    <v-card>
+    <v-card class="pa-1">
       <template v-if="filteredMeasurements.length !== 0">
-        <v-card-title class="pb-3">Add Measurements</v-card-title>
-        <v-card-text class="pb-5 pt-0">
-          <!-- <v-icon size="16" class="mr-2" style="margin-top: -3px"
-            >mdi-information-outline</v-icon
-          > -->
-          Select the garments below by clicking them in the order that you would
-          like them to be displayed in the order form.</v-card-text
+        <v-card-title>Measure Multiple Garments</v-card-title>
+        <v-card-text class="pb-1 pt-0" style="min-height: 52px">
+          Select garments in the sequence that you would like them to be
+          displayed when entering measurements.</v-card-text
         >
         <v-card-text class="scrollable pt-0">
           <v-data-table
@@ -32,13 +29,20 @@
             hide-default-footer
             @click:row="(item) => selectItem(item, 'Table')"
             group-by="manufacturer.showName"
+            hide-default-header
           >
+            <template v-slot:[`group.header`]="{ group }">
+              <td colspan="2">
+                <v-card-subtitle class="caps pt-7 pl-0 pr-0 pb-2">{{
+                  group
+                }}</v-card-subtitle>
+              </td>
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-simple-checkbox
                 v-model="item.action"
-                color="accent"
+                color="primary darken-1"
                 @click="selectItem(item, 'Checkbox')"
-                value
                 hide-details
                 :ripple="false"
               ></v-simple-checkbox>
@@ -104,9 +108,9 @@ export default {
       allowSpaces: [],
       disableBtn: false,
       headers: [
+        // { text: "Manufacturer", value: "manufacturer.showName" },
+        { text: "Add", value: "action", sortable: false },
         { text: "Garment", value: "name" },
-        { text: "Manufacturer", value: "manufacturer.showName" },
-        { text: "Add", value: "action", sortable: false, width: "20px" },
       ],
       isLoadedManuShows: false,
       manuShows: [],
@@ -219,6 +223,10 @@ export default {
     i {
       font-size: 20px;
     }
+  }
+  td:nth-child(1) {
+    width: 36px !important;
+    max-width: 36px;
   }
 }
 // }
