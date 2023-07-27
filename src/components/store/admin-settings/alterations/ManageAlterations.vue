@@ -60,7 +60,7 @@
                   @click="editAlteration(item)"
                   class="float-right"
                 >
-                  <v-icon size="13" left>mdi-tools</v-icon>
+                  <v-icon size="14" left>mdi-tools</v-icon>
                   <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
                   Customize
                 </v-btn>

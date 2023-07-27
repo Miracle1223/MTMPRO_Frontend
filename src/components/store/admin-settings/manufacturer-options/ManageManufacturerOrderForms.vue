@@ -72,7 +72,7 @@
                   @click.stop="manageDefaultTemplate(item.garmentType, item)"
                   id="customize-form"
                 >
-                  <v-icon size="16" left dark>mdi-tools</v-icon>
+                  <v-icon size="14" left dark>mdi-tools</v-icon>
                   Customize
                 </v-btn>
                 <v-btn
@@ -84,7 +84,7 @@
                   icon
                   class="ml-3 mr-n1"
                 >
-                  <v-icon size="16">mdi-trash-can-outline</v-icon>
+                  <v-icon size="15">mdi-trash-can-outline</v-icon>
                 </v-btn>
               </div>
               <div
