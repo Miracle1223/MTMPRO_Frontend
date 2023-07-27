@@ -128,14 +128,51 @@ export default {
         let items = [...this.items];
         // in case of manufacturer supplier only
         if (this.garment.option == 1) {
-          items = items.filter(
+          const sourceField = items.find(
             (el) =>
-              !(
-                el.type === "BOOKEND_DESIGN_TOP" &&
-                el.name == "source" &&
-                el.header.includes("fabric")
-              )
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "source" &&
+              el.header.includes("fabric")
           );
+          if (sourceField) {
+            sourceField.selectedItem = "Manufacturer";
+          }
+        }
+        if (!this.hasCollectionField) {
+          items = items.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "collection" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!this.hasDescriptionField) {
+          items = items.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "description" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!this.hasCompositionField) {
+          items = items.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "composition" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!this.hasLengthField) {
+          items = items.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "fabric length" &&
+              el.header.includes("fabric")
+            );
+          });
         }
         return items;
       }
@@ -153,18 +190,48 @@ export default {
       });
       return items;
     },
+    hasCollectionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCollection;
+    },
+    hasDescriptionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabDesc;
+    },
+    hasCompositionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabComposition;
+    },
+    hasLengthField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabLength;
+    },
   },
   methods: {
     updateFabricInfo() {
       if (this.garment) {
         if (this.isSecond) {
           this.items[0].selectedItem = this.garment.fabric_source2;
-          this.items[1].selectedItem = this.garment.fabric_number2;
-          this.items[2].selectedItem = this.garment.fabric_description2;
-          this.items[3].selectedItem = this.garment.fabric_length2;
+          this.items[1].selectedItem = this.garment.fabric_collection2;
+          this.items[2].selectedItem = this.garment.fabric_number2;
+          this.items[3].selectedItem = this.garment.fabric_description2;
+          this.items[4].selectedItem = this.garment.fabric_composition2;
+          this.items[5].selectedItem = this.garment.fabric_length2;
         } else {
           const fs = this.items.find((item) => item.name == "source");
-          if (fs) {
+          if (fs && this.garment.option != 1) {
             fs.selectedItem = this.garment.fabric_source;
           }
         }
