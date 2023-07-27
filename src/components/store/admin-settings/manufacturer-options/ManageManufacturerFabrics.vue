@@ -31,14 +31,17 @@
               <v-radio :value="2" label="CMT Fabrics Only" color="primary">
               </v-radio>
             </v-radio-group>
-            <div class="mt-8 explainer" style="min-height: 58px">
+            <div class="mt-4">
+              <v-btn depressed @click="saveSettings()"> Save </v-btn>
+            </div>
+            <div class="mt-4 explainer" style="min-height: 58px">
               <v-fade-transition mode="out-in">
-                <span v-if="availableFabrics === 0" :key="3">
+                <!-- <span v-if="availableFabrics === 0" :key="3">
                   Hide 'Fabric Supplier' field when creating garments, and
                   always show the fabric supplier as "Manufacturer" on finished
                   PDF orders.
-                </span>
-                <span v-else-if="availableFabrics === 1" :key="1">
+                </span> -->
+                <span v-if="availableFabrics === 1" :key="1">
                   Completely hide the 'Supplier' field when creating new
                   garments, and always show the fabric supplier as "Manufacturer
                   Supplied" on the finished PDF.
@@ -88,6 +91,7 @@
                   <v-slide-x-transition>
                     <v-checkbox
                       v-if="fabSupplier"
+                      v-model="fabSupplierRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -111,6 +115,7 @@
                   <v-slide-x-transition>
                     <v-checkbox
                       v-if="fabCollection"
+                      v-model="fabCollectionRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -121,7 +126,7 @@
               </v-list-item>
               <v-list-item class="px-0 list-item-border-bottom">
                 <v-list-item-content>
-                  <v-tooltip v-model="show" bottom nudge-top="14">
+                  <v-tooltip v-model="show1" bottom nudge-top="14">
                     <template v-slot:activator="{ on, attrs }">
                       <div
                         v-on="on"
@@ -142,6 +147,7 @@
                 <v-list-item-content
                   ><v-slide-x-transition>
                     <v-checkbox
+                      v-model="fabNumberRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -166,6 +172,7 @@
                   ><v-slide-x-transition>
                     <v-checkbox
                       v-if="fabDesc"
+                      v-model="fabDescRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -190,6 +197,7 @@
                   ><v-slide-x-transition>
                     <v-checkbox
                       v-if="fabComposition"
+                      v-model="fabCompositionRequired"
                       label="Required"
                       class="mt-0 pt-0"
                       hide-details
@@ -245,6 +253,9 @@
                 </v-list-item-content>
               </v-list-item>
             </v-list>
+            <div class="mt-4">
+              <v-btn depressed @click="saveSettings()"> Save </v-btn>
+            </div>
           </v-card-text>
         </v-col>
       </v-row>
@@ -253,41 +264,106 @@
 </template>
 
 <script lang="ts">
+import { mapGetters } from "vuex";
 export default {
   components: {},
-  props: {},
+  props: {
+    manu: {
+      type: Object,
+      default: () => {},
+    },
+  },
   data() {
     return {
       availableFabrics: 2,
-      fabSupplier: this.availableFabrics === 1 || this.availableFabrics === 2,
-      fabNumber: true,
+      fabSupplier: this.availableFabrics === 0 || this.availableFabrics === 1,
+      fabSupplierRequired: false,
       fabCollection: false,
+      fabCollectionRequired: false,
+      fabNumber: true,
+      fabNumberRequired: false,
       fabDesc: true,
+      fabDescRequired: false,
       fabComposition: false,
+      fabCompositionRequired: false,
       fabLength: true,
-      fabLengthRequired: null,
-      fabLengRequiredType: 0,
+      fabLengthRequired: false,
+      fabLengthRequiredType: 0,
+      show: false,
+      show1: false,
     };
   },
   watch: {
-    updateFabSupplier(newVal) {
-      this.fabSupplier = newVal;
+    availableFabrics(newVal) {
+      this.fabSupplier = newVal === 0;
     },
   },
   mounted() {
-    this.fabSupplier = this.updateFabSupplier; // Initialize fabSupplier on mount
+    this.availableFabrics = this.manu.option;
+    try {
+      const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
+      this.fabSupplier = fabricFieldOption.fabSupplier;
+      this.fabSupplierRequired = fabricFieldOption.fabSupplierRequired;
+      this.fabCollection = fabricFieldOption.fabCollection;
+      this.fabCollectionRequired = fabricFieldOption.fabCollectionRequired;
+      this.fabNumber = fabricFieldOption.fabNumber;
+      this.fabNumberRequired = fabricFieldOption.fabNumberRequired;
+      this.fabDesc = fabricFieldOption.fabDesc;
+      this.fabDescRequired = fabricFieldOption.fabDescRequired;
+      this.fabComposition = fabricFieldOption.fabComposition;
+      this.fabCompositionRequired = fabricFieldOption.fabCompositionRequired;
+      this.fabLength = fabricFieldOption.fabLength;
+      this.fabLengthRequired = fabricFieldOption.fabLengthRequired;
+      this.fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+    } catch (error) {
+      console.log("Failed to parse fabric option", error);
+    }
   },
   computed: {
-    updateFabSupplier: {
-      get() {
-        return this.availableFabrics === 1 || this.availableFabrics === 2;
-      },
-      set(newValue) {
-        // Do nothing when trying to set the computed property
-      },
+    ...mapGetters(["storeId"]),
+  },
+  methods: {
+    async saveSettings() {
+      const vm = this;
+      try {
+        const payload = {
+          storeId: vm.storeId,
+          option: vm.availableFabrics,
+          fabricFieldOption: JSON.stringify({
+            fabSupplier: vm.fabSupplier,
+            fabSupplierRequired: vm.fabSupplierRequired,
+            fabCollection: vm.fabCollection,
+            fabCollectionRequired: vm.fabCollectionRequired,
+            fabNumber: vm.fabNumber,
+            fabNumberRequired: vm.fabNumberRequired,
+            fabDesc: vm.fabDesc,
+            fabDescRequired: vm.fabDescRequired,
+            fabComposition: vm.fabComposition,
+            fabCompositionRequired: vm.fabCompositionRequired,
+            fabLength: vm.fabLength,
+            fabLengthRequired: vm.fabLengthRequired,
+            fabLengthRequiredType: vm.fabLengthRequiredType,
+          }),
+        };
+        await vm.$http.put(
+          "/manufacturers/fabric-option/" + vm.manu.id,
+          payload
+        );
+
+        const obj = {
+          message: "Fabric option updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
-  methods: {},
 };
 </script>
 <style scoped lang="scss">

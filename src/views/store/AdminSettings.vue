@@ -111,9 +111,6 @@
             <v-tab href="#tags">Tags</v-tab>
           </template>
           <v-tabs-items :value="tab" class="pt-1">
-            <v-tab-item value="email" class="mb-10" :transition="false">
-              <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
-            </v-tab-item>
             <v-tab-item value="manufacturers" class="mb-10" :transition="false">
               <!-- Order Management -->
               <ManageManufacturerSetting
@@ -219,7 +216,6 @@ import Alterations from "@/components/store/admin-settings/alterations/ManageAlt
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageMeasurementTemplates from "@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates";
 import ManageTryonSizes from "@/components/store/admin-settings/tryon-sizes/ManageTryonSizes";
-import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Status from "@/components/store/admin-settings/ManageStatus";
 import ManageReview from "@/components/store/admin-settings/review/ManageReview";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
@@ -236,7 +232,6 @@ export default {
     ManageStoreManufacturers,
     ManageManufacturerSetting,
     ManageTemplates,
-    ManageOrderEmails,
     ManageTryonSizes,
     Status,
     ManageSupplierGeneralSetting,

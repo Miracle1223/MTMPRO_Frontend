@@ -37,6 +37,9 @@
           <template v-slot:[`item.action`]="{ item }">
             <v-menu left offset-x>
               <template v-slot:activator="{ on: onMenu }">
+                <v-btn @click="sendNow(item)" small class="mr-2" elevation="1"
+                  >Send</v-btn
+                >
                 <v-btn
                   icon
                   :small="$vuetify.breakpoint.smAndUp"
@@ -48,12 +51,12 @@
               </template>
               <v-card>
                 <v-list dense class="py-0" style="font-weight: 400 !important">
-                  <v-list-item class="pl-4 pr-10" @click="sendNow(item)">
+                  <!-- <v-list-item class="pl-4 pr-10" @click="sendNow(item)">
                     <v-list-item-icon class="mr-3">
                       <v-icon size="19">mdi-email-fast-outline</v-icon>
                     </v-list-item-icon>
                     <v-list-item-title>Send Now</v-list-item-title>
-                  </v-list-item>
+                  </v-list-item> -->
 
                   <v-list-item
                     class="pl-4 pr-10"
@@ -140,7 +143,7 @@
               v-else-if="item.status == 'Sent'"
               color="#a5bfbb"
               dark
-              >Submitted</v-chip
+              >Sent</v-chip
             >
             <v-chip
               x-small
@@ -396,14 +399,14 @@ export default {
         { text: "Supplier", value: "source" },
         { text: "Fabrics", value: "noFabrics" },
         { text: "Ship To", value: "shipTo" },
-        { text: "Note", value: "note", width: "300px" },
+        { text: "Note", value: "note", width: "150px" },
         { text: "Auto-Send", value: "autoSendDate" },
         {
           text: "",
           value: "action",
           sortable: false,
           align: "right",
-          width: "100px",
+          width: "110px",
         },
       ],
       fabricHeaders: [
@@ -423,7 +426,7 @@ export default {
           // width: "164px",
         },
         {
-          text: "Submit Date",
+          text: "Send Date",
           value: "sendDate",
           // width: "164px",
         },

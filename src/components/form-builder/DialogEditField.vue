@@ -638,7 +638,7 @@
                           @click="gallerySize = 'xs'"
                           outlined
                           :class="{ card_select: gallerySize === 'xs' }"
-                          class="text-center pa-1 hover-card-outline"
+                          class="text-center pa-1 hover-card-border"
                           ><v-icon size="24">mdi-view-comfy</v-icon>
                           <v-card-text class="pa-0">Small</v-card-text></v-card
                         >
@@ -648,7 +648,7 @@
                           @click="gallerySize = 'sm'"
                           outlined
                           :class="{ card_select: gallerySize === 'sm' }"
-                          class="text-center pa-1 hover-card-outline"
+                          class="text-center pa-1 hover-card-border"
                           ><v-icon size="24">mdi-view-module</v-icon>
                           <v-card-text class="pa-0">Medium</v-card-text></v-card
                         >
@@ -659,7 +659,7 @@
                           flat
                           outlined
                           :class="{ card_select: gallerySize === 'md' }"
-                          class="text-center pa-1 hover-card-outline"
+                          class="text-center pa-1 hover-card-border"
                           ><v-icon size="24">mdi-view-grid</v-icon>
                           <v-card-text class="pa-0">Large</v-card-text></v-card
                         >
@@ -670,7 +670,7 @@
                           flat
                           outlined
                           :class="{ card_select: gallerySize === 'lg' }"
-                          class="text-center pa-1 hover-card-outline"
+                          class="text-center pa-1 hover-card-border"
                           ><v-icon size="24">mdi-rectangle</v-icon>
                           <v-card-text class="pa-0">Full</v-card-text></v-card
                         >

@@ -6,10 +6,19 @@
     >
       <v-list-item-group v-model="index" :multiple="false" class="options">
         <div v-for="(op, i) in fabricSources" :key="'item' + i">
-          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
+          <v-card-subtitle
+            v-if="i == 0 && op.isStockFabric"
+            class="caps pl-8 pt-2 pb-2"
+          >
             Manufacturer
           </v-card-subtitle>
-          <v-card-subtitle v-if="i == 1" class="caps pl-8 mt-5 pb-2">
+          <v-card-subtitle v-else-if="i == 0" class="caps pl-8 pt-2 pb-2">
+            CMT
+          </v-card-subtitle>
+          <v-card-subtitle
+            v-if="i == 1 && fabricSources[0].isStockFabric"
+            class="caps pl-8 mt-5 pb-2"
+          >
             CMT
           </v-card-subtitle>
           <v-list-item
@@ -52,6 +61,10 @@ export default {
       type: Object,
       default: () => {},
     },
+    garment: {
+      type: Object,
+      default: () => {},
+    },
     showclear: {
       type: Boolean,
       default: true,
@@ -86,7 +99,12 @@ export default {
     this.index = this.fabricSources.findIndex(
       (fs) => fs.id == this.fabricSourceId
     );
-    this.updateInStockFabricName();
+    // in case of CMT fabrics only
+    if (this.garment.option == 2) {
+      this.fabricSources = this.fabricSources.filter((el) => !el.isStockFabric);
+    } else {
+      this.updateInStockFabricName();
+    }
     //TIMER
     this.timer = setInterval(() => {
       if (!this.bAutoNext) {

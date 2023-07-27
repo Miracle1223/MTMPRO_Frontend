@@ -605,6 +605,17 @@
                   >
                     <v-fade-transition hide-on-leave>
                       <div
+                        v-if="
+                          selectedChildElement.header === 'fabric' ||
+                          selectedChildElement.header === 'fabric 2'
+                        "
+                        class="text-capitalize"
+                        :key="selectedChildElement.name"
+                      >
+                        {{ selectedChildElement.name | updateFabricName }}
+                      </div>
+                      <div
+                        v-else
                         class="text-capitalize"
                         :key="selectedChildElement.name"
                       >
@@ -759,6 +770,7 @@
                     :isMobile="isMobile"
                     :isIos="isIos"
                     :measurementUnit="measurementUnit"
+                    :garment="garment"
                   />
                 </v-fade-transition>
               </v-card-text>
@@ -1030,6 +1042,16 @@ export default {
         } else {
           singleGarmentFields = [...vm.fields.garmentType.childFields];
         }
+        // in case of manufacturer supplier only
+        if (vm.garment.option == 1) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "source" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
           singleGarmentFields.forEach((field) => {
@@ -1233,6 +1255,16 @@ export default {
           ];
         } else {
           filteredBT = [...garmentTypeData[0].childFields];
+        }
+        // in case of manufacturer supplier only
+        if (vm.garment.option == 1) {
+          filteredBT = filteredBT.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "source" &&
+              el.header.includes("fabric")
+            );
+          });
         }
         filteredBT = filteredBT.filter(
           (el) =>

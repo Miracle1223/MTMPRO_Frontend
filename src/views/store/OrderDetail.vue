@@ -2,7 +2,7 @@
   <div>
     <v-container>
       <v-card flat>
-        <div class="px-6 d-flex flex-row align-center pb-6">
+        <div class="px-6 d-flex flex-row align-center pb-2">
           <v-card-title class="px-0 headline pb-0">Order</v-card-title>
           <div class="ml-auto">
             <v-btn
@@ -356,7 +356,7 @@
                     : $vuetify.breakpoint.sm
                     ? 'ml-0'
                     : '') && !isFocused
-                    ? 'hover-card-outline'
+                    ? 'hover-card-border'
                     : isFocused
                     ? 'tiptap-focus-div'
                     : ''
@@ -492,7 +492,7 @@
           </v-card-text>
         </v-card>
       </v-container>
-      <v-divider />
+      <v-divider class="grey lighten-2" />
     </div>
 
     <!-- New Table Section TEST -->
@@ -1861,6 +1861,11 @@ export default {
         const resp = await this.$http.get(
           `/fabric-sources/select/${this.storeId}`
         );
+        resp.data.forEach((fs) => {
+          if (fs.isStockFabric) {
+            fs.name = "Manufacturer";
+          }
+        });
         this.fabricSources = resp.data;
       } catch (error) {
         const obj = {

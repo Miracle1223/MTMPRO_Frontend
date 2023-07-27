@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-container class="px-0 pb-0" style="max-width: 1600px">
+    <v-container class="px-0 pt-2 pb-0" style="max-width: 1600px">
       <v-card flat>
         <!-- <v-card-title class="headline pb-7">Garments</v-card-title> -->
         <v-card-text class="pt-0 pb-3">
@@ -797,38 +797,19 @@
                 </div>
               </div>
             </template>
+
             <!-- Status -->
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
                 <v-chip
+                  v-if="item.statuses && !isPortalSubmittedGarment(item)"
                   class="px-0 status-chip"
                   dark
                   small
                   label
                   :color="item.statuses.color"
-                  v-if="item.statuses"
                 >
-                  <!-- <v-icon
-                  class="mr-1"
-                  size="14"
-                  style="opacity: 0.5"
-                  v-if="item.statuses"
-                  >{{ item.statuses.icon }}</v-icon
-                >
-                <v-icon
-                  size="13"
-                  style="
-                    position: absolute;
-                    margin-left: 3px;
-                    margin-top: -4px;
-                    opacity: 0.6;
-                  "
-                  v-if="item.statuses.prependIcon"
-                >
-                  {{ item.statuses.prependIcon }}
-                </v-icon> -->
                   <v-menu
-                    v-if="!isPortalSubmittedGarment(item)"
                     offset-y
                     eager
                     content-class="elevation-2"
@@ -864,7 +845,7 @@
                           :style="'background:' + item.statuses.color"
                           class="status-hover-icon pl-3 pr-2"
                         >
-                          <v-icon dark size="16">mdi-clock-outline</v-icon>
+                          <v-icon dark size="17">mdi-history</v-icon>
                         </div>
                       </div>
                     </template>
@@ -885,36 +866,44 @@
                       "
                     />
                   </v-menu>
-                  <v-chip
-                    v-else
-                    class="px-0"
-                    dark
-                    small
-                    label
-                    :color="getStatus(item.status).color"
-                    @click="
-                      $refs.garmentStatusTimeline.open(
-                        item.garmentId,
-                        item.submittedUser,
-                        item.createdBy,
-                        item.customer,
-                        item.garmentType,
-                        item.fabric.fabricImage,
-                        item.garmentNumber,
-                        item.form &&
-                          item.form.manufacturer &&
-                          item.form.manufacturer.showName,
-                        item.garmentStatus
-                      )
-                    "
-                  >
-                    <div class="status-button d-flex align-center">
-                      <v-icon color="white" size="15">mdi-factory</v-icon>
-                      <span>
-                        &nbsp;{{ getStatus(item.status).name | status }}
-                      </span>
+                </v-chip>
+                <v-chip
+                  v-else
+                  class="px-0 status-chip"
+                  dark
+                  small
+                  label
+                  :color="getStatus(item.status).color"
+                  @click="
+                    $refs.garmentStatusTimeline.open(
+                      item.garmentId,
+                      item.submittedUser,
+                      item.createdBy,
+                      item.customer,
+                      item.garmentType,
+                      item.fabric.fabricImage,
+                      item.garmentNumber,
+                      item.form &&
+                        item.form.manufacturer &&
+                        item.form.manufacturer.showName,
+                      item.garmentStatus
+                    )
+                  "
+                >
+                  <div class="status-factory" @click.stop>
+                    <v-icon color="white" size="13">mdi-factory</v-icon>
+                  </div>
+                  <div class="status-button d-flex align-center">
+                    <span>
+                      {{ getStatus(item.status).name | status }}
+                    </span>
+                    <div
+                      :style="'background:' + getStatus(item.status).color"
+                      class="status-hover-icon pl-3 pr-2"
+                    >
+                      <v-icon dark size="17">mdi-history</v-icon>
                     </div>
-                  </v-chip>
+                  </div>
                 </v-chip>
 
                 <v-icon
@@ -1657,7 +1646,7 @@ export default {
     // },
     tableResponsiveHeight() {
       return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
-        ? "calc(100vh - 115px)"
+        ? "calc(100vh - 110px)"
         : "100%";
     },
     numberOfConditions() {
@@ -1991,37 +1980,40 @@ export default {
     //   }
     // },
     async fetchAllOrders(bAppend = false) {
-      const vm = this;
-      if (vm.bAppend && bAppend) {
-        return;
-      }
-      vm.bAppend = bAppend;
-      if (!bAppend) {
-        vm.extraOptions.offset = 1;
-        const wrapper = this.$refs.dataTable.$el.children[0];
-        if (wrapper) {
-          wrapper.scrollTop = 0;
-        }
-      } else {
-        vm.extraOptions.offset++;
-      }
       try {
-        vm.isLoading = true;
-        const resp = await vm.$http.post(
-          "/garment/store/" + parseInt(vm.storeId),
+        this.isLoading = true;
+
+        if (this.bAppend && bAppend) {
+          return;
+        }
+
+        this.bAppend = bAppend;
+
+        if (!bAppend) {
+          this.extraOptions.offset = 1;
+          const wrapper = this.$refs.dataTable.$el.children[0];
+          if (wrapper) {
+            wrapper.scrollTop = 0;
+          }
+        } else {
+          this.extraOptions.offset++;
+        }
+
+        const resp = await this.$http.post(
+          "/garment/store/" + parseInt(this.storeId),
           {
-            options: vm.options,
-            extra: vm.extraOptions,
+            options: this.options,
+            extra: this.extraOptions,
           }
         );
 
         const { total, garments, statuses, options, extra } = resp.data;
-        vm.isLoading = false;
-        vm.bAppend = false;
+        this.isLoading = false;
+        this.bAppend = false;
 
         if (
-          !_.isEqual(options, vm.options) ||
-          !_.isEqual(extra, vm.extraOptions)
+          !_.isEqual(options, this.options) ||
+          !_.isEqual(extra, this.extraOptions)
         ) {
           return;
         }
@@ -2031,104 +2023,78 @@ export default {
         });
 
         if (bAppend) {
-          vm.orders.push(...garments);
-          vm.garments.push(
-            ...garments.map((garment) => {
-              let obj = {};
-              vm.updateGarment(obj, garment);
-              return obj;
-            })
+          this.orders.push(...garments);
+          this.garments.push(
+            ...garments.map((garment) => this.createGarment(garment))
           );
         } else {
-          vm.orders = garments;
-          vm.garments = garments.map((garment) => {
-            let obj = {};
-            vm.updateGarment(obj, garment);
-            return obj;
-          });
+          this.orders = garments;
+          this.garments = garments.map((garment) =>
+            this.createGarment(garment)
+          );
         }
 
-        vm.total = total;
-        vm.updateManufactureShowName();
-        vm.getCountsPerStatus(statuses);
+        this.total = total;
+        this.updateManufactureShowName();
+        this.getCountsPerStatus(statuses);
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        this.handleError(error);
       }
-      vm.bAppend = false;
+      this.bAppend = false;
+    },
+
+    createGarment(garment) {
+      let obj = {};
+      this.updateGarment(obj, garment);
+      return obj;
+    },
+
+    handleError(error) {
+      const obj = {
+        message: `${error.response.statusText}`,
+        color: "error",
+      };
+      this.$root.openSnackbar(obj);
     },
     async fetchGarment(garmentId) {
-      const vm = this;
-      // vm.setLoading(true);
       try {
-        const resp = await vm.$http.get(
-          "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
+        const resp = await this.$http.get(
+          `/garment/store/${Number(this.storeId)}/${garmentId}`
         );
-        vm.replaceGarment(resp.data);
+        this.replaceGarment(resp.data);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
-      } finally {
-        // vm.setLoading(false);
+        this.$root.openSnackbar(obj);
       }
     },
-    // async fetchGarments(garmentIds) {
-    //   const vm = this;
-    //   // vm.setLoading(true);
-    //   this.selectedGarments = [];
-    //   try {
-    //     const resp = await vm.$http.post(
-    //       "/garment/store/" + parseInt(vm.storeId),
-    //       {
-    //         ids: garmentIds,
-    //       }
-    //     );
-
-    //     resp.data.forEach((garment) => {
-    //       this.replaceGarment(garment);
-    //     });
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   } finally {
-    //     // vm.setLoading(false);
-    //   }
-    // },
     //Get store user data
     async getStoreUsers() {
-      const vm = this;
       try {
-        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
-        let filteredData = [];
-        resp.data.forEach((el) => {
+        const resp = await this.$http.get(`/stores/users/${this.storeId}`);
+        const filteredData = resp.data.map((el) => {
+          const obj = {
+            name: `${el.user_metadata.firstName} ${el.user_metadata.lastName}`,
+            id: el.user_id,
+            blocked: el.blocked || false,
+          };
           if (el.user_id === this.$auth.user.sub) {
             this.UserFilter = el.isActive;
           }
-          let obj = {};
-          obj["name"] =
-            el.user_metadata.firstName + " " + el.user_metadata.lastName;
-          obj["id"] = el.user_id;
-          obj.blocked = el.blocked ? true : false;
-          filteredData.push(obj);
+          return obj;
         });
-        vm.users = filteredData.filter((el) => !el.blocked);
+        this.users = filteredData.filter((el) => !el.blocked);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
+        this.$root.openSnackbar(obj);
       }
     },
+
     async navToOrderDetail(order, customer_id) {
       // localStorage.setItem("orderId", order.id);
       if (
@@ -2204,12 +2170,15 @@ export default {
     //   return items;
     // },
     replaceGarment(garment) {
-      let oldGarment = this.orders.find((g) => g.id == garment.id);
-      let replacedGarment = this.garments.find((g) => g.id == garment.id);
-      if (!oldGarment) {
+      let oldGarmentIndex = this.orders.findIndex((g) => g.id == garment.id);
+      let replacedGarmentIndex = this.garments.findIndex(
+        (g) => g.id == garment.id
+      );
+
+      if (oldGarmentIndex === -1) {
         return false;
       }
-      let obj = {};
+
       let skippedAttrs = [
         "storeUserEmail",
         "storeUserFirstName",
@@ -2219,32 +2188,41 @@ export default {
         "storeUserPicture",
         "form",
       ];
-      for (const attr of skippedAttrs) {
-        garment[attr] = oldGarment[attr];
-      }
-      this.updateGarment(obj, garment);
-      Object.keys(replacedGarment).forEach((key) => {
-        if (skippedAttrs.indexOf(key) == -1) {
-          replacedGarment[key] = obj[key];
+
+      skippedAttrs.forEach((attr) => {
+        garment[attr] = this.orders[oldGarmentIndex][attr];
+      });
+
+      this.updateGarment(this.garments[replacedGarmentIndex], garment);
+
+      Object.keys(this.garments[replacedGarmentIndex]).forEach((key) => {
+        if (skippedAttrs.indexOf(key) === -1) {
+          this.garments[replacedGarmentIndex][key] = garment[key];
         }
       });
-      // this.getCountsPerStatus();
     },
     updateGarment(obj, item) {
+      // Copying values from `item` to `obj` for each property
       obj.id = item.id;
       obj.order = item.order;
       obj.isExpired = item.isExpired;
+
+      // Checking if `item.createdDate` exists
       if (item.createdDate) {
         obj.created = new Date(item.createdDate);
       } else {
         obj.created = null;
       }
+
       obj.created_org = item.createdDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.submittedDate = item.submittedDate;
       obj.status = item.statusWorkflow;
+
+      // Calling `this.getStatus` to get the statuses
       obj.statuses = this.getStatus(item.statusWorkflow);
+
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
@@ -2256,29 +2234,47 @@ export default {
       obj.secondFabricStatus = item.secondFabricStatus;
       obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.mfrRef = item.mfrRef;
+
+      // Creating `fabric` property with `fabricImage` value
       obj.fabric = { fabricImage: item.garmentImage };
+
+      // Checking if `item.garmentNumber` exists
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+
+      // Accessing `customer.id` property from `item.order`
       obj.customer_id = item.order.customer.id;
+
+      // Checking if `item.expected_by` exists
       if (item.expected_by) {
         obj.expectedBy = new Date(item.expected_by);
       } else {
         obj.expectedBy = null;
       }
+
+      // Applying `normalDate1` filter to `item.estShippingDate`
       obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+
       obj.shipToClient = item.shipToClient;
+
+      // Getting the garment type name
       obj.garmentType = item.form
         ? item.form.garmentType
           ? item.form.garmentType.name
           : item.form.compositeGarmentType.name
         : item.garmentTypeName;
+
+      // Creating `customer` property with first and last name
       obj.customer =
         item.order.customer.firstName + " " + item.order.customer.lastName;
 
       obj.customerObj = item.order.customer;
       obj.storeUserId = item.order ? item.order.storeUserId : "";
       obj.createdBy = item.storeUserPicture;
+
+      // Creating `createdByName` property with first and last name
       obj.createdByName =
         item.storeUserFirstName + " " + item.storeUserLastName;
+
       obj.garmentStatus = item.garmentStatus;
       obj.priority = item.priority;
       obj.productionStatus = item.productionStatus;
@@ -2287,6 +2283,7 @@ export default {
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
     },
+
     viewForm(param) {
       this.ReviewLockParam = {
         openModal: true,
@@ -3083,6 +3080,18 @@ export default {
       background: rgba(255, 255, 255, 0.3);
     }
   }
+  .status-factory {
+    height: -webkit-fill-available;
+    padding: 0 4px 0 5px;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: default !important;
+    -webkit-box-align: center !important;
+    -ms-flex-align: center !important;
+    align-items: center !important;
+    display: -webkit-box !important;
+    display: -ms-flexbox !important;
+    display: flex !important;
+  }
   .status-button {
     position: relative;
     height: -webkit-fill-available;
@@ -3193,11 +3202,10 @@ export default {
   }
   // progress bar
   .v-data-table__progress {
-    position: sticky !important;
-    width: 100%;
-    left: 0;
-    right: 0;
-    top: 36px !important;
+    position: relative !important;
+    .v-progress-linear.v-progress-linear--absolute {
+      position: fixed !important;
+    }
   }
   tr:not(.v-data-table__progress) {
     height: 40px !important;
