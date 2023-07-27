@@ -1103,8 +1103,9 @@
                     <!-- details none -->
                     <v-icon
                       v-if="
-                        garment.statusDesign === 'NEW' ||
-                        garment.statusDesign === 'NONE'
+                        !garment.statusFabric &&
+                        (garment.statusDesign === 'NEW' ||
+                          garment.statusDesign === 'NONE')
                       "
                       :key="1"
                       size="18"
@@ -1114,7 +1115,10 @@
 
                     <!-- required field missing -->
                     <v-icon
-                      v-else-if="garment.statusDesign === 'REQUIRED'"
+                      v-else-if="
+                        garment.statusDesign === 'REQUIRED' ||
+                        garment.statusFabric === 'REQUIRED'
+                      "
                       :key="2"
                       size="19"
                       color="error lighten-1"
@@ -1224,6 +1228,7 @@
       :fields="fields"
       :customerName="customerName"
       :templates="templates"
+      :fabricSources="fabricSources"
       @close="close"
       ref="editDesign"
     />

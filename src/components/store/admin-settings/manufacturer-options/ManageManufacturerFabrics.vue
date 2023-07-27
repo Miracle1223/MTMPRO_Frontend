@@ -229,7 +229,7 @@
                       color="error"
                     ></v-checkbox> </v-slide-x-transition
                   ><v-slide-y-transition>
-                    <div v-if="fabLengthRequired && availableFabrics === 2">
+                    <div v-if="fabLengthRequired && availableFabrics === 0">
                       <v-radio-group
                         dense
                         hide-details
