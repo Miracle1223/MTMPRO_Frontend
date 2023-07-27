@@ -80,6 +80,7 @@
                 >Workflow</v-card-text
               >
               <v-tab href="#status">Garment Status</v-tab>
+              <v-tab href="#notification">Notifications</v-tab>
               <v-tab href="#review">
                 Review Process
                 <v-icon
@@ -193,9 +194,9 @@
             <v-tab-item value="status" class="mb-10" :transition="false">
               <Status ref="status"></Status>
             </v-tab-item>
-            <v-tab-item value="notifications" class="mb-10" :transition="false">
+            <!-- <v-tab-item value="notifications" class="mb-10" :transition="false">
               <ManageNotifications ref="nofitications"></ManageNotifications>
-            </v-tab-item>
+            </v-tab-item> -->
             <v-tab-item value="review" class="mb-10" :transition="false">
               <ManageReview ref="review"></ManageReview>
             </v-tab-item>
@@ -226,6 +227,7 @@ import ManageSupplierGeneralSetting from "@/components/store/admin-settings/fabr
 import ManageSupplierSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
+// import ManageNotifications from "@/components/store/admin-settings/notifications/ManageNotifications.vue";
 
 export default {
   name: "AdminSettings",
@@ -245,6 +247,7 @@ export default {
     ManageMeasurementTemplates,
     Alterations,
     ManageReview,
+    // ManageNotifications,
   },
   data() {
     return {
