@@ -321,6 +321,77 @@
               </template>
             </v-switch>
           </div>
+          <!-- Boundary Notifications -->
+          <!-- <div
+            v-if="
+              field.inputType == 'NUMERIC' ||
+              field.inputType == 'NUMERIC_ALLOWANCE' ||
+              field.inputType == 'ALTERATION_TYPE'
+            "
+            class="ml-n1"
+          >
+            <v-switch
+              v-model="boundaries"
+              inset
+              dense
+              hide-details
+              class="mt-0"
+              color="primary darken-1"
+            >
+              <template v-slot:label>
+                <div>
+                  Boundary Notification
+                  <v-tooltip bottom max-width="350">
+                    <template v-slot:activator="{ on }">
+                      <v-icon
+                        v-on="on"
+                        size="15"
+                        color="grey"
+                        style="margin-left: 4px"
+                        >mdi-information-outline</v-icon
+                      >
+                    </template>
+                    <span
+                      >Users will be notified if the measurement is outside of a
+                      minimum or maximum value. Orders can still be submitted
+                      with measurements that are out of bounds.
+                    </span>
+                  </v-tooltip>
+                </div></template
+              ></v-switch
+            >
+            Boundary Selectors
+            <v-slide-y-transition>
+              <div v-if="boundaries" class="mt-4">
+                <div>
+                  Enter units in [inches/centimeters], and use decimals to
+                  represent fractions.
+                </div>
+                <div
+                  class="d-flex flex-row justify-space-between align-end"
+                  style="width: 300px"
+                >
+                  <v-icon size="20" color="grey lighten-1"
+                    >mdi-arrow-expand-right</v-icon
+                  >
+                  <v-text-field
+                    label="Min Value*"
+                    hide-details
+                    style="max-width: 100px"
+                    class="mr-3"
+                  ></v-text-field>
+                  <v-text-field
+                    label="Max Value*"
+                    hide-details
+                    style="max-width: 100px"
+                  ></v-text-field>
+                  <v-icon size="20" color="grey lighten-1"
+                    >mdi-arrow-expand-left</v-icon
+                  >
+                </div>
+              </div>
+            </v-slide-y-transition>
+          </div> -->
           <!-- Logic -->
           <div class="mt-7">
             <v-card-title class="px-0">Logic </v-card-title>
@@ -823,34 +894,34 @@
                 </v-card>
               </div>
             </v-slide-y-reverse-transition>
-            <v-slide-y-reverse-transition>
-              <!-- Show divided by two field -->
-              <div
-                class="mb-1"
-                style="max-width: fit-content"
-                v-if="
-                  (field.inputType == 'NUMERIC' ||
-                    field.inputType == 'TRY_ON_ADJUSTMENT' ||
-                    field.inputType == 'NUMERIC_ALLOWANCE') &&
-                  parentGarInfo &&
-                  parentGarInfo.manufacturer &&
-                  parentGarInfo.manufacturer.name.search(/trands/i) >= 0
-                "
+
+            <!-- Show divided by two field -->
+            <div
+              class="mb-1"
+              style="max-width: fit-content"
+              v-if="
+                (field.inputType == 'NUMERIC' ||
+                  field.inputType == 'TRY_ON_ADJUSTMENT' ||
+                  field.inputType == 'NUMERIC_ALLOWANCE') &&
+                parentGarInfo &&
+                parentGarInfo.manufacturer &&
+                parentGarInfo.manufacturer.name.search(/trands/i) >= 0
+              "
+            >
+              <v-card-title class="px-0"> Trands Options </v-card-title>
+              <v-switch
+                class="ma-0"
+                color="primary darken-1"
+                dense
+                inset
+                hide-details
+                tabindex="7"
+                v-model="field.isDividedByTwo"
               >
-                <v-card-title class="px-0"> Trands Options </v-card-title>
-                <v-switch
-                  class="ma-0"
-                  color="primary darken-1"
-                  dense
-                  inset
-                  hide-details
-                  tabindex="7"
-                  v-model="field.isDividedByTwo"
-                >
-                  <template v-slot:label>
-                    <div>
-                      Include measurement divided by two on finished orders
-                      <!-- <v-tooltip bottom max-width="250">
+                <template v-slot:label>
+                  <div>
+                    Include measurement divided by two on finished orders
+                    <!-- <v-tooltip bottom max-width="250">
                         <template v-slot:activator="{ on }">
                           <v-icon
                             v-on="on"
@@ -865,11 +936,10 @@
                           Display value divided by 2 on finished orders.
                         </span>
                       </v-tooltip> -->
-                    </div>
-                  </template>
-                </v-switch>
-              </div>
-            </v-slide-y-reverse-transition>
+                  </div>
+                </template>
+              </v-switch>
+            </div>
           </div>
         </v-card-text>
       </template>
@@ -972,6 +1042,7 @@ export default {
   filters,
   data() {
     return {
+      boundaries: false,
       gallery: false,
       gallerySize: "md",
       isDisplaySearch: false,
@@ -979,7 +1050,7 @@ export default {
       isHideFixed: false,
       drag: false,
       dragItem: false,
-      isOpen: false,
+      isOpen: true,
       field: { name: "", inputType: null, options: [] },
       showInputTypes: false,
       inputTypes: [

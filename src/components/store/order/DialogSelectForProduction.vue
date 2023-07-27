@@ -52,8 +52,8 @@
                   )
                 "
               >
-                Email addresses for sending garment orders are missing in the
-                settings.
+                Missing email recipients for orders. Please fix on the 'Email
+                Recipients' tab in the manufacturer's settings.
                 <span v-if="!$auth.isStoreUser">
                   <router-link to="/settings?tab=manufacturers" target="_blank"
                     >Go to settings</router-link
@@ -64,8 +64,8 @@
               </p>
               <!-- Garment Missing Return Email -->
               <p v-if="!companyMails">
-                The reply email for sending orders to manufacturers is missing
-                in the settings.
+                Missing reply email for orders. Please fix on the 'Email
+                Recipients' tab in the manufacturer's settings.
                 <span v-if="!$auth.isStoreUser">
                   <router-link to="/settings?tab=manufacturers" target="_blank"
                     >Go to settings</router-link
