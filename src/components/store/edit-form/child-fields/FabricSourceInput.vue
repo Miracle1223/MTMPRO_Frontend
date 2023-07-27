@@ -138,24 +138,15 @@ export default {
     },
   },
   methods: {
-    getFabricSourceName() {
-      let fabricSource = this.fabricSources.find(
-        (fab) => fab.id == this.fabricSourceId
-      );
-      if (!fabricSource) {
-        return "";
-      }
-      return fabricSource.name;
-    },
     update() {
       let updatedVal = this.item;
-      updatedVal["selected_name"] = this.getFabricSourceName(
-        this.fabricSourceId
-      );
-      updatedVal["selected"] = this.fabricSourceId;
       let fabricSource = this.fabricSources.find(
         (fab) => fab.id == this.fabricSourceId
       );
+      if (fabricSource) {
+        updatedVal["selected_name"] = fabricSource.name;
+      }
+      updatedVal["selected"] = this.fabricSourceId;
       if (!this.bAutoNext) {
         this.$nextTick(() => {
           this.$emit("beforeExit", this.item);
