@@ -2826,6 +2826,10 @@ export default {
             !this.$refs.curComponent.checkValueChanged()) ||
             !this.$refs.curComponent.item.header.startsWith("fabric"))
         ) {
+          await this.$http.post(
+            "garment/designFields/fabric/" + this.garment.id,
+            payload
+          );
           return;
         }
         this.handleDoneLoading = true;
@@ -3024,10 +3028,14 @@ export default {
             );
           })
           .forEach((el) => {
+            const fabricSourceField = arr.find(
+              (item) => item.header == el.header && item.name == "source"
+            );
+            if (!fabricSourceField.selected) {
+              el.required = false;
+              return;
+            }
             if (this.garment.option == 0 && fabLengthRequiredType == 0) {
-              const fabricSourceField = arr.find(
-                (item) => item.header == el.header && item.name == "source"
-              );
               if (fabricSourceField && fabricSourceField.selected) {
                 const fs = this.fabricSources.find(
                   (el) => el.id == fabricSourceField.selected

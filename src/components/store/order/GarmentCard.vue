@@ -562,7 +562,7 @@
                       <!-- in case of manufacturer supplier only -->
                       <v-autocomplete
                         v-if="garment.option != 1"
-                        label="Supplier"
+                        :label="supplierLabel"
                         :items="fabricSourcesForGarment"
                         item-text="name"
                         item-value="id"
@@ -607,27 +607,27 @@
                       </v-autocomplete>
                       <v-text-field
                         v-if="hasCollectionField"
-                        label="Collection"
+                        :label="collectionLabel"
                         hide-details
                         tabindex="2"
                         v-model="fabric.fabric_collection"
                       ></v-text-field>
                       <v-text-field
-                        label="Fabric #"
+                        :label="fabNumberLabel"
                         hide-details
                         tabindex="3"
                         v-model="fabric.fabric_number"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
-                        label="Description"
+                        :label="fabDescLabel"
                         hide-details
                         tabindex="4"
                         v-model="fabric.fabric_description"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasCompositionField"
-                        label="Composition"
+                        :label="fabCompositionLabel"
                         hide-details
                         tabindex="5"
                         v-model="fabric.fabric_composition"
@@ -638,7 +638,7 @@
                         v-if="hasLengthField"
                       >
                         <v-text-field
-                          label="Length"
+                          :label="fabLengthLabel1"
                           hide-details
                           tabindex="6"
                           v-model="fabric.fabric_length"
@@ -725,7 +725,7 @@
                       <!-- in case of manufacturer supplier only -->
                       <v-autocomplete
                         v-if="garment.option != 1"
-                        label="Supplier"
+                        :label="supplierLabel"
                         :items="fabricSourcesForGarment"
                         item-text="name"
                         item-value="id"
@@ -770,27 +770,27 @@
                       </v-autocomplete>
                       <v-text-field
                         v-if="hasCollectionField"
-                        label="Collection"
+                        :label="collectionLabel"
                         hide-details
                         tabindex="11"
                         v-model="fabric2.fabric_collection"
                       ></v-text-field>
                       <v-text-field
-                        label="Fabric #"
+                        :label="fabNumberLabel"
                         hide-details
                         tabindex="12"
                         v-model="fabric2.fabric_number"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
-                        label="Description"
+                        :label="fabDescLabel"
                         hide-details
                         tabindex="13"
                         v-model="fabric2.fabric_description"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasCompositionField"
-                        label="Composition"
+                        :label="fabCompositionLabel"
                         hide-details
                         tabindex="14"
                         v-model="fabric2.fabric_composition"
@@ -801,7 +801,7 @@
                         v-if="hasLengthField"
                       >
                         <v-text-field
-                          label="Length"
+                          :label="fabLengthLabel2"
                           hide-details
                           tabindex="15"
                           v-model="fabric2.fabric_length"
@@ -1681,6 +1681,106 @@ export default {
         return true;
       }
       return fabricFieldOption && fabricFieldOption.fabLength;
+    },
+    hasFabSupplierRequired() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabSupplierRequired;
+    },
+    supplierLabel() {
+      return `Supplier ${this.hasFabSupplierRequired ? "*" : ""}`;
+    },
+    hasFabCollectionRequired() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCollectionRequired;
+    },
+    collectionLabel() {
+      return `Collection ${this.hasFabCollectionRequired ? "*" : ""}`;
+    },
+    hasFabNumberRequired() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabNumberRequired;
+    },
+    fabNumberLabel() {
+      return `Fabric # ${this.hasFabNumberRequired ? "*" : ""}`;
+    },
+    hasFabDescRequired() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabDescRequired;
+    },
+    fabDescLabel() {
+      return `Description ${this.hasFabDescRequired ? "*" : ""}`;
+    },
+    hasFabCompositionRequired() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCompositionRequired;
+    },
+    fabCompositionLabel() {
+      return `Composition ${this.hasCompositionField ? "*" : ""}`;
+    },
+    hasFabLengthRequired1() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      if (!this.fabric.fabric_source) {
+        return false;
+      }
+      if (!fabricFieldOption.fabLengthRequired) {
+        return false;
+      }
+      if (this.garment.option == 0 && fabLengthRequiredType == 0) {
+        const fs = this.fabricSources.find(
+          (el) => el.id === this.fabric.fabric_source
+        );
+        if (fs && fs.isStockFabric) {
+          return false;
+        }
+      }
+      return true;
+    },
+    fabLengthLabel1() {
+      return `Length ${this.hasFabLengthRequired1 ? "*" : ""}`;
+    },
+    hasFabLengthRequired2() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      if (!this.fabric2.fabric_source) {
+        return false;
+      }
+      if (!fabricFieldOption.fabLengthRequired) {
+        return false;
+      }
+      if (this.garment.option == 0 && fabLengthRequiredType == 0) {
+        const fs = this.fabricSources.find(
+          (el) => el.id === this.fabric2.fabric_source
+        );
+        if (fs && fs.isStockFabric) {
+          return false;
+        }
+      }
+      return true;
+    },
+    fabLengthLabel2() {
+      return `Length ${this.hasFabLengthRequired2 ? "*" : ""}`;
     },
   },
   watch: {

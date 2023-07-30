@@ -134,6 +134,8 @@ export default {
     index(v) {
       if (v != -1) {
         this.fabricSourceId = this.fabricSources[v] && this.fabricSources[v].id;
+      } else {
+        this.fabricSourceId = null;
       }
     },
   },
@@ -145,18 +147,20 @@ export default {
       );
       if (fabricSource) {
         updatedVal["selected_name"] = fabricSource.name;
+      } else {
+        updatedVal["selected_name"] = "";
       }
       updatedVal["selected"] = this.fabricSourceId;
-      if (!this.bAutoNext) {
-        this.$nextTick(() => {
-          this.$emit("beforeExit", this.item);
-        });
-      }
       if (!fabricSource) {
         this.$emit("update", {
           fabricSource: false,
         });
         return;
+      }
+      if (!this.bAutoNext) {
+        this.$nextTick(() => {
+          this.$emit("beforeExit", this.item);
+        });
       }
       this.$emit("update", {
         fabricSource: true,
