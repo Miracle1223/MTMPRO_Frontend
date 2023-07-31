@@ -547,7 +547,7 @@ nav.v-navigation-drawer {
 
 // Expansion Panels
 .v-expansion-panel-header {
-  font-size: 0.9rem;
+  font-size: 0.9rem !important;
 
   &:not(.v-expansion-panel-header--active):hover {
     background: $hover-row-background-color;
