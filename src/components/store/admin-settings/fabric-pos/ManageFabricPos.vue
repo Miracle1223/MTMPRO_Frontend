@@ -94,7 +94,7 @@
               <v-card-text class="pt-0 pb-8">
                 <v-data-table
                   :headers="headers"
-                  :items="manufacturers ? manufacturers : []"
+                  :items="filteredManufacturers ? filteredManufacturers : []"
                   :items-per-page="-1"
                   sort-by="name"
                   :loading="manufacturers === null"
@@ -500,7 +500,8 @@ export default {
     DialogDeleteItem,
   },
   async mounted() {
-    this.getManufacturers();
+    await this.getManufacturers();
+    await this.getManufacturerPrefixes();
     this.fetchScheduleData();
     this.fetchReplyEmail();
     await this.fetchSelectedFabricSources();
@@ -511,6 +512,7 @@ export default {
   data() {
     return {
       manufacturers: [],
+      prefixes: [],
       fabricShippings: null,
       headers: [
         { text: "Manufacturer", value: "mfrName" },
@@ -558,8 +560,8 @@ export default {
   computed: {
     ...mapGetters(["storeId", "isPOEnabled"]),
     isAddressMissingValue() {
-      if (this.manufacturers && this.manufacturers.length > 0) {
-        for (const item of this.manufacturers) {
+      if (this.filteredManufacturers && this.filteredManufacturers.length > 0) {
+        for (const item of this.filteredManufacturers) {
           if (!item.shippingAddress || item.shippingAddress.trim() === "") {
             return true; // Return true if any item has a null or empty address
           }
@@ -571,6 +573,9 @@ export default {
       return this.fabricSources.some(
         (fabricSource) => fabricSource.count === 0
       );
+    },
+    filteredManufacturers() {
+      return this.manufacturers.filter((el) => el.option != 1);
     },
   },
   watch: {
@@ -645,6 +650,7 @@ export default {
           } else {
             manu.active = true;
           }
+          manu.option = 0;
         });
         resp.data.forEach((el) => {
           if (el.displayName && el.displayName.length) {
@@ -673,6 +679,33 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async getManufacturerPrefixes() {
+      const vm = this;
+
+      try {
+        const manuIds = vm.manufacturers.map((el) => el.id);
+        const resp = await vm.$http.post(
+          `/manufacturers/prefix/${vm.storeId}`,
+          { manuIds }
+        );
+        vm.prefixes = resp.data;
+        vm.manufacturers.forEach((manu) => {
+          const prefix = vm.prefixes.find((el) => el.manuId == manu.id);
+          if (prefix) {
+            manu.option = prefix.option;
+          } else {
+            manu.option = 0;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      return null;
     },
     async fetchShippingAddresses(manuIds) {
       try {
