@@ -1930,10 +1930,10 @@ export default {
       });
 
       try {
-        await axios.post("/garment/designFields/add", payload);
+        await this.$http.post("/garment/designFields/add", payload);
 
         if (this.hasSaleType) {
-          await axios.put(`/garment/saleType/${this.garment.id}`, {
+          await this.$http.put(`/garment/saleType/${this.garment.id}`, {
             orderType: this.garment.orderType,
             saleType: this.garment.saleType,
           });
