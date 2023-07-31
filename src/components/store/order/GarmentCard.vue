@@ -1084,7 +1084,7 @@
             block
             large
             class="edit-btn px-3"
-            :disabled="garment.garmentStatus === 'locked'"
+            :disabled="garment.garmentStatus === 'locked' || styleLoading"
             text
           >
             <div class="absolute">
@@ -1149,7 +1149,7 @@
             text
             large
             class="edit-btn px-3"
-            :disabled="garment.garmentStatus === 'locked'"
+            :disabled="garment.garmentStatus === 'locked' || measureLoading"
           >
             <div class="absolute">
               <v-fade-transition leave-absolute>
@@ -2115,76 +2115,16 @@ export default {
     async openEditDesignModal(item) {
       const vm = this;
       vm.loadingEDModal = true;
-      vm.fetchTemplates(item.form.manufacturer);
-      const gtfs = await vm.getGTFS();
-      this.gtfsData = gtfs;
-      const data = await vm.getFieldsData(item.form.manufacturer);
-      this.fields = data;
-      if (gtfs && gtfs.length) {
-        if (data.garmentType && data.garmentType.childFields) {
-          data.garmentType.childFields.map((mapel) => {
-            gtfs.forEach((gtfsel) => {
-              if (gtfsel.fieldId === mapel.id) {
-                if (mapel.inputType === "MULTI_SELECT") {
-                  const filteredArr = [];
-                  let gtfselArray;
-                  if (gtfsel.value.charAt(0) === "[") {
-                    gtfselArray = JSON.parse(gtfsel.value);
-                  } else {
-                    gtfselArray = gtfsel.value.split(",");
-                  }
-                  if (gtfselArray[0].value) {
-                    gtfselArray.forEach((element) => {
-                      filteredArr.push(element.value);
-                    });
-                  } else {
-                    gtfselArray.forEach((element) => {
-                      const getVal = element.split("->");
-                      filteredArr.push(getVal[0]);
-                    });
-                  }
-                  let selectedArray = [];
-                  mapel.options.forEach((optionsel, i) => {
-                    const valFound = filteredArr.find(
-                      (str) => str === optionsel.value
-                    );
-                    if (valFound) {
-                      selectedArray.push(i);
-                    }
-                  });
-                  mapel["selected"] = selectedArray;
-                } else if (
-                  mapel.inputType === "SINGLE_SELECT" &&
-                  gtfsel.value
-                ) {
-                  const gtfselArray = gtfsel.value.split("->");
-                  let selectedArray = [];
-                  mapel.options.forEach((optionsel, i) => {
-                    const valFound = gtfselArray.find(
-                      (str) => str === optionsel.value
-                    );
-                    if (valFound) {
-                      selectedArray.push(i);
-                    }
-                  });
-                  mapel["selected"] = selectedArray[0];
-                } else {
-                  mapel["selected"] = gtfsel.value;
-                }
-                mapel["gtfsId"] = gtfsel.id;
-                mapel["isReadonlyField"] = gtfsel.isReadonlyField;
-                return mapel;
-              }
-            });
-          });
-        }
-        // composite garment
-        if (
-          data.compositeGarmentType &&
-          data.compositeGarmentType.garmentTypeData.length
-        ) {
-          for (const iterator of data.compositeGarmentType.garmentTypeData) {
-            iterator.childFields.map((mapel) => {
+      vm.styleLoading = true;
+      try {
+        vm.fetchTemplates(item.form.manufacturer);
+        const gtfs = await vm.getGTFS();
+        this.gtfsData = gtfs;
+        const data = await vm.getFieldsData(item.form.manufacturer);
+        this.fields = data;
+        if (gtfs && gtfs.length) {
+          if (data.garmentType && data.garmentType.childFields) {
+            data.garmentType.childFields.map((mapel) => {
               gtfs.forEach((gtfsel) => {
                 if (gtfsel.fieldId === mapel.id) {
                   if (mapel.inputType === "MULTI_SELECT") {
@@ -2215,7 +2155,10 @@ export default {
                       }
                     });
                     mapel["selected"] = selectedArray;
-                  } else if (mapel.inputType === "SINGLE_SELECT") {
+                  } else if (
+                    mapel.inputType === "SINGLE_SELECT" &&
+                    gtfsel.value
+                  ) {
                     const gtfselArray = gtfsel.value.split("->");
                     let selectedArray = [];
                     mapel.options.forEach((optionsel, i) => {
@@ -2237,12 +2180,79 @@ export default {
               });
             });
           }
+          // composite garment
+          if (
+            data.compositeGarmentType &&
+            data.compositeGarmentType.garmentTypeData.length
+          ) {
+            for (const iterator of data.compositeGarmentType.garmentTypeData) {
+              iterator.childFields.map((mapel) => {
+                gtfs.forEach((gtfsel) => {
+                  if (gtfsel.fieldId === mapel.id) {
+                    if (mapel.inputType === "MULTI_SELECT") {
+                      const filteredArr = [];
+                      let gtfselArray;
+                      if (gtfsel.value.charAt(0) === "[") {
+                        gtfselArray = JSON.parse(gtfsel.value);
+                      } else {
+                        gtfselArray = gtfsel.value.split(",");
+                      }
+                      if (gtfselArray[0].value) {
+                        gtfselArray.forEach((element) => {
+                          filteredArr.push(element.value);
+                        });
+                      } else {
+                        gtfselArray.forEach((element) => {
+                          const getVal = element.split("->");
+                          filteredArr.push(getVal[0]);
+                        });
+                      }
+                      let selectedArray = [];
+                      mapel.options.forEach((optionsel, i) => {
+                        const valFound = filteredArr.find(
+                          (str) => str === optionsel.value
+                        );
+                        if (valFound) {
+                          selectedArray.push(i);
+                        }
+                      });
+                      mapel["selected"] = selectedArray;
+                    } else if (mapel.inputType === "SINGLE_SELECT") {
+                      const gtfselArray = gtfsel.value.split("->");
+                      let selectedArray = [];
+                      mapel.options.forEach((optionsel, i) => {
+                        const valFound = gtfselArray.find(
+                          (str) => str === optionsel.value
+                        );
+                        if (valFound) {
+                          selectedArray.push(i);
+                        }
+                      });
+                      mapel["selected"] = selectedArray[0];
+                    } else {
+                      mapel["selected"] = gtfsel.value;
+                    }
+                    mapel["gtfsId"] = gtfsel.id;
+                    mapel["isReadonlyField"] = gtfsel.isReadonlyField;
+                    return mapel;
+                  }
+                });
+              });
+            }
+          }
         }
+        setTimeout(() => {
+          vm.$refs.editDesign.open(vm.garment.form.manufacturer.id);
+        }, 0);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
-      setTimeout(() => {
-        vm.$refs.editDesign.open(vm.garment.form.manufacturer.id);
-      }, 0);
       vm.loadingEDModal = false;
+      vm.styleLoading = false;
     },
     close() {
       this.$emit("closeEditDesign");
@@ -2691,6 +2701,7 @@ export default {
     },
     async openEMModal(item, emFor, bLinked) {
       const vm = this;
+      vm.measureLoading = true;
       const gtfs = await vm.getGTFS();
       const data = await vm.getFieldsData(item.form.manufacturer);
       vm.fetchMeasurementTemplates(item.form.manufacturer);
@@ -2893,6 +2904,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.measureLoading = false;
     },
     async viewForm(param) {
       await this.fetchFabricSourceInfo();
