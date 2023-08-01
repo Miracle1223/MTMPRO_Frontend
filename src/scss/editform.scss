@@ -146,24 +146,25 @@ $divider: #f1f1f1;
     position: relative;
 
     &.start-top-field {
-      border-top-left-radius: 3px;
-      border-top-right-radius: 3px;
-      border-top: 1px solid lightgrey;
-      border-left: 1px solid lightgrey;
-      border-right: 1px solid lightgrey;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      border-top: 2px solid lightgrey;
+      border-left: 2px solid lightgrey;
+      border-right: 2px solid lightgrey;
     }
 
     &.middle-top-field {
-      border-left: 1px solid lightgrey;
-      border-right: 1px solid lightgrey;
+      border-left: 2px solid lightgrey;
+      border-right: 2px solid lightgrey;
     }
 
     &.end-top-field {
-      border-bottom: 1px solid lightgrey;
-      border-left: 1px solid lightgrey;
-      border-right: 1px solid lightgrey;
-      border-bottom-left-radius: 3px;
-      border-bottom-right-radius: 3px;
+      border-bottom: 2px solid lightgrey;
+      border-left: 2px solid lightgrey;
+      border-right: 2px solid lightgrey;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      margin-bottom: 24px;
 
     }
 

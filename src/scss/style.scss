@@ -547,7 +547,7 @@ nav.v-navigation-drawer {
 
 // Expansion Panels
 .v-expansion-panel-header {
-  font-size: 0.9rem;
+  font-size: 0.9rem !important;
 
   &:not(.v-expansion-panel-header--active):hover {
     background: $hover-row-background-color;
@@ -1088,7 +1088,7 @@ nav.v-navigation-drawer {
 // in-line format for dropdown, orderDetail class inline
 .v-text-field.inline-select {
 
-  margin-top: -1px;
+  // margin-top: -1px;
   border-radius: 0;
 
   * {

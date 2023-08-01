@@ -17,7 +17,6 @@
             label="Select fabric supplier"
             v-model="fabricSourceId"
             outlined
-            dense
             @keydown.enter.prevent="handleEnter"
             ref="fabricSourceInput"
           >

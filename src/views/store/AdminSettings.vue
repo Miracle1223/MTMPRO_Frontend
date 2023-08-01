@@ -54,7 +54,7 @@
               <v-tab href="#tryon_template">Try-on Sizes</v-tab>
 
               <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
-                >Fabrics</v-card-text
+                >CMT Fabrics</v-card-text
               >
               <v-tab href="#fabrics" @click="curSupplier = null">
                 CMT Fabric Suppliers
@@ -79,7 +79,7 @@
               <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text
               >
-              <v-tab href="#status">Garment Status</v-tab>
+              <v-tab href="#status">Statuses</v-tab>
               <v-tab href="#notification">Notifications</v-tab>
               <v-tab href="#review">
                 Review Process
