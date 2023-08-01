@@ -259,7 +259,9 @@ export default {
         targetUnit,
         heightUnit,
         targetHeightUnit,
-        option,
+        hasCMTFabrics,
+        hasManufacturerFabrics,
+        hasOwnFabric,
         fabricFieldOption,
       } = await this.getManufacturerPrefixes(item.id);
       item.prefix = prefix;
@@ -270,7 +272,9 @@ export default {
       item.targetUnit = targetUnit;
       item.heightUnit = heightUnit;
       item.targetHeightUnit = targetHeightUnit;
-      item.option = option;
+      item.hasCMTFabrics = hasCMTFabrics;
+      item.hasManufacturerFabrics = hasManufacturerFabrics;
+      item.hasOwnFabric = hasOwnFabric;
       item.fabricFieldOption = fabricFieldOption;
       this.$emit("manage-manu", item);
     },

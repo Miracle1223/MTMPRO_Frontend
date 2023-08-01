@@ -11,8 +11,15 @@
         </v-col>
         <v-col class="col-md-7">
           <v-card-text class="pt-6 pb-10">
-            <v-switch inset dense label="CMT Fabrics" hide-details></v-switch>
             <v-switch
+              v-model="hasCMTFabrics"
+              inset
+              dense
+              label="CMT Fabrics"
+              hide-details
+            ></v-switch>
+            <v-switch
+              v-model="hasManufacturerFabrics"
               inset
               dense
               label="Manufacturer Fabrics"
@@ -20,7 +27,12 @@
               class="mt-4 pt-0"
             ></v-switch>
             <div class="mt-5 ml-4">
-              <v-radio-group dense hide-details class="pt-0 mt-2">
+              <v-radio-group
+                v-model="hasOwnFabric"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
                 <v-radio :value="1" color="primary" class="mb-2">
                   <template v-slot:label>
                     <div>
@@ -115,7 +127,7 @@
           </v-card-text>
         </v-col>
       </v-row>
-      <template v-if="availableFabrics === 0 || availableFabrics === 1">
+      <template v-if="hasOwnFabric == 2">
         <v-divider class="ml-6"></v-divider>
         <v-row class="pt-5 pb-7">
           <v-col class="col-md-5">
@@ -327,7 +339,7 @@
                       color="error"
                     ></v-checkbox> </v-slide-x-transition
                   ><v-slide-y-transition>
-                    <div v-if="fabLengthRequired && availableFabrics === 0">
+                    <div v-if="fabLengthRequired && hasManufacturerFabrics">
                       <v-radio-group
                         dense
                         hide-details
@@ -373,8 +385,10 @@ export default {
   },
   data() {
     return {
-      availableFabrics: 2,
-      fabSupplier: this.availableFabrics === 0 || this.availableFabrics === 1,
+      hasCMTFabrics: true,
+      hasManufacturerFabrics: true,
+      hasOwnFabric: 1,
+      fabSupplier: true,
       fabSupplierRequired: false,
       fabCollection: false,
       fabCollectionRequired: false,
@@ -391,13 +405,10 @@ export default {
       show1: false,
     };
   },
-  watch: {
-    availableFabrics(newVal) {
-      this.fabSupplier = newVal === 0;
-    },
-  },
   mounted() {
-    this.availableFabrics = this.manu.option;
+    this.hasCMTFabrics = this.manu.hasCMTFabrics;
+    this.hasManufacturerFabrics = this.manu.hasManufacturerFabrics;
+    this.hasOwnFabric = this.manu.hasOwnFabric;
     try {
       const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
       this.fabSupplier = fabricFieldOption.fabSupplier;
@@ -426,7 +437,9 @@ export default {
       try {
         const payload = {
           storeId: vm.storeId,
-          option: vm.availableFabrics,
+          hasCMTFabrics: vm.hasCMTFabrics,
+          hasManufacturerFabrics: vm.hasManufacturerFabrics,
+          hasOwnFabric: vm.hasOwnFabric,
           fabricFieldOption: JSON.stringify({
             fabSupplier: vm.fabSupplier,
             fabSupplierRequired: vm.fabSupplierRequired,
