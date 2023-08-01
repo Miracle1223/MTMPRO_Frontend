@@ -5,13 +5,38 @@
         <v-col class="col-md-5">
           <v-card-title class="pt-6 pb-2">Available Fabrics</v-card-title>
           <v-card-text class="pt-0 pb-10">
-            Decide if users can select manufacturer supplied fabrics, or CMT
-            fabrics for this manufacturer.
+            Decide if users can select manufacturer supplied fabrics, CMT
+            fabrics, or both.
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
           <v-card-text class="pt-6 pb-10">
-            <v-radio-group
+            <v-switch inset dense label="CMT Fabrics" hide-details></v-switch>
+            <v-switch
+              inset
+              dense
+              label="Manufacturer Supplied Fabrics"
+              hide-details
+            ></v-switch>
+            <div class="mt-5 ml-4">
+              <v-radio-group dense hide-details class="pt-0 mt-2">
+                <v-radio
+                  :value="1"
+                  label="Manufacturer has their own fabric line"
+                  color="primary"
+                  class="mb-2"
+                >
+                </v-radio>
+                <v-radio
+                  :value="2"
+                  label="Manufacturer orders from Fabric Suppliers for me"
+                  color="primary"
+                >
+                </v-radio>
+              </v-radio-group>
+            </div>
+
+            <!-- <v-radio-group
               dense
               hide-details
               class="pt-0 mt-2"
@@ -24,37 +49,74 @@
               </v-radio>
               <v-radio
                 :value="1"
-                label="Manufacturer Supplied Only"
+                label="Manufacturer Supplied Fabric Only"
                 color="primary"
               >
               </v-radio>
               <v-radio :value="2" label="CMT Fabrics Only" color="primary">
               </v-radio>
-            </v-radio-group>
-            <div class="mt-4">
-              <v-btn depressed @click="saveSettings()"> Save </v-btn>
-            </div>
-            <div class="mt-4 explainer" style="min-height: 58px">
+            </v-radio-group> -->
+
+            <!-- <div class="mt-4 explainer" style="min-height: 58px">
               <v-fade-transition mode="out-in">
-                <!-- <span v-if="availableFabrics === 0" :key="3">
-                  Hide 'Fabric Supplier' field when creating garments, and
-                  always show the fabric supplier as "Manufacturer" on finished
-                  PDF orders.
-                </span> -->
-                <span v-if="availableFabrics === 1" :key="1">
-                  Completely hide the 'Supplier' field when creating new
-                  garments, and always show the fabric supplier as "Manufacturer
-                  Supplied" on the finished PDF.
+                <span v-if="availableFabrics === 0" :key="1">
+                  Show both manufacturer-supplied and CTM fabric suppliers.
                 </span>
-                <span v-else-if="availableFabrics === 2" :key="2">
-                  Hide 'Manufacturer Supplied' fabric option, and display only
-                  CMT fabric suppliers.
+                <span v-if="availableFabrics === 1" :key="2">
+                  completely hide CMT fabric suppliers. Always display the
+                  fabric supplier as 'Manufacturer' on the finished PDF if no
+                  3rd party suppliers are added below.
+                </span>
+                <span v-else-if="availableFabrics === 2" :key="3">
+                  Completely hide manufacturer supplied fabrics, and display
+                  only CMT fabric suppliers when creating orders.
                 </span>
               </v-fade-transition>
+            </div> -->
+            <div class="mt-10">
+              <v-btn depressed @click="saveSettings()"> Save </v-btn>
             </div>
           </v-card-text>
         </v-col>
       </v-row>
+      <template v-if="availableFabrics === 0 || availableFabrics === 1">
+        <v-divider class="ml-6"></v-divider>
+        <v-row class="pt-5 pb-7">
+          <v-col class="col-md-5">
+            <v-card-title class="pb-2"
+              >Manufacturer Ordered Fabrics</v-card-title
+            >
+            <v-card-text class="pt-0">
+              If {{ manu.name }} orders fabrics on your behalf from 3rd party
+              suppliers, they can be added here to easily select when creating
+              orders. Adding 3rd party suppliers is optional.
+            </v-card-text>
+          </v-col>
+          <v-col class="col-md-7">
+            <v-card-text class="pb-10 overflow-card">
+              <v-list class="py-0" max-width="250">
+                <v-list-item class="pl-0">
+                  <v-list-item-content class="d-flex flex-row"
+                    ><div style="max-width: fit-content">
+                      Name of Fabric Supplier
+                    </div>
+                    <div class="ml-auto" style="max-width: fit-content">
+                      <v-btn icon color="error"
+                        ><v-icon size="15">mdi-trash-can-outline</v-icon></v-btn
+                      >
+                    </div>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+              <div class="mt-4">
+                <v-btn elevation="1"
+                  ><v-icon size="17" left>mdi-plus</v-icon> Add Fabric Supplier
+                </v-btn>
+              </div>
+            </v-card-text>
+          </v-col>
+        </v-row>
+      </template>
       <v-divider class="ml-6"></v-divider>
       <v-row class="pt-5 pb-7">
         <v-col class="col-md-5">
