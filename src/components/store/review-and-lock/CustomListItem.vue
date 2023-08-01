@@ -31,7 +31,7 @@
           {{ item.selectedItem | twoformatyear }}
         </span>
         <span
-          v-else-if="item.name == 'priority' && item.selectedItem == 'Rush'"
+          v-else-if="item.name === 'priority' && item.selectedItem === 'Rush'"
         >
           <v-chip
             x-small
@@ -41,9 +41,32 @@
             class="px-2"
             style="letter-spacing: 0.05rem; height: 20px !important"
             >RUSH</v-chip
-          ></span
+          >
+        </span>
+        <!-- <span
+          v-else-if="
+            item.name === 'source' &&
+            item.selectedItem === manufacturerOrdered
+          "
         >
-        <span v-else> {{ item | emptify }} </span>
+          <div>
+            <v-chip
+              x-small
+              label
+              color="grey darken-1"
+              dark
+              class="px-2"
+              style="
+                letter-spacing: 0.05rem;
+                height: 20px !important;
+                margin-bottom: 4px;
+              "
+              >Please Order</v-chip
+            >
+          </div>
+          <div>{{ item | emptify }}</div>
+        </span> -->
+        <span v-else>{{ item | emptify }}</span>
       </v-list-item-content>
       <!-- <v-list-item-action
             v-if="item.selectedItem || item.name === 'priority'"
