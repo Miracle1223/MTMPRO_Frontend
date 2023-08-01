@@ -61,22 +61,13 @@
                 height: 20px !important;
                 margin-bottom: 4px;
               "
-              >Please Order</v-chip
+              >Manufacturer Order</v-chip
             >
           </div>
           <div>{{ item | emptify }}</div>
         </span> -->
         <span v-else>{{ item | emptify }}</span>
       </v-list-item-content>
-      <!-- <v-list-item-action
-            v-if="item.selectedItem || item.name === 'priority'"
-          >
-            <v-icon class="copy-ico grey--text">mdi-content-copy</v-icon>
-            @click.prevent="copyVal(item.selectedItem)"
-          </v-list-item-action> -->
-      <!-- <v-list-item-action v-if="edit" @click="editItem(item)">
-            <v-icon class="edit">mdi-pencil</v-icon>
-          </v-list-item-action> -->
     </v-list-item>
     <!-- <edit-popup-review-lock ref="editPopupReviewLock" @updated="handleUpdate" /> -->
   </div>
