@@ -3,7 +3,7 @@
     <v-card ref="options" flat>
       <v-row>
         <v-col class="col-md-5">
-          <v-card-title class="pt-6 pb-2">Available Fabrics</v-card-title>
+          <v-card-title class="pt-6 pb-2">Fabrics Selection</v-card-title>
           <v-card-text class="pt-0 pb-10">
             Decide if users can select manufacturer supplied fabrics, CMT
             fabrics, or both.
@@ -15,23 +15,59 @@
             <v-switch
               inset
               dense
-              label="Manufacturer Supplied Fabrics"
+              label="Manufacturer Fabrics"
               hide-details
+              class="mt-4 pt-0"
             ></v-switch>
             <div class="mt-5 ml-4">
               <v-radio-group dense hide-details class="pt-0 mt-2">
-                <v-radio
-                  :value="1"
-                  label="Manufacturer has their own fabric line"
-                  color="primary"
-                  class="mb-2"
-                >
+                <v-radio :value="1" color="primary" class="mb-2">
+                  <template v-slot:label>
+                    <div>
+                      {{ manu.name }} has their own fabric line
+                      <v-tooltip bottom max-width="250">
+                        <template v-slot:activator="{ on }">
+                          <v-icon
+                            v-on="on"
+                            class="ml-1"
+                            size="15"
+                            color="grey"
+                            style="margin-top: -1px"
+                            >mdi-information-outline</v-icon
+                          >
+                        </template>
+                        <span
+                          >If the manufacturer provides its own books and
+                          swatches. Commonly seen with shirt
+                          manufacturers.</span
+                        >
+                      </v-tooltip>
+                    </div>
+                  </template>
                 </v-radio>
-                <v-radio
-                  :value="2"
-                  label="Manufacturer orders from Fabric Suppliers for me"
-                  color="primary"
-                >
+                <v-radio :value="2" color="primary">
+                  <template v-slot:label>
+                    <div>
+                      {{ manu.name }} orders fabrics for me from other suppliers
+                      <v-tooltip bottom max-width="250">
+                        <template v-slot:activator="{ on }">
+                          <v-icon
+                            v-on="on"
+                            class="ml-1"
+                            size="15"
+                            color="grey"
+                            style="margin-top: -1px"
+                            >mdi-information-outline</v-icon
+                          >
+                        </template>
+                        <span
+                          >If the manufacturer provides its own books and
+                          swatches. Commonly seen with shirt
+                          manufacturers.</span
+                        >
+                      </v-tooltip>
+                    </div>
+                  </template>
                 </v-radio>
               </v-radio-group>
             </div>
