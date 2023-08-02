@@ -233,7 +233,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async getManufacturerPrefixes(manuId) {
+    async getManufacturerPrefix(manuId) {
       try {
         const resp = await this.$http.get(
           `/manufacturers/prefix/${this.storeId}/${manuId}`
@@ -249,6 +249,22 @@ export default {
       }
       return null;
     },
+    async getManufacturerFabrics(manuId) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/fabrics/${this.storeId}/${manuId}`
+        );
+
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+      return [];
+    },
     async manageManu(item) {
       let {
         prefix,
@@ -259,9 +275,12 @@ export default {
         targetUnit,
         heightUnit,
         targetHeightUnit,
-        option,
+        hasCMTFabrics,
+        hasManufacturerFabrics,
+        hasOwnFabric,
         fabricFieldOption,
-      } = await this.getManufacturerPrefixes(item.id);
+      } = await this.getManufacturerPrefix(item.id);
+      const manufacturerFabrics = await this.getManufacturerFabrics(item.id);
       item.prefix = prefix;
       item.isAutomatic = isAutomatic;
       item.showManuCode = showManuCode;
@@ -270,8 +289,11 @@ export default {
       item.targetUnit = targetUnit;
       item.heightUnit = heightUnit;
       item.targetHeightUnit = targetHeightUnit;
-      item.option = option;
+      item.hasCMTFabrics = hasCMTFabrics;
+      item.hasManufacturerFabrics = hasManufacturerFabrics;
+      item.hasOwnFabric = hasOwnFabric;
       item.fabricFieldOption = fabricFieldOption;
+      item.manufacturerFabrics = manufacturerFabrics;
       this.$emit("manage-manu", item);
     },
     update() {
@@ -315,7 +337,7 @@ export default {
       return filtered;
     },
     async manageDefaultTemplate(gt, item) {
-      let { showManuCode } = await this.getManufacturerPrefixes(item.id);
+      let { showManuCode } = await this.getManufacturerPrefix(item.id);
       this.garmentType = item.garmentType.name;
       this.manufacturer = item.manufacturer;
       this.showManuCode = showManuCode;

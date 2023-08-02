@@ -259,9 +259,20 @@ export default {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 1000);
+    this.$root.$on("update-manu", async () => {
+      if (!this.curManu) {
+        return;
+      }
+      const manufacturerFabrics = await this.getManufacturerFabrics(
+        this.curManu.id
+      );
+      this.curManu.manufacturerFabrics = manufacturerFabrics;
+      this.$root.$emit("update-fabrics");
+    });
   },
   computed: {
     ...mapGetters([
+      "storeId",
       "isLinkedEnabled",
       "isAltsEnabled",
       "isPOEnabled",
@@ -299,6 +310,22 @@ export default {
     },
     handleMissingFabricPosInfo(missingInfo) {
       this.missingFabricPosInfo = missingInfo;
+    },
+    async getManufacturerFabrics(manuId) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/fabrics/${this.storeId}/${manuId}`
+        );
+
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+      return [];
     },
   },
 };

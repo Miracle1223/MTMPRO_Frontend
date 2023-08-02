@@ -16,8 +16,9 @@
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
-          <v-card-text class="pb-10">
+          <v-card-text class="pt-6 pb-10">
             <v-switch
+              v-model="hasCMTFabrics"
               inset
               dense
               label="CMT Fabrics"
@@ -26,6 +27,7 @@
               color="primary darken-1"
             ></v-switch>
             <v-switch
+              v-model="hasManufacturerFabrics"
               inset
               dense
               label="Manufacturer Supplied Fabrics"
@@ -34,7 +36,12 @@
               color="primary darken-1"
             ></v-switch>
             <div class="mt-5 ml-4">
-              <v-radio-group dense hide-details class="pt-0 mt-2">
+              <v-radio-group
+                v-model="hasOwnFabric"
+                dense
+                hide-details
+                class="pt-0 mt-2"
+              >
                 <v-radio :value="1" color="primary" class="mb-2">
                   <template v-slot:label>
                     <div>
@@ -131,7 +138,7 @@
           </v-card-text>
         </v-col>
       </v-row>
-      <template v-if="availableFabrics === 0 || availableFabrics === 1">
+      <template v-if="showFabricSourceList">
         <v-divider class="ml-6"></v-divider>
         <v-row class="pt-5 pb-7">
           <v-col class="col-md-5">
@@ -143,21 +150,32 @@
           <v-col class="col-md-7">
             <v-card-text class="pb-10 overflow-card">
               <v-list class="py-0" max-width="250">
-                <v-list-item class="pl-0">
+                <v-list-item
+                  v-for="fab in manu.manufacturerFabrics"
+                  :key="fab.id"
+                  class="pl-0"
+                >
                   <v-list-item-content class="d-flex flex-row"
                     ><div style="max-width: fit-content">
-                      Name of Fabric Supplier
+                      {{ fab.name }}
                     </div>
                     <div class="ml-auto" style="max-width: fit-content">
-                      <v-btn icon color="error"
-                        ><v-icon size="15">mdi-trash-can-outline</v-icon></v-btn
+                      <v-btn icon color="primary" @click="handleClickEdit(fab)">
+                        <v-icon size="15">mdi-pencil-outline</v-icon>
+                      </v-btn>
+                      <v-btn
+                        icon
+                        color="error"
+                        @click="handleClickRemoveTrash(fab)"
                       >
+                        <v-icon size="15">mdi-trash-can-outline</v-icon>
+                      </v-btn>
                     </div>
                   </v-list-item-content>
                 </v-list-item>
               </v-list>
               <div class="mt-4">
-                <v-btn elevation="1"
+                <v-btn elevation="1" @click="handleShowSupplierModal"
                   ><v-icon size="17" left>mdi-plus</v-icon> Add Fabric Supplier
                 </v-btn>
               </div>
@@ -339,7 +357,7 @@
                       color="error"
                     ></v-checkbox> </v-slide-x-transition
                   ><v-slide-y-transition>
-                    <div v-if="fabLengthRequired && availableFabrics === 0">
+                    <div v-if="fabLengthRequired && hasManufacturerFabrics">
                       <v-radio-group
                         dense
                         hide-details
@@ -370,13 +388,29 @@
         </v-col>
       </v-row>
     </v-card>
+    <AddManufacturerFabricModal
+      ref="fabricModal"
+      :manuId="manu.id"
+      @updated="updateInfo"
+    />
+    <DialogDeleteItem
+      :isLoading="loadingRemove"
+      :item="'fabric source'"
+      @remove="removeFabricSource()"
+      ref="removeModal"
+    />
   </div>
 </template>
 
 <script lang="ts">
+import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
 export default {
-  components: {},
+  components: {
+    AddManufacturerFabricModal,
+    DialogDeleteItem,
+  },
   props: {
     manu: {
       type: Object,
@@ -385,8 +419,11 @@ export default {
   },
   data() {
     return {
-      availableFabrics: 2,
-      fabSupplier: this.availableFabrics === 0 || this.availableFabrics === 1,
+      hasCMTFabrics: true,
+      hasManufacturerFabrics: true,
+      hasOwnFabric: 1,
+      showFabricSourceList: false,
+      fabSupplier: true,
       fabSupplierRequired: false,
       fabCollection: false,
       fabCollectionRequired: false,
@@ -401,15 +438,15 @@ export default {
       fabLengthRequiredType: 0,
       show: false,
       show1: false,
+      loadingRemove: false,
+      curFabricSource: null,
     };
   },
-  watch: {
-    availableFabrics(newVal) {
-      this.fabSupplier = newVal === 0;
-    },
-  },
   mounted() {
-    this.availableFabrics = this.manu.option;
+    this.hasCMTFabrics = this.manu.hasCMTFabrics;
+    this.hasManufacturerFabrics = this.manu.hasManufacturerFabrics;
+    this.hasOwnFabric = this.manu.hasOwnFabric;
+    this.showFabricSourceList = this.hasOwnFabric == 2;
     try {
       const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
       this.fabSupplier = fabricFieldOption.fabSupplier;
@@ -428,6 +465,9 @@ export default {
     } catch (error) {
       console.log("Failed to parse fabric option", error);
     }
+    this.$root.$on("update-fabrics", () => {
+      this.$forceUpdate();
+    });
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -438,7 +478,9 @@ export default {
       try {
         const payload = {
           storeId: vm.storeId,
-          option: vm.availableFabrics,
+          hasCMTFabrics: vm.hasCMTFabrics,
+          hasManufacturerFabrics: vm.hasManufacturerFabrics,
+          hasOwnFabric: vm.hasOwnFabric,
           fabricFieldOption: JSON.stringify({
             fabSupplier: vm.fabSupplier,
             fabSupplierRequired: vm.fabSupplierRequired,
@@ -459,6 +501,11 @@ export default {
           "/manufacturers/fabric-option/" + vm.manu.id,
           payload
         );
+        if (vm.hasOwnFabric == 2) {
+          vm.showFabricSourceList = true;
+        } else {
+          vm.showFabricSourceList = false;
+        }
 
         const obj = {
           message: "Fabric option updated",
@@ -472,6 +519,46 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleShowSupplierModal() {
+      this.$refs.fabricModal.open();
+    },
+    updateInfo() {
+      this.$root.$emit("update-manu");
+    },
+    handleClickRemoveTrash(item) {
+      this.curFabricSource = item;
+      this.$refs.removeModal.open();
+    },
+    async removeFabricSource() {
+      const vm = this;
+      if (!vm.curFabricSource) {
+        return;
+      }
+      try {
+        vm.loadingRemove = true;
+        await vm.$http.delete(
+          `/manufacturers/fabrics/${vm.curFabricSource.id}`
+        );
+
+        const obj = {
+          message: "Fabric source deleted",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.updateInfo();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+    },
+    handleClickEdit(item) {
+      this.$refs.fabricModal.open(item);
     },
   },
 };
