@@ -127,7 +127,7 @@
           </v-card-text>
         </v-col>
       </v-row>
-      <template v-if="hasOwnFabric == 2">
+      <template v-if="showFabricSourceList">
         <v-divider class="ml-6"></v-divider>
         <v-row class="pt-5 pb-7">
           <v-col class="col-md-5">
@@ -388,6 +388,7 @@ export default {
       hasCMTFabrics: true,
       hasManufacturerFabrics: true,
       hasOwnFabric: 1,
+      showFabricSourceList: false,
       fabSupplier: true,
       fabSupplierRequired: false,
       fabCollection: false,
@@ -409,6 +410,7 @@ export default {
     this.hasCMTFabrics = this.manu.hasCMTFabrics;
     this.hasManufacturerFabrics = this.manu.hasManufacturerFabrics;
     this.hasOwnFabric = this.manu.hasOwnFabric;
+    this.showFabricSourceList = this.hasOwnFabric == 2;
     try {
       const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
       this.fabSupplier = fabricFieldOption.fabSupplier;
@@ -460,6 +462,11 @@ export default {
           "/manufacturers/fabric-option/" + vm.manu.id,
           payload
         );
+        if (vm.hasOwnFabric == 2) {
+          vm.showFabricSourceList = true;
+        } else {
+          vm.showFabricSourceList = false;
+        }
 
         const obj = {
           message: "Fabric option updated",
