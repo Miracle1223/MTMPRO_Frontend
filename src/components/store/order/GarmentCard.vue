@@ -561,7 +561,10 @@
                       </v-btn>
                       <!-- in case of manufacturer supplier only -->
                       <v-autocomplete
-                        v-if="garment.option != 1"
+                        v-if="
+                          garment.hasCMTFabrics ||
+                          garment.hasManufacturerFabrics
+                        "
                         :label="supplierLabel"
                         :items="fabricSourcesForGarment"
                         item-text="name"
@@ -724,7 +727,10 @@
                       </v-btn>
                       <!-- in case of manufacturer supplier only -->
                       <v-autocomplete
-                        v-if="garment.option != 1"
+                        v-if="
+                          garment.hasCMTFabrics ||
+                          garment.hasManufacturerFabrics
+                        "
                         :label="supplierLabel"
                         :items="fabricSourcesForGarment"
                         item-text="name"
@@ -1443,7 +1449,7 @@ export default {
     });
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
     // in case of CMT fabrics only
-    if (this.garment.option == 2) {
+    if (this.garment.hasCMTFabrics && !this.garment.hasManufacturerFabrics) {
       this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
         (el) => !el.isStockFabric
       );
@@ -1744,7 +1750,7 @@ export default {
       if (!fabricFieldOption.fabLengthRequired) {
         return false;
       }
-      if (this.garment.option == 0 && fabLengthRequiredType == 0) {
+      if (this.garment.hasManufacturerFabrics && fabLengthRequiredType == 0) {
         const fs = this.fabricSources.find(
           (el) => el.id === this.fabric.fabric_source
         );
@@ -1769,7 +1775,7 @@ export default {
       if (!fabricFieldOption.fabLengthRequired) {
         return false;
       }
-      if (this.garment.option == 0 && fabLengthRequiredType == 0) {
+      if (this.garment.hasManufacturerFabrics && fabLengthRequiredType == 0) {
         const fs = this.fabricSources.find(
           (el) => el.id === this.fabric2.fabric_source
         );

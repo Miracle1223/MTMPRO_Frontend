@@ -100,7 +100,7 @@ export default {
       (fs) => fs.id == this.fabricSourceId
     );
     // in case of CMT fabrics only
-    if (this.garment.option == 2) {
+    if (this.garment.hasCMTFabrics && !this.garment.hasManufacturerFabrics) {
       this.fabricSources = this.fabricSources.filter((el) => !el.isStockFabric);
     } else {
       this.updateInStockFabricName();
