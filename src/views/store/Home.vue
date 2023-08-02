@@ -1,20 +1,5 @@
 <template>
   <v-container>
-    <!-- template if expiration date is present v-if="daysLeft" -->
-    <template v-if="daysLeft">
-      <v-row>
-        <v-col :class="{ 'mb-n3': showInstallMessage }">
-          <v-card outlined flat class="notice">
-            <v-card-text>
-              There are
-              <span class="font-weight-bold">{{ daysLeft }} days</span>
-              remaining in your free trial.
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-    </template>
-
     <!-- template if iOS and no mobile app v-if="showInstallMessage"-->
     <template v-if="isIos && !isStandAlone">
       <v-row>
@@ -53,38 +38,29 @@
         </v-col>
       </v-row>
     </template>
-    <!-- <v-row class="pt-7"
-      ><v-col>
-        <div class="d-flex align-center">
-          <v-btn
-            elevation="0"
-            color="primary"
-            @click="$refs.DialogCustomerInfo.open()"
-            class="mr-2"
+    <div class="d-flex flex-row align-center">
+      <v-card-title class="headline px-0"
+        >Good {{ timeOfDay }},
+        {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}</v-card-title
+      >
+      <!-- Trial Expiration-->
+      <v-card v-if="daysLeft" flat class="ml-auto">
+        <v-card-text class="pa-0">
+          <v-progress-circular
+            :color="progressColor"
+            size="58"
+            width="7"
+            :value="progressPercentage"
+            :rotate="rotateValue"
+            ><span class="font-weight-bold">{{
+              daysLeft
+            }}</span></v-progress-circular
           >
-            <v-icon dark left size="17">mdi-plus</v-icon>Add Customer</v-btn
-          >
-          <v-btn
-            elevation="0"
-            color="primary"
-            @click="$refs.DialogAddOrder.open()"
-          >
-            <v-icon dark left size="17">mdi-plus</v-icon>Add Order</v-btn
-          >
-          <v-card-text
-            class="v-card__text ml-4 d-flex pa-0 grey--text font-italic"
-            >Good {{ timeOfDay }},
-            {{
-              this.$auth.user["https://api.mtmpro.com/firstName"]
-            }}</v-card-text
-          >
-        </div>
-      </v-col></v-row
-    > -->
-    <v-card-title class="headline pb-0"
-      >Good {{ timeOfDay }},
-      {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}</v-card-title
-    >
+          <span class="ml-2">days remaining in your trial period</span>
+        </v-card-text>
+      </v-card>
+    </div>
+
     <v-row class="mt-3">
       <v-col class="col-sm-12 col-md-6">
         <v-card outlined>
@@ -358,49 +334,6 @@
           </v-card-text>
         </v-card>
       </v-col>
-
-      <!-- <v-col class="col-sm-12 col-md-6">
-        Upcoming Birthdays
-        <v-card outlined >
-          <v-row no-gutters>
-            <v-col md="8" sm="8">
-              <v-card-title>Birthdays</v-card-title>
-            </v-col>
-            <v-col md="4" sm="4">
-              <v-select
-                solo
-                flat
-                dense
-                v-model="birthdaysCustDays"
-                item-text="text"
-                item-value="value"
-                :items="defaultdays"
-                class="pad-selector pr-3 pl-6"
-              ></v-select>
-            </v-col>
-          </v-row>
-          <v-card-text class="pt-0">
-            <v-data-table
-              :headers="headersbirthdaysCust"
-              :items="birthdaysCust"
-              :items-per-page="5"
-              no-data-text="No upcoming birthdays"
-              :mobile-breakpoint="200"
-              :footer-props="{
-                prevIcon: 'mdi-arrow-left',
-                nextIcon: 'mdi-arrow-right',
-              }"
-            >
-              <template v-slot:[`item.action`]="{ item }">
-                <v-btn icon @click="routeToCustomerPage(item)" small>
-                  <v-icon size="20">mdi-chevron-right</v-icon>
-                </v-btn>
-              </template>
-            </v-data-table>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      -->
     </v-row>
     <!-- <DialogWelcome ref="welcome" /> -->
     <DialogCustomerInfo
@@ -427,6 +360,7 @@ export default {
   },
   mixins: [checkApp],
   async created() {
+    this.startCountdown();
     this.setLoading(true);
     try {
       const reqStore = this.$http.get(`/garment/rush/${this.storeId}`);
@@ -569,6 +503,10 @@ export default {
       },
       unSubmittedTotal: 0,
       issuedGarments: [],
+      maxDays: 30,
+      minDays: 3,
+      warningDays: 10,
+
       // rushArrivals: [],
     };
   },
@@ -621,6 +559,21 @@ export default {
       }
       return diffDays;
     },
+    progressPercentage() {
+      return (this.daysLeft / this.maxDays) * 100;
+    },
+    rotateValue() {
+      return 270 - (this.daysLeft / this.maxDays) * 360;
+    },
+    progressColor() {
+      if (this.daysLeft > this.warningDays) {
+        return "success lighten-1"; // Green color when there are more than 10 days left
+      } else if (this.daysLeft > this.minDays) {
+        return "yellow darken-2"; // Yellow color when there are 10 to 3 days left
+      } else {
+        return "error lighten-1"; // Red color when there are 3 or fewer days left
+      }
+    },
     recentOrders() {
       let items = [];
       if (this.orders && this.orders.length) {
@@ -659,32 +612,24 @@ export default {
       }
       return items;
     },
-    // birthdaysCust() {
-    //   let items = [];
-    //   if (this.birthdaysCustDays === "next") {
-    //     items = this.expectedData ? this.expectedData.customer30 : [];
-    //   } else {
-    //     items = this.expectedData ? this.expectedData.customerBefore30 : [];
-    //   }
-    //   let updatedArray = [];
-    //   items.forEach((el) => {
-    //     let obj = {};
-    //     obj.id = el.id;
-    //     obj.dob = filters.dobWithoutYr(el.dob);
-    //     obj.customer = filters.name(el);
-    //     updatedArray.push(obj);
-    //   });
-    //   return updatedArray;
-    // },
-    // issuedGarments() {
-    //   return this.expectedData ? this.expectedData.issuedGarments : [];
-    // },
   },
   methods: {
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
     }),
+    startCountdown() {
+      // Update the value of daysLeft every second (1000 milliseconds)
+      this.countdownInterval = setInterval(() => {
+        if (this.daysLeft > 0) {
+          this.daysLeft--;
+        } else {
+          // Optionally, you can handle what happens when daysLeft reaches zero
+          clearInterval(this.countdownInterval);
+          // For example, you can trigger an event or show a message
+        }
+      }, 1000);
+    },
     diffDate(arg0) {
       if (!arg0) {
         return 0;
@@ -805,6 +750,10 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+  },
+  beforeDestroy() {
+    // Clean up the interval to avoid memory leaks
+    clearInterval(this.countdownInterval);
   },
   filters,
 };

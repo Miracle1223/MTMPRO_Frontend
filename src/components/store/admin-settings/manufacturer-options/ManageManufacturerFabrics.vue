@@ -3,10 +3,16 @@
     <v-card ref="options" flat>
       <v-row>
         <v-col class="col-md-5">
-          <v-card-title class="pt-6 pb-2">Fabrics Selection</v-card-title>
+          <v-card-title class="pt-6 pb-2">Fabric Ordering</v-card-title>
           <v-card-text class="pt-0 pb-10">
-            Decide if users can select manufacturer supplied fabrics, CMT
-            fabrics, or both.
+            <p>
+              Choose which types of fabrics can be ordered when creating
+              garments for {{ manu.name }}.
+            </p>
+            <!-- <p>
+              This will allow you to display only the fabric suppliers you need
+              for this manufacturer.
+            </p> -->
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
@@ -17,14 +23,17 @@
               dense
               label="CMT Fabrics"
               hide-details
+              class="pt-0"
+              color="primary darken-1"
             ></v-switch>
             <v-switch
               v-model="hasManufacturerFabrics"
               inset
               dense
-              label="Manufacturer Fabrics"
+              label="Manufacturer Supplied Fabrics"
               hide-details
-              class="mt-4 pt-0"
+              class="mt-3 pt-0"
+              color="primary darken-1"
             ></v-switch>
             <div class="mt-5 ml-4">
               <v-radio-group
@@ -49,8 +58,8 @@
                           >
                         </template>
                         <span
-                          >If the manufacturer provides its own books and
-                          swatches. Commonly seen with shirt
+                          >The manufacturer provides its own swatch books and
+                          fabric numbers. Commonly seen with shirt
                           manufacturers.</span
                         >
                       </v-tooltip>
@@ -72,11 +81,13 @@
                             >mdi-information-outline</v-icon
                           >
                         </template>
-                        <span
-                          >If the manufacturer provides its own books and
-                          swatches. Commonly seen with shirt
-                          manufacturers.</span
-                        >
+                        <span>
+                          You can select fabrics directly from the fabric
+                          suppliers' swatch books (e.g., Gladson). The
+                          manufacturer will order the fabric for you from the
+                          selected fabric supplier, so you do not need to
+                          generate a purchase order.
+                        </span>
                       </v-tooltip>
                     </div>
                   </template>
@@ -131,13 +142,9 @@
         <v-divider class="ml-6"></v-divider>
         <v-row class="pt-5 pb-7">
           <v-col class="col-md-5">
-            <v-card-title class="pb-2"
-              >Manufacturer Ordered Fabrics</v-card-title
-            >
+            <v-card-title class="pb-2">Fabrics Suppliers</v-card-title>
             <v-card-text class="pt-0">
-              If {{ manu.name }} orders fabrics on your behalf from 3rd party
-              suppliers, they can be added here to easily select when creating
-              orders. Adding 3rd party suppliers is optional.
+              Add the fabric suppliers that the manufacturer can order for you.
             </v-card-text>
           </v-col>
           <v-col class="col-md-7">
