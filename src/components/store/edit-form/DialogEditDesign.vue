@@ -1050,7 +1050,7 @@ export default {
           singleGarmentFields = [...vm.fields.garmentType.childFields];
         }
         // in case of manufacturer supplier only
-        if (vm.garment.option == 1) {
+        if (vm.garment && vm.garment.option == 1) {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
@@ -1298,7 +1298,7 @@ export default {
           filteredBT = [...garmentTypeData[0].childFields];
         }
         // in case of manufacturer supplier only
-        if (vm.garment.option == 1) {
+        if (vm.garment && vm.garment.option == 1) {
           filteredBT = filteredBT.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
@@ -1622,6 +1622,9 @@ export default {
       return this.manufacturerData.unit;
     },
     hasCollectionField() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return false;
@@ -1629,6 +1632,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabCollection;
     },
     hasDescriptionField() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return true;
@@ -1636,6 +1642,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabDesc;
     },
     hasCompositionField() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return false;
@@ -1643,6 +1652,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabComposition;
     },
     hasLengthField() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return true;
@@ -1650,6 +1662,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabLength;
     },
     hasFabSupplierRequired() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return false;
@@ -1657,6 +1672,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabSupplierRequired;
     },
     hasFabCollectionRequired() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return false;
@@ -1664,6 +1682,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabCollectionRequired;
     },
     hasFabNumberRequired() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return false;
@@ -1671,6 +1692,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabNumberRequired;
     },
     hasFabDescRequired() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return false;
@@ -1678,6 +1702,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabDescRequired;
     },
     hasFabCompositionRequired() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return false;
@@ -1685,6 +1712,9 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabCompositionRequired;
     },
     hasFabLengthRequired() {
+      if (!this.garment) {
+        return false;
+      }
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
         return false;
@@ -3035,7 +3065,11 @@ export default {
               el.required = false;
               return;
             }
-            if (this.garment.option == 0 && fabLengthRequiredType == 0) {
+            if (
+              this.garment &&
+              this.garment.option == 0 &&
+              fabLengthRequiredType == 0
+            ) {
               if (fabricSourceField && fabricSourceField.selected) {
                 const fs = this.fabricSources.find(
                   (el) => el.id == fabricSourceField.selected

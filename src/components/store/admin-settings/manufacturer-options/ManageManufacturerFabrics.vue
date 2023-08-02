@@ -150,21 +150,32 @@
           <v-col class="col-md-7">
             <v-card-text class="pb-10 overflow-card">
               <v-list class="py-0" max-width="250">
-                <v-list-item class="pl-0">
+                <v-list-item
+                  v-for="fab in manu.manufacturerFabrics"
+                  :key="fab.id"
+                  class="pl-0"
+                >
                   <v-list-item-content class="d-flex flex-row"
                     ><div style="max-width: fit-content">
-                      Name of Fabric Supplier
+                      {{ fab.name }}
                     </div>
                     <div class="ml-auto" style="max-width: fit-content">
-                      <v-btn icon color="error"
-                        ><v-icon size="15">mdi-trash-can-outline</v-icon></v-btn
+                      <v-btn icon color="primary" @click="handleClickEdit(fab)">
+                        <v-icon size="15">mdi-pencil-outline</v-icon>
+                      </v-btn>
+                      <v-btn
+                        icon
+                        color="error"
+                        @click="handleClickRemoveTrash(fab)"
                       >
+                        <v-icon size="15">mdi-trash-can-outline</v-icon>
+                      </v-btn>
                     </div>
                   </v-list-item-content>
                 </v-list-item>
               </v-list>
               <div class="mt-4">
-                <v-btn elevation="1"
+                <v-btn elevation="1" @click="handleShowSupplierModal"
                   ><v-icon size="17" left>mdi-plus</v-icon> Add Fabric Supplier
                 </v-btn>
               </div>
@@ -377,13 +388,29 @@
         </v-col>
       </v-row>
     </v-card>
+    <AddManufacturerFabricModal
+      ref="fabricModal"
+      :manuId="manu.id"
+      @updated="updateInfo"
+    />
+    <DialogDeleteItem
+      :isLoading="loadingRemove"
+      :item="'fabric source'"
+      @remove="removeFabricSource()"
+      ref="removeModal"
+    />
   </div>
 </template>
 
 <script lang="ts">
+import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
+import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
 export default {
-  components: {},
+  components: {
+    AddManufacturerFabricModal,
+    DialogDeleteItem,
+  },
   props: {
     manu: {
       type: Object,
@@ -411,6 +438,8 @@ export default {
       fabLengthRequiredType: 0,
       show: false,
       show1: false,
+      loadingRemove: false,
+      curFabricSource: null,
     };
   },
   mounted() {
@@ -436,6 +465,9 @@ export default {
     } catch (error) {
       console.log("Failed to parse fabric option", error);
     }
+    this.$root.$on("update-fabrics", () => {
+      this.$forceUpdate();
+    });
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -487,6 +519,46 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleShowSupplierModal() {
+      this.$refs.fabricModal.open();
+    },
+    updateInfo() {
+      this.$root.$emit("update-manu");
+    },
+    handleClickRemoveTrash(item) {
+      this.curFabricSource = item;
+      this.$refs.removeModal.open();
+    },
+    async removeFabricSource() {
+      const vm = this;
+      if (!vm.curFabricSource) {
+        return;
+      }
+      try {
+        vm.loadingRemove = true;
+        await vm.$http.delete(
+          `/manufacturers/fabrics/${vm.curFabricSource.id}`
+        );
+
+        const obj = {
+          message: "Fabric source deleted",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.updateInfo();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.loadingRemove = false;
+      vm.$refs.removeModal.cancel();
+    },
+    handleClickEdit(item) {
+      this.$refs.fabricModal.open(item);
     },
   },
 };
