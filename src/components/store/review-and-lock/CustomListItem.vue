@@ -141,17 +141,17 @@ export default {
       if (this.isFabricFields) {
         let items = [...this.items];
         // in case of manufacturer supplier only
-        if (this.garment.option == 1) {
-          const sourceField = items.find(
-            (el) =>
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "source" &&
-              el.header.includes("fabric")
-          );
-          if (sourceField) {
-            sourceField.selectedItem = "Manufacturer";
-          }
-        }
+        // if (this.garment.option == 1) {
+        //   const sourceField = items.find(
+        //     (el) =>
+        //       el.type === "BOOKEND_DESIGN_TOP" &&
+        //       el.name == "source" &&
+        //       el.header.includes("fabric")
+        //   );
+        //   if (sourceField) {
+        //     sourceField.selectedItem = "Manufacturer";
+        //   }
+        // }
         if (!this.hasCollectionField) {
           items = items.filter((el) => {
             return !(
@@ -245,7 +245,7 @@ export default {
           this.items[5].selectedItem = this.garment.fabric_length2;
         } else {
           const fs = this.items.find((item) => item.name == "source");
-          if (fs && this.garment.option != 1) {
+          if (fs) {
             fs.selectedItem = this.garment.fabric_source;
           }
         }

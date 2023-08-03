@@ -1050,7 +1050,11 @@ export default {
           singleGarmentFields = [...vm.fields.garmentType.childFields];
         }
         // in case of manufacturer supplier only
-        if (vm.garment && vm.garment.option == 1) {
+        if (
+          vm.garment &&
+          !vm.garment.hasCMTFabrics &&
+          !vm.garment.hasManufacturerFabrics
+        ) {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
@@ -1298,7 +1302,11 @@ export default {
           filteredBT = [...garmentTypeData[0].childFields];
         }
         // in case of manufacturer supplier only
-        if (vm.garment && vm.garment.option == 1) {
+        if (
+          vm.garment &&
+          !vm.garment.hasCMTFabrics &&
+          !vm.garment.hasManufacturerFabrics
+        ) {
           filteredBT = filteredBT.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
@@ -3067,7 +3075,7 @@ export default {
             }
             if (
               this.garment &&
-              this.garment.option == 0 &&
+              this.garment.hasManufacturerFabrics &&
               fabLengthRequiredType == 0
             ) {
               if (fabricSourceField && fabricSourceField.selected) {

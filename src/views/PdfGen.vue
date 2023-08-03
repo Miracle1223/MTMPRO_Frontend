@@ -2129,17 +2129,17 @@ export default {
           }
         }
         // in case of manufacturer supplier only
-        if (this.garment.option == 1) {
-          const sourceField = newData.find(
-            (el) =>
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "source" &&
-              el.header.includes("fabric")
-          );
-          if (sourceField) {
-            sourceField.value = "Manufacturer";
-          }
-        }
+        // if (this.garment.option == 1) {
+        //   const sourceField = newData.find(
+        //     (el) =>
+        //       el.type === "BOOKEND_DESIGN_TOP" &&
+        //       el.name == "source" &&
+        //       el.header.includes("fabric")
+        //   );
+        //   if (sourceField) {
+        //     sourceField.value = "Manufacturer";
+        //   }
+        // }
         if (!this.hasCollectionField) {
           newData = newData.filter((el) => {
             return !(
@@ -2831,17 +2831,17 @@ export default {
     },
     secondFabricFields() {
       let items = [...this.secondFabricObj.form];
-      if (this.garment.option == 1) {
-        const sourceField = items.find(
-          (el) =>
-            el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name == "source" &&
-            el.header.includes("fabric")
-        );
-        if (sourceField) {
-          sourceField.value = "Manufacturer";
-        }
-      }
+      // if (this.garment.option == 1) {
+      //   const sourceField = items.find(
+      //     (el) =>
+      //       el.type === "BOOKEND_DESIGN_TOP" &&
+      //       el.name == "source" &&
+      //       el.header.includes("fabric")
+      //   );
+      //   if (sourceField) {
+      //     sourceField.value = "Manufacturer";
+      //   }
+      // }
       if (!this.hasCollectionField) {
         items = items.filter((el) => {
           return !(
