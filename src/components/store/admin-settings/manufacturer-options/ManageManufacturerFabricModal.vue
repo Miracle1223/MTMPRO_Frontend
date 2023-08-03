@@ -1,21 +1,26 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    max-width="400"
+    @keydown.enter="selectFabricSource(true)"
+  >
     <v-card>
-      <v-card-title>{{ item ? "Update" : "Add" }} Fabric Supplier</v-card-title>
+      <v-card-title>Add Fabric Supplier</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <div>
-            <v-text-field
-              autofocus
-              hide-details
-              dense
-              outlined
-              placeholder="Fabric Supplier Name"
-              v-model="name"
-              @keyup="lowercase"
-              @keydown.enter.prevent="handleEnter"
-            ></v-text-field>
-          </div>
+          <v-autocomplete
+            :items="fabricSources"
+            item-text="name"
+            item-value="id"
+            label="Select fabric supplier"
+            v-model="fabricSourceId"
+            outlined
+            @keydown.enter.prevent="handleEnter"
+            ref="fabricSourceInput"
+          >
+          </v-autocomplete>
         </v-form>
       </v-card-text>
       <v-card-actions class="pt-0">
@@ -23,13 +28,13 @@
         <v-btn
           color="primary"
           depressed
-          @click="item ? updateFabricSource() : addFabricSource()"
-          :loading="savingName"
+          @click="selectFabricSource()"
+          :loading="savingFabricSource"
         >
           Save
         </v-btn>
         <v-btn
-          depressed
+          text
           @click="
             resetForm();
             dialog = false;
@@ -56,90 +61,87 @@ export default {
   data() {
     return {
       dialog: false,
+      fabricSources: null,
+      savingFabricSource: false,
       valid: false,
-      savingName: false,
-      name: "",
-      item: null,
+      fabricSourceId: 0,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    open(item) {
+    open() {
       this.dialog = true;
-      this.resetForm();
-      this.item = item;
-      this.name = this.item.name;
+
+      this.fetchFabricSources();
+    },
+    async fetchFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/store/${this.storeId}`
+        );
+        resp.data.sort((fs1, fs2) => {
+          if (fs1.name < fs2.name) {
+            return -1;
+          } else if (fs1.name > fs2.name) {
+            return 1;
+          }
+          return 0;
+        });
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     resetForm() {
-      this.item = null;
-      this.savingName = false;
-      this.name = "";
+      this.savingFabricSource = false;
+      this.fabricSources = [];
+      this.fabricSourceId = 0;
+      this.unit = 0;
     },
-    async addFabricSource() {
-      const vm = this;
-      if (!vm.name) {
+    async selectFabricSource(enterKey = false) {
+      if (
+        enterKey &&
+        this.$refs.fabricSourceInput.$el.contains(window.document.activeElement)
+      ) {
         return;
       }
-      try {
-        vm.savingName = true;
-        await vm.$http.post(
-          `/manufacturers/fabrics/${vm.storeId}/${vm.manuId}`,
-          { name: vm.name }
-        );
-        const obj = {
-          message: "Fabric source created!",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.resetForm();
-        vm.$emit("updated");
-        vm.dialog = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-
-      vm.savingName = false;
-    },
-    async updateFabricSource() {
       const vm = this;
-      if (!vm.name || !vm.item) {
-        return;
-      }
-      try {
-        vm.savingName = true;
-        await vm.$http.put(`/manufacturers/fabrics/${vm.item.id}`, {
-          name: vm.name,
-        });
-        const obj = {
-          message: "Fabric source updated!",
-          color: "success",
+      if (vm.$refs.form.validate() && this.fabricSourceId) {
+        const payload = {
+          storeId: this.storeId,
+          fabricSourceId: this.fabricSourceId,
         };
-        vm.$root.openSnackbar(obj);
-        vm.resetForm();
-        vm.$emit("updated");
-        vm.dialog = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+        try {
+          this.savingFabricSource = true;
+          const resp = await vm.$http.post(
+            `/manufacturers/fabrics/${vm.storeId}/${vm.manuId}/${vm.fabricSourceId}`
+          );
+          const obj = {
+            message: "Fabric supplier added",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.resetForm();
+          vm.$emit("updated");
+          vm.dialog = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
 
-      vm.savingName = false;
+        vm.savingFabricSource = false;
+      }
     },
-    lowercase() {
-      this.name = this.name.toLowerCase();
-    },
-    handleEnter() {
-      this.addFabricSource();
-    },
+    handleEnter() {},
   },
 };
 </script>

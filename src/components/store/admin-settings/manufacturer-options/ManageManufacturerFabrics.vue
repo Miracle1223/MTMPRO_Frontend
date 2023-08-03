@@ -35,7 +35,7 @@
               class="mt-3 pt-0"
               color="primary darken-1"
             ></v-switch>
-            <div class="mt-5 ml-4">
+            <div v-if="hasManufacturerFabrics" class="mt-5 ml-4">
               <v-radio-group
                 v-model="hasOwnFabric"
                 dense
@@ -157,16 +157,16 @@
                 >
                   <v-list-item-content class="d-flex flex-row"
                     ><div style="max-width: fit-content">
-                      {{ fab.name }}
+                      {{ fab.fabricSource.name }}
                     </div>
                     <div class="ml-auto" style="max-width: fit-content">
-                      <v-btn icon color="primary" @click="handleClickEdit(fab)">
+                      <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
                         <v-icon size="15">mdi-pencil-outline</v-icon>
-                      </v-btn>
+                      </v-btn> -->
                       <v-btn
                         icon
                         color="error"
-                        @click="handleClickRemoveTrash(fab)"
+                        @click="removeFabricSource(fab)"
                       >
                         <v-icon size="15">mdi-trash-can-outline</v-icon>
                       </v-btn>
@@ -209,7 +209,7 @@
                           label="Supplier"
                           class="mt-0 pt-0 disable-tooltip-wrapper"
                           hide-details
-                          disabled
+                          :disabled="!hasSupplier"
                           color="grey"
                         ></v-checkbox></div></template
                     ><span>Supplier field cannot be changed</span></v-tooltip
@@ -393,23 +393,15 @@
       :manuId="manu.id"
       @updated="updateInfo"
     />
-    <DialogDeleteItem
-      :isLoading="loadingRemove"
-      :item="'fabric source'"
-      @remove="removeFabricSource()"
-      ref="removeModal"
-    />
   </div>
 </template>
 
 <script lang="ts">
 import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
     AddManufacturerFabricModal,
-    DialogDeleteItem,
   },
   props: {
     manu: {
@@ -438,14 +430,17 @@ export default {
       fabLengthRequiredType: 0,
       show: false,
       show1: false,
-      loadingRemove: false,
       curFabricSource: null,
     };
   },
   mounted() {
     this.hasCMTFabrics = this.manu.hasCMTFabrics;
     this.hasManufacturerFabrics = this.manu.hasManufacturerFabrics;
-    this.hasOwnFabric = this.manu.hasOwnFabric;
+    if (!this.hasManufacturerFabrics) {
+      this.hasOwnFabric = 1;
+    } else {
+      this.hasOwnFabric = this.manu.hasOwnFabric;
+    }
     this.showFabricSourceList = this.hasOwnFabric == 2;
     try {
       const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
@@ -471,6 +466,20 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    hasSupplier() {
+      if (
+        this.hasCMTFabrics ||
+        (this.hasManufacturerFabrics && this.hasOwnFabric == 2)
+      ) {
+        return true;
+      }
+      return false;
+    },
+  },
+  watch: {
+    hasSupplier() {
+      this.fabSupplier = this.hasSupplier;
+    },
   },
   methods: {
     async saveSettings() {
@@ -480,7 +489,7 @@ export default {
           storeId: vm.storeId,
           hasCMTFabrics: vm.hasCMTFabrics,
           hasManufacturerFabrics: vm.hasManufacturerFabrics,
-          hasOwnFabric: vm.hasOwnFabric,
+          hasOwnFabric: vm.hasManufacturerFabrics ? vm.hasOwnFabric : 1,
           fabricFieldOption: JSON.stringify({
             fabSupplier: vm.fabSupplier,
             fabSupplierRequired: vm.fabSupplierRequired,
@@ -526,20 +535,10 @@ export default {
     updateInfo() {
       this.$root.$emit("update-manu");
     },
-    handleClickRemoveTrash(item) {
-      this.curFabricSource = item;
-      this.$refs.removeModal.open();
-    },
-    async removeFabricSource() {
+    async removeFabricSource(item) {
       const vm = this;
-      if (!vm.curFabricSource) {
-        return;
-      }
       try {
-        vm.loadingRemove = true;
-        await vm.$http.delete(
-          `/manufacturers/fabrics/${vm.curFabricSource.id}`
-        );
+        await vm.$http.delete(`/manufacturers/fabrics/${item.id}`);
 
         const obj = {
           message: "Fabric source deleted",
@@ -554,8 +553,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      vm.loadingRemove = false;
-      vm.$refs.removeModal.cancel();
     },
     handleClickEdit(item) {
       this.$refs.fabricModal.open(item);
