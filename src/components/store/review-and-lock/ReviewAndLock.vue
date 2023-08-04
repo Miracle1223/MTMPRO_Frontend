@@ -261,7 +261,7 @@
                             :isFabricFields="true"
                             :fabric="fabric"
                             :fabric2="fabric2"
-                            ref="fabricInfo"
+                            ref="fabricInfo1"
                           />
                         </v-list>
                       </v-col>
@@ -314,7 +314,7 @@
                             :isSecond="true"
                             :fabric="fabric"
                             :fabric2="fabric2"
-                            ref="fabricInfo"
+                            ref="fabricInfo2"
                           />
                         </v-list>
                       </v-col>
@@ -812,7 +812,13 @@ export default {
       this.lastLockedMeasurementFields = [];
       this.manufacturerData = null;
 
-      this.getUserOption();
+      // if (this.$refs.fabricInfo) {
+      //   this.$refs.fabricInfo.updateFabricInfo();
+      // } else if (this.$refs.fabricInfo1) {
+      //   this.$refs.fabricInfo1.updateFabricInfo();
+      //   this.$refs.fabricInfo2.updateFabricInfo();
+      // }
+      await this.getUserOption();
       this.fetchLastMeasurement();
       if (this.storeId && this.garment.form && this.garment.form.manufacturer) {
         await this.getManufacturerData(this.garment.form.manufacturer.id);
@@ -824,15 +830,12 @@ export default {
       } else {
         this.setItemGI();
         this.setItemMeasurementBasicInfo();
-        this.setUserGeneratedFormFields();
-        this.setBackBookendMeasurements();
+        await this.setUserGeneratedFormFields();
+        await this.setBackBookendMeasurements();
         this.setBackBookendDesign();
-        this.setFabricAndButton();
+        await this.setFabricAndButton();
       }
       this.dialog = true;
-      if (this.$refs.fabricInfo) {
-        this.$refs.fabricInfo.updateFabricInfo();
-      }
       // this.updateFabricFields();
       this.$nextTick(() => {
         this.$refs.scrolldiv.scrollTop = 0;

@@ -5,7 +5,7 @@
       :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8 mt-n2'"
     >
       <v-list-item-group v-model="index" :multiple="false" class="options">
-        <div v-for="(op, i) in fabricSources" :key="'item' + i">
+        <div v-for="(op, i) in fabricSourcesForGarment" :key="'item' + i">
           <v-card-subtitle
             v-if="i == 0 && op.isStockFabric"
             class="caps pl-8 pt-2 pb-2"
@@ -16,7 +16,11 @@
             CMT
           </v-card-subtitle>
           <v-card-subtitle
-            v-if="i == 1 && fabricSources[0].isStockFabric"
+            v-if="
+              i &&
+              fabricSourcesForGarment[i - 1].isStockFabric &&
+              !op.isStockFabric
+            "
             class="caps pl-8 mt-5 pb-2"
           >
             CMT
@@ -81,6 +85,8 @@ export default {
   data() {
     return {
       fabricSources: [],
+      manufacturerFabricSources: [],
+      fabricSourcesForGarment: [],
       fabricSourceId: 0,
       index: -1,
       initialVal: null,
@@ -94,17 +100,54 @@ export default {
   },
   async mounted() {
     await this.fetchSelectedFabricSources();
+    await this.fetchManufacturerFabricSources();
     this.fabricSourceId = this.item.selected;
     this.initialVal = this.item.selected;
-    this.index = this.fabricSources.findIndex(
+    this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
+    if (this.garment.hasCMTFabrics) {
+      if (!this.garment.hasManufacturerFabrics) {
+        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+          (el) => !el.isStockFabric
+        );
+      } else {
+        if (this.garment.hasOwnFabric == 2) {
+          let fabricSources = this.fabricSourcesForGarment.filter(
+            (el) => !el.isStockFabric
+          );
+          let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+          manuFabricSources = manuFabricSources.filter(
+            (el) => el.manu.id == this.garment.form.manufacturer.id
+          );
+          manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
+          for (let mfs of manuFabricSources) {
+            mfs.isStockFabric = true;
+          }
+          const fsIds = manuFabricSources.map((el) => el.id);
+          fabricSources = fabricSources.filter((el) => !fsIds.includes(el.id));
+          fabricSources = [...manuFabricSources, ...fabricSources];
+          this.fabricSourcesForGarment = fabricSources;
+        } else {
+          this.updateInStockFabricName();
+        }
+      }
+    } else {
+      if (
+        this.garment.hasManufacturerFabrics &&
+        this.garment.hasOwnFabric == 2
+      ) {
+        let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+        manuFabricSources = manuFabricSources.filter(
+          (el) => el.manu.id == this.garment.form.manufacturer.id
+        );
+        for (let mfs of manuFabricSources) {
+          mfs.isStockFabric = true;
+        }
+        this.fabricSourcesForGarment = manuFabricSources;
+      }
+    }
+    this.index = this.fabricSourcesForGarment.findIndex(
       (fs) => fs.id == this.fabricSourceId
     );
-    // in case of CMT fabrics only
-    if (this.garment.hasCMTFabrics && !this.garment.hasManufacturerFabrics) {
-      this.fabricSources = this.fabricSources.filter((el) => !el.isStockFabric);
-    } else {
-      this.updateInStockFabricName();
-    }
     //TIMER
     this.timer = setInterval(() => {
       if (!this.bAutoNext) {
@@ -124,7 +167,7 @@ export default {
   watch: {
     "item.selected"() {
       this.fabricSourceId = this.item.selected;
-      this.index = this.fabricSources.findIndex(
+      this.index = this.fabricSourcesForGarment.findIndex(
         (fs) => fs.id == this.fabricSourceId
       );
     },
@@ -133,7 +176,8 @@ export default {
     },
     index(v) {
       if (v != -1) {
-        this.fabricSourceId = this.fabricSources[v] && this.fabricSources[v].id;
+        this.fabricSourceId =
+          this.fabricSourcesForGarment[v] && this.fabricSourcesForGarment[v].id;
       } else {
         this.fabricSourceId = null;
       }
@@ -142,7 +186,7 @@ export default {
   methods: {
     update() {
       let updatedVal = this.item;
-      let fabricSource = this.fabricSources.find(
+      let fabricSource = this.fabricSourcesForGarment.find(
         (fab) => fab.id == this.fabricSourceId
       );
       if (fabricSource) {
@@ -172,6 +216,30 @@ export default {
       this.index = 0;
       this.update();
     },
+    async fetchManufacturerFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/fabrics/${this.storeId}`
+        );
+
+        resp.data.sort((a, b) => {
+          if (a.fabricSource.name > b.fabricSource.name) {
+            return 1;
+          } else if (a.fabricSource.name < b.fabricSource.name) {
+            return -1;
+          }
+          return 0;
+        });
+
+        this.manufacturerFabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     async fetchSelectedFabricSources() {
       try {
         const resp = await this.$http.get(
@@ -187,7 +255,7 @@ export default {
       }
     },
     updateInStockFabricName() {
-      const inStockFabric = this.fabricSources[0];
+      const inStockFabric = this.fabricSourcesForGarment[0];
       if (inStockFabric && this.showName) {
         inStockFabric.name = this.showName;
       }

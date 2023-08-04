@@ -561,10 +561,7 @@
                       </v-btn>
                       <!-- in case of manufacturer supplier only -->
                       <v-autocomplete
-                        v-if="
-                          garment.hasCMTFabrics ||
-                          garment.hasManufacturerFabrics
-                        "
+                        v-if="hasSupplier"
                         :label="supplierLabel"
                         :items="fabricSourcesForGarment"
                         item-text="name"
@@ -586,10 +583,7 @@
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="
-                              fabricSourcesForGarment.indexOf(item) == 0 &&
-                              item.isStockFabric
-                            "
+                            v-if="endOfManufacturerFabric(item)"
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
@@ -727,10 +721,7 @@
                       </v-btn>
                       <!-- in case of manufacturer supplier only -->
                       <v-autocomplete
-                        v-if="
-                          garment.hasCMTFabrics ||
-                          garment.hasManufacturerFabrics
-                        "
+                        v-if="hasSupplier"
                         :label="supplierLabel"
                         :items="fabricSourcesForGarment"
                         item-text="name"
@@ -752,10 +743,7 @@
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="
-                              fabricSourcesForGarment.indexOf(item) == 0 &&
-                              item.isStockFabric
-                            "
+                            v-if="endOfManufacturerFabric(item)"
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
@@ -1354,6 +1342,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    manufacturerFabricSources: {
+      type: Array,
+      default: () => [],
+    },
     measurementSavedData: {
       type: Array,
       default: () => [],
@@ -1448,13 +1440,46 @@ export default {
       return true;
     });
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
-    // in case of CMT fabrics only
-    if (this.garment.hasCMTFabrics && !this.garment.hasManufacturerFabrics) {
-      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-        (el) => !el.isStockFabric
-      );
+    if (this.garment.hasCMTFabrics) {
+      if (!this.garment.hasManufacturerFabrics) {
+        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+          (el) => !el.isStockFabric
+        );
+      } else {
+        if (this.garment.hasOwnFabric == 2) {
+          let fabricSources = this.fabricSourcesForGarment.filter(
+            (el) => !el.isStockFabric
+          );
+          let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+          manuFabricSources = manuFabricSources.filter(
+            (el) => el.manu.id == this.garment.form.manufacturer.id
+          );
+          manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
+          for (let mfs of manuFabricSources) {
+            mfs.isStockFabric = true;
+          }
+          const fsIds = manuFabricSources.map((el) => el.id);
+          fabricSources = fabricSources.filter((el) => !fsIds.includes(el.id));
+          fabricSources = [...manuFabricSources, ...fabricSources];
+          this.fabricSourcesForGarment = fabricSources;
+        } else {
+          this.updateInStockFabricName();
+        }
+      }
     } else {
-      this.updateInStockFabricName();
+      if (
+        this.garment.hasManufacturerFabrics &&
+        this.garment.hasOwnFabric == 2
+      ) {
+        let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+        manuFabricSources = manuFabricSources.filter(
+          (el) => el.manu.id == this.garment.form.manufacturer.id
+        );
+        for (let mfs of manuFabricSources) {
+          mfs.isStockFabric = true;
+        }
+        this.fabricSourcesForGarment = manuFabricSources;
+      }
     }
     this.fetchFabricSourceInfo();
   },
@@ -1787,6 +1812,15 @@ export default {
     },
     fabLengthLabel2() {
       return `Length ${this.hasFabLengthRequired2 ? "*" : ""}`;
+    },
+    hasSupplier() {
+      if (
+        this.garment.hasCMTFabrics ||
+        (this.garment.hasManufacturerFabrics && this.garment.hasOwnFabric == 2)
+      ) {
+        return true;
+      }
+      return false;
     },
   },
   watch: {
@@ -3223,6 +3257,17 @@ export default {
       if (v) {
         this.$refs.garmentStatusList && this.$refs.garmentStatusList.reset();
       }
+    },
+    endOfManufacturerFabric(item) {
+      if (!item.isStockFabric) {
+        return false;
+      }
+      const index = this.fabricSourcesForGarment.indexOf(item);
+      if (index == -1) {
+        return false;
+      }
+      const fs = this.fabricSourcesForGarment[index + 1];
+      return fs && !fs.isStockFabric;
     },
   },
   filters,
