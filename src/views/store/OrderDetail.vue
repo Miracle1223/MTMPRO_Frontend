@@ -552,6 +552,7 @@
                   :order="order"
                   :customerName="customerFullName"
                   :fabricSources="fabricSources"
+                  :manufacturerFabricSources="manufacturerFabricSources"
                   :measurementSavedData="measurementSavedData"
                   :statuses="statuses"
                   @delete="deleteCard"
@@ -729,6 +730,7 @@ export default {
       extensions: [Bold, Underline, Strike, ListItem, BulletList, OrderedList],
       orderId: null,
       fabricSources: [],
+      manufacturerFabricSources: [],
       measurementTemplates: [],
       curSel: [],
       locations: [],
@@ -1020,6 +1022,7 @@ export default {
     async fetchAllDetails(isLoading = true) {
       this.setLoading(isLoading);
       await this.fetchSelectedFabricSources();
+      await this.fetchManufacturerFabricSources();
       await this.fetchStatuses();
       const shouldContinue = await this.fetchOrders();
       await this.fetchMeasurementSavedData();
@@ -1854,6 +1857,30 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchManufacturerFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/fabrics/${this.storeId}`
+        );
+
+        resp.data.sort((a, b) => {
+          if (a.fabricSource.name > b.fabricSource.name) {
+            return 1;
+          } else if (a.fabricSource.name < b.fabricSource.name) {
+            return -1;
+          }
+          return 0;
+        });
+
+        this.manufacturerFabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
       }
     },
     async fetchSelectedFabricSources() {

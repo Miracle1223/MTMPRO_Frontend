@@ -113,13 +113,9 @@ export default {
       }
       const vm = this;
       if (vm.$refs.form.validate() && this.fabricSourceId) {
-        const payload = {
-          storeId: this.storeId,
-          fabricSourceId: this.fabricSourceId,
-        };
         try {
-          this.savingFabricSource = true;
-          const resp = await vm.$http.post(
+          vm.savingFabricSource = true;
+          await vm.$http.post(
             `/manufacturers/fabrics/${vm.storeId}/${vm.manuId}/${vm.fabricSourceId}`
           );
           const obj = {
@@ -132,7 +128,7 @@ export default {
           vm.dialog = false;
         } catch (error) {
           const obj = {
-            message: `${error.response.statusText}`,
+            message: "Already existing fabric source",
             color: "error",
           };
           vm.$root.openSnackbar(obj);

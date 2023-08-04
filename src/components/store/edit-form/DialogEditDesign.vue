@@ -3069,7 +3069,7 @@ export default {
             const fabricSourceField = arr.find(
               (item) => item.header == el.header && item.name == "source"
             );
-            if (!fabricSourceField.selected) {
+            if (fabricSourceField && !fabricSourceField.selected) {
               el.required = false;
               return;
             }

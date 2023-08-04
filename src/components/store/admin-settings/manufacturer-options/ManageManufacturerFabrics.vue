@@ -480,6 +480,11 @@ export default {
     hasSupplier() {
       this.fabSupplier = this.hasSupplier;
     },
+    hasManufacturerFabrics() {
+      if (!this.hasManufacturerFabrics) {
+        this.hasOwnFabric = 1;
+      }
+    },
   },
   methods: {
     async saveSettings() {
