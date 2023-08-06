@@ -1475,6 +1475,7 @@ export default {
         manuFabricSources = manuFabricSources.filter(
           (el) => el.manu.id == this.garment.form.manufacturer.id
         );
+        manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
         for (let mfs of manuFabricSources) {
           mfs.isStockFabric = true;
         }
