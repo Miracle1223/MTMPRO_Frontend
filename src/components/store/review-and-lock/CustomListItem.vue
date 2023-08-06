@@ -43,10 +43,11 @@
             >RUSH</v-chip
           >
         </span>
-        <!-- <span
+        <span
           v-else-if="
             item.name === 'source' &&
-            item.selectedItem === manufacturerOrdered
+            garment.hasManufacturerFabrics &&
+            garment.hasOwnFabric == 2
           "
         >
           <div>
@@ -65,7 +66,7 @@
             >
           </div>
           <div>{{ item | emptify }}</div>
-        </span> -->
+        </span>
         <span v-else>{{ item | emptify }}</span>
       </v-list-item-content>
     </v-list-item>
@@ -123,8 +124,10 @@ export default {
     };
   },
   mounted() {
-    this.updateFabricInfo();
-    this.$forceUpdate();
+    if (this.isFabricFields) {
+      this.updateFabricInfo();
+      this.$forceUpdate();
+    }
   },
   beforeUpdate() {
     this.updateFabricInfo();
@@ -141,15 +144,39 @@ export default {
       if (this.isFabricFields) {
         let items = [...this.items];
         // in case of manufacturer supplier only
-        if (this.garment.option == 1) {
-          const sourceField = items.find(
-            (el) =>
+        // if (this.garment.option == 1) {
+        //   const sourceField = items.find(
+        //     (el) =>
+        //       el.type === "BOOKEND_DESIGN_TOP" &&
+        //       el.name == "source" &&
+        //       el.header.includes("fabric")
+        //   );
+        //   if (sourceField) {
+        //     sourceField.selectedItem = "Manufacturer";
+        //   }
+        // }
+        if (
+          !this.garment.hasCMTFabrics &&
+          !this.garment.hasManufacturerFabrics
+        ) {
+          items = items.filter((el) => {
+            return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.name == "source" &&
               el.header.includes("fabric")
-          );
-          if (sourceField) {
-            sourceField.selectedItem = "Manufacturer";
+            );
+          });
+        } else if (this.garment.hasManufacturerFabrics) {
+          if (this.garment.hasOwnFabric == 1) {
+            const sourceField = items.find(
+              (el) =>
+                el.type === "BOOKEND_DESIGN_TOP" &&
+                el.name == "source" &&
+                el.header.includes("fabric")
+            );
+            if (sourceField) {
+              sourceField.selectedItem = "Manufacturer";
+            }
           }
         }
         if (!this.hasCollectionField) {
@@ -245,7 +272,7 @@ export default {
           this.items[5].selectedItem = this.garment.fabric_length2;
         } else {
           const fs = this.items.find((item) => item.name == "source");
-          if (fs && this.garment.option != 1) {
+          if (fs) {
             fs.selectedItem = this.garment.fabric_source;
           }
         }

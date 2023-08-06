@@ -255,6 +255,15 @@ export default {
           `/manufacturers/fabrics/${this.storeId}/${manuId}`
         );
 
+        resp.data.sort((a, b) => {
+          if (a.fabricSource.name > b.fabricSource.name) {
+            return 1;
+          } else if (a.fabricSource.name < b.fabricSource.name) {
+            return -1;
+          }
+          return 0;
+        });
+
         return resp.data;
       } catch (error) {
         const obj = {

@@ -179,7 +179,32 @@
 
                 <!--Field Value-->
 
-                <v-list-item-content class="field-value">
+                <v-list-item-content
+                  v-if="
+                    f.name === 'source' &&
+                    garment.hasManufacturerFabrics &&
+                    garment.hasOwnFabric == 2
+                  "
+                  class="field-value"
+                >
+                  <div>
+                    <v-chip
+                      x-small
+                      label
+                      color="grey darken-1"
+                      dark
+                      class="px-2"
+                      style="
+                        letter-spacing: 0.05rem;
+                        height: 20px !important;
+                        margin-bottom: 4px;
+                      "
+                      >Manufacturer Order</v-chip
+                    >
+                  </div>
+                  <div>{{ f.value }}</div>
+                </v-list-item-content>
+                <v-list-item-content v-else class="field-value">
                   {{ f.value }}
                 </v-list-item-content>
               </v-list-item>
@@ -207,7 +232,32 @@
 
                 <!--Field Value-->
 
-                <v-list-item-content class="field-value">
+                <v-list-item-content
+                  v-if="
+                    f.name === 'source' &&
+                    garment.hasManufacturerFabrics &&
+                    garment.hasOwnFabric == 2
+                  "
+                  class="field-value"
+                >
+                  <div>
+                    <v-chip
+                      x-small
+                      label
+                      color="grey darken-1"
+                      dark
+                      class="px-2"
+                      style="
+                        letter-spacing: 0.05rem;
+                        height: 20px !important;
+                        margin-bottom: 4px;
+                      "
+                      >Manufacturer Order</v-chip
+                    >
+                  </div>
+                  <div>{{ f.value }}</div>
+                </v-list-item-content>
+                <v-list-item-content v-else class="field-value">
                   {{ f.value }}
                 </v-list-item-content>
               </v-list-item>
@@ -2129,15 +2179,39 @@ export default {
           }
         }
         // in case of manufacturer supplier only
-        if (this.garment.option == 1) {
-          const sourceField = newData.find(
-            (el) =>
+        // if (this.garment.option == 1) {
+        //   const sourceField = newData.find(
+        //     (el) =>
+        //       el.type === "BOOKEND_DESIGN_TOP" &&
+        //       el.name == "source" &&
+        //       el.header.includes("fabric")
+        //   );
+        //   if (sourceField) {
+        //     sourceField.value = "Manufacturer";
+        //   }
+        // }
+        if (
+          !this.garment.hasCMTFabrics &&
+          !this.garment.hasManufacturerFabrics
+        ) {
+          newData = newData.filter((el) => {
+            return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
               el.name == "source" &&
               el.header.includes("fabric")
-          );
-          if (sourceField) {
-            sourceField.value = "Manufacturer";
+            );
+          });
+        } else if (this.garment.hasManufacturerFabrics) {
+          if (this.garment.hasOwnFabric == 1) {
+            const sourceField = newData.find(
+              (el) =>
+                el.type === "BOOKEND_DESIGN_TOP" &&
+                el.name == "source" &&
+                el.header.includes("fabric")
+            );
+            if (sourceField) {
+              sourceField.value = "Manufacturer";
+            }
           }
         }
         if (!this.hasCollectionField) {
@@ -2831,17 +2905,17 @@ export default {
     },
     secondFabricFields() {
       let items = [...this.secondFabricObj.form];
-      if (this.garment.option == 1) {
-        const sourceField = items.find(
-          (el) =>
-            el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name == "source" &&
-            el.header.includes("fabric")
-        );
-        if (sourceField) {
-          sourceField.value = "Manufacturer";
-        }
-      }
+      // if (this.garment.option == 1) {
+      //   const sourceField = items.find(
+      //     (el) =>
+      //       el.type === "BOOKEND_DESIGN_TOP" &&
+      //       el.name == "source" &&
+      //       el.header.includes("fabric")
+      //   );
+      //   if (sourceField) {
+      //     sourceField.value = "Manufacturer";
+      //   }
+      // }
       if (!this.hasCollectionField) {
         items = items.filter((el) => {
           return !(
