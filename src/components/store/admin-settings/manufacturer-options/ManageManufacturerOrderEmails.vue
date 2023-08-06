@@ -7,15 +7,18 @@
             class="pl-5 notice-info notice-info-text d-flex flex-row"
           >
             <div>
-              <v-icon size="42" class="mt-1 mr-4"
-                >mdi-human-greeting-proximity</v-icon
-              >
+              <v-icon size="42" class="mt-1 mr-4">mdi-connection</v-icon>
             </div>
             <div>
-              All {{ manu.name }} garments submitted through MTMPRO will
-              automatically be sent directly to the manufacturer. Sending orders
-              by email to the manufacturer is not preferred. Email recipients
-              may still be added for confirmation of the submitted orders.
+              <div class="font-weight-bold">
+                Direct Manufacturer Integration
+              </div>
+              <div>
+                All garments for {{ manu.name }} will be sent directly to the
+                manufacturer when they are submitted through MTMPRO. Sending
+                orders by email is not preferred by {{ manu.name }}. Internal
+                email recipients may still be added for receipt of submission.
+              </div>
             </div></v-card-text
           >
         </v-card>
