@@ -529,36 +529,28 @@ export default {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     daysLeft() {
       let diffDays = 0;
+
       if (
         this.expectedData &&
         this.expectedData.storeData &&
         this.expectedData.storeData.expirationDate !== "not available"
       ) {
-        const UserDate = this.expectedData.storeData.expirationDate;
-        const ToDate = new Date();
-
-        if (new Date(UserDate).getTime() <= ToDate.getTime()) {
-          return diffDays;
-        }
-        const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
-        const CurrentDate = new Date();
         const expirationDate = new Date(
           this.expectedData.storeData.expirationDate
         );
-        const startDate = new Date(
-          CurrentDate.getFullYear(),
-          CurrentDate.getMonth(),
-          CurrentDate.getDate()
-        );
-        const EndDate = new Date(
-          expirationDate.getFullYear(),
-          expirationDate.getMonth(),
-          expirationDate.getDate()
-        );
-        diffDays = Math.round(Math.abs((startDate - EndDate) / oneDay));
+        const today = new Date();
+
+        if (expirationDate.getTime() <= today.getTime()) {
+          return diffDays;
+        }
+
+        const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
+        diffDays = Math.round(Math.abs((today - expirationDate) / oneDay));
       }
+
       return diffDays;
     },
+
     progressPercentage() {
       return (this.daysLeft / this.maxDays) * 100;
     },
@@ -648,27 +640,20 @@ export default {
           }
         );
         const { total, garments } = resp.data;
-        this.unSubmittedData = [];
-        garments.forEach((el) => {
-          let obj = {};
-          (obj.created = filters.filteredDate(el.createdDate)),
-            (obj.Customer =
-              el.order.customer.firstName + " " + el.order.customer.lastName),
-            (obj.garmentTypeName = el.form.compositeGarmentType
-              ? el.form.compositeGarmentType.name
-              : (el.form.garmentType && el.form.garmentType).name
-              ? el.form.garmentType.name
-              : ""),
-            (obj.garmentNumber = el.garmentNumber ? el.garmentNumber : ""),
-            (obj.orderId = el.order.id),
-            (obj.aliasId = el.order.aliasId);
-          obj.customerId = el.order.customer.id;
-          this.unSubmittedData.push(obj);
-        });
+        this.unSubmittedData = garments.map((el) => ({
+          created: filters.filteredDate(el.createdDate),
+          Customer: `${el.order.customer.firstName} ${el.order.customer.lastName}`,
+          garmentTypeName: el.form.compositeGarmentType
+            ? el.form.compositeGarmentType.name
+            : (el.form.garmentType && el.form.garmentType).name
+            ? el.form.garmentType.name
+            : "",
+          garmentNumber: el.garmentNumber || "",
+          orderId: el.order.id,
+          aliasId: el.order.aliasId,
+          customerId: el.order.customer.id,
+        }));
         this.unSubmittedTotal = total;
-        // this.unSubmittedData.sort((a, b) => {
-        //   return new Date(b.created).getTime() - new Date(a.created).getTime();
-        // });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -677,6 +662,7 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+
     calcTimeOfDay() {
       const time = new Date().getHours();
       if (time < 12) {
