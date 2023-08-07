@@ -128,8 +128,8 @@ html {
 //HOVER LINK CLASS FOR EXCEPTIONS
 .v-card__text a:not(.v-tab):not(.v-btn),
 .v-data-table a:not(.v-btn) {
-  text-decoration: none;
-  border-color: var(--v-link-base);
+  text-decoration: none !important;
+  border-color: inherit !important;
   transition: all 0.3s ease;
   cursor: pointer;
 
@@ -139,7 +139,7 @@ html {
 
   &:hover {
     border-bottom: 1px solid;
-    border-color: var(--v-link-darken4);
+
   }
 }
 
@@ -545,7 +545,7 @@ nav.v-navigation-drawer {
   text-decoration: none;
 }
 
-// Expansion Panels
+// asion Panels
 .v-expansion-panel-header {
   font-size: 0.9rem !important;
 
