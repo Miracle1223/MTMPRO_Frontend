@@ -37,7 +37,6 @@
             <v-autocomplete
               hide-details
               autofocus
-              dense
               @blur.prevent
               style="max-width: 600px"
               outlined
@@ -291,24 +290,23 @@ export default {
     //manufacturer list array
     sortedArray() {
       function compare(a, b) {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
+        return a.name.localeCompare(b.name);
       }
+
       let searchResult = [];
-      // const hasSpace = /\s/g.test(this.searchInput);
-      // if (this.searchInput && !hasSpace) {
       if (this.searchInput) {
-        searchResult = this.manufacturers.filter(
-          (word) =>
-            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
+        const searchTerm = this.searchInput.toLowerCase();
+        searchResult = this.manufacturers.filter((word) =>
+          word.name.toLowerCase().includes(searchTerm)
         );
       }
+
       return searchResult
+        .filter((el) => el.isSearchable)
         .slice(0, 4)
-        .sort(compare)
-        .filter((el) => el.isSearchable);
+        .sort(compare);
     },
+
     garmentArray() {
       const gta = this.garmentTypes;
       if (!this.$auth.isGlobalAdmin) {
