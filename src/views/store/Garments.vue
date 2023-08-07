@@ -582,6 +582,32 @@
             />
           </div>
         </v-card-text>
+        <v-card-text class="pt-0 pb-3 d-flex flex-wrap" style="gap: 8px">
+          <v-chip
+            dark
+            small
+            label
+            :outlined="!!selectedStatuses.length"
+            color="red"
+            style="overflow: visible; cursor: pointer"
+            @click="selectedStatuses = []"
+          >
+            All {{ totalCount }}
+          </v-chip>
+          <v-chip
+            v-for="(status, i) in statuses"
+            :key="i"
+            dark
+            label
+            :outlined="!selectedStatuses.includes(status.name)"
+            small
+            :color="status.color"
+            style="overflow: visible; cursor: pointer"
+            @click="handleToggleTag(status.name)"
+          >
+            {{ status.name }} {{ status.count }}
+          </v-chip>
+        </v-card-text>
         <v-card-text class="pa-0">
           <v-data-table
             flat
@@ -3036,6 +3062,15 @@ export default {
         return true;
       }
       return false;
+    },
+    handleToggleTag(statusName) {
+      if (this.selectedStatuses.includes(statusName)) {
+        this.selectedStatuses = this.selectedStatuses.filter(
+          (el) => el.name !== statusName
+        );
+      } else {
+        this.selectedStatuses.push(statusName);
+      }
     },
   },
 };
