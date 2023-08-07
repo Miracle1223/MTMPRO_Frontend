@@ -172,7 +172,7 @@
                           label="Supplier"
                           class="mt-0 pt-0 disable-tooltip-wrapper"
                           hide-details
-                          :disabled="!hasSupplier"
+                          disabled
                           color="grey"
                         ></v-checkbox></div></template
                     ><span>Supplier field cannot be changed</span></v-tooltip
