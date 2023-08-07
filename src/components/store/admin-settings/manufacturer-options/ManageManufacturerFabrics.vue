@@ -354,6 +354,7 @@
     <AddManufacturerFabricModal
       ref="fabricModal"
       :manuId="manu.id"
+      :existingFabrics="manu.manufacturerFabrics"
       @updated="updateInfo"
     />
   </div>

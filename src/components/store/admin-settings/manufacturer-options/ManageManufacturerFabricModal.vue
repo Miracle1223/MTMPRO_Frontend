@@ -11,15 +11,49 @@
       <v-card-text class="py-2">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-autocomplete
-            :items="fabricSources"
+            :items="sortedArray"
             item-text="name"
             item-value="id"
             label="Select fabric supplier"
             v-model="fabricSourceId"
             outlined
             @keydown.enter.prevent="handleEnter"
+            :search-input.sync="searchInput"
+            prepend-inner-icon="mdi-magnify"
+            :hide-no-data="!searchInput"
+            append-icon=""
             ref="fabricSourceInput"
+            :rules="[
+              () =>
+                !fabricSourceAlreadyExisting ||
+                'This manufacturer already has all forms loaded',
+            ]"
           >
+            <template v-slot:no-data>
+              <v-list dense class="py-0">
+                <v-list-item>
+                  <v-list-item-content>
+                    <v-list-item-title
+                      style="display: flex; align-items: center; gap: 16px"
+                    >
+                      <span>Fabric source not found</span>
+                      <span class="float-right">
+                        <a
+                          href="#"
+                          @click="
+                            openSupportSite('https://support.mtmpro.com/26')
+                          "
+                          >Request to add a fabric source</a
+                        >
+                        <v-icon size="16" color="grey" class="ml-1"
+                          >mdi-open-in-new</v-icon
+                        >
+                      </span>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+            </template>
           </v-autocomplete>
         </v-form>
       </v-card-text>
@@ -30,6 +64,7 @@
           depressed
           @click="selectFabricSource()"
           :loading="savingFabricSource"
+          :disabled="hasError || fabricSourceAlreadyExisting"
         >
           Save
         </v-btn>
@@ -49,6 +84,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import { openSupportSite } from "@/utils/supportSite.js";
 
 export default {
   props: {
@@ -56,6 +92,10 @@ export default {
     manuId: {
       type: Number,
       default: 0,
+    },
+    existingFabrics: {
+      type: Array,
+      default: () => [],
     },
   },
   data() {
@@ -65,12 +105,39 @@ export default {
       savingFabricSource: false,
       valid: false,
       fabricSourceId: 0,
+      searchInput: "",
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+    hasError() {
+      return !this.fabricSourceId;
+    },
+    sortedArray() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      let searchResult = [];
+      if (this.searchInput) {
+        searchResult = this.fabricSources.filter((f) =>
+          f.name.toLowerCase().includes(this.searchInput.toLowerCase())
+        );
+      }
+      return searchResult.slice(0, 4).sort(compare);
+    },
+    fabricSourceAlreadyExisting() {
+      return (
+        this.fabricSourceId &&
+        this.existingFabrics.some(
+          (el) => el.fabricSource.id == this.fabricSourceId
+        )
+      );
+    },
   },
   methods: {
+    openSupportSite,
     open() {
       this.dialog = true;
 
@@ -102,7 +169,7 @@ export default {
       this.savingFabricSource = false;
       this.fabricSources = [];
       this.fabricSourceId = 0;
-      this.unit = 0;
+      this.searchInput = "";
     },
     async selectFabricSource(enterKey = false) {
       if (
