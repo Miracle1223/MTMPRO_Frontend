@@ -7,7 +7,7 @@
             class="pl-5 notice-info notice-info-text d-flex flex-row"
           >
             <div>
-              <v-icon size="42" class="mt-1 mr-4">mdi-connection</v-icon>
+              <v-icon size="42" class="mt-1 mr-4">mdi-lan-pending</v-icon>
             </div>
             <div>
               <div class="font-weight-bold">
