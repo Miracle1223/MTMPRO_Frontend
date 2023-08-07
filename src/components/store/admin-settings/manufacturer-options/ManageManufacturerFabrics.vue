@@ -9,10 +9,6 @@
               Choose which types of fabrics can be ordered when creating
               garments for {{ manu.name }}.
             </p>
-            <!-- <p>
-              This will allow you to display only the fabric suppliers you need
-              for this manufacturer.
-            </p> -->
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
@@ -82,11 +78,11 @@
                           >
                         </template>
                         <span>
-                          You can select fabrics directly from the fabric
-                          suppliers' swatch books (e.g., Gladson). The
-                          manufacturer will order the fabric for you from the
-                          selected fabric supplier, so you do not need to
-                          generate a purchase order.
+                          The manufacturer will order the fabric for you from
+                          specific fabric suppliers, so you do not need to
+                          generate a purchase order. You can select fabrics
+                          directly from the fabric suppliers' swatch books
+                          (e.g., Gladson).
                         </span>
                       </v-tooltip>
                     </div>
@@ -94,46 +90,8 @@
                 </v-radio>
               </v-radio-group>
             </div>
-
-            <!-- <v-radio-group
-              dense
-              hide-details
-              class="pt-0 mt-2"
-              v-model="availableFabrics"
-              ><v-radio
-                :value="0"
-                label="Manufacturer Supplied and CMT Fabrics"
-                color="primary"
-              >
-              </v-radio>
-              <v-radio
-                :value="1"
-                label="Manufacturer Supplied Fabric Only"
-                color="primary"
-              >
-              </v-radio>
-              <v-radio :value="2" label="CMT Fabrics Only" color="primary">
-              </v-radio>
-            </v-radio-group> -->
-
-            <!-- <div class="mt-4 explainer" style="min-height: 58px">
-              <v-fade-transition mode="out-in">
-                <span v-if="availableFabrics === 0" :key="1">
-                  Show both manufacturer-supplied and CTM fabric suppliers.
-                </span>
-                <span v-if="availableFabrics === 1" :key="2">
-                  completely hide CMT fabric suppliers. Always display the
-                  fabric supplier as 'Manufacturer' on the finished PDF if no
-                  3rd party suppliers are added below.
-                </span>
-                <span v-else-if="availableFabrics === 2" :key="3">
-                  Completely hide manufacturer supplied fabrics, and display
-                  only CMT fabric suppliers when creating orders.
-                </span>
-              </v-fade-transition>
-            </div> -->
             <div class="mt-10">
-              <v-btn depressed @click="saveSettings()"> Save </v-btn>
+              <v-btn depressed @click="saveSettings()">Save</v-btn>
             </div>
           </v-card-text>
         </v-col>
@@ -144,18 +102,23 @@
           <v-col class="col-md-5">
             <v-card-title class="pb-2">Fabrics Suppliers</v-card-title>
             <v-card-text class="pt-0">
-              Add the fabric suppliers that the manufacturer can order for you.
+              Add the fabric suppliers that {{ manu.name }} can order for you.
             </v-card-text>
           </v-col>
           <v-col class="col-md-7">
             <v-card-text class="pb-10 overflow-card">
-              <v-list class="py-0" max-width="250">
+              <v-list
+                v-if="manu.manufacturerFabrics.length"
+                class="pt-0 pb-4"
+                max-width="250"
+                dense
+              >
                 <v-list-item
                   v-for="fab in manu.manufacturerFabrics"
                   :key="fab.id"
                   class="pl-0"
                 >
-                  <v-list-item-content class="d-flex flex-row"
+                  <v-list-item-content class="d-flex flex-row py-0"
                     ><div style="max-width: fit-content">
                       {{ fab.fabricSource.name }}
                     </div>
@@ -174,7 +137,7 @@
                   </v-list-item-content>
                 </v-list-item>
               </v-list>
-              <div class="mt-4">
+              <div class="mt-3">
                 <v-btn elevation="1" @click="handleShowSupplierModal"
                   ><v-icon size="17" left>mdi-plus</v-icon> Add Fabric Supplier
                 </v-btn>
@@ -381,7 +344,7 @@
                 </v-list-item-content>
               </v-list-item>
             </v-list>
-            <div class="mt-4">
+            <div class="mt-8">
               <v-btn depressed @click="saveSettings()"> Save </v-btn>
             </div>
           </v-card-text>

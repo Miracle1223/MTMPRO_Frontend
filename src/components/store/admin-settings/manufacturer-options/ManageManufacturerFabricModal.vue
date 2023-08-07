@@ -8,7 +8,7 @@
   >
     <v-card>
       <v-card-title>Add Fabric Supplier</v-card-title>
-      <v-card-text class="pt-0">
+      <v-card-text class="py-2">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-autocomplete
             :items="fabricSources"
