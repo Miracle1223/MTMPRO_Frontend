@@ -1053,7 +1053,7 @@ export default {
         if (
           vm.garment &&
           !vm.garment.hasCMTFabrics &&
-          !vm.garment.hasManufacturerFabrics
+          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
         ) {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
@@ -1305,7 +1305,7 @@ export default {
         if (
           vm.garment &&
           !vm.garment.hasCMTFabrics &&
-          !vm.garment.hasManufacturerFabrics
+          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
         ) {
           filteredBT = filteredBT.filter((el) => {
             return !(
