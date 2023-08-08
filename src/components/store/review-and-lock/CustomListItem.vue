@@ -157,7 +157,8 @@ export default {
         // }
         if (
           !this.garment.hasCMTFabrics &&
-          !this.garment.hasManufacturerFabrics
+          (!this.garment.hasManufacturerFabrics ||
+            this.garment.hasOwnFabric == 1)
         ) {
           items = items.filter((el) => {
             return !(
