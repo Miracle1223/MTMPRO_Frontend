@@ -26,7 +26,7 @@
             :rules="[
               () =>
                 !fabricSourceAlreadyExisting ||
-                'This manufacturer already has all forms loaded',
+                'This fabric supplier has already been added',
             ]"
           >
             <template v-slot:no-data>

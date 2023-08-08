@@ -106,7 +106,7 @@
             </v-card-text>
           </v-col>
           <v-col class="col-md-7">
-            <v-card-text class="pb-10 overflow-card">
+            <v-card-text>
               <v-list
                 v-if="manu.manufacturerFabrics.length"
                 class="pt-0 pb-4"
