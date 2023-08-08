@@ -2521,9 +2521,6 @@ export default {
           }
         }
       }
-      if (!bTemplate) {
-        await this.saveSecondFabricSourceInfo(payload);
-      }
       if (payload && payload.length) {
         if (payload[0].name) {
           let arrayData = [];
@@ -2563,6 +2560,9 @@ export default {
               payload.push(duplicateData[i]);
             }
           }
+        }
+        if (!bTemplate) {
+          await this.saveSecondFabricSourceInfo(payload);
         }
         vm.gtfsData = await vm.getGTFS();
         payload.map((mapel) => {
