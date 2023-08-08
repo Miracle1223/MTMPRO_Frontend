@@ -1794,12 +1794,14 @@ export default {
           obj["action_po"] = false;
           obj["submittedDate"] = el.submittedDate;
 
-          obj["is_stock_1"] = this.fabricSources.some(
-            (fs) => fs.isStockFabric && fs.id == el.fabric_source_id
-          );
-          obj["is_stock_2"] = this.fabricSources.some(
-            (fs) => fs.isStockFabric && fs.id == el.fabric_source_id2
-          );
+          // obj["is_stock_1"] = this.fabricSources.some(
+          //   (fs) => fs.isStockFabric && fs.id == el.fabric_source_id
+          // );
+          // obj["is_stock_2"] = this.fabricSources.some(
+          //   (fs) => fs.isStockFabric && fs.id == el.fabric_source_id2
+          // );
+          obj["is_stock_1"] = el.isStockFabric;
+          obj["is_stock_2"] = el.isStockFabric2;
           this.submitOrderData.push(obj);
         });
         this.submitOrderData.forEach((el) => {
@@ -1874,6 +1876,9 @@ export default {
           return 0;
         });
 
+        resp.data.forEach((el) => {
+          el.fabricSource.id += "#stock";
+        });
         this.manufacturerFabricSources = resp.data;
       } catch (error) {
         const obj = {
@@ -1891,6 +1896,7 @@ export default {
         resp.data.forEach((fs) => {
           if (fs.isStockFabric) {
             fs.name = "Manufacturer";
+            fs.id += "#stock";
           }
         });
         this.fabricSources = resp.data;

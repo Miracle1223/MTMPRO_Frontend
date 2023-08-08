@@ -46,7 +46,10 @@
         <span
           v-else-if="
             item.name === 'source' &&
+            item.selectedItem &&
             garment.hasManufacturerFabrics &&
+            ((garment.isStockFabric && !isSecond) ||
+              (garment.isStockFabric2 && isSecond)) &&
             garment.hasOwnFabric == 2
           "
         >
