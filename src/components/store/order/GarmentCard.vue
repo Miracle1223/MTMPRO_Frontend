@@ -1450,7 +1450,6 @@ export default {
           for (let mfs of manuFabricSources) {
             mfs.isStockFabric = true;
           }
-          const fsIds = manuFabricSources.map((el) => el.id);
           fabricSources = [...manuFabricSources, ...fabricSources];
           this.fabricSourcesForGarment = fabricSources;
         } else {
