@@ -266,7 +266,7 @@ a.back-link {
 // dense item height
 .v-list-item--dense,
 .v-list--dense .v-list-item {
-  min-height: 36px;
+  min-height: 36px !important;
   height: 36px;
 
   .v-list-item__icon {
