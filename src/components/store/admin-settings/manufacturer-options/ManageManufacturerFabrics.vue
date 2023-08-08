@@ -320,7 +320,13 @@
                       color="error"
                     ></v-checkbox> </v-slide-x-transition
                   ><v-slide-y-transition>
-                    <div v-if="fabLengthRequired && hasManufacturerFabrics">
+                    <div
+                      v-if="
+                        fabLengthRequired &&
+                        hasCMTFabrics &&
+                        hasManufacturerFabrics
+                      "
+                    >
                       <v-radio-group
                         dense
                         hide-details

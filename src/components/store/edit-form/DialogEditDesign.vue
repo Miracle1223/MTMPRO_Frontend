@@ -2155,6 +2155,7 @@ export default {
             obj["fieldId"] = element.id;
             obj["header"] = element.header;
             obj["name"] = element.name;
+            obj["type"] = element.type;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2217,6 +2218,7 @@ export default {
             obj["fieldId"] = element.id;
             obj["header"] = element.header;
             obj["name"] = element.name;
+            obj["type"] = element.type;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2279,6 +2281,7 @@ export default {
             obj["fieldId"] = element.id;
             obj["header"] = element.header;
             obj["name"] = element.name;
+            obj["type"] = element.type;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2756,17 +2759,21 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(
-          `/garment/fabric-source/${this.garment.id}`
+          `/garment/fabric-source/${vm.garment.id}`
         );
 
         const { first, second } = resp.data;
         if (first) {
-          this.fabric_unit = first.fabric_unit;
+          vm.fabric_unit = first.fabric_unit;
 
           if (vm.fields.garmentType) {
             vm.fields.garmentType.childFields.forEach((field) => {
               if (field.name == "source") {
-                field.selected = first.id;
+                if (first.isStockFabric) {
+                  field.selected = first.id + "#stock";
+                } else {
+                  field.selected = first.id;
+                }
                 field.selected_name = first.name;
                 return;
               }
@@ -2782,7 +2789,11 @@ export default {
             vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
               (field) => {
                 if (field.name == "source") {
-                  field.selected = first.id;
+                  if (first.isStockFabric) {
+                    field.selected = first.id + "#stock";
+                  } else {
+                    field.selected = first.id;
+                  }
                   field.selected_name = first.name;
                   return true;
                 }
@@ -2796,7 +2807,11 @@ export default {
         if (second) {
           this.fabric_unit2 = second.fabric_unit;
           this.secondFabric = true;
-          this.secondFabricObj.form[0].selected = second.id;
+          if (second.isStockFabric) {
+            this.secondFabricObj.form[0].selected = second.id + "#stock";
+          } else {
+            this.secondFabricObj.form[0].selected = second.id;
+          }
           this.secondFabricObj.form[0].selected_name = second.name;
           this.secondFabricObj.form[1].selected = second.fabric_collection;
           this.secondFabricObj.form[2].selected = second.fabric_number;
@@ -2820,9 +2835,17 @@ export default {
       fabricFields.forEach((el) => {
         el.garmentId = this.garment.id;
       });
+      let isStockFabric = false;
       let fabric_image = {
         imgUrl: "",
       };
+      fabricFields.some((el) => {
+        if (el.name === "source" && el.value && typeof el.value === "string") {
+          el.value = +el.value.split("#")[0];
+          isStockFabric = true;
+          return true;
+        }
+      });
 
       if (
         this.secondFabricObj.form[4].selected &&
@@ -2839,6 +2862,7 @@ export default {
         first: {
           status: this.garment.garmentStatus,
           data: fabricFields,
+          isStockFabric,
         },
         second: {
           fabric_source: this.secondFabricObj.form[0].selected,
@@ -2848,11 +2872,21 @@ export default {
           fabric_image: fabric_image.imgUrl,
           fabric_composition: this.secondFabricObj.form[5].selected,
           fabric_length: this.secondFabricObj.form[6].selected,
+          isStockFabric: false,
         },
       };
 
       if (!this.secondFabric || !this.secondFabricObj.form[0].selected) {
         payload.second = null;
+      }
+      if (
+        payload.second &&
+        payload.second.fabric_source &&
+        typeof payload.second.fabric_source === "string"
+      ) {
+        payload.second.fabric_source =
+          +payload.second.fabric_source.split("#")[0];
+        payload.second.isStockFabric = true;
       }
 
       try {
@@ -3075,6 +3109,7 @@ export default {
             }
             if (
               this.garment &&
+              this.garment.hasCMTFabrics &&
               this.garment.hasManufacturerFabrics &&
               fabLengthRequiredType == 0
             ) {

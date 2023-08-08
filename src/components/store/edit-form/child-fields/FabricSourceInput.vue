@@ -231,6 +231,9 @@ export default {
           return 0;
         });
 
+        resp.data.forEach((el) => {
+          el.fabricSource.id += "#stock";
+        });
         this.manufacturerFabricSources = resp.data;
       } catch (error) {
         const obj = {
@@ -245,6 +248,11 @@ export default {
         const resp = await this.$http.get(
           `/fabric-sources/select/${this.storeId}`
         );
+        resp.data.forEach((fs) => {
+          if (fs.isStockFabric) {
+            fs.id += "#stock";
+          }
+        });
         this.fabricSources = resp.data;
       } catch (error) {
         const obj = {
