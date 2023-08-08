@@ -182,7 +182,9 @@
                 <v-list-item-content
                   v-if="
                     f.name === 'source' &&
+                    f.value &&
                     garment.hasManufacturerFabrics &&
+                    garment.isStockFabric &&
                     garment.hasOwnFabric == 2
                   "
                   class="field-value"
@@ -235,7 +237,9 @@
                 <v-list-item-content
                   v-if="
                     f.name === 'source' &&
+                    f.value &&
                     garment.hasManufacturerFabrics &&
+                    garment.isStockFabric2 &&
                     garment.hasOwnFabric == 2
                   "
                   class="field-value"

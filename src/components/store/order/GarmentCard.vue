@@ -629,11 +629,7 @@
                         tabindex="5"
                         v-model="fabric.fabric_composition"
                       ></v-text-field>
-                      <div
-                        class="d-flex align-end"
-                        v-show="fabric.fabric_source != ''"
-                        v-if="hasLengthField"
-                      >
+                      <div v-if="hasLengthField" class="d-flex align-end">
                         <v-text-field
                           :label="fabLengthLabel1"
                           hide-details
@@ -789,11 +785,7 @@
                         tabindex="14"
                         v-model="fabric2.fabric_composition"
                       ></v-text-field>
-                      <div
-                        class="d-flex align-end"
-                        v-show="fabric.fabric_source != ''"
-                        v-if="hasLengthField"
-                      >
+                      <div v-if="hasLengthField" class="d-flex align-end">
                         <v-text-field
                           :label="fabLengthLabel2"
                           hide-details
@@ -1222,7 +1214,7 @@
       :fields="fields"
       :customerName="customerName"
       :templates="templates"
-      :fabricSources="fabricSources"
+      :fabricSources="fabricSourcesForGarment"
       @close="close"
       ref="editDesign"
     />
@@ -1459,7 +1451,6 @@ export default {
             mfs.isStockFabric = true;
           }
           const fsIds = manuFabricSources.map((el) => el.id);
-          fabricSources = fabricSources.filter((el) => !fsIds.includes(el.id));
           fabricSources = [...manuFabricSources, ...fabricSources];
           this.fabricSourcesForGarment = fabricSources;
         } else {
@@ -1766,7 +1757,6 @@ export default {
     },
     hasFabLengthRequired1() {
       const fabricFieldOption = this.garment.fabricFieldOption;
-      const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
       if (!fabricFieldOption) {
         return false;
       }
@@ -1776,8 +1766,13 @@ export default {
       if (!fabricFieldOption.fabLengthRequired) {
         return false;
       }
-      if (this.garment.hasManufacturerFabrics && fabLengthRequiredType == 0) {
-        const fs = this.fabricSources.find(
+      const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+      if (
+        this.garment.hasManufacturerFabrics &&
+        this.garment.hasCMTFabrics &&
+        fabLengthRequiredType == 0
+      ) {
+        const fs = this.fabricSourcesForGarment.find(
           (el) => el.id === this.fabric.fabric_source
         );
         if (fs && fs.isStockFabric) {
@@ -1791,7 +1786,6 @@ export default {
     },
     hasFabLengthRequired2() {
       const fabricFieldOption = this.garment.fabricFieldOption;
-      const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
       if (!fabricFieldOption) {
         return false;
       }
@@ -1801,8 +1795,13 @@ export default {
       if (!fabricFieldOption.fabLengthRequired) {
         return false;
       }
-      if (this.garment.hasManufacturerFabrics && fabLengthRequiredType == 0) {
-        const fs = this.fabricSources.find(
+      const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+      if (
+        this.garment.hasManufacturerFabrics &&
+        this.garment.hasCMTFabrics &&
+        fabLengthRequiredType == 0
+      ) {
+        const fs = this.fabricSourcesForGarment.find(
           (el) => el.id === this.fabric2.fabric_source
         );
         if (fs && fs.isStockFabric) {
@@ -1999,14 +1998,21 @@ export default {
     },
 
     async updateFabricInfo() {
+      let isStockFabric = false;
+      if (typeof this.fabric.fabric_source === "string") {
+        isStockFabric = (this.fabric.fabric_source || "").includes("#stock");
+      }
       const payload = {
         first: {
           status: this.garment.garmentStatus,
+          isStockFabric,
           data: [
             {
               garmentId: this.garment.id,
               name: "source",
-              value: this.fabric.fabric_source,
+              value: isStockFabric
+                ? +this.fabric.fabric_source.split("#")[0]
+                : this.fabric.fabric_source,
             },
             {
               garmentId: this.garment.id,
@@ -2039,7 +2045,18 @@ export default {
       };
 
       if (this.secondFabric && this.fabric2.fabric_source) {
-        payload.second = this.fabric2;
+        payload.second = { ...this.fabric2 };
+        if (typeof this.fabric2.fabric_source === "string") {
+          payload.second.isStockFabric = (
+            this.fabric2.fabric_source || ""
+          ).includes("#stock");
+          if (payload.second.isStockFabric) {
+            payload.second.fabric_source =
+              +this.fabric2.fabric_source.split("#")[0];
+          }
+        } else {
+          payload.second.isStockFabric = false;
+        }
       }
       try {
         await this.$http.post(
@@ -3135,7 +3152,11 @@ export default {
         const { first, second } = resp.data;
 
         if (first) {
-          this.fabric.fabric_source = first.id;
+          if (first.isStockFabric) {
+            this.fabric.fabric_source = first.id + "#stock";
+          } else {
+            this.fabric.fabric_source = first.id;
+          }
           this.fabric.fabric_unit = first.fabric_unit;
           this.fabric.fabric_target_unit = first.fabric_target_unit;
           this.fabric.isStockFabric = first.isStockFabric;
@@ -3145,7 +3166,11 @@ export default {
         }
 
         if (second) {
-          this.fabric2.fabric_source = second.id;
+          if (second.isStockFabric) {
+            this.fabric2.fabric_source = second.id + "#stock";
+          } else {
+            this.fabric2.fabric_source = second.id;
+          }
           this.fabric2.fabric_unit = second.fabric_unit;
           this.fabric2.fabric_image = second.fabric_image;
           this.fabric2.fabric_collection = second.fabric_collection;
@@ -3178,7 +3203,7 @@ export default {
       }
     },
     handleFabricSourceChange() {
-      let fabricSource = this.fabricSources.find(
+      let fabricSource = this.fabricSourcesForGarment.find(
         (fs) => fs.id == this.fabric.fabric_source
       );
       if (fabricSource) {
@@ -3194,7 +3219,7 @@ export default {
       }
     },
     handleFabricSourceChange2() {
-      let fabricSource = this.fabricSources.find(
+      let fabricSource = this.fabricSourcesForGarment.find(
         (fs) => fs.id == this.fabric2.fabric_source
       );
       if (fabricSource) {
