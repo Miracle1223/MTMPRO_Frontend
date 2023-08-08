@@ -14,7 +14,7 @@
           Select garments in the sequence that you would like them to be
           displayed when entering measurements.</v-card-text
         >
-        <v-card-text class="scrollable pt-0">
+        <v-card-text class="scrollable pt-0 custom-scroll">
           <v-data-table
             class="action-icon"
             :headers="headers"
