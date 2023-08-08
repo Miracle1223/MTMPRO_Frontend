@@ -582,7 +582,7 @@
             />
           </div>
         </v-card-text>
-        <v-card-text class="pt-0 pb-3 d-flex flex-wrap" style="gap: 8px">
+        <!-- <v-card-text class="pt-0 pb-3 d-flex flex-wrap" style="gap: 8px">
           <v-chip
             dark
             small
@@ -607,7 +607,7 @@
           >
             {{ status.name }} {{ status.count }}
           </v-chip>
-        </v-card-text>
+        </v-card-text> -->
         <v-card-text class="pa-0">
           <v-data-table
             flat
