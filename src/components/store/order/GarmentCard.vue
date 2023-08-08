@@ -2310,7 +2310,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.loadingEDModal = false;
-      vm.styleLoading = false;
+      setTimeout(() => {
+        vm.styleLoading = false;
+      }, 1000);
     },
     close() {
       this.$emit("closeEditDesign");
@@ -2962,7 +2964,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      vm.measureLoading = false;
+      setTimeout(() => {
+        vm.measureLoading = false;
+      }, 1000);
     },
     async viewForm(param) {
       await this.fetchFabricSourceInfo();
