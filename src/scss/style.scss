@@ -128,8 +128,8 @@ html {
 //HOVER LINK CLASS FOR EXCEPTIONS
 .v-card__text a:not(.v-tab):not(.v-btn),
 .v-data-table a:not(.v-btn) {
-  text-decoration: none;
-  border-color: var(--v-link-base);
+  text-decoration: none !important;
+  border-color: inherit !important;
   transition: all 0.3s ease;
   cursor: pointer;
 
@@ -139,7 +139,7 @@ html {
 
   &:hover {
     border-bottom: 1px solid;
-    border-color: var(--v-link-darken4);
+
   }
 }
 
@@ -247,7 +247,7 @@ a.back-link {
 .v-list--dense .v-list-item .v-list-item__title,
 .v-list-item--dense .v-list-item__subtitle,
 .v-list-item--dense .v-list-item__title {
-  font-size: 0.8125rem !important;
+  font-size: 0.875rem !important;
   font-weight: 400 !important;
 }
 
@@ -265,7 +265,7 @@ a.back-link {
 
 // dense item height
 .v-list-item--dense,
-.v-list--dense .v-list-item {
+.v-list.v-list--dense .v-list-item {
   min-height: 36px;
   height: 36px;
 
@@ -308,11 +308,19 @@ a.back-link {
 
 // Hover card outline
 
-.hover-card-outline {
-  transition: border 0 !important;
+.hover-card-border {
+  transition: border 0 none !important;
 
   &:hover {
     border: 1px solid rgba(0, 0, 0, .36) !important;
+  }
+}
+
+.hover-card-outline {
+  transition: all 0 none !important;
+
+  &:hover {
+    outline: 1px solid rgba(0, 0, 0, .36) !important;
   }
 }
 
@@ -537,9 +545,9 @@ nav.v-navigation-drawer {
   text-decoration: none;
 }
 
-// Expansion Panels
+// asion Panels
 .v-expansion-panel-header {
-  font-size: 0.9rem;
+  font-size: 0.9rem !important;
 
   &:not(.v-expansion-panel-header--active):hover {
     background: $hover-row-background-color;
@@ -1080,7 +1088,7 @@ nav.v-navigation-drawer {
 // in-line format for dropdown, orderDetail class inline
 .v-text-field.inline-select {
 
-  margin-top: -1px;
+  // margin-top: -1px;
   border-radius: 0;
 
   * {

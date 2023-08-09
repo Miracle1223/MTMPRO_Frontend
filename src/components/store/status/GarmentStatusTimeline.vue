@@ -196,10 +196,7 @@
                       depressed
                       small
                       class="mb-3"
-                      @click="
-                        workflowStatus.textFocusStatus = false;
-                        noteChanged = true;
-                      "
+                      @click="saveNote(workflowStatus)"
                       >Save</v-btn
                     >
                     <v-btn
@@ -256,13 +253,13 @@
         ref="deleteModal"
         @remove="removeStatus"
       ></dialog-delete-status>
-      <submit-prompt-modal
+      <!-- <submit-prompt-modal
         ref="submitPromptModal"
         @lock-confirm="
           lockGarment(garmentId);
           saveCard();
         "
-      ></submit-prompt-modal>
+      ></submit-prompt-modal> -->
     </div>
   </v-navigation-drawer>
 </template>
@@ -297,14 +294,14 @@ import {
   History,
 } from "tiptap-vuetify";
 import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
-import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
+// import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 
 export default {
   props: ["lockGarment"],
   components: {
     TiptapVuetify,
     DialogDeleteStatus,
-    SubmitPromptModal,
+    // SubmitPromptModal,
   },
   created() {
     //    this.fetchAllWorkflowStatuses();
@@ -317,7 +314,6 @@ export default {
       textFocusComment: false,
       // noteAdded: false,
       isOpen: false,
-      noteChanged: false,
       customerName: "",
       garmentType: "",
       fabricImage: "",
@@ -344,7 +340,6 @@ export default {
       importantStatuses,
       lastHistoryId: null,
       garmentStatus: "",
-      isDeleted: false,
     };
   },
   mounted() {
@@ -402,109 +397,65 @@ export default {
         editor.focus();
       });
     },
-    selectUpdateStatus() {
-      var scrollContainer = this.$el.querySelector(
-        ".v-navigation-drawer__content"
-      );
-      this.selectStatus = !this.selectStatus;
-      scrollContainer.scrollTop = 0;
-    },
-    addCard(statusWorkflow, statusColor, statusIcon) {
-      setTimeout(() => {
-        this.workflowStatuses.unshift({
-          statusWorkflow: statusWorkflow,
-          note: "",
-          historyId: 0,
-          statusColor: statusColor,
-          createdBy: this.createdBy,
-          submittedUser: this.submittedUser,
-          statusIcon: statusIcon,
-          noteAdded: false,
-          textFocusStatus: false,
-          createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
-          daysPassed: diffDate(new Date()),
-          originalDate: new Date(),
-          isManualAction: true,
-          transitionKey:
-            moment(String(new Date())).format("M/D/YY h:mma") +
-            `-${this.workflowStatuses.length + 1}`,
-        });
-      }, 300);
-    },
+    // selectUpdateStatus() {
+    //   var scrollContainer = this.$el.querySelector(
+    //     ".v-navigation-drawer__content"
+    //   );
+    //   this.selectStatus = !this.selectStatus;
+    //   scrollContainer.scrollTop = 0;
+    // },
+    // addCard(statusWorkflow, statusColor, statusIcon) {
+    //   setTimeout(() => {
+    //     this.workflowStatuses.unshift({
+    //       statusWorkflow: statusWorkflow,
+    //       note: "",
+    //       historyId: 0,
+    //       statusColor: statusColor,
+    //       createdBy: this.createdBy,
+    //       submittedUser: this.submittedUser,
+    //       statusIcon: statusIcon,
+    //       noteAdded: false,
+    //       textFocusStatus: false,
+    //       createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
+    //       daysPassed: diffDate(new Date()),
+    //       originalDate: new Date(),
+    //       isManualAction: true,
+    //       transitionKey:
+    //         moment(String(new Date())).format("M/D/YY h:mma") +
+    //         `-${this.workflowStatuses.length + 1}`,
+    //     });
+    //   }, 300);
+    // },
     handleClickDone() {
-      if (!this.workflowStatuses.length) {
-        this.isOpen = false;
-        return;
-      }
-      const lastStatus = this.workflowStatuses[0];
-      if (this.isDeleted || this.noteChanged) {
-        this.saveCard();
-      } else {
-        this.isOpen = false;
-      }
+      this.isOpen = false;
     },
-    async saveCard() {
-      if (!this.workflowStatuses.length) {
-        return;
-      }
-
-      const payload = [];
-
-      for (let i = this.workflowStatuses.length - 1; i >= 0; i--) {
-        const statusWorkflow = this.workflowStatuses[i];
-        payload.push({
-          note: statusWorkflow.note,
-          createdBy: statusWorkflow.createdBy,
-          submittedUser: statusWorkflow.submittedUser,
-          historyId: statusWorkflow.historyId,
-          statusWorkflow: statusWorkflow.statusWorkflow,
-          originalDate: statusWorkflow.originalDate.toISOString(),
-          isManufacturer: false,
-        });
-      }
-
+    async saveNote(workflowStatus) {
+      const vm = this;
+      workflowStatus.textFocusStatus = false;
       try {
-        if (payload.length) {
-          await this.$http.post(
-            "/garment/garmentworkflowhistory/" + parseInt(this.garmentId),
-            { statuses: payload }
-          );
+        await vm.$http.put(
+          `/garment/garmentworkflowhistory/note/${workflowStatus.historyId}`,
+          { note: workflowStatus.note }
+        );
 
-          this.lastStatusWorkflow =
-            this.workflowStatuses.length > 0
-              ? this.workflowStatuses[0].statusWorkflow
-              : "New";
-          if (
-            this.workflowStatuses.length == 0 ||
-            !this.workflowStatuses[0].isManufacturer
-          ) {
-            await this.$http.put(
-              "/garment/garmentworkflow/" +
-                this.lastStatusWorkflow +
-                "/" +
-                parseInt(this.garmentId)
-            );
-          }
-          // const obj = {
-          //   message: "Workflow history updated",
-          //   color: "info",
-          // };
-          // this.$root.openSnackbar(obj);
-        }
+        const obj = {
+          message: "Note saved",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
 
-      this.isOpen = false;
-      this.$emit("fetch-data", this.garmentId);
+      vm.$emit("fetch-data", this.garmentId);
     },
     async fetchAllWorkflowStatuses(garmentId) {
       const vm = this;
-      this.workflowStatuses = [];
+      vm.workflowStatuses = [];
       vm.garmentId = garmentId;
       try {
         const resp = await vm.$http.get(
@@ -607,8 +558,6 @@ export default {
       this.manufacturer = manufacturer;
       this.lastStatusWorkflow = "";
       this.garmentStatus = garmentStatus;
-      this.isDeleted = false;
-      this.noteChanged = false;
       this.fetchAllWorkflowStatuses(garmentId);
     },
     closeModal() {},
@@ -644,7 +593,6 @@ export default {
         if (deleted.historyId) {
           this.deleteWorkflowStatus(deleted.historyId);
         }
-        this.isDeleted = true;
       }
 
       this.$refs.deleteModal.cancel();

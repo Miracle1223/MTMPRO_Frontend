@@ -393,7 +393,7 @@
                           : $vuetify.breakpoint.sm
                           ? 'ml-0'
                           : '') && !isFocused
-                          ? 'hover-card-outline'
+                          ? 'hover-card-border'
                           : ''
                       "
                       class="notes d-none"
@@ -470,7 +470,7 @@
                           outlined
                           width="110"
                           height="120"
-                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
+                          class="hover-card-border d-flex justify-center align-center overflow-hidden"
                         >
                           <img
                             v-show="imgFile1"
@@ -488,7 +488,7 @@
                           outlined
                           width="110"
                           height="120"
-                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
+                          class="hover-card-border d-flex justify-center align-center overflow-hidden"
                         >
                           <img
                             v-show="imgFile2"
@@ -506,7 +506,7 @@
                           outlined
                           width="110"
                           height="120"
-                          class="hover-card-outline d-flex justify-center align-center overflow-hidden"
+                          class="hover-card-border d-flex justify-center align-center overflow-hidden"
                         >
                           <img
                             v-show="imgFile3"

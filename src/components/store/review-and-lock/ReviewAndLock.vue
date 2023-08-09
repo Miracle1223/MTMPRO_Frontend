@@ -261,7 +261,7 @@
                             :isFabricFields="true"
                             :fabric="fabric"
                             :fabric2="fabric2"
-                            ref="fabricInfo"
+                            ref="fabricInfo1"
                           />
                         </v-list>
                       </v-col>
@@ -314,7 +314,7 @@
                             :isSecond="true"
                             :fabric="fabric"
                             :fabric2="fabric2"
-                            ref="fabricInfo"
+                            ref="fabricInfo2"
                           />
                         </v-list>
                       </v-col>
@@ -583,7 +583,7 @@ export default {
     };
   },
   mounted() {
-    this.secondFabricObj.form.splice(3, 1);
+    this.secondFabricObj.form.splice(4, 1);
   },
   computed: {
     //computed property to construct new structure UI for composite garments merging 2 arrays
@@ -684,6 +684,34 @@ export default {
         return this.garment.form.isDisplayPostureField;
       }
     },
+    hasCollectionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCollection;
+    },
+    hasDescriptionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabDesc;
+    },
+    hasCompositionField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabComposition;
+    },
+    hasLengthField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabLength;
+    },
   },
   methods: {
     //Expand Image
@@ -780,11 +808,17 @@ export default {
       this.fabricRotate2 = null;
 
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
-      this.secondFabricObj.form.splice(3, 1);
+      this.secondFabricObj.form.splice(4, 1);
       this.lastLockedMeasurementFields = [];
       this.manufacturerData = null;
 
-      this.getUserOption();
+      // if (this.$refs.fabricInfo) {
+      //   this.$refs.fabricInfo.updateFabricInfo();
+      // } else if (this.$refs.fabricInfo1) {
+      //   this.$refs.fabricInfo1.updateFabricInfo();
+      //   this.$refs.fabricInfo2.updateFabricInfo();
+      // }
+      await this.getUserOption();
       this.fetchLastMeasurement();
       if (this.storeId && this.garment.form && this.garment.form.manufacturer) {
         await this.getManufacturerData(this.garment.form.manufacturer.id);
@@ -796,15 +830,13 @@ export default {
       } else {
         this.setItemGI();
         this.setItemMeasurementBasicInfo();
-        this.setUserGeneratedFormFields();
-        this.setBackBookendMeasurements();
+        await this.setUserGeneratedFormFields();
+        await this.setBackBookendMeasurements();
         this.setBackBookendDesign();
-        this.setFabricAndButton();
+        await this.setFabricAndButton();
       }
       this.dialog = true;
-      if (this.$refs.fabricInfo) {
-        this.$refs.fabricInfo.updateFabricInfo();
-      }
+      // this.updateFabricFields();
       this.$nextTick(() => {
         this.$refs.scrolldiv.scrollTop = 0;
         this.$refs.scrolldiv.focus();
@@ -2084,6 +2116,48 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    updateFabricFields() {
+      if (!this.hasCollectionField) {
+        this.fabricAndButton.childField =
+          this.fabricAndButton.childField.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "collection" &&
+              el.header.includes("fabric")
+            );
+          });
+      }
+      if (!this.hasDescriptionField) {
+        this.fabricAndButton.childField =
+          this.fabricAndButton.childField.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "description" &&
+              el.header.includes("fabric")
+            );
+          });
+      }
+      if (!this.hasCompositionField) {
+        this.fabricAndButton.childField =
+          this.fabricAndButton.childField.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "composition" &&
+              el.header.includes("fabric")
+            );
+          });
+      }
+      if (!this.hasLengthField) {
+        this.fabricAndButton.childField =
+          this.fabricAndButton.childField.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "fabric length" &&
+              el.header.includes("fabric")
+            );
+          });
       }
     },
   },

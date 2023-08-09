@@ -85,7 +85,7 @@
               @click="manageSupplier(item)"
             >
               <v-icon size="13" left>mdi-cog</v-icon>
-              Manage
+              Settings
             </v-btn>
             <v-btn
               small

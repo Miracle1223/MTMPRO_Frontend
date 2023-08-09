@@ -10,7 +10,6 @@
           class="px-0 py-0"
           dark
           :color="status.color"
-          :disabled="isManufacturer && status.name == 'New'"
           :class="status.name == 'Issue' ? 'mt-4' : ''"
         >
           <v-list-item-content>

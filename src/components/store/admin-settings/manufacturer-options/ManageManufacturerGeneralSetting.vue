@@ -57,7 +57,23 @@
     <!-- Garment Numbers -->
     <v-row class="pt-5 pb-7">
       <v-col class="col-md-5">
-        <v-card-title class="pb-2">Automatic Garment Numbers</v-card-title>
+        <v-card-title class="pb-2">Automatic Garment Numbers </v-card-title>
+        <!-- v-if below div if mfr has portal -->
+        <!-- <div class="mt-n1 mb-4 ml-6">
+          <v-tooltip bottom max-width="250">
+            <template v-slot:activator="{ on }">
+              <v-chip v-on="on" label class="notice-info notice-info-text"
+                ><v-icon size="15" class="mr-2" style="margin-top: -1px"
+                  >mdi-factory</v-icon
+                >Manufacturer Controlled</v-chip
+              ></template
+            >
+            <span
+              >{{ manu.name }} has control of this setting. Controlled settings
+              are disabled (grey).</span
+            >
+          </v-tooltip>
+        </div> -->
         <v-card-text class="pt-0">
           Automatically generates a unique garment number for each new garment.
           Garment numbers can be edited even after they are automatically
@@ -67,6 +83,7 @@
       </v-col>
       <v-col class="col-md-7">
         <v-card-text class="pb-10">
+          <!-- show disabled and always true if mfr has portal -->
           <v-switch
             dense
             inset
@@ -93,6 +110,7 @@
       <v-col class="col-md-7">
         <v-card-text class="pb-10">
           <div class="d-flex align-center">
+            <!-- make text field disabled if portal, and show content from AcctDetail in mfr portal. -->
             <v-text-field
               v-if="manufacturer.isAutomatic"
               style="max-width: 250px"
@@ -108,10 +126,10 @@
               outlined
               style="max-width: 250px"
               hide-details
-              disabled
               placeholder="ABC"
             >
             </v-text-field>
+            <!-- Hide save button if mfr has portal -->
             <v-btn depressed class="primary--text ml-3" @click="updatePrefix">
               Save
             </v-btn>

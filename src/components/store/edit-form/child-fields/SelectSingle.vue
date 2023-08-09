@@ -25,7 +25,7 @@
             @click="select(index)"
             flat
             style="border: 1px solid transparent"
-            class="hover-card-outline"
+            class="hover-card-border"
             :class="{ 'gallery-selected': index === settings }"
             :ripple="false"
           >

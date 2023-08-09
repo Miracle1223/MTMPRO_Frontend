@@ -92,7 +92,12 @@
                       >{{ status.icon }}</v-icon
                     >
 
-                    {{ status.name | status }}
+                    <span v-if="status.name.toLowerCase() === 'new'">
+                      New
+                    </span>
+                    <span v-else>
+                      {{ status.name | status }}
+                    </span>
                   </v-chip>
                 </v-list-item-content>
               </v-list-item>
@@ -163,7 +168,12 @@
                 class="status-card"
               >
                 <v-card-text class="white--text py-2 align-center d-flex">
-                  <div>{{ workflowStatus.statusWorkflow | status }}</div>
+                  <div
+                    v-if="workflowStatus.statusWorkflow.toLowerCase() === 'new'"
+                  >
+                    New
+                  </div>
+                  <div v-else>{{ workflowStatus.statusWorkflow | status }}</div>
                   <v-spacer></v-spacer>
 
                   <div class="d-inline" v-if="workflowStatus.daysPassed != -1">
@@ -246,13 +256,6 @@
         ref="deleteModal"
         @remove="removeStatus"
       ></dialog-delete-status>
-      <submit-prompt-modal
-        ref="submitPromptModal"
-        @lock-confirm="
-          lockGarment(garmentId);
-          saveCard();
-        "
-      ></submit-prompt-modal>
     </div>
   </v-navigation-drawer>
 </template>
@@ -278,14 +281,12 @@ import {
   History,
 } from "tiptap-vuetify";
 import DialogDeleteStatus from "@/components/store/DialogDeleteStatus.vue";
-import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 
 export default {
   props: ["lockGarment"],
   components: {
     TiptapVuetify,
     DialogDeleteStatus,
-    SubmitPromptModal,
   },
   created() {
     //    this.fetchAllWorkflowStatuses();
@@ -386,64 +387,7 @@ export default {
       }, 300);
     },
     handleClickDone() {
-      if (!this.workflowStatuses.length) {
-        return;
-      }
-      this.saveCard();
-    },
-    async saveCard() {
-      if (!this.workflowStatuses.length) {
-        return;
-      }
-
-      const payload = [];
-
-      for (let i = this.workflowStatuses.length - 1; i >= 0; i--) {
-        const statusWorkflow = this.workflowStatuses[i];
-        payload.push({
-          note: statusWorkflow.note,
-          createdBy: statusWorkflow.createdBy,
-          submittedUser: statusWorkflow.submittedUser,
-          historyId: statusWorkflow.historyId,
-          statusWorkflow: statusWorkflow.statusWorkflow,
-          originalDate: statusWorkflow.originalDate.toISOString(),
-          isManufacturer: statusWorkflow.isManufacturer,
-        });
-      }
-
-      try {
-        if (payload.length) {
-          await this.$http.post(
-            "/garment/garmentworkflowhistory/" + parseInt(this.garmentId),
-            { statuses: payload }
-          );
-
-          this.lastStatusWorkflow =
-            this.workflowStatuses.length > 0
-              ? this.workflowStatuses[0].statusWorkflow
-              : "New";
-          await this.$http.put(
-            "/garment/garmentworkflow/" +
-              this.lastStatusWorkflow +
-              "/" +
-              parseInt(this.garmentId)
-          );
-          const obj = {
-            message: "Status updated",
-            color: "info",
-          };
-          this.$root.openSnackbar(obj);
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-
       this.isOpen = false;
-      this.$emit("fetch-data", this.garmentId);
     },
     async fetchAllWorkflowStatuses(garmentId) {
       const vm = this;
@@ -537,7 +481,6 @@ export default {
       this.garmentStatus = garmentStatus;
       this.fetchAllWorkflowStatuses(garmentId);
     },
-    closeModal() {},
     // addNote(note) {
     //   this.noteAdded = true;
     //   this.textFocusStatus = true;
