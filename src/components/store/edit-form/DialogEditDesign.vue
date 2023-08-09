@@ -605,6 +605,17 @@
                   >
                     <v-fade-transition hide-on-leave>
                       <div
+                        v-if="
+                          selectedChildElement.header === 'fabric' ||
+                          selectedChildElement.header === 'fabric 2'
+                        "
+                        class="text-capitalize"
+                        :key="selectedChildElement.name"
+                      >
+                        {{ selectedChildElement.name | updateFabricName }}
+                      </div>
+                      <div
+                        v-else
                         class="text-capitalize"
                         :key="selectedChildElement.name"
                       >
@@ -759,6 +770,7 @@
                     :isMobile="isMobile"
                     :isIos="isIos"
                     :measurementUnit="measurementUnit"
+                    :garment="garment"
                   />
                 </v-fade-transition>
               </v-card-text>
@@ -875,6 +887,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    fabricSources: {
+      type: Array,
+      default: () => [],
+    },
   },
   components: {
     EditDesignAlterationField,
@@ -930,6 +946,7 @@ export default {
       dataChanged: false,
       fabricDataChanged: false,
       manufacturerData: null,
+      firstFabric: null,
     };
   },
   watch: {
@@ -1012,6 +1029,8 @@ export default {
     childFields() {
       this.refreshRequired;
       const vm = this;
+      const secondFabricForm = [...vm.secondFabricObj.form];
+      secondFabricForm.sort((a, b) => a.sortOrder - b.sortOrder);
       if (
         (vm.garment &&
           Object.keys(vm.garment).length &&
@@ -1025,11 +1044,62 @@ export default {
         if (vm.secondFabric) {
           singleGarmentFields = [
             ...vm.fields.garmentType.childFields,
-            ...vm.secondFabricObj.form,
+            ...secondFabricForm,
           ];
         } else {
           singleGarmentFields = [...vm.fields.garmentType.childFields];
         }
+        // in case of manufacturer supplier only
+        if (
+          vm.garment &&
+          !vm.garment.hasCMTFabrics &&
+          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
+        ) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "source" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!vm.hasCollectionField) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "collection" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!vm.hasDescriptionField) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "description" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!vm.hasCompositionField) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "composition" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!vm.hasLengthField) {
+          singleGarmentFields = singleGarmentFields.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "fabric length" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        vm.checkFabricRequiredFields(singleGarmentFields);
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
           singleGarmentFields.forEach((field) => {
@@ -1206,11 +1276,11 @@ export default {
           }
         });
 
-        aoutput.forEach((item) => {
-          if (item.header == "fabric" || item.header == "fabric 2") {
-            this.swapOrder(item.form);
-          }
-        });
+        // aoutput.forEach((item) => {
+        //   if (item.header == "fabric" || item.header == "fabric 2") {
+        //     this.swapOrder(item.form);
+        //   }
+        // });
         vm.tcounter = tcounter;
         return aoutput;
       } else if (
@@ -1227,13 +1297,61 @@ export default {
         let tcounter = 0;
         let filteredBT = null;
         if (vm.secondFabric) {
-          filteredBT = [
-            ...garmentTypeData[0].childFields,
-            ...vm.secondFabricObj.form,
-          ];
+          filteredBT = [...garmentTypeData[0].childFields, ...secondFabricForm];
         } else {
           filteredBT = [...garmentTypeData[0].childFields];
         }
+        // in case of manufacturer supplier only
+        if (
+          vm.garment &&
+          !vm.garment.hasCMTFabrics &&
+          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
+        ) {
+          filteredBT = filteredBT.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "source" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!vm.hasCollectionField) {
+          filteredBT = filteredBT.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "collection" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!vm.hasDescriptionField) {
+          filteredBT = filteredBT.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "description" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!vm.hasCompositionField) {
+          filteredBT = filteredBT.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "composition" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        if (!vm.hasLengthField) {
+          filteredBT = filteredBT.filter((el) => {
+            return !(
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "fabric length" &&
+              el.header.includes("fabric")
+            );
+          });
+        }
+        vm.checkFabricRequiredFields(filteredBT);
         filteredBT = filteredBT.filter(
           (el) =>
             el.type === "BOOKEND_DESIGN_TOP" &&
@@ -1480,11 +1598,11 @@ export default {
           }
         });
 
-        aoutput.forEach((item) => {
-          if (item.header == "fabric" || item.header == "fabric 2") {
-            this.swapOrder(item.form);
-          }
-        });
+        // aoutput.forEach((item) => {
+        //   if (item.header == "fabric" || item.header == "fabric 2") {
+        //     this.swapOrder(item.form);
+        //   }
+        // });
         vm.tcounter = tcounter;
         return aoutput;
       } else {
@@ -1511,6 +1629,106 @@ export default {
       }
       return this.manufacturerData.unit;
     },
+    hasCollectionField() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCollection;
+    },
+    hasDescriptionField() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabDesc;
+    },
+    hasCompositionField() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabComposition;
+    },
+    hasLengthField() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return true;
+      }
+      return fabricFieldOption && fabricFieldOption.fabLength;
+    },
+    hasFabSupplierRequired() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabSupplierRequired;
+    },
+    hasFabCollectionRequired() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCollectionRequired;
+    },
+    hasFabNumberRequired() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabNumberRequired;
+    },
+    hasFabDescRequired() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabDescRequired;
+    },
+    hasFabCompositionRequired() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabCompositionRequired;
+    },
+    hasFabLengthRequired() {
+      if (!this.garment) {
+        return false;
+      }
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
+      }
+      return fabricFieldOption && fabricFieldOption.fabLengthRequired;
+    },
   },
 
   methods: {
@@ -1529,7 +1747,10 @@ export default {
       });
       this.setComponent();
       if (index < this.tcounter - 1) {
-        if (this.$refs[`scroll-to-${index}`]) {
+        if (
+          this.$refs[`scroll-to-${index}`] &&
+          this.$refs[`scroll-to-${index}`][0]
+        ) {
           this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
             // container: ".scrollbox",
             container: this.$refs.scrollbox,
@@ -1588,6 +1809,7 @@ export default {
       this.templateGarmentName = null;
       this.showManuCode = true;
       this.manufacturerData = null;
+      this.firstFabric = null;
       if (this.storeId) {
         await this.fetchFabricSourceInfo();
       }
@@ -1661,11 +1883,11 @@ export default {
     },
     setDefault() {
       this.item = 0;
-      // this.selectedChildElement = null;
-      // if (this.childFields && this.childFields.length) {
-      //   this.selectedChildElement = this.childFields[0].form[0];
-      //   this.setComponent();
-      // }
+      this.selectedChildElement = null;
+      if (this.childFields && this.childFields.length) {
+        this.selectedChildElement = this.childFields[0].form[0];
+        this.setComponent();
+      }
     },
     async getGTFS() {
       const vm = this;
@@ -1888,7 +2110,11 @@ export default {
     },
     checkRequiredEmpty() {
       for (const element of this.childFields) {
-        if (element.header !== "fabric" && element.header !== "design photos") {
+        if (
+          element.header !== "fabric" &&
+          element.header !== "fabric 2" &&
+          element.header !== "design photos"
+        ) {
           if (
             element.form.some(
               (el) =>
@@ -1911,10 +2137,6 @@ export default {
         vm.handleDoneLoading = true;
       }
 
-      if (!bTemplate) {
-        await this.saveSecondFabricSourceInfo();
-      }
-
       let payload = [];
       const garmentId = vm.garment.id;
       if (vm.fields.garmentType && vm.fields.garmentType.childFields) {
@@ -1931,6 +2153,9 @@ export default {
           ) {
             let obj = {};
             obj["fieldId"] = element.id;
+            obj["header"] = element.header;
+            obj["name"] = element.name;
+            obj["type"] = element.type;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -1991,6 +2216,9 @@ export default {
           ) {
             let obj = {};
             obj["fieldId"] = element.id;
+            obj["header"] = element.header;
+            obj["name"] = element.name;
+            obj["type"] = element.type;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2051,6 +2279,9 @@ export default {
             let obj = {};
             let value;
             obj["fieldId"] = element.id;
+            obj["header"] = element.header;
+            obj["name"] = element.name;
+            obj["type"] = element.type;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2119,6 +2350,7 @@ export default {
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
               obj["garment"] = iterator.name;
+              obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
@@ -2179,6 +2411,7 @@ export default {
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
               obj["garment"] = iterator.name;
+              obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
@@ -2239,6 +2472,7 @@ export default {
               obj["name"] = element.name;
               obj["fieldId"] = element.id;
               obj["garment"] = iterator.name;
+              obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
               if (element.inputType === "IMAGE") {
@@ -2296,10 +2530,9 @@ export default {
             for (let j = 0; j < payload.length; j++) {
               if (
                 payload[i].name === payload[j].name &&
+                payload[i].name === payload[j].name &&
                 i !== j &&
-                (payload[i].type !== "DESIGN_OPTION" ||
-                  (payload[i].type === "DESIGN_OPTION" &&
-                    payload[i].garment === payload[j].garment))
+                payload[i].type !== "DESIGN_OPTION"
               ) {
                 flag = true;
                 break;
@@ -2319,9 +2552,17 @@ export default {
             }
           }
           payload = arrayData;
-          for (let i = 0; i < duplicateData.length / denominator; i++) {
-            payload.push(duplicateData[i]);
+          if (vm.fields.compositeGarmentType) {
+            duplicateData.sort((a, b) => a.garmentTypeId - b.garmentTypeId);
           }
+          if (denominator) {
+            for (let i = 0; i < duplicateData.length / denominator; i++) {
+              payload.push(duplicateData[i]);
+            }
+          }
+        }
+        if (!bTemplate) {
+          await this.saveSecondFabricSourceInfo(payload);
         }
         vm.gtfsData = await vm.getGTFS();
         payload.map((mapel) => {
@@ -2350,14 +2591,14 @@ export default {
         } else {
           data.gstatus = "DRAFT";
         }
-        const resp = await vm.getGTFS();
-        if (resp && resp.length) {
+        // const resp = await vm.getGTFS();
+        if (vm.gtfsData && vm.gtfsData.length) {
           let filterData = payload.filter((el) => !el.gtfsId);
           data.update = payload.filter((el) => el.gtfsId);
           for (let i = 0; i < filterData.length; i++) {
             let flag = false;
-            for (let j = 0; j < resp.length; j++) {
-              if (filterData[i].fieldId == resp[j].fieldId) {
+            for (let j = 0; j < vm.gtfsData.length; j++) {
+              if (filterData[i].fieldId == vm.gtfsData[j].fieldId) {
                 flag = true;
                 break;
               }
@@ -2518,17 +2759,21 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(
-          `/garment/fabric-source/${this.garment.id}`
+          `/garment/fabric-source/${vm.garment.id}`
         );
 
         const { first, second } = resp.data;
         if (first) {
-          this.fabric_unit = first.fabric_unit;
+          vm.fabric_unit = first.fabric_unit;
 
           if (vm.fields.garmentType) {
             vm.fields.garmentType.childFields.forEach((field) => {
               if (field.name == "source") {
-                field.selected = first.id;
+                if (first.isStockFabric) {
+                  field.selected = first.id + "#stock";
+                } else {
+                  field.selected = first.id;
+                }
                 field.selected_name = first.name;
                 return;
               }
@@ -2544,7 +2789,11 @@ export default {
             vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
               (field) => {
                 if (field.name == "source") {
-                  field.selected = first.id;
+                  if (first.isStockFabric) {
+                    field.selected = first.id + "#stock";
+                  } else {
+                    field.selected = first.id;
+                  }
                   field.selected_name = first.name;
                   return true;
                 }
@@ -2558,12 +2807,18 @@ export default {
         if (second) {
           this.fabric_unit2 = second.fabric_unit;
           this.secondFabric = true;
-          this.secondFabricObj.form[0].selected = second.id;
+          if (second.isStockFabric) {
+            this.secondFabricObj.form[0].selected = second.id + "#stock";
+          } else {
+            this.secondFabricObj.form[0].selected = second.id;
+          }
           this.secondFabricObj.form[0].selected_name = second.name;
-          this.secondFabricObj.form[1].selected = second.fabric_number;
-          this.secondFabricObj.form[2].selected = second.fabric_description;
-          this.secondFabricObj.form[3].selected = second.fabric_image;
-          this.secondFabricObj.form[4].selected = second.fabric_length;
+          this.secondFabricObj.form[1].selected = second.fabric_collection;
+          this.secondFabricObj.form[2].selected = second.fabric_number;
+          this.secondFabricObj.form[3].selected = second.fabric_description;
+          this.secondFabricObj.form[4].selected = second.fabric_image;
+          this.secondFabricObj.form[5].selected = second.fabric_composition;
+          this.secondFabricObj.form[6].selected = second.fabric_length;
         }
       } catch (error) {
         const obj = {
@@ -2573,35 +2828,65 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async saveSecondFabricSourceInfo() {
+    async saveSecondFabricSourceInfo(arr) {
+      const fabricFields = arr.filter(
+        (el) => el.header == "fabric" && el.name != "fabric image"
+      );
+      fabricFields.forEach((el) => {
+        el.garmentId = this.garment.id;
+      });
+      let isStockFabric = false;
       let fabric_image = {
         imgUrl: "",
       };
+      fabricFields.some((el) => {
+        if (el.name === "source" && el.value && typeof el.value === "string") {
+          el.value = +el.value.split("#")[0];
+          isStockFabric = true;
+          return true;
+        }
+      });
 
       if (
-        this.secondFabricObj.form[3].selected &&
-        typeof this.secondFabricObj.form[3].selected === "string"
+        this.secondFabricObj.form[4].selected &&
+        typeof this.secondFabricObj.form[4].selected === "string"
       ) {
-        fabric_image.imgUrl = this.secondFabricObj.form[3].selected;
-      } else if (this.secondFabricObj.form[3].selected instanceof File) {
+        fabric_image.imgUrl = this.secondFabricObj.form[4].selected;
+      } else if (this.secondFabricObj.form[4].selected instanceof File) {
         fabric_image = await this.handleImgUpload(
-          this.secondFabricObj.form[3].selected
+          this.secondFabricObj.form[4].selected
         );
       }
 
       const payload = {
-        first: null,
+        first: {
+          status: this.garment.garmentStatus,
+          data: fabricFields,
+          isStockFabric,
+        },
         second: {
           fabric_source: this.secondFabricObj.form[0].selected,
-          fabric_number: this.secondFabricObj.form[1].selected,
-          fabric_description: this.secondFabricObj.form[2].selected,
+          fabric_collection: this.secondFabricObj.form[1].selected,
+          fabric_number: this.secondFabricObj.form[2].selected,
+          fabric_description: this.secondFabricObj.form[3].selected,
           fabric_image: fabric_image.imgUrl,
-          fabric_length: this.secondFabricObj.form[4].selected,
+          fabric_composition: this.secondFabricObj.form[5].selected,
+          fabric_length: this.secondFabricObj.form[6].selected,
+          isStockFabric: false,
         },
       };
 
       if (!this.secondFabric || !this.secondFabricObj.form[0].selected) {
         payload.second = null;
+      }
+      if (
+        payload.second &&
+        payload.second.fabric_source &&
+        typeof payload.second.fabric_source === "string"
+      ) {
+        payload.second.fabric_source =
+          +payload.second.fabric_source.split("#")[0];
+        payload.second.isStockFabric = true;
       }
 
       try {
@@ -2613,6 +2898,10 @@ export default {
             !this.$refs.curComponent.checkValueChanged()) ||
             !this.$refs.curComponent.item.header.startsWith("fabric"))
         ) {
+          await this.$http.post(
+            "garment/designFields/fabric/" + this.garment.id,
+            payload
+          );
           return;
         }
         this.handleDoneLoading = true;
@@ -2633,30 +2922,30 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    swapOrder(fields) {
-      let fabricImageFieldIndex = fields.findIndex(
-        (f) => f.name == "fabric image"
-      );
-      let quantityFieldIndex = fields.findIndex(
-        (f) => f.name == "fabric length"
-      );
+    // swapOrder(fields) {
+    //   let fabricImageFieldIndex = fields.findIndex(
+    //     (f) => f.name == "fabric image"
+    //   );
+    //   let quantityFieldIndex = fields.findIndex(
+    //     (f) => f.name == "fabric length"
+    //   );
 
-      if (fabricImageFieldIndex == -1 || quantityFieldIndex == -1) {
-        return;
-      }
+    //   if (fabricImageFieldIndex == -1 || quantityFieldIndex == -1) {
+    //     return;
+    //   }
 
-      if (fabricImageFieldIndex > quantityFieldIndex) {
-        return;
-      }
+    //   if (fabricImageFieldIndex > quantityFieldIndex) {
+    //     return;
+    //   }
 
-      let tid = fields[fabricImageFieldIndex].tid;
-      fields[fabricImageFieldIndex].tid = fields[quantityFieldIndex].tid;
-      fields[quantityFieldIndex].tid = tid;
+    //   let tid = fields[fabricImageFieldIndex].tid;
+    //   fields[fabricImageFieldIndex].tid = fields[quantityFieldIndex].tid;
+    //   fields[quantityFieldIndex].tid = tid;
 
-      let tempField = fields[fabricImageFieldIndex];
-      fields[fabricImageFieldIndex] = fields[quantityFieldIndex];
-      fields[quantityFieldIndex] = tempField;
-    },
+    //   let tempField = fields[fabricImageFieldIndex];
+    //   fields[fabricImageFieldIndex] = fields[quantityFieldIndex];
+    //   fields[quantityFieldIndex] = tempField;
+    // },
     isFabricFields(index) {
       return (
         index == 0 || (index == 1 && this.childFields[1].header == "fabric 2")
@@ -2730,6 +3019,112 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    checkFabricRequiredFields(arr) {
+      if (this.hasFabSupplierRequired) {
+        arr
+          .filter((el) => {
+            return (
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "source" &&
+              el.header.includes("fabric")
+            );
+          })
+          .forEach((el) => {
+            el.required = true;
+          });
+      }
+      if (this.hasFabCollectionRequired) {
+        arr
+          .filter((el) => {
+            return (
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "collection" &&
+              el.header.includes("fabric")
+            );
+          })
+          .forEach((el) => {
+            el.required = true;
+          });
+      }
+      if (this.hasFabNumberRequired) {
+        arr
+          .filter((el) => {
+            return (
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "fabric number" &&
+              el.header.includes("fabric")
+            );
+          })
+          .forEach((el) => {
+            el.required = true;
+          });
+      }
+      if (this.hasFabDescRequired) {
+        arr
+          .filter((el) => {
+            return (
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "description" &&
+              el.header.includes("fabric")
+            );
+          })
+          .forEach((el) => {
+            el.required = true;
+          });
+      }
+      if (this.hasFabCompositionRequired) {
+        arr
+          .filter((el) => {
+            return (
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "composition" &&
+              el.header.includes("fabric")
+            );
+          })
+          .forEach((el) => {
+            el.required = true;
+          });
+      }
+      if (this.hasFabLengthRequired) {
+        const fabLengthRequiredType =
+          this.garment.fabricFieldOption &&
+          this.garment.fabricFieldOption.fabLengthRequiredType;
+        arr
+          .filter((el) => {
+            return (
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "fabric length" &&
+              el.header.includes("fabric")
+            );
+          })
+          .forEach((el) => {
+            const fabricSourceField = arr.find(
+              (item) => item.header == el.header && item.name == "source"
+            );
+            if (fabricSourceField && !fabricSourceField.selected) {
+              el.required = false;
+              return;
+            }
+            if (
+              this.garment &&
+              this.garment.hasCMTFabrics &&
+              this.garment.hasManufacturerFabrics &&
+              fabLengthRequiredType == 0
+            ) {
+              if (fabricSourceField && fabricSourceField.selected) {
+                const fs = this.fabricSources.find(
+                  (el) => el.id == fabricSourceField.selected
+                );
+                if (fs && fs.isStockFabric) {
+                  el.required = false;
+                  return;
+                }
+              }
+            }
+            el.required = true;
+          });
       }
     },
   },

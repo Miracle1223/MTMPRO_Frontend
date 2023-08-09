@@ -5,6 +5,7 @@
         :autofocus="$vuetify.breakpoint.smAndUp"
         @keydown.enter.prevent
         @keydown.tab.prevent
+        v-on:keypress="isPositiveNumber($event)"
         spellcheck="false"
         v-model="singleLine"
         :suffix="unit ? 'meters' : 'yards'"
@@ -101,6 +102,22 @@ export default {
     },
     handleClickMinus() {
       this.singleLine = formatFabricLength(this.singleLine, this.unit, true);
+    },
+    isPositiveNumber(evt) {
+      if (this._isDestroyed) {
+        return;
+      }
+      evt = evt ? evt : window.event;
+      var charCode = evt.which ? evt.which : evt.keyCode;
+      if (
+        charCode > 31 &&
+        (charCode < 48 || charCode > 57) &&
+        charCode !== 46
+      ) {
+        evt.preventDefault();
+      } else {
+        return true;
+      }
     },
   },
 };

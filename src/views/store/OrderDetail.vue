@@ -2,7 +2,7 @@
   <div>
     <v-container>
       <v-card flat>
-        <div class="px-6 d-flex flex-row align-center pb-6">
+        <div class="px-6 d-flex flex-row align-center pb-2">
           <v-card-title class="px-0 headline pb-0">Order</v-card-title>
           <div class="ml-auto">
             <v-btn
@@ -356,7 +356,7 @@
                     : $vuetify.breakpoint.sm
                     ? 'ml-0'
                     : '') && !isFocused
-                    ? 'hover-card-outline'
+                    ? 'hover-card-border'
                     : isFocused
                     ? 'tiptap-focus-div'
                     : ''
@@ -492,7 +492,7 @@
           </v-card-text>
         </v-card>
       </v-container>
-      <v-divider />
+      <v-divider class="grey lighten-2" />
     </div>
 
     <!-- New Table Section TEST -->
@@ -552,6 +552,7 @@
                   :order="order"
                   :customerName="customerFullName"
                   :fabricSources="fabricSources"
+                  :manufacturerFabricSources="manufacturerFabricSources"
                   :measurementSavedData="measurementSavedData"
                   :statuses="statuses"
                   @delete="deleteCard"
@@ -729,6 +730,7 @@ export default {
       extensions: [Bold, Underline, Strike, ListItem, BulletList, OrderedList],
       orderId: null,
       fabricSources: [],
+      manufacturerFabricSources: [],
       measurementTemplates: [],
       curSel: [],
       locations: [],
@@ -1020,6 +1022,7 @@ export default {
     async fetchAllDetails(isLoading = true) {
       this.setLoading(isLoading);
       await this.fetchSelectedFabricSources();
+      await this.fetchManufacturerFabricSources();
       await this.fetchStatuses();
       const shouldContinue = await this.fetchOrders();
       await this.fetchMeasurementSavedData();
@@ -1791,12 +1794,14 @@ export default {
           obj["action_po"] = false;
           obj["submittedDate"] = el.submittedDate;
 
-          obj["is_stock_1"] = this.fabricSources.some(
-            (fs) => fs.isStockFabric && fs.id == el.fabric_source_id
-          );
-          obj["is_stock_2"] = this.fabricSources.some(
-            (fs) => fs.isStockFabric && fs.id == el.fabric_source_id2
-          );
+          // obj["is_stock_1"] = this.fabricSources.some(
+          //   (fs) => fs.isStockFabric && fs.id == el.fabric_source_id
+          // );
+          // obj["is_stock_2"] = this.fabricSources.some(
+          //   (fs) => fs.isStockFabric && fs.id == el.fabric_source_id2
+          // );
+          obj["is_stock_1"] = el.isStockFabric;
+          obj["is_stock_2"] = el.isStockFabric2;
           this.submitOrderData.push(obj);
         });
         this.submitOrderData.forEach((el) => {
@@ -1856,11 +1861,44 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async fetchManufacturerFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/fabrics/${this.storeId}`
+        );
+
+        resp.data.sort((a, b) => {
+          if (a.fabricSource.name > b.fabricSource.name) {
+            return 1;
+          } else if (a.fabricSource.name < b.fabricSource.name) {
+            return -1;
+          }
+          return 0;
+        });
+
+        resp.data.forEach((el) => {
+          el.fabricSource.id += "#stock";
+        });
+        this.manufacturerFabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     async fetchSelectedFabricSources() {
       try {
         const resp = await this.$http.get(
           `/fabric-sources/select/${this.storeId}`
         );
+        resp.data.forEach((fs) => {
+          if (fs.isStockFabric) {
+            fs.name = "Manufacturer";
+            fs.id += "#stock";
+          }
+        });
         this.fabricSources = resp.data;
       } catch (error) {
         const obj = {

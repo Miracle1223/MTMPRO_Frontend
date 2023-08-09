@@ -54,7 +54,7 @@
               <v-tab href="#tryon_template">Try-on Sizes</v-tab>
 
               <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
-                >Fabrics</v-card-text
+                >CMT Fabrics</v-card-text
               >
               <v-tab href="#fabrics" @click="curSupplier = null">
                 CMT Fabric Suppliers
@@ -76,11 +76,11 @@
                 >
               </v-tab>
               <v-tab href="#fabric_quantities">Default Lengths </v-tab>
-
               <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
                 >Workflow</v-card-text
               >
-              <v-tab href="#status">Garment Status</v-tab>
+              <v-tab href="#status">Statuses</v-tab>
+              <v-tab href="#notification">Notifications</v-tab>
               <v-tab href="#review">
                 Review Process
                 <v-icon
@@ -111,10 +111,8 @@
             <v-tab href="#tags">Tags</v-tab>
           </template>
           <v-tabs-items :value="tab" class="pt-1">
-            <v-tab-item value="email" class="mb-10" :transition="false">
-              <ManageOrderEmails ref="orderEmails"></ManageOrderEmails>
-            </v-tab-item>
             <v-tab-item value="manufacturers" class="mb-10" :transition="false">
+              <!-- Order Management -->
               <ManageManufacturerSetting
                 ref="storeManufacturers"
                 v-if="curManu"
@@ -126,9 +124,6 @@
                 v-else
               ></ManageStoreManufacturers>
             </v-tab-item>
-            <v-tab-item value="alterations" class="mb-10" :transition="false">
-              <Alterations ref="alterations"></Alterations>
-            </v-tab-item>
             <v-tab-item
               value="linked_measurements"
               class="mb-10"
@@ -136,9 +131,30 @@
             >
               <LinkedMeasurements></LinkedMeasurements>
             </v-tab-item>
+            <v-tab-item value="alterations" class="mb-10" :transition="false">
+              <Alterations ref="alterations"></Alterations>
+            </v-tab-item>
+            <!-- Templates -->
             <v-tab-item value="template" class="mb-10" :transition="false">
               <ManageTemplates ref="templates"></ManageTemplates>
             </v-tab-item>
+            <v-tab-item
+              value="measurement_template"
+              class="mb-10"
+              :transition="false"
+            >
+              <manage-measurement-templates
+                ref="measurementTemplates"
+              ></manage-measurement-templates>
+            </v-tab-item>
+            <v-tab-item
+              value="tryon_template"
+              class="mb-10"
+              :transition="false"
+            >
+              <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
+            </v-tab-item>
+            <!-- Fabrics -->
             <v-tab-item value="fabrics" class="mb-10" :transition="false">
               <manage-supplier-setting
                 v-if="curSupplier"
@@ -150,18 +166,6 @@
                 ref="manageFabrics"
                 @manage-supplier="showSupplierSetting"
               ></manage-supplier-general-setting>
-            </v-tab-item>
-            <v-tab-item value="status" class="mb-10" :transition="false">
-              <Status ref="status"></Status>
-            </v-tab-item>
-            <v-tab-item value="review" class="mb-10" :transition="false">
-              <ManageReview ref="review"></ManageReview>
-            </v-tab-item>
-            <v-tab-item value="users" class="mb-10" :transition="false">
-              <Users ref="users"></Users>
-            </v-tab-item>
-            <v-tab-item value="tags" class="mb-10" :transition="false">
-              <Tags ref="tags"></Tags>
             </v-tab-item>
             <v-tab-item
               value="fabric_quantities"
@@ -183,39 +187,18 @@
                 @missing-fabric-pos-info="handleMissingFabricPosInfo"
               ></manage-fabric-pos>
             </v-tab-item>
-            <v-tab-item
-              value="measurement_template"
-              class="mb-10"
-              :transition="false"
-            >
-              <manage-measurement-templates
-                ref="measurementTemplates"
-              ></manage-measurement-templates>
+            <!-- Workflow -->
+            <v-tab-item value="status" class="mb-10" :transition="false">
+              <Status ref="status"></Status>
             </v-tab-item>
-            <v-tab-item
-              value="tryon_template"
-              class="mb-10"
-              :transition="false"
-            >
-              <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
+            <!-- <v-tab-item value="notifications" class="mb-10" :transition="false">
+              <ManageNotifications ref="nofitications"></ManageNotifications>
+            </v-tab-item> -->
+            <v-tab-item value="review" class="mb-10" :transition="false">
+              <ManageReview ref="review"></ManageReview>
             </v-tab-item>
-            <v-tab-item
-              value="multi_stores"
-              class="mb-10"
-              :transition="false"
-              v-if="isMultiStoreEnabled"
-            >
-              <multi-stores ref="multiStores"></multi-stores>
-            </v-tab-item>
-            <v-tab-item
-              value="account_options"
-              class="mb-10"
-              :transition="false"
-              v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
-            >
-              <manage-account-option
-                ref="accountOptions"
-              ></manage-account-option>
+            <v-tab-item value="tags" class="mb-10" :transition="false">
+              <Tags ref="tags"></Tags>
             </v-tab-item>
           </v-tabs-items>
         </v-tabs>
@@ -233,18 +216,14 @@ import Alterations from "@/components/store/admin-settings/alterations/ManageAlt
 import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
 import ManageMeasurementTemplates from "@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates";
 import ManageTryonSizes from "@/components/store/admin-settings/tryon-sizes/ManageTryonSizes";
-import ManageOrderEmails from "@/components/store/admin-settings/ManageOrderEmails";
 import Status from "@/components/store/admin-settings/ManageStatus";
 import ManageReview from "@/components/store/admin-settings/review/ManageReview";
 import Tags from "@/components/store/admin-settings/tags/ManageTags";
-import Users from "@/components/store/admin-settings/users/ManageUsers";
 import ManageSupplierGeneralSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierGeneralSetting";
 import ManageSupplierSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
-import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
-import ManageAccountOption from "@/components/store/admin-settings/account-options/ManageAccountOption";
-import { openSupportSite } from "@/utils/supportSite";
+// import ManageNotifications from "@/components/store/admin-settings/notifications/ManageNotifications.vue";
 
 export default {
   name: "AdminSettings",
@@ -253,10 +232,8 @@ export default {
     ManageStoreManufacturers,
     ManageManufacturerSetting,
     ManageTemplates,
-    ManageOrderEmails,
     ManageTryonSizes,
     Status,
-    Users,
     ManageSupplierGeneralSetting,
     ManageSupplierSetting,
     ManageFabricPos,
@@ -264,9 +241,8 @@ export default {
     Tags,
     ManageMeasurementTemplates,
     Alterations,
-    MultiStores,
-    ManageAccountOption,
     ManageReview,
+    // ManageNotifications,
   },
   data() {
     return {
@@ -283,9 +259,20 @@ export default {
     setTimeout(() => {
       this.$refs.tabs.callSlider();
     }, 1000);
+    this.$root.$on("update-manu", async () => {
+      if (!this.curManu) {
+        return;
+      }
+      const manufacturerFabrics = await this.getManufacturerFabrics(
+        this.curManu.id
+      );
+      this.curManu.manufacturerFabrics = manufacturerFabrics;
+      this.$root.$emit("update-fabrics");
+    });
   },
   computed: {
     ...mapGetters([
+      "storeId",
       "isLinkedEnabled",
       "isAltsEnabled",
       "isPOEnabled",
@@ -315,7 +302,6 @@ export default {
     },
   },
   methods: {
-    openSupportSite,
     showManuDetailSetting(manu) {
       this.curManu = manu;
     },
@@ -324,6 +310,31 @@ export default {
     },
     handleMissingFabricPosInfo(missingInfo) {
       this.missingFabricPosInfo = missingInfo;
+    },
+    async getManufacturerFabrics(manuId) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/fabrics/${this.storeId}/${manuId}`
+        );
+
+        resp.data.sort((a, b) => {
+          if (a.fabricSource.name > b.fabricSource.name) {
+            return 1;
+          } else if (a.fabricSource.name < b.fabricSource.name) {
+            return -1;
+          }
+          return 0;
+        });
+
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+      return [];
     },
   },
 };

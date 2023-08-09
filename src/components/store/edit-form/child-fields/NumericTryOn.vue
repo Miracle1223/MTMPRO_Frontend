@@ -50,7 +50,13 @@
                   :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   block
                   :dark="isIncrease == 1"
-                  :class="isIncrease == 1 ? 'mb-2' : 'mb-2'"
+                  :class="
+                    isIncrease == -1
+                      ? 'btn-outline mb-2'
+                      : isIncrease == 1
+                      ? 'mb-2'
+                      : 'mb-2'
+                  "
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
                 >
@@ -65,7 +71,13 @@
                   block
                   :dark="isIncrease == 0"
                   :color="isIncrease == 0 ? 'grey darken-3' : ''"
-                  :class="isIncrease == 0 ? 'mb-2 white--text' : ''"
+                  :class="
+                    isIncrease == -1
+                      ? 'btn-outline'
+                      : isIncrease == 0
+                      ? 'mb-2 white--text'
+                      : ''
+                  "
                   class="mt-1"
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"
@@ -75,15 +87,15 @@
                 </v-btn>
               </div>
               <div class="mt-4 ml-4">
+                <!-- isIos ? 'v-input--is-focused' : '', -->
                 <v-text-field
-                  autofocus
+                  :autofocus="isIncrease != -1"
                   ref="textField2"
-                  :class="[
+                  :class="
                     $vuetify.breakpoint.xsOnly
                       ? 'grey--text text--darken-1'
-                      : '',
-                    isIos ? 'v-input--is-focused' : '',
-                  ]"
+                      : ''
+                  "
                   spellcheck="false"
                   v-on:keydown.enter.prevent
                   v-model="numeric2"
@@ -98,7 +110,7 @@
                   @focus="curInput = $refs.textField2"
                   style="max-width: 84px"
                   :readonly="bTemplate || isIos"
-                  :disabled="bTemplate"
+                  :disabled="bTemplate || isIncrease == -1"
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
@@ -134,13 +146,17 @@
       </form>
     </div>
 
-    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
+    <v-card
+      flat
+      :disabled="isIncrease == -1"
+      :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''"
+    >
       <Keypad
         ref="keypad"
         :measurementUnit="measurementUnit"
         @key-pressed="handleKeyPad"
       />
-    </div>
+    </v-card>
     <overwrite-modal
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
@@ -522,9 +538,15 @@ export default {
     },
     handleIncrease() {
       this.isIncrease = 1;
+      this.$nextTick(() => {
+        this.$refs.textField2.focus();
+      });
     },
     handleDecrease() {
       this.isIncrease = 0;
+      this.$nextTick(() => {
+        this.$refs.textField2.focus();
+      });
     },
     resetField(e) {
       this.isIncrease = -1;
@@ -540,4 +562,10 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
-<style lang="css"></style>
+<style lang="css" scoped>
+.btn-outline {
+  outline-width: 2px;
+  outline-style: solid;
+  outline-color: var(--v-primary-lighten-1);
+}
+</style>

@@ -7,7 +7,6 @@
         <v-autocomplete
           append-icon=""
           autofocus
-          dense
           outlined
           :items="sortedArray"
           item-text="name"
