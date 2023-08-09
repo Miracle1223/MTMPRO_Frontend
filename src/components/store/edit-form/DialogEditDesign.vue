@@ -2887,7 +2887,8 @@ export default {
       if (
         payload.second &&
         payload.second.fabric_source &&
-        typeof payload.second.fabric_source === "string"
+        typeof payload.second.fabric_source === "string" &&
+        payload.second.fabric_source.includes("#stock")
       ) {
         payload.second.fabric_source =
           +payload.second.fabric_source.split("#")[0];
