@@ -2840,7 +2840,12 @@ export default {
         imgUrl: "",
       };
       fabricFields.some((el) => {
-        if (el.name === "source" && el.value && typeof el.value === "string") {
+        if (
+          el.name === "source" &&
+          el.value &&
+          typeof el.value === "string" &&
+          el.value.includes("#stock")
+        ) {
           el.value = +el.value.split("#")[0];
           isStockFabric = true;
           return true;
@@ -2882,7 +2887,8 @@ export default {
       if (
         payload.second &&
         payload.second.fabric_source &&
-        typeof payload.second.fabric_source === "string"
+        typeof payload.second.fabric_source === "string" &&
+        payload.second.fabric_source.includes("#stock")
       ) {
         payload.second.fabric_source =
           +payload.second.fabric_source.split("#")[0];
