@@ -154,7 +154,7 @@
         <div class="d-flex">
           <div>
             <v-tabs>
-              <v-tab @click="selected = []">All {{ total }}</v-tab>
+              <v-tab @click="selectedTab = ''">All {{ total }}</v-tab>
               <v-tab
                 v-for="(status, i) in orderStatuses"
                 :key="i"
@@ -193,7 +193,7 @@
             disable-pagination
             show-select
             :headers="header"
-            :items="garments"
+            :items="filteredGarments"
             :search="search"
             :options.sync="options"
             :server-items-length="total"
@@ -769,6 +769,7 @@ export default {
       bAppend: false,
       initingOptions: false,
       curGarmentStatusList: null,
+      selectedTab: "",
     };
   },
   watch: {
@@ -834,13 +835,6 @@ export default {
     //   }
     //   this.fetchAllOrders();
     // },
-    selected() {
-      this.extraOptions.selected = this.selected;
-      if (this.initingOptions) {
-        return;
-      }
-      this.fetchAllOrders();
-    },
     search() {
       this.extraOptions.search = this.search;
       if (this.initingOptions) {
@@ -1004,6 +998,16 @@ export default {
       return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
         ? "calc(100vh - 115px)"
         : "100%";
+    },
+    filteredGarments() {
+      let status = this.selectedTab;
+      if (!status) {
+        return this.garments;
+      }
+      const filtered = this.garments.filter((el) => {
+        return el.statuses.name.toLowerCase() === status.toLowerCase();
+      });
+      return filtered;
     },
   },
   methods: {
@@ -2086,12 +2090,7 @@ export default {
       }
     },
     handleClickStatus(status) {
-      const index = this.selected.indexOf(status);
-      if (index != -1) {
-        this.selected.splice(index, 1);
-      } else {
-        this.selected.push(status);
-      }
+      this.selectedTab = status.name;
     },
     getNumberOfGarments(status) {
       const count = this.garments.reduce((count, garment) => {
