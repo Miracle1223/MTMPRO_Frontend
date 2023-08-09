@@ -1050,7 +1050,7 @@ export default {
       isHideFixed: false,
       drag: false,
       dragItem: false,
-      isOpen: true,
+      isOpen: false,
       field: { name: "", inputType: null, options: [] },
       showInputTypes: false,
       inputTypes: [
