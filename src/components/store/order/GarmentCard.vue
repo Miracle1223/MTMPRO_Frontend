@@ -3076,7 +3076,7 @@ export default {
       const payload = {
         garmentId: parseInt(param.data.id),
         orderId: vm.order.id,
-        noOfDuplicates: param.noOfItems,
+        noOfDuplicates: +param.noOfItems,
         cardOrder: param.data.cardOrder,
         isDifferentFabric: param.isDifferentFabric,
       };
