@@ -154,7 +154,7 @@
         <div class="d-flex">
           <div>
             <v-tabs>
-              <v-tab>All</v-tab>
+              <v-tab @click="selected = []">All {{ total }}</v-tab>
               <v-tab
                 v-for="(status, i) in orderStatuses"
                 :key="i"
@@ -2087,8 +2087,11 @@ export default {
     },
     handleClickStatus(status) {
       const index = this.selected.indexOf(status);
-      this.selected.splice(index, 1);
-      this.selected.push(status);
+      if (index != -1) {
+        this.selected.splice(index, 1);
+      } else {
+        this.selected.push(status);
+      }
     },
     getNumberOfGarments(status) {
       const count = this.garments.reduce((count, garment) => {
