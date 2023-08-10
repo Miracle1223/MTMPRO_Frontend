@@ -80,7 +80,7 @@
                 >Workflow</v-card-text
               >
               <v-tab href="#status">Statuses</v-tab>
-              <v-tab href="#notification">Notifications</v-tab>
+              <!-- <v-tab href="#notification">Notifications</v-tab> -->
               <v-tab href="#review">
                 Review Process
                 <v-icon
