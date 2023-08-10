@@ -38,7 +38,8 @@
           :headers="headers"
           :items-per-page="20"
           :loading="false"
-          no-data-text="There are currently no customers. Click 'Add Customer' to get started."
+          :items="stores"
+          no-data-text="There are currently no stores."
         >
           <template v-slot:[`item.action`]="{ item }">
             <v-btn small elevation="1" class="float-right">
@@ -62,13 +63,15 @@ export default {
     AddAccountModal,
   },
   async created() {},
-  mounted() {},
+  mounted() {
+    this.fetchAccounts();
+  },
   data() {
     return {
-      customers: [],
+      stores: [],
       search: "",
       headers: [
-        { text: "Account", sortable: true },
+        { text: "Account", value: "name", sortable: true },
         { text: "Prefix", sortable: false },
         { text: "Assigned", sortable: false },
         { value: "action", sortable: false, width: "1%" },
@@ -76,12 +79,23 @@ export default {
     };
   },
   computed: {
-    ...mapGetters({
-      storeId: "storeId",
-    }),
+    ...mapGetters(["portalId"]),
   },
   methods: {
     ...mapActions({}),
+    async fetchAccounts() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/accounts/${vm.portalId}`);
+        vm.stores = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
