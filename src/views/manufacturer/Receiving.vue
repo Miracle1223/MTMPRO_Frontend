@@ -268,8 +268,9 @@
               {{ item.customer }}
             </template>
             <template v-slot:[`item.mfrRef`]="{ item }">
-              <div style="height: 100%">
-                <div v-if="editMfrRefActive">
+              <!-- Begin New Component -->
+              <div style="height: 100%" class="editCellWrapper">
+                <div v-if="editMfrRefActive" class="editCellActive">
                   <v-text-field
                     dense
                     solo
@@ -279,7 +280,10 @@
                     value="hello"
                   >
                     <template v-slot:append>
-                      <v-icon color="success" @click="toggleEditMfrRef()"
+                      <v-icon
+                        color="success"
+                        @click="toggleEditMfrRef()"
+                        size="17"
                         >mdi-check</v-icon
                       >
                     </template>
@@ -287,14 +291,19 @@
                 </div>
                 <div
                   v-else
-                  style="cursor: text; height: 100%"
                   @click="toggleEditMfrRef()"
-                  class="d-flex flex-row align-center"
+                  class="d-flex flex-row align-center editCellInactive"
                 >
                   <div>{{ item.mfrRefNumber }}test</div>
-                  <v-icon size="16" class="ml-auto">mdi-pencil</v-icon>
+                  <v-icon
+                    size="15"
+                    class="ml-auto editPencilIcon"
+                    color="grey lighten-1"
+                    >mdi-pencil</v-icon
+                  >
                 </div>
               </div>
+              <!-- End New Component -->
             </template>
             <template v-slot:[`item.priority`]="{ item }">
               <span class="text-capitalize">{{ item.priority }}</span>
@@ -711,11 +720,16 @@ export default {
         { text: "Type", value: "garmentType" },
         // { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
-        { text: "Mfr Reference #", value: "mfrRef", sortable: false },
+        {
+          text: "Mfr Ref #",
+          value: "mfrRef",
+          sortable: false,
+          cellClass: "editCell",
+        },
         { text: "Fabric", value: "fabric", sortable: false },
         { text: "Need By", value: "expectedBy" },
         // { text: "Est. Ship", value: "estShippingDate" },
-        { text: "Priority", value: "priority", sortable: false },
+        { text: "Priority", value: "priority", sortable: false, width: "80px" },
         { text: "Status", value: "status", sortable: false },
         {
           text: "Days",
