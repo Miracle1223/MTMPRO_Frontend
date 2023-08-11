@@ -160,10 +160,16 @@
                 :key="i"
                 @click="handleClickStatus(status)"
                 :class="{ active: selected.indexOf(status) != -1 }"
-                ><v-icon :color="status.color" size="18" class="ml-n2 mr-2"
-                  >mdi-circle</v-icon
-                >{{ status.name }} {{ getNumberOfGarments(status) }}</v-tab
-              >
+                ><div
+                  class="garment-count"
+                  :style="'background:' + status.color"
+                >
+                  {{ getNumberOfGarments(status) }}
+                </div>
+                <!-- <v-icon :color="status.color" size="18" class="ml-n2 mr-2"
+                  >mdi-circle</v-icon> -->
+                {{ status.name }}
+              </v-tab>
             </v-tabs>
             <!-- <v-chip
               small
@@ -260,6 +266,35 @@
             </template>
             <template v-slot:[`item.customer`]="{ item }">
               {{ item.customer }}
+            </template>
+            <template v-slot:[`item.mfrRef`]="{ item }">
+              <div style="height: 100%">
+                <div v-if="editMfrRefActive">
+                  <v-text-field
+                    dense
+                    solo
+                    flat
+                    hide-details
+                    autofocus
+                    value="hello"
+                  >
+                    <template v-slot:append>
+                      <v-icon color="success" @click="toggleEditMfrRef()"
+                        >mdi-check</v-icon
+                      >
+                    </template>
+                  </v-text-field>
+                </div>
+                <div
+                  v-else
+                  style="cursor: text; height: 100%"
+                  @click="toggleEditMfrRef()"
+                  class="d-flex flex-row align-center"
+                >
+                  <div>{{ item.mfrRefNumber }}test</div>
+                  <v-icon size="16" class="ml-auto">mdi-pencil</v-icon>
+                </div>
+              </div>
             </template>
             <template v-slot:[`item.priority`]="{ item }">
               <span class="text-capitalize">{{ item.priority }}</span>
@@ -653,6 +688,7 @@ export default {
   },
   data() {
     return {
+      editMfrRefActive: false,
       showFilters: false,
       selectGarments: false,
       panel: 0,
@@ -675,6 +711,7 @@ export default {
         { text: "Type", value: "garmentType" },
         // { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
+        { text: "Mfr Reference #", value: "mfrRef", sortable: false },
         { text: "Fabric", value: "fabric", sortable: false },
         { text: "Need By", value: "expectedBy" },
         // { text: "Est. Ship", value: "estShippingDate" },
@@ -1011,6 +1048,9 @@ export default {
     },
   },
   methods: {
+    toggleEditMfrRef() {
+      this.editMfrRefActive = !this.editMfrRefActive;
+    },
     storeName(garment) {
       return garment.order && garment.order.store && garment.order.store.name;
     },
@@ -1418,6 +1458,7 @@ export default {
       obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.mfrRefNumber = item.mfrRefNumber;
       obj.customer_id = item.order.customer.id;
       if (item.expected_by) {
         obj.expectedBy = new Date(item.expected_by);
@@ -2099,7 +2140,7 @@ export default {
         }
         return count + (garment.status == "Submitted");
       }, 0);
-      return count ? count : "";
+      return count ? count : 0;
     },
     handleMenuOpen(v, garmentId) {
       if (v) {
@@ -2307,6 +2348,15 @@ export default {
   i {
     color: #b1b1b1;
   }
+}
+
+.garment-count {
+  font-size: 0.825rem;
+  padding: 4px 8px;
+  // background: rgba(0, 0, 0, 0.04);
+  margin-right: 6px;
+  border-radius: 6px;
+  color: white;
 }
 // .swatch {
 //   margin: 1px 0;
