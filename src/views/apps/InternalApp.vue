@@ -106,10 +106,13 @@
       <v-navigation-drawer
         v-model="StoreMainNavDrawer"
         app
+        absolute
+        :mini-variant="pinStoreNav"
+        mini-variant-width="20"
         width="180"
         permanent
         :expand-on-hover="pinStoreNav"
-        class="elevation-3"
+        style="z-index: 4; border-right: 1px solid grey"
       >
         <v-btn @click="pinStoreNav = !pinStoreNav">stay put</v-btn>
         <div class="d-flex flex-row">

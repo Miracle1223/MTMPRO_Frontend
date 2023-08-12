@@ -271,6 +271,7 @@
               <!-- Begin New Component -->
               <div style="height: 100%" class="editCellWrapper">
                 <div v-if="editMfrRefActive" class="editCellActive">
+                  <!-- textfield save on 1) icon click 2) enter key or 3) field blur -->
                   <v-text-field
                     dense
                     solo
@@ -372,6 +373,15 @@
                 </div>
               </div>
             </template>
+            <template v-slot:[`item.moveStatus`]="{ item }">
+              <div>
+                <v-btn small depressed
+                  >Awaiting Fabric<v-icon right size="20"
+                    >mdi-chevron-right</v-icon
+                  ></v-btn
+                >
+              </div>
+            </template>
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
                 <!-- Show button if status is new. Change status to "Received" onclick -->
@@ -388,6 +398,7 @@
                   <v-icon left>mdi-check</v-icon>Mark Received
                 </v-btn>
                 <!-- Show chip with any other status (including Received) -->
+
                 <v-chip
                   v-show="
                     item.statuses &&
@@ -491,7 +502,7 @@
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
                   <v-btn icon @click="viewForm(item)" v-on="on">
-                    <v-icon size="19">mdi-eye-outline</v-icon>
+                    <v-icon size="19">mdi-file-eye-outline</v-icon>
                   </v-btn>
                 </template>
                 <span>Preview</span></v-tooltip
@@ -547,6 +558,22 @@
                   </v-list>
                 </v-card>
               </v-menu>
+              <v-btn
+                icon
+                :small="$vuetify.breakpoint.smAndUp"
+                class="float-right"
+                v-on="onMenu"
+              >
+                <v-icon size="20">mdi-history</v-icon></v-btn
+              >
+              <v-btn
+                icon
+                :small="$vuetify.breakpoint.smAndUp"
+                class="float-right"
+                v-on="onMenu"
+              >
+                <v-icon size="20">mdi-dots-vertical</v-icon></v-btn
+              >
             </template></v-data-table
           >
           <!-- <template v-slot:[`item.status`]="{ item }">
@@ -730,7 +757,8 @@ export default {
         { text: "Need By", value: "expectedBy" },
         // { text: "Est. Ship", value: "estShippingDate" },
         { text: "Priority", value: "priority", sortable: false, width: "80px" },
-        { text: "Status", value: "status", sortable: false },
+        // { text: "Status", value: "status", sortable: false },
+        { text: "Move Status", value: "moveStatus", sortable: false },
         {
           text: "Days",
           value: "statusDate",
@@ -738,7 +766,12 @@ export default {
           width: 20,
           sortable: false,
         },
-        { text: "Actions", value: "action", sortable: false, width: 148 },
+        {
+          text: "Actions",
+          value: "action",
+          sortable: false,
+          cellClass: "actions",
+        },
       ],
       orders: [],
       garments: [],
@@ -2369,7 +2402,7 @@ export default {
   padding: 4px 8px;
   // background: rgba(0, 0, 0, 0.04);
   margin-right: 6px;
-  border-radius: 6px;
+  border-radius: 4px;
   color: white;
 }
 // .swatch {
@@ -2385,4 +2418,7 @@ export default {
 //   cursor: pointer;
 //   }
 // }
+.actions {
+  min-width: 200px;
+}
 </style>
