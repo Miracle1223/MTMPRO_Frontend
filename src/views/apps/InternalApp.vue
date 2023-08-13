@@ -103,7 +103,39 @@
           >
         </template>
       </v-navigation-drawer>
-      <!-- for store admin -->
+      <v-navigation-drawer
+        v-model="StoreMainNavDrawer"
+        app
+        absolute
+        :mini-variant="pinStoreNav"
+        mini-variant-width="20"
+        width="180"
+        permanent
+        :expand-on-hover="pinStoreNav"
+        style="z-index: 4; border-right: 1px solid grey"
+      >
+        <v-btn @click="pinStoreNav = !pinStoreNav">stay put</v-btn>
+        <div class="d-flex flex-row">
+          <!-- <v-icon class="ml-4">mdi-one-up</v-icon> -->
+          <v-card-subtitle class="caps grey--text">Orders</v-card-subtitle>
+        </div>
+        <v-list class="py-0" dense>
+          <v-list-item
+            v-for="link in filteredStoreLinks"
+            :key="'store-' + link.title"
+            :to="link.path"
+            link
+          >
+            <!-- <v-list-item-icon class="mr-3">
+                <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
+              </v-list-item-icon> -->
+
+            <v-list-item-content>
+              <v-list-item-title>{{ link.title }}</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+        </v-list>
+      </v-navigation-drawer>
 
       <!--Header Bar-->
       <v-app-bar
@@ -115,7 +147,6 @@
         class="mb-4"
         height="46"
         flat
-        scr
       >
         <!--         scroll-threshold="100"
         hide-on-scroll -->
@@ -664,6 +695,8 @@ export default Vue.extend({
     UpdateReloadModal,
   },
   data: () => ({
+    StoreMainNavDrawer: true,
+    pinStoreNav: true,
     snackbarVisible: false,
     timeout: 2800,
     snackbarColor: null,
@@ -726,6 +759,7 @@ export default Vue.extend({
       {
         title: "Customers",
         path: "/customers",
+        icon: "mdi-account-circle-outline",
       },
       {
         title: "Orders",

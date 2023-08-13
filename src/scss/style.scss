@@ -1067,6 +1067,72 @@ nav.v-navigation-drawer {
   }
 }
 
+// edit table cell content
+tr {
+  .editCell {
+    width: 1%;
+    min-width: 80px;
+    max-width: 130px;
+  }
+
+  //cell class applied in data cellClass: "editCell"
+  .editCellWrapper {
+    height: 100%;
+    margin-left: -6px;
+    margin-right: -6px;
+
+
+    .editCellInactive {
+      cursor: pointer;
+      height: 100%;
+      width: 100%;
+      padding-left: 6px;
+      padding-right: 6px;
+
+      &:hover {
+        outline: 1px solid;
+        outline-color: var(--v-primary-base);
+      }
+
+      .editPencilIcon {
+        visibility: hidden;
+      }
+    }
+
+    .editCellActive {
+      height: 100%;
+      width: 100%;
+      padding-left: 6px;
+      padding-right: 6px;
+      outline: 1px solid;
+      outline-color: var(--v-primary-base);
+      background-color: $hover-row-background-color;
+
+      .v-input {
+        // width: fit-content;
+
+        &.v-text-field {
+          background: transparent;
+        }
+
+        .v-input__control>.v-input__slot {
+          background: transparent;
+          padding: 0;
+        }
+
+        input {
+          // width: fit-content;
+          font-size: .82rem !important;
+        }
+      }
+    }
+  }
+
+  &:hover .editCellWrapper>.editCellInactive>.editPencilIcon {
+    visibility: visible;
+  }
+}
+
 //FORMS
 
 // lighten checkbox

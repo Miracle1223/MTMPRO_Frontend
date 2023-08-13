@@ -36,7 +36,7 @@
             <div class="d-flex mr-3 grey--text">
               {{ selectedGarments.length }} garments selected
             </div>
-            <div class="d-none">
+            <div>
               <v-menu offset-y transition="slide-y-transition">
                 <template v-slot:activator="{ on: onMenu }">
                   <v-btn
@@ -46,7 +46,7 @@
                     :disabled="!selectedGarments.length"
                   >
                     <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
-                    Update Garments
+                    Update
                   </v-btn>
                   <v-btn
                     v-show="selectedGarments.length"
@@ -64,7 +64,7 @@
                     <v-list-item @click="updateStatus()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="16" color="grey darken-1"
-                          >mdi-timeline-text</v-icon
+                          >mdi-progress-clock</v-icon
                         >
                       </v-list-item-icon>
                       <v-list-item-content>
@@ -72,7 +72,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Need-by date -->
-                    <v-list-item @click="openDatePickerModal1()">
+                    <!-- <v-list-item @click="openDatePickerModal1()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="16" color="grey darken-1"
                           >mdi-calendar-alert</v-icon
@@ -80,6 +80,17 @@
                       </v-list-item-icon>
                       <v-list-item-content>
                         <v-list-item-title> Need-By Date </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item> -->
+                    <!-- Garment Number -->
+                    <v-list-item @click="openEditGarmentNumberModal()">
+                      <v-list-item-icon class="mr-2">
+                        <v-icon size="16" color="grey darken-1"
+                          >mdi-pound</v-icon
+                        >
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-list-item-title>Mfr Reference #</v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Est shipping date -->
@@ -90,24 +101,11 @@
                         >
                       </v-list-item-icon>
                       <v-list-item-content>
-                        <v-list-item-title>
-                          Est. Shipping Date
-                        </v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <!-- Garment Number -->
-                    <v-list-item @click="openEditGarmentNumberModal()">
-                      <v-list-item-icon class="mr-2">
-                        <v-icon size="16" color="grey darken-1"
-                          >mdi-pound</v-icon
-                        >
-                      </v-list-item-icon>
-                      <v-list-item-content>
-                        <v-list-item-title> Garment Number </v-list-item-title>
+                        <v-list-item-title> Est. Ship Date </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Ship to Client -->
-                    <v-list-item @click="openShipToClientModal()">
+                    <!-- <v-list-item @click="openShipToClientModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="16" color="grey darken-1"
                           >mdi-truck</v-icon
@@ -116,8 +114,8 @@
                       <v-list-item-content>
                         <v-list-item-title> Ship to Client </v-list-item-title>
                       </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item @click="openRushStatusModal()">
+                    </v-list-item> -->
+                    <!-- <v-list-item @click="openRushStatusModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="16" color="grey darken-1"
                           >mdi-timer-alert</v-icon
@@ -136,7 +134,7 @@
                       <v-list-item-content>
                         <v-list-item-title> Lock Selected </v-list-item-title>
                       </v-list-item-content>
-                    </v-list-item>
+                    </v-list-item> -->
                   </v-list>
                 </v-card>
               </v-menu>
@@ -160,10 +158,16 @@
                 :key="i"
                 @click="handleClickStatus(status)"
                 :class="{ active: selected.indexOf(status) != -1 }"
-                ><v-icon :color="status.color" size="18" class="ml-n2 mr-2"
-                  >mdi-circle</v-icon
-                >{{ status.name }} {{ getNumberOfGarments(status) }}</v-tab
-              >
+                ><div
+                  class="garment-count"
+                  :style="'background:' + status.color"
+                >
+                  {{ getNumberOfGarments(status) }}
+                </div>
+                <!-- <v-icon :color="status.color" size="18" class="ml-n2 mr-2"
+                  >mdi-circle</v-icon> -->
+                {{ status.name }}
+              </v-tab>
             </v-tabs>
             <!-- <v-chip
               small
@@ -250,6 +254,7 @@
                   curGarment.order.id == item.order.id
                 "
                 indeterminate-icon="mdi-checkbox-marked"
+                color="primary darken-1"
               ></v-simple-checkbox>
             </template>
             <template v-slot:[`item.created`]="{ item }">
@@ -260,6 +265,45 @@
             </template>
             <template v-slot:[`item.customer`]="{ item }">
               {{ item.customer }}
+            </template>
+            <template v-slot:[`item.mfrRef`]="{ item }">
+              <!-- Begin EditCell Component -->
+              <div style="height: 100%" class="editCellWrapper">
+                <div v-if="editMfrRefActive" class="editCellActive">
+                  <!-- textfield save on 1) icon click 2) enter key or 3) field blur -->
+                  <v-text-field
+                    dense
+                    solo
+                    flat
+                    hide-details
+                    autofocus
+                    value="hello"
+                  >
+                    <template v-slot:append>
+                      <v-icon
+                        color="success"
+                        @click="toggleEditMfrRef()"
+                        size="17"
+                        >mdi-check</v-icon
+                      >
+                    </template>
+                  </v-text-field>
+                </div>
+                <div
+                  v-else
+                  @click="toggleEditMfrRef()"
+                  class="d-flex flex-row align-center editCellInactive"
+                >
+                  <div>{{ item.mfrRefNumber }}test</div>
+                  <v-icon
+                    size="15"
+                    class="ml-auto editPencilIcon"
+                    color="grey lighten-1"
+                    >mdi-pencil</v-icon
+                  >
+                </div>
+              </div>
+              <!-- End New Component -->
             </template>
             <template v-slot:[`item.priority`]="{ item }">
               <span class="text-capitalize">{{ item.priority }}</span>
@@ -328,6 +372,25 @@
                 </div>
               </div>
             </template>
+            <template v-slot:[`item.moveStatus`]="{ item }">
+              <v-btn small depressed
+                >{{
+                  item.statuses &&
+                  (item.statuses.name || "").toLowerCase() === "new"
+                    ? "Received"
+                    : item.statuses &&
+                      (item.statuses.name || "").toLowerCase() === "received"
+                    ? "next item"
+                    : ""
+                }}<v-icon right size="20">mdi-chevron-right</v-icon></v-btn
+              >
+            </template>
+            <template v-slot:[`item.priorityCol`]="{ item }">
+              <v-icon v-if="priority === 'rush'" color="error lighten-1"
+                >mdi-timer</v-icon
+              >
+            </template>
+
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
                 <!-- Show button if status is new. Change status to "Received" onclick -->
@@ -345,6 +408,19 @@
                 </v-btn>
                 <!-- Show chip with any other status (including Received) -->
                 <v-chip
+                  v-show="
+                    item.statuses &&
+                    (item.statuses.name || '').toLowerCase() !== 'new'
+                  "
+                  class="px-2"
+                  dark
+                  small
+                  label
+                  :color="item.statuses.color"
+                >
+                  {{ item.statuses.name }}
+                </v-chip>
+                <!-- <v-chip
                   v-show="
                     item.statuses &&
                     (item.statuses.name || '').toLowerCase() !== 'new'
@@ -382,7 +458,7 @@
                           curGarmentStatusList.selectUpdateStatus();
                         " /></v-card
                   ></v-menu>
-                  <!-- timeline menu -->
+                  timeline menu
                   <div
                     class="status-button d-flex align-center"
                     @click="
@@ -408,7 +484,7 @@
                       <v-icon dark size="16">mdi-clock-outline</v-icon>
                     </div>
                   </div>
-                </v-chip>
+                </v-chip> -->
               </div>
             </template>
             <!-- <template v-slot:[`item.createdBy`]="{ item }">
@@ -447,7 +523,7 @@
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
                   <v-btn icon @click="viewForm(item)" v-on="on">
-                    <v-icon size="19">mdi-eye-outline</v-icon>
+                    <v-icon size="19">mdi-file-eye-outline</v-icon>
                   </v-btn>
                 </template>
                 <span>Preview</span></v-tooltip
@@ -457,8 +533,38 @@
                   <v-btn icon @click="downloadPdf(item, true)" v-on="on">
                     <v-icon size="19">mdi-camera-outline</v-icon>
                   </v-btn></template
-                ><span>Customer Photos</span></v-tooltip
+                ><span>Download Photos</span></v-tooltip
               >
+
+              <!-- Udpate Status  -->
+              <v-menu
+                offset-y
+                eager
+                transition="slide-y-transition"
+                @input="(v) => handleMenuOpen(v, item.id)"
+              >
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-btn small icon v-on="onMenu" class="ml-4 mr-2">
+                    <v-icon size="19">mdi-progress-clock</v-icon>
+                  </v-btn></template
+                >
+                <v-card>
+                  <GarmentStatusList
+                    :ref="'garmentStatusList' + item.id"
+                    :garmentId="item.garmentId"
+                    :curGarmentStatus="item.status"
+                    :statuses="orderStatuses"
+                    :manuPortal="true"
+                    isManufacturer
+                    @fetch-data="fetchGarment(item.garmentId)"
+                    @prompt="
+                      garment = item;
+                      curGarmentStatusList =
+                        $refs['garmentStatusList' + item.id];
+                      curGarmentStatusList.selectUpdateStatus();
+                    " /></v-card
+              ></v-menu>
+              <!-- ... menu -->
               <v-menu
                 offset-x
                 left
@@ -466,31 +572,41 @@
                 nudge-top="4"
               >
                 <template v-slot:activator="{ on: onMenu }">
-                  <v-btn
-                    icon
-                    :small="$vuetify.breakpoint.smAndUp"
-                    class="float-right"
-                    v-on="onMenu"
-                  >
+                  <v-btn icon v-on="onMenu">
                     <v-icon size="20">mdi-dots-vertical</v-icon></v-btn
                   ></template
                 >
                 <v-card>
                   <v-list dense class="py-0">
-                    <v-list-item @click="viewForm(item)">
+                    <v-list-item>
                       <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-file-document-outline</v-icon>
+                        <v-icon size="19">mdi-list-box-outline</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>Preview</v-list-item-title>
+                      <v-list-item-title
+                        >List all garments in order</v-list-item-title
+                      >
                     </v-list-item>
-                    <!-- Standalone opens in same tab -->
-                    <v-list-item @click="downloadPdf(item, false)">
+
+                    <v-list-item
+                      @click="
+                        $refs.garmentStatusTimeline.open(
+                          item.garmentId,
+                          item.submittedUser,
+                          item.createdBy,
+                          item.garmentType,
+                          item.fabric.fabricImage,
+                          item.garmentNumber,
+                          item.form &&
+                            item.form.manufacturer &&
+                            item.form.manufacturer.showName,
+                          item.garmentStatus
+                        )
+                      "
+                    >
                       <v-list-item-icon class="mr-3">
-                        <v-icon size="19">mdi-tray-arrow-down</v-icon>
+                        <v-icon size="19">mdi-history</v-icon>
                       </v-list-item-icon>
-                      <v-list-item-title>
-                        Download PDF (no customers)
-                      </v-list-item-title>
+                      <v-list-item-title> Garment History </v-list-item-title>
                     </v-list-item>
                     <v-list-item @click="downloadPdf(item, true)">
                       <v-list-item-icon class="mr-3">
@@ -653,6 +769,7 @@ export default {
   },
   data() {
     return {
+      editMfrRefActive: false,
       showFilters: false,
       selectGarments: false,
       panel: 0,
@@ -675,11 +792,23 @@ export default {
         { text: "Type", value: "garmentType" },
         // { text: "Manf", value: "manf" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
-        { text: "Fabric", value: "fabric", sortable: false },
+        {
+          text: "Mfr Ref #",
+          value: "mfrRef",
+          sortable: false,
+          cellClass: "editCell",
+        },
         { text: "Need By", value: "expectedBy" },
-        // { text: "Est. Ship", value: "estShippingDate" },
-        { text: "Priority", value: "priority", sortable: false },
+        { text: "Est. Ship", value: "estShippingDate" },
+        { text: "Rush", value: "priorityCol", sortable: false, width: "1%" },
+        { text: "Fabric", value: "fabric", sortable: false },
         { text: "Status", value: "status", sortable: false },
+        {
+          text: "Next Status",
+          value: "moveStatus",
+          sortable: false,
+          cellClass: "nextStep",
+        },
         {
           text: "Days",
           value: "statusDate",
@@ -687,7 +816,12 @@ export default {
           width: 20,
           sortable: false,
         },
-        { text: "Actions", value: "action", sortable: false, width: 148 },
+        {
+          text: "Actions",
+          value: "action",
+          sortable: false,
+          cellClass: "actions",
+        },
       ],
       orders: [],
       garments: [],
@@ -1011,6 +1145,9 @@ export default {
     },
   },
   methods: {
+    toggleEditMfrRef() {
+      this.editMfrRefActive = !this.editMfrRefActive;
+    },
     storeName(garment) {
       return garment.order && garment.order.store && garment.order.store.name;
     },
@@ -1418,6 +1555,7 @@ export default {
       obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.mfrRefNumber = item.mfrRefNumber;
       obj.customer_id = item.order.customer.id;
       if (item.expected_by) {
         obj.expectedBy = new Date(item.expected_by);
@@ -2099,7 +2237,7 @@ export default {
         }
         return count + (garment.status == "Submitted");
       }, 0);
-      return count ? count : "";
+      return count ? count : 0;
     },
     handleMenuOpen(v, garmentId) {
       if (v) {
@@ -2308,6 +2446,15 @@ export default {
     color: #b1b1b1;
   }
 }
+
+.garment-count {
+  font-size: 0.825rem;
+  padding: 4px 8px;
+  // background: rgba(0, 0, 0, 0.04);
+  margin-right: 6px;
+  border-radius: 4px;
+  color: white;
+}
 // .swatch {
 //   margin: 1px 0;
 //   // border-radius: 5px !important;
@@ -2321,4 +2468,10 @@ export default {
 //   cursor: pointer;
 //   }
 // }
+td.actions {
+  min-width: 200px;
+}
+td.nextStep {
+  width: 1%;
+}
 </style>
