@@ -5,18 +5,7 @@
         <div class="pb-2">
           Change the status of {{ selectedGarments.length }} garments to:
         </div>
-
-        <v-radio-group>
-          <v-radio v-for="(status, i) in statuses" :key="i">
-            <template v-slot:label
-              ><v-chip small :color="item.color">{{
-                item.name
-              }}</v-chip></template
-            >
-          </v-radio>
-        </v-radio-group>
-
-        <!-- <v-autocomplete
+        <v-autocomplete
           autofocus
           outlined
           dense
@@ -31,21 +20,30 @@
           hide-details
           class="pb-5"
         >
-          <v-list dense class="py-0">
-            <v-list-item class="px-2">
-              <v-list-item-icon class="mr-5">
-                <div class="d-flex align-center justify-center">
-                  <v-icon size="20" :color="item.color">{{ item.icon }}</v-icon>
-                </div>
-              </v-list-item-icon>
-              <v-list-item-content class="d-flex align-center"
-                ><v-list-item-title>{{ item.name }}</v-list-item-title>
-              </v-list-item-content>
+          <template v-slot:no-data>
+            <v-list-item>
+              <v-list-item-title>No Status</v-list-item-title>
             </v-list-item>
-          </v-list>
-        </v-autocomplete> -->
+          </template>
+          <template slot="item" slot-scope="{ item }">
+            <v-list dense class="py-0">
+              <v-list-item class="px-2">
+                <v-list-item-icon class="mr-5">
+                  <div class="d-flex align-center justify-center">
+                    <v-icon size="20" :color="item.color">{{
+                      item.icon
+                    }}</v-icon>
+                  </div>
+                </v-list-item-icon>
+                <v-list-item-content class="d-flex align-center"
+                  ><v-list-item-title>{{ item.name }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </template>
+        </v-autocomplete>
 
-        <!-- <tiptap-vuetify
+        <tiptap-vuetify
           data-private
           placeholder="Add a note to the updated status..."
           @focus="isFocused = true"
@@ -54,11 +52,13 @@
           :class="{ 'tiptap-focus': isFocused }"
           class=""
           v-model="note"
-        /> -->
+        />
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn color="primary" depressed @click="updateStatus"> Update </v-btn>
+        <v-btn color="primary" depressed @click="updateStatus">
+          Update Status
+        </v-btn>
         <v-btn text @click="cancel"> Cancel </v-btn>
       </v-card-actions>
     </v-card>
@@ -66,21 +66,21 @@
 </template>
 
 <script lang="ts">
-// import {
-//   TiptapVuetify,
-//   Bold,
-//   Underline,
-//   BulletList,
-//   OrderedList,
-//   ListItem,
-//   Link,
-// } from "tiptap-vuetify";
+import {
+  TiptapVuetify,
+  Bold,
+  Underline,
+  BulletList,
+  OrderedList,
+  ListItem,
+  Link,
+} from "tiptap-vuetify";
 import { garmentStatuses, importantStatuses } from "@/utils/statusUtils";
 import { mapGetters } from "vuex";
 
 export default {
   components: {
-    // TiptapVuetify,
+    TiptapVuetify,
   },
   props: {
     activator: String,
