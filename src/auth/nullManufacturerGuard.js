@@ -3,7 +3,11 @@ import { getInstance } from "./index";
 export const nullManufacturerGuard = (to, from, next) => {
   const authService = getInstance();
   const fn = () => {
-    if (store.getters.portalId !== null || authService.isManufAdmin) {
+    if (
+      store.getters.portalId !== null ||
+      authService.isManufAdmin ||
+      authService.isManufRep
+    ) {
       return next();
     } else {
       return next({ name: "manage-portals" });

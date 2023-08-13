@@ -39,10 +39,16 @@
           :items-per-page="20"
           :loading="false"
           :items="stores"
-          no-data-text="There are currently no stores."
+          no-data-text="There are currently no accounts."
+          :search="search"
         >
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small elevation="1" class="float-right">
+            <v-btn
+              small
+              elevation="1"
+              class="float-right"
+              :to="'/m/accounts/' + item.id"
+            >
               Manage Account
             </v-btn>
           </template>
