@@ -1,236 +1,171 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-8">
-        <div
-          :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pt-2 pb-3'"
-          class="px-6"
-          style="width: 100%"
-        >
-          <div class="relative mb-4">
-            <router-link to="/m/accounts" class="back-link mb-3"
-              ><v-icon>mdi-chevron-left</v-icon
-              ><span>Accounts</span></router-link
+      <div
+        :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pt-2 pb-3'"
+        class="px-6"
+        style="width: 100%"
+      >
+        <div class="relative mb-4">
+          <router-link to="/m/accounts" class="back-link mb-3">
+            <v-icon>mdi-chevron-left</v-icon><span>Accounts</span>
+          </router-link>
+        </div>
+        <v-row>
+          <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
+            <!-- Avatar and Header -->
+            <div
+              class="d-flex align-center"
+              :class="
+                $vuetify.breakpoint.smAndDown
+                  ? 'flex-column'
+                  : !storeLogo
+                  ? 'mt-n1'
+                  : 'flex-row'
+              "
+              style="width: 100%"
             >
-          </div>
-          <v-row>
-            <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
-              <!-- Avatar and Header -->
-              <div
-                class="d-flex align-start"
-                :class="
-                  $vuetify.breakpoint.smAndDown
-                    ? 'flex-column'
-                    : !customer.profilePicUrl
-                    ? 'mt-n1'
-                    : 'flex-row'
-                "
-                style="width: 100%"
+              <v-avatar
+                :size="$vuetify.breakpoint.smAndDown ? 76 : 70"
+                :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
+                :style="$vuetify.breakpoint.smAndDown ? '' : 'margin-top: 5px;'"
+                class="mr-5 d-flex elevation-3"
+                style="filter: saturate(0.75)"
+                v-if="storeLogo"
               >
-                <v-avatar
-                  :size="$vuetify.breakpoint.smAndDown ? 76 : 70"
-                  :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
-                  :style="
-                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 5px;'
-                  "
-                  class="mr-5 d-flex elevation-3"
-                  style="filter: saturate(0.75)"
-                  v-if="customer.profilePicUrl"
+                <img :src="UpdateAvatarURL(storeLogo)" />
+              </v-avatar>
+              <v-icon
+                v-else
+                size="70"
+                class="mr-3 d-flex"
+                color="grey lighten-2"
+                style="margin-top: -1px; margin-left: -4px"
+              >
+                mdi-account-circle
+              </v-icon>
+              <!-- <v-divider vertical class="mr-4"></v-divider> -->
+              <div class="d-flex flex-column" style="height: 100%">
+                <v-card-title
+                  class="headline pl-0 pr-0 pt-0 pb-0 d-flex align-self-start"
+                  style="flex-wrap: nowrap"
                 >
-                  <img :src="UpdateAvatarURL(customer.profilePicUrl)" />
-                </v-avatar>
-                <v-icon
-                  v-else
-                  size="70"
-                  class="mr-3 d-flex"
-                  color="grey lighten-2"
-                  style="margin-top: -1px; margin-left: -4px"
-                >
-                  mdi-account-circle
-                </v-icon>
-                <!-- <v-divider vertical class="mr-4"></v-divider> -->
-                <div class="d-flex flex-column" style="height: 100%">
-                  <v-card-title
-                    class="headline pl-0 pr-0 pt-0 pb-3 d-flex align-self-start"
-                    style="flex-wrap: nowrap"
-                  >
-                    {{ customer | name }}
-
-                    <v-icon
-                      size="16"
-                      color="grey"
-                      @click="$refs.DialogCustomerInfo.open(customer)"
-                      class="ml-2 align-self-end"
-                      style="margin-bottom: 4px"
-                      >mdi-pencil</v-icon
-                    >
-                  </v-card-title>
-                  <v-card-text class="pa-0">
-                    <div
-                      data-private
-                      class="d-flex align-center"
-                      style="white-space: nowrap"
-                    >
-                      <span>{{ customer.title }}</span>
-                      <span v-if="customer.company" style="line-height: 1.7rem">
-                        <span v-if="customer.title && customer.company"
-                          >&nbsp;at&nbsp;</span
-                        >{{ customer.company }}</span
-                      >
-                    </div>
-                    <div
-                      class="d-flex flex-row align-center"
-                      style="
-                        margin-top: -2px;
-                        font-size: 0.875rem;
-                        font-weight: 400;
-                      "
-                    >
-                      <span
-                        ><a :href="'mailto:' + customer.email">
-                          {{ customer.email }}</a
-                        ></span
-                      ><span
-                        class="text-sep"
-                        style="margin-top: -6px"
-                        v-if="customer.email && customer.phonePrimary"
-                        >·</span
-                      >
-                      <span v-if="$vuetify.breakpoint.xsOnly"
-                        ><a :href="'tel:' + customer.phonePrimary">
-                          {{ customer.phonePrimary }}</a
-                        ></span
-                      >
-                      <span v-else class="grey--text text--darken-1">{{
-                        customer.phonePrimary
-                      }}</span>
-                    </div>
-                  </v-card-text>
-                </div>
+                  {{ storeName }}
+                </v-card-title>
               </div>
-            </v-col>
+            </div>
+          </v-col>
 
-            <!-- Assign User -->
-            <v-col
-              v-if="!$auth.isStoreUser"
-              class="col-12 col-xs-12 col-sm-4 col-md-4"
+          <!-- Assign User -->
+          <v-col
+            v-if="!$auth.isStoreUser"
+            class="col-12 col-xs-12 col-sm-4 col-md-4"
+          >
+            <v-card-text
+              class="pa-0 d-flex"
+              :class="
+                $vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2 mb-5'
+              "
             >
-              <v-card-text
-                class="pa-0 d-flex"
-                :class="
-                  $vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2 mb-5'
-                "
-              >
-                <div class="d-flex flex-column">
-                  <div>
-                    <v-card-subtitle class="ml-3 caps pa-0">
-                      Permission Visibility
-                    </v-card-subtitle>
-                    <div style="width: 280px">
-                      <v-select
-                        dense
-                        color="grey darken-4"
-                        v-model="selectedAssignee"
-                        :label="assignLabel"
-                        :items="users"
-                        item-text="name"
-                        :menu-props="{
-                          offsetY: true,
-                          transition: 'slide-y-transition',
-                          nudgeBottom: 2,
-                        }"
-                        multiple
-                        class="assign-input px-0"
-                        solo
-                        flat
-                        :append-icon="
-                          $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
-                        "
-                        hide-details
-                      >
-                        <!-- append-icon="" -->
-                        <template v-slot:selection="{ item, index }">
-                          <div>
-                            <v-chip
-                              v-if="index === 0"
-                              color="grey lighten-2"
-                              class="ml-n1 mr-2"
-                              style="cursor: pointer"
-                              small
-                            >
-                              {{ item.name }}</v-chip
-                            >
-                            <v-chip
-                              v-if="index === 1"
-                              color="grey lighten-2"
-                              class="ml-n1 mr-2"
-                              style="cursor: pointer"
-                              small
-                            >
-                              <span>
-                                +{{ selectedAssignee.length - 1 }}
-                                <span v-if="selectedAssignee.length === 2"
-                                  >other</span
-                                ><span v-else>others</span>
-                              </span>
-                            </v-chip>
-                          </div>
-                        </template></v-select
-                      >
-                    </div>
+              <div class="d-flex flex-column">
+                <div>
+                  <v-card-subtitle class="ml-3 caps pa-0">
+                    Assigned Rep
+                  </v-card-subtitle>
+                  <div style="width: 280px">
+                    <v-select
+                      dense
+                      color="grey darken-4"
+                      v-model="selectedAssignee"
+                      :label="assignLabel"
+                      :items="users"
+                      item-text="name"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="assign-input px-0"
+                      solo
+                      flat
+                      :append-icon="
+                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                      "
+                      hide-details
+                    >
+                      <!-- append-icon="" -->
+                      <template v-slot:selection="{ item, index }">
+                        <div>
+                          <v-chip
+                            v-if="index === 0"
+                            color="grey lighten-2"
+                            class="ml-n1 mr-2"
+                            style="cursor: pointer"
+                            small
+                          >
+                            {{ item.name }}</v-chip
+                          >
+                          <v-chip
+                            v-if="index === 1"
+                            color="grey lighten-2"
+                            class="ml-n1 mr-2"
+                            style="cursor: pointer"
+                            small
+                          >
+                            <span>
+                              +{{ selectedAssignee.length - 1 }}
+                              <span v-if="selectedAssignee.length === 2"
+                                >other</span
+                              ><span v-else>others</span>
+                            </span>
+                          </v-chip>
+                        </div>
+                      </template></v-select
+                    >
                   </div>
                 </div>
-              </v-card-text>
-            </v-col>
-          </v-row>
-        </div>
-      </v-card-title>
-      <v-card-text
-        :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-2"
-      >
-        <!-- <v-btn
-          color="primary"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-3'"
-          class="elevation-0"
-          id="add-account"
-          @click="$refs.addAcctModal.open()"
-        >
-          <v-icon dark left size="17">mdi-plus</v-icon>Add Account
-        </v-btn> -->
-        <v-text-field
-          placeholder="Search Accounts"
-          v-model="search"
-          hide-details
-          dense
-          outlined
-          prepend-inner-icon="mdi-magnify"
-          :style="
-            $vuetify.breakpoint.smAndUp ? 'max-width:200px' : 'min-width: 100%'
-          "
-          class="mr-3"
-          :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
-          autoCorrect="off"
-          autoComplete="off"
-        ></v-text-field>
-      </v-card-text>
-      <v-card-text>
-        <v-data-table
-          class="action-icon"
-          :headers="headers"
-          :items-per-page="20"
-          :loading="false"
-          no-data-text="There are currently no customers. Click 'Add Customer' to get started."
-        >
-          <template v-slot:[`item.action`]="{ item }">
-            <v-btn small elevation="1" class="float-right">
-              Manage Account
-            </v-btn>
-          </template>
-        </v-data-table>
-      </v-card-text>
+              </div>
+            </v-card-text>
+          </v-col>
+        </v-row>
+      </div>
     </v-card>
+    <div>
+      <v-tabs ref="tabs" v-model="tab" class="horizontal mt-4">
+        <v-tab href="#garments" :ripple="false"> Garments </v-tab>
+        <v-tab href="#other" :ripple="false"> Other </v-tab>
+        <v-tabs-items :value="tab">
+          <v-tab-item value="garments" :transition="false">
+            <v-card flat>
+              <v-card-text>
+                <v-data-table
+                  ref="dataTable"
+                  class="action-icon"
+                  :headers="headers"
+                  :items="garments"
+                  :items-per-page="20"
+                  :loading="isLoading"
+                  :options.sync="options"
+                  :server-items-length="total"
+                  loading-text="Loading garments..."
+                  disable-pagination
+                  no-data-text="There are currently no ordered garments."
+                >
+                  <template v-slot:[`item.action`]="{ item }">
+                    <v-btn small elevation="1" class="float-right">
+                      Manage Account
+                    </v-btn>
+                  </template>
+                </v-data-table>
+              </v-card-text>
+            </v-card>
+          </v-tab-item>
+          <v-tab-item value="other" :transition="false">
+            <v-card flat>Other</v-card>
+          </v-tab-item>
+        </v-tabs-items>
+      </v-tabs>
+    </div>
     <add-account-modal ref="addAcctModal" />
   </v-container>
 </template>
@@ -238,6 +173,13 @@
 <script>
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/filters";
+import {
+  garmentStatuses,
+  importantStatuses,
+  orderStatuses,
+  invalidStatus,
+} from "@/utils/statusUtils";
+import { updateDisplayName } from "@/utils/utils";
 import _ from "lodash";
 import AddAccountModal from "@/components/manufacturer/accounts/AddAccountModal.vue";
 
@@ -251,8 +193,9 @@ export default {
     },
   },
   filters,
-  mounted() {
-    console.log(this.id);
+  async mounted() {
+    await this.fetchStore();
+    await this.fetchAllOrders();
   },
   data() {
     return {
@@ -265,20 +208,233 @@ export default {
       assignLabel: "",
       users: [],
       headers: [
-        { text: "Account", sortable: true },
-        { text: "Prefix", sortable: false },
-        { text: "Assigned", sortable: false },
+        { text: "Date", value: "createdDate" },
+        { text: "Order #", value: "orderNo" },
+        { text: "Rep", value: "createdBy" },
+        { text: "Garments", value: "garments" },
+        { text: "Notes", value: "notes" },
         { value: "action", sortable: false, width: "1%" },
       ],
+      tab: "garments",
+      store: null,
+      isLoading: false,
+      orders: [],
+      garments: [],
+      options: {
+        groupBy: [],
+        groupDesc: [],
+        itemsPerPage: 120,
+        multiSort: false,
+        mustSort: false,
+        page: 1,
+        sortBy: [],
+        sortDesc: [],
+      },
+      extraOptions: {
+        // statuses: [],
+        // manuId: null,
+        // garmentType: null,
+        // fabricSourceId: null,
+        // userId: null,
+        // tagId: null,
+        // dates: [],
+        // dates1: [],
+        search: "",
+        selected: [],
+        // orderId: null,
+        offset: 1,
+        storeId: this.id,
+      },
+      orderStatuses,
+      total: 0,
     };
   },
   computed: {
-    ...mapGetters({
-      storeId: "storeId",
-    }),
+    ...mapGetters(["portalId"]),
+    storeName() {
+      if (!this.store) {
+        return "";
+      }
+      return this.store.name;
+    },
+    storeLogo() {
+      if (!this.store) {
+        return "";
+      }
+      return this.store.logo;
+    },
   },
   methods: {
     ...mapActions({}),
+    async fetchStore() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/accounts/${vm.portalId}/${vm.id}`
+        );
+        vm.store = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
+      }
+    },
+    UpdateAvatarURL(url) {
+      const dynamicWidth =
+        "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position),
+      ].join("");
+      return output;
+    },
+    async fetchAllOrders(bAppend = false) {
+      const vm = this;
+      // if (vm.bAppend && bAppend) {
+      //   return;
+      // }
+      // vm.bAppend = bAppend;
+      if (!bAppend) {
+        vm.extraOptions.offset = 1;
+        const wrapper = this.$refs.dataTable.$el.children[0];
+        if (wrapper) {
+          wrapper.scrollTop = 0;
+        }
+      } else {
+        vm.extraOptions.offset++;
+      }
+      try {
+        vm.isLoading = true;
+        const resp = await vm.$http.post(
+          "/garment/portal/" + parseInt(vm.portalId),
+          {
+            options: vm.options,
+            extra: vm.extraOptions,
+          }
+        );
+
+        const { total, garments, statuses, options, extra } = resp.data;
+        vm.isLoading = false;
+        vm.bAppend = false;
+
+        if (
+          !_.isEqual(options, vm.options) ||
+          !_.isEqual(extra, vm.extraOptions)
+        ) {
+          return;
+        }
+
+        garments.forEach((item) => {
+          item.showCustomerPreviewCard = false;
+        });
+
+        if (bAppend) {
+          vm.orders.push(...garments);
+          vm.garments.push(
+            ...garments.map((garment) => {
+              let obj = {};
+              vm.updateGarment(obj, garment);
+              return obj;
+            })
+          );
+        } else {
+          vm.orders = garments;
+          vm.garments = garments.map((garment) => {
+            let obj = {};
+            vm.updateGarment(obj, garment);
+            return obj;
+          });
+        }
+
+        vm.total = total;
+        vm.updateManufactureShowName();
+        // vm.getCountsPerStatus(statuses);
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.bAppend = false;
+    },
+    updateGarment(obj, item) {
+      obj.id = item.id;
+      obj.order = item.order;
+      obj.isExpired = item.isExpired;
+      if (item.createdDate) {
+        obj.created = new Date(item.createdDate);
+      } else {
+        obj.created = null;
+      }
+      obj.created_org = item.createdDate;
+      obj.garmentId = item.id;
+      obj.submittedUser = item.submittedUser;
+      obj.status = item.statusWorkflow;
+      let statusWorkflow = item.statusWorkflow.toUpperCase();
+      if (statusWorkflow == "SUBMITTED") {
+        obj.statuses = this.orderStatuses[0];
+      } else {
+        obj.statuses = this.orderStatuses.find(
+          (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+        );
+      }
+      if (!obj.statuses) {
+        obj.statuses = { ...invalidStatus };
+      }
+      obj.fabricName = item.fabric_source;
+      obj.fabricSourceId = item.fabric_source_id;
+      obj.fabricNumber = item.fabric_number;
+      obj.fabricName2 = item.fabric_source2;
+      obj.fabricSourceId2 = item.fabric_source_id2;
+      obj.fabricNumber2 = item.fabric_number2;
+      obj.firstFabricStatus = item.firstFabricStatus;
+      obj.firstFabricSendDate = item.firstFabricSendDate;
+      obj.secondFabricStatus = item.secondFabricStatus;
+      obj.secondFabricSendDate = item.secondFabricSendDate;
+      obj.fabric = { fabricImage: item.garmentImage };
+      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.mfrRefNumber = item.mfrRefNumber;
+      obj.customer_id = item.order.customer.id;
+      if (item.expected_by) {
+        obj.expectedBy = new Date(item.expected_by);
+      } else {
+        obj.expectedBy = null;
+      }
+      obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+      obj.shipToClient = item.shipToClient;
+      obj.garmentType = item.form
+        ? item.form.garmentType
+          ? item.form.garmentType.name
+          : item.form.compositeGarmentType.name
+        : item.garmentTypeName;
+      obj.customer =
+        item.order.customer.firstName + " " + item.order.customer.lastName;
+
+      obj.customerObj = item.order.customer;
+      obj.storeUserId = item.order ? item.order.storeUserId : "";
+      obj.createdBy = item.storeUserPicture;
+      obj.createdByName =
+        item.storeUserFirstName + " " + item.storeUserLastName;
+      obj.garmentStatus = item.garmentStatus;
+      obj.priority = item.priority;
+      obj.productionStatus = item.productionStatus;
+      obj.form = item.form;
+      obj.status_date = item.status_date;
+      obj.showName = item.showName;
+      obj.storeUserFirstName = item.storeUserFirstName;
+    },
+    updateManufactureShowName() {
+      this.orders.forEach((el) => {
+        updateDisplayName(el, this.storeId);
+      });
+    },
   },
 };
 </script>
