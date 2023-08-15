@@ -162,6 +162,7 @@
             { 'app-bar-hamburger-store-admin': $auth.isStoreOwner },
             { 'app-bar-hamburger-store-admin': $auth.isStoreUser },
             { 'app-bar-hamburger-store-admin': $auth.isManufAdmin },
+            { 'app-bar-hamburger-store-admin': $auth.isManufRep },
           ]"
         >
           <v-icon size="21">mdi-menu</v-icon>
@@ -240,7 +241,11 @@
         </template>
         <!--Manufacturer Menu-->
         <template
-          v-else-if="($auth.isGlobalAdmin && portalId) || $auth.isManufAdmin"
+          v-else-if="
+            ($auth.isGlobalAdmin && portalId) ||
+            $auth.isManufAdmin ||
+            $auth.isManufRep
+          "
         >
           <v-toolbar-items
             v-if="$vuetify.breakpoint.smAndUp"
@@ -248,6 +253,7 @@
               [
                 { 'app-bar-store-menu': $auth.isGlobalAdmin },
                 { 'app-bar-store-menu-store-admin': $auth.isManufAdmin },
+                { 'app-bar-store-menu-store-admin': $auth.isManufRep },
               ] && $vuetify.breakpoint.mdAndUp
                 ? 'ml-9'
                 : 'ml-n4'
@@ -795,7 +801,7 @@ export default Vue.extend({
     manufacturerLinks: [
       {
         title: "Processing",
-        path: "/m/receiving",
+        path: "/m/processing",
       },
       {
         title: "Accounts",
@@ -828,7 +834,7 @@ export default Vue.extend({
       this.setPortal(await this.fetchPortal());
     }
 
-    if (this.$auth.isManufAdmin) {
+    if (this.$auth.isManufAdmin || this.$auth.isManufRep) {
       LogRocket.identify(this.getLogRocketName(), {
         portalId: this.portalId,
       });
@@ -1016,6 +1022,8 @@ export default Vue.extend({
         return "store-admin";
       } else if (this.$auth.isManufAdmin) {
         return "manufacturer-admin";
+      } else if (this.$auth.isManufRep) {
+        return "manufacturer-rep";
       } else {
         return "non-admin";
       }

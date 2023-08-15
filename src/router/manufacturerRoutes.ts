@@ -4,9 +4,9 @@ import { nullManufacturerGuard } from "../auth/nullManufacturerGuard";
 import { multiguard } from "../auth/multiguard";
 export const manufacturerRoutes = [
   {
-    path: "/m/receiving",
+    path: "/m/processing",
     name: "home-manufacturer",
-    component: () => import("../views/manufacturer/Receiving.vue"),
+    component: () => import("../views/manufacturer/Processing.vue"),
     beforeEnter: multiguard([
       authGuard,
       manufacturerAdminGuard,
@@ -24,9 +24,20 @@ export const manufacturerRoutes = [
     ]),
   },
   {
+    path: "/m/accounts/:id",
+    name: "account-detail",
+    props: true,
+    component: () => import("../views/manufacturer/AccountsDetail.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      manufacturerAdminGuard,
+      nullManufacturerGuard,
+    ]),
+  },
+  {
     path: "/m/:path?",
     name: "/home-manufacturer-redirect",
-    component: () => import("../views/manufacturer/Receiving.vue"),
+    component: () => import("../views/manufacturer/Processing.vue"),
     beforeEnter: multiguard([
       authGuard,
       manufacturerAdminGuard,

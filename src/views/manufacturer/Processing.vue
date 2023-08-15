@@ -141,6 +141,7 @@
             </div>
             <div class="d-flex ml-auto">
               <v-switch
+                v-model="isOnlyViewMyOrders"
                 label="View only my orders"
                 inset
                 dense
@@ -267,43 +268,7 @@
               {{ item.customer }}
             </template>
             <template v-slot:[`item.mfrRef`]="{ item }">
-              <!-- Begin EditCell Component -->
-              <div style="height: 100%" class="editCellWrapper">
-                <div v-if="editMfrRefActive" class="editCellActive">
-                  <!-- textfield save on 1) icon click 2) enter key or 3) field blur -->
-                  <v-text-field
-                    dense
-                    solo
-                    flat
-                    hide-details
-                    autofocus
-                    value="hello"
-                  >
-                    <template v-slot:append>
-                      <v-icon
-                        color="success"
-                        @click="toggleEditMfrRef()"
-                        size="17"
-                        >mdi-check</v-icon
-                      >
-                    </template>
-                  </v-text-field>
-                </div>
-                <div
-                  v-else
-                  @click="toggleEditMfrRef()"
-                  class="d-flex flex-row align-center editCellInactive"
-                >
-                  <div>{{ item.mfrRefNumber }}test</div>
-                  <v-icon
-                    size="15"
-                    class="ml-auto editPencilIcon"
-                    color="grey lighten-1"
-                    >mdi-pencil</v-icon
-                  >
-                </div>
-              </div>
-              <!-- End New Component -->
+              <EditTableCellText :item="item" @updated="updateGarmentMfrRef" />
             </template>
             <template v-slot:[`item.priority`]="{ item }">
               <span class="text-capitalize">{{ item.priority }}</span>
@@ -386,7 +351,7 @@
               >
             </template>
             <template v-slot:[`item.priorityCol`]="{ item }">
-              <v-icon v-if="priority === 'rush'" color="error lighten-1"
+              <v-icon v-if="item.priority === 'rush'" color="error lighten-1"
                 >mdi-timer</v-icon
               >
             </template>
@@ -723,7 +688,7 @@ import {
 } from "@/utils/statusUtils";
 import GarmentStatusTimelineForManufacturer from "@/components/manufacturer/status/GarmentStatusTimelineForManufacturer";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
-import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
+import DialogUpdateStatus from "@/components/manufacturer/processing/UpdateStatusModal";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
@@ -735,10 +700,11 @@ import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
+import EditTableCellText from "@/components/manufacturer/editable/EditTableCellText.vue";
 
 export default {
   mixins: [mixin, checkApp],
-  name: "Receiving",
+  name: "Processing",
   components: {
     GarmentStatusTimelineForManufacturer,
     GarmentStatusList,
@@ -752,6 +718,7 @@ export default {
     FabricOrderStatus,
     SubmitPromptModal,
     LockPromptModal,
+    EditTableCellText,
   },
   filters,
   async created() {
@@ -762,14 +729,13 @@ export default {
     // this.getGarmentTypes();
     // this.fetchStoreTags();
   },
-  mounted() {
+  async mounted() {
     const wrapper = this.$refs.dataTable.$el.children[0];
     wrapper.addEventListener("scroll", this.onScroll);
-    this.fetchAllOrders();
+    await this.fetchRepStores();
   },
   data() {
     return {
-      editMfrRefActive: false,
       showFilters: false,
       selectGarments: false,
       panel: 0,
@@ -887,6 +853,7 @@ export default {
         // dates1: [],
         search: "",
         selected: [],
+        storeIds: [],
         // orderId: null,
         offset: 1,
       },
@@ -904,6 +871,8 @@ export default {
       initingOptions: false,
       curGarmentStatusList: null,
       selectedTab: "",
+      isOnlyViewMyOrders: this.$auth.isManufRep,
+      storeIds: [],
     };
   },
   watch: {
@@ -969,6 +938,28 @@ export default {
     //   }
     //   this.fetchAllOrders();
     // },
+    isOnlyViewMyOrders() {
+      if (this.isOnlyViewMyOrders) {
+        this.extraOptions.storeIds = this.storeIds;
+      } else {
+        this.extraOptions.storeIds = [];
+      }
+      if (this.initingOptions) {
+        return;
+      }
+      this.fetchAllOrders();
+    },
+    storeIds() {
+      if (this.isOnlyViewMyOrders) {
+        this.extraOptions.storeIds = this.storeIds;
+      } else {
+        this.extraOptions.storeIds = [];
+      }
+      if (this.initingOptions) {
+        return;
+      }
+      this.fetchAllOrders();
+    },
     search() {
       this.extraOptions.search = this.search;
       if (this.initingOptions) {
@@ -1145,8 +1136,8 @@ export default {
     },
   },
   methods: {
-    toggleEditMfrRef() {
-      this.editMfrRefActive = !this.editMfrRefActive;
+    toggleEditMfrRef(item) {
+      item.editMfrRefActive = !item.editMfrRefActive;
     },
     storeName(garment) {
       return garment.order && garment.order.store && garment.order.store.name;
@@ -1389,6 +1380,21 @@ export default {
         // vm.setLoading(false);
       }
     },
+    async fetchRepStores() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/manuf-reps/stores/${vm.portalId}/${vm.$auth.user.sub}`
+        );
+        vm.storeIds = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     // async fetchGarments(garmentIds) {
     //   const vm = this;
     //   // vm.setLoading(true);
@@ -1584,6 +1590,8 @@ export default {
       obj.status_date = item.status_date;
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
+      obj.editMfrRefActive = false;
+      obj.mfrRef = item.mfrRef;
     },
     viewForm(param) {
       this.ReviewLockParam = {
@@ -2249,6 +2257,19 @@ export default {
       this.garment = item;
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
       this.curGarmentStatusList.selectUpdateStatus({ name: "Received" });
+    },
+    async updateGarmentMfrRef(item, mfrRef) {
+      const vm = this;
+      try {
+        await vm.$http.put(`garment/portal/mfr/${item.garmentId}`, { mfrRef });
+        vm.fetchGarment(item.garmentId);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
