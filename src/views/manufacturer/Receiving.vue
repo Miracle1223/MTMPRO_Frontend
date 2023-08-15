@@ -37,7 +37,7 @@
               {{ selectedGarments.length }} garments selected
             </div>
             <div>
-              <v-menu offset-y transition="slide-y-transition">
+              <v-menu offset-y open-on-hover transition="slide-y-transition">
                 <template v-slot:activator="{ on: onMenu }">
                   <v-btn
                     v-on="onMenu"
