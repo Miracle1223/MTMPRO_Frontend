@@ -141,6 +141,7 @@
             </div>
             <div class="d-flex ml-auto">
               <v-switch
+                v-model="isOnlyViewMyOrders"
                 label="View only my orders"
                 inset
                 dense
@@ -386,7 +387,7 @@
               >
             </template>
             <template v-slot:[`item.priorityCol`]="{ item }">
-              <v-icon v-if="priority === 'rush'" color="error lighten-1"
+              <v-icon v-if="item.priority === 'rush'" color="error lighten-1"
                 >mdi-timer</v-icon
               >
             </template>
@@ -738,7 +739,7 @@ import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.
 
 export default {
   mixins: [mixin, checkApp],
-  name: "Receiving",
+  name: "Processing",
   components: {
     GarmentStatusTimelineForManufacturer,
     GarmentStatusList,
@@ -762,10 +763,10 @@ export default {
     // this.getGarmentTypes();
     // this.fetchStoreTags();
   },
-  mounted() {
+  async mounted() {
     const wrapper = this.$refs.dataTable.$el.children[0];
     wrapper.addEventListener("scroll", this.onScroll);
-    this.fetchAllOrders();
+    await this.fetchRepStores();
   },
   data() {
     return {
@@ -887,6 +888,7 @@ export default {
         // dates1: [],
         search: "",
         selected: [],
+        storeIds: [],
         // orderId: null,
         offset: 1,
       },
@@ -904,6 +906,8 @@ export default {
       initingOptions: false,
       curGarmentStatusList: null,
       selectedTab: "",
+      isOnlyViewMyOrders: this.$auth.isManufRep,
+      storeIds: [],
     };
   },
   watch: {
@@ -969,6 +973,28 @@ export default {
     //   }
     //   this.fetchAllOrders();
     // },
+    isOnlyViewMyOrders() {
+      if (this.isOnlyViewMyOrders) {
+        this.extraOptions.storeIds = this.storeIds;
+      } else {
+        this.extraOptions.storeIds = [];
+      }
+      if (this.initingOptions) {
+        return;
+      }
+      this.fetchAllOrders();
+    },
+    storeIds() {
+      if (this.isOnlyViewMyOrders) {
+        this.extraOptions.storeIds = this.storeIds;
+      } else {
+        this.extraOptions.storeIds = [];
+      }
+      if (this.initingOptions) {
+        return;
+      }
+      this.fetchAllOrders();
+    },
     search() {
       this.extraOptions.search = this.search;
       if (this.initingOptions) {
@@ -1387,6 +1413,21 @@ export default {
         vm.$root.openSnackbar(obj);
       } finally {
         // vm.setLoading(false);
+      }
+    },
+    async fetchRepStores() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/manuf-reps/stores/${vm.portalId}/${vm.$auth.user.sub}`
+        );
+        vm.storeIds = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     // async fetchGarments(garmentIds) {

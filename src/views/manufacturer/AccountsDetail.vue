@@ -75,10 +75,12 @@
                   <div style="width: 280px">
                     <v-select
                       dense
+                      @change="handleChangeRep"
                       color="grey darken-4"
                       v-model="selectedAssignee"
                       :label="assignLabel"
-                      :items="users"
+                      :items="reps"
+                      item-value="user_id"
                       item-text="name"
                       :menu-props="{
                         offsetY: true,
@@ -151,6 +153,9 @@
                   disable-pagination
                   no-data-text="There are currently no ordered garments."
                 >
+                  <template v-slot:[`item.created`]="{ item }">
+                    {{ item.created | twoformatyear1 }}
+                  </template>
                   <template v-slot:[`item.action`]="{ item }">
                     <v-btn small elevation="1" class="float-right">
                       Manage Account
@@ -194,6 +199,8 @@ export default {
   },
   filters,
   async mounted() {
+    await this.fetchManufReps();
+    await this.fetchManufRep();
     await this.fetchStore();
     await this.fetchAllOrders();
   },
@@ -204,22 +211,26 @@ export default {
       selectedTags: [],
       tags: [],
       search: "",
-      selectedAssignee: "",
+      selectedAssignee: null,
       assignLabel: "",
-      users: [],
       headers: [
-        { text: "Date", value: "createdDate" },
-        { text: "Order #", value: "orderNo" },
-        { text: "Rep", value: "createdBy" },
-        { text: "Garments", value: "garments" },
-        { text: "Notes", value: "notes" },
-        { value: "action", sortable: false, width: "1%" },
+        { text: "Submitted", value: "created" },
+        { text: "Garment #", value: "garmentNumber", sortable: false },
+        {
+          text: "Customer",
+          value: "customer",
+          cellClass: "customer-name",
+          // width: "180px",
+        },
+        // { text: "Notes", value: "notes" },
+        // { value: "action", sortable: false, width: "1%" },
       ],
       tab: "garments",
       store: null,
       isLoading: false,
       orders: [],
       garments: [],
+      reps: [],
       options: {
         groupBy: [],
         groupDesc: [],
@@ -243,10 +254,11 @@ export default {
         selected: [],
         // orderId: null,
         offset: 1,
-        storeId: this.id,
+        storeIds: [this.id],
       },
       orderStatuses,
       total: 0,
+      editMfrRefActive: false,
     };
   },
   computed: {
@@ -280,6 +292,37 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
+      }
+    },
+    async fetchManufReps() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/manuf-reps/${vm.portalId}`);
+        resp.data.forEach((el) => {
+          el.name = `${el.user_metadata.firstName} ${el.user_metadata.lastName}`;
+        });
+        vm.reps = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchManufRep() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.id}`
+        );
+        vm.selectedAssignee = resp.data.userId;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     UpdateAvatarURL(url) {
@@ -434,6 +477,21 @@ export default {
       this.orders.forEach((el) => {
         updateDisplayName(el, this.storeId);
       });
+    },
+    async handleChangeRep() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.id}`,
+          { userId: vm.selectedAssignee }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };

@@ -216,6 +216,13 @@ export const useAuth0 = ({
           );
         }
       },
+      isManufRep(val) {
+        if (val) {
+          this.setPortalId(
+            this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/portalId`]
+          );
+        }
+      },
     },
   });
 
