@@ -268,43 +268,7 @@
               {{ item.customer }}
             </template>
             <template v-slot:[`item.mfrRef`]="{ item }">
-              <!-- Begin EditCell Component -->
-              <div style="height: 100%" class="editCellWrapper">
-                <div v-if="editMfrRefActive" class="editCellActive">
-                  <!-- textfield save on 1) icon click 2) enter key or 3) field blur -->
-                  <v-text-field
-                    dense
-                    solo
-                    flat
-                    hide-details
-                    autofocus
-                    value="hello"
-                  >
-                    <template v-slot:append>
-                      <v-icon
-                        color="success"
-                        @click="toggleEditMfrRef()"
-                        size="17"
-                        >mdi-check</v-icon
-                      >
-                    </template>
-                  </v-text-field>
-                </div>
-                <div
-                  v-else
-                  @click="toggleEditMfrRef()"
-                  class="d-flex flex-row align-center editCellInactive"
-                >
-                  <div>{{ item.mfrRefNumber }}test</div>
-                  <v-icon
-                    size="15"
-                    class="ml-auto editPencilIcon"
-                    color="grey lighten-1"
-                    >mdi-pencil</v-icon
-                  >
-                </div>
-              </div>
-              <!-- End New Component -->
+              <EditTableCellText :item="item" @updated="updateGarmentMfrRef" />
             </template>
             <template v-slot:[`item.priority`]="{ item }">
               <span class="text-capitalize">{{ item.priority }}</span>
@@ -724,7 +688,7 @@ import {
 } from "@/utils/statusUtils";
 import GarmentStatusTimelineForManufacturer from "@/components/manufacturer/status/GarmentStatusTimelineForManufacturer";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
-import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
+import DialogUpdateStatus from "@/components/manufacturer/processing/UpdateStatusModal";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
@@ -736,6 +700,7 @@ import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
+import EditTableCellText from "@/components/manufacturer/editable/EditTableCellText.vue";
 
 export default {
   mixins: [mixin, checkApp],
@@ -753,6 +718,7 @@ export default {
     FabricOrderStatus,
     SubmitPromptModal,
     LockPromptModal,
+    EditTableCellText,
   },
   filters,
   async created() {
@@ -770,7 +736,6 @@ export default {
   },
   data() {
     return {
-      editMfrRefActive: false,
       showFilters: false,
       selectGarments: false,
       panel: 0,
@@ -1171,8 +1136,8 @@ export default {
     },
   },
   methods: {
-    toggleEditMfrRef() {
-      this.editMfrRefActive = !this.editMfrRefActive;
+    toggleEditMfrRef(item) {
+      item.editMfrRefActive = !item.editMfrRefActive;
     },
     storeName(garment) {
       return garment.order && garment.order.store && garment.order.store.name;
@@ -1625,6 +1590,8 @@ export default {
       obj.status_date = item.status_date;
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
+      obj.editMfrRefActive = false;
+      obj.mfrRef = item.mfrRef;
     },
     viewForm(param) {
       this.ReviewLockParam = {
@@ -2290,6 +2257,19 @@ export default {
       this.garment = item;
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
       this.curGarmentStatusList.selectUpdateStatus({ name: "Received" });
+    },
+    async updateGarmentMfrRef(item, mfrRef) {
+      const vm = this;
+      try {
+        await vm.$http.put(`garment/portal/mfr/${item.garmentId}`, { mfrRef });
+        vm.fetchGarment(item.garmentId);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
