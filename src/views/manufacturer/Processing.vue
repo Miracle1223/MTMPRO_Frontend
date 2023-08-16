@@ -83,7 +83,7 @@
                       </v-list-item-content>
                     </v-list-item> -->
                     <!-- Garment Number -->
-                    <v-list-item @click="openEditGarmentNumberModal()">
+                    <v-list-item @click="openEditMfrRefNumber()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="16" color="grey darken-1"
                           >mdi-pound</v-icon
@@ -94,7 +94,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Est shipping date -->
-                    <v-list-item @click="openDatePickerModal2()">
+                    <v-list-item @click="openUpdateEstShipDateModal()">
                       <v-list-item-icon class="mr-2">
                         <v-icon size="16" color="grey darken-1"
                           >mdi-airplane-clock</v-icon
@@ -615,9 +615,15 @@
         :selectedGarments="selectedGarments"
         @update-garments="updateSelected"
       />
-      <DialogEditGarmentNumber
-        ref="dialogEditGarmentNumber"
-        @update="updateGarmentNumber"
+      <DialogUpdateMfrRef
+        ref="dialogUpdateMfrRef"
+        :selectedGarments="selectedGarments"
+        @update-garments="updateSelected"
+      />
+      <DialogUpdateEstShipDate
+        ref="dialogUpdateEstShipDate"
+        :selectedGarments="selectedGarments"
+        @update-garments="updateSelected"
       />
       <DialogRadio
         ref="dialogRadio1"
@@ -638,10 +644,6 @@
       <DialogDatePicker
         ref="dialogDatePicker1"
         @update="updateExpectedByDate"
-      />
-      <DialogDatePicker
-        ref="dialogDatePicker2"
-        @update="updateEstShippingDate"
       />
       <LockPromptModal
         ref="lockPromptModal"
@@ -689,11 +691,12 @@ import {
 import GarmentStatusTimelineForManufacturer from "@/components/manufacturer/status/GarmentStatusTimelineForManufacturer";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import DialogUpdateStatus from "@/components/manufacturer/processing/UpdateStatusModal";
+import DialogUpdateMfrRef from "@/components/manufacturer/processing/UpdateMfrRefModal";
+import DialogUpdateEstShipDate from "@/components/manufacturer/processing/UpdateEstShipDateModal";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
 import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
-import DialogEditGarmentNumber from "@/components/store/garments/DialogEditGarmentNumber";
 import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
@@ -713,7 +716,8 @@ export default {
     DownloadPdfSnack,
     DialogLookup,
     DialogDatePicker,
-    DialogEditGarmentNumber,
+    DialogUpdateMfrRef,
+    DialogUpdateEstShipDate,
     DialogRadio,
     FabricOrderStatus,
     SubmitPromptModal,
@@ -1157,11 +1161,11 @@ export default {
     openDatePickerModal1() {
       this.$refs.dialogDatePicker1.open();
     },
-    openDatePickerModal2() {
-      this.$refs.dialogDatePicker2.open();
+    openUpdateEstShipDateModal() {
+      this.$refs.dialogUpdateEstShipDate.open();
     },
-    openEditGarmentNumberModal() {
-      this.$refs.dialogEditGarmentNumber.open();
+    openEditMfrRefNumber() {
+      this.$refs.dialogUpdateMfrRef.open();
     },
     openShipToClientModal() {
       this.$refs.dialogRadio1.open();
