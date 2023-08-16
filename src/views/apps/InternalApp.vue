@@ -285,9 +285,10 @@
           bottom
           offset-y
           v-if="$auth.isAuthenticated && storeId"
-          nudge-bottom="12"
           transition="slide-y-transition"
+          open-on-hover
         >
+          <!-- nudge-bottom="12" -->
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-btn
@@ -930,7 +931,7 @@ export default Vue.extend({
       // vm.snackbarVisible = true;
       const payload: any = {
         message: obj.message,
-        timeout: 2800,
+        timeout: 2000,
         color: "rgba(0, 0, 0, 0.75)",
       };
       if (obj.timeout) {
