@@ -76,6 +76,7 @@
                           md="6"
                         >
                           <v-fade-transition>
+                            <!-- Make v-card disabled if already added -->
                             <v-card
                               @click="selectManufacturer(manufacturer)"
                               class="hover-card-outline selectable"
@@ -654,7 +655,7 @@ export default {
     padding: 8px 0 14px;
   }
   .v-icon {
-    font-size: 24px;
+    font-size: 23px;
     margin-bottom: 2px;
   }
 }
