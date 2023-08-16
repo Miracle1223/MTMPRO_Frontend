@@ -49,13 +49,16 @@
                   >
                   </v-text-field>
                   <v-fade-transition leave-absolute>
-                    <div v-if="loading && searchInput" class="text-center">
+                    <div
+                      v-if="loading && searchInput"
+                      class="text-center"
+                      key="1"
+                    >
                       <v-progress-circular
                         class="mt-10"
-                        key="1"
                         indeterminate
-                        size="60"
-                        color="grey lighten-1"
+                        color="grey lighten-2"
+                        size="40"
                         width="2"
                       ></v-progress-circular>
                     </div>
@@ -651,7 +654,7 @@ export default {
     padding: 8px 0 14px;
   }
   .v-icon {
-    font-size: 22px;
+    font-size: 24px;
     margin-bottom: 2px;
   }
 }
