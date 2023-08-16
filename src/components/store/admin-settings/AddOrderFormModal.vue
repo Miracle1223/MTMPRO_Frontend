@@ -45,19 +45,22 @@
                     prepend-inner-icon="mdi-magnify"
                     placeholder="Search for any manufacturer"
                     autofocus
-                  ></v-text-field>
+                    @keydown="handleKeyDown"
+                  >
+                  </v-text-field>
                   <v-fade-transition leave-absolute>
-                    <v-progress-circular
-                      class="mt-2"
-                      key="1"
-                      v-if="loading"
-                      indeterminate
-                      size="40"
-                      color="grey lighten-1"
-                      width="2"
-                    ></v-progress-circular>
-                    <div v-else key="2">
-                      <v-card-text class="px-0 pb-6" v-if="searchInput">
+                    <div v-if="loading && searchInput" class="text-center">
+                      <v-progress-circular
+                        class="mt-10"
+                        key="1"
+                        indeterminate
+                        size="60"
+                        color="grey lighten-1"
+                        width="2"
+                      ></v-progress-circular>
+                    </div>
+                    <div v-else-if="!loading && searchInput" key="2">
+                      <v-card-text class="px-0 pb-6">
                         Showing {{ displayedItemCount }} out of
                         {{ totalItemCount }} items
                       </v-card-text>
@@ -86,9 +89,6 @@
                                 ></v-card-title
                               >
                               <v-card-text class="mfrCard pb-7">
-                                <!-- <div class="font-weight-bold black--text mb-3">
-                                  {{ manufacturer.name }}
-                                </div> -->
                                 <div class="mb-4">
                                   <v-card-subtitle
                                     class="caps pa-0"
@@ -133,28 +133,84 @@
                                   >
                                   <div>Customizable</div>
                                 </div>
-                                <!-- <v-chip
-                                  v-if="manufacturer.hasManagedForms"
-                                  outlined
-                                  small
-                                  label
-                                  color="success"
-                                  class="ml-2"
-                                >
-                                  <v-icon size="16" color="success" class="mr-1"
-                                    >mdi-check-decagram</v-icon
-                                  >
-                                  Preloaded Order Forms
-                                </v-chip> -->
                               </v-card-text>
-                              <!-- <v-card-actions
-                                ><v-spacer></v-spacer
-                                ><v-btn depressed class="pr-2"
-                                  >Select<v-icon size="17" class="ml-1"
-                                    >mdi-chevron-right</v-icon
-                                  ></v-btn
-                                ></v-card-actions
-                              > -->
+                            </v-card>
+                          </v-fade-transition>
+                        </v-col>
+                      </v-row>
+                    </div>
+                    <div v-else key="3">
+                      <v-card-title class="px-0 pb-6"> Popular </v-card-title>
+                      <v-row>
+                        <v-col
+                          v-for="(manufacturer, index) in popularArray"
+                          :key="index"
+                          cols="12"
+                          sm="6"
+                          md="6"
+                        >
+                          <v-fade-transition>
+                            <v-card
+                              @click="selectManufacturer(manufacturer)"
+                              class="hover-card-outline selectable"
+                            >
+                              <v-card-title class="d-flex flex-row"
+                                ><div>
+                                  {{ manufacturer.name }}
+                                </div>
+                                <v-icon
+                                  color="primary"
+                                  size="22"
+                                  class="ml-auto checkmark"
+                                  >mdi-check-circle</v-icon
+                                ></v-card-title
+                              >
+                              <v-card-text class="mfrCard pb-7">
+                                <div class="mb-4">
+                                  <v-card-subtitle
+                                    class="caps pa-0"
+                                    style="margin-bottom: -2px"
+                                    >Website<v-icon
+                                      size="13"
+                                      color="grey"
+                                      class="ml-1"
+                                      style="margin-top: -1px"
+                                      >mdi-open-in-new</v-icon
+                                    ></v-card-subtitle
+                                  >
+                                  <div @click.stop @mousedown.stop>
+                                    <a
+                                      href="https://www.google.com"
+                                      target="_blank"
+                                      class="underline"
+                                      >google.com</a
+                                    >
+                                  </div>
+                                </div>
+                                <div class="mb-4">
+                                  <v-card-subtitle
+                                    class="caps pa-0"
+                                    style="margin-bottom: -2px"
+                                    >Order Submission</v-card-subtitle
+                                  >Portal entry required
+                                </div>
+                                <div v-if="manufacturer.hasManagedForms">
+                                  <v-card-subtitle
+                                    class="caps pa-0"
+                                    style="margin-bottom: -2px"
+                                    >MTMPRO Order Forms</v-card-subtitle
+                                  >
+                                  Preloaded non-customizable
+                                </div>
+                                <div v-else>
+                                  <v-card-subtitle
+                                    class="caps pa-0"
+                                    style="margin-bottom: -2px"
+                                    >MTMPRO Order Forms</v-card-subtitle
+                                  >
+                                  <div>Customizable</div>
+                                </div>
+                              </v-card-text>
                             </v-card>
                           </v-fade-transition>
                         </v-col>
@@ -176,13 +232,11 @@
                   forms for this manufacturer. Click "Add Forms" to continue.
                 </v-card-text>
                 <v-row v-if="!isVerified">
-                  <!-- Iterate over each column -->
                   <v-col
                     v-for="(column, columnIndex) in garmentArray"
                     :key="columnIndex"
                     class="py-0"
                   >
-                    <!-- Iterate over each item in the current column -->
                     <div
                       v-for="(gt, index) in column"
                       :key="index"
@@ -218,7 +272,7 @@
                     </div>
                   </v-col>
                 </v-row>
-                <div class="pb-3">
+                <div class="mt-12 mb-6">
                   <v-btn
                     elevation="0"
                     color="primary"
@@ -231,253 +285,13 @@
                       !isMfrLimited
                     "
                   >
-                    Add Order Forms
+                    Add Manufacturer
                   </v-btn>
-                  <v-btn @click="mfrSelected = false">back</v-btn>
+                  <v-btn text @click="mfrSelected = false">Go Back</v-btn>
                 </div>
               </div>
             </v-slide-y-reverse-transition>
           </div>
-
-          <!-- Begin Stepper -->
-          <!-- <v-stepper
-            class="pb-5"
-            v-model="formStep"
-            vertical
-            style="box-shadow: none"
-          >
-            <v-stepper-step dark step="1" :complete="formStep > 1">
-              Select a Manufacturer
-              <v-fade-transition>
-                <v-card-text
-                  class="pa-0 mt-1 step-subtitle"
-                  v-if="formStep > 1"
-                  >{{ manufacturerName }}</v-card-text
-                >
-              </v-fade-transition>
-            </v-stepper-step>
-            <v-stepper-content step="1">
-              <v-card-text class="pa-0"
-                >Which manufacturer would you like to add order forms
-                for?</v-card-text
-              >
-              <div class="mt-10 mb-5" style="max-width: 400px">
-                <v-autocomplete
-                  hide-details
-                  autofocus
-                  @blur.prevent
-                  style="max-width: 600px"
-                  outlined
-                  prepend-inner-icon="mdi-magnify"
-                  clearable
-                  :items="sortedArray"
-                  item-text="name"
-                  item-value="id"
-                  placeholder="Search for any manufacturer"
-                  v-model="manufacturerId"
-                  @change="garmentTypeId = []"
-                  :search-input.sync="searchInput"
-                  append-icon=""
-                  :hide-no-data="
-                    !searchInput || searchInput === manufacturerName
-                  "
-                  :rules="[
-                    () =>
-                      !(manfAlreadyExist && manufacturerId) ||
-                      'This manufacturer already has all forms loaded',
-                  ]"
-                >
-                  <template v-slot:no-data>
-                    <v-list dense class="py-0">
-                      <v-list-item>
-                        <v-list-item-content>
-                          <v-list-item-title>
-                            Manufacturer not found
-                            <span class="float-right">
-                              <a
-                                href="#"
-                                @click="
-                                  openSupportSite(
-                                    'https://support.mtmpro.com/26'
-                                  )
-                                "
-                                >Request to add a manufacturer</a
-                              >
-                              <v-icon size="16" color="grey" class="ml-1"
-                                >mdi-open-in-new</v-icon
-                              >
-                            </span>
-                          </v-list-item-title>
-                        </v-list-item-content>
-                      </v-list-item>
-                    </v-list>
-                  </template>
-                  <template v-slot:item="data">
-                    <v-list dense class="py-0 w-100">
-                      <template>
-                        <v-list-item class="px-0 d-flex align-center">
-                          <v-list-item-content>
-                            <v-list-item-title
-                              >{{ data.item.name }}
-                            </v-list-item-title>
-                          </v-list-item-content>
-                          <div
-                            v-if="data.item.hasManagedForms"
-                            class="d-flex justify-self-end"
-                          >
-                            <v-chip
-                              style="cursor: pointer"
-                              outlined
-                              small
-                              label
-                              color="success"
-                              class="px-2"
-                            >
-                              <v-icon size="16" color="success" class="mr-1"
-                                >mdi-check-decagram</v-icon
-                              >
-                              Preloaded Order Forms</v-chip
-                            >
-                          </div>
-                        </v-list-item>
-                      </template>
-                    </v-list>
-                  </template>
-                </v-autocomplete>
-              </div>
-               <div class="mb-5">
-              <v-row
-                ><v-col class="col-md-5">
-                  <v-card elevation="2"
-                    ><div class="d-flex px-3 pb-3 pt-2">
-                      <v-avatar size="50" color="blue" class="mr-3 mt-1">
-                        <img
-                          src="https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/228397977_1573094543029796_7515549502173837145_n.png?_nc_cat=107&ccb=1-5&_nc_sid=09cbfe&_nc_ohc=BKbiVrFAZOIAX8Ux2mr&_nc_ht=scontent-iad3-2.xx&oh=00_AT8ioCBAcl9zrtvtqvjbKtBfNlJrkSe1oY1nBTPbvbyxSg&oe=624408D6"
-                          alt="alt"
-                        />
-                      </v-avatar>
-                      <div>
-                        <div class="caption font-weight-bold">Kapra Fabrics</div>
-                        <div class="caption hover-links">
-                          <a
-                            href="http://www.canvasapparelgroup.com"
-                            target="_blank"
-                            >kaprafabrics.com</a
-                          >
-                          <v-icon size="16" color="grey" class="ml-1"
-                            >mdi-open-in-new</v-icon
-                          >
-                        </div>
-                        <div>
-                          <v-btn color="primary" outlined small class="mt-3"
-                            >Load Source</v-btn
-                          >
-                        </div>
-                      </div>
-                    </div>
-                  </v-card>
-                </v-col></v-row
-              >
-            </div>
-              <div class="mb-5">
-                <v-btn
-                  color="primary"
-                  elevation="0"
-                  :disabled="
-                    manufacturerId == null ||
-                    manufacturerId == '' ||
-                    manfAlreadyExist
-                  "
-                  @click="formStep = 2"
-                  class="mr-2"
-                >
-                  Next
-                </v-btn>
-                <v-btn
-                  text
-                  @click="
-                    reset();
-                    resetManf();
-                  "
-                >
-                  Cancel
-                </v-btn>
-              </div>
-            </v-stepper-content>
-            <v-stepper-step step="2">
-              <span v-if="manufacturerId && formStep === 2"
-                >Select Garments for {{ manufacturerName }}</span
-              >
-              <span v-else>Select Garments</span>
-            </v-stepper-step>
-            <v-stepper-content step="2">
-              <v-card-text class="pa-0" v-if="!isVerified" id="add-garments">
-                Which order forms would you like to add?
-              </v-card-text>
-              <v-card-text class="pt-2 pb-10" v-else id="preloaded">
-                Good news! MTMPRO will automatically load all of the necessary
-                forms for this manufacturer. Click "Add Forms" to continue.
-              </v-card-text>
-              <v-row>
-                <v-col
-                  v-for="(column, columnIndex) in garmentArray"
-                  :key="columnIndex"
-                  class="py-0"
-                >
-                  <v-col
-                    v-for="(gt, index) in column"
-                    :key="index"
-                    class="py-0"
-                  >
-                    <div class="garment-item d-inline-block" v-if="gt">
-                      <template v-if="gt.separator">
-                        <v-card-subtitle class="caps px-0 pt-8 pb-2">{{
-                          gt.name
-                        }}</v-card-subtitle>
-                      </template>
-                      <template v-else>
-                        <v-checkbox
-                          v-if="alreadyExist(gt)"
-                          dense
-                          v-model="selected"
-                          :label="gt.name"
-                          :disabled="!manufacturerId || alreadyExist(gt)"
-                          hide-details
-                          color="accent"
-                        ></v-checkbox>
-                        <v-checkbox
-                          v-else
-                          dense
-                          v-model="garmentTypeId"
-                          :value="gt.id"
-                          :label="gt.name"
-                          hide-details
-                          color="accent"
-                        ></v-checkbox>
-                      </template>
-                    </div>
-                  </v-col>
-                </v-col>
-              </v-row>
-              <div class="pb-3">
-                <v-btn
-                  elevation="0"
-                  color="primary"
-                  @click="createForm"
-                  :loading="creating"
-                  class="mr-2"
-                  :disabled="
-                    !manufacturerId ||
-                    (!isVerified && !garmentTypeId.length) ||
-                    !isMfrLimited
-                  "
-                >
-                  Add Order Forms
-                </v-btn>
-                <v-btn text @click="formStep = 1"> Back </v-btn>
-              </div>
-            </v-stepper-content>
-          </v-stepper> -->
         </v-card>
       </v-container>
     </v-card>
@@ -498,8 +312,6 @@ export default {
   data() {
     return {
       mfrSelected: false,
-      formStep: 1,
-      steps: 2,
       dialog: false,
       manufacturers: [],
       garmentTypes: [],
@@ -542,6 +354,23 @@ export default {
         .filter((el) => el.isSearchable)
         .slice(0, 12)
         .sort(compare);
+    },
+    popularArray() {
+      function compare(a, b) {
+        return a.name.localeCompare(b.name);
+      }
+
+      const sortedArray = this.manufacturers
+        .filter((el) => el.isSearchable)
+        .sort(compare);
+
+      // Filter only items with manufacturer.id equal to 1 or 2
+      const popularItems = sortedArray.filter((el) => {
+        const manufacturer = el.manufacturer;
+        return manufacturer && (manufacturer.id === 3 || manufacturer.id === 4);
+      });
+
+      return popularItems;
     },
     displayedItemCount() {
       return this.sortedArray.filter((manufacturer) =>
@@ -640,6 +469,12 @@ export default {
         .toLowerCase()
         .includes(this.searchInput.toLowerCase());
     },
+    handleKeyDown(event) {
+      // Prevent space as the first character
+      if (event.key === " " && !this.searchInput) {
+        event.preventDefault();
+      }
+    },
     selectManufacturer(manufacturer) {
       this.selectedManufacturer = manufacturer;
       this.manufacturerId = manufacturer.id;
@@ -669,7 +504,8 @@ export default {
       this.garmentTypeId = [];
       this.manufacturerName = null;
       this.isVerified = false;
-      this.formStep = 1;
+      this.mfrSelected = false;
+      this.searchInput = null;
     },
     async createForm() {
       const vm = this;
@@ -718,7 +554,6 @@ export default {
         vm.reset();
         vm.creating = false;
       }
-      this.formStep = 1;
     },
     alreadyExist(gt) {
       const vm = this;
@@ -807,6 +642,19 @@ export default {
   overflow-y: scroll !important;
 }
 
+.v-input::v-deep {
+  .v-input__prepend-inner {
+    padding-right: 8px;
+  }
+  input {
+    font-size: 1.2rem !important;
+    padding: 8px 0 14px;
+  }
+  .v-icon {
+    font-size: 22px;
+    margin-bottom: 2px;
+  }
+}
 .mfrCard {
   min-height: 134px;
 }
@@ -819,15 +667,6 @@ export default {
   &:hover .checkmark {
     opacity: 1;
     margin-bottom: 0px;
-  }
-}
-
-.v-stepper::v-deep {
-  .v-stepper__step--active {
-    padding-bottom: 12px;
-  }
-  .v-stepper__content {
-    padding-top: 0;
   }
 }
 .garment-list {
