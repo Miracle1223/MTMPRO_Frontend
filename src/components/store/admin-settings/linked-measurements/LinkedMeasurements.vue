@@ -8,9 +8,9 @@
         Connected Measurements</v-card-title
       >
       <v-card-text v-if="isLinkedEnabled">
-        Connected measurements automatically copy measurements across different
-        garments and manufacturers. This allows the user to enter a measurement
-        once, and have it automatically appear on different garments.
+        Automatically copy measurements across different garments and
+        manufacturers. This allows the user to enter a measurement once, and
+        have it automatically appear on different garments.
       </v-card-text>
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
