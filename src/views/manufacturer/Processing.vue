@@ -2107,7 +2107,9 @@ export default {
         if (status.name != "New") {
           return count + (garment.status == status.name);
         }
-        return count + (garment.status == "Submitted");
+        return (
+          count + (garment.status == "Submitted" || garment.status == "New")
+        );
       }, 0);
       return count ? count : 0;
     },
