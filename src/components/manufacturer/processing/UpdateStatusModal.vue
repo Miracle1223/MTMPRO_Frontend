@@ -32,7 +32,6 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
 import { orderStatuses } from "@/utils/statusUtils";
 
 export default {
@@ -46,9 +45,6 @@ export default {
       status: "",
       statuses: orderStatuses.slice(1),
     };
-  },
-  computed: {
-    ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
   },
   methods: {
     open() {

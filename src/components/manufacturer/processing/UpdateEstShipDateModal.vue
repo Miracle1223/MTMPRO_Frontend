@@ -3,7 +3,6 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
 import DialogDatePicker from "@/components/store/garments/DialogDatePicker.vue";
 
 export default {
@@ -16,9 +15,6 @@ export default {
   },
   data() {
     return {};
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
   },
   methods: {
     open() {
