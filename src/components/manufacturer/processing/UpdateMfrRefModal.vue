@@ -27,8 +27,6 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-
 export default {
   props: {
     activator: String,
@@ -40,9 +38,6 @@ export default {
       mfrRef: false,
       savingTag: false,
     };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
   },
   methods: {
     open() {
