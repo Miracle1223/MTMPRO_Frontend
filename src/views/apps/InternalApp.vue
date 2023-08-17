@@ -952,7 +952,7 @@ export default Vue.extend({
       // vm.snackbarVisible = true;
       const payload: any = {
         message: obj.message,
-        timeout: 2000,
+        timeout: 2600,
         color: "rgba(0, 0, 0, 0.75)",
       };
       if (obj.timeout) {
