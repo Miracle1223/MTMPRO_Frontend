@@ -18,7 +18,7 @@
       <v-container>
         <v-card flat class="pr-5 pb-5 px-6">
           <!-- Part 1 - Select Account -->
-          <v-card-title>Select Account</v-card-title>
+          <v-card-title>Destination</v-card-title>
 
           <v-card-text>
             <v-autocomplete outlined label="Select Account"></v-autocomplete>
