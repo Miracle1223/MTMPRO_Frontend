@@ -24,6 +24,26 @@ export const manufacturerRoutes = [
     ]),
   },
   {
+    path: "/m/shipping",
+    name: "accounts",
+    component: () => import("../views/manufacturer/Shipping.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      manufacturerAdminGuard,
+      nullManufacturerGuard,
+    ]),
+  },
+  {
+    path: "/m/settings",
+    name: "accounts",
+    component: () => import("../views/manufacturer/MfrSettings.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      manufacturerAdminGuard,
+      nullManufacturerGuard,
+    ]),
+  },
+  {
     path: "/m/accounts/:id",
     name: "account-detail",
     props: true,
