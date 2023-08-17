@@ -10,6 +10,7 @@
         autofocus
         v-model="mfrRef"
         @keydown.enter="toggleEditMfrRef"
+        @blur="toggleEditMfrRef"
       >
         <template v-slot:append>
           <v-icon color="success" @click="toggleEditMfrRef" size="17">
@@ -45,7 +46,7 @@ export default {
   },
   data() {
     return {
-      mfrRef: this.item.mfrRef,
+      mfrRef: "",
     };
   },
   mounted() {},
@@ -53,8 +54,12 @@ export default {
     toggleEditMfrRef() {
       this.item.editMfrRefActive = !this.item.editMfrRefActive;
       if (!this.item.editMfrRefActive) {
-        this.item.mfrRef = this.mfrRef;
-        this.$emit("updated", this.item, this.mfrRef);
+        if (this.item.mfrRef != this.mfrRef) {
+          this.item.mfrRef = this.mfrRef;
+          this.$emit("updated", this.item, this.mfrRef);
+        }
+      } else {
+        this.mfrRef = this.item.mfrRef;
       }
     },
   },
