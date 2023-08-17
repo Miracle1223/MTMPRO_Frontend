@@ -153,7 +153,9 @@
         <div class="d-flex">
           <div>
             <v-tabs>
-              <v-tab @click="selectedTab = ''">All {{ total }}</v-tab>
+              <v-tab @click="selectedTab = ''">
+                All {{ selectedTab ? total : "" }}
+              </v-tab>
               <v-tab
                 v-for="(status, i) in orderStatuses"
                 :key="i"
@@ -197,7 +199,7 @@
             loading-text="Loading garments..."
             disable-pagination
             show-select
-            :headers="header"
+            :headers="filteredHeaders"
             :items="filteredGarments"
             :search="search"
             :options.sync="options"
@@ -338,17 +340,10 @@
               </div>
             </template>
             <template v-slot:[`item.moveStatus`]="{ item }">
-              <v-btn small depressed
-                >{{
-                  item.statuses &&
-                  (item.statuses.name || "").toLowerCase() === "new"
-                    ? "Received"
-                    : item.statuses &&
-                      (item.statuses.name || "").toLowerCase() === "received"
-                    ? "next item"
-                    : ""
-                }}<v-icon right size="20">mdi-chevron-right</v-icon></v-btn
-              >
+              <NextStatusButton
+                :item="item"
+                @update-status="updateGarmentStatus"
+              />
             </template>
             <template v-slot:[`item.priorityCol`]="{ item }">
               <v-icon v-if="item.priority === 'rush'" color="error lighten-1"
@@ -704,6 +699,7 @@ import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
 import EditTableCellText from "@/components/manufacturer/editable/EditTableCellText.vue";
+import NextStatusButton from "@/components/manufacturer/processing/NextStatusButton.vue";
 
 export default {
   mixins: [mixin, checkApp],
@@ -723,6 +719,7 @@ export default {
     SubmitPromptModal,
     LockPromptModal,
     EditTableCellText,
+    NextStatusButton,
   },
   filters,
   async created() {
@@ -978,151 +975,6 @@ export default {
   },
   computed: {
     ...mapGetters(["portalId", "ongoingCustomer"]),
-    // items() {
-    //   let items = [];
-    //   if (
-    //     this.orders.length ||
-    //     this.selected.length ||
-    //     this.selectedStatuses.length ||
-    //     this.statuses.length
-    //   ) {
-    //     this.orders
-    //       .filter((item) => {
-    //         if (
-    //           !this.statuses.find(
-    //             (status) =>
-    //               status.name.toUpperCase() == item.statusWorkflow.toUpperCase()
-    //           )
-    //         ) {
-    //           return false;
-    //         }
-
-    //         if (!this.selectedStatuses.length) {
-    //           return true;
-    //         }
-    //         if (
-    //           this.selectedStatuses.length &&
-    //           this.selectedStatuses.find(
-    //             (status) =>
-    //               status.toUpperCase() == item.statusWorkflow.toUpperCase()
-    //           )
-    //         ) {
-    //           return true;
-    //         }
-    //         return false;
-    //       })
-    //       .forEach((item) => {
-    //         let obj = {};
-    //         this.updateGarment(obj, item);
-    //         items.push(obj);
-    //       });
-    //     if (this.selectedUserId) {
-    //       let filteredItem = [];
-    //       items.forEach((element) => {
-    //         if (element.storeUserId === this.selectedUserId) {
-    //           filteredItem.push(element);
-    //         }
-    //       });
-    //       items = filteredItem;
-    //     }
-
-    //     if (this.selected.length) {
-    //       let filtercheckboxItems = [];
-    //       if (this.selected.indexOf("Not Submitted") > -1) {
-    //         filtercheckboxItems = items.filter(
-    //           // (el) => el.productionStatus !== "Submitted"
-    //           (el) => el.status !== "Garment Submitted"
-    //         );
-    //         items = filtercheckboxItems;
-    //       }
-    //       if (this.selected.indexOf("Rush") > -1) {
-    //         filtercheckboxItems = items.filter((el) => el.priority === "rush");
-    //         items = filtercheckboxItems;
-    //       }
-    //       if (this.selected.indexOf("Unlocked") > -1) {
-    //         filtercheckboxItems = items.filter(
-    //           (el) => el.garmentStatus !== "locked"
-    //         );
-    //         items = filtercheckboxItems;
-    //       }
-    //     }
-
-    //     if (this.dates && this.dates.length) {
-    //       if (this.dates.length == 1) {
-    //         let d1 = new Date(this.dates[0]);
-
-    //         let filterArray = [];
-    //         items.forEach((element) => {
-    //           const fDate = this.normalDate(element.created_org);
-    //           const orderDate = new Date(fDate);
-
-    //           if (orderDate.getTime() == d1.getTime()) {
-    //             filterArray.push(element);
-    //           }
-    //         });
-    //         items = filterArray;
-    //       } else if (this.dates.length == 2) {
-    //         let d1 = new Date(this.dates[0]);
-    //         let d2 = new Date(this.dates[1]);
-    //         if (d1.getTime() > d2.getTime()) {
-    //           const temp = d1;
-    //           d1 = d2;
-    //           d2 = temp;
-    //         }
-    //         let filterArray = [];
-    //         items.forEach((element) => {
-    //           const fDate = this.normalDate(element.created_org);
-    //           const orderDate = new Date(fDate);
-    //           if (
-    //             orderDate.getTime() >= d1.getTime() &&
-    //             orderDate.getTime() <= d2.getTime()
-    //           ) {
-    //             filterArray.push(element);
-    //           }
-    //         });
-    //         items = filterArray;
-    //       }
-    //     }
-
-    //     if (this.curFabricSource) {
-    //       items = items.filter((el) => {
-    //         return el.fabricSourceId == this.curFabricSource;
-    //       });
-    //     }
-
-    //     if (this.curManufacturer) {
-    //       items = items.filter((el) => {
-    //         return (
-    //           el.form &&
-    //           el.form.manufacturer &&
-    //           el.form.manufacturer.id == this.curManufacturer
-    //         );
-    //       });
-    //     }
-
-    //     if (this.curGarmentType) {
-    //       items = items.filter((el) => {
-    //         return el.garmentType == this.curGarmentType;
-    //       });
-    //     }
-
-    //     if (this.curTag) {
-    //       items = items.filter((el) => {
-    //         return (
-    //           el.customerObj.tags &&
-    //           el.customerObj.tags.some((tag) => tag.tagId == this.curTag)
-    //         );
-    //       });
-    //     }
-
-    //     // items.sort((a, b) => {
-    //     //   return new Date(b.created).getTime() - new Date(a.created).getTime();
-    //     // });
-    //     return items;
-    //   } else {
-    //     return items;
-    //   }
-    // },
     tableResponsiveHeight() {
       return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
         ? "calc(100vh - 115px)"
@@ -1137,6 +989,13 @@ export default {
         return el.statuses.name.toLowerCase() === status.toLowerCase();
       });
       return filtered;
+    },
+    filteredHeaders() {
+      if (!this.selectedTab) {
+        return this.header.filter((el) => el.value !== "moveStatus");
+      } else {
+        return this.header.filter((el) => el.value !== "status");
+      }
     },
   },
   methods: {
@@ -1556,16 +1415,17 @@ export default {
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
+      obj.isStockFabric = item.isStockFabric;
       obj.fabricName2 = item.fabric_source2;
       obj.fabricSourceId2 = item.fabric_source_id2;
       obj.fabricNumber2 = item.fabric_number2;
+      obj.isStockFabric2 = item.isStockFabric2;
       obj.firstFabricStatus = item.firstFabricStatus;
       obj.firstFabricSendDate = item.firstFabricSendDate;
       obj.secondFabricStatus = item.secondFabricStatus;
       obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.fabric = { fabricImage: item.garmentImage };
       obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
-      obj.mfrRefNumber = item.mfrRefNumber;
       obj.customer_id = item.order.customer.id;
       if (item.expected_by) {
         obj.expectedBy = new Date(item.expected_by);
@@ -2262,10 +2122,20 @@ export default {
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
       this.curGarmentStatusList.selectUpdateStatus({ name: "Received" });
     },
+    async updateGarmentStatus(item, status) {
+      this.garment = item;
+      this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
+      this.curGarmentStatusList.selectUpdateStatus({ name: status });
+    },
     async updateGarmentMfrRef(item, mfrRef) {
       const vm = this;
       try {
         await vm.$http.put(`garment/portal/mfr/${item.garmentId}`, { mfrRef });
+        const obj = {
+          message: "Value updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
         vm.fetchGarment(item.garmentId);
       } catch (error) {
         const obj = {
