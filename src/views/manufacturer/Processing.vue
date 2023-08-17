@@ -160,31 +160,23 @@
                 v-for="(status, i) in orderStatuses"
                 :key="i"
                 @click="handleClickStatus(status)"
-                :class="{ active: selected.indexOf(status) != -1 }"
-                ><div
+                :class="{ active: selected.includes(status) }"
+              >
+                <!-- :ripple="{ style: 'red--text' }" -->
+                <div
                   class="garment-count"
                   :style="'background:' + status.color"
                 >
                   {{ getNumberOfGarments(status) }}
                 </div>
-                <!-- <v-icon :color="status.color" size="18" class="ml-n2 mr-2"
-                  >mdi-circle</v-icon> -->
                 {{ status.name }}
+                <div
+                  v-if="selectedTab == status.name"
+                  :style="'background-color:' + status.color"
+                  class="tab-bg-color"
+                ></div>
               </v-tab>
             </v-tabs>
-            <!-- <v-chip
-              small
-              label
-              class="mx-2"
-              :color="status.color"
-              :class="{ active: selected.indexOf(status) != -1 }"
-              :text-color="
-                selected.indexOf(status) != -1 ? 'white' : status.color
-              "
-              @click="handleClickStatus(status)"
-              :outlined="selected.indexOf(status) == -1"
-              >{{ status.name }} {{ getNumberOfGarments(status) }}</v-chip
-            > -->
           </div>
         </div>
         <v-card-text class="pa-0">
@@ -699,6 +691,7 @@ import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
 import EditTableCellText from "@/components/manufacturer/editable/EditTableCellText.vue";
+// import EditTableCellText from "@/components/manufacturer/editable/EditTableCellDate.vue";
 import NextStatusButton from "@/components/manufacturer/processing/NextStatusButton.vue";
 
 export default {
@@ -719,6 +712,7 @@ export default {
     SubmitPromptModal,
     LockPromptModal,
     EditTableCellText,
+    // EditTableCellDate,
     NextStatusButton,
   },
   filters,
@@ -2134,7 +2128,7 @@ export default {
       try {
         await vm.$http.put(`garment/portal/mfr/${item.garmentId}`, { mfrRef });
         const obj = {
-          message: "Value updated",
+          message: "Mfr Ref # updated",
           color: "info",
         };
         vm.$root.openSnackbar(obj);
@@ -2152,6 +2146,19 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-tabs::v-deep {
+  .tab-bg-color {
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    position: absolute;
+    opacity: 0.08;
+    inset: 0;
+  }
+  .v-tab.v-tab--active:before {
+    opacity: 0 !important;
+  }
+}
+
 .status-chip::v-deep {
   border-radius: 5px;
   height: 26px;
