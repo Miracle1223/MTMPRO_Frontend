@@ -354,7 +354,7 @@
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
                 <!-- Show button if status is new. Change status to "Received" onclick -->
-                <v-btn
+                <!-- <v-btn
                   v-if="
                     item.statuses &&
                     (item.statuses.name || '').toLowerCase() === 'new'
@@ -365,13 +365,9 @@
                   @click="markReceived(item)"
                 >
                   <v-icon left>mdi-check</v-icon>Mark Received
-                </v-btn>
+                </v-btn> -->
                 <!-- Show chip with any other status (including Received) -->
                 <v-chip
-                  v-show="
-                    item.statuses &&
-                    (item.statuses.name || '').toLowerCase() !== 'new'
-                  "
                   class="px-2"
                   dark
                   small
@@ -380,6 +376,10 @@
                 >
                   {{ item.statuses.name }}
                 </v-chip>
+                <!--                   v-show="
+                    item.statuses &&
+                    (item.statuses.name || '').toLowerCase() !== 'new'
+                  " -->
                 <!-- <v-chip
                   v-show="
                     item.statuses &&
@@ -765,13 +765,13 @@ export default {
           sortable: false,
           cellClass: "editCell",
         },
-        { text: "Need By", value: "expectedBy" },
         { text: "Est. Ship", value: "estShippingDate" },
+        { text: "Need By", value: "expectedBy" },
         { text: "Rush", value: "priorityCol", sortable: false, width: "1%" },
         { text: "Fabric", value: "fabric", sortable: false },
         { text: "Status", value: "status", sortable: false },
         {
-          text: "Next Status",
+          text: "Move Status",
           value: "moveStatus",
           sortable: false,
           cellClass: "nextStep",

@@ -347,7 +347,16 @@
           content-class="pin-menu-content"
         >
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
+            <v-btn
+              v-if="
+                $auth.isStoreUser || $auth.isStoreAdmin || $auth.isStoreOwner
+              "
+              icon
+              small
+              v-bind="attrs"
+              v-on="on"
+              class="toolbar-btn mr-4"
+            >
               <v-icon size="18" style="margin-top: 0.1em">mdi-pin</v-icon>
               <v-scale-transition :appear="false"
                 ><div
@@ -393,10 +402,18 @@
             <v-btn
               icon
               small
-              :to="'/settings'"
+              :to="
+                $auth.isStoreAdmin || $auth.isStoreOwner || $auth.isGlobalAdmin
+                  ? '/settings'
+                  : $auth.isManufAdmin ||
+                    $auth.isManufRep ||
+                    $auth.isGlobalAdmin
+                  ? '/m/settings'
+                  : ''
+              "
               v-bind="attrs"
               v-on="on"
-              :disabled="storeId === null"
+              :disabled="storeId === null && portalId === null"
               class="toolbar-btn mr-4"
             >
               <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
@@ -808,6 +825,10 @@ export default Vue.extend({
         title: "Accounts",
         path: "/m/accounts",
       },
+      {
+        title: "Shipping",
+        path: "/m/shipping",
+      },
     ],
     drawer: false,
     notificationMenu: false,
@@ -931,7 +952,7 @@ export default Vue.extend({
       // vm.snackbarVisible = true;
       const payload: any = {
         message: obj.message,
-        timeout: 2000,
+        timeout: 2600,
         color: "rgba(0, 0, 0, 0.75)",
       };
       if (obj.timeout) {

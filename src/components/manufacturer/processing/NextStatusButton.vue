@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-btn v-if="nextStatus" small depressed @click="handleClickNextStatus">
-      {{ nextStatus }}<v-icon right size="20">mdi-chevron-right</v-icon>
+      {{ nextStatus }}<v-icon right size="20">mdi-arrow-right-thin</v-icon>
     </v-btn>
   </div>
 </template>

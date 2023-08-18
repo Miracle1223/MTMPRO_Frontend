@@ -1,5 +1,7 @@
 <template>
-  <v-container v-if="$auth.isGlobalAdmin || $auth.isStoreOwner">
+  <v-container
+    v-if="$auth.isManufAdmin || $auth.isManufRep || $auth.isGlobalAdmin"
+  >
     <!-- <v-container class="with-help-bar"> -->
     <v-card flat class="pt-2">
       <v-card-text
