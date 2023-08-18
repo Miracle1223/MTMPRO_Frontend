@@ -60,6 +60,7 @@
             @beforeExit="saveIndividual"
             :linearLoading="linearLoading"
             :templates="measurementTemplates"
+            :isDisplayPostureField="isDisplayPostureField"
             @linked-applied="openEMModal(curSel, 'master-set', true)"
             ref="addMeasurementsModal"
           />
@@ -126,6 +127,7 @@ export default {
       linearLoading: 0,
       measurementTemplates: [],
       curSel: [],
+      isDisplayPostureField: true,
     };
   },
   computed: {
@@ -185,10 +187,11 @@ export default {
           if (obj["isLoading"] === undefined) {
             obj["isLoading"] = false;
           }
-          (obj["id"] = el.parentGarmentType.id),
-            (obj["manufacturer"] = el.manufacturer),
-            (obj["name"] = el.parentGarmentType.name),
-            arr.push(obj);
+          obj["id"] = el.parentGarmentType.id;
+          obj["manufacturer"] = el.manufacturer;
+          obj["name"] = el.parentGarmentType.name;
+          obj["garmentTypeId"] = el.parentGarmentType.id;
+          arr.push(obj);
         });
         arr.forEach((el) => {
           if (
@@ -220,10 +223,23 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    async getForm(item) {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/forms/get/${vm.storeId}/${item.manufacturer.id}/${item.garmentTypeId}`
+        );
+        vm.isDisplayPostureField = resp.data.isDisplayPostureField;
+      } catch (error) {
+        console.log(error);
+      }
+    },
     async openEMModal(item, emFor, bLinked = false) {
       const vm = this;
+      vm.isDisplayPostureField = true;
       if (emFor === "item") {
         item[0].isLoading = true;
+        await vm.getForm(item[0]);
       } else {
         vm.loadingEMModal = true;
       }
