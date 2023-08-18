@@ -43,7 +43,7 @@ export default {
     return {
       isOpen: false,
       status: "",
-      statuses: orderStatuses.slice(1),
+      statuses: orderStatuses.slice(),
     };
   },
   methods: {
