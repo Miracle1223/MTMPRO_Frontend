@@ -2220,12 +2220,11 @@ export default {
       });
 
       this.updateGarment(this.garments[replacedGarmentIndex], garment);
-
-      Object.keys(this.garments[replacedGarmentIndex]).forEach((key) => {
-        if (skippedAttrs.indexOf(key) === -1) {
-          this.garments[replacedGarmentIndex][key] = garment[key];
-        }
-      });
+      // Object.keys(this.garments[replacedGarmentIndex]).forEach((key) => {
+      //   if (skippedAttrs.indexOf(key) === -1) {
+      //     this.garments[replacedGarmentIndex][key] = garment[key];
+      //   }
+      // });
     },
     updateGarment(obj, item) {
       // Copying values from `item` to `obj` for each property
