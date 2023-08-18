@@ -163,12 +163,18 @@
                 :class="{ active: selected.includes(status) }"
               >
                 <!-- :ripple="{ style: 'red--text' }" -->
+
                 <div
                   class="garment-count"
                   :style="'background:' + status.color"
                 >
-                  {{ getNumberOfGarments(status) }}
+                  <v-scroll-y-transition mode="out-in">
+                    <div :key="getNumberOfGarments(status)">
+                      {{ getNumberOfGarments(status) }}
+                    </div></v-scroll-y-transition
+                  >
                 </div>
+
                 {{ status.name }}
                 <div
                   v-if="selectedTab == status.name"
@@ -249,7 +255,7 @@
                   curGarment.order.id == item.order.id
                 "
                 indeterminate-icon="mdi-checkbox-marked"
-                color="primary darken-1"
+                color="primary"
               ></v-simple-checkbox>
             </template>
             <template v-slot:[`item.created`]="{ item }">
@@ -2104,10 +2110,7 @@ export default {
         if (status.name !== "New") {
           return count + Number(garment.status === status.name);
         }
-        return (
-          count +
-          Number(garment.status === "Submitted" || garment.status === "New")
-        );
+        return count + Number(["Submitted", "New"].includes(garment.status));
       }, 0);
       return count || 0;
     },
@@ -2221,31 +2224,7 @@ export default {
     }
   }
 }
-.v-expansion-panel::v-deep {
-  .v-expansion-panel-header {
-    font-weight: 600;
-  }
-  &:not(.v-expansion-panel--active) {
-    border-bottom: none !important;
-  }
-  &:before {
-    -webkit-box-shadow: none !important;
-    box-shadow: none !important;
-  }
-}
 
-.v-expansion-panel-header--active::v-deep {
-  background-color: #fff;
-  color: #333;
-  i {
-    color: #333 !important;
-  }
-}
-.v-expansion-panel-content::v-deep {
-  .v-expansion-panel-content__wrap {
-    padding: 0;
-  }
-}
 .filter-accordion-active {
   background-color: #fff;
 }
@@ -2257,6 +2236,13 @@ export default {
     opacity: 0.3;
   }
 }
+
+// .v-simple-checkbox {
+//   height: -webkit-fill-available;
+//   display: flex;
+//   align-items: center;
+//   cursor: pointer;
+// }
 .customer-name {
   width: max-content;
   max-width: 240px;

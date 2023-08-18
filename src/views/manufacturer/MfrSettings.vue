@@ -20,7 +20,8 @@
             <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
               >Account Settings</v-card-text
             >
-            <v-tab href="#settings">Settings</v-tab>
+            <v-tab href="#settings">General</v-tab>
+            <v-tab href="#shipping">Shipment</v-tab>
           </v-card>
           <v-tabs-items :value="tab" class="pt-1">
             <v-tab-item value="users" class="mb-10" :transition="false">

@@ -103,7 +103,7 @@
           >
         </template>
       </v-navigation-drawer>
-      <v-navigation-drawer
+      <!-- <v-navigation-drawer
         v-model="StoreMainNavDrawer"
         app
         absolute
@@ -116,7 +116,7 @@
       >
         <v-btn @click="pinStoreNav = !pinStoreNav">stay put</v-btn>
         <div class="d-flex flex-row">
-          <!-- <v-icon class="ml-4">mdi-one-up</v-icon> -->
+          <v-icon class="ml-4">mdi-one-up</v-icon>
           <v-card-subtitle class="caps grey--text">Orders</v-card-subtitle>
         </div>
         <v-list class="py-0" dense>
@@ -126,16 +126,16 @@
             :to="link.path"
             link
           >
-            <!-- <v-list-item-icon class="mr-3">
+            <v-list-item-icon class="mr-3">
                 <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
-              </v-list-item-icon> -->
+              </v-list-item-icon>
 
             <v-list-item-content>
               <v-list-item-title>{{ link.title }}</v-list-item-title>
             </v-list-item-content>
           </v-list-item>
         </v-list>
-      </v-navigation-drawer>
+      </v-navigation-drawer> -->
 
       <!--Header Bar-->
       <v-app-bar
