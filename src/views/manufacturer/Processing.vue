@@ -1911,58 +1911,61 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async updateExpectedByDate(date) {
-      const vm = this;
-      try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
-          return;
-        }
-        const resp = await vm.$http.post("/garment/update-expected-by", {
-          ids,
-          date,
-        });
+    // async updateExpectedByDate(date) {
+    //   const vm = this;
+    //   try {
+    //     const ids = vm.selectedGarments.map((item) => item.id);
+    //     if (!ids.length) {
+    //       return;
+    //     }
+    //     const resp = await vm.$http.post("/garment/update-expected-by", {
+    //       ids,
+    //       date,
+    //     });
 
-        const obj = {
-          message: "Garment Info Updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.updateSelected();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateEstShippingDate(date) {
-      const vm = this;
-      try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
-          return;
-        }
-        const resp = await vm.$http.post("/garment/update-est-shipping-date", {
-          ids,
-          date,
-        });
+    //     const obj = {
+    //       message: "Garment Info Updated",
+    //       color: "info",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     await vm.updateSelected();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    // async updateEstShippingDate(date) {
+    //   try {
+    //     const ids = this.selectedGarments.map((item) => item.id);
+    //     if (ids.length === 0) {
+    //       return;
+    //     }
+    //     const resp = await this.$http.post(
+    //       "/garment/update-est-shipping-date",
+    //       {
+    //         ids,
+    //         date,
+    //       }
+    //     );
 
-        const obj = {
-          message: "Garment Info Updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.updateSelected();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+    //     const obj = {
+    //       message: "Est Shipping Date updated",
+    //       color: "info",
+    //     };
+    //     this.$root.openSnackbar(obj);
+    //     await this.updateSelected();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     this.$root.openSnackbar(obj);
+    //   }
+    // },
+
     async updateGarmentNumber(garmentNumber) {
       const vm = this;
       try {
@@ -1989,58 +1992,58 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async updateShipToClient(shipToClient) {
-      const vm = this;
-      try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
-          return;
-        }
-        const resp = await vm.$http.post("/garment/update-ship-to-client", {
-          ids,
-          shipToClient,
-        });
+    // async updateShipToClient(shipToClient) {
+    //   const vm = this;
+    //   try {
+    //     const ids = vm.selectedGarments.map((item) => item.id);
+    //     if (!ids.length) {
+    //       return;
+    //     }
+    //     const resp = await vm.$http.post("/garment/update-ship-to-client", {
+    //       ids,
+    //       shipToClient,
+    //     });
 
-        const obj = {
-          message: "Garment Info Updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.updateSelected();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateRushStatus(rushStatus) {
-      const vm = this;
-      try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
-          return;
-        }
-        const resp = await vm.$http.post("/garment/update-rush-status", {
-          ids,
-          rushStatus,
-        });
+    //     const obj = {
+    //       message: "Garment Info Updated",
+    //       color: "info",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     await vm.updateSelected();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    // async updateRushStatus(rushStatus) {
+    //   const vm = this;
+    //   try {
+    //     const ids = vm.selectedGarments.map((item) => item.id);
+    //     if (!ids.length) {
+    //       return;
+    //     }
+    //     const resp = await vm.$http.post("/garment/update-rush-status", {
+    //       ids,
+    //       rushStatus,
+    //     });
 
-        const obj = {
-          message: "Garment Info Updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.updateSelected();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+    //     const obj = {
+    //       message: "Garment Info Updated",
+    //       color: "info",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     await vm.updateSelected();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
       if (scrollTop + clientHeight >= scrollHeight) {
         if (scrollTop && this.total != this.orders.length) {
@@ -2070,42 +2073,43 @@ export default {
     itemRowBackground(item) {
       return item.isExpired ? "red-bg" : "";
     },
-    async lockSelectedGarment() {
-      const vm = this;
-      const lockGarmentIds =
-        this.selestatus - chipctedGarments.map((garment) => garment.id);
-      try {
-        await vm.$http.post(`garment/lock-multiple-garments`, {
-          storeId: vm.storeId,
-          garments: lockGarmentIds,
-          createdBy: vm.$auth.user.picture,
-        });
-        const obj = {
-          message: "Selected garments have been locked",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+    // async lockSelectedGarment() {
+    //   const vm = this;
+    //   const lockGarmentIds =
+    //     this.selestatus - chipctedGarments.map((garment) => garment.id);
+    //   try {
+    //     await vm.$http.post(`garment/lock-multiple-garments`, {
+    //       storeId: vm.storeId,
+    //       garments: lockGarmentIds,
+    //       createdBy: vm.$auth.user.picture,
+    //     });
+    //     const obj = {
+    //       message: "Selected garments have been locked",
+    //       color: "info",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
     handleClickStatus(status) {
       this.selectedTab = status.name;
     },
     getNumberOfGarments(status) {
       const count = this.garments.reduce((count, garment) => {
-        if (status.name != "New") {
-          return count + (garment.status == status.name);
+        if (status.name !== "New") {
+          return count + Number(garment.status === status.name);
         }
         return (
-          count + (garment.status == "Submitted" || garment.status == "New")
+          count +
+          Number(garment.status === "Submitted" || garment.status === "New")
         );
       }, 0);
-      return count ? count : 0;
+      return count || 0;
     },
     handleMenuOpen(v, garmentId) {
       if (v) {
@@ -2113,32 +2117,32 @@ export default {
           this.$refs["garmentStatusList" + garmentId].reset();
       }
     },
-    async markReceived(item) {
-      this.garment = item;
-      this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
-      this.curGarmentStatusList.selectUpdateStatus({ name: "Received" });
-    },
     async updateGarmentStatus(item, status) {
       this.garment = item;
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
       this.curGarmentStatusList.selectUpdateStatus({ name: status });
     },
     async updateGarmentMfrRef(item, mfrRef) {
-      const vm = this;
       try {
-        await vm.$http.put(`garment/portal/mfr/${item.garmentId}`, { mfrRef });
-        const obj = {
+        const { garmentId } = item;
+        const response = await this.$http.put(
+          `garment/portal/mfr/${garmentId}`,
+          { mfrRef }
+        );
+
+        const successObj = {
           message: "Mfr Ref # updated",
           color: "info",
         };
-        vm.$root.openSnackbar(obj);
-        vm.fetchGarment(item.garmentId);
+        this.$root.openSnackbar(successObj);
+
+        this.fetchGarment(garmentId);
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
+        const errorObj = {
+          message: error.message,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
+        this.$root.openSnackbar(errorObj);
       }
     },
   },
