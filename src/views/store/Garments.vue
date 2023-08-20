@@ -2927,7 +2927,7 @@ export default {
       }
     },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
-      if (scrollTop + clientHeight >= scrollHeight) {
+      if (Math.abs(scrollTop + clientHeight - scrollHeight) < 1) {
         if (scrollTop && this.total != this.orders.length) {
           this.fetchAllOrders(true);
         }
