@@ -392,81 +392,77 @@ export default {
 
     garmentArray() {
       const gta = this.garmentTypes;
-      if (!this.$auth.isGlobalAdmin) {
-        if (!gta.length) {
-          return [];
-        }
-
-        return [
-          [
-            // Suits
-            { separator: true, name: "Suits" },
-            gta[0], // Jacket
-            gta[1], // Vest
-            gta[2], // Pants
-
-            // Shirts
-            { separator: true, name: "Shirts" },
-            gta[3], // Shirt
-            gta[4], // Shirt Jacket
-
-            //Outerwear
-
-            { separator: true, name: "Outerwear" },
-            gta[5], // Overcoat
-            gta[42], // Topcoat
-            gta[7], // Leather Jacket
-            gta[41], // Raincoat
-            gta[6], // Outerwear
-          ],
-          [
-            //Womens Suits
-            { separator: true, name: "Womens Suits" },
-            gta[13], //Womens Jacket
-            gta[14], //Womens Vest
-            gta[15], //Womens Pants
-            gta[16], //Womens Skirt
-
-            //Womens Shirts
-            { separator: true, name: "Womens Shirts" },
-            gta[18], // Womens Shirt
-            gta[19], // Womens Blouse
-
-            //Womens Outerwear
-            { separator: true, name: "Womens Outerwear" },
-            gta[20], // Womens Overcoat
-            gta[21], // Womens Outerwear
-          ],
-          [
-            //Womens Specialty
-            { separator: true, name: "Womens Specialty" },
-            gta[17], // Womens Dress
-            gta[44], // Womens Couture
-            gta[22], // Womens Custom
-
-            //Casualwear
-            { separator: true, name: "Casualwear" },
-            gta[24], // Polo
-            gta[43], // T-Shirt
-            gta[8], // Knitwear
-            gta[9], // Jeans
-            gta[29], // Chinos
-            gta[25], // Casual Pants
-            gta[30], // Shorts
-
-            //Accessories
-            { separator: true, name: "Accessories" },
-            gta[23], // Neckwear
-            gta[35], // Pocket Square
-            gta[11], // Gloves
-            gta[12], // Hat
-            gta[10], // Shoes
-            gta[34], // Accessory
-          ],
-        ];
-      } else {
-        return this.garmentTypes;
+      if (!gta.length) {
+        return [];
       }
+
+      return [
+        [
+          // Suits
+          { separator: true, name: "Suits" },
+          gta[0], // Jacket
+          gta[1], // Vest
+          gta[2], // Pants
+
+          // Shirts
+          { separator: true, name: "Shirts" },
+          gta[3], // Shirt
+          gta[4], // Shirt Jacket
+
+          //Outerwear
+
+          { separator: true, name: "Outerwear" },
+          gta[5], // Overcoat
+          gta[42], // Topcoat
+          gta[7], // Leather Jacket
+          gta[41], // Raincoat
+          gta[6], // Outerwear
+        ],
+        [
+          //Womens Suits
+          { separator: true, name: "Womens Suits" },
+          gta[13], //Womens Jacket
+          gta[14], //Womens Vest
+          gta[15], //Womens Pants
+          gta[16], //Womens Skirt
+
+          //Womens Shirts
+          { separator: true, name: "Womens Shirts" },
+          gta[18], // Womens Shirt
+          gta[19], // Womens Blouse
+
+          //Womens Outerwear
+          { separator: true, name: "Womens Outerwear" },
+          gta[20], // Womens Overcoat
+          gta[21], // Womens Outerwear
+        ],
+        [
+          //Womens Specialty
+          { separator: true, name: "Womens Specialty" },
+          gta[17], // Womens Dress
+          gta[44], // Womens Couture
+          gta[22], // Womens Custom
+
+          //Casualwear
+          { separator: true, name: "Casualwear" },
+          gta[24], // Polo
+          gta[43], // T-Shirt
+          gta[8], // Knitwear
+          gta[9], // Jeans
+          gta[29], // Chinos
+          gta[25], // Casual Pants
+          gta[30], // Shorts
+
+          //Accessories
+          { separator: true, name: "Accessories" },
+          gta[23], // Neckwear
+          gta[35], // Pocket Square
+          gta[11], // Gloves
+          gta[12], // Hat
+          gta[10], // Shoes
+          gta[34], // Accessory
+        ],
+      ];
     },
   },
   methods: {
