@@ -38,10 +38,17 @@
           :headers="headers"
           :items-per-page="20"
           :loading="false"
-          no-data-text="There are currently no customers. Click 'Add Customer' to get started."
+          :items="stores"
+          no-data-text="There are currently no accounts."
+          :search="search"
         >
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small elevation="1" class="float-right">
+            <v-btn
+              small
+              elevation="1"
+              class="float-right"
+              :to="'/m/accounts/' + item.id"
+            >
               Manage Account
             </v-btn>
           </template>
@@ -49,6 +56,7 @@
       </v-card-text>
     </v-card>
     <add-account-modal ref="addAcctModal" />
+    <account-settings-modal ref="acctSettingsModal" />
   </v-container>
 </template>
 
@@ -56,19 +64,23 @@
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
 import AddAccountModal from "@/components/manufacturer/accounts/AddAccountModal.vue";
+import AccountSettingsModal from "@/components/manufacturer/accounts/AccountSettingsModal.vue";
 
 export default {
   components: {
     AddAccountModal,
+    AccountSettingsModal,
   },
   async created() {},
-  mounted() {},
+  mounted() {
+    this.fetchAccounts();
+  },
   data() {
     return {
-      customers: [],
+      stores: [],
       search: "",
       headers: [
-        { text: "Account", sortable: true },
+        { text: "Account", value: "name", sortable: true },
         { text: "Prefix", sortable: false },
         { text: "Assigned", sortable: false },
         { value: "action", sortable: false, width: "1%" },
@@ -76,12 +88,23 @@ export default {
     };
   },
   computed: {
-    ...mapGetters({
-      storeId: "storeId",
-    }),
+    ...mapGetters(["portalId"]),
   },
   methods: {
     ...mapActions({}),
+    async fetchAccounts() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/accounts/${vm.portalId}`);
+        vm.stores = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>

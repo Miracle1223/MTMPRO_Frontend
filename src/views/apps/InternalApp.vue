@@ -103,7 +103,39 @@
           >
         </template>
       </v-navigation-drawer>
-      <!-- for store admin -->
+      <!-- <v-navigation-drawer
+        v-model="StoreMainNavDrawer"
+        app
+        absolute
+        :mini-variant="pinStoreNav"
+        mini-variant-width="20"
+        width="180"
+        permanent
+        :expand-on-hover="pinStoreNav"
+        style="z-index: 4; border-right: 1px solid grey"
+      >
+        <v-btn @click="pinStoreNav = !pinStoreNav">stay put</v-btn>
+        <div class="d-flex flex-row">
+          <v-icon class="ml-4">mdi-one-up</v-icon>
+          <v-card-subtitle class="caps grey--text">Orders</v-card-subtitle>
+        </div>
+        <v-list class="py-0" dense>
+          <v-list-item
+            v-for="link in filteredStoreLinks"
+            :key="'store-' + link.title"
+            :to="link.path"
+            link
+          >
+            <v-list-item-icon class="mr-3">
+                <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
+              </v-list-item-icon>
+
+            <v-list-item-content>
+              <v-list-item-title>{{ link.title }}</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+        </v-list>
+      </v-navigation-drawer> -->
 
       <!--Header Bar-->
       <v-app-bar
@@ -115,7 +147,6 @@
         class="mb-4"
         height="46"
         flat
-        scr
       >
         <!--         scroll-threshold="100"
         hide-on-scroll -->
@@ -131,6 +162,7 @@
             { 'app-bar-hamburger-store-admin': $auth.isStoreOwner },
             { 'app-bar-hamburger-store-admin': $auth.isStoreUser },
             { 'app-bar-hamburger-store-admin': $auth.isManufAdmin },
+            { 'app-bar-hamburger-store-admin': $auth.isManufRep },
           ]"
         >
           <v-icon size="21">mdi-menu</v-icon>
@@ -209,7 +241,11 @@
         </template>
         <!--Manufacturer Menu-->
         <template
-          v-else-if="($auth.isGlobalAdmin && portalId) || $auth.isManufAdmin"
+          v-else-if="
+            ($auth.isGlobalAdmin && portalId) ||
+            $auth.isManufAdmin ||
+            $auth.isManufRep
+          "
         >
           <v-toolbar-items
             v-if="$vuetify.breakpoint.smAndUp"
@@ -217,6 +253,7 @@
               [
                 { 'app-bar-store-menu': $auth.isGlobalAdmin },
                 { 'app-bar-store-menu-store-admin': $auth.isManufAdmin },
+                { 'app-bar-store-menu-store-admin': $auth.isManufRep },
               ] && $vuetify.breakpoint.mdAndUp
                 ? 'ml-9'
                 : 'ml-n4'
@@ -248,9 +285,10 @@
           bottom
           offset-y
           v-if="$auth.isAuthenticated && storeId"
-          nudge-bottom="12"
           transition="slide-y-transition"
+          open-on-hover
         >
+          <!-- nudge-bottom="12" -->
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-btn
@@ -309,7 +347,16 @@
           content-class="pin-menu-content"
         >
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
+            <v-btn
+              v-if="
+                $auth.isStoreUser || $auth.isStoreAdmin || $auth.isStoreOwner
+              "
+              icon
+              small
+              v-bind="attrs"
+              v-on="on"
+              class="toolbar-btn mr-4"
+            >
               <v-icon size="18" style="margin-top: 0.1em">mdi-pin</v-icon>
               <v-scale-transition :appear="false"
                 ><div
@@ -355,10 +402,18 @@
             <v-btn
               icon
               small
-              :to="'/settings'"
+              :to="
+                $auth.isStoreAdmin || $auth.isStoreOwner || $auth.isGlobalAdmin
+                  ? '/settings'
+                  : $auth.isManufAdmin ||
+                    $auth.isManufRep ||
+                    $auth.isGlobalAdmin
+                  ? '/m/settings'
+                  : ''
+              "
               v-bind="attrs"
               v-on="on"
-              :disabled="storeId === null"
+              :disabled="storeId === null && portalId === null"
               class="toolbar-btn mr-4"
             >
               <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
@@ -664,6 +719,8 @@ export default Vue.extend({
     UpdateReloadModal,
   },
   data: () => ({
+    StoreMainNavDrawer: true,
+    pinStoreNav: true,
     snackbarVisible: false,
     timeout: 2800,
     snackbarColor: null,
@@ -726,6 +783,7 @@ export default Vue.extend({
       {
         title: "Customers",
         path: "/customers",
+        icon: "mdi-account-circle-outline",
       },
       {
         title: "Orders",
@@ -761,11 +819,15 @@ export default Vue.extend({
     manufacturerLinks: [
       {
         title: "Processing",
-        path: "/m/receiving",
+        path: "/m/processing",
       },
       {
         title: "Accounts",
         path: "/m/accounts",
+      },
+      {
+        title: "Shipping",
+        path: "/m/shipping",
       },
     ],
     drawer: false,
@@ -794,7 +856,7 @@ export default Vue.extend({
       this.setPortal(await this.fetchPortal());
     }
 
-    if (this.$auth.isManufAdmin) {
+    if (this.$auth.isManufAdmin || this.$auth.isManufRep) {
       LogRocket.identify(this.getLogRocketName(), {
         portalId: this.portalId,
       });
@@ -890,7 +952,7 @@ export default Vue.extend({
       // vm.snackbarVisible = true;
       const payload: any = {
         message: obj.message,
-        timeout: 2800,
+        timeout: 2600,
         color: "rgba(0, 0, 0, 0.75)",
       };
       if (obj.timeout) {
@@ -982,6 +1044,8 @@ export default Vue.extend({
         return "store-admin";
       } else if (this.$auth.isManufAdmin) {
         return "manufacturer-admin";
+      } else if (this.$auth.isManufRep) {
+        return "manufacturer-rep";
       } else {
         return "non-admin";
       }

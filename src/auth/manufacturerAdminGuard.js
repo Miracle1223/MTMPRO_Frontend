@@ -5,7 +5,11 @@ export const manufacturerAdminGuard = (to, from, next) => {
 
   const fn = () => {
     // If the user is global admin, continue with the route
-    if (authService.isGlobalAdmin || authService.isManufAdmin) {
+    if (
+      authService.isGlobalAdmin ||
+      authService.isManufAdmin ||
+      authService.isManufRep
+    ) {
       return next();
     }
 

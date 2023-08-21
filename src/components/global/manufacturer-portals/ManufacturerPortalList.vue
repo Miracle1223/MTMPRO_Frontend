@@ -123,7 +123,7 @@ export default {
       this.setPortalId(portal.id);
       localStorage.removeItem("storeIdLocal");
       localStorage.setItem("portalIdLocal", portal.id);
-      this.$router.push("/m/receiving");
+      this.$router.push("/m/processing");
     },
   },
 };
