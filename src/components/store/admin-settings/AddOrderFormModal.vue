@@ -80,23 +80,48 @@
                             <v-card
                               @click="selectManufacturer(manufacturer)"
                               class="hover-card-outline selectable"
+                              :outlined="
+                                existingVerifiedManufacturer.includes(
+                                  manufacturer.name
+                                )
+                              "
+                              :class="{
+                                'elevation-0':
+                                  existingVerifiedManufacturer.includes(
+                                    manufacturer.name
+                                  ),
+                              }"
                               :disabled="
                                 existingVerifiedManufacturer.includes(
                                   manufacturer.name
                                 )
                               "
                             >
-                              <v-card-title class="d-flex flex-row"
-                                ><div>
+                              <div class="d-flex flex-row align-center">
+                                <v-card-title>
                                   {{ manufacturer.name }}
+                                </v-card-title>
+                                <div
+                                  v-if="
+                                    existingVerifiedManufacturer.includes(
+                                      manufacturer.name
+                                    )
+                                  "
+                                  class="ml-auto pr-6"
+                                >
+                                  <v-card-text class="pa-0 font-italic"
+                                    >Added</v-card-text
+                                  >
                                 </div>
-                                <v-icon
-                                  color="primary"
-                                  size="22"
-                                  class="ml-auto checkmark"
-                                  >mdi-check-circle</v-icon
-                                ></v-card-title
-                              >
+                                <div v-else class="ml-auto pr-6">
+                                  <v-icon
+                                    color="primary"
+                                    size="22"
+                                    class="ml-auto checkmark"
+                                    >mdi-check-circle</v-icon
+                                  >
+                                </div>
+                              </div>
                               <v-card-text class="mfrCard pb-7">
                                 <!-- <div class="mb-4">
                                   <v-card-subtitle
@@ -667,11 +692,11 @@ export default {
   .checkmark {
     opacity: 0;
     transition: none;
-    // margin-bottom: -8px;
+    margin-top: -4px;
   }
   &:hover .checkmark {
     opacity: 1;
-    margin-bottom: 0px;
+    // margin-bottom: 0px;
   }
 }
 .garment-list {
