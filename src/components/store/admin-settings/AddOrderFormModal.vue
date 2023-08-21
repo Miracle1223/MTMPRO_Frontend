@@ -76,7 +76,7 @@
                           md="6"
                         >
                           <v-fade-transition>
-                            <!-- Make v-card disabled if already added -->
+                            <!-- Make v-card disabled if mfr already exists -->
                             <v-card
                               @click="selectManufacturer(manufacturer)"
                               class="hover-card-outline selectable"
@@ -93,7 +93,7 @@
                                 ></v-card-title
                               >
                               <v-card-text class="mfrCard pb-7">
-                                <div class="mb-4">
+                                <!-- <div class="mb-4">
                                   <v-card-subtitle
                                     class="caps pa-0"
                                     style="margin-bottom: -2px"
@@ -113,14 +113,14 @@
                                       >google.com</a
                                     >
                                   </div>
-                                </div>
-                                <div class="mb-4">
+                                </div> -->
+                                <!-- <div class="mb-4">
                                   <v-card-subtitle
                                     class="caps pa-0"
                                     style="margin-bottom: -2px"
                                     >Order Submission</v-card-subtitle
-                                  >Portal entry required
-                                </div>
+                                  >Portal entry required/Emailed/Direct Connect
+                                </div> -->
                                 <div v-if="manufacturer.hasManagedForms">
                                   <v-card-subtitle
                                     class="caps pa-0"
@@ -144,8 +144,8 @@
                       </v-row>
                     </div>
                     <div v-else key="3">
-                      <v-card-title class="px-0 pb-6"> Popular </v-card-title>
-                      <v-row>
+                      <!-- <v-card-title class="px-0 pb-6"> Popular </v-card-title> -->
+                      <!-- <v-row>
                         <v-col
                           v-for="(manufacturer, index) in popularArray"
                           :key="index"
@@ -218,7 +218,7 @@
                             </v-card>
                           </v-fade-transition>
                         </v-col>
-                      </v-row>
+                      </v-row> -->
                     </div>
                   </v-fade-transition>
                 </div>
@@ -590,7 +590,7 @@ export default {
       this.loading = true;
       setTimeout(() => {
         this.loading = false;
-      }, 2800); // 3 seconds delay
+      }, 2800); // search delay
     },
     manufacturerId(value) {
       if (value) {
@@ -660,7 +660,7 @@ export default {
   }
 }
 .mfrCard {
-  min-height: 134px;
+  min-height: 74px; //134
 }
 .hover-card-outline {
   .checkmark {
