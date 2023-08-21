@@ -80,6 +80,11 @@
                             <v-card
                               @click="selectManufacturer(manufacturer)"
                               class="hover-card-outline selectable"
+                              :disabled="
+                                existingVerifiedManufacturer.includes(
+                                  manufacturer.name
+                                )
+                              "
                             >
                               <v-card-title class="d-flex flex-row"
                                 ><div>
