@@ -20,14 +20,33 @@
             <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
               >Account Settings</v-card-text
             >
-            <v-tab href="#settings">Settings</v-tab>
+            <!-- <v-tab href="#settings">General</v-tab> -->
+            <v-tab href="#shipping">Shipment</v-tab>
           </v-card>
           <v-tabs-items :value="tab" class="pt-1">
-            <v-tab-item value="users" class="mb-10" :transition="false">
+            <!-- <v-tab-item value="settings" class="mb-10" :transition="false">
               <v-radio-group dense v-model="language" class="mt-0" hide-details>
                 <v-radio tabindex="9" label="English" :value="true"></v-radio>
                 <v-radio label="Chinese" :value="false"> </v-radio>
               </v-radio-group>
+            </v-tab-item> -->
+            <v-tab-item value="shipping" class="mb-10" :transition="false">
+              <v-list dense>
+                <v-list-item
+                  ><v-list-item-content>DHL</v-list-item-content></v-list-item
+                >
+                <v-list-item
+                  ><v-list-item-content>FedEx</v-list-item-content></v-list-item
+                >
+                <v-list-item
+                  ><v-list-item-content
+                    >SFExpress</v-list-item-content
+                  ></v-list-item
+                >
+                <v-list-item
+                  ><v-list-item-content>UPS</v-list-item-content></v-list-item
+                >
+              </v-list>
             </v-tab-item>
           </v-tabs-items>
         </v-tabs>

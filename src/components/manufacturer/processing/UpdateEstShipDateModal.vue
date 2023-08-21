@@ -21,29 +21,29 @@ export default {
       this.$refs.dialogDatePicker.open();
     },
     async updateEstShippingDate(date) {
-      const vm = this;
       try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
+        const ids = this.selectedGarments.map((item) => item.id);
+
+        if (ids.length === 0) {
           return;
         }
-        await vm.$http.post("/garment/update-est-shipping-date", {
+
+        await this.$http.post("/garment/update-est-shipping-date", {
           ids,
           date,
         });
 
-        const obj = {
-          message: "Garment Info Updated",
+        this.$root.openSnackbar({
+          message: "Est. Shipping Date updated",
           color: "info",
-        };
-        vm.$root.openSnackbar(obj);
+        });
+
         this.$emit("update-garments", ids);
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
+        this.$root.openSnackbar({
+          message: error.response.statusText,
           color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        });
       }
     },
   },

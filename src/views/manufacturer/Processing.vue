@@ -160,31 +160,29 @@
                 v-for="(status, i) in orderStatuses"
                 :key="i"
                 @click="handleClickStatus(status)"
-                :class="{ active: selected.indexOf(status) != -1 }"
-                ><div
+                :class="{ active: selected.includes(status) }"
+              >
+                <!-- :ripple="{ style: 'red--text' }" -->
+
+                <div
                   class="garment-count"
                   :style="'background:' + status.color"
                 >
-                  {{ getNumberOfGarments(status) }}
+                  <v-scroll-y-transition mode="out-in">
+                    <div :key="getNumberOfGarments(status)">
+                      {{ getNumberOfGarments(status) }}
+                    </div></v-scroll-y-transition
+                  >
                 </div>
-                <!-- <v-icon :color="status.color" size="18" class="ml-n2 mr-2"
-                  >mdi-circle</v-icon> -->
+
                 {{ status.name }}
+                <div
+                  v-if="selectedTab == status.name"
+                  :style="'background-color:' + status.color"
+                  class="tab-bg-color"
+                ></div>
               </v-tab>
             </v-tabs>
-            <!-- <v-chip
-              small
-              label
-              class="mx-2"
-              :color="status.color"
-              :class="{ active: selected.indexOf(status) != -1 }"
-              :text-color="
-                selected.indexOf(status) != -1 ? 'white' : status.color
-              "
-              @click="handleClickStatus(status)"
-              :outlined="selected.indexOf(status) == -1"
-              >{{ status.name }} {{ getNumberOfGarments(status) }}</v-chip
-            > -->
           </div>
         </div>
         <v-card-text class="pa-0">
@@ -257,7 +255,7 @@
                   curGarment.order.id == item.order.id
                 "
                 indeterminate-icon="mdi-checkbox-marked"
-                color="primary darken-1"
+                color="primary"
               ></v-simple-checkbox>
             </template>
             <template v-slot:[`item.created`]="{ item }">
@@ -699,6 +697,7 @@ import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
 import EditTableCellText from "@/components/manufacturer/editable/EditTableCellText.vue";
+// import EditTableCellText from "@/components/manufacturer/editable/EditTableCellDate.vue";
 import NextStatusButton from "@/components/manufacturer/processing/NextStatusButton.vue";
 
 export default {
@@ -719,6 +718,7 @@ export default {
     SubmitPromptModal,
     LockPromptModal,
     EditTableCellText,
+    // EditTableCellDate,
     NextStatusButton,
   },
   filters,
@@ -1917,58 +1917,61 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async updateExpectedByDate(date) {
-      const vm = this;
-      try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
-          return;
-        }
-        const resp = await vm.$http.post("/garment/update-expected-by", {
-          ids,
-          date,
-        });
+    // async updateExpectedByDate(date) {
+    //   const vm = this;
+    //   try {
+    //     const ids = vm.selectedGarments.map((item) => item.id);
+    //     if (!ids.length) {
+    //       return;
+    //     }
+    //     const resp = await vm.$http.post("/garment/update-expected-by", {
+    //       ids,
+    //       date,
+    //     });
 
-        const obj = {
-          message: "Garment Info Updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.updateSelected();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateEstShippingDate(date) {
-      const vm = this;
-      try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
-          return;
-        }
-        const resp = await vm.$http.post("/garment/update-est-shipping-date", {
-          ids,
-          date,
-        });
+    //     const obj = {
+    //       message: "Garment Info Updated",
+    //       color: "info",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     await vm.updateSelected();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    // async updateEstShippingDate(date) {
+    //   try {
+    //     const ids = this.selectedGarments.map((item) => item.id);
+    //     if (ids.length === 0) {
+    //       return;
+    //     }
+    //     const resp = await this.$http.post(
+    //       "/garment/update-est-shipping-date",
+    //       {
+    //         ids,
+    //         date,
+    //       }
+    //     );
 
-        const obj = {
-          message: "Garment Info Updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.updateSelected();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+    //     const obj = {
+    //       message: "Est Shipping Date updated",
+    //       color: "info",
+    //     };
+    //     this.$root.openSnackbar(obj);
+    //     await this.updateSelected();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     this.$root.openSnackbar(obj);
+    //   }
+    // },
+
     async updateGarmentNumber(garmentNumber) {
       const vm = this;
       try {
@@ -1995,58 +1998,58 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async updateShipToClient(shipToClient) {
-      const vm = this;
-      try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
-          return;
-        }
-        const resp = await vm.$http.post("/garment/update-ship-to-client", {
-          ids,
-          shipToClient,
-        });
+    // async updateShipToClient(shipToClient) {
+    //   const vm = this;
+    //   try {
+    //     const ids = vm.selectedGarments.map((item) => item.id);
+    //     if (!ids.length) {
+    //       return;
+    //     }
+    //     const resp = await vm.$http.post("/garment/update-ship-to-client", {
+    //       ids,
+    //       shipToClient,
+    //     });
 
-        const obj = {
-          message: "Garment Info Updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.updateSelected();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateRushStatus(rushStatus) {
-      const vm = this;
-      try {
-        const ids = vm.selectedGarments.map((item) => item.id);
-        if (!ids.length) {
-          return;
-        }
-        const resp = await vm.$http.post("/garment/update-rush-status", {
-          ids,
-          rushStatus,
-        });
+    //     const obj = {
+    //       message: "Garment Info Updated",
+    //       color: "info",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     await vm.updateSelected();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    // async updateRushStatus(rushStatus) {
+    //   const vm = this;
+    //   try {
+    //     const ids = vm.selectedGarments.map((item) => item.id);
+    //     if (!ids.length) {
+    //       return;
+    //     }
+    //     const resp = await vm.$http.post("/garment/update-rush-status", {
+    //       ids,
+    //       rushStatus,
+    //     });
 
-        const obj = {
-          message: "Garment Info Updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.updateSelected();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+    //     const obj = {
+    //       message: "Garment Info Updated",
+    //       color: "info",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //     await vm.updateSelected();
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
     onScroll({ target: { scrollTop, clientHeight, scrollHeight } }) {
       if (scrollTop + clientHeight >= scrollHeight) {
         if (scrollTop && this.total != this.orders.length) {
@@ -2076,42 +2079,40 @@ export default {
     itemRowBackground(item) {
       return item.isExpired ? "red-bg" : "";
     },
-    async lockSelectedGarment() {
-      const vm = this;
-      const lockGarmentIds =
-        this.selestatus - chipctedGarments.map((garment) => garment.id);
-      try {
-        await vm.$http.post(`garment/lock-multiple-garments`, {
-          storeId: vm.storeId,
-          garments: lockGarmentIds,
-          createdBy: vm.$auth.user.picture,
-        });
-        const obj = {
-          message: "Selected garments have been locked",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+    // async lockSelectedGarment() {
+    //   const vm = this;
+    //   const lockGarmentIds =
+    //     this.selestatus - chipctedGarments.map((garment) => garment.id);
+    //   try {
+    //     await vm.$http.post(`garment/lock-multiple-garments`, {
+    //       storeId: vm.storeId,
+    //       garments: lockGarmentIds,
+    //       createdBy: vm.$auth.user.picture,
+    //     });
+    //     const obj = {
+    //       message: "Selected garments have been locked",
+    //       color: "info",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
     handleClickStatus(status) {
       this.selectedTab = status.name;
     },
     getNumberOfGarments(status) {
       const count = this.garments.reduce((count, garment) => {
-        if (status.name != "New") {
-          return count + (garment.status == status.name);
+        if (status.name !== "New") {
+          return count + Number(garment.status === status.name);
         }
-        return (
-          count + (garment.status == "Submitted" || garment.status == "New")
-        );
+        return count + Number(["Submitted", "New"].includes(garment.status));
       }, 0);
-      return count ? count : 0;
+      return count || 0;
     },
     handleMenuOpen(v, garmentId) {
       if (v) {
@@ -2119,32 +2120,32 @@ export default {
           this.$refs["garmentStatusList" + garmentId].reset();
       }
     },
-    async markReceived(item) {
-      this.garment = item;
-      this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
-      this.curGarmentStatusList.selectUpdateStatus({ name: "Received" });
-    },
     async updateGarmentStatus(item, status) {
       this.garment = item;
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
       this.curGarmentStatusList.selectUpdateStatus({ name: status });
     },
     async updateGarmentMfrRef(item, mfrRef) {
-      const vm = this;
       try {
-        await vm.$http.put(`garment/portal/mfr/${item.garmentId}`, { mfrRef });
-        const obj = {
-          message: "Value updated",
+        const { garmentId } = item;
+        const response = await this.$http.put(
+          `garment/portal/mfr/${garmentId}`,
+          { mfrRef }
+        );
+
+        const successObj = {
+          message: "Mfr Ref # updated",
           color: "info",
         };
-        vm.$root.openSnackbar(obj);
-        vm.fetchGarment(item.garmentId);
+        this.$root.openSnackbar(successObj);
+
+        this.fetchGarment(garmentId);
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
+        const errorObj = {
+          message: error.message,
           color: "error",
         };
-        vm.$root.openSnackbar(obj);
+        this.$root.openSnackbar(errorObj);
       }
     },
   },
@@ -2152,6 +2153,19 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-tabs::v-deep {
+  .tab-bg-color {
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    position: absolute;
+    opacity: 0.08;
+    inset: 0;
+  }
+  .v-tab.v-tab--active:before {
+    opacity: 0 !important;
+  }
+}
+
 .status-chip::v-deep {
   border-radius: 5px;
   height: 26px;
@@ -2210,31 +2224,7 @@ export default {
     }
   }
 }
-.v-expansion-panel::v-deep {
-  .v-expansion-panel-header {
-    font-weight: 600;
-  }
-  &:not(.v-expansion-panel--active) {
-    border-bottom: none !important;
-  }
-  &:before {
-    -webkit-box-shadow: none !important;
-    box-shadow: none !important;
-  }
-}
 
-.v-expansion-panel-header--active::v-deep {
-  background-color: #fff;
-  color: #333;
-  i {
-    color: #333 !important;
-  }
-}
-.v-expansion-panel-content::v-deep {
-  .v-expansion-panel-content__wrap {
-    padding: 0;
-  }
-}
 .filter-accordion-active {
   background-color: #fff;
 }
@@ -2246,6 +2236,13 @@ export default {
     opacity: 0.3;
   }
 }
+
+// .v-simple-checkbox {
+//   height: -webkit-fill-available;
+//   display: flex;
+//   align-items: center;
+//   cursor: pointer;
+// }
 .customer-name {
   width: max-content;
   max-width: 240px;

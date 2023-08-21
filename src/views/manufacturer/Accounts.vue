@@ -56,6 +56,7 @@
       </v-card-text>
     </v-card>
     <add-account-modal ref="addAcctModal" />
+    <account-settings-modal ref="acctSettingsModal" />
   </v-container>
 </template>
 
@@ -63,10 +64,12 @@
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
 import AddAccountModal from "@/components/manufacturer/accounts/AddAccountModal.vue";
+import AccountSettingsModal from "@/components/manufacturer/accounts/AccountSettingsModal.vue";
 
 export default {
   components: {
     AddAccountModal,
+    AccountSettingsModal,
   },
   async created() {},
   mounted() {

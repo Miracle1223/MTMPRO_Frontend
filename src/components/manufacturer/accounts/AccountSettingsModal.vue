@@ -1,0 +1,608 @@
+<template>
+  <v-dialog v-model="isOpen" max-width="800">
+    <v-card flat>
+      <div
+        :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pt-2 pb-3'"
+        class="px-6"
+        style="width: 100%"
+      >
+        <div class="relative mb-4">
+          <router-link to="/m/accounts" class="back-link mb-3">
+            <v-icon>mdi-chevron-left</v-icon><span>Accounts</span>
+          </router-link>
+        </div>
+        <v-row>
+          <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
+            <!-- Avatar and Header -->
+            <div
+              class="d-flex align-center"
+              :class="
+                $vuetify.breakpoint.smAndDown
+                  ? 'flex-column'
+                  : !storeLogo
+                  ? 'mt-n1'
+                  : 'flex-row'
+              "
+              style="width: 100%"
+            >
+              <v-avatar
+                :size="$vuetify.breakpoint.smAndDown ? 76 : 70"
+                :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
+                :style="$vuetify.breakpoint.smAndDown ? '' : 'margin-top: 5px;'"
+                class="mr-5 d-flex elevation-3"
+                style="filter: saturate(0.75)"
+                v-if="storeLogo"
+              >
+                <img :src="UpdateAvatarURL(storeLogo)" />
+              </v-avatar>
+              <v-icon
+                v-else
+                size="70"
+                class="mr-3 d-flex"
+                color="grey lighten-2"
+                style="margin-top: -1px; margin-left: -4px"
+              >
+                mdi-account-circle
+              </v-icon>
+              <!-- <v-divider vertical class="mr-4"></v-divider> -->
+              <div class="d-flex flex-column" style="height: 100%">
+                <v-card-title
+                  class="headline pl-0 pr-0 pt-0 pb-0 d-flex align-self-start"
+                  style="flex-wrap: nowrap"
+                >
+                  {{ storeName }}
+                </v-card-title>
+              </div>
+            </div>
+          </v-col>
+
+          <!-- Assign User -->
+          <v-col
+            v-if="!$auth.isStoreUser"
+            class="col-12 col-xs-12 col-sm-4 col-md-4"
+          >
+            <v-card-text
+              class="pa-0 d-flex"
+              :class="
+                $vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2 mb-5'
+              "
+            >
+              <div class="d-flex flex-column">
+                <div>
+                  <v-card-subtitle class="ml-3 caps pa-0">
+                    Assigned Rep
+                  </v-card-subtitle>
+                  <div style="width: 280px">
+                    <v-select
+                      dense
+                      @change="handleChangeRep"
+                      color="grey darken-4"
+                      v-model="selectedAssignee"
+                      :label="assignLabel"
+                      :items="reps"
+                      item-value="user_id"
+                      item-text="name"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="assign-input px-0"
+                      solo
+                      flat
+                      :append-icon="
+                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                      "
+                      hide-details
+                    >
+                      <!-- append-icon="" -->
+                      <template v-slot:selection="{ item, index }">
+                        <div>
+                          <v-chip
+                            v-if="index === 0"
+                            color="grey lighten-2"
+                            class="ml-n1 mr-2"
+                            style="cursor: pointer"
+                            small
+                          >
+                            {{ item.name }}</v-chip
+                          >
+                          <v-chip
+                            v-if="index === 1"
+                            color="grey lighten-2"
+                            class="ml-n1 mr-2"
+                            style="cursor: pointer"
+                            small
+                          >
+                            <span>
+                              +{{ selectedAssignee.length - 1 }}
+                              <span v-if="selectedAssignee.length === 2"
+                                >other</span
+                              ><span v-else>others</span>
+                            </span>
+                          </v-chip>
+                        </div>
+                      </template></v-select
+                    >
+                  </div>
+                </div>
+              </div>
+            </v-card-text>
+          </v-col>
+        </v-row>
+      </div>
+    </v-card>
+    <div>
+      <v-tabs ref="tabs" v-model="tab" class="horizontal mt-4">
+        <v-tab href="#garments" :ripple="false"> Garments </v-tab>
+        <v-tab href="#other" :ripple="false"> Other </v-tab>
+        <v-tabs-items :value="tab">
+          <v-tab-item value="garments" :transition="false">
+            <v-card flat>
+              <v-card-text>
+                <v-data-table
+                  ref="dataTable"
+                  class="action-icon"
+                  :headers="headers"
+                  :items="garments"
+                  :items-per-page="20"
+                  :loading="isLoading"
+                  :options.sync="options"
+                  :server-items-length="total"
+                  loading-text="Loading garments..."
+                  disable-pagination
+                  no-data-text="There are currently no ordered garments."
+                >
+                  <template v-slot:[`item.created`]="{ item }">
+                    {{ item.created | twoformatyear1 }}
+                  </template>
+                  <template v-slot:[`item.action`]="{ item }">
+                    <v-btn small elevation="1" class="float-right">
+                      Manage Account
+                    </v-btn>
+                  </template>
+                </v-data-table>
+              </v-card-text>
+            </v-card>
+          </v-tab-item>
+          <v-tab-item value="other" :transition="false">
+            <v-card flat>Other</v-card>
+          </v-tab-item>
+        </v-tabs-items>
+      </v-tabs>
+    </div>
+    <add-account-modal ref="addAcctModal" />
+  </v-dialog>
+</template>
+
+<script>
+import { mapGetters, mapActions } from "vuex";
+import { filters } from "@/utils/filters";
+import {
+  garmentStatuses,
+  importantStatuses,
+  orderStatuses,
+  invalidStatus,
+} from "@/utils/statusUtils";
+import { updateDisplayName } from "@/utils/utils";
+import _ from "lodash";
+import AddAccountModal from "@/components/manufacturer/accounts/AddAccountModal.vue";
+
+export default {
+  components: {
+    AddAccountModal,
+  },
+  props: {
+    id: {
+      type: String,
+    },
+  },
+  filters,
+  async mounted() {
+    await this.fetchManufReps();
+    await this.fetchManufRep();
+    await this.fetchStore();
+    await this.fetchAllOrders();
+  },
+  data() {
+    return {
+      isOpen: false,
+      customers: [],
+      customer: {},
+      selectedTags: [],
+      tags: [],
+      search: "",
+      selectedAssignee: null,
+      assignLabel: "",
+      headers: [
+        { text: "Submitted", value: "created" },
+        { text: "Garment #", value: "garmentNumber", sortable: false },
+        {
+          text: "Customer",
+          value: "customer",
+          cellClass: "customer-name",
+          // width: "180px",
+        },
+        // { text: "Notes", value: "notes" },
+        // { value: "action", sortable: false, width: "1%" },
+      ],
+      tab: "garments",
+      store: null,
+      isLoading: false,
+      orders: [],
+      garments: [],
+      reps: [],
+      options: {
+        groupBy: [],
+        groupDesc: [],
+        itemsPerPage: 120,
+        multiSort: false,
+        mustSort: false,
+        page: 1,
+        sortBy: [],
+        sortDesc: [],
+      },
+      extraOptions: {
+        // statuses: [],
+        // manuId: null,
+        // garmentType: null,
+        // fabricSourceId: null,
+        // userId: null,
+        // tagId: null,
+        // dates: [],
+        // dates1: [],
+        search: "",
+        selected: [],
+        // orderId: null,
+        offset: 1,
+        storeIds: [this.id],
+      },
+      orderStatuses,
+      total: 0,
+      editMfrRefActive: false,
+    };
+  },
+  computed: {
+    ...mapGetters(["portalId"]),
+    storeName() {
+      if (!this.store) {
+        return "";
+      }
+      return this.store.name;
+    },
+    storeLogo() {
+      if (!this.store) {
+        return "";
+      }
+      return this.store.logo;
+    },
+  },
+  methods: {
+    ...mapActions({}),
+    async fetchStore() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/accounts/${vm.portalId}/${vm.id}`
+        );
+        vm.store = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.loading = false;
+      }
+    },
+    async fetchManufReps() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/manuf-reps/${vm.portalId}`);
+        resp.data.forEach((el) => {
+          el.name = `${el.user_metadata.firstName} ${el.user_metadata.lastName}`;
+        });
+        vm.reps = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchManufRep() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.id}`
+        );
+        vm.selectedAssignee = resp.data.userId;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    UpdateAvatarURL(url) {
+      const dynamicWidth =
+        "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position),
+      ].join("");
+      return output;
+    },
+    async fetchAllOrders(bAppend = false) {
+      const vm = this;
+      // if (vm.bAppend && bAppend) {
+      //   return;
+      // }
+      // vm.bAppend = bAppend;
+      if (!bAppend) {
+        vm.extraOptions.offset = 1;
+        const wrapper = this.$refs.dataTable.$el.children[0];
+        if (wrapper) {
+          wrapper.scrollTop = 0;
+        }
+      } else {
+        vm.extraOptions.offset++;
+      }
+      try {
+        vm.isLoading = true;
+        const resp = await vm.$http.post(
+          "/garment/portal/" + parseInt(vm.portalId),
+          {
+            options: vm.options,
+            extra: vm.extraOptions,
+          }
+        );
+
+        const { total, garments, statuses, options, extra } = resp.data;
+        vm.isLoading = false;
+        vm.bAppend = false;
+
+        if (
+          !_.isEqual(options, vm.options) ||
+          !_.isEqual(extra, vm.extraOptions)
+        ) {
+          return;
+        }
+
+        garments.forEach((item) => {
+          item.showCustomerPreviewCard = false;
+        });
+
+        if (bAppend) {
+          vm.orders.push(...garments);
+          vm.garments.push(
+            ...garments.map((garment) => {
+              let obj = {};
+              vm.updateGarment(obj, garment);
+              return obj;
+            })
+          );
+        } else {
+          vm.orders = garments;
+          vm.garments = garments.map((garment) => {
+            let obj = {};
+            vm.updateGarment(obj, garment);
+            return obj;
+          });
+        }
+
+        vm.total = total;
+        vm.updateManufactureShowName();
+        // vm.getCountsPerStatus(statuses);
+      } catch (error) {
+        console.log(error);
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.bAppend = false;
+    },
+    updateGarment(obj, item) {
+      obj.id = item.id;
+      obj.order = item.order;
+      obj.isExpired = item.isExpired;
+      if (item.createdDate) {
+        obj.created = new Date(item.createdDate);
+      } else {
+        obj.created = null;
+      }
+      obj.created_org = item.createdDate;
+      obj.garmentId = item.id;
+      obj.submittedUser = item.submittedUser;
+      obj.status = item.statusWorkflow;
+      let statusWorkflow = item.statusWorkflow.toUpperCase();
+      if (statusWorkflow == "SUBMITTED") {
+        obj.statuses = this.orderStatuses[0];
+      } else {
+        obj.statuses = this.orderStatuses.find(
+          (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+        );
+      }
+      if (!obj.statuses) {
+        obj.statuses = { ...invalidStatus };
+      }
+      obj.fabricName = item.fabric_source;
+      obj.fabricSourceId = item.fabric_source_id;
+      obj.fabricNumber = item.fabric_number;
+      obj.fabricName2 = item.fabric_source2;
+      obj.fabricSourceId2 = item.fabric_source_id2;
+      obj.fabricNumber2 = item.fabric_number2;
+      obj.firstFabricStatus = item.firstFabricStatus;
+      obj.firstFabricSendDate = item.firstFabricSendDate;
+      obj.secondFabricStatus = item.secondFabricStatus;
+      obj.secondFabricSendDate = item.secondFabricSendDate;
+      obj.fabric = { fabricImage: item.garmentImage };
+      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.mfrRefNumber = item.mfrRefNumber;
+      obj.customer_id = item.order.customer.id;
+      if (item.expected_by) {
+        obj.expectedBy = new Date(item.expected_by);
+      } else {
+        obj.expectedBy = null;
+      }
+      obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+      obj.shipToClient = item.shipToClient;
+      obj.garmentType = item.form
+        ? item.form.garmentType
+          ? item.form.garmentType.name
+          : item.form.compositeGarmentType.name
+        : item.garmentTypeName;
+      obj.customer =
+        item.order.customer.firstName + " " + item.order.customer.lastName;
+
+      obj.customerObj = item.order.customer;
+      obj.storeUserId = item.order ? item.order.storeUserId : "";
+      obj.createdBy = item.storeUserPicture;
+      obj.createdByName =
+        item.storeUserFirstName + " " + item.storeUserLastName;
+      obj.garmentStatus = item.garmentStatus;
+      obj.priority = item.priority;
+      obj.productionStatus = item.productionStatus;
+      obj.form = item.form;
+      obj.status_date = item.status_date;
+      obj.showName = item.showName;
+      obj.storeUserFirstName = item.storeUserFirstName;
+    },
+    updateManufactureShowName() {
+      this.orders.forEach((el) => {
+        updateDisplayName(el, this.storeId);
+      });
+    },
+    async handleChangeRep() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.id}`,
+          { userId: vm.selectedAssignee }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+  },
+};
+</script>
+
+<style scoped lang="scss">
+.tags-input-root::v-deep {
+  .tags-input-wrapper-default {
+    background: none;
+    padding: 0;
+    border: none;
+    border-radius: inherit;
+    box-shadow: none;
+  }
+  .typeahead-badges {
+    margin-bottom: 0;
+    position: absolute;
+    width: max-content;
+    max-width: 500px;
+    overflow: hidden;
+    white-space: nowrap;
+    margin-top: 0;
+  }
+  .tags-input-badge {
+    position: relative;
+    display: inline-block;
+    padding: 4px 8px 5px;
+    font-size: 0.82rem;
+    font-weight: 400;
+    border-radius: 5px;
+    background: #ede7f0;
+    color: #000;
+    margin-bottom: 4px;
+  }
+  .tags-input-badge-selected-default {
+    padding: 4px 20px 5px 8px;
+  }
+  .tags-input-badge-selected-default,
+  .tags-input-typeahead-item-highlighted-default {
+    background: #504156 !important; //purple 504156
+    color: #fff;
+    a {
+      border-bottom: none;
+    }
+  }
+  .tags-input-remove:before,
+  .tags-input-remove:after {
+    width: 10px;
+    background: rgba(255, 255, 255, 0.6);
+    margin-top: 0;
+    height: 1px !important;
+  }
+  input[type="text"] {
+    font-size: 0.875rem;
+    padding-left: 6px;
+    &::placeholder {
+      color: rgb(179, 179, 179);
+      transition: color 0.3s ease;
+    }
+    // &:hover:not(:focus) {
+    //   &::placeholder {
+    //     color: black;
+    //   }
+    // }
+  }
+}
+.v-tabs::v-deep {
+  .v-slide-group__wrapper {
+    width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .v-slide-group__content {
+    margin-left: 36px !important;
+  }
+}
+@media (min-width: 1904px) {
+  .v-tabs::v-deep {
+    .v-slide-group__wrapper {
+      max-width: 1260px !important;
+    }
+  }
+}
+@media (min-width: 960px) {
+  .v-tabs::v-deep .v-slide-group__wrapper {
+    max-width: 1260px;
+  }
+}
+.v-chip::v-deep.v-size--default {
+  height: 30px;
+}
+.top-sep {
+  border-color: rgba(0, 0, 0, 0.06);
+}
+.v-tabs-items {
+  min-height: 580px;
+}
+.contact-card-height {
+  min-height: 300px;
+}
+.hover-row:hover {
+  background: {
+    color: $hover-row-background-color;
+  }
+}
+.hover-row i {
+  display: none;
+  top: -1px;
+}
+.hover-row a:hover i {
+  display: inline;
+}
+</style>

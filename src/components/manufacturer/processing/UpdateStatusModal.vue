@@ -11,9 +11,10 @@
             :key="item.name"
             :value="item.name"
             :label="item.name"
+            class="mb-1"
           >
             <template v-slot:label>
-              <v-chip small outlined :color="item.color" class="ml-2">
+              <v-chip label dark :color="item.color" class="cursor-pointer">
                 {{ item.name }}
               </v-chip>
             </template>
@@ -43,7 +44,7 @@ export default {
     return {
       isOpen: false,
       status: "",
-      statuses: orderStatuses.slice(1),
+      statuses: orderStatuses.slice(),
     };
   },
   methods: {
