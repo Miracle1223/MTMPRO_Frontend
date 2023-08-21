@@ -178,6 +178,14 @@ export const useAuth0 = ({
           `${process.env.VUE_APP_AUDIENCE}/roles`
         ].includes("mtmproManufAdmin");
       },
+      isManufRep() {
+        if (!this.accessTokenClaims) {
+          return false;
+        }
+        return this.accessTokenClaims[
+          `${process.env.VUE_APP_AUDIENCE}/roles`
+        ].includes("mtmproManufRep");
+      },
     },
     watch: {
       isStoreOwner(val) {
@@ -202,6 +210,13 @@ export const useAuth0 = ({
         }
       },
       isManufAdmin(val) {
+        if (val) {
+          this.setPortalId(
+            this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/portalId`]
+          );
+        }
+      },
+      isManufRep(val) {
         if (val) {
           this.setPortalId(
             this.accessTokenClaims[`${process.env.VUE_APP_AUDIENCE}/portalId`]
