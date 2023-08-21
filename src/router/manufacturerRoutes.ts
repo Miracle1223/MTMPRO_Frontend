@@ -35,7 +35,7 @@ export const manufacturerRoutes = [
   },
   {
     path: "/m/settings",
-    name: "accounts",
+    name: "settings",
     component: () => import("../views/manufacturer/MfrSettings.vue"),
     beforeEnter: multiguard([
       authGuard,
