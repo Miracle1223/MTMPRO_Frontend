@@ -460,14 +460,14 @@ export default {
           { separator: true, name: "Womens Outerwear" },
           gta[20], // Womens Overcoat
           gta[21], // Womens Outerwear
-        ],
-        [
+
           //Womens Specialty
           { separator: true, name: "Womens Specialty" },
           gta[17], // Womens Dress
           gta[44], // Womens Couture
           gta[22], // Womens Custom
-
+        ],
+        [
           //Casualwear
           { separator: true, name: "Casualwear" },
           gta[24], // Polo
