@@ -12,7 +12,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-3'"
           class="elevation-0"
           id="add-shipment"
-          @click="$refs.AddShipmentModal.open()"
+          @click="$refs.addShipmentModal.open()"
         >
           <v-icon dark left size="17">mdi-plus</v-icon>Add Shipment
         </v-btn>
@@ -50,7 +50,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <AddShipmentModal ref="AddShipmentModal" />
+    <AddShipmentModal ref="addShipmentModal" :stores="stores" />
   </v-container>
 </template>
 
@@ -64,7 +64,9 @@ export default {
     AddShipmentModal,
   },
   created() {},
-  mounted() {},
+  mounted() {
+    this.fetchAccounts();
+  },
   data() {
     return {
       stores: [],
@@ -82,6 +84,19 @@ export default {
   },
   methods: {
     ...mapActions({}),
+    async fetchAccounts() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/accounts/${vm.portalId}`);
+        vm.stores = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
