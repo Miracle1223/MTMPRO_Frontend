@@ -94,10 +94,10 @@
                               "
                               class="mt-0"
                               hide-details
-                              color="black"
+                              color="primary"
                               readonly
-                              disabled
                               v-if="isChosen == 3"
+                              :ripple="false"
                             ></v-checkbox>
                             <div>{{ option.value }}</div>
                           </v-list-item-title>
