@@ -45,13 +45,7 @@
 
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn
-          text
-          @click="cancel"
-          :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-4'"
-        >
-          Go Back
-        </v-btn>
+
         <v-btn
           :disabled="
             !promptContact ||
@@ -63,10 +57,13 @@
           color="error"
           @click="removeItem"
           :loading="isLoading"
-          :class="$vuetify.breakpoint.xs ? ' px-4' : 'px-4'"
+          :dark="
+            promptContact && promptOrders && promptMeasurements && isConfirmed
+          "
         >
           Delete Customer
         </v-btn>
+        <v-btn text @click="cancel"> Go Back </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
