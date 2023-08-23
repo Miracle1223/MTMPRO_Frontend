@@ -3,7 +3,7 @@
   <div>
     <!-- <v-app id="screen"> -->
     <template v-if="!$auth.authLoading">
-      <v-navigation-drawer
+      <!-- <v-navigation-drawer
         v-model="drawer"
         app
         clipped
@@ -21,22 +21,6 @@
       >
         <v-list class="py-0">
           <v-list-item-group>
-            <template v-if="$auth.isGlobalAdmin">
-              <template v-for="link in globalLinks">
-                <v-list-item :key="'global-' + link.title" :to="link.path" link>
-                  <v-list-item-icon class="mr-3">
-                    <v-icon size="20" color="grey darken-2">{{
-                      link.icon
-                    }}</v-icon>
-                  </v-list-item-icon>
-
-                  <v-list-item-content>
-                    <v-list-item-title>{{ link.title }}</v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-              </template>
-            </template>
-
             <template
               v-if="
                 $auth.isGlobalAdmin ||
@@ -79,9 +63,7 @@
                     },
                   ]"
                 >
-                  <!-- <v-list-item-icon class="mr-4">
-                    <v-icon>{{ link.icon }}</v-icon>
-                  </v-list-item-icon> -->
+                 
                   <v-list-item-content>
                     <v-list-item-title>{{ link.title }}</v-list-item-title>
                   </v-list-item-content>
@@ -90,19 +72,7 @@
             </template>
           </v-list-item-group>
         </v-list>
-        <template v-slot:append v-if="$auth.isGlobalAdmin">
-          <v-list dense class="py-0">
-            <v-list-item class="orange darken-4" dark link @click="logout">
-              <v-list-item-icon>
-                <v-icon size="21" color="white">mdi-logout</v-icon>
-              </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title>Logout</v-list-item-title>
-              </v-list-item-content>
-            </v-list-item></v-list
-          >
-        </template>
-      </v-navigation-drawer>
+      </v-navigation-drawer> -->
       <v-navigation-drawer
         v-model="StoreMainNavDrawer"
         app
@@ -120,27 +90,72 @@
             ><v-icon
               size="19"
               :class="pinStoreNav ? 'iconRotate' : ''"
-              color="grey darken-1"
+              color="grey"
               >mdi-backburger
             </v-icon></v-btn
           >
         </div>
-        <v-list class="py-0 main-menu-list" dense>
-          <v-list-item
-            v-for="link in filteredStoreLinks"
-            :key="'store-' + link.title"
-            :to="link.path"
-            link
+
+        <!-- Global Admin Menu -->
+        <template v-if="$auth.isGlobalAdmin">
+          <v-card-subtitle class="px-4 pb-2 caps grey--text text--lighten-1"
+            >Global</v-card-subtitle
           >
-            <!-- <v-list-item-icon class="mr-3">
+          <v-list class="py-0 main-menu-list" dense>
+            <v-list-item
+              v-for="link in globalLinks"
+              :key="'global-' + link.title"
+              :to="link.path"
+              link
+            >
+              <v-list-item-icon class="mr-0">
+                <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
+              </v-list-item-icon>
+
+              <v-list-item-content>
+                <v-list-item-title>{{ link.title }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+        </template>
+
+        <!-- Store Menu -->
+        <v-card-subtitle
+          v-if="$auth.isGlobalAdmin"
+          :style="$auth.isGlobalAdmin && !storeId ? 'opacity:.5' : ''"
+          class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
+          >Store</v-card-subtitle
+        >
+        <template
+          v-if="
+            $auth.isGlobalAdmin ||
+            $auth.isStoreOwner ||
+            $auth.isStoreAdmin ||
+            $auth.isStoreUser
+          "
+        >
+          <v-list
+            :disabled="$auth.isGlobalAdmin && !storeId"
+            :style="$auth.isGlobalAdmin && !storeId ? 'opacity:.5' : ''"
+            class="py-0 main-menu-list"
+            dense
+          >
+            <v-list-item
+              v-for="link in filteredStoreLinks"
+              :key="'store-' + link.title"
+              :to="link.path"
+              link
+            >
+              <!-- <v-list-item-icon class="mr-3">
               <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
             </v-list-item-icon> -->
 
-            <v-list-item-content>
-              <v-list-item-title>{{ link.title }}</v-list-item-title>
-            </v-list-item-content>
-          </v-list-item>
-        </v-list>
+              <v-list-item-content>
+                <v-list-item-title>{{ link.title }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+        </template>
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
             <v-list-item class="pr-0" :to="'/help/1'" link>
@@ -171,6 +186,20 @@
                 <v-list-item-title>Settings</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
+            <v-list-item
+              v-if="$auth.isGlobalAdmin"
+              class="orange darken-4"
+              dark
+              link
+              @click="logout"
+            >
+              <v-list-item-icon class="mr-0">
+                <v-icon size="18" dark>mdi-logout</v-icon>
+              </v-list-item-icon>
+              <v-list-item-content>
+                <v-list-item-title>Logout</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
           </v-list>
         </template>
       </v-navigation-drawer>
@@ -179,25 +208,20 @@
       <v-app-bar app absolute color="white" height="46" flat>
         <!--         scroll-threshold="100"
         hide-on-scroll -->
+        <!-- Hamburger -->
+        <!-- Show if mobile is true and pinNav is false -->
         <v-btn
           v-if="$route.path !== '/'"
+          v-show="$vuetify.breakpoint.smAndUp"
           @click.stop="drawer = !drawer"
           icon
           small
-          :class="[
-            'ml-0',
-            { 'app-bar-hamburger': $auth.isGlobalAdmin },
-            { 'app-bar-hamburger-store-admin': $auth.isStoreAdmin },
-            { 'app-bar-hamburger-store-admin': $auth.isStoreOwner },
-            { 'app-bar-hamburger-store-admin': $auth.isStoreUser },
-            { 'app-bar-hamburger-store-admin': $auth.isManufAdmin },
-            { 'app-bar-hamburger-store-admin': $auth.isManufRep },
-          ]"
         >
           <v-icon size="21">mdi-menu</v-icon>
         </v-btn>
         <!-- Store Image -->
         <div
+          v-if="storeLogo"
           :style="'background-image: url(' + storeLogo + ')'"
           style="
             width: -webkit-fill-available;
@@ -211,33 +235,36 @@
         >
           <!-- <v-img v-if="storeLogo" :src="storeLogo" contain height="44"></v-img> -->
         </div>
-        <!-- Store Name -->
-        <v-chip
-          v-if="$auth.isGlobalAdmin && storeId !== null"
-          color="orange darken-4"
-          class="mr-3"
-          label
-          small
-          >Managing #{{ storeId }}</v-chip
-        >
-        <!-- Portal Name -->
-        <v-chip
-          v-else-if="$auth.isGlobalAdmin && portalId !== null"
-          color="orange darken-4"
-          class="mr-3"
-          label
-          small
-          >Managing Portal #{{ portalId }}</v-chip
-        >
+        <!-- Manage Retail Chip -->
+        <div>
+          <v-chip
+            v-if="$auth.isGlobalAdmin && storeId !== null"
+            color="orange darken-4"
+            class="mr-3 elevation-2"
+            label
+            dark
+            >Managing #{{ storeId }} - {{ storeName }}
+          </v-chip>
+
+          <!-- Manage Mfr Portal Chip -->
+          <v-chip
+            v-else-if="$auth.isGlobalAdmin && portalId !== null"
+            color="orange darken-4"
+            class="mr-3 elevation-2"
+            label
+            dark
+            >Managing Portal #{{ portalId }}</v-chip
+          >
+        </div>
         <div
           class="store-name"
-          v-if="!storeLogo && $vuetify.breakpoint.mdAndUp && storeId !== null"
+          v-if="!storeLogo && $vuetify.breakpoint.smAndUp && storeId !== null"
         >
           {{ storeName }}
         </div>
         <div
           class="store-name"
-          v-else-if="$vuetify.breakpoint.mdAndUp && portalId !== null"
+          v-else-if="$vuetify.breakpoint.smAndUp && portalId !== null"
         >
           {{ portalName }}
         </div>
@@ -781,9 +808,14 @@ export default Vue.extend({
       //   icon: "mdi-view-dashboard"
       // },
       {
-        title: "Accounts",
+        title: "Retail Accounts",
         path: "/stores",
-        icon: "mdi-account-supervisor",
+        icon: "mdi-store",
+      },
+      {
+        title: "Mfr Portals",
+        path: "/portals",
+        icon: "mdi-monitor-account",
       },
       {
         title: "Manufacturers",
@@ -810,13 +842,9 @@ export default Vue.extend({
         path: "/alterations",
         icon: "mdi-tag",
       },
+
       {
-        title: "Mfr Portals",
-        path: "/portals",
-        icon: "mdi-factory",
-      },
-      {
-        title: "Deploy",
+        title: "Deployments",
         path: "/deploy",
         icon: "mdi-pen",
       },
@@ -1246,19 +1274,19 @@ export default Vue.extend({
   // margin-left: 21px;
   opacity: 0.7;
 }
-.app-bar-store-menu,
-.app-bar-store-menu-store-admin {
-  display: flex;
-}
-.app-bar-hamburger {
-  display: none;
-}
-// for store admin
-.app-bar-hamburger-store-admin,
-.navigation-drawer-store-menu,
-.navigation-drawer-store-menu-store-admin {
-  display: none;
-}
+// .app-bar-store-menu,
+// .app-bar-store-menu-store-admin {
+//   display: flex;
+// }
+// .app-bar-hamburger {
+//   display: none;
+// }
+// // for store admin
+// .app-bar-hamburger-store-admin,
+// .navigation-drawer-store-menu,
+// .navigation-drawer-store-menu-store-admin {
+//   display: none;
+// }
 // active primary menu item (default bg is light)
 .theme--dark.v-btn--active:before,
 .theme--dark.v-btn--active:hover:before,
