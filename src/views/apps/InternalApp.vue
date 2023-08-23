@@ -428,7 +428,9 @@
         >
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
-              <v-icon size="17" style="margin-top: 0.1em">mdi-bell</v-icon>
+              <v-icon size="17" style="margin-top: 0.1em" color="grey darken-4"
+                >mdi-bell</v-icon
+              >
               <v-scale-transition :appear="false"
                 ><div
                   class="notify-badge unread-color d-flex align-center justify-center"
