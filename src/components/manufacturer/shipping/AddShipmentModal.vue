@@ -57,9 +57,9 @@
                   label="Select Account"
                 ></v-autocomplete>
                 <!-- v-if selected account has garments with multiple ship-to locations. In autocomplete show the available ship-to in the current array of garments for the selected account -->
-                <div>
+                <!-- <div>
                   <v-autocomplete outlined label="Ship To"></v-autocomplete>
-                </div>
+                </div> -->
               </div>
             </v-card-text>
             <div
@@ -204,6 +204,8 @@
 </template>
 
 <script lang="ts">
+import { mapGetters } from "vuex";
+
 export default {
   props: {
     stores: {
@@ -218,10 +220,13 @@ export default {
     };
   },
 
-  computed: {},
+  computed: {
+    ...mapGetters(["portalId"]),
+  },
   methods: {
     open() {
       this.isOpen = true;
+      this.fetchAccountsShippingInfo();
     },
     goToSecondStep() {
       this.formStep = 2;
@@ -233,6 +238,21 @@ export default {
       this.formStep = 4;
     },
     createShipment() {},
+    async fetchAccountsShippingInfo() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/accounts/shipping-info/${vm.portalId}`
+        );
+        console.log(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
   watch: {},
 };
