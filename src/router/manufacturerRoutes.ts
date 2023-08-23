@@ -25,7 +25,7 @@ export const manufacturerRoutes = [
   },
   {
     path: "/m/shipping",
-    name: "accounts",
+    name: "shipping",
     component: () => import("../views/manufacturer/Shipping.vue"),
     beforeEnter: multiguard([
       authGuard,
@@ -35,7 +35,7 @@ export const manufacturerRoutes = [
   },
   {
     path: "/m/settings",
-    name: "accounts",
+    name: "settings",
     component: () => import("../views/manufacturer/MfrSettings.vue"),
     beforeEnter: multiguard([
       authGuard,

@@ -76,24 +76,54 @@
                           md="6"
                         >
                           <v-fade-transition>
-                            <!-- Make v-card disabled if already added -->
+                            <!-- Make v-card disabled if mfr already exists -->
                             <v-card
                               @click="selectManufacturer(manufacturer)"
                               class="hover-card-outline selectable"
+                              :outlined="
+                                existingVerifiedManufacturer.includes(
+                                  manufacturer.name
+                                )
+                              "
+                              :class="{
+                                'elevation-0':
+                                  existingVerifiedManufacturer.includes(
+                                    manufacturer.name
+                                  ),
+                              }"
+                              :disabled="
+                                existingVerifiedManufacturer.includes(
+                                  manufacturer.name
+                                )
+                              "
                             >
-                              <v-card-title class="d-flex flex-row"
-                                ><div>
+                              <div class="d-flex flex-row align-center">
+                                <v-card-title>
                                   {{ manufacturer.name }}
+                                </v-card-title>
+                                <div
+                                  v-if="
+                                    existingVerifiedManufacturer.includes(
+                                      manufacturer.name
+                                    )
+                                  "
+                                  class="ml-auto pr-6"
+                                >
+                                  <v-card-text class="pa-0 font-italic"
+                                    >Added</v-card-text
+                                  >
                                 </div>
-                                <v-icon
-                                  color="primary"
-                                  size="22"
-                                  class="ml-auto checkmark"
-                                  >mdi-check-circle</v-icon
-                                ></v-card-title
-                              >
+                                <div v-else class="ml-auto pr-6">
+                                  <v-icon
+                                    color="primary"
+                                    size="22"
+                                    class="ml-auto checkmark"
+                                    >mdi-check-circle</v-icon
+                                  >
+                                </div>
+                              </div>
                               <v-card-text class="mfrCard pb-7">
-                                <div class="mb-4">
+                                <!-- <div class="mb-4">
                                   <v-card-subtitle
                                     class="caps pa-0"
                                     style="margin-bottom: -2px"
@@ -113,14 +143,14 @@
                                       >google.com</a
                                     >
                                   </div>
-                                </div>
-                                <div class="mb-4">
+                                </div> -->
+                                <!-- <div class="mb-4">
                                   <v-card-subtitle
                                     class="caps pa-0"
                                     style="margin-bottom: -2px"
                                     >Order Submission</v-card-subtitle
-                                  >Portal entry required
-                                </div>
+                                  >Portal entry required/Emailed/Direct Connect
+                                </div> -->
                                 <div v-if="manufacturer.hasManagedForms">
                                   <v-card-subtitle
                                     class="caps pa-0"
@@ -144,8 +174,8 @@
                       </v-row>
                     </div>
                     <div v-else key="3">
-                      <v-card-title class="px-0 pb-6"> Popular </v-card-title>
-                      <v-row>
+                      <!-- <v-card-title class="px-0 pb-6"> Popular </v-card-title> -->
+                      <!-- <v-row>
                         <v-col
                           v-for="(manufacturer, index) in popularArray"
                           :key="index"
@@ -241,7 +271,7 @@
                             </v-card>
                           </v-fade-transition>
                         </v-col>
-                      </v-row>
+                      </v-row> -->
                     </div>
                   </v-fade-transition>
                 </div>
@@ -422,81 +452,77 @@ export default {
 
     garmentArray() {
       const gta = this.garmentTypes;
-      if (!this.$auth.isGlobalAdmin) {
-        if (!gta.length) {
-          return [];
-        }
-
-        return [
-          [
-            // Suits
-            { separator: true, name: "Suits" },
-            gta[0], // Jacket
-            gta[1], // Vest
-            gta[2], // Pants
-
-            // Shirts
-            { separator: true, name: "Shirts" },
-            gta[3], // Shirt
-            gta[4], // Shirt Jacket
-
-            //Outerwear
-
-            { separator: true, name: "Outerwear" },
-            gta[5], // Overcoat
-            gta[42], // Topcoat
-            gta[7], // Leather Jacket
-            gta[41], // Raincoat
-            gta[6], // Outerwear
-          ],
-          [
-            //Womens Suits
-            { separator: true, name: "Womens Suits" },
-            gta[13], //Womens Jacket
-            gta[14], //Womens Vest
-            gta[15], //Womens Pants
-            gta[16], //Womens Skirt
-
-            //Womens Shirts
-            { separator: true, name: "Womens Shirts" },
-            gta[18], // Womens Shirt
-            gta[19], // Womens Blouse
-
-            //Womens Outerwear
-            { separator: true, name: "Womens Outerwear" },
-            gta[20], // Womens Overcoat
-            gta[21], // Womens Outerwear
-          ],
-          [
-            //Womens Specialty
-            { separator: true, name: "Womens Specialty" },
-            gta[17], // Womens Dress
-            gta[44], // Womens Couture
-            gta[22], // Womens Custom
-
-            //Casualwear
-            { separator: true, name: "Casualwear" },
-            gta[24], // Polo
-            gta[43], // T-Shirt
-            gta[8], // Knitwear
-            gta[9], // Jeans
-            gta[29], // Chinos
-            gta[25], // Casual Pants
-            gta[30], // Shorts
-
-            //Accessories
-            { separator: true, name: "Accessories" },
-            gta[23], // Neckwear
-            gta[35], // Pocket Square
-            gta[11], // Gloves
-            gta[12], // Hat
-            gta[10], // Shoes
-            gta[34], // Accessory
-          ],
-        ];
-      } else {
-        return this.garmentTypes;
+      if (!gta.length) {
+        return [];
       }
+
+      return [
+        [
+          // Suits
+          { separator: true, name: "Suits" },
+          gta[0], // Jacket
+          gta[1], // Vest
+          gta[2], // Pants
+
+          // Shirts
+          { separator: true, name: "Shirts" },
+          gta[3], // Shirt
+          gta[4], // Shirt Jacket
+
+          //Outerwear
+
+          { separator: true, name: "Outerwear" },
+          gta[5], // Overcoat
+          gta[42], // Topcoat
+          gta[7], // Leather Jacket
+          gta[41], // Raincoat
+          gta[6], // Outerwear
+        ],
+        [
+          //Womens Suits
+          { separator: true, name: "Womens Suits" },
+          gta[13], //Womens Jacket
+          gta[14], //Womens Vest
+          gta[15], //Womens Pants
+          gta[16], //Womens Skirt
+
+          //Womens Shirts
+          { separator: true, name: "Womens Shirts" },
+          gta[18], // Womens Shirt
+          gta[19], // Womens Blouse
+
+          //Womens Outerwear
+          { separator: true, name: "Womens Outerwear" },
+          gta[20], // Womens Overcoat
+          gta[21], // Womens Outerwear
+
+          //Womens Specialty
+          { separator: true, name: "Womens Specialty" },
+          gta[17], // Womens Dress
+          gta[44], // Womens Couture
+          gta[22], // Womens Custom
+        ],
+        [
+          //Casualwear
+          { separator: true, name: "Casualwear" },
+          gta[24], // Polo
+          gta[43], // T-Shirt
+          gta[8], // Knitwear
+          gta[9], // Jeans
+          gta[29], // Chinos
+          gta[25], // Casual Pants
+          gta[30], // Shorts
+
+          //Accessories
+          { separator: true, name: "Accessories" },
+          gta[23], // Neckwear
+          gta[35], // Pocket Square
+          gta[11], // Gloves
+          gta[12], // Hat
+          gta[10], // Shoes
+          gta[34], // Accessory
+        ],
+      ];
     },
   },
   methods: {
@@ -625,7 +651,7 @@ export default {
       this.loading = true;
       setTimeout(() => {
         this.loading = false;
-      }, 2800); // 3 seconds delay
+      }, 2800); // search delay
     },
     manufacturerId(value) {
       if (value) {
@@ -695,17 +721,17 @@ export default {
   }
 }
 .mfrCard {
-  min-height: 134px;
+  min-height: 74px; //134
 }
 .hover-card-outline {
   .checkmark {
     opacity: 0;
     transition: none;
-    // margin-bottom: -8px;
+    margin-top: -4px;
   }
   &:hover .checkmark {
     opacity: 1;
-    margin-bottom: 0px;
+    // margin-bottom: 0px;
   }
 }
 .garment-list {

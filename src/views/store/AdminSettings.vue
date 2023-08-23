@@ -208,7 +208,7 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import LinkedMeasurements from "@/components/store/admin-settings/linked-measurements/LinkedMeasurements";
 import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
 import ManageManufacturerSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerSetting";
@@ -299,9 +299,11 @@ export default {
     tab(v) {
       this.curManu = null;
       this.curSupplier = null;
+      this.setCurTab(this.tab);
     },
   },
   methods: {
+    ...mapActions(["setCurTab"]),
     showManuDetailSetting(manu) {
       this.curManu = manu;
     },

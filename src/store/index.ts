@@ -20,6 +20,8 @@ export default new Vuex.Store({
     portal: null,
 
     ongoingCustomer: null,
+    updateTrigger: 0,
+    curTab: "",
 
     parentGarInfo: null,
     notifications: [],
@@ -125,12 +127,16 @@ export default new Vuex.Store({
       state.store.isAutoUpdateFabricPO = isAutoUpdateFabricPO;
     },
     setAppVersion(state, appVersion) {
-      if (appVersion !== state.appVersion) {
+      if (appVersion !== state.appVersion && state.appVersion) {
         state.isReloadRequired = true;
         localStorage.setItem("isReloadRequired", "true");
       }
       state.appVersion = appVersion;
       localStorage.setItem("appVersion", appVersion);
+    },
+    setCurTab(state, curTab) {
+      state.curTab = curTab;
+      state.updateTrigger++;
     },
   },
   actions: {
@@ -172,6 +178,12 @@ export default new Vuex.Store({
     },
     setAutoUpdatePO(context, isAutoUpdateFabricPO) {
       context.commit("setAutoUpdatePO", isAutoUpdateFabricPO);
+    },
+    setUpdateTrigger(context) {
+      context.commit("setUpdateTrigger");
+    },
+    setCurTab(context, curTab) {
+      context.commit("setCurTab", curTab);
     },
     async getPinnedOrders(context, userId) {
       const { commit } = context;
@@ -412,6 +424,7 @@ export default new Vuex.Store({
     savedFilters: (state) => state.savedFilters,
     columnSetting: (state) => state.columnSetting,
     isReloadRequired: (state) => state.isReloadRequired,
+    updateTrigger: (state) => state.updateTrigger,
   },
   modules: {
     customer,

@@ -499,15 +499,8 @@ export default {
     AddSpecialShippingAddressModal,
     DialogDeleteItem,
   },
-  async mounted() {
-    await this.getManufacturers();
-    await this.getManufacturerPrefixes();
-    this.fetchScheduleData();
-    this.fetchReplyEmail();
-    await this.fetchSelectedFabricSources();
-    await this.fetchSelectedFabricSourceEmails();
-    await this.fetchSpecialShippingAddresses();
-    this.initializeEmailCounts();
+  mounted() {
+    this.init();
   },
   data() {
     return {
@@ -558,7 +551,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isPOEnabled"]),
+    ...mapGetters(["storeId", "isPOEnabled", "updateTrigger"]),
     isAddressMissingValue() {
       if (this.filteredManufacturers && this.filteredManufacturers.length > 0) {
         for (const item of this.filteredManufacturers) {
@@ -601,17 +594,22 @@ export default {
       }
       this.emitMissingFabricPosInfo();
     },
+    updateTrigger() {
+      this.init();
+    },
   },
   methods: {
     ...mapActions(["setLoading"]),
-    // async init() {
-    //   this.getManufacturers();
-    //   this.fetchScheduleData();
-    //   this.fetchReplyEmail();
-    //   await this.fetchSelectedFabricSources();
-    //   await this.fetchSelectedFabricSourceEmails();
-    //   await this.fetchSpecialShippingAddresses();
-    // },
+    async init() {
+      await this.getManufacturers();
+      await this.getManufacturerPrefixes();
+      this.fetchScheduleData();
+      this.fetchReplyEmail();
+      await this.fetchSelectedFabricSources();
+      await this.fetchSelectedFabricSourceEmails();
+      await this.fetchSpecialShippingAddresses();
+      this.initializeEmailCounts();
+    },
     async fetchSelectedFabricSources() {
       try {
         const resp = await this.$http.get(

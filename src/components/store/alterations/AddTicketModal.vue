@@ -420,6 +420,7 @@
                             :class="
                               curAction && curAlteration ? 'white--text' : ''
                             "
+                            dark
                           >
                             Add
                             <v-icon right>mdi-subdirectory-arrow-right</v-icon>
