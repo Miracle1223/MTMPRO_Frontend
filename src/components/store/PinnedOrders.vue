@@ -65,7 +65,7 @@
       </draggable>
       <v-card-text v-else
         >No pinned orders.
-        <router-link to="/help/53"
+        <router-link to="/help/53" class="underline"
           >Learn more about pins</router-link
         ></v-card-text
       >
