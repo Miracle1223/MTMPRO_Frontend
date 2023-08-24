@@ -1003,14 +1003,17 @@ export default Vue.extend({
       {
         title: "Processing",
         path: "/m/processing",
+        icon: "mdi-chart-gantt",
       },
       {
         title: "Accounts",
         path: "/m/accounts",
+        icon: "mdi-store",
       },
       {
         title: "Shipping",
         path: "/m/shipping",
+        icon: "mdi-package-variant-closed",
       },
     ],
     drawer: false,
