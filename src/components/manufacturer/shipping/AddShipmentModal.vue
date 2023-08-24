@@ -198,10 +198,19 @@
                 class="d-flex flex-column px-6"
                 style="max-width: 150px; margin-top: 100px"
               >
-                <v-btn class="mb-6" block>
+                <v-btn
+                  class="mb-6"
+                  block
+                  :disabled="!selectedGarments.length"
+                  @click="handleClickAdd"
+                >
                   Add<v-icon right>mdi-chevron-right</v-icon>
                 </v-btn>
-                <v-btn block>
+                <v-btn
+                  block
+                  :disabled="!selectedGarments1.length"
+                  @click="handleClickRemove"
+                >
                   <v-icon left>mdi-chevron-left</v-icon>Remove
                 </v-btn>
               </div>
@@ -222,7 +231,7 @@
                   show-select
                   :headers="header"
                   flat
-                  @click:row="selectGarment"
+                  @click:row="selectGarment1"
                 >
                   <template v-slot:[`item.created`]="{ item }">
                     {{ item.created | twoformatyear1 }}
@@ -287,6 +296,7 @@
               <v-btn
                 elevation="0"
                 color="primary"
+                :disabled="!addedGarments.length"
                 @click="goToThirdStep()"
                 large
               >
@@ -304,8 +314,17 @@
             "
           >
             <v-card-text>
-              <v-autocomplete outlined label="Carrier"></v-autocomplete>
-              <v-text-field outlined label="Tracking Number"></v-text-field>
+              <v-autocomplete
+                v-model="carrier"
+                :items="carriers"
+                outlined
+                label="Carrier"
+              ></v-autocomplete>
+              <v-text-field
+                v-model="trackingNumber"
+                outlined
+                label="Tracking Number"
+              ></v-text-field>
             </v-card-text>
             <div
               class="d-flex justify-space-between"
@@ -318,6 +337,7 @@
                 elevation="0"
                 color="primary"
                 @click="goToFourthStep()"
+                :disabled="!carrier"
                 large
               >
                 Next
@@ -333,7 +353,7 @@
               $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
-            <v-card-text>text</v-card-text>
+            <v-card-text>You have completed shipment</v-card-text>
             <div
               class="d-flex justify-space-between"
               style="position: absolute; bottom: 20px; left: 24px; right: 24px"
@@ -360,6 +380,7 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import { Carriers } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
   garmentStatuses,
@@ -386,6 +407,9 @@ export default {
       selectedGarments1: [],
       garmentData: [],
       addedGarments: [],
+      carriers: Carriers,
+      carrier: "",
+      trackingNumber: "",
       storeId: null,
       storeLocationId: null,
       header: [
@@ -469,6 +493,8 @@ export default {
       this.selectedGarments1 = [];
       this.garmentData = [];
       this.addedGarments = [];
+      this.carrier = "";
+      this.trackingNumber = "";
     },
     cancel() {
       this.isOpen = false;
@@ -626,6 +652,29 @@ export default {
       } else {
         this.selectedGarments.push(item);
       }
+    },
+    selectGarment1(item) {
+      if (this.selectedGarments1.includes(item)) {
+        this.selectedGarments1 = this.selectedGarments1.filter(
+          (el) => el !== item
+        );
+      } else {
+        this.selectedGarments1.push(item);
+      }
+    },
+    handleClickAdd() {
+      this.addedGarments.push(...this.selectedGarments);
+      this.garmentData = this.garmentData.filter(
+        (el) => !this.selectedGarments.includes(el)
+      );
+      this.selectedGarments = [];
+    },
+    handleClickRemove() {
+      this.garmentData.push(...this.selectedGarments1);
+      this.addedGarments = this.addedGarments.filter(
+        (el) => !this.selectedGarments1.includes(el)
+      );
+      this.selectedGarments1 = [];
     },
   },
   watch: {},

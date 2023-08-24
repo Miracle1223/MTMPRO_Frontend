@@ -88,7 +88,7 @@
         dark
       >
         <div v-if="$vuetify.breakpoint.mdAndUp" class="mb-6">
-          <v-btn icon @click="pinNavDrawer = !pinNavDrawer"
+          <v-btn icon @click="togglePinNavDrawer"
             ><v-icon
               size="19"
               :class="!pinNavDrawer ? 'iconRotate' : ''"
@@ -897,7 +897,6 @@ export default Vue.extend({
   },
   data: () => ({
     showMainMenu: true,
-    pinNavDrawer: false,
     snackbarVisible: false,
     timeout: 2800,
     snackbarColor: null,
@@ -1031,6 +1030,7 @@ export default Vue.extend({
     // window.addEventListener("storeName-ls", (event) => {
     //   this.storeName = event["detail"].storage;
     // });
+    await this.getUserOption();
     if (this.storeId) {
       this.setStore(await this.fetchStore());
       await this.getStoreNotifications();
@@ -1073,6 +1073,7 @@ export default Vue.extend({
       "pinOrder",
       "updateOrder",
       "getLatestAppVersion",
+      "setPinNavDrawer",
     ]),
     createSocket() {
       this.$socket = getSocket(this.$auth.user.sub);
@@ -1093,6 +1094,36 @@ export default Vue.extend({
         this.$socket.on("new_version_deployed", () => {
           this.getLatestAppVersion();
         });
+      }
+    },
+    async getUserOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.setPinNavDrawer(resp.data.pinNavDrawer);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async togglePinNavDrawer() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/pin-nav-drawer/${vm.$auth.user.sub}`, {
+          pinNavDrawer: !vm.pinNavDrawer,
+        });
+        vm.setPinNavDrawer(!vm.pinNavDrawer);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     login() {
@@ -1282,6 +1313,7 @@ export default Vue.extend({
       "numberOfUnreadNotifications",
       "pinnedOrders",
       "isReloadRequired",
+      "pinNavDrawer",
     ]),
     routerKey() {
       if (this.$route.name === "orders-details") {
