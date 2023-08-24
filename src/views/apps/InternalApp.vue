@@ -98,7 +98,7 @@
           >
         </div>
         <!-- Add New Button -->
-        <div>
+        <!-- <div>
           <v-menu
             right
             bottom
@@ -107,10 +107,9 @@
             transition="slide-y-transition"
             open-on-hover
           >
-            <!-- nudge-bottom="12" -->
-            <!-- open-on-click -->
+          
             <template v-slot:activator="{ on, attrs }">
-              <div class="mr-5">
+              <div class="mb-4 px-2">
                 <v-btn block small depressed v-bind="attrs" v-on="on">
                   <v-icon left size="20">mdi-plus-circle</v-icon>New
                 </v-btn>
@@ -123,13 +122,9 @@
               <v-list-item @click="$refs.DialogAddOrder.open()">
                 <v-list-item-title>Order</v-list-item-title></v-list-item
               >
-
-              <!-- <v-list-item selectable>
-              <v-list-item-title>Alteration</v-list-item-title></v-list-item
-            > -->
             </v-list>
           </v-menu>
-        </div>
+        </div> -->
         <!-- Global Admin Menu -->
         <template v-if="$auth.isGlobalAdmin">
           <v-card-subtitle class="px-4 pb-2 caps grey--text text--lighten-1"
