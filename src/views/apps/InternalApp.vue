@@ -200,6 +200,59 @@
           </v-list>
         </template>
 
+        <!--Manufacturer Menu-->
+        <v-card-subtitle
+          v-if="$auth.isGlobalAdmin"
+          :style="$auth.isGlobalAdmin && !portalId ? 'opacity:.5' : ''"
+          class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
+          >Manufacturer</v-card-subtitle
+        >
+        <template
+          v-if="
+            ($auth.isGlobalAdmin && portalId) ||
+            $auth.isManufAdmin ||
+            $auth.isManufRep
+          "
+        >
+          <v-list
+            :disabled="$auth.isGlobalAdmin && !portalId"
+            :style="$auth.isGlobalAdmin && !portalId ? 'opacity:.5' : ''"
+            class="py-0 main-menu-list"
+            dense
+          >
+            <v-list-item
+              v-for="link in manufacturerLinks"
+              :key="'portal-' + link.title"
+              :to="link.path"
+              link
+              class="px-2"
+            >
+              <v-list-item-icon
+                class="mr-n1"
+                style="transition: none !important"
+              >
+                <v-icon
+                  size="17"
+                  color="grey"
+                  style="
+                    position: absolute;
+                    left: 0;
+                    font-size: 17px;
+                    position: absolute;
+                    left: 0px;
+                    margin: 2px 0 0 8px;
+                  "
+                  >{{ link.icon }}</v-icon
+                >
+              </v-list-item-icon>
+
+              <v-list-item-content class="ml-2">
+                <v-list-item-title>{{ link.title }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+        </template>
+
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
@@ -358,7 +411,7 @@
           </v-toolbar-items>
         </template> -->
         <!--Manufacturer Menu-->
-        <template
+        <!-- <template
           v-else-if="
             ($auth.isGlobalAdmin && portalId) ||
             $auth.isManufAdmin ||
@@ -388,14 +441,14 @@
                 :disabled="portalId === null"
                 :ripple="false"
               >
-                <!-- <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
+                <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
                   link.icon
-                }}</v-icon> -->
+                }}</v-icon>
                 {{ link.title }}
               </v-btn>
             </template>
           </v-toolbar-items>
-        </template>
+        </template> -->
         <v-spacer></v-spacer>
         <!-- Add New Button -->
         <v-menu
