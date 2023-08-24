@@ -73,29 +73,63 @@
           </v-list-item-group>
         </v-list>
       </v-navigation-drawer> -->
+
+      <!-- MAIN NAV DRAWER -->
       <v-navigation-drawer
-        v-model="StoreMainNavDrawer"
+        v-model="showMainMenu"
         app
-        :mini-variant="pinStoreNav"
-        mini-variant-width="1"
+        :mini-variant="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
+        :expand-on-hover="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
+        mini-variant-width="36"
         width="146"
-        permanent
-        :expand-on-hover="pinStoreNav"
-        style="z-index: 4; overflow: visible"
+        :permanent="$vuetify.breakpoint.mdAndUp"
+        style="z-index: 4"
         class="secondary"
         dark
       >
-        <div class="mb-4">
-          <v-btn icon @click="pinStoreNav = !pinStoreNav"
+        <div v-if="$vuetify.breakpoint.mdAndUp" class="mb-6">
+          <v-btn icon @click="pinNavDrawer = !pinNavDrawer"
             ><v-icon
               size="19"
-              :class="pinStoreNav ? 'iconRotate' : ''"
+              :class="!pinNavDrawer ? 'iconRotate' : ''"
               color="grey"
               >mdi-backburger
             </v-icon></v-btn
           >
         </div>
+        <!-- Add New Button -->
+        <div>
+          <v-menu
+            right
+            bottom
+            offset-y
+            v-if="$auth.isAuthenticated && storeId"
+            transition="slide-y-transition"
+            open-on-hover
+          >
+            <!-- nudge-bottom="12" -->
+            <!-- open-on-click -->
+            <template v-slot:activator="{ on, attrs }">
+              <div class="mr-5">
+                <v-btn block small depressed v-bind="attrs" v-on="on">
+                  <v-icon left size="20">mdi-plus-circle</v-icon>New
+                </v-btn>
+              </div>
+            </template>
+            <v-list dense class="py-1">
+              <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
+                <v-list-item-title>Customer</v-list-item-title></v-list-item
+              >
+              <v-list-item @click="$refs.DialogAddOrder.open()">
+                <v-list-item-title>Order</v-list-item-title></v-list-item
+              >
 
+              <!-- <v-list-item selectable>
+              <v-list-item-title>Alteration</v-list-item-title></v-list-item
+            > -->
+            </v-list>
+          </v-menu>
+        </div>
         <!-- Global Admin Menu -->
         <template v-if="$auth.isGlobalAdmin">
           <v-card-subtitle class="px-4 pb-2 caps grey--text text--lighten-1"
@@ -112,9 +146,7 @@
                 <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
               </v-list-item-icon>
 
-              <v-list-item-content>
-                <v-list-item-title>{{ link.title }}</v-list-item-title>
-              </v-list-item-content>
+              <v-list-item-title>{{ link.title }}</v-list-item-title>
             </v-list-item>
           </v-list>
         </template>
@@ -145,28 +177,53 @@
               :key="'store-' + link.title"
               :to="link.path"
               link
+              class="px-2"
             >
-              <!-- <v-list-item-icon class="mr-3">
-              <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
-            </v-list-item-icon> -->
+              <v-list-item-icon
+                class="mr-n1"
+                style="transition: none !important"
+              >
+                <v-icon
+                  size="17"
+                  color="grey"
+                  style="
+                    position: absolute;
+                    left: 0;
+                    font-size: 17px;
+                    position: absolute;
+                    left: 0px;
+                    margin: 2px 0 0 8px;
+                  "
+                  >{{ link.icon }}</v-icon
+                >
+              </v-list-item-icon>
 
-              <v-list-item-content>
+              <v-list-item-content class="ml-2">
                 <v-list-item-title>{{ link.title }}</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
           </v-list>
         </template>
+
+        <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
             <v-list-item class="pr-0" :to="'/help/1'" link>
               <v-list-item-icon class="mr-0">
                 <v-icon size="17" color="grey">mdi-school</v-icon>
               </v-list-item-icon>
-              <v-list-item-content>
-                <v-list-item-title>How-to Guide</v-list-item-title>
-              </v-list-item-content>
+              <v-list-item-title>How-to Guide</v-list-item-title>
             </v-list-item>
-
+            <v-list-item
+              v-if="$auth.isStoreOwner"
+              to="/account"
+              class="pl-4 pr-4"
+            >
+              <v-list-item-icon class="mr-2">
+                <v-icon size="17">mdi-store-cog</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Account</v-list-item-title>
+            </v-list-item>
             <v-list-item
               link
               :to="
@@ -204,20 +261,17 @@
         </template>
       </v-navigation-drawer>
 
-      <!--Header Bar-->
+      <!-- HEADER BAR -->
       <v-app-bar app absolute color="white" height="46" flat>
-        <!--         scroll-threshold="100"
-        hide-on-scroll -->
         <!-- Hamburger -->
-        <!-- Show if mobile is true and pinNav is false -->
         <v-btn
-          v-if="$route.path !== '/'"
-          v-show="$vuetify.breakpoint.smAndUp"
-          @click.stop="drawer = !drawer"
+          v-if="$route.path !== '/' && $vuetify.breakpoint.smAndDown"
+          @click.stop="showMainMenu = !showMainMenu"
           icon
           small
+          class="ml-1 mr-4"
         >
-          <v-icon size="21">mdi-menu</v-icon>
+          <v-icon size="26">mdi-menu</v-icon>
         </v-btn>
         <!-- Store Image -->
         <div
@@ -360,10 +414,11 @@
           <!-- nudge-bottom="12" -->
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
-            <v-btn v-bind="attrs" v-on="on" depressed small class="mr-5">
-              <v-icon left size="16">mdi-plus</v-icon>
-              New
-            </v-btn>
+            <div class="mr-5">
+              <v-btn depressed v-bind="attrs" v-on="on">
+                <v-icon left size="20">mdi-plus</v-icon>New
+              </v-btn>
+            </div>
           </template>
           <v-list dense class="py-1">
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
@@ -396,7 +451,7 @@
         </v-tooltip> -->
         <!-- Pin Icon -->
         <v-menu
-          v-model="showMainMenu"
+          v-model="showPinMenu"
           bottom
           offset-y
           persistent
@@ -439,7 +494,7 @@
               <span>Pinned Orders</span>
             </v-tooltip>
           </template>
-          <PinnedOrders ref="pinnedOrdersRef" @close="showMainMenu = false" />
+          <PinnedOrders ref="pinnedOrdersRef" @close="showPinMenu = false" />
         </v-menu>
         <!-- Notification Icon -->
         <v-menu
@@ -766,6 +821,7 @@ import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
 import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
+import checkApp from "@/utils/checkApp";
 
 LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(VTooltip, {
@@ -778,7 +834,7 @@ LogRocket.init("tyxmmp/mtmpro");
 import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
-  mixins: [ServiceWorkerMixin],
+  mixins: [ServiceWorkerMixin, checkApp],
   components: {
     Snackbar,
     Prompt,
@@ -792,8 +848,8 @@ export default Vue.extend({
     UpdateReloadModal,
   },
   data: () => ({
-    StoreMainNavDrawer: true,
-    pinStoreNav: true,
+    showMainMenu: true,
+    pinNavDrawer: false,
     snackbarVisible: false,
     timeout: 2800,
     snackbarColor: null,
@@ -853,28 +909,33 @@ export default Vue.extend({
       {
         title: "Home",
         path: "/home",
+        icon: "mdi-view-dashboard",
       },
       {
         title: "Customers",
         path: "/customers",
-        icon: "mdi-account-circle-outline",
+        icon: "mdi-account-circle",
       },
       {
         title: "Orders",
         path: "/orders",
+        icon: "mdi-folder-open", //mdi-file-document-multiple-outline
       },
 
       {
         title: "Garments",
         path: "/garments",
+        icon: "mdi-format-list-bulleted-square",
       },
       {
         title: "Calendar",
         path: "/calendar",
+        icon: "mdi-calendar-today",
       },
       {
         title: "Fabric Orders",
         path: "/fabric-orders",
+        icon: "mdi-content-cut", //$fabricIcon
       },
       // {
       //   title: "Issues",
@@ -908,10 +969,12 @@ export default Vue.extend({
     notificationMenu: false,
     messages: [],
     objects: [],
-    showMainMenu: false,
+    showPinMenu: false,
   }),
   created() {
     this.resetSnackbar();
+    // Set initial value based on breakpoint
+    this.showMainMenu = this.$vuetify.breakpoint.mdAndUp;
   },
   async mounted() {
     // window.addEventListener("storeName-ls", (event) => {
@@ -1332,6 +1395,18 @@ export default Vue.extend({
 .main-menu-list::v-deep {
   .theme--dark.v-list-item--active::before {
     opacity: 0.12;
+  }
+  .v-list-item {
+    height: 38px;
+    min-height: 38px;
+
+    &.v-list-item--active {
+      // set background active color black
+      background: black;
+      &::before {
+        opacity: 0;
+      }
+    }
   }
 }
 </style>
