@@ -12,7 +12,7 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-3'"
           class="elevation-0"
           id="add-shipment"
-          @click="$refs.AddShipmentModal.open()"
+          @click="$refs.addShipmentModal.open()"
         >
           <v-icon dark left size="17">mdi-plus</v-icon>Add Shipment
         </v-btn>
@@ -38,7 +38,6 @@
           :headers="headers"
           :items-per-page="20"
           :loading="false"
-          :items="stores"
           no-data-text="There are currently no accounts."
           :search="search"
         >
@@ -50,7 +49,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <AddShipmentModal ref="AddShipmentModal" />
+    <AddShipmentModal ref="addShipmentModal" />
   </v-container>
 </template>
 
@@ -67,7 +66,6 @@ export default {
   mounted() {},
   data() {
     return {
-      stores: [],
       search: "",
       headers: [
         { text: "Account", value: "name", sortable: true },
