@@ -38,7 +38,6 @@
           :headers="headers"
           :items-per-page="20"
           :loading="false"
-          :items="stores"
           no-data-text="There are currently no accounts."
           :search="search"
         >
@@ -50,7 +49,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <AddShipmentModal ref="addShipmentModal" :stores="stores" />
+    <AddShipmentModal ref="addShipmentModal" />
   </v-container>
 </template>
 
@@ -64,12 +63,9 @@ export default {
     AddShipmentModal,
   },
   created() {},
-  mounted() {
-    this.fetchAccounts();
-  },
+  mounted() {},
   data() {
     return {
-      stores: [],
       search: "",
       headers: [
         { text: "Account", value: "name", sortable: true },
@@ -84,19 +80,6 @@ export default {
   },
   methods: {
     ...mapActions({}),
-    async fetchAccounts() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/m/portals/accounts/${vm.portalId}`);
-        vm.stores = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
   },
 };
 </script>
