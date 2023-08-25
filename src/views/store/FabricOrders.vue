@@ -502,24 +502,18 @@ export default {
         const resp = await this.$http.get(
           `/fabric-po/get-fabric-po/${this.storeId}`
         );
-        const { fabricPOs, garmentNames } = resp.data;
+        const { fabricPOs, garmentNames, fsToStoreSelected } = resp.data;
         const [unlockedNames, lockedNames] = garmentNames;
         const purchasedFabrics = [];
         fabricPOs.forEach((fabricPO) => {
-          const manu = fabricPO.manufacturer;
-          if (manu) {
-            manu.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                manu["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
-          }
           fabricPO.createdDate = new Date(fabricPO.createdDate);
           fabricPO.aliasId = `${this.storeId}${fabricPO.aliasId}`;
           fabricPO.count = 0;
-          const fsItems =
-            fabricPO.fabricSource.fabricSourceForStoresSelected || [];
-          const fsStore = fsItems.find((el) => el.store.id === this.storeId);
+          // const fsItems =
+          //   fabricPO.fabricSource.fabricSourceForStoresSelected || [];
+          const fsStore = fsToStoreSelected.find(
+            (el) => el.fabricSource.id === fabricPO.fabricSource.id
+          );
           fabricPO.purchasedFabrics.forEach((purchasedFabric) => {
             purchasedFabric.createdDate = new Date(purchasedFabric.createdDate);
             if (fabricPO.sendDate) {
