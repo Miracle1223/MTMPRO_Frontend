@@ -199,10 +199,10 @@ export default {
   },
   filters,
   async mounted() {
-    await this.fetchManufReps();
-    await this.fetchManufRep();
-    await this.fetchStore();
-    await this.fetchAllOrders();
+    // await this.fetchManufReps();
+    // await this.fetchManufRep();
+    // await this.fetchStore();
+    // await this.fetchAllOrders();
   },
   data() {
     return {

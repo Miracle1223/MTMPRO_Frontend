@@ -64,7 +64,7 @@
         The posture section is optional, and is automatically repeated on all
         garments for this manufacturer. The section can be hidden (toggled off)
         when ordering this garment individually.
-        <router-link to="../help/6" target="_blank" class="underline"
+        <router-link to="../help/111" target="_blank" class="underline"
           >Learn more</router-link
         ><v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
         <!-- Display Posture Switch -->

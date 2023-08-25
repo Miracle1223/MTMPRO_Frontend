@@ -1,5 +1,6 @@
 const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
+const Carriers = ["DHL", "FedEx", "UPS"];
 
 const isNotNullish = function (v) {
   return v !== null && v !== undefined;
@@ -587,4 +588,5 @@ export {
   PREFIX_CLOUDINARY,
   SECOND_FABRIC,
   LONG_TAP_TIMEOUT,
+  Carriers,
 };

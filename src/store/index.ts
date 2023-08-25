@@ -30,6 +30,7 @@ export default new Vuex.Store({
     columnSetting: [],
     appVersion: localStorage.getItem("appVersion") || "",
     isReloadRequired: localStorage.getItem("isReloadRequired") === "true",
+    pinNavDrawer: false,
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -138,6 +139,9 @@ export default new Vuex.Store({
       state.curTab = curTab;
       state.updateTrigger++;
     },
+    setPinNavDrawer(state, pinNavDrawer) {
+      state.pinNavDrawer = pinNavDrawer;
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -184,6 +188,9 @@ export default new Vuex.Store({
     },
     setCurTab(context, curTab) {
       context.commit("setCurTab", curTab);
+    },
+    setPinNavDrawer(context, pinNavDrawer) {
+      context.commit("setPinNavDrawer", pinNavDrawer);
     },
     async getPinnedOrders(context, userId) {
       const { commit } = context;
@@ -425,6 +432,7 @@ export default new Vuex.Store({
     columnSetting: (state) => state.columnSetting,
     isReloadRequired: (state) => state.isReloadRequired,
     updateTrigger: (state) => state.updateTrigger,
+    pinNavDrawer: (state) => state.pinNavDrawer,
   },
   modules: {
     customer,

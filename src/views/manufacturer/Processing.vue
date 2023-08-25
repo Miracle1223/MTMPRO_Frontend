@@ -618,31 +618,31 @@
         :selectedGarments="selectedGarments"
         @update-garments="updateSelected"
       />
-      <DialogRadio
+      <!-- <DialogRadio
         ref="dialogRadio1"
         title="Ship To Customer"
         @update="updateShipToClient"
-      />
-      <DialogRadio
+      /> -->
+      <!-- <DialogRadio
         ref="dialogRadio2"
         title="Rush Status"
         @update="updateRushStatus"
-      />
+      /> -->
       <DialogLookup
         ref="dialogLookup"
         @lookup="lookup"
         :selectedCount="selectedCount"
         :totalCount="totalCount"
       />
-      <DialogDatePicker
+      <!-- <DialogDatePicker
         ref="dialogDatePicker1"
         @update="updateExpectedByDate"
-      />
-      <LockPromptModal
+      /> -->
+      <!-- <LockPromptModal
         ref="lockPromptModal"
         multiple
         @lock-confirm="lockSelectedGarment"
-      />
+      /> -->
       <GarmentStatusTimelineForManufacturer
         ref="garmentStatusTimeline"
         @fetch-data="fetchGarment"
@@ -710,13 +710,13 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
     DialogLookup,
-    DialogDatePicker,
+    // DialogDatePicker,
     DialogUpdateMfrRef,
     DialogUpdateEstShipDate,
-    DialogRadio,
+    // DialogRadio,
     FabricOrderStatus,
     SubmitPromptModal,
-    LockPromptModal,
+    // LockPromptModal,
     EditTableCellText,
     // EditTableCellDate,
     NextStatusButton,
