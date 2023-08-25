@@ -147,26 +147,21 @@
         </template>
 
         <!-- Store Menu -->
-        <v-card-subtitle
-          v-if="$auth.isGlobalAdmin"
-          :style="$auth.isGlobalAdmin && !storeId ? 'opacity:.5' : ''"
-          class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
-          >Store</v-card-subtitle
-        >
+
         <template
           v-if="
-            $auth.isGlobalAdmin ||
+            ($auth.isGlobalAdmin && storeId) ||
             $auth.isStoreOwner ||
             $auth.isStoreAdmin ||
             $auth.isStoreUser
           "
         >
-          <v-list
-            :disabled="$auth.isGlobalAdmin && !storeId"
-            :style="$auth.isGlobalAdmin && !storeId ? 'opacity:.5' : ''"
-            class="py-0 main-menu-list"
-            dense
+          <v-card-subtitle
+            v-if="$auth.isGlobalAdmin && storeId"
+            class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
+            >Store</v-card-subtitle
           >
+          <v-list class="py-0 main-menu-list" dense>
             <v-list-item
               v-for="link in filteredStoreLinks"
               :key="'store-' + link.title"
@@ -175,25 +170,12 @@
               class="px-2"
             >
               <v-list-item-icon
-                class="mr-n1"
+                class="mr-1"
                 style="transition: none !important"
               >
-                <v-icon
-                  size="17"
-                  color="grey"
-                  style="
-                    position: absolute;
-                    left: 0;
-                    font-size: 17px;
-                    position: absolute;
-                    left: 0px;
-                    margin: 2px 0 0 8px;
-                  "
-                  >{{ link.icon }}</v-icon
-                >
+                <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
               </v-list-item-icon>
-
-              <v-list-item-content class="ml-2">
+              <v-list-item-content>
                 <v-list-item-title>{{ link.title }}</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
@@ -201,12 +183,7 @@
         </template>
 
         <!--Manufacturer Menu-->
-        <v-card-subtitle
-          v-if="$auth.isGlobalAdmin"
-          :style="$auth.isGlobalAdmin && !portalId ? 'opacity:.5' : ''"
-          class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
-          >Manufacturer</v-card-subtitle
-        >
+
         <template
           v-if="
             ($auth.isGlobalAdmin && portalId) ||
@@ -214,12 +191,12 @@
             $auth.isManufRep
           "
         >
-          <v-list
-            :disabled="$auth.isGlobalAdmin && !portalId"
-            :style="$auth.isGlobalAdmin && !portalId ? 'opacity:.5' : ''"
-            class="py-0 main-menu-list"
-            dense
+          <v-card-subtitle
+            v-if="$auth.isGlobalAdmin && portalId"
+            class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
+            >Manufacturer</v-card-subtitle
           >
+          <v-list class="py-0 main-menu-list" dense>
             <v-list-item
               v-for="link in manufacturerLinks"
               :key="'portal-' + link.title"
@@ -227,26 +204,10 @@
               link
               class="px-2"
             >
-              <v-list-item-icon
-                class="mr-n1"
-                style="transition: none !important"
-              >
-                <v-icon
-                  size="17"
-                  color="grey"
-                  style="
-                    position: absolute;
-                    left: 0;
-                    font-size: 17px;
-                    position: absolute;
-                    left: 0px;
-                    margin: 2px 0 0 8px;
-                  "
-                  >{{ link.icon }}</v-icon
-                >
+              <v-list-item-icon class="mr-1">
+                <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
               </v-list-item-icon>
-
-              <v-list-item-content class="ml-2">
+              <v-list-item-content>
                 <v-list-item-title>{{ link.title }}</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
@@ -256,19 +217,15 @@
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
-            <v-list-item class="pr-0" :to="'/help/1'" link>
-              <v-list-item-icon class="mr-0">
+            <v-list-item class="px-2" :to="'/help/1'" link>
+              <v-list-item-icon class="mr-1">
                 <v-icon size="17" color="grey">mdi-school</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>How-to Guide</v-list-item-title>
+              <v-list-item-title>How-to Guides</v-list-item-title>
             </v-list-item>
-            <v-list-item
-              v-if="$auth.isStoreOwner"
-              to="/account"
-              class="pl-4 pr-4"
-            >
-              <v-list-item-icon class="mr-2">
-                <v-icon size="17">mdi-store-cog</v-icon>
+            <v-list-item v-if="$auth.isStoreOwner" to="/account" class="px-2">
+              <v-list-item-icon class="mr-1">
+                <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
             </v-list-item>
@@ -283,8 +240,9 @@
                   ? '/m/settings'
                   : ''
               "
+              class="px-2"
             >
-              <v-list-item-icon class="mr-0">
+              <v-list-item-icon class="mr-1">
                 <v-icon size="17" color="grey">mdi-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
@@ -325,18 +283,8 @@
         <div
           v-if="storeLogo"
           :style="'background-image: url(' + storeLogo + ')'"
-          style="
-            width: -webkit-fill-available;
-            height: 32px;
-            margin-top: 4px;
-            background-size: contain;
-            background-repeat: no-repeat;
-            background-position: center left;
-            opacity: 0.9;
-          "
-        >
-          <!-- <v-img v-if="storeLogo" :src="storeLogo" contain height="44"></v-img> -->
-        </div>
+          class="toolbar-logo-container"
+        ></div>
         <!-- Manage Retail Chip -->
         <div>
           <v-chip
@@ -371,84 +319,6 @@
           {{ portalName }}
         </div>
 
-        <!--Store Menu-->
-        <!-- <template
-          v-if="
-            ($auth.isGlobalAdmin && storeId) ||
-            $auth.isStoreOwner ||
-            $auth.isStoreAdmin ||
-            $auth.isStoreUser
-          "
-        >
-          <v-toolbar-items
-            v-if="$vuetify.breakpoint.smAndUp"
-            :class="
-              [
-                { 'app-bar-store-menu': $auth.isGlobalAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isStoreOwner },
-                { 'app-bar-store-menu-store-admin': $auth.isStoreAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isStoreUser },
-              ] && $vuetify.breakpoint.mdAndUp
-                ? 'ml-9'
-                : 'ml-n4'
-            "
-          >
-            <template>
-              <v-btn
-                v-for="link in filteredStoreLinks"
-                text
-                depressed
-                class="primary-menu px-4"
-                :key="'store-' + link.title"
-                :to="link.path"
-                :disabled="storeId === null"
-                :ripple="false"
-              >
-                
-                {{ link.title }}
-              </v-btn>
-            </template>
-          </v-toolbar-items>
-        </template> -->
-        <!--Manufacturer Menu-->
-        <!-- <template
-          v-else-if="
-            ($auth.isGlobalAdmin && portalId) ||
-            $auth.isManufAdmin ||
-            $auth.isManufRep
-          "
-        >
-          <v-toolbar-items
-            v-if="$vuetify.breakpoint.smAndUp"
-            :class="
-              [
-                { 'app-bar-store-menu': $auth.isGlobalAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isManufAdmin },
-                { 'app-bar-store-menu-store-admin': $auth.isManufRep },
-              ] && $vuetify.breakpoint.mdAndUp
-                ? 'ml-9'
-                : 'ml-n4'
-            "
-          >
-            <template>
-              <v-btn
-                v-for="link in manufacturerLinks"
-                text
-                depressed
-                class="primary-menu px-4"
-                :key="'portal-' + link.title"
-                :to="link.path"
-                :disabled="portalId === null"
-                :ripple="false"
-              >
-                <v-icon :disabled="storeId === null" size="17" class="mr-2">{{
-                  link.icon
-                }}</v-icon>
-                {{ link.title }}
-              </v-btn>
-            </template>
-          </v-toolbar-items>
-        </template> -->
         <v-spacer></v-spacer>
         <!-- Add New Button -->
         <v-menu
@@ -481,22 +351,7 @@
             > -->
           </v-list>
         </v-menu>
-        <!-- <v-tooltip bottom>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              v-if="!$auth.isGlobalAdmin"
-              icon
-              small
-              :to="'/help/1'"
-              v-bind="attrs"
-              v-on="on"
-              class="toolbar-btn mr-3"
-            >
-              <v-icon size="17">mdi-rocket-launch</v-icon>
-            </v-btn>
-          </template>
-          <span>Help</span>
-        </v-tooltip> -->
+
         <!-- Pin Icon -->
         <v-menu
           v-model="showPinMenu"
@@ -521,7 +376,7 @@
                   small
                   v-bind="attrs"
                   v-on="{ ...onMenu, ...onTooltip }"
-                  class="toolbar-btn mr-4"
+                  class="toolbar-btn mr-3"
                 >
                   <v-icon
                     size="18"
@@ -544,6 +399,7 @@
           </template>
           <PinnedOrders ref="pinnedOrdersRef" @close="showPinMenu = false" />
         </v-menu>
+
         <!-- Notification Icon -->
         <v-menu
           left
@@ -551,13 +407,22 @@
           offset-y
           persistent
           v-model="notificationMenu"
-          v-if="$auth.isAuthenticated && isReviewProcess"
           nudge-bottom="12"
           :close-on-content-click="false"
           transition="slide-y-transition"
         >
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon small v-bind="attrs" v-on="on" class="toolbar-btn mr-4">
+            <v-btn
+              v-if="
+                $auth.isAuthenticated &&
+                ($auth.isStoreUser || $auth.isStoreAdmin || $auth.isStoreOwner)
+              "
+              icon
+              small
+              v-bind="attrs"
+              v-on="on"
+              class="toolbar-btn mr-4"
+            >
               <v-icon size="17" style="margin-top: 0.1em" color="grey darken-4"
                 >mdi-bell</v-icon
               >
@@ -573,30 +438,8 @@
           </template>
           <Notifications v-if="notificationMenu" ref="notifications" />
         </v-menu>
-        <!-- <v-tooltip bottom v-if="!$auth.isStoreUser">
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              icon
-              small
-              :to="
-                $auth.isStoreAdmin || $auth.isStoreOwner || $auth.isGlobalAdmin
-                  ? '/settings'
-                  : $auth.isManufAdmin ||
-                    $auth.isManufRep ||
-                    $auth.isGlobalAdmin
-                  ? '/m/settings'
-                  : ''
-              "
-              v-bind="attrs"
-              v-on="on"
-              :disabled="storeId === null && portalId === null"
-              class="toolbar-btn mr-4"
-            >
-              <v-icon size="17" style="margin-top: 0.1em">mdi-cog</v-icon>
-            </v-btn>
-          </template>
-          Settings
-        </v-tooltip> -->
+
+        <!-- User Menu -->
         <v-menu
           left
           bottom
@@ -658,7 +501,7 @@
                 </v-list-item-icon>
                 <v-list-item-title>My Profile </v-list-item-title></v-list-item
               >
-              <v-list-item
+              <!-- <v-list-item
                 v-if="$auth.isStoreOwner"
                 to="/account"
                 class="pl-4 pr-4"
@@ -667,7 +510,7 @@
                   <v-icon size="17">mdi-store-cog</v-icon>
                 </v-list-item-icon>
                 <v-list-item-title>Account Settings </v-list-item-title>
-              </v-list-item>
+              </v-list-item> -->
               <v-list-item
                 v-if="$auth.isStoreAdmin || $auth.isStoreOwner"
                 href="https://mtmpro.slack.com"
@@ -679,12 +522,6 @@
                 </v-list-item-icon>
                 <v-list-item-title>Slack Community </v-list-item-title>
               </v-list-item>
-              <!-- <v-list-item @click="$router.push('/help/1')" class="pl-4 pr-10">
-                <v-list-item-icon class="mr-2">
-                  <v-icon size="17">mdi-help-circle-outline</v-icon>
-                </v-list-item-icon>
-                <v-list-item-title>Help</v-list-item-title>
-              </v-list-item> -->
               <!-- <v-list-item @click="logout" class="pl-4 pr-10">
               <v-list-item-icon class="mr-2">
                 <v-icon size="17">mdi-swap-horizontal</v-icon>
@@ -1384,17 +1221,6 @@ export default Vue.extend({
     image-rendering: -webkit-optimize-contrast;
   }
 }
-.primary-menu::v-deep {
-  i {
-    opacity: 0.45;
-  }
-  &:hover i {
-    opacity: 1;
-  }
-  &.v-btn--active i {
-    opacity: 1;
-  }
-}
 .toolbar-btn::v-deep {
   i {
     opacity: 0.7;
@@ -1406,6 +1232,16 @@ export default Vue.extend({
     opacity: 1;
   }
 }
+.toolbar-logo-container {
+  width: -webkit-fill-available;
+  height: 32px;
+  margin-top: 4px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center left;
+  opacity: 0.9;
+}
+
 .store-name {
   font-family: "Montserrat";
   text-transform: uppercase;
@@ -1420,53 +1256,7 @@ export default Vue.extend({
   // margin-left: 21px;
   opacity: 0.7;
 }
-// .app-bar-store-menu,
-// .app-bar-store-menu-store-admin {
-//   display: flex;
-// }
-// .app-bar-hamburger {
-//   display: none;
-// }
-// // for store admin
-// .app-bar-hamburger-store-admin,
-// .navigation-drawer-store-menu,
-// .navigation-drawer-store-menu-store-admin {
-//   display: none;
-// }
-// active primary menu item (default bg is light)
-.theme--dark.v-btn--active:before,
-.theme--dark.v-btn--active:hover:before,
-.theme--dark.v-btn:focus:before {
-  opacity: 1 !important; //0.4
-  background-color: black !important;
-}
-
-@media only screen and (max-width: 1263px) {
-  .app-bar-hamburger {
-    display: block;
-  }
-}
 @media only screen and (max-width: 600px) {
-  .toolbar-btn::v-deep {
-    i {
-      opacity: 1;
-    }
-  }
-  .app-bar-store-menu {
-    display: none;
-  }
-  .app-bar-store-menu-store-admin {
-    display: none;
-  }
-  .navigation-drawer-store-menu {
-    display: flex;
-  }
-  .navigation-drawer-store-menu-store-admin {
-    display: flex;
-  }
-  .app-bar-hamburger-store-admin {
-    display: block;
-  }
   .store-name::v-deep {
     font-size: 1rem;
   }
@@ -1485,10 +1275,21 @@ export default Vue.extend({
 
     &.v-list-item--active {
       // set background active color black
-      background: black;
+      // background: black;
       &::before {
-        opacity: 0;
+        opacity: 0.08;
       }
+      .v-icon {
+        color: white !important;
+      }
+    }
+    .v-icon {
+      position: absolute;
+      left: 0;
+      font-size: 17px;
+      position: absolute;
+      left: 0px;
+      margin: 2px 0 0 8px;
     }
   }
 }
