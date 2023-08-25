@@ -2214,7 +2214,12 @@ export default {
                 el.name == "source" &&
                 el.header.includes("fabric")
             );
-            if (sourceField) {
+            if (
+              sourceField &&
+              ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
+                (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
+            ) {
+              sourceField.selectedItem = "Manufacturer";
               sourceField.value = "Manufacturer";
             }
           }
