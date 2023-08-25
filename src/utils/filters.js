@@ -259,14 +259,14 @@ const filters = {
     if (!value || value == "#" || value.value) {
       return "";
     }
-    let digit = 2;
+    let digit = 3;
     if (typeof v === "object") {
       digit = v.digit;
     }
     const a = getValues(value);
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const dividedByTwo = isDividedByTwo
-      ? ` ${trimZero((sum / 2).toFixed(digit + 1))}`
+      ? ` ${trimZero((sum / 2).toFixed(Math.min(3, digit + 1)))}`
       : "";
     return isDividedByTwo
       ? `<div class="d-flex text-right"><span>${a[0]}<span class="math-symbol">+</span>${a[1]}<span class="math-symbol">=</span>${sum}<br/><span class="grey--text"><span class="mr-2">half</span>${dividedByTwo}</span></div>`
@@ -293,7 +293,7 @@ const filters = {
     if (!value || value == "#" || value.value) {
       return "";
     }
-    let digit = 2;
+    let digit = 3;
     if (typeof v === "object") {
       digit = v.digit;
     }
@@ -307,7 +307,7 @@ const filters = {
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
     const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
     const dividedByTwo = isDividedByTwo
-      ? ` ${trimZero((sum / 2).toFixed(digit + 1))}`
+      ? ` ${trimZero((sum / 2).toFixed(Math.min(3, digit + 1)))}`
       : "";
     const content = `
         <div class="d-flex justify-space-between">
