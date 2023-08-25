@@ -3,77 +3,6 @@
   <div>
     <!-- <v-app id="screen"> -->
     <template v-if="!$auth.authLoading">
-      <!-- <v-navigation-drawer
-        v-model="drawer"
-        app
-        clipped
-        :mini-variant="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
-        :width="$auth.isGlobalAdmin ? 200 : ''"
-        :expand-on-hover="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
-        :permanent="$auth.isGlobalAdmin && $vuetify.breakpoint.mdAndUp"
-        v-if="
-          $auth.isAuthenticated &&
-          ($auth.isGlobalAdmin ||
-            (($auth.isStoreOwner || $auth.isStoreAdmin || $auth.isStoreUser) &&
-              $vuetify.breakpoint.width <= 800))
-        "
-        style="border-right: 1px solid #ddd"
-      >
-        <v-list class="py-0">
-          <v-list-item-group>
-            <template
-              v-if="
-                $auth.isGlobalAdmin ||
-                $auth.isStoreOwner ||
-                $auth.isStoreAdmin ||
-                $auth.isStoreUser
-              "
-            >
-              <template v-if="$auth.isGlobalAdmin">
-                <v-list-item
-                  :class="[
-                    { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
-                  ]"
-                  :ripple="false"
-                  disabled
-                >
-                  <v-list-item-content>
-                    <v-list-item-title class="text-uppercase"
-                      >Store</v-list-item-title
-                    >
-                  </v-list-item-content>
-                </v-list-item>
-              </template>
-              <template>
-                <v-list-item
-                  v-for="link in filteredStoreLinks"
-                  :key="'store-' + link.title"
-                  :to="link.path"
-                  link
-                  :disabled="storeId === null"
-                  :class="[
-                    { 'navigation-drawer-store-menu': $auth.isGlobalAdmin },
-                    {
-                      'navigation-drawer-store-menu-store-admin':
-                        $auth.isStoreOwner || $auth.isStoreAdmin,
-                    },
-                    {
-                      'navigation-drawer-store-menu-store-admin':
-                        $auth.isStoreUser,
-                    },
-                  ]"
-                >
-                 
-                  <v-list-item-content>
-                    <v-list-item-title>{{ link.title }}</v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
-              </template>
-            </template>
-          </v-list-item-group>
-        </v-list>
-      </v-navigation-drawer> -->
-
       <!-- MAIN NAV DRAWER -->
       <v-navigation-drawer
         v-model="showMainMenu"
@@ -97,34 +26,7 @@
             </v-icon></v-btn
           >
         </div>
-        <!-- Add New Button -->
-        <!-- <div>
-          <v-menu
-            right
-            bottom
-            offset-y
-            v-if="$auth.isAuthenticated && storeId"
-            transition="slide-y-transition"
-            open-on-hover
-          >
-          
-            <template v-slot:activator="{ on, attrs }">
-              <div class="mb-4 px-2">
-                <v-btn block small depressed v-bind="attrs" v-on="on">
-                  <v-icon left size="20">mdi-plus-circle</v-icon>New
-                </v-btn>
-              </div>
-            </template>
-            <v-list dense class="py-1">
-              <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
-                <v-list-item-title>Customer</v-list-item-title></v-list-item
-              >
-              <v-list-item @click="$refs.DialogAddOrder.open()">
-                <v-list-item-title>Order</v-list-item-title></v-list-item
-              >
-            </v-list>
-          </v-menu>
-        </div> -->
+
         <!-- Global Admin Menu -->
         <template v-if="$auth.isGlobalAdmin">
           <v-card-subtitle class="px-4 pb-2 caps grey--text text--lighten-1"
@@ -147,7 +49,6 @@
         </template>
 
         <!-- Store Menu -->
-
         <template
           v-if="
             ($auth.isGlobalAdmin && storeId) ||
@@ -183,7 +84,6 @@
         </template>
 
         <!--Manufacturer Menu-->
-
         <template
           v-if="
             ($auth.isGlobalAdmin && portalId) ||
@@ -223,20 +123,31 @@
               </v-list-item-icon>
               <v-list-item-title>How-to Guides</v-list-item-title>
             </v-list-item>
-            <v-list-item v-if="$auth.isStoreOwner" to="/account" class="px-2">
+            <v-list-item
+              v-if="$auth.isStoreOwner || ($auth.isGlobalAdmin && storeId)"
+              to="/account"
+              class="px-2"
+            >
               <v-list-item-icon class="mr-1">
                 <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
             </v-list-item>
             <v-list-item
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId)
+              "
               link
               :to="
-                $auth.isStoreAdmin || $auth.isStoreOwner || $auth.isGlobalAdmin
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId)
                   ? '/settings'
                   : $auth.isManufAdmin ||
                     $auth.isManufRep ||
-                    $auth.isGlobalAdmin
+                    ($auth.isGlobalAdmin && portalId)
                   ? '/m/settings'
                   : ''
               "
@@ -449,9 +360,6 @@
           min-width="220"
           transition="slide-y-transition"
         >
-          <!-- transition="slide-y-transition" -->
-
-          <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <v-avatar size="34" v-bind="attrs" v-on="on" class="elevation-2"
               ><img :src="$auth.user.picture" class="img-optimize user"
@@ -539,17 +447,17 @@
         </v-menu>
       </v-app-bar>
 
-      <!-- Reload Notification -->
-      <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
-
-      <!--Content-->
+      <!-- MAIN CONTENT -->
       <v-main class="white mb-5">
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
-
+        <!-- Reload Notification -->
+        <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
+        <!-- Main Route -->
         <router-view
           v-show="!$store.getters.isLoading"
           :key="routerKey"
         ></router-view>
+
         <v-fade-transition hide-on-leave>
           <v-overlay
             v-show="$store.getters.isLoading"
@@ -857,6 +765,7 @@ export default Vue.extend({
     messages: [],
     objects: [],
     showPinMenu: false,
+    isReloadRequired: true,
   }),
   created() {
     this.resetSnackbar();
@@ -1149,7 +1058,7 @@ export default Vue.extend({
       "hasUnreadNotifications",
       "numberOfUnreadNotifications",
       "pinnedOrders",
-      "isReloadRequired",
+      // "isReloadRequired",
       "pinNavDrawer",
     ]),
     routerKey() {

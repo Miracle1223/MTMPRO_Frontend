@@ -1,17 +1,17 @@
 <template>
-  <div style="margin-top: 46px; margin-bottom: -46px">
-    <v-card flat tile class="d-flex flex-row notice-info">
-      <v-card-text class="notice-text"
-        >MTMPRO has recently been updated. Please click the update button to
-        reload the application and ensure proper functionality.</v-card-text
-      >
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn elevation="0" dark color="blue darken-3" @click="reload()"
-          >Click to Update</v-btn
-        >
-      </v-card-actions>
-    </v-card>
+  <div style="">
+    <v-container>
+      <v-card flat class="notice-info mt-4 mx-6">
+        <v-card-text class="notice-text d-flex flex-row align-center"
+          >MTMPRO has recently been updated. Please click the "Update" button to
+          reload the application and ensure proper functionality.
+          <v-spacer></v-spacer>
+          <v-btn elevation="3" dark color="blue darken-3" @click="reload()"
+            ><v-icon color="white" left>mdi-refresh</v-icon>Update</v-btn
+          >
+        </v-card-text>
+      </v-card>
+    </v-container>
   </div>
 </template>
 
