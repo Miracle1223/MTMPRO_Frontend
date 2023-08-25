@@ -765,7 +765,6 @@ export default Vue.extend({
     messages: [],
     objects: [],
     showPinMenu: false,
-    isReloadRequired: true,
   }),
   created() {
     this.resetSnackbar();
@@ -1058,7 +1057,7 @@ export default Vue.extend({
       "hasUnreadNotifications",
       "numberOfUnreadNotifications",
       "pinnedOrders",
-      // "isReloadRequired",
+      "isReloadRequired",
       "pinNavDrawer",
     ]),
     routerKey() {
