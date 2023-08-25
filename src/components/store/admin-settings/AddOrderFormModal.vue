@@ -180,8 +180,8 @@
                           v-for="(manufacturer, index) in popularArray"
                           :key="index"
                           cols="12"
-                          sm="6"
-                          md="6"
+                          sm="12"
+                          md="12"
                         >
                           <v-fade-transition>
                             <v-card
@@ -200,50 +200,73 @@
                                 ></v-card-title
                               >
                               <v-card-text class="mfrCard pb-7">
-                                <div class="mb-4">
-                                  <v-card-subtitle
-                                    class="caps pa-0"
-                                    style="margin-bottom: -2px"
-                                    >Website<v-icon
-                                      size="13"
-                                      color="grey"
-                                      class="ml-1"
-                                      style="margin-top: -1px"
-                                      >mdi-open-in-new</v-icon
-                                    ></v-card-subtitle
-                                  >
-                                  <div @click.stop @mousedown.stop>
-                                    <a
-                                      href="https://www.google.com"
-                                      target="_blank"
-                                      class="underline"
-                                      >google.com</a
-                                    >
-                                  </div>
-                                </div>
-                                <div class="mb-4">
-                                  <v-card-subtitle
-                                    class="caps pa-0"
-                                    style="margin-bottom: -2px"
-                                    >Order Submission</v-card-subtitle
-                                  >Portal entry required
-                                </div>
-                                <div v-if="manufacturer.hasManagedForms">
-                                  <v-card-subtitle
-                                    class="caps pa-0"
-                                    style="margin-bottom: -2px"
-                                    >MTMPRO Order Forms</v-card-subtitle
-                                  >
-                                  Preloaded non-customizable
-                                </div>
-                                <div v-else>
-                                  <v-card-subtitle
-                                    class="caps pa-0"
-                                    style="margin-bottom: -2px"
-                                    >MTMPRO Order Forms</v-card-subtitle
-                                  >
-                                  <div>Customizable</div>
-                                </div>
+                                <v-row>
+                                  <v-col md="6">
+                                    <div class="mb-4">
+                                      <v-card-subtitle
+                                        class="caps pa-0"
+                                        style="margin-bottom: -2px"
+                                        >Website<v-icon
+                                          size="13"
+                                          color="grey"
+                                          class="ml-1"
+                                          style="margin-top: -1px"
+                                          >mdi-open-in-new</v-icon
+                                        ></v-card-subtitle
+                                      >
+                                      <div @click.stop @mousedown.stop>
+                                        <a
+                                          href="https://www.google.com"
+                                          target="_blank"
+                                          class="underline"
+                                          >google.com</a
+                                        >
+                                      </div>
+                                    </div>
+                                    <div class="mb-4">
+                                      <v-card-subtitle
+                                        class="caps pa-0"
+                                        style="margin-bottom: -2px"
+                                        >Order Submission</v-card-subtitle
+                                      >Portal entry required
+                                    </div>
+                                    <div v-if="manufacturer.hasManagedForms">
+                                      <v-card-subtitle
+                                        class="caps pa-0"
+                                        style="margin-bottom: -2px"
+                                        >MTMPRO Order Forms</v-card-subtitle
+                                      >
+                                      Preloaded non-customizable
+                                    </div>
+                                    <div v-else>
+                                      <v-card-subtitle
+                                        class="caps pa-0"
+                                        style="margin-bottom: -2px"
+                                        >MTMPRO Order Forms</v-card-subtitle
+                                      >
+                                      <div>Customizable</div>
+                                    </div>
+                                    <div class="mt-4">
+                                      <v-card-subtitle
+                                        class="caps pa-0"
+                                        style="margin-bottom: -2px"
+                                        >2 Piece Suit CMT Price</v-card-subtitle
+                                      >{{ manufacturer.pricePoint }}
+                                    </div>
+                                  </v-col>
+                                  <v-col md="6"
+                                    ><div>
+                                      {{ manufacturer.additionalText }}
+                                    </div>
+                                    <div class="manufacturer-image">
+                                      <img
+                                        :src="manufacturer.imageUrl"
+                                        alt="Manufacturer Image"
+                                      />
+                                    </div>
+                                    <div class="mt-6"></div>
+                                  </v-col>
+                                </v-row>
                               </v-card-text>
                             </v-card>
                           </v-fade-transition>
@@ -362,6 +385,19 @@ export default {
       existingVerifiedManufacturer: [],
       manfAlreadyExist: false,
       selectedManufacturer: null,
+      popMfrInfo: {
+        3: {
+          text: "YongZehng, or YZ, is has a reputation as the finest MTM garment made in China today. While billing and customer service practices may sometimes require patience, their production capability, handwork, and basted fitting processes are second to none on the continent.",
+          imageUrl: "https://example.com/image3.jpg",
+          pricePoint: "$645",
+        },
+        4: {
+          text: "Additional information for manufacturer 4.",
+          imageUrl: "https://example.com/image4.jpg",
+          pricePoint: "$445",
+        },
+        // Add more entries as needed
+      },
     };
   },
   mounted() {
@@ -390,21 +426,20 @@ export default {
         .sort(compare);
     },
     popularArray() {
-      function compare(a, b) {
-        return a.name.localeCompare(b.name);
-      }
-
-      const sortedArray = this.manufacturers
-        .filter((el) => el.isSearchable)
-        .sort(compare);
-
-      // Filter only items with manufacturer.id equal to 1 or 2
-      const popularItems = sortedArray.filter((el) => {
-        const manufacturer = el.manufacturer;
-        return manufacturer && (manufacturer.id === 3 || manufacturer.id === 4);
-      });
-
-      return popularItems;
+      return this.manufacturers
+        .filter(
+          (manufacturer) => manufacturer.id === 3 || manufacturer.id === 4
+        )
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((manufacturer) => {
+          const popMfrInfo = this.popMfrInfo[manufacturer.id];
+          return {
+            ...manufacturer,
+            additionalText: popMfrInfo.text,
+            imageUrl: popMfrInfo.imageUrl,
+            pricePoint: popMfrInfo.pricePoint,
+          };
+        });
     },
     displayedItemCount() {
       return this.sortedArray.filter((manufacturer) =>
@@ -460,14 +495,14 @@ export default {
           { separator: true, name: "Womens Outerwear" },
           gta[20], // Womens Overcoat
           gta[21], // Womens Outerwear
-        ],
-        [
+
           //Womens Specialty
           { separator: true, name: "Womens Specialty" },
           gta[17], // Womens Dress
           gta[44], // Womens Couture
           gta[22], // Womens Custom
-
+        ],
+        [
           //Casualwear
           { separator: true, name: "Casualwear" },
           gta[24], // Polo

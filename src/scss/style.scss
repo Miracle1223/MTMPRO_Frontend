@@ -77,7 +77,8 @@ html {
 }
 
 .container {
-  padding-top: 20px;
+  // padding-top: 20px;
+  padding: 8px 0 0 0;
 }
 
 //container overwrites vuetify.css
@@ -433,21 +434,24 @@ $notice-background-red: #f8f2f2;
   position: absolute;
   height: 16px;
   width: 16px;
-  color: #fff;
-  font-size: .72rem;
+  font-size: .7rem;
   font-weight: 500;
   border-radius: 4px;
   margin-top: -14px;
   margin-left: 22px;
   outline: 2px solid;
-  outline-color: var(--v-secondary-base);
+  outline-color: white;
+
 
   &.unread-color {
     background: #e64343;
+    color: #fff;
+    font-weight: 600;
   }
 
   &.pin-color {
-    background: #4e4d4d;
+    background: #f3f3f3;
+    font-weight: 600;
   }
 }
 

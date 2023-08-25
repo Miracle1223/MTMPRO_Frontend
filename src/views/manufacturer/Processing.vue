@@ -618,31 +618,31 @@
         :selectedGarments="selectedGarments"
         @update-garments="updateSelected"
       />
-      <DialogRadio
+      <!-- <DialogRadio
         ref="dialogRadio1"
         title="Ship To Customer"
         @update="updateShipToClient"
-      />
-      <DialogRadio
+      /> -->
+      <!-- <DialogRadio
         ref="dialogRadio2"
         title="Rush Status"
         @update="updateRushStatus"
-      />
+      /> -->
       <DialogLookup
         ref="dialogLookup"
         @lookup="lookup"
         :selectedCount="selectedCount"
         :totalCount="totalCount"
       />
-      <DialogDatePicker
+      <!-- <DialogDatePicker
         ref="dialogDatePicker1"
         @update="updateExpectedByDate"
-      />
-      <LockPromptModal
+      /> -->
+      <!-- <LockPromptModal
         ref="lockPromptModal"
         multiple
         @lock-confirm="lockSelectedGarment"
-      />
+      /> -->
       <GarmentStatusTimelineForManufacturer
         ref="garmentStatusTimeline"
         @fetch-data="fetchGarment"
@@ -710,13 +710,13 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
     DialogLookup,
-    DialogDatePicker,
+    // DialogDatePicker,
     DialogUpdateMfrRef,
     DialogUpdateEstShipDate,
-    DialogRadio,
+    // DialogRadio,
     FabricOrderStatus,
     SubmitPromptModal,
-    LockPromptModal,
+    // LockPromptModal,
     EditTableCellText,
     // EditTableCellDate,
     NextStatusButton,
@@ -769,12 +769,17 @@ export default {
         { text: "Need By", value: "expectedBy" },
         { text: "Rush", value: "priorityCol", sortable: false, width: "1%" },
         { text: "Fabric", value: "fabric", sortable: false },
-        { text: "Status", value: "status", sortable: false },
+        {
+          text: "Status",
+          value: "status",
+          sortable: false,
+          cellClass: "minCell",
+        },
         {
           text: "Move Status",
           value: "moveStatus",
           sortable: false,
-          cellClass: "nextStep",
+          cellClass: "minCell",
         },
         {
           text: "Days",
@@ -2321,6 +2326,12 @@ export default {
         background-color: #fff0f0 !important;
       }
     }
+    td.actions {
+      min-width: 200px;
+    }
+    td.minCell {
+      width: 1%;
+    }
   }
   .expired-day {
     padding: 2px 6px;
@@ -2362,10 +2373,4 @@ export default {
 //   cursor: pointer;
 //   }
 // }
-td.actions {
-  min-width: 200px;
-}
-td.nextStep {
-  width: 1%;
-}
 </style>

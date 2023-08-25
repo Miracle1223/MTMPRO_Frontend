@@ -25,7 +25,7 @@
           :search="search"
           :items-per-page="-1"
           hide-default-footer
-          :sort-by="['garmentName']"
+          :sort-by="['manufacturer.name', 'garmentName']"
           :sort-desc="[false]"
         >
           <template v-slot:[`group.header`]="{ group }">
@@ -49,7 +49,7 @@
             </v-btn>
             <v-btn
               small
-              v-if="item.garmentType"
+              v-if="item.garmentType || item.compositeGarmentType"
               @click="deleteSelectedDefaultQuantity(item)"
               color="error"
               icon
