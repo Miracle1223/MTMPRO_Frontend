@@ -881,6 +881,9 @@ export default {
               el["selected"] = el.value;
               el["selectedItem"] = el.value;
               el["form"] = [el];
+            } else {
+              el["selected"] = el.value;
+              el["selectedItem"] = el.value;
             }
             if (el.inputType === "MULTI_SELECT" && el.value) {
               if (el.value.includes("[")) {
