@@ -954,23 +954,6 @@ export default {
           this.customer.firstName + " " + this.customer.lastName;
         const currentDate = new Date().toISOString().substr(0, 10);
 
-        try {
-          if (lockGarmentIds.length) {
-            await this.$http.post(`garment/lock-multiple`, {
-              custId: this.customer.id,
-              storeId: this.storeId,
-              garments: lockGarmentIds,
-              createdBy: this.$auth.user.picture,
-            });
-          }
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          this.$root.openSnackbar(obj);
-        }
-
         const uniqueManu = [
           ...new Set([
             ...toEmails.map((item) => item.manufId),
@@ -1035,8 +1018,6 @@ export default {
             Authorization: "Bearer " + this.$auth.accessToken,
           };
           try {
-            this.updateGarmentStatus(garments);
-
             if (!isPortalManufacturer) {
               await this.$http.post(
                 `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
@@ -1044,6 +1025,7 @@ export default {
                 { headers: headers }
               );
             }
+            this.updateGarmentStatus(garments);
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
@@ -1052,6 +1034,24 @@ export default {
             this.$root.openSnackbar(obj);
           }
         }
+
+        try {
+          if (lockGarmentIds.length) {
+            await this.$http.post(`garment/lock-multiple`, {
+              custId: this.customer.id,
+              storeId: this.storeId,
+              garments: lockGarmentIds,
+              createdBy: this.$auth.user.picture,
+            });
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+        }
+        this.$emit("updateCard");
       } catch (error) {
         console.log(error);
       }
@@ -1157,7 +1157,6 @@ export default {
           ids: idArray,
         };
         await this.$http.post("/garment/prodStatus", payload);
-        this.$emit("updateCard");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
