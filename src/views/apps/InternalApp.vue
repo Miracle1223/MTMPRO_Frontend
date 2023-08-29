@@ -259,7 +259,16 @@
           </template>
           <v-list dense class="py-1">
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
-              <v-list-item-title>Customer</v-list-item-title></v-list-item
+              <v-list-item-title
+                >Customer
+                <v-chip
+                  v-if="$vuetify.breakpoint.mdAndUp"
+                  class="keyboard-hint hint-light ml-2"
+                  x-small
+                  label
+                  >{{ isMac ? "⌘" : "CTRL" }} + C
+                </v-chip></v-list-item-title
+              ></v-list-item
             >
             <v-list-item @click="$refs.DialogAddOrder.open()">
               <v-list-item-title>Order</v-list-item-title></v-list-item
@@ -782,7 +791,8 @@ export default Vue.extend({
   },
 
   async mounted() {
-    document.addEventListener("keydown", this.saveKey);
+    document.addEventListener("keydown", this.newCustomer);
+
     // window.addEventListener("storeName-ls", (event) => {
     //   this.storeName = event["detail"].storage;
     // });
@@ -818,7 +828,7 @@ export default Vue.extend({
     this.detectAdblocker();
   },
   beforeDestroy() {
-    document.removeEventListener("keydown", this.saveKey);
+    document.removeEventListener("keydown", this.newCustomer);
   },
   methods: {
     ...mapActions([
@@ -834,11 +844,20 @@ export default Vue.extend({
       "getLatestAppVersion",
       "setPinNavDrawer",
     ]),
-    saveKey(e) {
-      if (e.key == "c" && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();
-        this.$refs.DialogCustomerInfo.open();
-      } else return;
+
+    newCustomer(e) {
+      const pressedKey = e.key;
+      const isCtrlOrMetaPressed = e.ctrlKey || e.metaKey;
+      const selection = window.getSelection();
+      const isInputField =
+        e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
+
+      if (pressedKey === "c" && isCtrlOrMetaPressed) {
+        if (selection.isCollapsed && !isInputField) {
+          e.preventDefault();
+          this.$refs.DialogCustomerInfo.open();
+        }
+      }
     },
     createSocket() {
       this.$socket = getSocket(this.$auth.user.sub);

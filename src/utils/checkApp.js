@@ -1,5 +1,9 @@
 export default {
   computed: {
+    isMac() {
+      const userAgent = navigator.userAgent.toLowerCase();
+      return userAgent.includes("mac") && !userAgent.includes("like mac os");
+    },
     isIos() {
       //Detects if device is on iOS
       const isDeviceIos = () => {

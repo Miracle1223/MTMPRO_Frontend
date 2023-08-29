@@ -278,7 +278,7 @@ export default {
       setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
     // saveKey(e) {
-    //   if (e.ctrlKey && e.key == 's') {
+    //   if ((e.ctrlKey || e.metaKey) && e.key == 's') {
     //     e.preventDefault();
     //     this.save();
     //   }

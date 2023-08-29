@@ -5,6 +5,8 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
+    @keydown.esc="handleDone({ loading: true })"
+    no-click-animation
   >
     <v-card id="design-modal">
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -107,6 +109,13 @@
           depressed
         >
           Done
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-2 white--text"
+            x-small
+            label
+            >ESC
+          </v-chip>
         </v-btn>
         <v-btn
           v-if="previewMode"
@@ -1793,7 +1802,7 @@ export default {
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");
-      if (!(e.keyCode === 70 && e.ctrlKey)) return;
+      if (!(e.keyCode === 70 && (e.ctrlKey || e.metaKey))) return;
       e.preventDefault();
       this.$refs.searchFields.isMenuActive = true;
       this.$refs.searchFields.focus();

@@ -343,7 +343,7 @@
             "
             x-small
             label
-            >CTRL + S
+            >{{ isMac ? "⌘" : "CTRL" }} + S
           </v-chip>
         </v-btn>
         <v-btn
@@ -367,7 +367,7 @@
             "
             x-small
             label
-            >CTRL + O
+            >{{ isMac ? "⌘" : "CTRL" }} + O
           </v-chip>
         </v-btn>
         <v-btn
@@ -410,6 +410,7 @@ import {
   HorizontalRule,
   History,
 } from "tiptap-vuetify";
+import checkApp from "@/utils/checkApp";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -456,6 +457,7 @@ export default {
     dobmenu: false,
     defaultFormatDate: "",
   }),
+  mixins: [checkApp],
   computed: {
     ...mapGetters(["storeId"]),
   },
@@ -480,10 +482,10 @@ export default {
   },
   methods: {
     saveKey(e) {
-      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+      if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.saveCustomer();
-      } else if (e.key == "o" && e.ctrlKey && this.isOpen) {
+      } else if (e.key == "o" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.saveCustomerAndOrder();
       }
