@@ -259,7 +259,16 @@
           </template>
           <v-list dense class="py-1">
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
-              <v-list-item-title>Customer</v-list-item-title></v-list-item
+              <v-list-item-title
+                >Customer
+                <v-chip
+                  v-if="$vuetify.breakpoint.mdAndUp"
+                  class="keyboard-hint hint-light ml-2"
+                  x-small
+                  label
+                  >CTRL + C
+                </v-chip></v-list-item-title
+              ></v-list-item
             >
             <v-list-item @click="$refs.DialogAddOrder.open()">
               <v-list-item-title>Order</v-list-item-title></v-list-item

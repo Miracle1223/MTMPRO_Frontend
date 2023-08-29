@@ -962,10 +962,10 @@
             :disabled="!isValid || loading"
             :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
           >
-            <span v-if="editing">Save</span><span v-else>Save</span>
+            Save
             <v-chip
               v-if="$vuetify.breakpoint.mdAndUp"
-              class="keyboard-hint ml-3"
+              class="keyboard-hint ml-2"
               :class="
                 !isValid || loading
                   ? 'grey--text text--lighten-1'

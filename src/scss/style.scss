@@ -493,6 +493,10 @@ $notice-background-red: #f8f2f2;
   font-size: .7rem !important;
   cursor: pointer;
 
+  &.hint-light {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+  }
+
   &:before {
     display: none !important;
   }

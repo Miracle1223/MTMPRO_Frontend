@@ -5,6 +5,8 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
+    @keydown.esc="handleDone({ loading: true })"
+    no-click-animation
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -104,6 +106,13 @@
           depressed
         >
           Done
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-2 white--text"
+            x-small
+            label
+            >ESC
+          </v-chip>
         </v-btn>
         <v-btn
           v-if="previewMode"
