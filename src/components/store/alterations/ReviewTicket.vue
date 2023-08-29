@@ -368,7 +368,6 @@ export default {
     },
     getImageMeta(url) {
       if (url) {
-        debugger;
         return new Promise((resolve, reject) => {
           let img = new Image();
           img.onload = () => resolve(img);
