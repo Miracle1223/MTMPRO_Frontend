@@ -266,7 +266,7 @@
                   class="keyboard-hint hint-light ml-2"
                   x-small
                   label
-                  >CTRL + C
+                  >{{ isMac ? "⌘" : "CTRL" }} + C
                 </v-chip></v-list-item-title
               ></v-list-item
             >

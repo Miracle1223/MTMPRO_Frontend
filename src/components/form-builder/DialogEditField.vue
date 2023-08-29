@@ -973,7 +973,7 @@
               "
               x-small
               label
-              >CTRL + S
+              >{{ isMac ? "⌘" : "CTRL" }} + S
             </v-chip>
           </v-btn>
           <v-btn
@@ -1021,6 +1021,7 @@ import { log } from "logrocket";
 import { isNotNullish } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { parseLogicString } from "@/utils/logicUtils";
+import checkApp from "@/utils/checkApp";
 
 export default {
   components: {
@@ -1039,6 +1040,7 @@ export default {
       default: () => [],
     },
   },
+  mixins: [checkApp],
   filters,
   data() {
     return {
@@ -1175,7 +1177,7 @@ export default {
       }
     },
     saveKey(e) {
-      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+      if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.save();
       } else return;

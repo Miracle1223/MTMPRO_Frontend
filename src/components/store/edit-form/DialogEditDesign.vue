@@ -1802,7 +1802,7 @@ export default {
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");
-      if (!(e.keyCode === 70 && e.ctrlKey)) return;
+      if (!(e.keyCode === 70 && (e.ctrlKey || e.metaKey))) return;
       e.preventDefault();
       this.$refs.searchFields.isMenuActive = true;
       this.$refs.searchFields.focus();
