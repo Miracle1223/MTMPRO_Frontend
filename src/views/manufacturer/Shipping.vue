@@ -35,12 +35,16 @@
       <v-card-text>
         <v-data-table
           class="action-icon"
+          :items="shipments"
           :headers="headers"
           :items-per-page="20"
           :loading="false"
           no-data-text="There are currently no accounts."
           :search="search"
         >
+          <template v-slot:[`item.info`]="{ item }">
+            {{ item.carrier + " #" + item.trackingNumber }}
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn small elevation="1" class="float-right">
               Manage Shipment
@@ -49,7 +53,7 @@
         </v-data-table>
       </v-card-text>
     </v-card>
-    <AddShipmentModal ref="addShipmentModal" />
+    <AddShipmentModal ref="addShipmentModal" @created="fetchShipments" />
   </v-container>
 </template>
 
@@ -63,16 +67,18 @@ export default {
     AddShipmentModal,
   },
   created() {},
-  mounted() {},
+  mounted() {
+    this.fetchShipments();
+  },
   data() {
     return {
       search: "",
       headers: [
-        { text: "Account", value: "name", sortable: true },
-        { text: "Prefix", sortable: false },
-        { text: "Assigned", sortable: false },
+        { text: "Account", value: "store.name", sortable: true },
+        { text: "Info", value: "info", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
+      shipments: [],
     };
   },
   computed: {
@@ -80,6 +86,21 @@ export default {
   },
   methods: {
     ...mapActions({}),
+    async fetchShipments() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/shipment?portalId=${vm.portalId}`
+        );
+        vm.shipments = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
