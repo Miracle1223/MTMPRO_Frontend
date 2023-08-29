@@ -25,11 +25,17 @@
               >mdi-backburger
             </v-icon></v-btn
           >
+          <v-btn v-if="pinNavDrawer" icon @click="hideGlobalUi = !hideGlobalUi"
+            ><v-icon size="19" color="grey">
+              {{ hideGlobalUi ? "mdi-earth-plus" : "mdi-earth-off" }}
+            </v-icon></v-btn
+          >
         </div>
 
         <!-- Global Admin Menu -->
-        <template v-if="$auth.isGlobalAdmin">
-          <v-card-subtitle class="px-4 pb-2 caps grey--text text--lighten-1"
+        <template v-if="$auth.isGlobalAdmin && !hideGlobalUi">
+          <v-card-subtitle
+            class="px-4 pt-0 pb-2 caps grey--text text--lighten-1"
             >Global</v-card-subtitle
           >
           <v-list class="py-0 main-menu-list" dense>
@@ -58,7 +64,7 @@
           "
         >
           <v-card-subtitle
-            v-if="$auth.isGlobalAdmin && storeId"
+            v-if="$auth.isGlobalAdmin && storeId && !hideGlobalUi"
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Store</v-card-subtitle
           >
@@ -92,7 +98,7 @@
           "
         >
           <v-card-subtitle
-            v-if="$auth.isGlobalAdmin && portalId"
+            v-if="$auth.isGlobalAdmin && portalId && !hideGlobalUi"
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Manufacturer</v-card-subtitle
           >
@@ -161,7 +167,7 @@
               </v-list-item-content>
             </v-list-item>
             <v-list-item
-              v-if="$auth.isGlobalAdmin"
+              v-if="$auth.isGlobalAdmin && !hideGlobalUi"
               class="orange darken-4"
               dark
               link
@@ -190,18 +196,12 @@
         >
           <v-icon size="26">mdi-menu</v-icon>
         </v-btn>
-        <!-- Store Image -->
-        <div
-          v-if="storeLogo"
-          :style="'background-image: url(' + storeLogo + ')'"
-          class="toolbar-logo-container"
-        ></div>
         <!-- Manage Retail Chip -->
         <div>
           <v-chip
-            v-if="$auth.isGlobalAdmin && storeId !== null"
+            v-if="$auth.isGlobalAdmin && storeId !== null && !hideGlobalUi"
             color="orange darken-4"
-            class="mr-3 elevation-2"
+            class="mr-3"
             label
             dark
             >Managing #{{ storeId }} - {{ storeName }}
@@ -209,14 +209,22 @@
 
           <!-- Manage Mfr Portal Chip -->
           <v-chip
-            v-else-if="$auth.isGlobalAdmin && portalId !== null"
+            v-else-if="
+              $auth.isGlobalAdmin && portalId !== null && !hideGlobalUi
+            "
             color="orange darken-4"
-            class="mr-3 elevation-2"
+            class="mr-3"
             label
             dark
             >Managing Portal #{{ portalId }}</v-chip
           >
         </div>
+        <!-- Store Image -->
+        <div
+          v-if="storeLogo"
+          :style="'background-image: url(' + storeLogo + ')'"
+          class="toolbar-logo-container"
+        ></div>
         <div
           class="store-name"
           v-if="!storeLogo && $vuetify.breakpoint.smAndUp && storeId !== null"
@@ -765,6 +773,7 @@ export default Vue.extend({
     messages: [],
     objects: [],
     showPinMenu: false,
+    hideGlobalUi: false,
   }),
   created() {
     this.resetSnackbar();
