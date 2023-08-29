@@ -780,7 +780,9 @@ export default Vue.extend({
     // Set initial value based on breakpoint
     this.showMainMenu = this.$vuetify.breakpoint.mdAndUp;
   },
+
   async mounted() {
+    document.addEventListener("keydown", this.saveKey);
     // window.addEventListener("storeName-ls", (event) => {
     //   this.storeName = event["detail"].storage;
     // });
@@ -815,6 +817,9 @@ export default Vue.extend({
     this.loadUsetifulScript();
     this.detectAdblocker();
   },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.saveKey);
+  },
   methods: {
     ...mapActions([
       "setStore",
@@ -829,6 +834,12 @@ export default Vue.extend({
       "getLatestAppVersion",
       "setPinNavDrawer",
     ]),
+    saveKey(e) {
+      if (e.key == "c" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        this.$refs.DialogCustomerInfo.open();
+      } else return;
+    },
     createSocket() {
       this.$socket = getSocket(this.$auth.user.sub);
       if (this.$socket) {
