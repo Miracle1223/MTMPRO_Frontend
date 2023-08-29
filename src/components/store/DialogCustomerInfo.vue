@@ -349,7 +349,7 @@
         <v-btn
           color="primary"
           @click="saveCustomer"
-          :loading="saving"
+          :loading="saving1"
           :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
           elevation="0"
           :disabled="!form.firstName || !form.lastName"
@@ -449,6 +449,7 @@ export default {
     valid: true,
     form: Object.assign({}, defaultForm),
     saving: false,
+    saving1: false,
     isOpen: false,
     phoneType: ["Mobile", "Work", "Home", "Other"],
     extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
@@ -482,7 +483,10 @@ export default {
       if (e.key == "s" && e.ctrlKey && this.isOpen) {
         e.preventDefault();
         this.saveCustomer();
-      } else return;
+      } else if (e.key == "o" && e.ctrlKey && this.isOpen) {
+        e.preventDefault();
+        this.saveCustomerAndOrder();
+      }
     },
     async deleteCustomer() {
       //Rahul fix customer delete
@@ -529,7 +533,6 @@ export default {
       this.isOpen = false;
       this.$refs.form.reset();
     },
-
     async saveCustomer() {
       const vm = this;
       if (vm.$refs.form.validate()) {
@@ -583,6 +586,46 @@ export default {
         }
       }
       vm.saving = false;
+    },
+    async saveCustomerAndOrder() {
+      const vm = this;
+      const date = new Date().toISOString().substr(0, 10);
+      const createdDate = vm.formatDate(date);
+      if (vm.$refs.form.validate() && !vm.editing) {
+        vm.saving1 = true;
+        const options = {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        };
+        vm.form.storeId = vm.storeId;
+        vm.form.storeUserId = vm.$auth.user.sub;
+        vm.form.orderDate = createdDate;
+        try {
+          const resp = await vm.$http.post(
+            "/customers/create-customer-order",
+            vm.form,
+            options
+          );
+          const obj = {
+            message: "Customer added",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$refs.form.reset();
+          vm.isOpen = false;
+
+          const order = resp.data;
+          vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+      vm.saving1 = false;
     },
     updatePhoneType(val, item) {
       if (!val) {
