@@ -201,14 +201,14 @@
                 <v-btn
                   class="mb-6"
                   block
-                  :disabled="!selectedGarments.length"
+                  :disabled="!selectedGarments.length || !storeLocationId"
                   @click="handleClickAdd"
                 >
                   Add<v-icon right>mdi-chevron-right</v-icon>
                 </v-btn>
                 <v-btn
                   block
-                  :disabled="!selectedGarments1.length"
+                  :disabled="!selectedGarments1.length || !storeLocationId"
                   @click="handleClickRemove"
                 >
                   <v-icon left>mdi-chevron-left</v-icon>Remove
@@ -296,7 +296,7 @@
               <v-btn
                 elevation="0"
                 color="primary"
-                :disabled="!addedGarments.length"
+                :disabled="!addedGarments.length || !storeLocationId"
                 @click="goToThirdStep()"
                 large
               >
@@ -496,6 +496,14 @@ export default {
       this.carrier = "";
       this.trackingNumber = "";
     },
+    initForSecondStep() {
+      this.storeLocationId = null;
+      this.selectedGarments = [];
+      this.selectedGarments1 = [];
+      this.addedGarments = [];
+      this.carrier = "";
+      this.trackingNumber = "";
+    },
     cancel() {
       this.isOpen = false;
     },
@@ -606,7 +614,33 @@ export default {
     goToFourthStep() {
       this.formStep = 4;
     },
-    createShipment() {},
+    async createShipment() {
+      const vm = this;
+      try {
+        const payload = {
+          storeId: vm.storeId,
+          portalId: vm.portalId,
+          storeLocationId: vm.storeLocationId,
+          garmentIds: vm.addedGarments.map((el) => el.id).join(","),
+          carrier: vm.carrier,
+          trackingNumber: vm.trackingNumber,
+        };
+        await vm.$http.post("/m/portals/shipment", payload);
+        const obj = {
+          message: "Shipment created",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.cancel();
+        vm.$emit("created");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async fetchAccounts() {
       const vm = this;
       try {
