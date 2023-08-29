@@ -335,7 +335,7 @@
           {{ editing ? "Save" : "Save" }}
           <v-chip
             v-if="$vuetify.breakpoint.mdAndUp"
-            class="keyboard-hint ml-3"
+            class="keyboard-hint ml-2"
             :class="
               !form.firstName || !form.lastName
                 ? 'grey--text text--lighten-1'
@@ -344,6 +344,30 @@
             x-small
             label
             >CTRL + S
+          </v-chip>
+        </v-btn>
+        <v-btn
+          color="primary"
+          @click="saveCustomer"
+          :loading="saving"
+          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
+          elevation="0"
+          :disabled="!form.firstName || !form.lastName"
+          id="save-customer"
+          v-if="!editing"
+        >
+          Create Order
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-2"
+            :class="
+              !form.firstName || !form.lastName
+                ? 'grey--text text--lighten-1'
+                : 'white--text'
+            "
+            x-small
+            label
+            >CTRL + O
           </v-chip>
         </v-btn>
         <v-btn
