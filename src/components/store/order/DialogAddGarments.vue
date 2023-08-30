@@ -50,15 +50,17 @@
       <!-- :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'" -->
       <template v-if="items.length !== 0">
         <v-tabs-items :value="tab">
-          <!-- New Tab -->
+          <!-- New Garment Tab -->
           <v-tab-item value="new">
             <v-card-text class="pt-4 pl-8 pr-4">
               <v-expansion-panels v-model="panel" focusable multiple>
+                <!-- Expansion Panels -->
                 <v-expansion-panel v-for="(item, index) in items" :key="index">
                   <v-expansion-panel-header>{{
                     item.garmentType
                   }}</v-expansion-panel-header>
                   <v-expansion-panel-content class="mx-0 manf-panel">
+                    <!-- Mfr List -->
                     <div
                       v-for="(manu, manuIndex) in item.manufacturer"
                       :key="manuIndex"

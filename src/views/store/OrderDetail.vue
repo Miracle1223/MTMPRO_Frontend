@@ -408,7 +408,7 @@
             <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
               <!-- Add Garments -->
               <v-btn
-                class="primary"
+                class="primary pl-3 pr-2"
                 :class="
                   $vuetify.breakpoint.xs
                     ? 'd-block mb-3 w-100'
@@ -420,7 +420,15 @@
                 elevation="0"
               >
                 <v-icon left size="17">mdi-plus</v-icon>
-                <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span>Garments
+                Garments
+                <v-chip
+                  v-if="$vuetify.breakpoint.mdAndUp"
+                  class="keyboard-hint ml-2"
+                  x-small
+                  label
+                  dark
+                  >{{ isMac ? "⌘" : "CTRL" }} + G
+                </v-chip>
               </v-btn>
               <!-- Measure All -->
               <v-btn
@@ -639,10 +647,11 @@ import { importantStatuses, garmentStatuses } from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
-import { openSupportSite } from "@/utils/supportSite";
 import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
+import checkApp from "@/utils/checkApp";
+
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
 import {
   TiptapVuetify,
@@ -664,7 +673,8 @@ import {
 
 export default {
   name: "OrderDetail",
-  mixins: [mixin],
+  mixins: [mixin, checkApp],
+
   components: {
     OrderCard,
     MarkForModal,
@@ -676,21 +686,6 @@ export default {
     TiptapVuetify,
     AlertIncompleteOrdersModal,
     // StoreLocationModal,
-  },
-  created() {
-    this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
-        return false;
-      }
-      if (status == "Alterations" && !this.isAltsEnabled) {
-        return false;
-      }
-      return true;
-    });
-    this.fetchAllDetails();
-  },
-  mounted() {
-    window.scroll(0, 0);
   },
   data() {
     return {
@@ -739,6 +734,25 @@ export default {
       garmentStatuses,
       modalType: 0,
     };
+  },
+  created() {
+    this.importantStatuses = this.importantStatuses.filter((status) => {
+      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+        return false;
+      }
+      if (status == "Alterations" && !this.isAltsEnabled) {
+        return false;
+      }
+      return true;
+    });
+    this.fetchAllDetails();
+  },
+  mounted() {
+    window.scroll(0, 0);
+    document.addEventListener("keydown", this.garmentKey);
+  },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.garmentKey);
   },
   watch: {
     notes(val) {
@@ -806,7 +820,6 @@ export default {
     },
   },
   methods: {
-    openSupportSite,
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
@@ -815,6 +828,12 @@ export default {
       getPinnedOrders: "getPinnedOrders",
       pinOrder: "pinOrder",
     }),
+    garmentKey(e) {
+      if (e.key == "g" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        this.$refs.addGarmentModal.open();
+      }
+    },
     async fetchStatuses() {
       try {
         const resp = await this.$http.get("/stores/statuses/" + this.storeId);
