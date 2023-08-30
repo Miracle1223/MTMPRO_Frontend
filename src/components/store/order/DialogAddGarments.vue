@@ -60,16 +60,22 @@
                 <v-expansion-panel v-for="(item, index) in items" :key="index">
                   <v-expansion-panel-header @click="togglePanel(item)">
                     <div>
-                      <span>
+                      <!-- <span
+                        :style="
+                          index + 1 >= 10
+                            ? 'visibility:hidden; margin-right: -8px'
+                            : ''
+                        "
+                      >
                         <v-chip
                           v-if="$vuetify.breakpoint.mdAndUp"
-                          class="keyboard-hint ml-n2 mr-5"
+                          class="keyboard-hint mr-5 ml-n2"
                           :class="!isExpanded(index) ? 'hint-light' : ''"
                           x-small
                           label
                           >{{ index + 1 }}</v-chip
                         >
-                      </span>
+                      </span> -->
                       <span>{{ item.garmentType }}</span>
                     </div>
                   </v-expansion-panel-header>
@@ -353,6 +359,8 @@ export default {
       this.selectedItems = 0;
       this.panel = [];
       this.isOpen = false;
+      // Close all panels
+      this.expandedPanels = [];
     },
     UpdateFabricURL(url) {
       const dynamicWidth = "w_200,f_auto/";
@@ -663,6 +671,13 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.v-chip.v-size--x-small.keyboard-hint::v-deep {
+  color: white;
+  &.hint-light {
+    color: inherit;
+    background-color: #f0f0f0 !important;
+  }
+}
 .spinner {
   -webkit-animation: spin 3s ease-out infinite;
   -moz-animation: spin 3s ease-out infinite;

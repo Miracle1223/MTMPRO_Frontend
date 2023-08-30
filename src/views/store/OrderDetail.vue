@@ -408,18 +408,19 @@
             <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
               <!-- Add Garments -->
               <v-btn
-                class="primary pl-3 pr-2"
+                class="primary"
                 :class="
                   $vuetify.breakpoint.xs
                     ? 'd-block mb-3 w-100'
                     : $vuetify.breakpoint.sm
                     ? 'mr-2'
-                    : 'mr-3'
+                    : 'mr-3 pl-3 pr-2'
                 "
                 @click="$refs.addGarmentModal.open()"
                 elevation="0"
               >
                 <v-icon left size="17">mdi-plus</v-icon>
+                <!-- <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span> -->
                 Garments
                 <v-chip
                   v-if="$vuetify.breakpoint.mdAndUp"

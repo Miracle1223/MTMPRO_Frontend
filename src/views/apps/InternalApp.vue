@@ -858,7 +858,7 @@ export default Vue.extend({
       const selection = window.getSelection();
       const isInputField =
         e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
-
+      // ctrl + N option not available in chrome
       if (pressedKey === "c" && isCtrlOrMetaPressed) {
         if (selection.isCollapsed && !isInputField) {
           e.preventDefault();
