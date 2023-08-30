@@ -291,7 +291,7 @@
           transition="slide-y-transition"
           content-class="pin-menu-content"
         >
-          <template v-slot:activator="{ on: onMenu }">
+          <template v-slot:activator="{ on: onMenu, attrs }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on: onTooltip }">
                 <v-btn
@@ -796,7 +796,7 @@ export default Vue.extend({
     //   this.storeName = event["detail"].storage;
     // });
     await this.getUserOption();
-    if (this.storeId) {
+    if (this.storeId && !this.$auth.isManufAdmin && !this.$auth.isManufRep) {
       this.setStore(await this.fetchStore());
       await this.getStoreNotifications();
       await this.getPinnedOrders(this.$auth.user.sub);
@@ -805,7 +805,12 @@ export default Vue.extend({
       }
     }
     this.getLatestAppVersion();
-    if (this.portalId) {
+    if (
+      this.portalId &&
+      (this.$auth.isGlobalAdmin ||
+        this.$auth.isManufAdmin ||
+        this.$auth.isManufRep)
+    ) {
       this.setPortal(await this.fetchPortal());
     }
 
