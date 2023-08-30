@@ -1740,13 +1740,13 @@ export default {
       }
     },
     showIncompleteModal(type) {
+      // 1: review modal, 2: submit modal
+      this.modalType = type;
       // if all garments has design and measurement fields
       if (!this.incompleteGarments.length) {
         this.continueToModal();
         return;
       }
-      // 1: review modal, 2: submit modal
-      this.modalType = type;
       this.$refs.incompleteModal.open();
     },
     continueToModal() {
