@@ -74,7 +74,7 @@
           Close
           <v-chip
             v-if="$vuetify.breakpoint.mdAndUp"
-            class="keyboard-hint ml-3 white--text"
+            class="keyboard-hint ml-2 white--text"
             x-small
             label
             >ESC

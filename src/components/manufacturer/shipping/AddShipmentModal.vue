@@ -201,14 +201,14 @@
                 <v-btn
                   class="mb-6"
                   block
-                  :disabled="!selectedGarments.length"
+                  :disabled="!selectedGarments.length || !storeLocationId"
                   @click="handleClickAdd"
                 >
                   Add<v-icon right>mdi-chevron-right</v-icon>
                 </v-btn>
                 <v-btn
                   block
-                  :disabled="!selectedGarments1.length"
+                  :disabled="!selectedGarments1.length || !storeLocationId"
                   @click="handleClickRemove"
                 >
                   <v-icon left>mdi-chevron-left</v-icon>Remove
@@ -296,7 +296,7 @@
               <v-btn
                 elevation="0"
                 color="primary"
-                :disabled="!addedGarments.length"
+                :disabled="!addedGarments.length || !storeLocationId"
                 @click="goToThirdStep()"
                 large
               >
@@ -314,13 +314,25 @@
             "
           >
             <v-card-text>
-              <v-autocomplete
-                v-model="carrier"
-                :items="carriers"
-                outlined
-                label="Carrier"
-              ></v-autocomplete>
+              <div>
+                <v-autocomplete
+                  v-model="carrier"
+                  :items="carriers"
+                  outlined
+                  hide-details
+                  label="Carrier"
+                ></v-autocomplete>
+                <v-checkbox
+                  v-if="carrier && defaultCarrier !== carrier"
+                  v-model="isDefault"
+                  color="error"
+                  :label="`Make this default carrier in ${currentStoreName}`"
+                  hide-details
+                  class="mt-3 pt-0"
+                ></v-checkbox>
+              </div>
               <v-text-field
+                class="mt-3 pt-0"
                 v-model="trackingNumber"
                 outlined
                 label="Tracking Number"
@@ -408,7 +420,9 @@ export default {
       garmentData: [],
       addedGarments: [],
       carriers: Carriers,
+      isDefault: false,
       carrier: "",
+      defaultCarrier: "",
       trackingNumber: "",
       storeId: null,
       storeLocationId: null,
@@ -475,6 +489,16 @@ export default {
         }
       });
     },
+    currentStoreName() {
+      if (!this.storeId) {
+        return "";
+      }
+      const store = this.stores.find((el) => el.id == this.storeId);
+      if (!store) {
+        return "";
+      }
+      return store.name;
+    },
   },
   methods: {
     async open() {
@@ -492,6 +516,14 @@ export default {
       this.selectedGarments = [];
       this.selectedGarments1 = [];
       this.garmentData = [];
+      this.addedGarments = [];
+      this.carrier = "";
+      this.trackingNumber = "";
+    },
+    initForSecondStep() {
+      this.storeLocationId = null;
+      this.selectedGarments = [];
+      this.selectedGarments1 = [];
       this.addedGarments = [];
       this.carrier = "";
       this.trackingNumber = "";
@@ -602,11 +634,42 @@ export default {
     },
     goToThirdStep() {
       this.formStep = 3;
+      this.isDefault = false;
+      this.fetchManufRep();
     },
     goToFourthStep() {
       this.formStep = 4;
+      if (this.isDefault) {
+        this.handleChangeRep();
+      }
     },
-    createShipment() {},
+    async createShipment() {
+      const vm = this;
+      try {
+        const payload = {
+          storeId: vm.storeId,
+          portalId: vm.portalId,
+          storeLocationId: vm.storeLocationId,
+          garmentIds: vm.addedGarments.map((el) => el.id).join(","),
+          carrier: vm.carrier,
+          trackingNumber: vm.trackingNumber,
+        };
+        await vm.$http.post("/m/portals/shipment", payload);
+        const obj = {
+          message: "Shipment created",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.cancel();
+        vm.$emit("created");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async fetchAccounts() {
       const vm = this;
       try {
@@ -675,6 +738,39 @@ export default {
         (el) => !this.selectedGarments1.includes(el)
       );
       this.selectedGarments1 = [];
+    },
+    async fetchManufRep() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.storeId}`
+        );
+        vm.defaultCarrier = resp.data.carrier;
+        if (vm.defaultCarrier) {
+          vm.carrier = vm.defaultCarrier;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleChangeRep() {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.storeId}`,
+          { carrier: vm.carrier }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   watch: {},
