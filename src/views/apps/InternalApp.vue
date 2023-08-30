@@ -302,7 +302,6 @@
                   "
                   icon
                   small
-                  v-bind="attrs"
                   v-on="{ ...onMenu, ...onTooltip }"
                   class="toolbar-btn mr-3"
                 >
