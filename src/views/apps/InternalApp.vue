@@ -25,7 +25,10 @@
               >mdi-backburger
             </v-icon></v-btn
           >
-          <v-btn v-if="pinNavDrawer" icon @click="hideGlobalUi = !hideGlobalUi"
+          <v-btn
+            v-if="pinNavDrawer && $auth.isGlobalAdmin"
+            icon
+            @click="hideGlobalUi = !hideGlobalUi"
             ><v-icon size="19" color="grey">
               {{ hideGlobalUi ? "mdi-earth-plus" : "mdi-earth-off" }}
             </v-icon></v-btn
