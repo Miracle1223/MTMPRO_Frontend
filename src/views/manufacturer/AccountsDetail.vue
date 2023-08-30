@@ -54,13 +54,32 @@
                 </v-card-title>
               </div>
             </div>
+            <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
+              <v-autocomplete
+                dense
+                solo
+                flat
+                hide-details
+                color="grey darken-4"
+                v-model="carrier"
+                :items="carriers"
+                :menu-props="{
+                  offsetY: true,
+                  transition: 'slide-y-transition',
+                  nudgeBottom: 2,
+                }"
+                :append-icon="
+                  $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                "
+                @change="handleChangeCarrier"
+                label="Carrier"
+                class="carrier-input px-3"
+              ></v-autocomplete>
+            </v-col>
           </v-col>
 
           <!-- Assign User -->
-          <v-col
-            v-if="!$auth.isStoreUser"
-            class="col-12 col-xs-12 col-sm-4 col-md-4"
-          >
+          <v-col class="col-12 col-xs-12 col-sm-4 col-md-4">
             <v-card-text
               class="pa-0 d-flex"
               :class="
@@ -184,7 +203,7 @@ import {
   orderStatuses,
   invalidStatus,
 } from "@/utils/statusUtils";
-import { updateDisplayName } from "@/utils/utils";
+import { updateDisplayName, Carriers } from "@/utils/utils";
 import _ from "lodash";
 import AddAccountModal from "@/components/manufacturer/accounts/AddAccountModal.vue";
 
@@ -213,6 +232,8 @@ export default {
       search: "",
       selectedAssignee: null,
       assignLabel: "",
+      carriers: Carriers,
+      carrier: "",
       headers: [
         { text: "Submitted", value: "created" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
@@ -317,6 +338,7 @@ export default {
           `/m/portals/manuf-reps/${vm.portalId}/${vm.id}`
         );
         vm.selectedAssignee = resp.data.userId;
+        vm.carrier = resp.data.carrier;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -493,6 +515,21 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async handleChangeCarrier() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.id}`,
+          { carrier: vm.carrier }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
@@ -603,5 +640,8 @@ export default {
 }
 .hover-row a:hover i {
   display: inline;
+}
+.carrier-input {
+  max-width: 300px;
 }
 </style>

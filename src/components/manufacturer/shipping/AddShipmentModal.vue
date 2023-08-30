@@ -314,13 +314,25 @@
             "
           >
             <v-card-text>
-              <v-autocomplete
-                v-model="carrier"
-                :items="carriers"
-                outlined
-                label="Carrier"
-              ></v-autocomplete>
+              <div>
+                <v-autocomplete
+                  v-model="carrier"
+                  :items="carriers"
+                  outlined
+                  hide-details
+                  label="Carrier"
+                ></v-autocomplete>
+                <v-checkbox
+                  v-if="carrier && defaultCarrier !== carrier"
+                  v-model="isDefault"
+                  color="error"
+                  :label="`Make this default carrier in ${currentStoreName}`"
+                  hide-details
+                  class="mt-3 pt-0"
+                ></v-checkbox>
+              </div>
               <v-text-field
+                class="mt-3 pt-0"
                 v-model="trackingNumber"
                 outlined
                 label="Tracking Number"
@@ -408,7 +420,9 @@ export default {
       garmentData: [],
       addedGarments: [],
       carriers: Carriers,
+      isDefault: false,
       carrier: "",
+      defaultCarrier: "",
       trackingNumber: "",
       storeId: null,
       storeLocationId: null,
@@ -474,6 +488,16 @@ export default {
           return false;
         }
       });
+    },
+    currentStoreName() {
+      if (!this.storeId) {
+        return "";
+      }
+      const store = this.stores.find((el) => el.id == this.storeId);
+      if (!store) {
+        return "";
+      }
+      return store.name;
     },
   },
   methods: {
@@ -610,9 +634,14 @@ export default {
     },
     goToThirdStep() {
       this.formStep = 3;
+      this.isDefault = false;
+      this.fetchManufRep();
     },
     goToFourthStep() {
       this.formStep = 4;
+      if (this.isDefault) {
+        this.handleChangeRep();
+      }
     },
     async createShipment() {
       const vm = this;
@@ -709,6 +738,39 @@ export default {
         (el) => !this.selectedGarments1.includes(el)
       );
       this.selectedGarments1 = [];
+    },
+    async fetchManufRep() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.storeId}`
+        );
+        vm.defaultCarrier = resp.data.carrier;
+        if (vm.defaultCarrier) {
+          vm.carrier = vm.defaultCarrier;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleChangeRep() {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.storeId}`,
+          { carrier: vm.carrier }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   watch: {},
