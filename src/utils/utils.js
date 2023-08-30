@@ -1,6 +1,6 @@
 const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
-const Carriers = ["DHL", "FedEx", "UPS"];
+const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
 
 const isNotNullish = function (v) {
   return v !== null && v !== undefined;

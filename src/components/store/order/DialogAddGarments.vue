@@ -8,7 +8,9 @@
     temporary
     stateless
   >
+    <!-- Show tabs only if available -->
     <template v-slot:prepend v-if="items.length !== 0">
+      <!-- Tabs -->
       <v-tabs fixed-tabs v-model="tab" class="horizontal">
         <v-tab href="#new" class="pt-8">
           <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon>
@@ -44,21 +46,42 @@
           Reorder
         </v-tab>
       </v-tabs>
-      <!-- <v-card-title class=" pt-7 pl-8 pb-0">Add Garments</v-card-title> -->
     </template>
+
     <v-card flat class="pa-0">
-      <!-- :class="$vuetify.breakpoint.xs ? 'pa-2' : 'pa-4'" -->
+      <!-- If garments are available -->
       <template v-if="items.length !== 0">
         <v-tabs-items :value="tab">
-          <!-- New Tab -->
+          <!-- New Garment Tab -->
           <v-tab-item value="new">
             <v-card-text class="pt-4 pl-8 pr-4">
-              <v-expansion-panels v-model="panel" focusable multiple>
+              <!-- Expansion Panels -->
+              <v-expansion-panels v-model="expandedPanels" focusable multiple>
                 <v-expansion-panel v-for="(item, index) in items" :key="index">
-                  <v-expansion-panel-header>{{
-                    item.garmentType
-                  }}</v-expansion-panel-header>
+                  <v-expansion-panel-header @click="togglePanel(item)">
+                    <div>
+                      <!-- <span
+                        :style="
+                          index + 1 >= 10
+                            ? 'visibility:hidden; margin-right: -8px'
+                            : ''
+                        "
+                      >
+                        <v-chip
+                          v-if="$vuetify.breakpoint.mdAndUp"
+                          class="keyboard-hint mr-5 ml-n2"
+                          :class="!isExpanded(index) ? 'hint-light' : ''"
+                          x-small
+                          label
+                          >{{ index + 1 }}</v-chip
+                        >
+                      </span> -->
+                      <span>{{ item.garmentType }}</span>
+                    </div>
+                  </v-expansion-panel-header>
+
                   <v-expansion-panel-content class="mx-0 manf-panel">
+                    <!-- Mfr List -->
                     <div
                       v-for="(manu, manuIndex) in item.manufacturer"
                       :key="manuIndex"
@@ -198,29 +221,25 @@
           </v-tab-item>
         </v-tabs-items>
       </template>
-
-      <!-- show if no forms available -->
+      <!-- Else if no garments are available -->
       <template v-else>
         <v-card-title> Garment Form Required </v-card-title>
         <v-card-text class="pt-0 pb-8">
           You must first
-          <router-link :to="'/settings#forms'">add a garment form</router-link>
-          before adding garments to this order.
-        </v-card-text>
-        <v-card-actions>
-          <v-btn
-            large
-            depressed
-            color="primary"
-            :to="'/settings'"
-            class="px-12"
+          <router-link :to="'/settings#forms'" class="underline"
+            >add a garment form</router-link
           >
-            Add A Form
-          </v-btn>
-          <v-btn text large @click="closeModal()" class="px-12"> Cancel </v-btn>
-        </v-card-actions>
+          before adding garments to this order.
+          <div class="mt-8">
+            <v-btn depressed color="primary" :to="'/settings'">
+              Add A Form
+            </v-btn>
+            <v-btn text @click="closeModal()"> Cancel </v-btn>
+          </div>
+        </v-card-text>
       </template>
     </v-card>
+
     <template v-slot:append>
       <v-sheet
         class="w-100 py-2"
@@ -274,10 +293,17 @@ export default {
       selectedItems: 0,
       manufacturers: null,
       tab: null,
+      expandedPanels: [],
     };
   },
   mounted() {
     this.getGarments();
+    document.addEventListener("keydown", this.addToOrderKey);
+    document.addEventListener("keydown", this.toggleExpandWithNumber);
+  },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.addToOrderKey);
+    document.addEventListener("keydown", this.toggleExpandWithNumber);
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
@@ -290,6 +316,33 @@ export default {
     },
   },
   methods: {
+    isExpanded(index) {
+      return this.expandedPanels.includes(index);
+    },
+    togglePanel(item) {
+      const currentIndex = this.expandedPanels.indexOf(item);
+      if (currentIndex !== -1) {
+        this.expandedPanels.splice(currentIndex, 1); // Close panel if already open
+      } else {
+        this.expandedPanels.push(item); // Expand panel if closed
+      }
+    },
+    toggleExpandWithNumber(event) {
+      const keyNumber = Number(event.key);
+      if (
+        !isNaN(keyNumber) &&
+        keyNumber >= 1 &&
+        keyNumber <= this.items.length
+      ) {
+        this.togglePanel(keyNumber - 1);
+      }
+    },
+    addToOrderKey(e) {
+      if (e.key === "Enter" && this.selectedItems !== 0) {
+        e.preventDefault();
+        this.addToOrder();
+      }
+    },
     open() {
       this.isOpen = true;
       this.getDuplicateTabCards();
@@ -306,6 +359,8 @@ export default {
       this.selectedItems = 0;
       this.panel = [];
       this.isOpen = false;
+      // Close all panels
+      this.expandedPanels = [];
     },
     UpdateFabricURL(url) {
       const dynamicWidth = "w_200,f_auto/";
@@ -616,6 +671,13 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.v-chip.v-size--x-small.keyboard-hint::v-deep {
+  color: white;
+  &.hint-light {
+    color: inherit;
+    background-color: #f0f0f0 !important;
+  }
+}
 .spinner {
   -webkit-animation: spin 3s ease-out infinite;
   -moz-animation: spin 3s ease-out infinite;

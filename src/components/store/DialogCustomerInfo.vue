@@ -335,7 +335,7 @@
           {{ editing ? "Save" : "Save" }}
           <v-chip
             v-if="$vuetify.breakpoint.mdAndUp"
-            class="keyboard-hint ml-3"
+            class="keyboard-hint ml-2"
             :class="
               !form.firstName || !form.lastName
                 ? 'grey--text text--lighten-1'
@@ -343,7 +343,31 @@
             "
             x-small
             label
-            >CTRL + S
+            >{{ isMac ? "⌘" : "CTRL" }} + S
+          </v-chip>
+        </v-btn>
+        <v-btn
+          color="primary"
+          @click="saveCustomer"
+          :loading="saving1"
+          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
+          elevation="0"
+          :disabled="!form.firstName || !form.lastName"
+          id="save-customer"
+          v-if="!editing"
+        >
+          Create Order
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-2"
+            :class="
+              !form.firstName || !form.lastName
+                ? 'grey--text text--lighten-1'
+                : 'white--text'
+            "
+            x-small
+            label
+            >{{ isMac ? "⌘" : "CTRL" }} + O
           </v-chip>
         </v-btn>
         <v-btn
@@ -386,6 +410,7 @@ import {
   HorizontalRule,
   History,
 } from "tiptap-vuetify";
+import checkApp from "@/utils/checkApp";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -425,12 +450,14 @@ export default {
     valid: true,
     form: Object.assign({}, defaultForm),
     saving: false,
+    saving1: false,
     isOpen: false,
     phoneType: ["Mobile", "Work", "Home", "Other"],
     extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
     dobmenu: false,
     defaultFormatDate: "",
   }),
+  mixins: [checkApp],
   computed: {
     ...mapGetters(["storeId"]),
   },
@@ -455,10 +482,13 @@ export default {
   },
   methods: {
     saveKey(e) {
-      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+      if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.saveCustomer();
-      } else return;
+      } else if (e.key == "o" && (e.ctrlKey || e.metaKey) && this.isOpen) {
+        e.preventDefault();
+        this.saveCustomerAndOrder();
+      }
     },
     async deleteCustomer() {
       //Rahul fix customer delete
@@ -505,7 +535,6 @@ export default {
       this.isOpen = false;
       this.$refs.form.reset();
     },
-
     async saveCustomer() {
       const vm = this;
       if (vm.$refs.form.validate()) {
@@ -559,6 +588,46 @@ export default {
         }
       }
       vm.saving = false;
+    },
+    async saveCustomerAndOrder() {
+      const vm = this;
+      const date = new Date().toISOString().substr(0, 10);
+      const createdDate = vm.formatDate(date);
+      if (vm.$refs.form.validate() && !vm.editing) {
+        vm.saving1 = true;
+        const options = {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        };
+        vm.form.storeId = vm.storeId;
+        vm.form.storeUserId = vm.$auth.user.sub;
+        vm.form.orderDate = createdDate;
+        try {
+          const resp = await vm.$http.post(
+            "/customers/create-customer-order",
+            vm.form,
+            options
+          );
+          const obj = {
+            message: "Customer added",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$refs.form.reset();
+          vm.isOpen = false;
+
+          const order = resp.data;
+          vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+      vm.saving1 = false;
     },
     updatePhoneType(val, item) {
       if (!val) {

@@ -535,7 +535,7 @@ export default {
   },
   methods: {
     saveKey(e) {
-      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+      if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.save();
       } else return;

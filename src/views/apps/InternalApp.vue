@@ -25,11 +25,20 @@
               >mdi-backburger
             </v-icon></v-btn
           >
+          <v-btn
+            v-if="pinNavDrawer && $auth.isGlobalAdmin"
+            icon
+            @click="hideGlobalUi = !hideGlobalUi"
+            ><v-icon size="19" color="grey">
+              {{ hideGlobalUi ? "mdi-earth-plus" : "mdi-earth-off" }}
+            </v-icon></v-btn
+          >
         </div>
 
         <!-- Global Admin Menu -->
-        <template v-if="$auth.isGlobalAdmin">
-          <v-card-subtitle class="px-4 pb-2 caps grey--text text--lighten-1"
+        <template v-if="$auth.isGlobalAdmin && !hideGlobalUi">
+          <v-card-subtitle
+            class="px-4 pt-0 pb-2 caps grey--text text--lighten-1"
             >Global</v-card-subtitle
           >
           <v-list class="py-0 main-menu-list" dense>
@@ -58,7 +67,7 @@
           "
         >
           <v-card-subtitle
-            v-if="$auth.isGlobalAdmin && storeId"
+            v-if="$auth.isGlobalAdmin && storeId && !hideGlobalUi"
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Store</v-card-subtitle
           >
@@ -92,7 +101,7 @@
           "
         >
           <v-card-subtitle
-            v-if="$auth.isGlobalAdmin && portalId"
+            v-if="$auth.isGlobalAdmin && portalId && !hideGlobalUi"
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Manufacturer</v-card-subtitle
           >
@@ -161,7 +170,7 @@
               </v-list-item-content>
             </v-list-item>
             <v-list-item
-              v-if="$auth.isGlobalAdmin"
+              v-if="$auth.isGlobalAdmin && !hideGlobalUi"
               class="orange darken-4"
               dark
               link
@@ -190,18 +199,12 @@
         >
           <v-icon size="26">mdi-menu</v-icon>
         </v-btn>
-        <!-- Store Image -->
-        <div
-          v-if="storeLogo"
-          :style="'background-image: url(' + storeLogo + ')'"
-          class="toolbar-logo-container"
-        ></div>
         <!-- Manage Retail Chip -->
         <div>
           <v-chip
-            v-if="$auth.isGlobalAdmin && storeId !== null"
+            v-if="$auth.isGlobalAdmin && storeId !== null && !hideGlobalUi"
             color="orange darken-4"
-            class="mr-3 elevation-2"
+            class="mr-3"
             label
             dark
             >Managing #{{ storeId }} - {{ storeName }}
@@ -209,14 +212,22 @@
 
           <!-- Manage Mfr Portal Chip -->
           <v-chip
-            v-else-if="$auth.isGlobalAdmin && portalId !== null"
+            v-else-if="
+              $auth.isGlobalAdmin && portalId !== null && !hideGlobalUi
+            "
             color="orange darken-4"
-            class="mr-3 elevation-2"
+            class="mr-3"
             label
             dark
             >Managing Portal #{{ portalId }}</v-chip
           >
         </div>
+        <!-- Store Image -->
+        <div
+          v-if="storeLogo"
+          :style="'background-image: url(' + storeLogo + ')'"
+          class="toolbar-logo-container"
+        ></div>
         <div
           class="store-name"
           v-if="!storeLogo && $vuetify.breakpoint.smAndUp && storeId !== null"
@@ -251,7 +262,16 @@
           </template>
           <v-list dense class="py-1">
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
-              <v-list-item-title>Customer</v-list-item-title></v-list-item
+              <v-list-item-title
+                >Customer
+                <v-chip
+                  v-if="$vuetify.breakpoint.mdAndUp"
+                  class="keyboard-hint hint-light ml-2"
+                  x-small
+                  label
+                  >{{ isMac ? "⌘" : "CTRL" }} + C
+                </v-chip></v-list-item-title
+              ></v-list-item
             >
             <v-list-item @click="$refs.DialogAddOrder.open()">
               <v-list-item-title>Order</v-list-item-title></v-list-item
@@ -274,7 +294,7 @@
           transition="slide-y-transition"
           content-class="pin-menu-content"
         >
-          <template v-slot:activator="{ on: onMenu }">
+          <template v-slot:activator="{ on: onMenu, attrs }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on: onTooltip }">
                 <v-btn
@@ -285,7 +305,6 @@
                   "
                   icon
                   small
-                  v-bind="attrs"
                   v-on="{ ...onMenu, ...onTooltip }"
                   class="toolbar-btn mr-3"
                 >
@@ -765,18 +784,22 @@ export default Vue.extend({
     messages: [],
     objects: [],
     showPinMenu: false,
+    hideGlobalUi: false,
   }),
   created() {
     this.resetSnackbar();
     // Set initial value based on breakpoint
     this.showMainMenu = this.$vuetify.breakpoint.mdAndUp;
   },
+
   async mounted() {
+    document.addEventListener("keydown", this.newCustomer);
+
     // window.addEventListener("storeName-ls", (event) => {
     //   this.storeName = event["detail"].storage;
     // });
     await this.getUserOption();
-    if (this.storeId) {
+    if (this.storeId && !this.$auth.isManufAdmin && !this.$auth.isManufRep) {
       this.setStore(await this.fetchStore());
       await this.getStoreNotifications();
       await this.getPinnedOrders(this.$auth.user.sub);
@@ -785,7 +808,12 @@ export default Vue.extend({
       }
     }
     this.getLatestAppVersion();
-    if (this.portalId) {
+    if (
+      this.portalId &&
+      (this.$auth.isGlobalAdmin ||
+        this.$auth.isManufAdmin ||
+        this.$auth.isManufRep)
+    ) {
       this.setPortal(await this.fetchPortal());
     }
 
@@ -806,6 +834,9 @@ export default Vue.extend({
     this.loadUsetifulScript();
     this.detectAdblocker();
   },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.newCustomer);
+  },
   methods: {
     ...mapActions([
       "setStore",
@@ -820,6 +851,21 @@ export default Vue.extend({
       "getLatestAppVersion",
       "setPinNavDrawer",
     ]),
+
+    newCustomer(e) {
+      const pressedKey = e.key;
+      const isCtrlOrMetaPressed = e.ctrlKey || e.metaKey;
+      const selection = window.getSelection();
+      const isInputField =
+        e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
+      // ctrl + N option not available in chrome
+      if (pressedKey === "c" && isCtrlOrMetaPressed) {
+        if (selection.isCollapsed && !isInputField) {
+          e.preventDefault();
+          this.$refs.DialogCustomerInfo.open();
+        }
+      }
+    },
     createSocket() {
       this.$socket = getSocket(this.$auth.user.sub);
       if (this.$socket) {
