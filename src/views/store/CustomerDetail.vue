@@ -1204,9 +1204,9 @@ export default {
     margin-right: auto;
     margin-left: auto;
   }
-  .v-slide-group__content {
-    margin-left: 36px !important;
-  }
+  // .v-slide-group__content {
+  //   margin-left: 25px !important;
+  // }
 }
 @media (min-width: 1904px) {
   .v-tabs::v-deep {
