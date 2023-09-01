@@ -53,7 +53,7 @@
           @cancel="cancel"
           @save="continueAddOrder"
           saveText="Continue"
-          :goodLoading="isLoading"
+          :loading="loadingEMModalForAdd"
           :disableBtn="disableBtn"
         />
       </template>
@@ -100,11 +100,15 @@ export default {
       type: Boolean,
       default: false,
     },
+    loadingEMModalForAdd: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
       isOpen: false,
-      isLoading: true,
+      // isLoading: true,
       allowSpaces: [],
       disableBtn: false,
       headers: [
@@ -122,6 +126,11 @@ export default {
         this.disableBtn = false;
       } else {
         this.disableBtn = true;
+      }
+    },
+    loadingEMModalForAdd() {
+      if (this.loadingEMModalForAdd === false) {
+        this.cancel();
       }
     },
   },
@@ -178,7 +187,7 @@ export default {
       const vm = this;
       const items = vm.allowSpaces;
       vm.$emit("continue", items);
-      vm.cancel();
+      // vm.cancel();
     },
     selectItem(val, call) {
       if (call === "Table") {

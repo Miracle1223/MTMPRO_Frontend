@@ -117,6 +117,7 @@ export default {
       fabricSourceToStoreId: 0,
       unit: 0,
       targetUnit: 0,
+      active: true,
     };
   },
   computed: {
