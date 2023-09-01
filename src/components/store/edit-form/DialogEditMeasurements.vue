@@ -2353,7 +2353,8 @@ export default {
         return 0;
       }
       let manuId =
-        (headerItem.manufacturer && headerItem.manufacturer.id) || this.manuId;
+        (headerItem && headerItem.manufacturer && headerItem.manufacturer.id) ||
+        this.manuId;
       const data = this.manufacturerData.find((el) => el.manuId === manuId);
       if (!data) {
         return 0;
@@ -2374,7 +2375,8 @@ export default {
         return 0;
       }
       let manuId =
-        (headerItem.manufacturer && headerItem.manufacturer.id) || this.manuId;
+        (headerItem && headerItem.manufacturer && headerItem.manufacturer.id) ||
+        this.manuId;
       const data = this.manufacturerData.find((el) => el.manuId === manuId);
       if (!data) {
         return 0;
