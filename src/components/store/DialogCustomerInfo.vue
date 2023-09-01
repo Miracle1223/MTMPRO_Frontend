@@ -41,7 +41,9 @@
             >
               <v-list-icon class="mr-3">
                 <v-icon size="15">
-                  {{ showField[field.id] ? "mdi-eye-off" : "mdi-eye" }}
+                  {{
+                    !fields[field.id - 1].isVisible ? "mdi-eye-off" : "mdi-eye"
+                  }}
                 </v-icon>
               </v-list-icon>
               <v-list-item-title>
@@ -100,7 +102,7 @@
               ></v-text-field>
             </v-col>
             <!--Company-->
-            <template v-if="showField[1]">
+            <template v-if="fields[0].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
@@ -147,7 +149,7 @@
               <v-spacer></v-spacer>
             </v-col>
             <!--Primary No.-->
-            <template v-if="showField[2]">
+            <template v-if="fields[1].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
@@ -179,7 +181,7 @@
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
             <!--Secondary No.-->
-            <template v-if="showField[3]">
+            <template v-if="fields[2].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
                 <v-text-field
                   dense
@@ -212,7 +214,7 @@
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
             <!--Email-->
-            <template v-if="showField[4]">
+            <template v-if="fields[3].isVisible">
               <v-col class="py-0" cols="12">
                 <v-text-field
                   dense
@@ -230,7 +232,11 @@
             </template>
             <v-col
               cols="12"
-              v-if="showField[2] || showField[3] || showField[4]"
+              v-if="
+                fields[1].isVisible ||
+                fields[2].isVisible ||
+                fields[3].isVisible
+              "
             >
               <v-spacer></v-spacer>
             </v-col>
@@ -267,7 +273,7 @@
                     v-model="form.address"
                   ></v-text-field>
                 </v-col>-->
-            <template v-if="showField[5]">
+            <template v-if="fields[4].isVisible">
               <v-col class="py-0" cols="12">
                 <v-text-field
                   dense
@@ -330,7 +336,7 @@
             </template>
 
             <!-- Notes -->
-            <template v-if="showField[6]">
+            <template v-if="fields[5].isVisible">
               <v-col cols="12">
                 <tiptap-vuetify
                   tabindex="17"
@@ -544,12 +550,12 @@ export default {
     dobmenu: false,
     defaultFormatDate: "",
     fields: [
-      { id: 1, name: "Company Title" },
-      { id: 2, name: "Primary Phone" },
-      { id: 3, name: "Secondary Phone" },
-      { id: 4, name: "Email" },
-      { id: 5, name: "Address" },
-      { id: 6, name: "Notes" },
+      { id: 1, name: "Company Title", isVisible: true },
+      { id: 2, name: "Primary Phone", isVisible: true },
+      { id: 3, name: "Secondary Phone", isVisible: true },
+      { id: 4, name: "Email", isVisible: true },
+      { id: 5, name: "Address", isVisible: true },
+      { id: 6, name: "Notes", isVisible: true },
     ],
     showField: {},
   }),
@@ -569,6 +575,11 @@ export default {
         this.defaultFormatDate = "";
       }
     },
+    isOpen() {
+      if (this.isOpen) {
+        this.getUserOption();
+      }
+    },
   },
   mounted() {
     document.addEventListener("keydown", this.saveKey);
@@ -577,8 +588,52 @@ export default {
     document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
+    async getUserOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        const option = resp.data.customerFieldOption || "";
+        if (!option) {
+          vm.fields.forEach((el) => {
+            el.isVisible = true;
+          });
+          return;
+        }
+        const arr = option.split(",").map((el) => +el);
+        vm.fields.forEach((el) => {
+          el.isVisible = arr.includes(el.id);
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveCustomerFieldOption() {
+      const vm = this;
+      try {
+        const customerFieldOption = vm.fields
+          .filter((el) => el.isVisible)
+          .map((el) => el.id)
+          .join(",");
+        await vm.$http.post(
+          `/stores/customer-field-option/${vm.$auth.user.sub}`,
+          { customerFieldOption }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     toggleField(fieldId) {
-      this.$set(this.showField, fieldId, !this.showField[fieldId]);
+      this.fields[fieldId - 1].isVisible = !this.fields[fieldId - 1].isVisible;
     },
     saveKey(e) {
       if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
@@ -696,6 +751,7 @@ export default {
       const date = new Date().toISOString().substr(0, 10);
       const createdDate = vm.formatDate(date);
       if (vm.$refs.form.validate() && !vm.editing) {
+        await vm.saveCustomerFieldOption();
         vm.saving1 = true;
         const options = {
           headers: {
