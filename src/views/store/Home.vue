@@ -40,7 +40,7 @@
         </v-row>
       </template>
       <div class="d-flex flex-row align-center">
-        <v-card-title class="headline px-0"
+        <v-card-title class="headline px-0 pb-2"
           >Good {{ timeOfDay }},
           {{
             this.$auth.user["https://api.mtmpro.com/firstName"]

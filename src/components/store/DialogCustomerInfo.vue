@@ -16,10 +16,44 @@
         >
           <v-icon size="20">mdi-close</v-icon>
         </v-btn>
+        <v-spacer></v-spacer>
+        <!-- open-on-click -->
+        <v-menu
+          right
+          bottom
+          offset-y
+          v-if="$auth.isAuthenticated && storeId"
+          transition="slide-y-transition"
+          :close-on-content-click="false"
+        >
+          <!--  open-on-hover -->
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn text small class="mr-10" v-bind="attrs" v-on="on"
+              ><v-icon left>mdi-menu-down</v-icon>Fields</v-btn
+            >
+          </template>
+          <v-list dense class="py-1">
+            <v-list-item
+              v-for="field in fields"
+              :key="field.id"
+              selectable
+              @click="toggleField(field.id)"
+            >
+              <v-list-icon class="mr-3">
+                <v-icon size="15">
+                  {{ showField[field.id] ? "mdi-eye-off" : "mdi-eye" }}
+                </v-icon>
+              </v-list-icon>
+              <v-list-item-title>
+                {{ field.name }}
+              </v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
       </v-card-title>
       <v-card-text
         class="pt-2 scrollable custom-scroll"
-        style="max-height: calc(90vh - 120px)"
+        style="max-height: calc(90vh - 172px)"
       >
         <!-- <v-row style="column-gap: 36px"> -->
         <!-- <v-col> -->
@@ -66,32 +100,34 @@
               ></v-text-field>
             </v-col>
             <!--Company-->
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                autoComplete="nope"
-                autoCorrect="off"
-                data-private
-                label="Title"
-                v-model="form.title"
-                tabindex="4"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                autoComplete="nope"
-                autoCorrect="off"
-                data-private
-                label="Company"
-                v-model="form.company"
-                tabindex="5"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
+            <template v-if="showField[1]">
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  autoComplete="nope"
+                  autoCorrect="off"
+                  data-private
+                  label="Title"
+                  v-model="form.title"
+                  tabindex="4"
+                  hide-details
+                  class="mb-4"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  autoComplete="nope"
+                  autoCorrect="off"
+                  data-private
+                  label="Company"
+                  v-model="form.company"
+                  tabindex="5"
+                  hide-details
+                  class="mb-4"
+                ></v-text-field>
+              </v-col>
+            </template>
             <!--DOB-->
             <!-- <v-col class="py-0 col-12 col-md-6">
                 <v-text-field
@@ -106,85 +142,97 @@
               </v-col>-->
 
             <!-- Contact Info -->
-            <v-col cols="12">
-              <!-- <v-card-title class="pl-0 pb-2"
-                  >Contact Info</v-card-title
-                > -->
-              <v-spacer class="my-2"></v-spacer>
-            </v-col>
 
+            <v-col cols="12">
+              <v-spacer></v-spacer>
+            </v-col>
             <!--Primary No.-->
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                prepend-inner-icon="mdi-phone-outline"
-                label="Primary Phone"
-                v-model="form.phonePrimary"
-                @change="updatePhoneType(form.phonePrimary, 'phonePrimaryType')"
-                tabindex="7"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-select
-                dense
-                clearable
-                :items="phoneType"
-                label="Type"
-                v-model="form.phonePrimaryType"
-                tabindex="8"
-                hide-details
-                class="mb-4"
-              ></v-select>
-            </v-col>
+            <template v-if="showField[2]">
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  prepend-inner-icon="mdi-phone-outline"
+                  label="Primary Phone"
+                  v-model="form.phonePrimary"
+                  @change="
+                    updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                  "
+                  tabindex="7"
+                  hide-details
+                  class="mb-4"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-select
+                  dense
+                  clearable
+                  :items="phoneType"
+                  label="Type"
+                  v-model="form.phonePrimaryType"
+                  tabindex="8"
+                  hide-details
+                  class="mb-4"
+                ></v-select> </v-col
+            ></template>
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
             <!--Secondary No.-->
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                prepend-inner-icon="mdi-phone-outline"
-                label="Secondary Phone"
-                v-model="form.phoneSecondary"
-                @change="updatePhoneType(form.phonePrimary, 'phonePrimaryType')"
-                tabindex="9"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-select
-                dense
-                clearable
-                :items="phoneType"
-                label="Type"
-                v-model="form.phoneSecondaryType"
-                tabindex="10"
-                hide-details
-                class="mb-4"
-              ></v-select>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="0"></v-col>
+            <template v-if="showField[3]">
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  prepend-inner-icon="mdi-phone-outline"
+                  label="Secondary Phone"
+                  v-model="form.phoneSecondary"
+                  @change="
+                    updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                  "
+                  tabindex="9"
+                  hide-details
+                  class="mb-4"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-select
+                  dense
+                  clearable
+                  :items="phoneType"
+                  label="Type"
+                  v-model="form.phoneSecondaryType"
+                  tabindex="10"
+                  hide-details
+                  class="mb-4"
+                ></v-select>
+              </v-col>
+            </template>
+            <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
             <!--Email-->
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                prepend-inner-icon="mdi-email-outline"
-                label="Email"
-                v-model="form.email"
-                :rules="[rules.email]"
-                tabindex="11"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
+            <template v-if="showField[4]">
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  prepend-inner-icon="mdi-email-outline"
+                  label="Email"
+                  v-model="form.email"
+                  :rules="[rules.email]"
+                  tabindex="11"
+                  hide-details
+                  class="mb-4"
+                ></v-text-field>
+              </v-col>
+            </template>
+            <v-col
+              cols="12"
+              v-if="showField[2] || showField[3] || showField[4]"
+            >
+              <v-spacer></v-spacer>
             </v-col>
 
             <!--Web presence-->
@@ -219,162 +267,201 @@
                     v-model="form.address"
                   ></v-text-field>
                 </v-col>-->
+            <template v-if="showField[5]">
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="Address Line 1"
+                  v-model="form.streetl1"
+                  tabindex="12"
+                  hide-details
+                  class="mb-4"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="Address Line 2"
+                  v-model="form.streetl2"
+                  tabindex="13"
+                  hide-details
+                  class="mb-4"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="City"
+                  v-model="form.city"
+                  tabindex="14"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="6" md="3" sm="3">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="State / Province"
+                  v-model="form.state"
+                  tabindex="15"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="6" md="3" sm="3">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="ZIP / Postal Code"
+                  v-model="form.zip"
+                  :rules="[rules.zip]"
+                  tabindex="16"
+                  class="zip-field"
+                ></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-spacer></v-spacer>
+              </v-col>
+            </template>
 
-            <v-col cols="12">
-              <v-spacer class="my-2"></v-spacer>
-            </v-col>
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="Address Line 1"
-                v-model="form.streetl1"
-                tabindex="12"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="Address Line 2"
-                v-model="form.streetl2"
-                tabindex="13"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="City"
-                v-model="form.city"
-                tabindex="14"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="6" md="3" sm="3">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="State"
-                v-model="form.state"
-                tabindex="15"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="6" md="3" sm="3">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="ZIP"
-                v-model="form.zip"
-                :rules="[rules.zip]"
-                tabindex="16"
-              ></v-text-field>
-            </v-col>
-
-            <v-col cols="12">
-              <v-spacer class="my-8"></v-spacer>
-            </v-col>
+            <!-- Notes -->
+            <template v-if="showField[6]">
+              <v-col cols="12">
+                <tiptap-vuetify
+                  tabindex="17"
+                  data-private
+                  placeholder="Add notes..."
+                  v-model="form.notes"
+                  @focus="isFocused = true"
+                  @blur="isFocused = false"
+                  :extensions="extensions"
+                  :class="{ 'tiptap-focus': isFocused }"
+              /></v-col>
+            </template>
           </v-row>
         </v-form>
-        <!-- </v-col> -->
-        <!-- <v-col
-              > -->
-
-        <tiptap-vuetify
-          tabindex="17"
-          data-private
-          placeholder="Add notes..."
-          v-model="form.notes"
-          @focus="isFocused = true"
-          @blur="isFocused = false"
-          :extensions="extensions"
-          :class="{ 'tiptap-focus': isFocused }"
-          class="mb-6"
-        />
-        <!-- </v-col> -->
-        <!-- </v-row> -->
-
         <v-btn
           v-if="!$auth.isStoreUser && editing"
           color="error"
-          text
+          outlined
           @click="
             loading = false;
             $refs.deletecustomer.open(form);
           "
+          :class="{ 'mt-6': showField[6] }"
         >
           <v-icon left>mdi-trash-can-outline</v-icon>
           Delete Client (Admin)
         </v-btn>
       </v-card-text>
-      <v-card-actions
-        :class="
-          $vuetify.breakpoint.xs
-            ? 'd-flex justify-end'
-            : 'd-flex justify-end pr-8'
-        "
-        class="pt-0"
-      >
-        <v-btn
-          color="primary"
-          @click="saveCustomer"
-          :loading="saving"
-          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
-          elevation="0"
-          :disabled="!form.firstName || !form.lastName"
-          id="save-customer"
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <!-- <v-btn
+            color="primary"
+            @click="saveCustomer"
+            :loading="saving"
+            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
+            elevation="0"
+            :disabled="!form.firstName || !form.lastName"
+            id="save-customer"
+          >
+            {{ editing ? "Save" : "Save" }}
+            <v-chip
+              v-if="$vuetify.breakpoint.mdAndUp"
+              class="keyboard-hint ml-2"
+              :class="
+                !form.firstName || !form.lastName
+                  ? 'grey--text text--lighten-1'
+                  : 'white--text'
+              "
+              x-small
+              label
+              >{{ isMac ? "⌘" : "CTRL" }} + S
+            </v-chip>
+          </v-btn> -->
+        <v-menu
+          right
+          top
+          offset-y
+          v-if="$auth.isAuthenticated && storeId"
+          transition="slide-y-reverse-transition"
+          :close-on-content-click="false"
         >
-          {{ editing ? "Save" : "Save" }}
-          <v-chip
-            v-if="$vuetify.breakpoint.mdAndUp"
-            class="keyboard-hint ml-2"
-            :class="
-              !form.firstName || !form.lastName
-                ? 'grey--text text--lighten-1'
-                : 'white--text'
-            "
-            x-small
-            label
-            >{{ isMac ? "⌘" : "CTRL" }} + S
-          </v-chip>
-        </v-btn>
-        <v-btn
-          color="primary"
-          @click="saveCustomer"
-          :loading="saving1"
-          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
-          elevation="0"
-          :disabled="!form.firstName || !form.lastName"
-          id="save-customer"
-          v-if="!editing"
-        >
-          Create Order
-          <v-chip
-            v-if="$vuetify.breakpoint.mdAndUp"
-            class="keyboard-hint ml-2"
-            :class="
-              !form.firstName || !form.lastName
-                ? 'grey--text text--lighten-1'
-                : 'white--text'
-            "
-            x-small
-            label
-            >{{ isMac ? "⌘" : "CTRL" }} + O
-          </v-chip>
-        </v-btn>
-        <v-btn
-          text
-          @click="editing ? (isOpen = false) : resetForm()"
-          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
-        >
+          <!--  open-on-hover -->
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              color="primary"
+              elevation="0"
+              v-bind="attrs"
+              v-on="on"
+              :loading="saving"
+              :disabled="!form.firstName || !form.lastName"
+              id="save-customer"
+              class="pl-1"
+              ><v-icon left>mdi-menu-down</v-icon>Save</v-btn
+            >
+          </template>
+          <v-card flat>
+            <v-card-text class="caption pt-3 px-4 pb-1"
+              >Save and...</v-card-text
+            >
+            <v-list dense class="save-menu pt-0">
+              <v-list-item selectable @click="saveCustomer()">
+                <!-- <v-list-icon class="mr-3">
+                    <v-icon size="15"> icon </v-icon>
+                  </v-list-icon> -->
+                <v-list-item-title> Go to Profile </v-list-item-title>
+                <v-list-item-action-text>
+                  <v-chip
+                    v-if="$vuetify.breakpoint.mdAndUp"
+                    class="keyboard-hint hint-light"
+                    x-small
+                    label
+                    >{{ isMac ? "⌘" : "CTRL" }} + S
+                  </v-chip></v-list-item-action-text
+                >
+              </v-list-item>
+              <v-divider class="my-1"></v-divider>
+              <v-list-item selectable @click="saveCustomerAndOrder()">
+                <!-- <v-list-icon class="mr-3">
+                    <v-icon size="15"> icon </v-icon>
+                  </v-list-icon> -->
+                <v-list-item-title>Add Order</v-list-item-title>
+                <v-list-item-action-text
+                  ><v-chip
+                    v-if="$vuetify.breakpoint.mdAndUp"
+                    class="keyboard-hint hint-light"
+                    x-small
+                    label
+                    >{{ isMac ? "⌘" : "CTRL" }} + O
+                  </v-chip></v-list-item-action-text
+                >
+              </v-list-item>
+              <v-list-item selectable @click="toggleField(field.id)">
+                <!-- <v-list-icon class="mr-3">
+                    <v-icon size="15"> icon </v-icon>
+                  </v-list-icon> -->
+                <v-list-item-title>Add Measurements</v-list-item-title>
+                <v-list-item-action
+                  ><v-chip
+                    v-if="$vuetify.breakpoint.mdAndUp"
+                    class="keyboard-hint hint-light"
+                    x-small
+                    label
+                    >{{ isMac ? "⌘" : "CTRL" }} + M
+                  </v-chip></v-list-item-action
+                >
+              </v-list-item>
+            </v-list>
+          </v-card>
+        </v-menu>
+
+        <v-btn text @click="editing ? (isOpen = false) : resetForm()">
           Cancel
         </v-btn>
       </v-card-actions>
@@ -456,6 +543,15 @@ export default {
     extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
     dobmenu: false,
     defaultFormatDate: "",
+    fields: [
+      { id: 1, name: "Company Title" },
+      { id: 2, name: "Primary Phone" },
+      { id: 3, name: "Secondary Phone" },
+      { id: 4, name: "Email" },
+      { id: 5, name: "Address" },
+      { id: 6, name: "Notes" },
+    ],
+    showField: {},
   }),
   mixins: [checkApp],
   computed: {
@@ -481,6 +577,9 @@ export default {
     document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
+    toggleField(fieldId) {
+      this.$set(this.showField, fieldId, !this.showField[fieldId]);
+    },
     saveKey(e) {
       if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
@@ -488,6 +587,9 @@ export default {
       } else if (e.key == "o" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.saveCustomerAndOrder();
+      } else if (e.key == "m" && (e.ctrlKey || e.metaKey) && this.isOpen) {
+        e.preventDefault();
+        //function here
       }
     },
     async deleteCustomer() {
@@ -694,5 +796,11 @@ nav::v-deep .v-navigation-drawer__append {
       border-radius: 0px !important;
     }
   }
+}
+.zip-field::v-deep .v-label {
+  overflow: inherit;
+}
+.save-menu::v-deep .v-list-item__action {
+  min-width: auto;
 }
 </style>

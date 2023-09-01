@@ -130,8 +130,7 @@ html {
 .v-card__text a:not(.v-tab):not(.v-btn),
 .v-data-table a:not(.v-btn) {
   text-decoration: none !important;
-  border-color: inherit !important;
-  transition: all 0.3s ease;
+  border-color: inherit;
   cursor: pointer;
 
   &.underline {
@@ -140,7 +139,6 @@ html {
 
   &:hover {
     border-bottom: 1px solid;
-
   }
 }
 
