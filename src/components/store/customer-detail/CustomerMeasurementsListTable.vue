@@ -48,6 +48,7 @@
           <!-- dialogue / modal for selecting garment-type -->
           <AddOrderMeasurementsModal
             @continue="openEMModal"
+            :loadingEMModalForAdd="loadingEMModalForAdd"
             :itemsForMeasurements="itemsForMeasurements"
             ref="addOrderMeasurements"
           />
@@ -67,14 +68,6 @@
         </v-card-text>
       </v-card>
     </v-card>
-    <v-overlay :value="loadingEMModal">
-      <v-progress-circular
-        indeterminate
-        color="white"
-        size="50"
-        width="3"
-      ></v-progress-circular>
-    </v-overlay>
   </div>
 </template>
 
@@ -124,6 +117,7 @@ export default {
       ],
       childFields: [],
       loadingEMModal: false,
+      loadingEMModalForAdd: false,
       linearLoading: 0,
       measurementTemplates: [],
       curSel: [],
@@ -240,8 +234,8 @@ export default {
       if (emFor === "item") {
         item[0].isLoading = true;
         await vm.getForm(item[0]);
-      } else {
-        vm.loadingEMModal = true;
+      } else if (!bLinked) {
+        vm.loadingEMModalForAdd = true;
       }
       let formIds = [];
       let childfieldsData = [];
@@ -387,7 +381,7 @@ export default {
           if (emFor === "item") {
             item[0].isLoading = false;
           } else {
-            vm.loadingEMModal = false;
+            vm.loadingEMModalForAdd = false;
           }
           if (!bLinked) {
             vm.$refs.addMeasurementsModal.open(true, manuIds[0]);
@@ -401,7 +395,7 @@ export default {
         if (emFor === "item") {
           item[0].isLoading = false;
         } else {
-          vm.loadingEMModal = false;
+          vm.loadingEMModalForAdd = false;
         }
         vm.$root.openSnackbar(obj);
       }
