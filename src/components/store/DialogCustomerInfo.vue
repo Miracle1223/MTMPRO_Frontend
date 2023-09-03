@@ -39,13 +39,13 @@
               selectable
               @click="toggleField(field.id)"
             >
-              <v-list-icon class="mr-3">
+              <v-list-item-icon class="mr-3">
                 <v-icon size="15">
                   {{
                     !fields[field.id - 1].isVisible ? "mdi-eye-off" : "mdi-eye"
                   }}
                 </v-icon>
-              </v-list-icon>
+              </v-list-item-icon>
               <v-list-item-title>
                 {{ field.name }}
               </v-list-item-title>
@@ -448,7 +448,7 @@
                   </v-chip></v-list-item-action-text
                 >
               </v-list-item>
-              <v-list-item selectable @click="toggleField(field.id)">
+              <v-list-item selectable @click="saveCustomerAndMeasurements">
                 <!-- <v-list-icon class="mr-3">
                     <v-icon size="15"> icon </v-icon>
                   </v-list-icon> -->
@@ -482,7 +482,7 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import { formInputRules } from "@/utils/utils";
 import CustomerDeletePromptModal from "@/components/store/CustomerDeletePromptModal";
 import {
@@ -588,6 +588,7 @@ export default {
     document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
+    ...mapActions(["setOpenMeasurement"]),
     async getUserOption() {
       const vm = this;
       try {
@@ -695,6 +696,7 @@ export default {
     async saveCustomer() {
       const vm = this;
       if (vm.$refs.form.validate()) {
+        await vm.saveCustomerFieldOption();
         vm.saving = true;
         const options = {
           headers: {
@@ -786,6 +788,41 @@ export default {
         }
       }
       vm.saving1 = false;
+    },
+    async saveCustomerAndMeasurements() {
+      const vm = this;
+      if (vm.$refs.form.validate()) {
+        await vm.saveCustomerFieldOption();
+        vm.saving = true;
+        const options = {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        };
+        vm.form.storeId = vm.storeId;
+
+        try {
+          const resp = await vm.$http.post("/customers", vm.form, options);
+          const obj = {
+            message: "Customer added",
+            color: "info",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$refs.form.reset();
+          vm.isOpen = false;
+          vm.setOpenMeasurement(true);
+          vm.$nextTick(() => {
+            vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      }
+      vm.saving = false;
     },
     updatePhoneType(val, item) {
       if (!val) {
