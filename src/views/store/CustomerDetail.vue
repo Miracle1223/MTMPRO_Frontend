@@ -631,8 +631,8 @@ export default {
         this.getCustomerWardobe();
       } else if (this.tab == "measurements") {
         await this.getCustomer();
+        await this.fetchGarmentType();
         this.getCustomerOrder();
-        this.fetchGarmentType();
         this.setCMLT();
       } else if (this.tab == "alterations") {
         await this.getCustomer();
@@ -663,6 +663,7 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
       fetchGarmentType: "customer/fetchGarmentType",
+      setOpenMeasurement: "setOpenMeasurement",
     }),
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
@@ -1136,8 +1137,9 @@ export default {
         this.putAssignee(getID[0].id);
       }
     },
-    "$route.params.id"() {
-      this.init();
+    async "$route.params.id"() {
+      await this.init();
+      this.setOpenMeasurement(true);
     },
   },
   filters,
