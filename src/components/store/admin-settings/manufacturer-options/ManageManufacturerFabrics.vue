@@ -14,24 +14,65 @@
         <v-col class="col-md-7">
           <v-card-text class="pt-6 pb-10">
             <v-switch
-              v-model="hasCMTFabrics"
-              inset
-              dense
-              label="CMT Fabrics"
-              hide-details
-              class="pt-0"
-              color="primary darken-1"
-            ></v-switch>
-            <v-switch
               v-model="hasManufacturerFabrics"
               inset
               dense
-              label="Manufacturer Supplied Fabrics"
               hide-details
               class="mt-3 pt-0"
               color="primary darken-1"
-            ></v-switch>
-            <div v-if="hasManufacturerFabrics" class="mt-5 ml-4">
+            >
+              <template v-slot:label>
+                <div>
+                  <div>Manufacturer Supplied Fabrics</div>
+                  <div class="explainer-text">
+                    {{ manu.name }} has their own line of fabrics that you
+                    choose from. This is common with large manufacturers and
+                    shirt makers.
+                  </div>
+                </div>
+              </template>
+            </v-switch>
+            <!-- new switch -->
+            <v-switch
+              inset
+              dense
+              hide-details
+              class="mt-3 pt-0"
+              color="primary darken-1"
+            >
+              <template v-slot:label>
+                <div>
+                  <div>Manufacturer Ordered Fabrics</div>
+                  <div class="explainer-text">
+                    {{ manu.name }} will order fabrics from other fabric
+                    suppliers on your behalf. Once this option is saved, you can
+                    provide the specific fabric suppliers in the settings below.
+                  </div>
+                </div>
+              </template></v-switch
+            >
+            <!-- CMT Switch -->
+            <v-switch
+              v-model="hasCMTFabrics"
+              inset
+              dense
+              hide-details
+              class="pt-0"
+              color="primary darken-1"
+            >
+              <template v-slot:label>
+                <div>
+                  <div>CMT Fabrics</div>
+                  <div class="explainer-text">
+                    You are required to place a separate fabric purchase order
+                    to have the required length of fabric shipped to the
+                    manufacturer.
+                  </div>
+                </div>
+              </template></v-switch
+            >
+
+            <!-- <div v-if="hasManufacturerFabrics" class="mt-5 ml-4">
               <v-radio-group
                 v-model="hasOwnFabric"
                 dense
@@ -89,7 +130,7 @@
                   </template>
                 </v-radio>
               </v-radio-group>
-            </div>
+            </div> -->
             <div class="mt-10">
               <v-btn depressed @click="saveSettings()">Save</v-btn>
             </div>
