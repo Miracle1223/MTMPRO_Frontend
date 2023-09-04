@@ -483,6 +483,7 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
+import _ from "lodash";
 import { formInputRules } from "@/utils/utils";
 import CustomerDeletePromptModal from "@/components/store/CustomerDeletePromptModal";
 import {
@@ -685,7 +686,7 @@ export default {
       const vm = this;
       if (cust) {
         vm.editing = true;
-        vm.form = cust;
+        vm.form = _.cloneDeep(cust);
       }
       this.isOpen = true;
     },
@@ -752,7 +753,7 @@ export default {
       const vm = this;
       const date = new Date().toISOString().substr(0, 10);
       const createdDate = vm.formatDate(date);
-      if (vm.$refs.form.validate() && !vm.editing) {
+      if (vm.$refs.form.validate()) {
         await vm.saveCustomerFieldOption();
         vm.saving1 = true;
         const options = {
@@ -763,28 +764,47 @@ export default {
         vm.form.storeId = vm.storeId;
         vm.form.storeUserId = vm.$auth.user.sub;
         vm.form.orderDate = createdDate;
-        try {
-          const resp = await vm.$http.post(
-            "/customers/create-customer-order",
-            vm.form,
-            options
-          );
-          const obj = {
-            message: "Customer added",
-            color: "info",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.$refs.form.reset();
-          vm.isOpen = false;
-
-          const order = resp.data;
-          vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+        if (vm.editing) {
+          try {
+            const resp = await vm.$http.post(
+              "/customers/update-customer-order",
+              vm.form,
+              options
+            );
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            const order = resp.data;
+            vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error",
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        } else {
+          try {
+            const resp = await vm.$http.post(
+              "/customers/create-customer-order",
+              vm.form,
+              options
+            );
+            const obj = {
+              message: "Customer added",
+              color: "info",
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            const order = resp.data;
+            vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error",
+            };
+            vm.$root.openSnackbar(obj);
+          }
         }
       }
       vm.saving1 = false;
@@ -800,26 +820,60 @@ export default {
           },
         };
         vm.form.storeId = vm.storeId;
-
-        try {
-          const resp = await vm.$http.post("/customers", vm.form, options);
-          const obj = {
-            message: "Customer added",
-            color: "info",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.$refs.form.reset();
-          vm.isOpen = false;
-          vm.setOpenMeasurement(true);
-          vm.$nextTick(() => {
-            vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
-          });
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+        if (vm.editing) {
+          try {
+            const resp = await vm.$http.put(
+              "/customers/" + vm.form.id,
+              vm.form,
+              options
+            );
+            const obj = {
+              message: "Customer updated",
+              color: "info",
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            if (vm.$route.name === "customer-detail") {
+              vm.setOpenMeasurement(true);
+              vm.$router.replace(`/customers/${resp.data.id}?tab=measurements`);
+            } else {
+              vm.setOpenMeasurement(true);
+              vm.$nextTick(() => {
+                vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
+              });
+            }
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error",
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        } else {
+          try {
+            const resp = await vm.$http.post("/customers", vm.form, options);
+            const obj = {
+              message: "Customer added",
+              color: "info",
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            if (vm.$route.name === "customer-detail") {
+              vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
+              vm.setOpenMeasurement(true);
+            } else {
+              vm.setOpenMeasurement(true);
+              vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
+            }
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error",
+            };
+            vm.$root.openSnackbar(obj);
+          }
         }
       }
       vm.saving = false;

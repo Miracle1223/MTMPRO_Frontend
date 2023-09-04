@@ -217,6 +217,14 @@ export default {
       }
     },
   },
+  watch: {
+    isOpenMeasurement() {
+      if (this.isOpenMeasurement) {
+        this.$refs.addOrderMeasurements.open();
+        this.setOpenMeasurement(false);
+      }
+    },
+  },
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload",

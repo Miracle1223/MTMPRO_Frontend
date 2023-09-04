@@ -511,6 +511,7 @@
     <DialogCustomerInfo
       ref="DialogCustomerInfo"
       @customerSaved="updateCustomer"
+      @measurement="tab = 'measurements'"
     />
   </div>
 </template>
@@ -612,24 +613,7 @@ export default {
     },
   },
   async created() {
-    await this.fetchStoreTags();
-    if (this.tab === "orders") {
-      this.getCustomerOrder();
-      this.getCustomer();
-    } else if (this.tab === "wardrobe") {
-      this.getCustomer();
-      this.getCustomerWardobe();
-    } else if (this.tab == "measurements") {
-      await this.getCustomer();
-      this.getCustomerOrder();
-      this.fetchGarmentType();
-      this.setCMLT();
-    } else if (this.tab == "alterations") {
-      await this.getCustomer();
-      await this.getAlterationData();
-    } else {
-      this.getCustomer();
-    }
+    await this.init();
     this.$root.$on("fetch-order", () => {
       this.getCustomerOrder();
     });
@@ -637,6 +621,26 @@ export default {
 
   methods: {
     openSupportSite,
+    async init() {
+      await this.fetchStoreTags();
+      if (this.tab === "orders") {
+        this.getCustomerOrder();
+        this.getCustomer();
+      } else if (this.tab === "wardrobe") {
+        this.getCustomer();
+        this.getCustomerWardobe();
+      } else if (this.tab == "measurements") {
+        await this.getCustomer();
+        this.getCustomerOrder();
+        this.fetchGarmentType();
+        this.setCMLT();
+      } else if (this.tab == "alterations") {
+        await this.getCustomer();
+        await this.getAlterationData();
+      } else {
+        this.getCustomer();
+      }
+    },
     UpdateAvatarURL(url) {
       const dynamicWidth =
         "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
@@ -1131,6 +1135,9 @@ export default {
         const getID = this.users.filter((i) => i.name === addedAssignee[0]);
         this.putAssignee(getID[0].id);
       }
+    },
+    "$route.params.id"() {
+      this.init();
     },
   },
   filters,
