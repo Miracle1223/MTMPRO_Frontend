@@ -255,7 +255,7 @@
     </v-container>
     <div>
       <!-- Tabs -->
-      <v-tabs ref="tabs" v-model="tab" class="horizontal">
+      <v-tabs ref="tabs" v-model="tab">
         <v-tab href="#orders" :ripple="false"> Orders </v-tab>
         <v-tab href="#measurements" :ripple="false"> Measurements </v-tab>
         <v-tab href="#alterations" v-if="isAltsEnabled" :ripple="false">
