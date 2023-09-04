@@ -492,6 +492,18 @@ export default {
           }
           return 0;
         });
+        vm.items.forEach((el) => {
+          el.manufacturer.sort((a, b) => {
+            const n1 = a.manufacturer.toLowerCase();
+            const n2 = b.manufacturer.toLowerCase();
+            if (n1 < n2) {
+              return -1;
+            } else if (n1 > n2) {
+              return 1;
+            }
+            return 0;
+          });
+        });
       } catch (error) {
         console.log(error);
         const obj = {

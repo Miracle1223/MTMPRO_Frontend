@@ -124,10 +124,17 @@ export default {
       isDisplayPostureField: true,
     };
   },
+  mounted() {
+    if (this.isOpenMeasurement) {
+      this.$refs.addOrderMeasurements.open();
+      this.setOpenMeasurement(false);
+    }
+  },
   computed: {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
+      isOpenMeasurement: "isOpenMeasurement",
     }),
     customerFullName() {
       if (!this.ongoingCustomer) {
@@ -213,6 +220,7 @@ export default {
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload",
+      setOpenMeasurement: "setOpenMeasurement",
     }),
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
