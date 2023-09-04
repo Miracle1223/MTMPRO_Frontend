@@ -17,7 +17,10 @@ const filterSectionFields = function (arr, isMeasurement = false) {
     if (isMeasurement) {
       for (let i = index + 1; i < arr.length; i++) {
         const field = arr[i];
-        if (field.toShow && field.inputType != "SECTION") {
+        if (field.inputType == "SECTION") {
+          break;
+        }
+        if (field.toShow) {
           return true;
         }
       }
