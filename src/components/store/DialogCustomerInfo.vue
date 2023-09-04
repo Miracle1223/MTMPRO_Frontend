@@ -359,10 +359,10 @@
             loading = false;
             $refs.deletecustomer.open(form);
           "
-          :class="{ 'mt-6': showField[6] }"
+          :class="{ 'mt-6': fields[5].isVisible }"
         >
-          <v-icon left>mdi-trash-can-outline</v-icon>
-          Delete Client (Admin)
+          <v-icon left size="17">mdi-trash-can-outline</v-icon>
+          Delete Customer (Admin)
         </v-btn>
       </v-card-text>
       <v-card-actions>
@@ -646,7 +646,7 @@ export default {
         this.saveCustomerAndOrder();
       } else if (e.key == "m" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
-        //function here
+        this.saveCustomerAndMeasurements();
       }
     },
     async deleteCustomer() {
