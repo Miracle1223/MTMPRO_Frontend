@@ -188,10 +188,11 @@ $divider: #f1f1f1;
     }
 
     &.missing-field-background {
-      background: #faf5f5;
+      background: #fff; //faf5f5
 
-      &.active-form-item,
-      &:hover {
+      &.active-form-item //&:hover
+
+        {
         background: #f7eeee;
       }
 
