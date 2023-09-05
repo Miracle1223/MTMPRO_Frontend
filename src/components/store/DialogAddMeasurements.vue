@@ -218,7 +218,7 @@ export default {
   },
   data() {
     return {
-      isOpen: true,
+      isOpen: false,
       isLoading: true,
       selectedSequence: [],
       disableBtn: false,
