@@ -286,7 +286,7 @@ export default {
         targetHeightUnit,
         hasCMTFabrics,
         hasManufacturerFabrics,
-        hasOwnFabric,
+        hasManufacturerOrderedFabrics,
         fabricFieldOption,
       } = await this.getManufacturerPrefix(item.id);
       const manufacturerFabrics = await this.getManufacturerFabrics(item.id);
@@ -300,7 +300,7 @@ export default {
       item.targetHeightUnit = targetHeightUnit;
       item.hasCMTFabrics = hasCMTFabrics;
       item.hasManufacturerFabrics = hasManufacturerFabrics;
-      item.hasOwnFabric = hasOwnFabric;
+      item.hasManufacturerOrderedFabrics = hasManufacturerOrderedFabrics;
       item.fabricFieldOption = fabricFieldOption;
       item.manufacturerFabrics = manufacturerFabrics;
       this.$emit("manage-manu", item);

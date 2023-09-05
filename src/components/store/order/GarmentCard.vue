@@ -1433,12 +1433,15 @@ export default {
     });
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
     if (this.garment.hasCMTFabrics) {
-      if (!this.garment.hasManufacturerFabrics) {
+      if (
+        !this.garment.hasManufacturerFabrics &&
+        !this.garment.hasManufacturerOrderedFabrics
+      ) {
         this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
           (el) => !el.isStockFabric
         );
       } else {
-        if (this.garment.hasOwnFabric == 2) {
+        if (this.garment.hasManufacturerOrderedFabrics) {
           let fabricSources = this.fabricSourcesForGarment.filter(
             (el) => !el.isStockFabric
           );
@@ -1457,10 +1460,7 @@ export default {
         }
       }
     } else {
-      if (
-        this.garment.hasManufacturerFabrics &&
-        this.garment.hasOwnFabric == 2
-      ) {
+      if (this.garment.hasManufacturerOrderedFabrics) {
         let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
         manuFabricSources = manuFabricSources.filter(
           (el) => el.manu.id == this.garment.form.manufacturer.id
@@ -1815,7 +1815,7 @@ export default {
     hasSupplier() {
       if (
         this.garment.hasCMTFabrics ||
-        (this.garment.hasManufacturerFabrics && this.garment.hasOwnFabric == 2)
+        this.garment.hasManufacturerOrderedFabrics
       ) {
         return true;
       }

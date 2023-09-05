@@ -47,10 +47,9 @@
           v-else-if="
             item.name === 'source' &&
             item.selectedItem &&
-            garment.hasManufacturerFabrics &&
             ((garment.isStockFabric && !isSecond) ||
               (garment.isStockFabric2 && isSecond)) &&
-            garment.hasOwnFabric == 2
+            garment.hasManufacturerOrderedFabrics
           "
         >
           <div>
@@ -160,8 +159,7 @@ export default {
         // }
         if (
           !this.garment.hasCMTFabrics &&
-          (!this.garment.hasManufacturerFabrics ||
-            this.garment.hasOwnFabric == 1)
+          !this.garment.hasManufacturerOrderedFabrics
         ) {
           items = items.filter((el) => {
             return !(
@@ -171,20 +169,18 @@ export default {
             );
           });
         } else if (this.garment.hasManufacturerFabrics) {
-          if (this.garment.hasOwnFabric == 1) {
-            const sourceField = items.find(
-              (el) =>
-                el.type === "BOOKEND_DESIGN_TOP" &&
-                el.name == "source" &&
-                el.header.includes("fabric")
-            );
-            if (
-              sourceField &&
-              ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
-                (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
-            ) {
-              sourceField.selectedItem = "Manufacturer";
-            }
+          const sourceField = items.find(
+            (el) =>
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "source" &&
+              el.header.includes("fabric")
+          );
+          if (
+            sourceField &&
+            ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
+              (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
+          ) {
+            sourceField.selectedItem = "Manufacturer";
           }
         }
         if (!this.hasCollectionField) {

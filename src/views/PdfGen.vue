@@ -183,9 +183,8 @@
                   v-if="
                     f.name === 'source' &&
                     f.value &&
-                    garment.hasManufacturerFabrics &&
                     garment.isStockFabric &&
-                    garment.hasOwnFabric == 2
+                    garment.hasManufacturerOrderedFabrics
                   "
                   class="field-value"
                 >
@@ -238,9 +237,8 @@
                   v-if="
                     f.name === 'source' &&
                     f.value &&
-                    garment.hasManufacturerFabrics &&
                     garment.isStockFabric2 &&
-                    garment.hasOwnFabric == 2
+                    garment.hasManufacturerOrderedFabrics
                   "
                   class="field-value"
                 >
@@ -2196,8 +2194,7 @@ export default {
         // }
         if (
           !this.garment.hasCMTFabrics &&
-          (!this.garment.hasManufacturerFabrics ||
-            this.garment.hasOwnFabric == 1)
+          !this.garment.hasManufacturerFabrics
         ) {
           newData = newData.filter((el) => {
             return !(
@@ -2207,21 +2204,19 @@ export default {
             );
           });
         } else if (this.garment.hasManufacturerFabrics) {
-          if (this.garment.hasOwnFabric == 1) {
-            const sourceField = newData.find(
-              (el) =>
-                el.type === "BOOKEND_DESIGN_TOP" &&
-                el.name == "source" &&
-                el.header.includes("fabric")
-            );
-            if (
-              sourceField &&
-              ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
-                (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
-            ) {
-              sourceField.selectedItem = "Manufacturer";
-              sourceField.value = "Manufacturer";
-            }
+          const sourceField = newData.find(
+            (el) =>
+              el.type === "BOOKEND_DESIGN_TOP" &&
+              el.name == "source" &&
+              el.header.includes("fabric")
+          );
+          if (
+            sourceField &&
+            ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
+              (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
+          ) {
+            sourceField.selectedItem = "Manufacturer";
+            sourceField.value = "Manufacturer";
           }
         }
         if (!this.hasCollectionField) {
