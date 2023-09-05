@@ -42,7 +42,7 @@
               <v-list-item-icon class="mr-3">
                 <v-icon size="15">
                   {{
-                    !fields[field.id - 1].isVisible ? "mdi-eye-off" : "mdi-eye"
+                    fields[field.id - 1].isVisible ? "mdi-eye-off" : "mdi-eye"
                   }}
                 </v-icon>
               </v-list-item-icon>
@@ -551,7 +551,7 @@ export default {
     dobmenu: false,
     defaultFormatDate: "",
     fields: [
-      { id: 1, name: "Company Title", isVisible: true },
+      { id: 1, name: "Title Company", isVisible: true },
       { id: 2, name: "Primary Phone", isVisible: true },
       { id: 3, name: "Secondary Phone", isVisible: true },
       { id: 4, name: "Email", isVisible: true },
@@ -666,7 +666,7 @@ export default {
         }
 
         const obj = {
-          message: `Client deleted`,
+          message: `Customer deleted`,
           color: "success",
         };
         vm.$root.openSnackbar(obj);
