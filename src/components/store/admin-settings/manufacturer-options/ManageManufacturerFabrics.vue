@@ -306,7 +306,8 @@
                       v-if="
                         fabLengthRequired &&
                         hasCMTFabrics &&
-                        hasManufacturerFabrics
+                        (hasManufacturerFabrics ||
+                          hasManufacturerOrderedFabrics)
                       "
                     >
                       <v-radio-group

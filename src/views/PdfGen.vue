@@ -182,7 +182,8 @@
                 <v-list-item-content
                   v-if="
                     f.name === 'source' &&
-                    f.value &&
+                    f.value !== 'Manufacturer' &&
+                    f.value !== 'In-Stock' &&
                     garment.isStockFabric &&
                     garment.hasManufacturerOrderedFabrics
                   "
@@ -2194,6 +2195,7 @@ export default {
         // }
         if (
           !this.garment.hasCMTFabrics &&
+          !this.garment.hasManufacturerOrderedFabrics &&
           !this.garment.hasManufacturerFabrics
         ) {
           newData = newData.filter((el) => {
@@ -2203,21 +2205,24 @@ export default {
               el.header.includes("fabric")
             );
           });
-        } else if (this.garment.hasManufacturerFabrics) {
-          const sourceField = newData.find(
-            (el) =>
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "source" &&
-              el.header.includes("fabric")
-          );
-          if (
-            sourceField &&
-            ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
-              (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
-          ) {
-            sourceField.selectedItem = "Manufacturer";
-            sourceField.value = "Manufacturer";
-          }
+        }
+        debugger;
+        // check if in-stock fabric
+        const sourceField = newData.find(
+          (el) =>
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name == "source" &&
+            el.header.includes("fabric")
+        );
+        if (
+          sourceField &&
+          (sourceField.value === "In-Stock" ||
+            sourceField.selectedItem === "In-Stock") &&
+          ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
+            (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
+        ) {
+          sourceField.selectedItem = "Manufacturer";
+          sourceField.value = "Manufacturer";
         }
         if (!this.hasCollectionField) {
           newData = newData.filter((el) => {
