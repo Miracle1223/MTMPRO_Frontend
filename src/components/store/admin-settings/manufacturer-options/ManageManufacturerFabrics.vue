@@ -34,6 +34,7 @@
             </v-switch>
             <!-- new switch -->
             <v-switch
+              v-model="hasManufacturerOrderedFabrics"
               inset
               dense
               hide-details
@@ -71,66 +72,6 @@
                 </div>
               </template></v-switch
             >
-
-            <!-- <div v-if="hasManufacturerFabrics" class="mt-5 ml-4">
-              <v-radio-group
-                v-model="hasOwnFabric"
-                dense
-                hide-details
-                class="pt-0 mt-2"
-              >
-                <v-radio :value="1" color="primary" class="mb-2">
-                  <template v-slot:label>
-                    <div>
-                      {{ manu.name }} has their own fabric line
-                      <v-tooltip bottom max-width="250">
-                        <template v-slot:activator="{ on }">
-                          <v-icon
-                            v-on="on"
-                            class="ml-1"
-                            size="15"
-                            color="grey"
-                            style="margin-top: -1px"
-                            >mdi-information-outline</v-icon
-                          >
-                        </template>
-                        <span
-                          >The manufacturer provides its own swatch books and
-                          fabric numbers. Commonly seen with shirt
-                          manufacturers.</span
-                        >
-                      </v-tooltip>
-                    </div>
-                  </template>
-                </v-radio>
-                <v-radio :value="2" color="primary">
-                  <template v-slot:label>
-                    <div>
-                      {{ manu.name }} orders fabrics for me from other suppliers
-                      <v-tooltip bottom max-width="250">
-                        <template v-slot:activator="{ on }">
-                          <v-icon
-                            v-on="on"
-                            class="ml-1"
-                            size="15"
-                            color="grey"
-                            style="margin-top: -1px"
-                            >mdi-information-outline</v-icon
-                          >
-                        </template>
-                        <span>
-                          The manufacturer will order the fabric for you from
-                          specific fabric suppliers, so you do not need to
-                          generate a purchase order. You can select fabrics
-                          directly from the fabric suppliers' swatch books
-                          (e.g., Gladson).
-                        </span>
-                      </v-tooltip>
-                    </div>
-                  </template>
-                </v-radio>
-              </v-radio-group>
-            </div> -->
             <div class="mt-10">
               <v-btn depressed @click="saveSettings()">Save</v-btn>
             </div>
@@ -365,7 +306,8 @@
                       v-if="
                         fabLengthRequired &&
                         hasCMTFabrics &&
-                        hasManufacturerFabrics
+                        (hasManufacturerFabrics ||
+                          hasManufacturerOrderedFabrics)
                       "
                     >
                       <v-radio-group
@@ -424,7 +366,7 @@ export default {
     return {
       hasCMTFabrics: true,
       hasManufacturerFabrics: true,
-      hasOwnFabric: 1,
+      hasManufacturerOrderedFabrics: true,
       showFabricSourceList: false,
       fabSupplier: true,
       fabSupplierRequired: false,
@@ -447,12 +389,9 @@ export default {
   mounted() {
     this.hasCMTFabrics = this.manu.hasCMTFabrics;
     this.hasManufacturerFabrics = this.manu.hasManufacturerFabrics;
-    if (!this.hasManufacturerFabrics) {
-      this.hasOwnFabric = 1;
-    } else {
-      this.hasOwnFabric = this.manu.hasOwnFabric;
-    }
-    this.showFabricSourceList = this.hasOwnFabric == 2;
+    this.hasManufacturerOrderedFabrics =
+      this.manu.hasManufacturerOrderedFabrics;
+    this.showFabricSourceList = this.hasManufacturerOrderedFabrics;
     try {
       const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
       this.fabSupplier = fabricFieldOption.fabSupplier;
@@ -478,10 +417,7 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     hasSupplier() {
-      if (
-        this.hasCMTFabrics ||
-        (this.hasManufacturerFabrics && this.hasOwnFabric == 2)
-      ) {
+      if (this.hasCMTFabrics || this.hasManufacturerOrderedFabrics) {
         return true;
       }
       return false;
@@ -490,11 +426,6 @@ export default {
   watch: {
     hasSupplier() {
       this.fabSupplier = this.hasSupplier;
-    },
-    hasManufacturerFabrics() {
-      if (!this.hasManufacturerFabrics) {
-        this.hasOwnFabric = 1;
-      }
     },
   },
   methods: {
@@ -505,7 +436,7 @@ export default {
           storeId: vm.storeId,
           hasCMTFabrics: vm.hasCMTFabrics,
           hasManufacturerFabrics: vm.hasManufacturerFabrics,
-          hasOwnFabric: vm.hasManufacturerFabrics ? vm.hasOwnFabric : 1,
+          hasManufacturerOrderedFabrics: vm.hasManufacturerOrderedFabrics,
           fabricFieldOption: JSON.stringify({
             fabSupplier: vm.fabSupplier,
             fabSupplierRequired: vm.fabSupplierRequired,
@@ -526,11 +457,7 @@ export default {
           "/manufacturers/fabric-option/" + vm.manu.id,
           payload
         );
-        if (vm.hasOwnFabric == 2) {
-          vm.showFabricSourceList = true;
-        } else {
-          vm.showFabricSourceList = false;
-        }
+        vm.showFabricSourceList = vm.hasManufacturerOrderedFabrics;
 
         const obj = {
           message: "Fabric option updated",

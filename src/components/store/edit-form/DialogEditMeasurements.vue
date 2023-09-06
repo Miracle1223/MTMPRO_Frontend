@@ -201,7 +201,10 @@
                   small
                   :outlined="checkForm"
                   :color="checkForm ? 'primary' : ''"
-                  @click="checkForm = !checkForm"
+                  @click="
+                    checkForm = !checkForm;
+                    checkFormChanged = true;
+                  "
                   v-on="on"
                 >
                   <!-- Completion Icon -->
@@ -1107,6 +1110,7 @@ export default {
   data() {
     return {
       checkForm: false,
+      checkFormChanged: false,
       requiredShake: false,
       isOpen: false,
       item: 0,
@@ -1463,10 +1467,14 @@ export default {
             });
           } else {
             el.form.forEach((field) => {
-              field.toShow = true;
+              if (vm.checkFormChanged || !vm.checkForm) {
+                field.toShow = true;
+              }
               if (field.inputType === "MULTI_SELECT") {
                 if (vm.checkForm && field.selected.length > 0) {
-                  field.toShow = false;
+                  if (vm.checkFormChanged) {
+                    field.toShow = false;
+                  }
                 }
               } else if (
                 vm.checkForm &&
@@ -1476,7 +1484,9 @@ export default {
                   field.inputType != "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
-                field.toShow = false;
+                if (vm.checkFormChanged) {
+                  field.toShow = false;
+                }
               }
               // if (field.toShow) {
               //   sectionContainsRequiredFields = true;
@@ -1545,6 +1555,7 @@ export default {
         //   });
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return measurementData;
       } else {
         return [];

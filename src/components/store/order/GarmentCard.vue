@@ -1432,46 +1432,40 @@ export default {
       return true;
     });
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
-    if (this.garment.hasCMTFabrics) {
-      if (!this.garment.hasManufacturerFabrics) {
-        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-          (el) => !el.isStockFabric
-        );
-      } else {
-        if (this.garment.hasOwnFabric == 2) {
-          let fabricSources = this.fabricSourcesForGarment.filter(
-            (el) => !el.isStockFabric
-          );
-          let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-          manuFabricSources = manuFabricSources.filter(
-            (el) => el.manu.id == this.garment.form.manufacturer.id
-          );
-          manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-          for (let mfs of manuFabricSources) {
-            mfs.isStockFabric = true;
-          }
-          fabricSources = [...manuFabricSources, ...fabricSources];
-          this.fabricSourcesForGarment = fabricSources;
-        } else {
-          this.updateInStockFabricName();
-        }
-      }
+    if (!this.garment.hasManufacturerFabrics) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
     } else {
-      if (
-        this.garment.hasManufacturerFabrics &&
-        this.garment.hasOwnFabric == 2
-      ) {
-        let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-        manuFabricSources = manuFabricSources.filter(
-          (el) => el.manu.id == this.garment.form.manufacturer.id
-        );
-        manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-        for (let mfs of manuFabricSources) {
-          mfs.isStockFabric = true;
-        }
-        this.fabricSourcesForGarment = manuFabricSources;
-      }
+      this.updateInStockFabricName();
     }
+    if (!this.garment.hasCMTFabrics) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric
+      );
+    }
+    if (this.garment.hasManufacturerOrderedFabrics) {
+      let stockFabricSources = this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric
+      );
+      let nonStockFabricSources = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
+      let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+      manuFabricSources = manuFabricSources.filter(
+        (el) => el.manu.id == this.garment.form.manufacturer.id
+      );
+      manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
+      for (let mfs of manuFabricSources) {
+        mfs.isStockFabric = 2;
+      }
+      this.fabricSourcesForGarment = [
+        ...stockFabricSources,
+        ...manuFabricSources,
+        ...nonStockFabricSources,
+      ];
+    }
+
     this.fetchFabricSourceInfo();
   },
   computed: {
@@ -1767,8 +1761,9 @@ export default {
       }
       const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
       if (
-        this.garment.hasManufacturerFabrics &&
         this.garment.hasCMTFabrics &&
+        (this.garment.hasManufacturerFabrics ||
+          this.garment.hasManufacturerOrderedFabrics) &&
         fabLengthRequiredType == 0
       ) {
         const fs = this.fabricSourcesForGarment.find(
@@ -1796,8 +1791,9 @@ export default {
       }
       const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
       if (
-        this.garment.hasManufacturerFabrics &&
         this.garment.hasCMTFabrics &&
+        (this.garment.hasManufacturerFabrics ||
+          this.garment.hasManufacturerOrderedFabrics) &&
         fabLengthRequiredType == 0
       ) {
         const fs = this.fabricSourcesForGarment.find(
@@ -1815,7 +1811,7 @@ export default {
     hasSupplier() {
       if (
         this.garment.hasCMTFabrics ||
-        (this.garment.hasManufacturerFabrics && this.garment.hasOwnFabric == 2)
+        this.garment.hasManufacturerOrderedFabrics
       ) {
         return true;
       }
@@ -3296,7 +3292,7 @@ export default {
         return false;
       }
       const fs = this.fabricSourcesForGarment[index + 1];
-      return fs && !fs.isStockFabric;
+      return fs && fs.isStockFabric != item.isStockFabric;
     },
   },
   filters,

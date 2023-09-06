@@ -5,25 +5,49 @@
       :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8 mt-n2'"
     >
       <v-list-item-group v-model="index" :multiple="false" class="options">
-        <div v-for="(op, i) in fabricSourcesForGarment" :key="'item' + i">
-          <v-card-subtitle
-            v-if="i == 0 && op.isStockFabric"
-            class="caps pl-8 pt-2 pb-2"
-          >
-            Manufacturer
+        <div v-for="(op, i) in stockFabricSources" :key="'stock' + i">
+          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
+            Mfr Supplied
           </v-card-subtitle>
-          <v-card-subtitle v-else-if="i == 0" class="caps pl-8 pt-2 pb-2">
-            CMT
-          </v-card-subtitle>
-          <v-card-subtitle
-            v-if="
-              i &&
-              fabricSourcesForGarment[i - 1].isStockFabric &&
-              !op.isStockFabric
-            "
-            class="caps pl-8 mt-5 pb-2"
+          <v-list-item
+            @click="select(i)"
+            tabindex="-1"
+            class="pl-8 d-flex align-center"
+            v-ripple="{ class: `primary--text`, center: true }"
           >
-            CMT
+            <template v-slot:default="{ active }">
+              <v-list-item-action>
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+              <v-list-item-content>
+                <div>{{ op.name }}</div>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
+        </div>
+        <div v-for="(op, i) in manuFabricSources" :key="'manu' + i">
+          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
+            Mfr Ordered
+          </v-card-subtitle>
+          <v-list-item
+            @click="select(i)"
+            tabindex="-1"
+            class="pl-8 d-flex align-center"
+            v-ripple="{ class: `primary--text`, center: true }"
+          >
+            <template v-slot:default="{ active }">
+              <v-list-item-action>
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+              <v-list-item-content>
+                <div>{{ op.name }}</div>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
+        </div>
+        <div v-for="(op, i) in nonStockFabricSources" :key="'non-stock' + i">
+          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
+            Mfr Ordered
           </v-card-subtitle>
           <v-list-item
             @click="select(i)"
@@ -97,6 +121,19 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    stockFabricSources() {
+      return this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric === true
+      );
+    },
+    manuFabricSources() {
+      return this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric === 2
+      );
+    },
+    nonStockFabricSources() {
+      return this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
+    },
   },
   async mounted() {
     await this.fetchSelectedFabricSources();
@@ -104,48 +141,40 @@ export default {
     this.fabricSourceId = this.item.selected;
     this.initialVal = this.item.selected;
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
-    if (this.garment.hasCMTFabrics) {
-      if (!this.garment.hasManufacturerFabrics) {
-        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-          (el) => !el.isStockFabric
-        );
-      } else {
-        if (this.garment.hasOwnFabric == 2) {
-          let fabricSources = this.fabricSourcesForGarment.filter(
-            (el) => !el.isStockFabric
-          );
-          let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-          manuFabricSources = manuFabricSources.filter(
-            (el) => el.manu.id == this.garment.form.manufacturer.id
-          );
-          manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-          for (let mfs of manuFabricSources) {
-            mfs.isStockFabric = true;
-          }
-          const fsIds = manuFabricSources.map((el) => el.id);
-          fabricSources = fabricSources.filter((el) => !fsIds.includes(el.id));
-          fabricSources = [...manuFabricSources, ...fabricSources];
-          this.fabricSourcesForGarment = fabricSources;
-        } else {
-          this.updateInStockFabricName();
-        }
-      }
+    if (!this.garment.hasManufacturerFabrics) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
     } else {
-      if (
-        this.garment.hasManufacturerFabrics &&
-        this.garment.hasOwnFabric == 2
-      ) {
-        let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-        manuFabricSources = manuFabricSources.filter(
-          (el) => el.manu.id == this.garment.form.manufacturer.id
-        );
-        manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-        for (let mfs of manuFabricSources) {
-          mfs.isStockFabric = true;
-        }
-        this.fabricSourcesForGarment = manuFabricSources;
-      }
+      this.updateInStockFabricName();
     }
+    if (!this.garment.hasCMTFabrics) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric
+      );
+    }
+    if (this.garment.hasManufacturerOrderedFabrics) {
+      let stockFabricSources = this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric
+      );
+      let nonStockFabricSources = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
+      let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+      manuFabricSources = manuFabricSources.filter(
+        (el) => el.manu.id == this.garment.form.manufacturer.id
+      );
+      manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
+      for (let mfs of manuFabricSources) {
+        mfs.isStockFabric = 2;
+      }
+      this.fabricSourcesForGarment = [
+        ...stockFabricSources,
+        ...manuFabricSources,
+        ...nonStockFabricSources,
+      ];
+    }
+
     this.index = this.fabricSourcesForGarment.findIndex(
       (fs) => fs.id == this.fabricSourceId
     );
