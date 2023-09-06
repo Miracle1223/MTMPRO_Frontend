@@ -205,7 +205,10 @@
                   small
                   :outlined="checkForm"
                   :color="checkForm ? 'primary' : ''"
-                  @click="checkForm = !checkForm"
+                  @click="
+                    checkForm = !checkForm;
+                    checkFormChanged = true;
+                  "
                   v-on="on"
                 >
                   <!-- Completion Icon -->
@@ -921,6 +924,7 @@ export default {
   data() {
     return {
       checkForm: false,
+      checkFormChanged: false,
       requiredShake: false,
       isOpen: false,
       item: null,
@@ -1062,7 +1066,7 @@ export default {
         if (
           vm.garment &&
           !vm.garment.hasCMTFabrics &&
-          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
+          !vm.garment.hasManufacturerOrderedFabrics
         ) {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
@@ -1118,6 +1122,9 @@ export default {
           });
         } else {
           singleGarmentFields.forEach((field) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             field.toShow = true;
           });
         }
@@ -1145,7 +1152,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1291,6 +1300,7 @@ export default {
         //   }
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return aoutput;
       } else if (
         (vm.garment &&
@@ -1314,7 +1324,7 @@ export default {
         if (
           vm.garment &&
           !vm.garment.hasCMTFabrics &&
-          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
+          !vm.garment.hasManufacturerOrderedFabrics
         ) {
           filteredBT = filteredBT.filter((el) => {
             return !(
@@ -1378,6 +1388,9 @@ export default {
           });
         } else {
           filteredBT.forEach((el) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             el.toShow = true;
           });
         }
@@ -1397,7 +1410,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1434,6 +1449,9 @@ export default {
             });
           } else {
             val.forEach((fel) => {
+              if (!vm.checkFormChanged && vm.checkForm) {
+                return;
+              }
               fel.toShow = true;
             });
           }
@@ -1454,7 +1472,9 @@ export default {
               ) {
                 field.toShow = true;
               } else {
-                field.toShow = false;
+                if (vm.checkFormChanged) {
+                  field.toShow = false;
+                }
               }
             });
           }
@@ -1532,11 +1552,14 @@ export default {
           });
         } else {
           filteredBB.forEach((el) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             el.toShow = true;
           });
         }
         if (vm.checkForm) {
-          filteredBB = filteredBB.filter((field) => {
+          filteredBB.forEach((field) => {
             if (!field.toShow) {
               return false;
             }
@@ -1551,7 +1574,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1613,8 +1638,10 @@ export default {
         //   }
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return aoutput;
       } else {
+        vm.checkFormChanged = false;
         return [];
       }
     },
@@ -1834,6 +1861,7 @@ export default {
         this.item = 0;
         this.searchFields = "";
         this.checkForm = false;
+        this.checkFormChanged = false;
         if (this.$refs.scrollbox) {
           this.$refs.scrollbox.scrollTop = 0;
         }
@@ -3125,7 +3153,8 @@ export default {
             if (
               this.garment &&
               this.garment.hasCMTFabrics &&
-              this.garment.hasManufacturerFabrics &&
+              (this.garment.hasManufacturerFabrics ||
+                this.garment.hasManufacturerOrderedFabrics) &&
               fabLengthRequiredType == 0
             ) {
               if (fabricSourceField && fabricSourceField.selected) {
