@@ -126,11 +126,11 @@
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
-            <v-list-item class="px-2" :to="'/help/1'" link>
+            <v-list-item class="px-2" :to="'/help'" link>
               <v-list-item-icon class="mr-1">
                 <v-icon size="17" color="grey">mdi-school</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>How-to Guides</v-list-item-title>
+              <v-list-item-title>Tutorials</v-list-item-title>
             </v-list-item>
 
             <v-list-item
