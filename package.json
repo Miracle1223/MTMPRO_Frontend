@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "export NODE_OPTIONS=--openssl-legacy-provider && vue-cli-service serve --host 127.0.0.1",
+    "serve": "NODE_OPTIONS=--openssl-legacy-provider vue-cli-service serve --host 127.0.0.1",
     "serve:win": "set NODE_OPTIONS=--openssl-legacy-provider && vue-cli-service serve --host 127.0.0.1",
     "build": "vue-cli-service build",
     "test:unit": "vue-cli-service test:unit",
