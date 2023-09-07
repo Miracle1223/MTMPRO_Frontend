@@ -1,5 +1,5 @@
 <template>
-  <v-card flat max-width="420" min-width="420" width="420" class="mb-0">
+  <v-card flat :width="pinnedOrders.length ? '420' : '328'" class="mb-0">
     <v-list dense class="my-0">
       <draggable
         v-if="pinnedOrders.length"
@@ -63,12 +63,17 @@
           </v-list-item>
         </transition-group>
       </draggable>
-      <v-card-text v-else
-        >No pinned orders.
-        <router-link to="/help/53" class="underline"
-          >Learn more about pins</router-link
-        ></v-card-text
-      >
+      <v-card-text v-else class="py-6 text-center">
+        <div>
+          <img src="/pin2.png" style="width: 80px; height: auto" />
+        </div>
+        <div class="mt-2">
+          No pinned orders.
+          <router-link to="/help/53" class="underline"
+            >Learn more about pins</router-link
+          >
+        </div>
+      </v-card-text>
     </v-list>
   </v-card>
 </template>

@@ -185,6 +185,13 @@ a.back-link {
   }
 }
 
+// disabled v-list-item font color
+.theme--light.v-list-item--disabled {
+  color: rgba(0, 0, 0, 0.33);
+}
+
+// ELEMENTS
+
 //fullscreen card
 .v-dialog--fullscreen>.v-card {
   border-radius: 0 !important;

@@ -494,8 +494,8 @@
                 elevation="1"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
-                <v-icon size="18" left>mdi-send-variant-outline</v-icon>
-                Send to Production
+                <v-icon size="18" left>mdi-send-check-outline</v-icon>
+                Check and Submit
               </v-btn>
             </div>
           </v-card-text>
