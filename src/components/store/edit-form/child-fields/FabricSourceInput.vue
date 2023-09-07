@@ -47,7 +47,7 @@
         </div>
         <div v-for="(op, i) in nonStockFabricSources" :key="'non-stock' + i">
           <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
-            Mfr Ordered
+            CMT Order Required
           </v-card-subtitle>
           <v-list-item
             @click="select(i)"
