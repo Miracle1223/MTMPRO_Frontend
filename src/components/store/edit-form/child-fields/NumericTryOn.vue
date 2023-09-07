@@ -148,7 +148,7 @@
 
     <v-card
       flat
-      :disabled="isIncrease == -1"
+      :disabled="isIncrease == -1 && !bTemplate"
       :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''"
     >
       <Keypad

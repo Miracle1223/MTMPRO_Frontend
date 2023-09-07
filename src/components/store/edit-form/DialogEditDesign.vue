@@ -406,14 +406,13 @@
                     <v-list-item
                       class="d-block"
                       :class="[
-                        cfsubitem.tid === item
-                          ? 'active-form-item'
-                          : (!cfsubitem.selected ||
-                              (Array.isArray(cfsubitem.selected) &&
-                                !cfsubitem.selected.length)) &&
-                            cfsubitem.required &&
-                            cfsubitem.selected !== 0 &&
-                            checkForm == true
+                        cfsubitem.tid === item ? 'active-form-item' : '',
+                        (!cfsubitem.selected ||
+                          (Array.isArray(cfsubitem.selected) &&
+                            !cfsubitem.selected.length)) &&
+                        cfsubitem.required &&
+                        cfsubitem.selected !== 0 &&
+                        checkForm == true
                           ? 'missing-field-background'
                           : '',
                         $vuetify.breakpoint.xsOnly && !isIos
@@ -432,7 +431,6 @@
                       ]"
                       @click="selectedItem(cfsubitem)"
                       :key="cfsubitem.id + cfsubitem.name"
-                      v-ripple="{ class: `primary--text` }"
                       :disabled="
                         cfsubitem.inputType == 'SECTION' ||
                         cfsubitem.inputType == 'FIXED_VALUE' ||
@@ -443,7 +441,9 @@
                           ? 'background: #f9f9f9'
                           : ''
                       "
+                      :ripple="false"
                     >
+                      <!-- v-ripple="{ class: `primary--text` }" -->
                       <div
                         class="scroll-target"
                         :ref="'scroll-to-' + cfsubitem.tid"
@@ -451,6 +451,19 @@
 
                       <!-- field content -->
                       <div class="d-flex">
+                        <v-slide-x-transition>
+                          <div
+                            v-if="
+                              (!cfsubitem.selected ||
+                                (Array.isArray(cfsubitem.selected) &&
+                                  !cfsubitem.selected.length)) &&
+                              cfsubitem.required &&
+                              cfsubitem.selected !== 0 &&
+                              checkForm == true
+                            "
+                            class="check-error-block"
+                          ></div>
+                        </v-slide-x-transition>
                         <v-list-item-content class="align-self-start">
                           <div
                             class="text-capitalize label d-flex"
@@ -466,7 +479,7 @@
                                   cfsubitem.required &&
                                   cfsubitem.selected !== 0 &&
                                   checkForm == true
-                                ? 'error--text'
+                                ? 'error--text text-lighten-3'
                                 : ''
                             "
                           >

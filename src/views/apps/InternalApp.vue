@@ -126,22 +126,13 @@
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
-            <v-list-item class="px-2" :to="'/help/1'" link>
+            <v-list-item class="px-2" :to="'/help'" link>
               <v-list-item-icon class="mr-1">
                 <v-icon size="17" color="grey">mdi-school</v-icon>
               </v-list-item-icon>
-              <v-list-item-title>How-to Guides</v-list-item-title>
+              <v-list-item-title>Tutorials</v-list-item-title>
             </v-list-item>
-            <v-list-item
-              v-if="$auth.isStoreOwner || ($auth.isGlobalAdmin && storeId)"
-              to="/account"
-              class="px-2"
-            >
-              <v-list-item-icon class="mr-1">
-                <v-icon size="17" color="grey">mdi-store-cog</v-icon>
-              </v-list-item-icon>
-              <v-list-item-title>Account</v-list-item-title>
-            </v-list-item>
+
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
@@ -168,6 +159,16 @@
               <v-list-item-content>
                 <v-list-item-title>Settings</v-list-item-title>
               </v-list-item-content>
+            </v-list-item>
+            <v-list-item
+              v-if="$auth.isStoreOwner || ($auth.isGlobalAdmin && storeId)"
+              to="/account"
+              class="px-2"
+            >
+              <v-list-item-icon class="mr-1">
+                <v-icon size="17" color="grey">mdi-store-cog</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Account</v-list-item-title>
             </v-list-item>
             <v-list-item
               v-if="$auth.isGlobalAdmin && !hideGlobalUi"
