@@ -96,52 +96,56 @@
                   them to be displayed.</v-card-text
                 >
                 <v-list v-else>
-                  <!-- <draggable
-                    :list="items"
+                  <draggable
+                    :list="selectedItems"
                     animation="200"
                     :options="{ animation: 200, scroll: true }"
                     handle=".handle"
                     force-fallback="true"
                     @change="updateDragSortOrder"
                   >
-                    <transition-group name="field" tag="div"> -->
-                  <v-list-item
-                    v-for="selectedItem in selectedItems"
-                    :key="selectedItem.id"
-                    class="pl-4 pr-4"
-                  >
-                    <v-list-item-content
-                      style="max-width: 20px; margin-right: 8px"
-                      class="move vertical"
-                    >
-                      <v-icon
-                        class="handle move vertical"
-                        size="20"
-                        v-ripple="false"
-                        color="grey lighten-1"
+                    <transition-group name="field" tag="div">
+                      <v-list-item
+                        v-for="selectedItem in selectedItems"
+                        :key="selectedItem.id"
+                        class="pl-4 pr-4"
                       >
-                        mdi-drag-vertical
-                      </v-icon>
-                    </v-list-item-content>
-                    <v-list-item-content>
-                      <div class="d-flex flex-column">
-                        <div class="caption">
-                          {{ selectedItem.manufacturer }}
-                        </div>
-                        <div>{{ selectedItem.name }}</div>
-                      </div>
-                    </v-list-item-content>
-                    <v-list-item-action
-                      ><v-btn
-                        @click="removeFromRightList(selectedItem)"
-                        text
-                        small
-                        >Remove</v-btn
-                      ></v-list-item-action
-                    >
-                  </v-list-item>
-                  <!-- </transition-group>
-                  </draggable> -->
+                        <v-list-item-content
+                          style="max-width: 20px; margin-right: 8px"
+                          class="move vertical"
+                          @click.stop
+                        >
+                          <v-icon
+                            @click.stop="handleClickDrag"
+                            @mousedown.stop
+                            @touchstart.stop
+                            class="handle move vertical"
+                            size="20"
+                            v-ripple="false"
+                            color="grey lighten-1"
+                          >
+                            mdi-drag-vertical
+                          </v-icon>
+                        </v-list-item-content>
+                        <v-list-item-content>
+                          <div class="d-flex flex-column">
+                            <div class="caption">
+                              {{ selectedItem.showName }}
+                            </div>
+                            <div>{{ selectedItem.name }}</div>
+                          </div>
+                        </v-list-item-content>
+                        <v-list-item-action
+                          ><v-btn
+                            @click="removeFromRightList(selectedItem)"
+                            text
+                            small
+                            >Remove</v-btn
+                          ></v-list-item-action
+                        >
+                      </v-list-item>
+                    </transition-group>
+                  </draggable>
                 </v-list>
                 <div
                   v-if="selectedItems.length"
@@ -200,10 +204,12 @@
 
 <script lang="ts">
 import ModalButtons from "@/components/utility/ModalButtons.vue";
+import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 export default {
   components: {
     ModalButtons,
+    draggable,
   },
   props: {
     activator: String,
@@ -230,6 +236,7 @@ export default {
       isLoadedManuShows: false,
       manuShows: [],
       selectedItems: [],
+      counter: 1,
     };
   },
   watch: {
@@ -321,8 +328,8 @@ export default {
     },
     continueAddOrder() {
       const vm = this;
-      const items = vm.selectedSequence;
-      vm.$emit("continue", items);
+      // const items = vm.selectedSequence;
+      vm.$emit("continue", vm.selectedItems);
       vm.cancel();
     },
     // Select Item
@@ -332,9 +339,11 @@ export default {
 
       // Add the clicked item to the right list
       this.selectedItems.push({
-        id: this.selectedItems.length + 1,
-        manufacturer: item.manufacturer.showName,
+        id: this.counter++,
+        showName: item.manufacturer.showName,
+        manufacturer: item.manufacturer,
         name: item.name,
+        sortOrder: this.selectedItems.length + 1,
       });
     },
     removeFromRightList(selectedItem) {
@@ -387,6 +396,14 @@ export default {
         });
       }
     },
+    updateDragSortOrder() {
+      this.selectedItems.forEach((el, index) => {
+        el.sortOrder = index + 1;
+      });
+    },
+    handleClickDrag(e) {
+      e.stopPropagation();
+    },
   },
 };
 </script>
@@ -405,6 +422,26 @@ export default {
   td:nth-child(1) {
     width: 36px !important;
     max-width: 36px;
+  }
+}
+.move.vertical {
+  cursor: ns-resize !important;
+}
+.handle:after {
+  opacity: 0 !important;
+}
+.v-list-item::v-deep {
+  button.mdi-drag-vertical {
+    transition: color 0s;
+  }
+  &.sortable-chosen {
+    &:before {
+      display: none; //hides background color on click
+    }
+
+    button.mdi-drag-vertical {
+      color: black !important;
+    }
   }
 }
 // }
