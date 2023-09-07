@@ -14,7 +14,8 @@
           v-if="!templateMode && $vuetify.breakpoint.smAndUp"
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
-          ><span v-if="garment && garment.form && garment.form.garmentType">
+        >
+          <span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
           <span

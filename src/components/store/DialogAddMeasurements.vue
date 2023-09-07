@@ -249,7 +249,7 @@ export default {
         ...new Set(
           this.filteredMeasurements.map((item) => item.manufacturer.showName)
         ),
-      ].sort((a, b) => a.localeCompare(b));
+      ].sort((a: string, b: string) => a.localeCompare(b));
     },
     groupedMeasurements() {
       const grouped = {};
