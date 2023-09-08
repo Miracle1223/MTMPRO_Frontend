@@ -36,6 +36,9 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
+              <v-tab href="#boundaries" class="text-left">
+                Measurement Boundaries
+              </v-tab>
               <v-tab href="#alterations"
                 >Alterations<v-icon
                   size="19"
@@ -131,6 +134,12 @@
             >
               <LinkedMeasurements></LinkedMeasurements>
             </v-tab-item>
+            <!-- Measurement Boundaries -->
+            <v-tab-item value="boundaries" class="mb-10" :transition="false">
+              <ManageMeasurementBoundaries
+                ref="boundaries"
+              ></ManageMeasurementBoundaries>
+            </v-tab-item>
             <v-tab-item value="alterations" class="mb-10" :transition="false">
               <Alterations ref="alterations"></Alterations>
             </v-tab-item>
@@ -223,6 +232,8 @@ import ManageSupplierGeneralSetting from "@/components/store/admin-settings/fabr
 import ManageSupplierSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
+import ManageMeasurementBoundaries from "@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries";
+
 // import ManageNotifications from "@/components/store/admin-settings/notifications/ManageNotifications.vue";
 
 export default {
@@ -242,6 +253,7 @@ export default {
     ManageMeasurementTemplates,
     Alterations,
     ManageReview,
+    ManageMeasurementBoundaries,
     // ManageNotifications,
   },
   data() {
