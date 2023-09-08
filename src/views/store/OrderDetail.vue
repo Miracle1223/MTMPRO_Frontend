@@ -1342,6 +1342,7 @@ export default {
           }
         }
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
