@@ -107,7 +107,7 @@
                     <transition-group name="field" tag="div">
                       <v-list-item
                         v-for="selectedItem in selectedItems"
-                        :key="selectedItem.id"
+                        :key="selectedItem.tid"
                         class="pl-4 pr-4"
                       >
                         <v-list-item-content
@@ -148,7 +148,7 @@
                   </draggable>
                 </v-list>
                 <div
-                  v-if="selectedItems.length"
+                  v-if="selectedItems.length && isFromCustomerMeasurements"
                   class="absolute"
                   style="bottom: 0; left: 0; right: 0"
                 >
@@ -156,6 +156,7 @@
                   <v-card-text class="pa-5"
                     ><div class="d-flex align-center">
                       <v-checkbox
+                        v-model="isRememberMyPreference"
                         class="pt-0 mt-0"
                         dense
                         label="Remember my preference"
@@ -227,6 +228,8 @@ export default {
       isOpen: false,
       isLoading: true,
       selectedSequence: [],
+      measurementsData: [],
+      rememberedOption: [],
       disableBtn: false,
       headers: [
         // { text: "Manufacturer", value: "manufacturer.showName" },
@@ -237,6 +240,8 @@ export default {
       manuShows: [],
       selectedItems: [],
       counter: 1,
+      isRememberMyPreference: false,
+      isFromCustomerMeasurements: false,
     };
   },
   watch: {
@@ -266,7 +271,7 @@ export default {
           grouped[manufacturer] = [];
         }
         // Use a unique identifier (e.g., item.id) for each item
-        const newItem = { ...item, disabled: false, id: Math.random() };
+        const newItem = { ...item };
         grouped[manufacturer].push(newItem);
       }
       // Sort the items alphabetically within each manufacturer group
@@ -278,7 +283,7 @@ export default {
       return grouped;
     },
     filteredMeasurements() {
-      return this.itemsForMeasurements.filter((item) => {
+      return this.measurementsData.filter((item) => {
         const manuId = item.manufacturer.id;
         const manuShow = this.manuShows.find((show) => show.manu.id == manuId);
 
@@ -311,24 +316,99 @@ export default {
       }
     },
 
-    open() {
+    open(isFromCustomerMeasurements = false) {
       this.isOpen = true;
       this.disableBtn = true;
-      this.itemsForMeasurements.forEach((el) => {
+      this.isRememberMyPreference = false;
+      this.measurementsData = [...this.itemsForMeasurements];
+      this.measurementsData.forEach((el) => {
         if (el.action) {
           el.action = false;
         }
+        el.disabled = false;
+        el.tid = Math.random();
       });
-      //      this.setPreselect();
+      this.rememberedOption = [];
+      this.selectedItems = [];
+      this.isFromCustomerMeasurements = isFromCustomerMeasurements;
+      if (isFromCustomerMeasurements) {
+        this.fetchMeasurementOption();
+      }
+    },
+    async fetchMeasurementOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        const { measurementOption } = resp.data;
+        try {
+          vm.rememberedOption = JSON.parse(measurementOption);
+          for (const data of vm.rememberedOption) {
+            const item = vm.measurementsData.find((el) => {
+              return el.id == data.id && el.manufacturer.id == data.manuId;
+            });
+            if (item) {
+              item.disabled = true;
+              vm.selectedItems.push({
+                tid: item.tid,
+                id: item.id,
+                form: item.form,
+                showName: item.manufacturer.showName,
+                manufacturer: item.manufacturer,
+                name: item.name,
+                sortOrder: data.sortOrder,
+              });
+            }
+          }
+          vm.selectedItems.sort((a, b) => a.sortOrder - b.sortOrder);
+          vm.measurementsData = [...vm.measurementsData];
+          vm.isRememberMyPreference = true;
+        } catch (error) {
+          console.log(error);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveCustomerFieldOption() {
+      const vm = this;
+      try {
+        const measurementOption = vm.selectedItems.map((el) => {
+          return {
+            id: el.id,
+            manuId: el.manufacturer.id,
+            sortOrder: el.sortOrder,
+          };
+        });
+        await vm.$http.post(`/stores/measurement-option/${vm.$auth.user.sub}`, {
+          measurementOption: JSON.stringify(measurementOption),
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     cancel() {
       this.isOpen = false;
       this.selectedSequence = [];
       this.disableBtn = false;
     },
-    continueAddOrder() {
+    async continueAddOrder() {
       const vm = this;
       // const items = vm.selectedSequence;
+      const items = [...vm.selectedItems];
+      items.sort((a, b) => a.sortOrder - b.sortOrder);
+      if (vm.isRememberMyPreference) {
+        await vm.saveCustomerFieldOption();
+      }
       vm.$emit("continue", vm.selectedItems);
       vm.cancel();
     },
@@ -336,10 +416,13 @@ export default {
     moveToRightList(item) {
       // Disable the clicked item
       item.disabled = true;
+      this.isRememberMyPreference = false;
 
       // Add the clicked item to the right list
       this.selectedItems.push({
-        id: this.counter++,
+        tid: item.tid,
+        id: item.id,
+        form: item.form,
         showName: item.manufacturer.showName,
         manufacturer: item.manufacturer,
         name: item.name,
@@ -348,20 +431,17 @@ export default {
     },
     removeFromRightList(selectedItem) {
       // Enable the corresponding item in the left list
-      for (const manufacturerName in this.groupedMeasurements) {
-        const items = this.groupedMeasurements[manufacturerName];
-        for (const item of items) {
-          if (item.name === selectedItem.name) {
-            item.disabled = false;
-            break;
-          }
+      this.isRememberMyPreference = false;
+      const items = this.groupedMeasurements[selectedItem.showName];
+      for (const item of items) {
+        if (item.tid === selectedItem.tid) {
+          item.disabled = false;
+          break;
         }
       }
 
       // Remove the item from the right list
-      const index = this.selectedItems.findIndex(
-        (item) => item.id === selectedItem.id
-      );
+      const index = this.selectedItems.indexOf(selectedItem);
       if (index !== -1) {
         this.selectedItems.splice(index, 1);
       }
