@@ -324,7 +324,7 @@
         style="padding-top: 8px; margin-right: -6px; padding-bottom: 2px"
         id="icon-bar"
       >
-        <!-- Garment Info -->
+        <!-- Garment Logistics Menu -->
         <v-menu
           v-model="garmentInfoMenu"
           :close-on-content-click="false"
@@ -509,7 +509,7 @@
             </div>
           </v-card>
         </v-menu>
-        <!-- Fabric Info Icon  -->
+        <!-- Fabric Supplier Menu  -->
         <v-menu
           v-model="fabricInfoMenu"
           :close-on-content-click="false"
@@ -574,7 +574,9 @@
                       >
                         <template v-slot:no-data>
                           <v-list-item>
-                            <v-list-item-title>No Status</v-list-item-title>
+                            <v-list-item-title
+                              >Supplier not found</v-list-item-title
+                            >
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
@@ -730,7 +732,9 @@
                       >
                         <template v-slot:no-data>
                           <v-list-item>
-                            <v-list-item-title>No Status</v-list-item-title>
+                            <v-list-item-title
+                              >Supplier not found</v-list-item-title
+                            >
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
