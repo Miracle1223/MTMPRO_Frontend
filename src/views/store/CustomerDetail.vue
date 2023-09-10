@@ -568,9 +568,6 @@ export default {
       this.getStoreUsers();
     }
     this.getStoreLocations();
-    setTimeout(() => {
-      this.$refs.tabs.callSlider();
-    }, 900);
   },
   computed: {
     tab: {
