@@ -36,7 +36,11 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
-              <v-tab href="#boundaries" class="text-left">
+              <v-tab
+                v-if="isMeasurementBoundary"
+                href="#boundaries"
+                class="text-left"
+              >
                 Measurement Boundaries
               </v-tab>
               <v-tab href="#alterations"
@@ -102,6 +106,13 @@
               >Manufacturers & Forms
             </v-tab>
             <v-tab href="#linked_measurements">Connected Measurements</v-tab>
+            <v-tab
+              v-if="isMeasurementBoundary"
+              href="#boundaries"
+              class="text-left"
+            >
+              Measurement Boundaries
+            </v-tab>
             <v-tab href="#alterations">Alterations</v-tab>
             <v-tab href="#template">Style Templates</v-tab>
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
@@ -290,6 +301,7 @@ export default {
       "isPOEnabled",
       "isMultiStoreEnabled",
       "isReviewProcess",
+      "isMeasurementBoundary",
     ]),
     tab: {
       set(tab) {

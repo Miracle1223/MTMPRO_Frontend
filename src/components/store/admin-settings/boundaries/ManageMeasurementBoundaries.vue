@@ -11,9 +11,9 @@
           <v-data-table
             class="mt-n14"
             :headers="headers"
-            :items="dataforTable"
+            :items="filteredForms"
             :loading="false"
-            no-data-text="There are currently no style templates. Click 'Add Template' to get started."
+            no-data-text="There are currently no form. Click 'Add Form' to get started."
             :search="search"
             :items-per-page="-1"
             hide-default-footer
@@ -51,7 +51,7 @@
       <!-- dialogue / modal for selecting garment-type -->
       <AddTemplateModal
         @continue="AddTemplate"
-        :itemsforTemplate="itemsforTemplate"
+        :filteredForms="filteredForms"
         ref="addTemplateModal"
       />
     </v-card>
@@ -90,7 +90,7 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
-    itemsforTemplate() {
+    filteredForms() {
       this.forms.forEach((el) => {
         el.garmentName = el.garmentType.name;
       });
