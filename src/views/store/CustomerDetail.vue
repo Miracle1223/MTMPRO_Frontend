@@ -160,7 +160,7 @@
               >
                 <div class="d-flex flex-column">
                   <div>
-                    <v-card-subtitle class="ml-3 caps pa-0">
+                    <v-card-subtitle class="ml-2 caps pa-0">
                       Permission Visibility
                     </v-card-subtitle>
                     <div style="width: 280px">
@@ -217,7 +217,7 @@
                     </div>
                   </div>
                   <div class="mt-5" v-if="isMultiStoreEnabled">
-                    <v-card-subtitle class="ml-3 caps pa-0">
+                    <v-card-subtitle class="ml-2 caps pa-0">
                       Origin Store
                     </v-card-subtitle>
                     <div style="width: 280px">
