@@ -6,13 +6,16 @@
           <v-card-title class="pt-6 pb-2">Fabric Ordering</v-card-title>
           <v-card-text class="pt-0 pb-10">
             <p>
-              Choose which types of fabrics can be ordered when creating
-              garments for {{ manu.name }}.
+              Select how fabrics are ordered when creating garments for
+              {{ manu.name }}.
+              <a href="http://my.mtmpro.com/help/161" class="underline"
+                >Learn more about how this works</a
+              >
             </p>
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
-          <v-card-text class="pt-6 pb-10">
+          <v-card-text class="pt-7 pb-10">
             <div class="d-flex flex-row mb-4">
               <v-switch
                 v-model="hasManufacturerFabrics"
@@ -27,12 +30,12 @@
                 @click="hasManufacturerFabrics = !hasManufacturerFabrics"
               >
                 <div class="font-weight-bold">
-                  Manufacturer Supplied Fabrics
+                  {{ manu.name }} Provides Their Own Fabrics
                 </div>
                 <div>
-                  {{ manu.name }} has their own line of fabrics that you choose
-                  from. This is common with large manufacturers and shirt
-                  makers.
+                  {{ manu.name }} has their own fabrics and fabric numbers that
+                  you choose from. This is common with large manufacturers and
+                  shirt makers.
                 </div>
               </div>
             </div>
@@ -52,12 +55,14 @@
                   hasManufacturerOrderedFabrics = !hasManufacturerOrderedFabrics
                 "
               >
-                <div class="font-weight-bold">Manufacturer Ordered Fabrics</div>
+                <div class="font-weight-bold">
+                  {{ manu.name }} Orders Fabrics For Me
+                </div>
                 <div>
                   {{ manu.name }} will order fabrics from other fabric suppliers
                   on your behalf. If this option is saved, a special section
-                  will appear below, where you can add the specific fabric
-                  suppliers that {{ manu.name }} can order for you.
+                  will appear below where you can add the specific fabric
+                  suppliers that {{ manu.name }} will order from.
                 </div>
               </div>
             </div>
@@ -76,10 +81,12 @@
                 class="d-flex flex-column cursor-pointer"
                 @click="hasCMTFabrics = !hasCMTFabrics"
               >
-                <div class="font-weight-bold">CMT Fabrics</div>
+                <div class="font-weight-bold">
+                  Send Fabric Purchase Orders for CMT
+                </div>
                 <div class="explainer-text">
-                  You are required to send a separate fabric purchase orders to
-                  your mills and distributors to have fabric shipped to the
+                  You are required to send a fabric purchase orders directly to
+                  your mills and distributors to have the fabric shipped to the
                   manufacturer.
                 </div>
               </div>
