@@ -356,7 +356,6 @@
                         ></v-text-field>
                       </form>
                     </div>
-                    <!-- <v-divider></v-divider> -->
                     <v-list
                       dense
                       class="scrollable custom-scroll pt-0 pb-1"
@@ -443,7 +442,6 @@
                       "
                       :ripple="false"
                     >
-                      <!-- v-ripple="{ class: `primary--text` }" -->
                       <div
                         class="scroll-target"
                         :ref="'scroll-to-' + cfsubitem.tid"
@@ -479,7 +477,7 @@
                                   cfsubitem.required &&
                                   cfsubitem.selected !== 0 &&
                                   checkForm == true
-                                ? 'error--text text-lighten-3'
+                                ? 'error--text text--lighten-1'
                                 : ''
                             "
                           >

@@ -29,12 +29,12 @@
                 style="width: 100%"
               >
                 <v-avatar
-                  :size="$vuetify.breakpoint.smAndDown ? 76 : 70"
+                  size="76"
                   :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
                   :style="
-                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 5px;'
+                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 4px;'
                   "
-                  class="mr-5 d-flex elevation-3"
+                  class="mr-5 d-flex elevation-6"
                   style="filter: saturate(0.75)"
                   v-if="customer.profilePicUrl"
                 >
@@ -42,7 +42,7 @@
                 </v-avatar>
                 <v-icon
                   v-else
-                  size="70"
+                  size="76"
                   class="mr-3 d-flex"
                   color="grey lighten-2"
                   style="margin-top: -1px; margin-left: -4px"
@@ -50,7 +50,7 @@
                   mdi-account-circle
                 </v-icon>
                 <!-- <v-divider vertical class="mr-4"></v-divider> -->
-                <div class="d-flex flex-column" style="height: 100%">
+                <div class="d-flex flex-column ml-1" style="height: 100%">
                   <v-card-title
                     class="headline pl-0 pr-0 pt-0 pb-3 d-flex align-self-start"
                     style="flex-wrap: nowrap"
@@ -160,7 +160,7 @@
               >
                 <div class="d-flex flex-column">
                   <div>
-                    <v-card-subtitle class="ml-3 caps pa-0">
+                    <v-card-subtitle class="ml-2 caps pa-0">
                       Permission Visibility
                     </v-card-subtitle>
                     <div style="width: 280px">
@@ -217,7 +217,7 @@
                     </div>
                   </div>
                   <div class="mt-5" v-if="isMultiStoreEnabled">
-                    <v-card-subtitle class="ml-3 caps pa-0">
+                    <v-card-subtitle class="ml-2 caps pa-0">
                       Origin Store
                     </v-card-subtitle>
                     <div style="width: 280px">
@@ -568,9 +568,6 @@ export default {
       this.getStoreUsers();
     }
     this.getStoreLocations();
-    setTimeout(() => {
-      this.$refs.tabs.callSlider();
-    }, 900);
   },
   computed: {
     tab: {

@@ -6,72 +6,92 @@
           <v-card-title class="pt-6 pb-2">Fabric Ordering</v-card-title>
           <v-card-text class="pt-0 pb-10">
             <p>
-              Choose which types of fabrics can be ordered when creating
-              garments for {{ manu.name }}.
+              Select how fabrics are ordered when creating garments for
+              {{ manu.name }}.
+              <a href="http://my.mtmpro.com/help/161" class="underline"
+                >Learn more about how this works</a
+              >
             </p>
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
-          <v-card-text class="pt-6 pb-10">
-            <v-switch
-              v-model="hasManufacturerFabrics"
-              inset
-              dense
-              hide-details
-              class="mt-3 pt-0"
-              color="primary darken-1"
-            >
-              <template v-slot:label>
-                <div>
-                  <div>Manufacturer Supplied Fabrics</div>
-                  <div class="explainer-text">
-                    {{ manu.name }} has their own line of fabrics that you
-                    choose from. This is common with large manufacturers and
-                    shirt makers.
-                  </div>
+          <v-card-text class="pt-7 pb-10">
+            <div class="d-flex flex-row mb-4">
+              <v-switch
+                v-model="hasManufacturerFabrics"
+                inset
+                dense
+                hide-details
+                class="mt-1 pt-0"
+                color="primary darken-1"
+              ></v-switch>
+              <div
+                class="d-flex flex-column cursor-pointer"
+                @click="hasManufacturerFabrics = !hasManufacturerFabrics"
+              >
+                <div class="font-weight-bold">
+                  {{ manu.name }} Provides Their Own Fabrics
                 </div>
-              </template>
-            </v-switch>
-            <!-- new switch -->
-            <v-switch
-              v-model="hasManufacturerOrderedFabrics"
-              inset
-              dense
-              hide-details
-              class="mt-3 pt-0"
-              color="primary darken-1"
-            >
-              <template v-slot:label>
                 <div>
-                  <div>Manufacturer Ordered Fabrics</div>
-                  <div class="explainer-text">
-                    {{ manu.name }} will order fabrics from other fabric
-                    suppliers on your behalf. Once this option is saved, you can
-                    provide the specific fabric suppliers in the settings below.
-                  </div>
+                  {{ manu.name }} has their own fabrics and fabric numbers that
+                  you choose from. This is common with large manufacturers and
+                  shirt makers.
                 </div>
-              </template></v-switch
-            >
+              </div>
+            </div>
+            <!-- Mfr Ordered -->
+            <div class="d-flex flex-row mb-4">
+              <v-switch
+                v-model="hasManufacturerOrderedFabrics"
+                inset
+                dense
+                hide-details
+                class="mt-1 pt-0"
+                color="primary darken-1"
+              ></v-switch>
+              <div
+                class="d-flex flex-column cursor-pointer"
+                @click="
+                  hasManufacturerOrderedFabrics = !hasManufacturerOrderedFabrics
+                "
+              >
+                <div class="font-weight-bold">
+                  {{ manu.name }} Orders Fabrics For Me
+                </div>
+                <div>
+                  {{ manu.name }} will order fabrics from other fabric suppliers
+                  on your behalf. If this option is saved, a special section
+                  will appear below where you can add the specific fabric
+                  suppliers that {{ manu.name }} will order from.
+                </div>
+              </div>
+            </div>
             <!-- CMT Switch -->
-            <v-switch
-              v-model="hasCMTFabrics"
-              inset
-              dense
-              hide-details
-              class="pt-0"
-              color="primary darken-1"
-            >
-              <template v-slot:label>
-                <div>
-                  <div>CMT Fabrics</div>
-                  <div class="explainer-text">
-                    You are required to place a separate fabric purchase order
-                    to have the required length of fabric shipped to the
-                    manufacturer.
-                  </div>
+            <div class="d-flex flex-row">
+              <v-switch
+                v-model="hasCMTFabrics"
+                inset
+                dense
+                hide-details
+                class="mt-1 pt-0"
+                color="primary darken-1"
+              >
+              </v-switch>
+              <div
+                class="d-flex flex-column cursor-pointer"
+                @click="hasCMTFabrics = !hasCMTFabrics"
+              >
+                <div class="font-weight-bold">
+                  Send Fabric Purchase Orders for CMT
                 </div>
-              </template></v-switch
-            >
+                <div class="explainer-text">
+                  You are required to send a fabric purchase orders directly to
+                  your mills and distributors to have the fabric shipped to the
+                  manufacturer.
+                </div>
+              </div>
+            </div>
+
             <div class="mt-10">
               <v-btn depressed @click="saveSettings()">Save</v-btn>
             </div>

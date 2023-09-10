@@ -562,12 +562,13 @@
                             cfsubitem.inputType != 'TRY_ON_SIZE' &&
                             cfsubitem.inputType != 'FIXED_VALUE'
                               ? 'active-form-item'
-                              : (!cfsubitem.selected ||
-                                  (Array.isArray(cfsubitem.selected) &&
-                                    !cfsubitem.selected.length)) &&
-                                cfsubitem.required &&
-                                cfsubitem.selected !== 0 &&
-                                checkForm == true
+                              : '',
+                            (!cfsubitem.selected ||
+                              (Array.isArray(cfsubitem.selected) &&
+                                !cfsubitem.selected.length)) &&
+                            cfsubitem.required &&
+                            cfsubitem.selected !== 0 &&
+                            checkForm == true
                               ? 'missing-field-background'
                               : '',
                             $vuetify.breakpoint.xsOnly && !isIos
@@ -597,7 +598,6 @@
                           ]"
                           @click="selectedItem(cfsubitem)"
                           :key="cfsubitem.id + cfsubitem.name"
-                          v-ripple="{ class: `primary--text` }"
                           :disabled="
                             cfsubitem.inputType == 'SECTION' ||
                             cfsubitem.inputType == 'TRY_ON_SIZE' ||
@@ -609,6 +609,7 @@
                               ? 'background: #f9f9f9'
                               : ''
                           "
+                          :ripple="false"
                         >
                           <div
                             class="scroll-target"
@@ -617,6 +618,29 @@
 
                           <!-- field content -->
                           <div class="d-flex">
+                            <!-- Check Field Error Div -->
+                            <v-slide-x-transition>
+                              <div
+                                v-if="
+                                  (!cfsubitem.selected ||
+                                    (Array.isArray(cfsubitem.selected) &&
+                                      !cfsubitem.selected.length)) &&
+                                  cfsubitem.required &&
+                                  cfsubitem.selected !== 0 &&
+                                  checkForm == true
+                                "
+                                class="check-error-block"
+                              ></div>
+                            </v-slide-x-transition>
+                            <!-- VLAD add boundary notify v-if here -->
+                            <!-- <v-slide-x-transition>
+                              <div
+                                v-if="
+                                  child field is out of boundary
+                                "
+                                class="orange darken-2"
+                              ></div>
+                            </v-slide-x-transition> -->
                             <v-list-item-content class="align-self-start">
                               <div
                                 class="text-capitalize label"
@@ -627,6 +651,13 @@
                                       cfsubitem.inputType == 'FIXED_VALUE' ||
                                       cfsubitem.isReadonlyField
                                     ? 'grey--text'
+                                    : (!cfsubitem.selected ||
+                                        (Array.isArray(cfsubitem.selected) &&
+                                          !cfsubitem.selected.length)) &&
+                                      cfsubitem.required &&
+                                      cfsubitem.selected !== 0 &&
+                                      checkForm == true
+                                    ? 'error--text text--lighten-1'
                                     : ''
                                 "
                               >
@@ -644,9 +675,8 @@
                                   v-if="cfsubitem.required"
                                   class="asterisk"
                                   style="margin-left: -1px"
+                                  >*</span
                                 >
-                                  *
-                                </span>
                               </div>
                             </v-list-item-content>
                             <v-list-item-content

@@ -9,7 +9,7 @@
   >
     <v-card class="pa-1">
       <v-card-title class="justify-space-between"
-        >Send to Production
+        >Check and Submit Garments
         <v-btn icon @click="cancel" small class="ml-3">
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
@@ -127,7 +127,7 @@
           </div>
 
           <!-- Missing Fabric Info -->
-          <div
+          <!-- <div
             v-if="
               isPOEnabled &&
               !submitOrderData.every((item) => hasFabricInfo(item)) &&
@@ -137,21 +137,21 @@
           >
             <div>
               <v-icon size="22" class="mr-3" color="error lighten-1"
-                >mdi-close-box</v-icon
+                >mdi-alert</v-icon
               >
             </div>
 
             <div>
               <div class="mb-1">
                 {{ getTotalFabricIssue() }}
-                <span v-if="getTotalFabricIssue() === 1">fabric is</span
-                ><span v-else>fabrics are</span>
-                missing required information. 'Supplier', 'Fabric #', and
-                'Length' are all required to order fabric. Hover on the red X
-                icon below for more information.
+                <span v-if="getTotalFabricIssue() === 1">garment is</span
+                ><span v-else>garments are</span>
+                missing required fabric information. 'Supplier', 'Fabric #', and
+                'Length' are required to order fabric. Hover on the warning icon
+                below for the specific missing information.
               </div>
             </div>
-          </div>
+          </div> -->
         </v-card-text>
         <!-- sticky checkbox headers -->
         <div v-if="isPOEnabled" class="d-flex flex-row pt-2 ml-n3">
@@ -159,33 +159,37 @@
             <div
               style="
                 max-width: 60px;
-                font-size: 0.71rem;
+                font-size: 0.69rem;
                 line-height: 1rem;
-                letter-spacing: 0.02rem;
+                letter-spacing: 0.03rem;
                 text-align: center;
-                color: #333;
+                color: rgba(0, 0, 0, 0.5);
                 font-weight: 600;
               "
             >
               SUBMIT GARMENT
             </div>
-            <v-icon size="24">mdi-arrow-down-thin</v-icon>
+            <v-icon size="24" style="color: rgba(0, 0, 0, 0.5)"
+              >mdi-arrow-down-thin</v-icon
+            >
           </div>
           <div class="d-flex flex-column justify-center">
             <div
               style="
                 max-width: 74px;
-                font-size: 0.71rem;
+                font-size: 0.69rem;
                 line-height: 1rem;
-                letter-spacing: 0.02rem;
+                letter-spacing: 0.03rem;
                 text-align: center;
-                color: #333;
+                color: rgba(0, 0, 0, 0.5);
                 font-weight: 600;
               "
             >
               ORDER FABRIC
             </div>
-            <v-icon size="24">mdi-arrow-down-thin</v-icon>
+            <v-icon size="24" style="color: rgba(0, 0, 0, 0.5)"
+              >mdi-arrow-down-thin</v-icon
+            >
           </div>
         </div>
       </div>
@@ -222,36 +226,52 @@
                   class="row-selector d-flex flex-row align-end lighten-3 w-100 cursor-pointer"
                   @click.prevent="handleClickGroup(group)"
                 >
-                  <!-- All Garments Checkbox -->
-                  <v-checkbox
-                    :ref="`checkbox${group}1`"
-                    v-model="headerCheckbox"
-                    color="grey darken-3"
-                    class="select-all"
-                    :style="{ 'margin-right': isPOEnabled ? '22px' : '' }"
-                    :value="group"
-                    hide-details
-                    :ripple="false"
-                    :on-icon="'mdi-checkbox-multiple-marked'"
-                    :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                    :disabled="
-                      !companyMails || !availableManufMails.includes(group)
+                  <!-- All Garments Checkbox 
+                REVISE DISABLE STATE -->
+                  <!-- Disabled State -->
+                  <!-- <div
+                    v-if="
+                
+                    item.submittedDate ||
+
+                    !companyMails ||
+                    !availableManufMails.includes(item.manufacturer.name)
+
                     "
-                    @click="handleCheckbox"
-                  ></v-checkbox>
-                  <!-- All Fabric Checkbox -->
-                  <div v-if="isPOEnabled">
+                    @click.stop
+                    @mousedown.prevent
+                    class="cursor-default"
+                    style="margin: 0 18px 10px 8px"
+                  >
+                    <v-icon size="19" class="check-color-match" disabled
+                      >mdi-checkbox-multiple-blank-outline</v-icon
+                    >
+                  </div> -->
+                  <!-- Else show garment check all -->
+                  <div>
                     <v-checkbox
-                      :ref="`checkbox${group}2`"
-                      v-model="headerCheckboxPO"
-                      color="grey darken-3"
+                      :ref="`checkbox${group}1`"
+                      v-model="headerCheckbox"
                       class="select-all"
+                      :class="headerCheckbox ? 'check-color-match' : 'primary'"
+                      :style="{ 'margin-right': isPOEnabled ? '22px' : '' }"
                       :value="group"
                       hide-details
                       :ripple="false"
                       :on-icon="'mdi-checkbox-multiple-marked'"
                       :off-icon="'mdi-checkbox-multiple-blank-outline'"
                       :disabled="
+                        !companyMails || !availableManufMails.includes(group)
+                      "
+                      @click="handleCheckbox"
+                    ></v-checkbox>
+                  </div>
+
+                  <!-- All Fabric Checkbox -->
+                  <div v-if="isPOEnabled">
+                    <!-- Disabled State -->
+                    <div
+                      v-if="
                         !companyMails ||
                         !availableManufMails.includes(group) ||
                         items.every((item) => !hasEmails(item)) ||
@@ -259,10 +279,35 @@
                           (item) => !hasShippingInfo(item.manufacturer.id)
                         ) ||
                         items.every((item) => !hasFabricInfo(item)) ||
-                        !storeReplyEmail
+                        !storeReplyEmail ||
+                        items.every((item) => isInStock(item))
                       "
-                      @click="handleCheckbox"
-                    ></v-checkbox>
+                      @click.stop
+                      @mousedown.prevent
+                      class="cursor-default"
+                      style="margin: 0 18px 10px 8px"
+                    >
+                      <v-icon size="19" class="check-color-match" disabled
+                        >mdi-checkbox-multiple-blank-outline</v-icon
+                      >
+                    </div>
+                    <!-- Else show fabric check all -->
+                    <div v-else>
+                      <v-checkbox
+                        :ref="`checkbox${group}2`"
+                        v-model="headerCheckboxPO"
+                        class="select-all"
+                        :class="
+                          headerCheckboxPO ? 'check-color-match' : 'primary'
+                        "
+                        :value="group"
+                        hide-details
+                        :ripple="false"
+                        :on-icon="'mdi-checkbox-multiple-marked'"
+                        :off-icon="'mdi-checkbox-multiple-blank-outline'"
+                        @click="handleCheckbox"
+                      ></v-checkbox>
+                    </div>
                   </div>
                   <v-card-subtitle class="caps px-0 ml-8 pt-5 pb-2">
                     <span v-if="items[0].manufacturer.showDisplayName">{{
@@ -292,6 +337,9 @@
                     !companyMails ||
                     !availableManufMails.includes(item.manufacturer.name)
                   "
+                  @click.stop
+                  @mousedown.prevent
+                  class="cursor-default"
                 >
                   <v-tooltip bottom max-width="150">
                     <template v-slot:activator="{ on: onTooltip }">
@@ -313,70 +361,45 @@
                     >
                   </v-tooltip>
                 </div>
-                <div v-else-if="item.submittedDate">
-                  <v-tooltip bottom max-width="150">
-                    <template v-slot:activator="{ on: onTooltip }">
-                      <v-icon
-                        size="20"
-                        v-on="{ ...onTooltip }"
-                        color="grey lighten-2"
-                        class="cursor-default"
-                        style="margin-left: 2px"
-                        >mdi-checkbox-marked</v-icon
-                      >
-                    </template>
-                    <span
-                      >This garment has already been submitted, and cannot be
-                      resubmitted.</span
-                    >
-                  </v-tooltip>
+                <!-- If already submitted -->
+                <div
+                  v-else-if="item.submittedDate"
+                  @click.stop
+                  @mousedown.prevent
+                  class="cursor-default"
+                >
+                  <v-icon
+                    size="20"
+                    class="cursor-default check-color-match"
+                    style="margin-left: 2px"
+                    disabled
+                    >mdi-checkbox-blank-off-outline</v-icon
+                  >
                 </div>
                 <!-- checkbox -->
                 <v-simple-checkbox
+                  v-else
                   v-model="item.action"
                   style="margin-right: -8px"
-                  color="grey darken-3"
+                  color="primary"
                   value
                   hide-details
                   :ripple="false"
+                  :disabled="item.submittedDate"
                   @click="selectItem(item, 'Checkbox')"
-                  v-else
                 ></v-simple-checkbox>
               </div>
               <!-- Fabric Checkbox -->
               <div v-if="isPOEnabled">
-                <!-- No fabric -->
-                <div v-if="!item.fabric_source_id && !item.fabric_source_id2">
-                  <v-icon
-                    size="20"
-                    color="grey lighten-2"
-                    class="cursor-default"
-                    >mdi-minus-box</v-icon
-                  >
-                </div>
-                <!-- In stock -->
-                <div v-else-if="isInStock(item)">
-                  <v-tooltip bottom max-width="150">
-                    <template v-slot:activator="{ on: onTooltip }">
-                      <v-icon
-                        size="20"
-                        color="grey lighten-2"
-                        v-on="{ ...onTooltip }"
-                        class="cursor-default"
-                        >mdi-minus-box</v-icon
-                      >
-                    </template>
-                    Manufacturer supplied fabric. No purchase order
-                    required.</v-tooltip
-                  >
-                </div>
-                <!-- Missing Manuf Shipping Info -->
+                <!-- Fabric Missing Required Info -->
                 <div
-                  v-else-if="
-                    !hasShippingInfo(item.manufacturer.id) &&
-                    isPOEnabled &&
-                    (!isInStock(item) || !hasFabricInfo(item))
+                  v-if="
+                    !hasFabricInfo(item) ||
+                    (!item.fabric_source_id && !item.fabric_source_id2)
                   "
+                  @click.stop
+                  @mousedown.prevent
+                  class="cursor-default"
                 >
                   <v-tooltip bottom max-width="150">
                     <template v-slot:activator="{ on: onTooltip }">
@@ -385,79 +408,10 @@
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"
                         class="cursor-default"
-                        >mdi-cog-box</v-icon
+                        >mdi-alert</v-icon
                       >
                     </template>
-                    <span
-                      >Missing shipping address for
-                      {{
-                        item.manufacturer.showDisplayName
-                          ? item.manufacturer.showDisplayName
-                          : item.manufacturer.name
-                      }}. Please add a shipping address in settings.
-                    </span>
-                  </v-tooltip>
-                </div>
-                <!-- Missing Supplier Email -->
-                <div
-                  v-else-if="
-                    !hasEmails(item) &&
-                    (!isInStock(item) || !hasFabricInfo(item))
-                  "
-                >
-                  <v-tooltip bottom max-width="150">
-                    <template v-slot:activator="{ on: onTooltip }">
-                      <v-icon
-                        size="20"
-                        v-on="{ ...onTooltip }"
-                        color="error lighten-1"
-                        class="cursor-default"
-                        >mdi-cog-box</v-icon
-                      >
-                    </template>
-                    <span>
-                      {{
-                        item.manufacturer.showDisplayName
-                          ? item.manufacturer.showDisplayName
-                          : item.manufacturer.name
-                      }}
-                      is missing email recipients to send orders. Please add and
-                      email recipient in settings.
-                    </span>
-                  </v-tooltip>
-                </div>
-                <!-- Missing Fabric Supplier Email -->
-                <div
-                  v-else-if="
-                    !storeReplyEmail &&
-                    (!isInStock(item) || !hasFabricInfo(item))
-                  "
-                >
-                  <v-tooltip bottom max-width="150">
-                    <template v-slot:activator="{ on: onTooltip }">
-                      <v-icon
-                        size="20"
-                        v-on="{ ...onTooltip }"
-                        color="error lighten-1"
-                        class="cursor-default"
-                        >mdi-cog-box</v-icon
-                      >
-                    </template>
-                    <span>The reply address is missing in the settings.</span>
-                  </v-tooltip>
-                </div>
-
-                <div v-else-if="!hasFabricInfo(item)">
-                  <v-tooltip bottom max-width="150">
-                    <template v-slot:activator="{ on: onTooltip }">
-                      <v-icon
-                        size="20"
-                        v-on="{ ...onTooltip }"
-                        color="error lighten-1"
-                        class="cursor-default"
-                        >mdi-close-box</v-icon
-                      >
-                    </template>
+                    <!-- Fabric 1 -->
                     <div
                       v-show="
                         !item.fabric_source_id ||
@@ -485,8 +439,15 @@
                       ><span v-show="!item.fabric_number"
                         ><span v-show="!item.fabric_source_id">,</span
                         >&nbsp;Fabric #</span
-                      ><span v-show="!item.fabric_length"
-                        ><span
+                      >
+                      <!-- Fab 1 length - is required -->
+                      <span
+                        v-show="
+                          (!item.fabric_source_id && !item.fabric_length) ||
+                          !isInStock(item)
+                        "
+                      >
+                        <span
                           v-show="!item.fabric_number || !item.fabric_source_id"
                         >
                           &nbsp;and&nbsp;</span
@@ -526,7 +487,11 @@
                       ><span v-show="!item.fabric_number2"
                         ><span v-show="!item.fabric_source_id2">,</span
                         >&nbsp;Fabric #</span
-                      ><span v-show="!item.fabric_length2"
+                      ><span
+                        v-show="
+                          (!item.fabric_source_id2 && !item.fabric_length2) ||
+                          !isInStock(item)
+                        "
                         ><span
                           v-show="
                             !item.fabric_number2 || !item.fabric_source_id2
@@ -537,12 +502,107 @@
                     </div>
                   </v-tooltip>
                 </div>
+                <!-- In stock Fabric - No selection Required -->
+                <div
+                  v-else-if="isInStock(item)"
+                  @click.stop
+                  @mousedown.prevent
+                  class="cursor-default"
+                >
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <div v-on="{ ...onTooltip }">
+                        <v-icon size="20" class="check-color-match" disabled
+                          >mdi-checkbox-blank-off-outline</v-icon
+                        >
+                      </div>
+                    </template>
+                    Manufacturer supplied fabric. No purchase order is
+                    required.</v-tooltip
+                  >
+                </div>
+                <!-- Setting - Missing Manuf Shipping Info -->
+                <div
+                  v-else-if="
+                    !hasShippingInfo(item.manufacturer.id) &&
+                    isPOEnabled &&
+                    (!isInStock(item) || !hasFabricInfo(item))
+                  "
+                >
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span
+                      >Missing shipping address for
+                      {{
+                        item.manufacturer.showDisplayName
+                          ? item.manufacturer.showDisplayName
+                          : item.manufacturer.name
+                      }}. Please add a shipping address in settings.
+                    </span>
+                  </v-tooltip>
+                </div>
+                <!-- Setting - Missing Supplier Email -->
+                <div
+                  v-else-if="
+                    !hasEmails(item) &&
+                    (!isInStock(item) || !hasFabricInfo(item))
+                  "
+                >
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span>
+                      {{
+                        item.manufacturer.showDisplayName
+                          ? item.manufacturer.showDisplayName
+                          : item.manufacturer.name
+                      }}
+                      is missing email recipients to send orders. Please add and
+                      email recipient in settings.
+                    </span>
+                  </v-tooltip>
+                </div>
+                <!-- Setting - Missing Fabric Supplier Email -->
+                <div
+                  v-else-if="
+                    !storeReplyEmail &&
+                    (!isInStock(item) || !hasFabricInfo(item))
+                  "
+                >
+                  <v-tooltip bottom max-width="150">
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-icon
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        >mdi-cog-box</v-icon
+                      >
+                    </template>
+                    <span>The reply address is missing in the settings.</span>
+                  </v-tooltip>
+                </div>
+                <!-- Show Standard Fabric Checkbox -->
                 <div v-else>
-                  <!-- Checkbox -->
                   <v-simple-checkbox
                     v-model="item.action_po"
-                    color="grey darken-3"
-                    style="margin-left: -2px; margin-right: -9px"
+                    color="primary"
+                    style="margin-right: -9px"
                     hide-details
                     :ripple="false"
                     @click.prevent="selectItemPO(item, 'Checkbox')"
@@ -574,8 +634,8 @@
                 <img :src="Image(item.garmentImage)" />
               </v-avatar>
               <v-avatar
-                tile
                 v-if="item.fabric_image2"
+                tile
                 size="33"
                 class="my-2 swatch rounded"
               >
@@ -600,6 +660,7 @@
                 }}</span>
               </div>
             </div>
+            <!-- Show No Fabric Supplier -->
             <div
               v-if="
                 !item.fabric_source &&
@@ -608,7 +669,9 @@
                 !item.fabric_number2
               "
             >
-              <span class="grey--text font-italic">No Fabric</span>
+              <span class="grey--text font-italic"
+                >No fabric supplier selected</span
+              >
             </div>
           </template>
           <!-- Expand Content -->
@@ -617,16 +680,18 @@
               <div
                 v-if="item.submittedDate"
                 class="expand-wrapper"
-                style="
-                  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-                  margin-top: -1px;
-                  margin-bottom: -1px;
-                "
+                style="margin-top: -1px; margin-bottom: -1px"
               >
-                <div style="height: 1px" class="blue darken-2"></div>
+                <div style="height: 1px" class="blue darken-3"></div>
                 <v-card-text
                   class="pl-2 d-flex flex-row notice--text"
-                  style="padding-top: 10px; padding-bottom: 10px"
+                  style="
+                    padding-top: 10px;
+                    padding-bottom: 10px;
+                    -webkit-box-shadow: inset 0px 4px 14px -10px rgba(0, 0, 0, 0.75);
+                    -moz-box-shadow: inset 0px 4px 14px -10px rgba(0, 0, 0, 0.75);
+                    box-shadow: inset 0px 4px 14px -10px rgba(0, 0, 0, 0.75);
+                  "
                 >
                   <div class="mt-n1" style="padding-left: 6px">
                     <v-icon size="21" color="blue darken-2"
@@ -1514,15 +1579,15 @@ export default {
         )
       ) {
         return true;
-      }
-      if (
-        this.isPOEnabled &&
-        !this.submitOrderData.every((item) => this.hasFabricInfo(item)) &&
-        this.getTotalFabricIssue() > 0
-      ) {
-        return true;
-      }
-      return false;
+      } else return false;
+      //   if (
+      //     this.isPOEnabled &&
+      //     !this.submitOrderData.every((item) => this.hasFabricInfo(item)) &&
+      //     this.getTotalFabricIssue() > 0
+      //   ) {
+      //     return true;
+      //   }
+      //   return false;
     },
     hasError1() {
       if (
@@ -1552,6 +1617,20 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-icon.check-color-match::v-deep {
+  color: rgba(0, 0, 0, 0.46);
+  &.v-icon--disabled {
+    color: #d7d7d7 !important;
+  }
+}
+.v-input.check-color-match::v-deep {
+  .theme--light.v-icon {
+    color: rgba(0, 0, 0, 0.46);
+  }
+  &.v-input--is-disabled {
+    color: #d7d7d7 !important;
+  }
+}
 .notice-error p:last-of-type {
   margin-bottom: 2px !important;
 }
@@ -1623,10 +1702,6 @@ export default {
   .v-input--selection-controls__input {
     margin-bottom: 8px !important;
   }
-
-  &.v-input--is-disabled {
-    color: rgba(0, 0, 0, 0.06);
-  }
 }
 
 .v-data-table::v-deep {
@@ -1693,22 +1768,6 @@ export default {
 
     td {
       padding: 0 !important;
-    }
-    // position: relative;
-    .expand-wrapper {
-      position: relative;
-      &::before {
-        content: "";
-        width: 100%;
-        height: 16px;
-        // background: linear-gradient(
-        //   180deg,
-        //   rgba(0, 0, 0, 0.5) 0%,
-        //   rgba(255, 255, 255, 0) 100%
-        // );
-
-        position: absolute;
-      }
     }
   }
 }

@@ -648,7 +648,7 @@ import { importantStatuses, garmentStatuses } from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
-import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
+import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
 import checkApp from "@/utils/checkApp";
