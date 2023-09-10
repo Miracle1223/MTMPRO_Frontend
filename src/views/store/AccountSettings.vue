@@ -103,14 +103,14 @@ export default {
       loading: false,
     };
   },
-  mounted() {
-    // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
-    // this.$emit("missing-fabric-pos-info", missingInfo);
+  // mounted() {
+  // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
+  // this.$emit("missing-fabric-pos-info", missingInfo);
 
-    setTimeout(() => {
-      this.$refs.tabs.callSlider();
-    }, 1000);
-  },
+  // setTimeout(() => {
+  //   this.$refs.tabs.callSlider();
+  // }, 1000);
+  // },
   computed: {
     ...mapGetters(["isMultiStoreEnabled"]),
     tab: {
