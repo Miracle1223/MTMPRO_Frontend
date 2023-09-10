@@ -16,8 +16,9 @@
               <div>
                 All garments for {{ manu.name }} will be sent directly to the
                 manufacturer when they are submitted through MTMPRO. Sending
-                orders by email is not preferred by {{ manu.name }}. Internal
-                email recipients may still be added for receipt of submission.
+                orders by email is not preferred by {{ manu.name }}. Email
+                recipients within your company may still be added for receipt of
+                submission.
               </div>
             </div></v-card-text
           >
