@@ -633,14 +633,18 @@
                               ></div>
                             </v-slide-x-transition>
                             <!-- VLAD add boundary notify v-if here -->
-                            <!-- <v-slide-x-transition>
+                            <v-slide-x-transition>
                               <div
-                                v-if="
-                                  child field is out of boundary
-                                "
+                                v-if="isOutOfBoundary(cfsubitem)"
                                 class="orange darken-2"
+                                style="
+                                  width: 20px;
+                                  left: 0px;
+                                  position: absolute;
+                                  height: 100%;
+                                "
                               ></div>
-                            </v-slide-x-transition> -->
+                            </v-slide-x-transition>
                             <v-list-item-content class="align-self-start">
                               <div
                                 class="text-capitalize label"
@@ -1069,7 +1073,12 @@ import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vu
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
-import { isHideFixed, getAllowance, filterSectionFields } from "@/utils/utils";
+import {
+  getValues,
+  isHideFixed,
+  getAllowance,
+  filterSectionFields,
+} from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
 import { mapGetters } from "vuex";
@@ -1236,6 +1245,7 @@ export default {
       "isLogicField",
       "ongoingCustomer",
       "isGalleryEnabled",
+      "isMeasurementBoundary",
     ]),
     filteredLengths() {
       // const searchLength = this.searchLength.toLowerCase();
@@ -2423,6 +2433,26 @@ export default {
         return 0;
       }
       return data.heightUnit;
+    },
+    isOutOfBoundary(field) {
+      if (
+        !this.isMeasurementBoundary ||
+        !field.isBoundaryEnabled ||
+        !field.selected
+      ) {
+        return false;
+      }
+      const min = +field.minValue,
+        max = +field.maxValue;
+      if (field.inputType === "NUMERIC") {
+        const v = +field.selected;
+        return v < min || max < v;
+      } else if (field.inputType === "NUMERIC_ALLOWANCE") {
+        const a = getValues(field.selected);
+        const v = +a[0] + +a[1];
+        return v < min || max < v;
+      }
+      return false;
     },
   },
   filters,
