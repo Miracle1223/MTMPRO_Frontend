@@ -3,17 +3,13 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="750"
+    :width="filteredMeasurements.length !== 0 ? 750 : 500"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card class="pa-1">
       <template v-if="filteredMeasurements.length !== 0">
         <v-card-title>Measure Multiple Garments</v-card-title>
-        <!-- <v-card-text class="pb-1 pt-0" style="min-height: 52px">
-          Select garments in the sequence that you would like them to be
-          displayed when entering measurements.</v-card-text
-        > -->
         <v-card-text>
           <v-row>
             <v-col>
@@ -38,49 +34,9 @@
                       :disabled="item.disabled"
                     >
                       <v-list-item-content>{{ item.name }}</v-list-item-content>
-                      <!-- <v-list-item-content class="text-right">
-                        <div v-if="item.disabled" class="font-italic">
-                          <v-icon color="success" class="mr-1"
-                            >mdi-check</v-icon
-                          >
-                        </div>
-                      </v-list-item-content> -->
                     </v-list-item>
                   </v-list>
                 </div>
-                <!-- <v-data-table
-                  class="action-icon"
-                  :headers="headers"
-                  :items="filteredMeasurements"
-                  item-key="name+manufacturer.showName"
-                  :sort-by="['name', 'manufacturer.showName']"
-                  :sort-desc="[false, false]"
-                  multi-sort
-                  :loading="false"
-                  no-data-text="No Data"
-                  :items-per-page="-1"
-                  hide-default-footer
-                  @click:row="(item) => selectItem(item, 'Table')"
-                  group-by="manufacturer.showName"
-                  hide-default-header
-                >
-                  <template v-slot:[`group.header`]="{ group }">
-                    <td colspan="2">
-                      <v-card-subtitle class="caps pt-7 pl-0 pr-0 pb-2">{{
-                        group
-                      }}</v-card-subtitle>
-                    </td>
-                  </template>
-                  <template v-slot:[`item.action`]="{ item }">
-                    <v-simple-checkbox
-                      v-model="item.action"
-                      color="primary darken-1"
-                      @click="selectItem(item, 'Checkbox')"
-                      hide-details
-                      :ripple="false"
-                    ></v-simple-checkbox>
-                  </template>
-                </v-data-table> -->
               </v-card>
             </v-col>
             <v-col>
@@ -98,8 +54,8 @@
                 <v-list v-else>
                   <draggable
                     :list="selectedItems"
-                    animation="200"
-                    :options="{ animation: 200, scroll: true }"
+                    animation="300"
+                    :options="{ animation: 300, scroll: true }"
                     handle=".handle"
                     force-fallback="true"
                     @change="updateDragSortOrder"
@@ -489,21 +445,6 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.v-data-table::v-deep {
-  .v-data-table-header__sort-badge {
-    display: none;
-  }
-  tr {
-    cursor: pointer;
-    i {
-      font-size: 20px;
-    }
-  }
-  td:nth-child(1) {
-    width: 36px !important;
-    max-width: 36px;
-  }
-}
 .move.vertical {
   cursor: ns-resize !important;
 }
@@ -514,6 +455,7 @@ export default {
   button.mdi-drag-vertical {
     transition: color 0s;
   }
+
   &.sortable-chosen {
     &:before {
       display: none; //hides background color on click
@@ -523,6 +465,8 @@ export default {
       color: black !important;
     }
   }
+  &.sortable-drag {
+    display: none;
+  }
 }
-// }
 </style>
