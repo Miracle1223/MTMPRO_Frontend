@@ -441,6 +441,8 @@ export default new Vuex.Store({
     updateTrigger: (state) => state.updateTrigger,
     pinNavDrawer: (state) => state.pinNavDrawer,
     isOpenMeasurement: (state) => state.isOpenMeasurement,
+    isMeasurementBoundary: (state) =>
+      state.store && state.store.isMeasurementBoundary,
   },
   modules: {
     customer,
