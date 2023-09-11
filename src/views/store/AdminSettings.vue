@@ -61,9 +61,6 @@
               >
               <v-tab href="#fabrics" @click="curSupplier = null">
                 CMT Fabric Suppliers
-              </v-tab>
-              <v-tab href="#fabric_pos">
-                Purchase Orders
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -71,9 +68,12 @@
                   color="upgrade"
                   >mdi-arrow-up-bold-circle</v-icon
                 >
+              </v-tab>
+              <v-tab v-if="isPOEnabled" href="#fabric_pos">
+                Purchase Orders
                 <v-icon
                   class="d-flex ml-auto"
-                  v-else-if="isPOEnabled && missingFabricPosInfo"
+                  v-if="isPOEnabled && missingFabricPosInfo"
                   color="error lighten-1"
                   >mdi-alert-circle-outline</v-icon
                 >
