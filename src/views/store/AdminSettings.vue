@@ -64,7 +64,7 @@
                 >CMT Fabrics</v-card-text
               >
               <v-tab href="#fabrics" @click="curSupplier = null">
-                CMT Fabric Suppliers
+                Fabric Suppliers
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"

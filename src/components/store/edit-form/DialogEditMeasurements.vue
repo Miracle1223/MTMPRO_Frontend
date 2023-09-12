@@ -636,12 +636,13 @@
                             <v-slide-x-transition>
                               <div
                                 v-if="isOutOfBoundary(cfsubitem)"
-                                class="orange darken-2"
                                 style="
-                                  width: 20px;
-                                  left: 0px;
                                   position: absolute;
-                                  height: 100%;
+                                  top: 0;
+                                  bottom: 0;
+                                  left: 0;
+                                  width: 12px;
+                                  background: #ecd385;
                                 "
                               ></div>
                             </v-slide-x-transition>

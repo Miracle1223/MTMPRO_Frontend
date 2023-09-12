@@ -5,7 +5,7 @@
       <v-card-text>
         Add your preferred mills or distributors to be selected when creating
         new garments. Fabrics can be ordered using
-        <router-link to="?tab=fabric_pos" class="hover-link"
+        <router-link to="?tab=fabric_pos" class="underline"
           >Purchase Orders</router-link
         >.
       </v-card-text>

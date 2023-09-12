@@ -8,10 +8,12 @@
             ><span>Tutorials</span></router-link
           >
         </div>
-        <v-card-title class="headline px-0 pb-6">Sales Essentials</v-card-title>
+        <v-card-title class="headline px-0 pb-6"
+          >Accelerate Your Productivity</v-card-title
+        >
 
         <v-row>
-          <v-col cols="12" md="3" sm="12">
+          <v-col cols="12" md="4" sm="12">
             <v-card outlined>
               <v-list>
                 <v-list-item
@@ -26,6 +28,11 @@
                   </div>
                   <v-card-text class="d-flex flex-column">
                     <div class="font-weight-bold">{{ step.title }}</div>
+                    <div>
+                      <v-chip x-small color="grey lighten-4">{{
+                        step.dur
+                      }}</v-chip>
+                    </div>
                     <div>{{ step.desc }}</div>
                   </v-card-text>
                   <v-divider></v-divider>
@@ -33,7 +40,7 @@
               </v-list>
             </v-card>
           </v-col>
-          <v-col cols="12" md="9" sm="12">
+          <v-col cols="12" md="8" sm="12">
             <v-card flat>
               <v-card-text v-if="selectedItem === 0"
                 >video 1
@@ -59,17 +66,28 @@ export default {
       selectedItem: 0,
       steps: [
         {
-          title: "Navigation",
-          desc: "here is the desc",
+          title: "Navigation Essentials",
+          dur: "3:30",
+          desc: "Overview of main navigation, and critical functions on the customer and order screens.",
         },
         {
-          title: "YHere Is The Title",
-          desc: "here is the desc",
+          title: "Meet the Garment Card",
+          dur: "3:30",
+          desc: "Utilize the full capabilities of the garment card layout.",
         },
         {
-          title: "YHere Is The Title",
-          desc: "here is the desc",
+          title: "Order Form Mastery",
+          desc: "Generate orders with minium effort and maximum accuracy.",
         },
+        {
+          title: "Taking Measurements",
+          desc: "Explore different work flows and shortcuts when taking and updating customer measurements.  ",
+        },
+        {
+          title: "Processing Orders and Fabrics",
+          desc: "Taking the next steps after your order is ready to submit.",
+        },
+
         {
           title: "YHere Is The Title",
           desc: "here is the desc",

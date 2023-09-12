@@ -81,10 +81,10 @@
           </v-card> </v-col
       ></v-row>
       <v-row>
-        <v-col cols="12" md="6" sm="12">
+        <v-col cols="12" md="12" sm="12">
           <v-card outlined height="100%">
             <v-card-title>Latest Updates</v-card-title>
-            <div class="custom-scroll scrollable" style="max-height: 350px">
+            <div class="custom-scroll scrollable" style="max-height: 500px">
               <landing-whats-new :postId="1" />
             </div>
           </v-card>
