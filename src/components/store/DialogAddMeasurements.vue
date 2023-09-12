@@ -209,6 +209,9 @@ export default {
         this.disableBtn = true;
       }
     },
+    itemsForMeasurements() {
+      this.measurementsData = [...this.itemsForMeasurements];
+    },
   },
   computed: {
     ...mapGetters(["ongoingCustomer", "storeId"]),
