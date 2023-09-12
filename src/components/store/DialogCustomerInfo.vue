@@ -689,6 +689,7 @@ export default {
         vm.form = _.cloneDeep(cust);
       }
       this.isOpen = true;
+      this.form.notes = "";
     },
     resetForm() {
       this.isOpen = false;
