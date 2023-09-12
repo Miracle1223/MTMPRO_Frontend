@@ -1,6 +1,6 @@
 <template>
   <v-container class="pt-8">
-    <v-card flat>
+    <v-card flat class="px-6">
       <v-row>
         <v-col cols="12" md="6" sm="12">
           <v-card outlined>

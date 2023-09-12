@@ -30,7 +30,7 @@
                 @click="hasManufacturerFabrics = !hasManufacturerFabrics"
               >
                 <div class="font-weight-bold">
-                  {{ manu.name }} Provides Their Own Fabrics
+                  {{ manu.name }} Supplies Their Own Fabrics
                 </div>
                 <div>
                   {{ manu.name }} has their own fabrics and fabric numbers that

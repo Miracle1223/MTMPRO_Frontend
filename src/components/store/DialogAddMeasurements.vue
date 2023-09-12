@@ -6,6 +6,7 @@
     :width="filteredMeasurements.length !== 0 ? 750 : 500"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
+    content-class="modal-max-height"
   >
     <v-card class="pa-1">
       <template v-if="filteredMeasurements.length !== 0">
@@ -16,7 +17,7 @@
               <v-card
                 outlined
                 class="scrollable custom-scroll"
-                style="height: calc(90vh - 220px)"
+                style="height: 600px; max-height: 600px"
               >
                 <div
                   v-for="manufacturerName in sortedManufacturerNames"
@@ -54,8 +55,8 @@
                 <v-list v-else>
                   <draggable
                     :list="selectedItems"
-                    animation="300"
-                    :options="{ animation: 300, scroll: true }"
+                    animation="200"
+                    :options="{ animation: 200, scroll: true }"
                     handle=".handle"
                     force-fallback="true"
                     @change="updateDragSortOrder"
