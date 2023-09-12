@@ -7,7 +7,7 @@
         the boundaries will notify the user in real-time of the ...
       </v-card-text>
       <v-card-text class="pt-0">
-        <v-card outlined class="pa-5" width="600">
+        <v-card outlined class="pa-5 mt-2" width="600">
           <v-data-table
             class="mt-n14"
             :headers="headers"
@@ -41,7 +41,7 @@
                 :loading="btnloader === item.id"
               >
                 <v-icon size="14" left color="primary">mdi-pencil</v-icon>
-                Edit Boundaries
+                Edit
               </v-btn>
             </template>
           </v-data-table></v-card

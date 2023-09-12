@@ -1,13 +1,18 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
-    <v-card class="py-2">
-      <div class="text-right" style="font-size: 16px; margin-right: 52px">
-        All units in {{ unit ? "Metric" : "Imperial" }}
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="700">
+    <v-card class="pa-1">
+      <div class="d-flex">
+        <!-- <v-card-title class="d-flex flex-grow"
+          >Albini Group Jacket</v-card-title
+        > -->
+        <v-card-text class="text-right py-0 pr-8">
+          All units in {{ unit ? "centimeters" : "inches" }}
+        </v-card-text>
       </div>
-      <v-card-text style="max-height: 500px; overflow: auto">
-        <v-list>
+      <div style="max-height: 500px" class="scrollable custom-scroll">
+        <v-list dense>
           <div v-for="field in fields" :key="field.id">
-            <v-list-item class="form-item">
+            <v-list-item>
               <v-list-item-content
                 class="d-flex align-center"
                 style="max-width: 50px"
@@ -109,8 +114,9 @@
                   </template>
                 </v-card-text></v-list-item-content
               >
-              <v-list-item-icon class="field-buttons" style="min-width: 134px">
-                <div class="d-flex align-center justify-center">
+              <!-- Min Max Fields -->
+              <v-list-item-content style="min-width: 134px; padding-top: 12px">
+                <div class="d-flex align-center justify-end">
                   <v-text-field
                     v-model="field.minValue"
                     v-on:keydown.enter.prevent
@@ -124,7 +130,12 @@
                     dense
                     style="max-width: 60px"
                   ></v-text-field>
-                  <v-icon class="mx-2" size="16" color="grey"
+                  <v-icon
+                    class="mx-2"
+                    size="16"
+                    :color="
+                      !isAvailable(field) ? 'grey lighten-2' : 'grey darken-3'
+                    "
                     >mdi-arrow-left-right</v-icon
                   >
                   <v-text-field
@@ -141,12 +152,12 @@
                     style="max-width: 60px"
                   ></v-text-field>
                 </div>
-              </v-list-item-icon>
+              </v-list-item-content>
             </v-list-item>
-            <v-divider class="ml-5 mr-3" />
+            <v-divider class="ml-5 mr-3 grey lighten-3" />
           </div>
         </v-list>
-      </v-card-text>
+      </div>
       <v-card-actions class="pb-2">
         <v-spacer></v-spacer>
         <v-btn
@@ -284,4 +295,12 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-list.v-list--dense::v-deep .v-list-item {
+  min-height: 44px;
+  height: 44px;
+}
+.v-text-field--outlined.v-input--is-disabled::v-deep fieldset {
+  border-color: rgba(0, 0, 0, 0.1);
+}
+</style>

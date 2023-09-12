@@ -559,7 +559,7 @@
                         </span>
                         <span v-else>Update Photo</span>
                       </v-btn>
-                      <!-- in case of manufacturer supplier only -->
+                      <!-- Fabric Supplier List -->
                       <v-autocomplete
                         v-if="hasSupplier"
                         :label="supplierLabel"
