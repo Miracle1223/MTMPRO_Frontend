@@ -563,7 +563,7 @@
                       <v-autocomplete
                         v-if="hasSupplier"
                         :label="supplierLabel"
-                        :items="fabricSourcesForGarment"
+                        :items="fabricSourceMenuItems"
                         item-text="name"
                         item-value="id"
                         v-model="fabric.fabric_source"
@@ -580,12 +580,19 @@
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
+                          <v-list-item class="flex-wrap" v-if="item.id < 0">
+                            <v-list-item-title
+                              class="grey--text text--lighten-1"
+                            >
+                              {{ item.name }}
+                            </v-list-item-title>
+                          </v-list-item>
                           <v-list-item
                             v-bind="attrs"
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="endOfManufacturerFabric(item)"
+                            v-else-if="endOfManufacturerFabric(item)"
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
@@ -721,7 +728,7 @@
                       <v-autocomplete
                         v-if="hasSupplier"
                         :label="supplierLabel"
-                        :items="fabricSourcesForGarment"
+                        :items="fabricSourceMenuItems"
                         item-text="name"
                         item-value="id"
                         v-model="fabric2.fabric_source"
@@ -738,12 +745,19 @@
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
+                          <v-list-item class="flex-wrap" v-if="item.id < 0">
+                            <v-list-item-title
+                              class="grey--text text--lighten-1"
+                            >
+                              {{ item.name }}
+                            </v-list-item-title>
+                          </v-list-item>
                           <v-list-item
                             v-bind="attrs"
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="endOfManufacturerFabric(item)"
+                            v-else-if="endOfManufacturerFabric(item)"
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
@@ -1820,6 +1834,35 @@ export default {
         return true;
       }
       return false;
+    },
+    stockFabricSources() {
+      return this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric === true
+      );
+    },
+    manuFabricSources() {
+      return this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric === 2
+      );
+    },
+    nonStockFabricSources() {
+      return this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
+    },
+    fabricSourceMenuItems() {
+      const items = [...this.fabricSourcesForGarment];
+      const stockFs = [...this.stockFabricSources];
+      const manuFs = [...this.manuFabricSources];
+      const nonStockFs = [...this.nonStockFabricSources];
+      if (stockFs.length) {
+        stockFs.unshift({ id: -1, name: "Mfr Supplied" });
+      }
+      if (manuFs.length) {
+        manuFs.unshift({ id: -2, name: "Mfr Ordered" });
+      }
+      if (nonStockFs.length) {
+        nonStockFs.unshift({ id: -3, name: "CMT Order Required" });
+      }
+      return [...stockFs, ...manuFs, ...nonStockFs];
     },
   },
   watch: {
@@ -3279,7 +3322,7 @@ export default {
         this.garment.form &&
         this.garment.form.manufacturer
       ) {
-        inStockFabric.name += ` (${this.garment.form.manufacturer.showName})`;
+        inStockFabric.name = this.garment.form.manufacturer.showName;
       }
     },
     handleMenuOpen(v) {
