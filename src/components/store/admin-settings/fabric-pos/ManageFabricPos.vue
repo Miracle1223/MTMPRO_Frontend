@@ -548,6 +548,7 @@ export default {
         { enabled: false, day: "Friday", time: null, am: "AM" },
         { enabled: false, day: "Saturday", time: null, am: "AM" },
       ],
+      isLoading: false,
     };
   },
   computed: {
@@ -601,6 +602,7 @@ export default {
   methods: {
     ...mapActions(["setLoading"]),
     async init() {
+      this.isLoading = true;
       await this.getManufacturers();
       await this.getManufacturerPrefixes();
       this.fetchScheduleData();
@@ -609,6 +611,8 @@ export default {
       await this.fetchSelectedFabricSourceEmails();
       await this.fetchSpecialShippingAddresses();
       this.initializeEmailCounts();
+      this.isLoading = false;
+      this.emitMissingFabricPosInfo();
     },
     async fetchSelectedFabricSources() {
       try {
@@ -949,7 +953,6 @@ export default {
       const vm = this;
       vm.loadingRemove = true;
       try {
-        console.log(vm.specialAddressToDelete);
         const specialShippingId = vm.specialAddressToDelete.id;
         await vm.$http.delete(
           `/fabric-sources/special-shipping/${specialShippingId}`
