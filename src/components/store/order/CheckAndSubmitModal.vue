@@ -720,7 +720,7 @@
             :class="selectedCount == 0 ? 'text--lighten-1' : 'text--darken-3'"
           >
             <span class="font-weight-bold"
-              >{{ selectedCount }} out of {{ submitOrderData.length }}</span
+              >{{ selectedCount }} out of {{ availableGarmentsToSubmit }}</span
             >
             garments selected
           </div>
@@ -908,7 +908,7 @@ export default {
       ) {
         if (call === "Table") {
           this.submitOrderData.forEach((el) => {
-            if (el.id === param.id) {
+            if (el.id === param.id && !el.submittedDate) {
               el.action = !param.action;
               this.checkHeaderBox(el);
             }
@@ -1126,7 +1126,10 @@ export default {
       this.booleanForHeaderWatch = false;
       if (param.action) {
         const filteredArray = this.submitOrderData.filter(
-          (el) => param.manufacturer.id === el.manufacturer.id && !el.action
+          (el) =>
+            param.manufacturer.id === el.manufacturer.id &&
+            !el.action &&
+            !el.submittedDate
         );
         if (!filteredArray.length) {
           this.headerCheckbox.push(param.manufacturer.name);
@@ -1150,7 +1153,11 @@ export default {
       this.booleanForHeaderPOWatch = false;
       if (param.action_po) {
         const filteredArray = this.submitOrderData.filter(
-          (el) => param.manufacturer.id === el.manufacturer.id && !el.action_po
+          (el) =>
+            param.manufacturer.id === el.manufacturer.id &&
+            !el.action_po &&
+            ((!el.is_stock_1 && el.fabric_source_id) ||
+              (!el.is_stock_2 && el.fabric_source_id2))
         );
         if (!filteredArray.length) {
           this.headerCheckboxPO.push(param.manufacturer.name);
@@ -1474,7 +1481,7 @@ export default {
       } else if (newVal.length > oldVal.length && this.booleanForHeaderWatch) {
         const addedManuf = newVal.filter((i) => !oldVal.includes(i));
         this.submitOrderData.forEach((el) => {
-          if (el.manufacturer.name === addedManuf[0]) {
+          if (el.manufacturer.name === addedManuf[0] && !el.submittedDate) {
             el.action = true;
           }
         });
@@ -1610,6 +1617,9 @@ export default {
         return true;
       }
       return false;
+    },
+    availableGarmentsToSubmit() {
+      return this.submitOrderData.filter((el) => !el.submittedDate).length;
     },
   },
   filters,

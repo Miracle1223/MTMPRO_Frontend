@@ -118,7 +118,7 @@
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#tryon_template">Try-on Sizes</v-tab>
             <v-tab href="#fabrics">CMT Fabric Suppliers </v-tab>
-            <v-tab href="#fabric_pos">Purchase Orders</v-tab>
+            <v-tab v-if="isPOEnabled" href="#fabric_pos">Purchase Orders</v-tab>
             <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
             <v-tab href="#review">Review Process</v-tab>
@@ -197,6 +197,7 @@
               ></manage-fabric-quantities>
             </v-tab-item>
             <v-tab-item
+              v-if="isPOEnabled"
               eager
               value="fabric_pos"
               class="mb-10"
