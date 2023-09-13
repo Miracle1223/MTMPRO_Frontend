@@ -1,9 +1,18 @@
 <template>
   <div>
-    <router-link :to="`/help/${postId}`" class="font-weight-bold">
-      {{ postTitle }}
-    </router-link>
-    <div v-if="postExcerpt" class="desc" v-html="postExcerpt"></div>
+    <div v-if="post.id">
+      <router-link :to="`/help/${postId}`" class="font-weight-bold">
+        {{ postTitle }}
+      </router-link>
+      <div v-if="postExcerpt" class="desc" v-html="postExcerpt"></div>
+    </div>
+    <div v-else>
+      <v-skeleton-loader
+        v-bind="attrs"
+        type="card-heading, list-item"
+        class="mx-n4"
+      ></v-skeleton-loader>
+    </div>
   </div>
 </template>
 
@@ -29,6 +38,7 @@ export default {
       )
       .then((response) => {
         // Update the post data with the fetched values
+        this.post = response.data;
         this.post.title = response.data.title.rendered;
         this.post.excerpt = response.data.excerpt.rendered;
       })
@@ -46,3 +56,11 @@ export default {
   },
 };
 </script>
+<style scoped>
+::v-deep .v-skeleton-loader__heading {
+  margin-bottom: 0 !important;
+}
+::v-deep .v-skeleton-loader__list-item {
+  height: 38px;
+}
+</style>

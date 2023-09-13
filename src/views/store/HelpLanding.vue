@@ -6,7 +6,8 @@
           <v-card outlined>
             <v-card-title class="pb-6">Sales Essentials</v-card-title>
             <v-card-text>
-              <v-card-text
+              <!-- Tutorials -->
+              <!-- <v-card-text
                 class="notice-info notice-text d-flex flex-row py-6 px-8"
               >
                 <div>
@@ -32,7 +33,7 @@
                     >
                   </div>
                 </div>
-              </v-card-text>
+              </v-card-text> -->
               <!-- articles -->
               <v-row class="mt-6">
                 <v-col cols="12" md="6" class="py-0">
@@ -62,18 +63,17 @@
                   <helpItem :postId="161" />
                 </v-col>
                 <v-col cols="12" md="6" class="py-0">
-                  <!-- Field Types -->
-                  <helpItem :postId="72" />
-                </v-col>
+                  <!-- Processing CMT Fabric Orders -->
+                  <helpItem :postId="128"></helpItem
+                ></v-col>
                 <v-col cols="12" md="6" class="py-0">
+                  <!-- Form Builder Deep Dive -->
                   <helpItem :postId="111"></helpItem
                 ></v-col>
                 <v-col cols="12" md="6" class="py-0">
-                  <helpItem :postId="222"></helpItem
-                ></v-col>
-                <v-col cols="12" md="6" class="py-0">
-                  <helpItem :postId="52"></helpItem
-                ></v-col>
+                  <!-- Field Types -->
+                  <helpItem :postId="72" />
+                </v-col>
               </v-row>
             </v-card-text>
           </v-card> </v-col
