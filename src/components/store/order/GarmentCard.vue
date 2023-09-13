@@ -580,12 +580,14 @@
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
-                          <v-list-item class="flex-wrap" v-if="item.id < 0">
-                            <v-list-item-title
-                              class="grey--text text--lighten-1"
+                          <!-- fabric section title -->
+                          <v-list-item
+                            class="flex-wra mt-1 mb-n1"
+                            v-if="item.id < 0"
+                          >
+                            <v-card-text class="caption pa-0">
+                              {{ item.name }}</v-card-text
                             >
-                              {{ item.name }}
-                            </v-list-item-title>
                           </v-list-item>
                           <v-list-item
                             v-bind="attrs"
@@ -597,7 +599,7 @@
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
                             }}</v-list-item-title>
-                            <v-divider />
+                            <v-divider class="mt-1" />
                           </v-list-item>
                           <v-list-item
                             v-bind="attrs"
