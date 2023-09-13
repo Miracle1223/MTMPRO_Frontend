@@ -65,17 +65,15 @@
                   <!-- Field Types -->
                   <helpItem :postId="72" />
                 </v-col>
-
-                <v-col>
-                  <helpItem :postId="111"></helpItem>
-                  <helpItem :postId="222"></helpItem>
-                  <helpItem :postId="53"></helpItem>
-                </v-col>
-                <v-col cols="12" md="6">
-                  <helpItem :postId="111"></helpItem>
-                  <helpItem :postId="222"></helpItem>
-                  <helpItem :postId="53"></helpItem>
-                </v-col>
+                <v-col cols="12" md="6" class="py-0">
+                  <helpItem :postId="111"></helpItem
+                ></v-col>
+                <v-col cols="12" md="6" class="py-0">
+                  <helpItem :postId="222"></helpItem
+                ></v-col>
+                <v-col cols="12" md="6" class="py-0">
+                  <helpItem :postId="52"></helpItem
+                ></v-col>
               </v-row>
             </v-card-text>
           </v-card> </v-col

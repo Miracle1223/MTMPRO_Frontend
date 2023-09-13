@@ -9,14 +9,14 @@
               Select how fabrics are ordered when creating garments for
               {{ manu.name }}.
               <a href="http://my.mtmpro.com/help/161" class="underline"
-                >Learn more about how this works</a
+                >Learn more</a
               >
             </p>
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
           <v-card-text class="pt-7 pb-10">
-            <div class="d-flex flex-row mb-4">
+            <div class="d-flex flex-row mb-6">
               <v-switch
                 v-model="hasManufacturerFabrics"
                 inset
@@ -29,8 +29,8 @@
                 class="d-flex flex-column cursor-pointer"
                 @click="hasManufacturerFabrics = !hasManufacturerFabrics"
               >
-                <div class="font-weight-bold">
-                  {{ manu.name }} Supplies Their Own Fabrics
+                <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                  {{ manu.name }} provides their own fabrics
                 </div>
                 <div>
                   {{ manu.name }} has their own fabrics and fabric numbers that
@@ -40,7 +40,7 @@
               </div>
             </div>
             <!-- Mfr Ordered -->
-            <div class="d-flex flex-row mb-4">
+            <div class="d-flex flex-row mb-6">
               <v-switch
                 v-model="hasManufacturerOrderedFabrics"
                 inset
@@ -55,8 +55,8 @@
                   hasManufacturerOrderedFabrics = !hasManufacturerOrderedFabrics
                 "
               >
-                <div class="font-weight-bold">
-                  {{ manu.name }} Orders Fabrics For Me
+                <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                  {{ manu.name }} orders fabrics for me
                 </div>
                 <div>
                   {{ manu.name }} will order fabrics from other fabric suppliers
@@ -81,8 +81,8 @@
                 class="d-flex flex-column cursor-pointer"
                 @click="hasCMTFabrics = !hasCMTFabrics"
               >
-                <div class="font-weight-bold">
-                  Send Fabric Purchase Orders for CMT
+                <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                  I send fabric purchase orders to my suppliers for CMT
                 </div>
                 <div class="explainer-text">
                   You are required to send a fabric purchase orders directly to

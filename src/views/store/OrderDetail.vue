@@ -41,7 +41,7 @@
                     <div>
                       <router-link
                         v-if="customer"
-                        class="hover-link"
+                        class="underline"
                         :to="'../../customers/' + customer.id"
                         >{{ customer | name }}</router-link
                       >
