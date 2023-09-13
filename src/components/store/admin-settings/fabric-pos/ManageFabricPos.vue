@@ -975,6 +975,9 @@ export default {
       vm.loadingRemove = false;
     },
     emitMissingFabricPosInfo() {
+      if (this.isLoading) {
+        return;
+      }
       const missingInfo =
         this.isAddressMissingValue || this.isEmailMissingValue;
       this.$emit("missing-fabric-pos-info", missingInfo);
