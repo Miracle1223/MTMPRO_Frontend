@@ -492,6 +492,18 @@ export default {
           }
           return 0;
         });
+        vm.items.forEach((el) => {
+          el.manufacturer.sort((a, b) => {
+            const n1 = a.manufacturer.toLowerCase();
+            const n2 = b.manufacturer.toLowerCase();
+            if (n1 < n2) {
+              return -1;
+            } else if (n1 > n2) {
+              return 1;
+            }
+            return 0;
+          });
+        });
       } catch (error) {
         console.log(error);
         const obj = {
@@ -739,12 +751,18 @@ nav::v-deep {
     overflow-y: scroll;
   }
 }
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(
+    .v-expansion-panels--tile
+  )
   > .v-expansion-panel--active {
-  -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
-  box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+  -webkit-box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
+  box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
 }
 
 .custom-text-field {

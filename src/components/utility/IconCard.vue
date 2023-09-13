@@ -14,7 +14,7 @@ export default {
   props: {
     to: String,
     icon: String,
-    title: String
+    title: String,
   },
   computed: {
     iconSize() {
@@ -26,8 +26,8 @@ export default {
         default:
           return "150px";
       }
-    }
-  }
+    },
+  },
 };
 </script>
 

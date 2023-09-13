@@ -17,16 +17,25 @@ const filterSectionFields = function (arr, isMeasurement = false) {
     if (isMeasurement) {
       for (let i = index + 1; i < arr.length; i++) {
         const field = arr[i];
-        if (field.toShow && field.inputType != "SECTION") {
+        if (field.inputType == "SECTION") {
+          break;
+        }
+        if (field.toShow) {
           return true;
         }
       }
       return false;
     } else {
-      const next = arr[index + 1];
-      if ((next && next.inputType == "SECTION") || index == arr.length - 1) {
-        return false;
+      for (let i = index + 1; i < arr.length; i++) {
+        const field = arr[i];
+        if (field.inputType == "SECTION") {
+          break;
+        }
+        if (field.toShow) {
+          return true;
+        }
       }
+      return false;
     }
   });
 };

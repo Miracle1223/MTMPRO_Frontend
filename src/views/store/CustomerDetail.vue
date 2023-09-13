@@ -29,12 +29,12 @@
                 style="width: 100%"
               >
                 <v-avatar
-                  :size="$vuetify.breakpoint.smAndDown ? 76 : 70"
+                  size="76"
                   :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
                   :style="
-                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 5px;'
+                    $vuetify.breakpoint.smAndDown ? '' : 'margin-top: 4px;'
                   "
-                  class="mr-5 d-flex elevation-3"
+                  class="mr-5 d-flex elevation-6"
                   style="filter: saturate(0.75)"
                   v-if="customer.profilePicUrl"
                 >
@@ -42,7 +42,7 @@
                 </v-avatar>
                 <v-icon
                   v-else
-                  size="70"
+                  size="76"
                   class="mr-3 d-flex"
                   color="grey lighten-2"
                   style="margin-top: -1px; margin-left: -4px"
@@ -50,7 +50,7 @@
                   mdi-account-circle
                 </v-icon>
                 <!-- <v-divider vertical class="mr-4"></v-divider> -->
-                <div class="d-flex flex-column" style="height: 100%">
+                <div class="d-flex flex-column ml-1" style="height: 100%">
                   <v-card-title
                     class="headline pl-0 pr-0 pt-0 pb-3 d-flex align-self-start"
                     style="flex-wrap: nowrap"
@@ -160,7 +160,7 @@
               >
                 <div class="d-flex flex-column">
                   <div>
-                    <v-card-subtitle class="ml-3 caps pa-0">
+                    <v-card-subtitle class="ml-2 caps pa-0">
                       Permission Visibility
                     </v-card-subtitle>
                     <div style="width: 280px">
@@ -217,7 +217,7 @@
                     </div>
                   </div>
                   <div class="mt-5" v-if="isMultiStoreEnabled">
-                    <v-card-subtitle class="ml-3 caps pa-0">
+                    <v-card-subtitle class="ml-2 caps pa-0">
                       Origin Store
                     </v-card-subtitle>
                     <div style="width: 280px">
@@ -255,7 +255,7 @@
     </v-container>
     <div>
       <!-- Tabs -->
-      <v-tabs ref="tabs" v-model="tab" class="horizontal">
+      <v-tabs ref="tabs" v-model="tab">
         <v-tab href="#orders" :ripple="false"> Orders </v-tab>
         <v-tab href="#measurements" :ripple="false"> Measurements </v-tab>
         <v-tab href="#alterations" v-if="isAltsEnabled" :ripple="false">
@@ -511,6 +511,7 @@
     <DialogCustomerInfo
       ref="DialogCustomerInfo"
       @customerSaved="updateCustomer"
+      @measurement="tab = 'measurements'"
     />
   </div>
 </template>
@@ -567,9 +568,6 @@ export default {
       this.getStoreUsers();
     }
     this.getStoreLocations();
-    setTimeout(() => {
-      this.$refs.tabs.callSlider();
-    }, 900);
   },
   computed: {
     tab: {
@@ -612,24 +610,7 @@ export default {
     },
   },
   async created() {
-    await this.fetchStoreTags();
-    if (this.tab === "orders") {
-      this.getCustomerOrder();
-      this.getCustomer();
-    } else if (this.tab === "wardrobe") {
-      this.getCustomer();
-      this.getCustomerWardobe();
-    } else if (this.tab == "measurements") {
-      await this.getCustomer();
-      this.getCustomerOrder();
-      this.fetchGarmentType();
-      this.setCMLT();
-    } else if (this.tab == "alterations") {
-      await this.getCustomer();
-      await this.getAlterationData();
-    } else {
-      this.getCustomer();
-    }
+    await this.init();
     this.$root.$on("fetch-order", () => {
       this.getCustomerOrder();
     });
@@ -637,6 +618,26 @@ export default {
 
   methods: {
     openSupportSite,
+    async init() {
+      await this.fetchStoreTags();
+      if (this.tab === "orders") {
+        this.getCustomerOrder();
+        this.getCustomer();
+      } else if (this.tab === "wardrobe") {
+        this.getCustomer();
+        this.getCustomerWardobe();
+      } else if (this.tab == "measurements") {
+        await this.getCustomer();
+        await this.fetchGarmentType();
+        this.getCustomerOrder();
+        this.setCMLT();
+      } else if (this.tab == "alterations") {
+        await this.getCustomer();
+        await this.getAlterationData();
+      } else {
+        this.getCustomer();
+      }
+    },
     UpdateAvatarURL(url) {
       const dynamicWidth =
         "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
@@ -659,6 +660,7 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
       fetchGarmentType: "customer/fetchGarmentType",
+      setOpenMeasurement: "setOpenMeasurement",
     }),
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
@@ -1132,6 +1134,10 @@ export default {
         this.putAssignee(getID[0].id);
       }
     },
+    async "$route.params.id"() {
+      await this.init();
+      this.setOpenMeasurement(true);
+    },
   },
   filters,
 };
@@ -1204,9 +1210,9 @@ export default {
     margin-right: auto;
     margin-left: auto;
   }
-  .v-slide-group__content {
-    margin-left: 36px !important;
-  }
+  // .v-slide-group__content {
+  //   margin-left: 25px !important;
+  // }
 }
 @media (min-width: 1904px) {
   .v-tabs::v-deep {

@@ -201,7 +201,10 @@
                   small
                   :outlined="checkForm"
                   :color="checkForm ? 'primary' : ''"
-                  @click="checkForm = !checkForm"
+                  @click="
+                    checkForm = !checkForm;
+                    checkFormChanged = true;
+                  "
                   v-on="on"
                 >
                   <!-- Completion Icon -->
@@ -559,12 +562,13 @@
                             cfsubitem.inputType != 'TRY_ON_SIZE' &&
                             cfsubitem.inputType != 'FIXED_VALUE'
                               ? 'active-form-item'
-                              : (!cfsubitem.selected ||
-                                  (Array.isArray(cfsubitem.selected) &&
-                                    !cfsubitem.selected.length)) &&
-                                cfsubitem.required &&
-                                cfsubitem.selected !== 0 &&
-                                checkForm == true
+                              : '',
+                            (!cfsubitem.selected ||
+                              (Array.isArray(cfsubitem.selected) &&
+                                !cfsubitem.selected.length)) &&
+                            cfsubitem.required &&
+                            cfsubitem.selected !== 0 &&
+                            checkForm == true
                               ? 'missing-field-background'
                               : '',
                             $vuetify.breakpoint.xsOnly && !isIos
@@ -594,7 +598,6 @@
                           ]"
                           @click="selectedItem(cfsubitem)"
                           :key="cfsubitem.id + cfsubitem.name"
-                          v-ripple="{ class: `primary--text` }"
                           :disabled="
                             cfsubitem.inputType == 'SECTION' ||
                             cfsubitem.inputType == 'TRY_ON_SIZE' ||
@@ -606,6 +609,7 @@
                               ? 'background: #f9f9f9'
                               : ''
                           "
+                          :ripple="false"
                         >
                           <div
                             class="scroll-target"
@@ -614,6 +618,34 @@
 
                           <!-- field content -->
                           <div class="d-flex">
+                            <!-- Check Field Error Div -->
+                            <v-slide-x-transition>
+                              <div
+                                v-if="
+                                  (!cfsubitem.selected ||
+                                    (Array.isArray(cfsubitem.selected) &&
+                                      !cfsubitem.selected.length)) &&
+                                  cfsubitem.required &&
+                                  cfsubitem.selected !== 0 &&
+                                  checkForm == true
+                                "
+                                class="check-error-block"
+                              ></div>
+                            </v-slide-x-transition>
+                            <!-- VLAD add boundary notify v-if here -->
+                            <v-slide-x-transition>
+                              <div
+                                v-if="isOutOfBoundary(cfsubitem)"
+                                style="
+                                  position: absolute;
+                                  top: 0;
+                                  bottom: 0;
+                                  left: 0;
+                                  width: 12px;
+                                  background: #ecd385;
+                                "
+                              ></div>
+                            </v-slide-x-transition>
                             <v-list-item-content class="align-self-start">
                               <div
                                 class="text-capitalize label"
@@ -624,6 +656,13 @@
                                       cfsubitem.inputType == 'FIXED_VALUE' ||
                                       cfsubitem.isReadonlyField
                                     ? 'grey--text'
+                                    : (!cfsubitem.selected ||
+                                        (Array.isArray(cfsubitem.selected) &&
+                                          !cfsubitem.selected.length)) &&
+                                      cfsubitem.required &&
+                                      cfsubitem.selected !== 0 &&
+                                      checkForm == true
+                                    ? 'error--text text--lighten-1'
                                     : ''
                                 "
                               >
@@ -641,9 +680,8 @@
                                   v-if="cfsubitem.required"
                                   class="asterisk"
                                   style="margin-left: -1px"
+                                  >*</span
                                 >
-                                  *
-                                </span>
                               </div>
                             </v-list-item-content>
                             <v-list-item-content
@@ -1036,7 +1074,12 @@ import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vu
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
-import { isHideFixed, getAllowance, filterSectionFields } from "@/utils/utils";
+import {
+  getValues,
+  isHideFixed,
+  getAllowance,
+  filterSectionFields,
+} from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
 import { mapGetters } from "vuex";
@@ -1107,6 +1150,7 @@ export default {
   data() {
     return {
       checkForm: false,
+      checkFormChanged: false,
       requiredShake: false,
       isOpen: false,
       item: 0,
@@ -1202,6 +1246,7 @@ export default {
       "isLogicField",
       "ongoingCustomer",
       "isGalleryEnabled",
+      "isMeasurementBoundary",
     ]),
     filteredLengths() {
       // const searchLength = this.searchLength.toLowerCase();
@@ -1463,10 +1508,14 @@ export default {
             });
           } else {
             el.form.forEach((field) => {
-              field.toShow = true;
+              if (vm.checkFormChanged || !vm.checkForm) {
+                field.toShow = true;
+              }
               if (field.inputType === "MULTI_SELECT") {
                 if (vm.checkForm && field.selected.length > 0) {
-                  field.toShow = false;
+                  if (vm.checkFormChanged) {
+                    field.toShow = false;
+                  }
                 }
               } else if (
                 vm.checkForm &&
@@ -1476,7 +1525,9 @@ export default {
                   field.inputType != "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
-                field.toShow = false;
+                if (vm.checkFormChanged) {
+                  field.toShow = false;
+                }
               }
               // if (field.toShow) {
               //   sectionContainsRequiredFields = true;
@@ -1545,6 +1596,7 @@ export default {
         //   });
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return measurementData;
       } else {
         return [];
@@ -2382,6 +2434,26 @@ export default {
         return 0;
       }
       return data.heightUnit;
+    },
+    isOutOfBoundary(field) {
+      if (
+        !this.isMeasurementBoundary ||
+        !field.isBoundaryEnabled ||
+        !field.selected
+      ) {
+        return false;
+      }
+      const min = +field.minValue,
+        max = +field.maxValue;
+      if (field.inputType === "NUMERIC") {
+        const v = +field.selected;
+        return v < min || max < v;
+      } else if (field.inputType === "NUMERIC_ALLOWANCE") {
+        const a = getValues(field.selected);
+        const v = +a[0] + +a[1];
+        return v < min || max < v;
+      }
+      return false;
     },
   },
   filters,

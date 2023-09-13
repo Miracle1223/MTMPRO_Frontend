@@ -41,7 +41,7 @@
                     <div>
                       <router-link
                         v-if="customer"
-                        class="hover-link"
+                        class="underline"
                         :to="'../../customers/' + customer.id"
                         >{{ customer | name }}</router-link
                       >
@@ -494,8 +494,8 @@
                 elevation="1"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
-                <v-icon size="18" left>mdi-send-variant-outline</v-icon>
-                Send to Production
+                <v-icon size="18" left>mdi-send-check-outline</v-icon>
+                Check and Submit
               </v-btn>
             </div>
           </v-card-text>
@@ -648,7 +648,7 @@ import { importantStatuses, garmentStatuses } from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
-import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
+import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
 import checkApp from "@/utils/checkApp";
@@ -1342,6 +1342,7 @@ export default {
           }
         }
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",

@@ -8,7 +8,7 @@
         <v-btn
           color="primary"
           id="add-orders-button"
-          @click="$refs.addOrderMeasurements.open()"
+          @click="$refs.addOrderMeasurements.open(true)"
           class="btn-xs-100 elevation-0"
           data-tour-step="4"
         >
@@ -124,10 +124,17 @@ export default {
       isDisplayPostureField: true,
     };
   },
+  mounted() {
+    if (this.isOpenMeasurement) {
+      this.$refs.addOrderMeasurements.open(true);
+      this.setOpenMeasurement(false);
+    }
+  },
   computed: {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
+      isOpenMeasurement: "isOpenMeasurement",
     }),
     customerFullName() {
       if (!this.ongoingCustomer) {
@@ -210,9 +217,18 @@ export default {
       }
     },
   },
+  watch: {
+    isOpenMeasurement() {
+      if (this.isOpenMeasurement) {
+        this.$refs.addOrderMeasurements.open(true);
+        this.setOpenMeasurement(false);
+      }
+    },
+  },
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload",
+      setOpenMeasurement: "setOpenMeasurement",
     }),
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
@@ -249,7 +265,7 @@ export default {
       vm.curSel = _.cloneDeep(item);
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
         );
         if (item.length) {
           let FormData = await vm.$http.get(`/forms?storeId=${vm.storeId}`);

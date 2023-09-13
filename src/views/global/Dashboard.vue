@@ -30,8 +30,8 @@ import IconCard from "@/components/utility/IconCard.vue";
 export default {
   components: {
     StoreListTable,
-    IconCard
-  }
+    IconCard,
+  },
 };
 </script>
 

@@ -31,6 +31,7 @@ export default new Vuex.Store({
     appVersion: localStorage.getItem("appVersion") || "",
     isReloadRequired: localStorage.getItem("isReloadRequired") === "true",
     pinNavDrawer: false,
+    isOpenMeasurement: false,
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -142,6 +143,9 @@ export default new Vuex.Store({
     setPinNavDrawer(state, pinNavDrawer) {
       state.pinNavDrawer = pinNavDrawer;
     },
+    setOpenMeasurement(state, isOpenMeasurement) {
+      state.isOpenMeasurement = isOpenMeasurement;
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -191,6 +195,9 @@ export default new Vuex.Store({
     },
     setPinNavDrawer(context, pinNavDrawer) {
       context.commit("setPinNavDrawer", pinNavDrawer);
+    },
+    setOpenMeasurement(context, isOpenMeasurement) {
+      context.commit("setOpenMeasurement", isOpenMeasurement);
     },
     async getPinnedOrders(context, userId) {
       const { commit } = context;
@@ -433,6 +440,9 @@ export default new Vuex.Store({
     isReloadRequired: (state) => state.isReloadRequired,
     updateTrigger: (state) => state.updateTrigger,
     pinNavDrawer: (state) => state.pinNavDrawer,
+    isOpenMeasurement: (state) => state.isOpenMeasurement,
+    isMeasurementBoundary: (state) =>
+      state.store && state.store.isMeasurementBoundary,
   },
   modules: {
     customer,

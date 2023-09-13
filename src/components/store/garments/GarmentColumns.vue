@@ -22,7 +22,7 @@
           :key="item.id"
           class="px-1 py-2 filter-item"
           :class="!i ? 'mt-1' : ''"
-          style="cursor: "
+          style="cursor:"
           @click="item.show = !item.show"
         >
           <v-list-item-content style="max-width: 44px">
