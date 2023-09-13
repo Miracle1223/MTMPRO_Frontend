@@ -14,7 +14,8 @@
           v-if="!templateMode && $vuetify.breakpoint.smAndUp"
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
-          ><span v-if="garment && garment.form && garment.form.garmentType">
+        >
+          <span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
           <span
@@ -205,7 +206,10 @@
                   small
                   :outlined="checkForm"
                   :color="checkForm ? 'primary' : ''"
-                  @click="checkForm = !checkForm"
+                  @click="
+                    checkForm = !checkForm;
+                    checkFormChanged = true;
+                  "
                   v-on="on"
                 >
                   <!-- Completion Icon -->
@@ -352,7 +356,6 @@
                         ></v-text-field>
                       </form>
                     </div>
-                    <!-- <v-divider></v-divider> -->
                     <v-list
                       dense
                       class="scrollable custom-scroll pt-0 pb-1"
@@ -402,14 +405,13 @@
                     <v-list-item
                       class="d-block"
                       :class="[
-                        cfsubitem.tid === item
-                          ? 'active-form-item'
-                          : (!cfsubitem.selected ||
-                              (Array.isArray(cfsubitem.selected) &&
-                                !cfsubitem.selected.length)) &&
-                            cfsubitem.required &&
-                            cfsubitem.selected !== 0 &&
-                            checkForm == true
+                        cfsubitem.tid === item ? 'active-form-item' : '',
+                        (!cfsubitem.selected ||
+                          (Array.isArray(cfsubitem.selected) &&
+                            !cfsubitem.selected.length)) &&
+                        cfsubitem.required &&
+                        cfsubitem.selected !== 0 &&
+                        checkForm == true
                           ? 'missing-field-background'
                           : '',
                         $vuetify.breakpoint.xsOnly && !isIos
@@ -428,7 +430,6 @@
                       ]"
                       @click="selectedItem(cfsubitem)"
                       :key="cfsubitem.id + cfsubitem.name"
-                      v-ripple="{ class: `primary--text` }"
                       :disabled="
                         cfsubitem.inputType == 'SECTION' ||
                         cfsubitem.inputType == 'FIXED_VALUE' ||
@@ -439,6 +440,7 @@
                           ? 'background: #f9f9f9'
                           : ''
                       "
+                      :ripple="false"
                     >
                       <div
                         class="scroll-target"
@@ -447,6 +449,19 @@
 
                       <!-- field content -->
                       <div class="d-flex">
+                        <v-slide-x-transition>
+                          <div
+                            v-if="
+                              (!cfsubitem.selected ||
+                                (Array.isArray(cfsubitem.selected) &&
+                                  !cfsubitem.selected.length)) &&
+                              cfsubitem.required &&
+                              cfsubitem.selected !== 0 &&
+                              checkForm == true
+                            "
+                            class="check-error-block"
+                          ></div>
+                        </v-slide-x-transition>
                         <v-list-item-content class="align-self-start">
                           <div
                             class="text-capitalize label d-flex"
@@ -462,7 +477,7 @@
                                   cfsubitem.required &&
                                   cfsubitem.selected !== 0 &&
                                   checkForm == true
-                                ? 'error--text'
+                                ? 'error--text text--lighten-1'
                                 : ''
                             "
                           >
@@ -921,6 +936,7 @@ export default {
   data() {
     return {
       checkForm: false,
+      checkFormChanged: false,
       requiredShake: false,
       isOpen: false,
       item: null,
@@ -1062,7 +1078,7 @@ export default {
         if (
           vm.garment &&
           !vm.garment.hasCMTFabrics &&
-          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
+          !vm.garment.hasManufacturerOrderedFabrics
         ) {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
@@ -1118,6 +1134,9 @@ export default {
           });
         } else {
           singleGarmentFields.forEach((field) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             field.toShow = true;
           });
         }
@@ -1145,7 +1164,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1291,6 +1312,7 @@ export default {
         //   }
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return aoutput;
       } else if (
         (vm.garment &&
@@ -1314,7 +1336,7 @@ export default {
         if (
           vm.garment &&
           !vm.garment.hasCMTFabrics &&
-          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
+          !vm.garment.hasManufacturerOrderedFabrics
         ) {
           filteredBT = filteredBT.filter((el) => {
             return !(
@@ -1378,6 +1400,9 @@ export default {
           });
         } else {
           filteredBT.forEach((el) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             el.toShow = true;
           });
         }
@@ -1397,7 +1422,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1434,6 +1461,9 @@ export default {
             });
           } else {
             val.forEach((fel) => {
+              if (!vm.checkFormChanged && vm.checkForm) {
+                return;
+              }
               fel.toShow = true;
             });
           }
@@ -1454,7 +1484,9 @@ export default {
               ) {
                 field.toShow = true;
               } else {
-                field.toShow = false;
+                if (vm.checkFormChanged) {
+                  field.toShow = false;
+                }
               }
             });
           }
@@ -1532,11 +1564,14 @@ export default {
           });
         } else {
           filteredBB.forEach((el) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             el.toShow = true;
           });
         }
         if (vm.checkForm) {
-          filteredBB = filteredBB.filter((field) => {
+          filteredBB.forEach((field) => {
             if (!field.toShow) {
               return false;
             }
@@ -1551,7 +1586,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1613,8 +1650,10 @@ export default {
         //   }
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return aoutput;
       } else {
+        vm.checkFormChanged = false;
         return [];
       }
     },
@@ -1834,6 +1873,7 @@ export default {
         this.item = 0;
         this.searchFields = "";
         this.checkForm = false;
+        this.checkFormChanged = false;
         if (this.$refs.scrollbox) {
           this.$refs.scrollbox.scrollTop = 0;
         }
@@ -3125,7 +3165,8 @@ export default {
             if (
               this.garment &&
               this.garment.hasCMTFabrics &&
-              this.garment.hasManufacturerFabrics &&
+              (this.garment.hasManufacturerFabrics ||
+                this.garment.hasManufacturerOrderedFabrics) &&
               fabLengthRequiredType == 0
             ) {
               if (fabricSourceField && fabricSourceField.selected) {

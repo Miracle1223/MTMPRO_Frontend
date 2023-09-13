@@ -739,12 +739,18 @@ nav::v-deep {
     overflow-y: scroll;
   }
 }
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(
+    .v-expansion-panels--tile
+  )
   > .v-expansion-panel--active {
-  -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
-  box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+  -webkit-box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
+  box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
 }
 .v-expansion-panel-header--active::v-deep {
   min-height: 48px;
@@ -776,7 +782,9 @@ nav::v-deep {
     outline: none;
   }
 }
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(
+    .v-expansion-panels--tile
+  )
   > .v-expansion-panel--next-active
   .v-expansion-panel-header {
   border-bottom-left-radius: 0px;

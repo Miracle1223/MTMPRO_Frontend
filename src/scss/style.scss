@@ -130,8 +130,7 @@ html {
 .v-card__text a:not(.v-tab):not(.v-btn),
 .v-data-table a:not(.v-btn) {
   text-decoration: none !important;
-  border-color: inherit !important;
-  transition: all 0.3s ease;
+  border-color: inherit;
   cursor: pointer;
 
   &.underline {
@@ -140,7 +139,6 @@ html {
 
   &:hover {
     border-bottom: 1px solid;
-
   }
 }
 
@@ -187,6 +185,13 @@ a.back-link {
   }
 }
 
+// disabled v-list-item font color
+.theme--light.v-list-item--disabled {
+  color: rgba(0, 0, 0, 0.33);
+}
+
+// ELEMENTS
+
 //fullscreen card
 .v-dialog--fullscreen>.v-card {
   border-radius: 0 !important;
@@ -217,6 +222,7 @@ a.back-link {
     font-size: 1.8rem !important;
     font-weight: 300;
     font-family: "Montserrat" !important;
+    line-height: 2.4rem;
     // letter-spacing: 0.1rem !important;
     // text-transform: uppercase;
   }
@@ -1163,7 +1169,7 @@ tr {
 }
 
 .v-input--selection-controls__input .v-icon.mdi-checkbox-blank-outline {
-  color: rgba(0, 0, 0, 0.3);
+  color: rgba(0, 0, 0, 0.46);
 }
 
 // hover radio checkmark ripple color

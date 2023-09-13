@@ -74,6 +74,7 @@ new Vue({
   vuetify,
   render: (h) => h(App),
   created() {
+    document.title = "MTMPRO";
     this.$http.interceptors.request.use((config) => {
       config.headers["Authorization"] = "Bearer " + this.$auth.accessToken;
       return config;

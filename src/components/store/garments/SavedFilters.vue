@@ -52,7 +52,7 @@
                 :key="item.id"
                 class="px-2"
                 @click="applyFilter(item, storeId)"
-                style="cursor: "
+                style="cursor:"
               >
                 <v-list-item-content
                   v-if="!search"

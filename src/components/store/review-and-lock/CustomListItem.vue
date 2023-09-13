@@ -47,10 +47,10 @@
           v-else-if="
             item.name === 'source' &&
             item.selectedItem &&
-            garment.hasManufacturerFabrics &&
+            item.selectedItem !== 'Manufacturer' &&
+            item.selectedItem !== 'In-Stock' &&
             ((garment.isStockFabric && !isSecond) ||
-              (garment.isStockFabric2 && isSecond)) &&
-            garment.hasOwnFabric == 2
+              (garment.isStockFabric2 && isSecond))
           "
         >
           <div>
@@ -160,8 +160,8 @@ export default {
         // }
         if (
           !this.garment.hasCMTFabrics &&
-          (!this.garment.hasManufacturerFabrics ||
-            this.garment.hasOwnFabric == 1)
+          !this.garment.hasManufacturerOrderedFabrics &&
+          !this.garment.hasManufacturerFabrics
         ) {
           items = items.filter((el) => {
             return !(
@@ -170,22 +170,22 @@ export default {
               el.header.includes("fabric")
             );
           });
-        } else if (this.garment.hasManufacturerFabrics) {
-          if (this.garment.hasOwnFabric == 1) {
-            const sourceField = items.find(
-              (el) =>
-                el.type === "BOOKEND_DESIGN_TOP" &&
-                el.name == "source" &&
-                el.header.includes("fabric")
-            );
-            if (
-              sourceField &&
-              ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
-                (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
-            ) {
-              sourceField.selectedItem = "Manufacturer";
-            }
-          }
+        }
+
+        // check if in-stock fabric
+        const sourceField = items.find(
+          (el) =>
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name == "source" &&
+            el.header.includes("fabric")
+        );
+        if (
+          sourceField &&
+          sourceField.selectedItem === "In-Stock" &&
+          ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
+            (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
+        ) {
+          sourceField.selectedItem = "Manufacturer";
         }
         if (!this.hasCollectionField) {
           items = items.filter((el) => {

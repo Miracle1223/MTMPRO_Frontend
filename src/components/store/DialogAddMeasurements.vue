@@ -3,58 +3,135 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="450"
+    :width="filteredMeasurements.length !== 0 ? 750 : 500"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
+    content-class="modal-max-height"
   >
     <v-card class="pa-1">
       <template v-if="filteredMeasurements.length !== 0">
         <v-card-title>Measure Multiple Garments</v-card-title>
-        <v-card-text class="pb-1 pt-0" style="min-height: 52px">
-          Select garments in the sequence that you would like them to be
-          displayed when entering measurements.</v-card-text
-        >
-        <v-card-text class="scrollable pt-0 custom-scroll">
-          <v-data-table
-            class="action-icon"
-            :headers="headers"
-            :items="filteredMeasurements"
-            item-key="name+manufacturer.showName"
-            :sort-by="['name', 'manufacturer.showName']"
-            :sort-desc="[false, false]"
-            multi-sort
-            :loading="false"
-            no-data-text="No Data"
-            :items-per-page="-1"
-            hide-default-footer
-            @click:row="(item) => selectItem(item, 'Table')"
-            group-by="manufacturer.showName"
-            hide-default-header
-          >
-            <template v-slot:[`group.header`]="{ group }">
-              <td colspan="2">
-                <v-card-subtitle class="caps pt-7 pl-0 pr-0 pb-2">{{
-                  group
-                }}</v-card-subtitle>
-              </td>
-            </template>
-            <template v-slot:[`item.action`]="{ item }">
-              <v-simple-checkbox
-                v-model="item.action"
-                color="primary darken-1"
-                @click="selectItem(item, 'Checkbox')"
-                hide-details
-                :ripple="false"
-              ></v-simple-checkbox>
-            </template>
-          </v-data-table>
+        <v-card-text>
+          <v-row>
+            <v-col>
+              <v-card
+                outlined
+                class="scrollable custom-scroll"
+                style="height: 600px; max-height: 600px"
+              >
+                <div
+                  v-for="manufacturerName in sortedManufacturerNames"
+                  :key="manufacturerName"
+                >
+                  <v-card-subtitle class="caps pb-0">{{
+                    manufacturerName
+                  }}</v-card-subtitle>
+                  <v-list dense>
+                    <v-list-item
+                      class="px-6"
+                      v-for="item in groupedMeasurements[manufacturerName]"
+                      :key="item.name"
+                      @click="moveToRightList(item)"
+                      :disabled="item.disabled"
+                    >
+                      <v-list-item-content>{{ item.name }}</v-list-item-content>
+                    </v-list-item>
+                  </v-list>
+                </div>
+              </v-card>
+            </v-col>
+            <v-col>
+              <!-- Sorting Card -->
+              <v-card
+                :flat="!selectedItems.length"
+                :elevation="selectedItems.length ? 5 : 0"
+                height="100%"
+              >
+                <v-card-text v-if="!selectedItems.length"
+                  >Select the garments you would like to measure in the list,
+                  then you can sort them in the sequence that you would like
+                  them to be displayed.</v-card-text
+                >
+                <v-list v-else>
+                  <draggable
+                    :list="selectedItems"
+                    animation="200"
+                    :options="{ animation: 200, scroll: true }"
+                    handle=".handle"
+                    force-fallback="true"
+                    @change="updateDragSortOrder"
+                  >
+                    <transition-group name="field" tag="div">
+                      <v-list-item
+                        v-for="selectedItem in selectedItems"
+                        :key="selectedItem.tid"
+                        class="pl-4 pr-4"
+                      >
+                        <v-list-item-content
+                          style="max-width: 20px; margin-right: 8px"
+                          class="move vertical"
+                          @click.stop
+                        >
+                          <v-icon
+                            @click.stop="handleClickDrag"
+                            @mousedown.stop
+                            @touchstart.stop
+                            class="handle move vertical"
+                            size="20"
+                            v-ripple="false"
+                            color="grey lighten-1"
+                          >
+                            mdi-drag-vertical
+                          </v-icon>
+                        </v-list-item-content>
+                        <v-list-item-content>
+                          <div class="d-flex flex-column">
+                            <div class="caption">
+                              {{ selectedItem.showName }}
+                            </div>
+                            <div>{{ selectedItem.name }}</div>
+                          </div>
+                        </v-list-item-content>
+                        <v-list-item-action
+                          ><v-btn
+                            @click="removeFromRightList(selectedItem)"
+                            text
+                            small
+                            >Remove</v-btn
+                          ></v-list-item-action
+                        >
+                      </v-list-item>
+                    </transition-group>
+                  </draggable>
+                </v-list>
+                <div
+                  v-if="selectedItems.length && isFromCustomerMeasurements"
+                  class="absolute"
+                  style="bottom: 0; left: 0; right: 0"
+                >
+                  <v-divider></v-divider>
+                  <v-card-text class="pa-5"
+                    ><div class="d-flex align-center">
+                      <v-checkbox
+                        v-model="isRememberMyPreference"
+                        class="pt-0 mt-0"
+                        dense
+                        label="Remember my preference"
+                        hide-details
+                      ></v-checkbox></div
+                  ></v-card-text>
+                </div>
+              </v-card>
+            </v-col>
+          </v-row>
         </v-card-text>
+
         <ModalButtons
           @cancel="cancel"
           @save="continueAddOrder"
           saveText="Continue"
-          :loading="loadingEMModalForAdd"
-          :disableBtn="disableBtn"
+          :goodLoading="isLoading"
+          :disableBtn="!selectedItems.length"
         />
       </template>
 
@@ -85,10 +162,12 @@
 
 <script lang="ts">
 import ModalButtons from "@/components/utility/ModalButtons.vue";
+import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 export default {
   components: {
     ModalButtons,
+    draggable,
   },
   props: {
     activator: String,
@@ -100,16 +179,14 @@ export default {
       type: Boolean,
       default: false,
     },
-    loadingEMModalForAdd: {
-      type: Boolean,
-      default: false,
-    },
   },
   data() {
     return {
       isOpen: false,
-      // isLoading: true,
-      allowSpaces: [],
+      isLoading: true,
+      selectedSequence: [],
+      measurementsData: [],
+      rememberedOption: [],
       disableBtn: false,
       headers: [
         // { text: "Manufacturer", value: "manufacturer.showName" },
@@ -118,26 +195,55 @@ export default {
       ],
       isLoadedManuShows: false,
       manuShows: [],
+      selectedItems: [],
+      counter: 1,
+      isRememberMyPreference: false,
+      isFromCustomerMeasurements: false,
     };
   },
   watch: {
-    allowSpaces(val) {
+    selectedSequence(val) {
       if (val && val.length) {
         this.disableBtn = false;
       } else {
         this.disableBtn = true;
       }
     },
-    loadingEMModalForAdd() {
-      if (this.loadingEMModalForAdd === false) {
-        this.cancel();
-      }
+    itemsForMeasurements() {
+      this.measurementsData = [...this.itemsForMeasurements];
     },
   },
   computed: {
     ...mapGetters(["ongoingCustomer", "storeId"]),
+    sortedManufacturerNames() {
+      // Get unique manufacturer names and sort them alphabetically
+      return [
+        ...new Set(
+          this.filteredMeasurements.map((item) => item.manufacturer.showName)
+        ),
+      ].sort((a: string, b: string) => a.localeCompare(b));
+    },
+    groupedMeasurements() {
+      const grouped = {};
+      for (const item of this.filteredMeasurements) {
+        const manufacturer = item.manufacturer.showName;
+        if (!grouped[manufacturer]) {
+          grouped[manufacturer] = [];
+        }
+        // Use a unique identifier (e.g., item.id) for each item
+        const newItem = { ...item };
+        grouped[manufacturer].push(newItem);
+      }
+      // Sort the items alphabetically within each manufacturer group
+      for (const manufacturer in grouped) {
+        grouped[manufacturer].sort((a, b) => {
+          return a.name.localeCompare(b.name);
+        });
+      }
+      return grouped;
+    },
     filteredMeasurements() {
-      return this.itemsForMeasurements.filter((item) => {
+      return this.measurementsData.filter((item) => {
         const manuId = item.manufacturer.id;
         const manuShow = this.manuShows.find((show) => show.manu.id == manuId);
 
@@ -148,6 +254,7 @@ export default {
       });
     },
   },
+
   created() {
     this.getManuShows();
   },
@@ -168,27 +275,138 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    open() {
+
+    open(isFromCustomerMeasurements = false) {
       this.isOpen = true;
       this.disableBtn = true;
-      this.itemsForMeasurements.forEach((el) => {
+      this.isRememberMyPreference = false;
+      this.measurementsData = [...this.itemsForMeasurements];
+      this.measurementsData.forEach((el) => {
         if (el.action) {
           el.action = false;
         }
+        el.disabled = false;
+        el.tid = Math.random();
       });
-      //      this.setPreselect();
+      this.rememberedOption = [];
+      this.selectedItems = [];
+      this.isFromCustomerMeasurements = isFromCustomerMeasurements;
+      if (isFromCustomerMeasurements) {
+        this.fetchMeasurementOption();
+      }
+    },
+    async fetchMeasurementOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        const { measurementOption } = resp.data;
+        try {
+          vm.rememberedOption = JSON.parse(measurementOption);
+          for (const data of vm.rememberedOption) {
+            const item = vm.measurementsData.find((el) => {
+              return el.id == data.id && el.manufacturer.id == data.manuId;
+            });
+            if (item) {
+              item.disabled = true;
+              vm.selectedItems.push({
+                tid: item.tid,
+                id: item.id,
+                form: item.form,
+                showName: item.manufacturer.showName,
+                manufacturer: item.manufacturer,
+                name: item.name,
+                sortOrder: data.sortOrder,
+              });
+            }
+          }
+          vm.selectedItems.sort((a, b) => a.sortOrder - b.sortOrder);
+          vm.measurementsData = [...vm.measurementsData];
+          vm.isRememberMyPreference = true;
+        } catch (error) {
+          console.log(error);
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveCustomerFieldOption() {
+      const vm = this;
+      try {
+        const measurementOption = vm.selectedItems.map((el) => {
+          return {
+            id: el.id,
+            manuId: el.manufacturer.id,
+            sortOrder: el.sortOrder,
+          };
+        });
+        await vm.$http.post(`/stores/measurement-option/${vm.$auth.user.sub}`, {
+          measurementOption: JSON.stringify(measurementOption),
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     cancel() {
       this.isOpen = false;
-      this.allowSpaces = [];
+      this.selectedSequence = [];
       this.disableBtn = false;
     },
-    continueAddOrder() {
+    async continueAddOrder() {
       const vm = this;
-      const items = vm.allowSpaces;
-      vm.$emit("continue", items);
-      // vm.cancel();
+      // const items = vm.selectedSequence;
+      const items = [...vm.selectedItems];
+      items.sort((a, b) => a.sortOrder - b.sortOrder);
+      if (vm.isRememberMyPreference) {
+        await vm.saveCustomerFieldOption();
+      }
+      vm.$emit("continue", vm.selectedItems);
+      vm.cancel();
     },
+    // Select Item
+    moveToRightList(item) {
+      // Disable the clicked item
+      item.disabled = true;
+      this.isRememberMyPreference = false;
+
+      // Add the clicked item to the right list
+      this.selectedItems.push({
+        tid: item.tid,
+        id: item.id,
+        form: item.form,
+        showName: item.manufacturer.showName,
+        manufacturer: item.manufacturer,
+        name: item.name,
+        sortOrder: this.selectedItems.length + 1,
+      });
+    },
+    removeFromRightList(selectedItem) {
+      // Enable the corresponding item in the left list
+      this.isRememberMyPreference = false;
+      const items = this.groupedMeasurements[selectedItem.showName];
+      for (const item of items) {
+        if (item.tid === selectedItem.tid) {
+          item.disabled = false;
+          break;
+        }
+      }
+
+      // Remove the item from the right list
+      const index = this.selectedItems.indexOf(selectedItem);
+      if (index !== -1) {
+        this.selectedItems.splice(index, 1);
+      }
+    },
+
     selectItem(val, call) {
       if (call === "Table") {
         this.filteredMeasurements.forEach((el) => {
@@ -198,9 +416,9 @@ export default {
         });
       }
       if (val.action) {
-        this.allowSpaces.push(val);
+        this.selectedSequence.push(val);
       } else {
-        this.allowSpaces = this.allowSpaces.filter(
+        this.selectedSequence = this.selectedSequence.filter(
           (el) =>
             el.id !== val.id ||
             (el.id === val.id && el.manufacturer.id !== val.manufacturer.id)
@@ -214,29 +432,45 @@ export default {
         this.filteredMeasurements.length
       ) {
         this.filteredMeasurements.forEach((el) => {
-          this.allowSpaces.push(el);
+          this.selectedSequence.push(el);
         });
       }
+    },
+    updateDragSortOrder() {
+      this.selectedItems.forEach((el, index) => {
+        el.sortOrder = index + 1;
+      });
+    },
+    handleClickDrag(e) {
+      e.stopPropagation();
     },
   },
 };
 </script>
 
 <style scoped lang="scss">
-.v-data-table::v-deep {
-  .v-data-table-header__sort-badge {
-    display: none;
+.move.vertical {
+  cursor: ns-resize !important;
+}
+.handle:after {
+  opacity: 0 !important;
+}
+.v-list-item::v-deep {
+  button.mdi-drag-vertical {
+    transition: color 0s;
   }
-  tr {
-    cursor: pointer;
-    i {
-      font-size: 20px;
+
+  &.sortable-chosen {
+    &:before {
+      display: none; //hides background color on click
+    }
+
+    button.mdi-drag-vertical {
+      color: black !important;
     }
   }
-  td:nth-child(1) {
-    width: 36px !important;
-    max-width: 36px;
+  &.sortable-drag {
+    display: none;
   }
 }
-// }
 </style>

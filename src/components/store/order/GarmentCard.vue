@@ -324,7 +324,7 @@
         style="padding-top: 8px; margin-right: -6px; padding-bottom: 2px"
         id="icon-bar"
       >
-        <!-- Garment Info -->
+        <!-- Garment Logistics Menu -->
         <v-menu
           v-model="garmentInfoMenu"
           :close-on-content-click="false"
@@ -509,7 +509,7 @@
             </div>
           </v-card>
         </v-menu>
-        <!-- Fabric Info Icon  -->
+        <!-- Fabric Supplier Menu  -->
         <v-menu
           v-model="fabricInfoMenu"
           :close-on-content-click="false"
@@ -559,11 +559,11 @@
                         </span>
                         <span v-else>Update Photo</span>
                       </v-btn>
-                      <!-- in case of manufacturer supplier only -->
+                      <!-- Fabric Supplier List -->
                       <v-autocomplete
                         v-if="hasSupplier"
                         :label="supplierLabel"
-                        :items="fabricSourcesForGarment"
+                        :items="fabricSourceMenuItems"
                         item-text="name"
                         item-value="id"
                         v-model="fabric.fabric_source"
@@ -574,21 +574,32 @@
                       >
                         <template v-slot:no-data>
                           <v-list-item>
-                            <v-list-item-title>No Status</v-list-item-title>
+                            <v-list-item-title
+                              >Supplier not found</v-list-item-title
+                            >
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
+                          <!-- fabric section title -->
+                          <v-list-item
+                            class="flex-wra mt-1 mb-n1"
+                            v-if="item.id < 0"
+                          >
+                            <v-card-text class="caption pa-0">
+                              {{ item.name }}</v-card-text
+                            >
+                          </v-list-item>
                           <v-list-item
                             v-bind="attrs"
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="endOfManufacturerFabric(item)"
+                            v-else-if="endOfManufacturerFabric(item)"
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
                             }}</v-list-item-title>
-                            <v-divider />
+                            <v-divider class="mt-1" />
                           </v-list-item>
                           <v-list-item
                             v-bind="attrs"
@@ -719,7 +730,7 @@
                       <v-autocomplete
                         v-if="hasSupplier"
                         :label="supplierLabel"
-                        :items="fabricSourcesForGarment"
+                        :items="fabricSourceMenuItems"
                         item-text="name"
                         item-value="id"
                         v-model="fabric2.fabric_source"
@@ -730,16 +741,25 @@
                       >
                         <template v-slot:no-data>
                           <v-list-item>
-                            <v-list-item-title>No Status</v-list-item-title>
+                            <v-list-item-title
+                              >Supplier not found</v-list-item-title
+                            >
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
+                          <v-list-item class="flex-wrap" v-if="item.id < 0">
+                            <v-list-item-title
+                              class="grey--text text--lighten-1"
+                            >
+                              {{ item.name }}
+                            </v-list-item-title>
+                          </v-list-item>
                           <v-list-item
                             v-bind="attrs"
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="endOfManufacturerFabric(item)"
+                            v-else-if="endOfManufacturerFabric(item)"
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
@@ -1432,46 +1452,40 @@ export default {
       return true;
     });
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
-    if (this.garment.hasCMTFabrics) {
-      if (!this.garment.hasManufacturerFabrics) {
-        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-          (el) => !el.isStockFabric
-        );
-      } else {
-        if (this.garment.hasOwnFabric == 2) {
-          let fabricSources = this.fabricSourcesForGarment.filter(
-            (el) => !el.isStockFabric
-          );
-          let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-          manuFabricSources = manuFabricSources.filter(
-            (el) => el.manu.id == this.garment.form.manufacturer.id
-          );
-          manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-          for (let mfs of manuFabricSources) {
-            mfs.isStockFabric = true;
-          }
-          fabricSources = [...manuFabricSources, ...fabricSources];
-          this.fabricSourcesForGarment = fabricSources;
-        } else {
-          this.updateInStockFabricName();
-        }
-      }
+    if (!this.garment.hasManufacturerFabrics) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
     } else {
-      if (
-        this.garment.hasManufacturerFabrics &&
-        this.garment.hasOwnFabric == 2
-      ) {
-        let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-        manuFabricSources = manuFabricSources.filter(
-          (el) => el.manu.id == this.garment.form.manufacturer.id
-        );
-        manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-        for (let mfs of manuFabricSources) {
-          mfs.isStockFabric = true;
-        }
-        this.fabricSourcesForGarment = manuFabricSources;
-      }
+      this.updateInStockFabricName();
     }
+    if (!this.garment.hasCMTFabrics) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric
+      );
+    }
+    if (this.garment.hasManufacturerOrderedFabrics) {
+      let stockFabricSources = this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric
+      );
+      let nonStockFabricSources = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
+      let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+      manuFabricSources = manuFabricSources.filter(
+        (el) => el.manu.id == this.garment.form.manufacturer.id
+      );
+      manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
+      for (let mfs of manuFabricSources) {
+        mfs.isStockFabric = 2;
+      }
+      this.fabricSourcesForGarment = [
+        ...stockFabricSources,
+        ...manuFabricSources,
+        ...nonStockFabricSources,
+      ];
+    }
+
     this.fetchFabricSourceInfo();
   },
   computed: {
@@ -1767,8 +1781,9 @@ export default {
       }
       const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
       if (
-        this.garment.hasManufacturerFabrics &&
         this.garment.hasCMTFabrics &&
+        (this.garment.hasManufacturerFabrics ||
+          this.garment.hasManufacturerOrderedFabrics) &&
         fabLengthRequiredType == 0
       ) {
         const fs = this.fabricSourcesForGarment.find(
@@ -1796,8 +1811,9 @@ export default {
       }
       const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
       if (
-        this.garment.hasManufacturerFabrics &&
         this.garment.hasCMTFabrics &&
+        (this.garment.hasManufacturerFabrics ||
+          this.garment.hasManufacturerOrderedFabrics) &&
         fabLengthRequiredType == 0
       ) {
         const fs = this.fabricSourcesForGarment.find(
@@ -1815,11 +1831,40 @@ export default {
     hasSupplier() {
       if (
         this.garment.hasCMTFabrics ||
-        (this.garment.hasManufacturerFabrics && this.garment.hasOwnFabric == 2)
+        this.garment.hasManufacturerOrderedFabrics
       ) {
         return true;
       }
       return false;
+    },
+    stockFabricSources() {
+      return this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric === true
+      );
+    },
+    manuFabricSources() {
+      return this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric === 2
+      );
+    },
+    nonStockFabricSources() {
+      return this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
+    },
+    fabricSourceMenuItems() {
+      const items = [...this.fabricSourcesForGarment];
+      const stockFs = [...this.stockFabricSources];
+      const manuFs = [...this.manuFabricSources];
+      const nonStockFs = [...this.nonStockFabricSources];
+      if (stockFs.length) {
+        stockFs.unshift({ id: -1, name: "Mfr Supplied" });
+      }
+      if (manuFs.length) {
+        manuFs.unshift({ id: -2, name: "Mfr Ordered" });
+      }
+      if (nonStockFs.length) {
+        nonStockFs.unshift({ id: -3, name: "CMT Order Required" });
+      }
+      return [...stockFs, ...manuFs, ...nonStockFs];
     },
   },
   watch: {
@@ -3279,7 +3324,7 @@ export default {
         this.garment.form &&
         this.garment.form.manufacturer
       ) {
-        inStockFabric.name += ` (${this.garment.form.manufacturer.showName})`;
+        inStockFabric.name = this.garment.form.manufacturer.showName;
       }
     },
     handleMenuOpen(v) {
@@ -3296,7 +3341,7 @@ export default {
         return false;
       }
       const fs = this.fabricSourcesForGarment[index + 1];
-      return fs && !fs.isStockFabric;
+      return fs && fs.isStockFabric != item.isStockFabric;
     },
   },
   filters,
@@ -3404,14 +3449,14 @@ export default {
 // }
 .v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
 .v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
-  border-top-left-radius: 7px !important;
-  border-top-right-radius: 7px !important;
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
 }
 .v-card .left-image {
-  border-top-left-radius: 7px !important;
+  border-top-left-radius: 8px !important;
 }
 .v-card .right-image {
-  border-top-right-radius: 7px !important;
+  border-top-right-radius: 8px !important;
 }
 .status-dropdown {
   height: -webkit-fill-available;
