@@ -59,7 +59,7 @@
                     />
                     <div>
                       <v-card-title class="headline pb-6"
-                        >Accelerate Your Productivity</v-card-title
+                        >Accelerate Your Productivitzy</v-card-title
                       >
                       <v-card-text
                         ><p>
@@ -78,12 +78,17 @@
                     </div>
                   </div>
                 </v-card-text>
+                <!-- Navigation -->
                 <v-card-text v-else-if="selectedItem === 0" key="1"
                   >video 1
                   <helpItem :postId="111"></helpItem>
                 </v-card-text>
+                <!-- Creating Garments -->
                 <v-card-text v-else-if="selectedItem === 1" key="2"
-                  >video 2
+                  >video 2 Covered in this video
+                  <ul>
+                    <li></li>
+                  </ul>
                 </v-card-text>
                 <v-card-text v-else-if="selectedItem === 2" key="3"
                   >video 3
@@ -137,25 +142,13 @@ export default {
     };
   },
   components: {
-    // WordPressPost,
     helpItem,
   },
-  // created() {
-  //   this.fetchPosts();
-  // },
   mounted() {
     this.postId = this.$route.params.postId; //ensures url passes correct prop
     this.fetchPosts();
     this.fetchUpdateArticle();
   },
-  // watch: {
-  //   "$route.params.postId"(newPostId) {
-  //     //ensures that the child changes
-  //     this.postId = newPostId;
-  //   },
-  // },
-  // computed: {
-  // },
   methods: {
     selectItem(index) {
       this.selectedItem = index;
