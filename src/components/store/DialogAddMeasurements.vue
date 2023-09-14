@@ -20,8 +20,8 @@
                 style="height: 350px; max-height: 600px"
               >
                 <div
-                  v-for="manufacturerName in sortedManufacturerNames"
-                  :key="manufacturerName"
+                  v-for="(manufacturerName, i) in sortedManufacturerNames"
+                  :key="i"
                 >
                   <v-card-subtitle class="caps pb-0">{{
                     manufacturerName
@@ -56,7 +56,6 @@
                   <draggable
                     :list="selectedItems"
                     animation="200"
-                    :options="{ animation: 200, scroll: true }"
                     handle=".handle"
                     force-fallback="true"
                     @change="updateDragSortOrder"
@@ -64,7 +63,7 @@
                     <transition-group name="field" tag="div">
                       <v-list-item
                         v-for="selectedItem in selectedItems"
-                        :key="selectedItem.tid"
+                        :key="selectedItem.id"
                         class="pl-4 pr-4"
                       >
                         <v-list-item-content
