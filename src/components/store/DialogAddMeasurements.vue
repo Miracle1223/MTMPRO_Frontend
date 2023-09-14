@@ -16,8 +16,8 @@
             <v-col>
               <v-card
                 outlined
-                class="scrollable custom-scroll"
-                style="height: 600px; max-height: 600px"
+                class="scrollable custom-scroll pb-6"
+                style="height: 350px; max-height: 600px"
               >
                 <div
                   v-for="manufacturerName in sortedManufacturerNames"
@@ -259,20 +259,34 @@ export default {
     this.getManuShows();
   },
   methods: {
+    // async getManuShows() {
+    //   const vm = this;
+    //   try {
+    //     const respShows = await vm.$http.get(
+    //       `/manufacturers/show/${vm.storeId}`
+    //     );
+    //     this.manuShows = respShows.data;
+    //     this.isLoadedManuShows = true;
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
     async getManuShows() {
-      const vm = this;
       try {
-        const respShows = await vm.$http.get(
-          `/manufacturers/show/${vm.storeId}`
+        const respShows = await this.$http.get(
+          `/manufacturers/show/${this.storeId}`
         );
         this.manuShows = respShows.data;
         this.isLoadedManuShows = true;
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        const errorMessage = error.response
+          ? error.response.statusText
+          : "An error occurred";
+        this.openSnackbar({ message: errorMessage, color: "error" });
       }
     },
 
@@ -373,13 +387,29 @@ export default {
       vm.cancel();
     },
     // Select Item
+    // moveToRightList(item) {
+    //   // Disable the clicked item
+    //   item.disabled = true;
+    //   this.isRememberMyPreference = false;
+
+    //   // Add the clicked item to the right list
+    //   this.selectedItems.push({
+    //     tid: item.tid,
+    //     id: item.id,
+    //     form: item.form,
+    //     showName: item.manufacturer.showName,
+    //     manufacturer: item.manufacturer,
+    //     name: item.name,
+    //     sortOrder: this.selectedItems.length + 1,
+    //   });
+    // },
     moveToRightList(item) {
       // Disable the clicked item
       item.disabled = true;
       this.isRememberMyPreference = false;
 
       // Add the clicked item to the right list
-      this.selectedItems.push({
+      const newItem = {
         tid: item.tid,
         id: item.id,
         form: item.form,
@@ -387,7 +417,8 @@ export default {
         manufacturer: item.manufacturer,
         name: item.name,
         sortOrder: this.selectedItems.length + 1,
-      });
+      };
+      this.selectedItems.push(newItem);
     },
     removeFromRightList(selectedItem) {
       // Enable the corresponding item in the left list
@@ -407,6 +438,24 @@ export default {
       }
     },
 
+    // selectItem(val, call) {
+    //   if (call === "Table") {
+    //     this.filteredMeasurements.forEach((el) => {
+    //       if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
+    //         el.action = !el.action;
+    //       }
+    //     });
+    //   }
+    //   if (val.action) {
+    //     this.selectedSequence.push(val);
+    //   } else {
+    //     this.selectedSequence = this.selectedSequence.filter(
+    //       (el) =>
+    //         el.id !== val.id ||
+    //         (el.id === val.id && el.manufacturer.id !== val.manufacturer.id)
+    //     );
+    //   }
+    // },
     selectItem(val, call) {
       if (call === "Table") {
         this.filteredMeasurements.forEach((el) => {
@@ -415,15 +464,20 @@ export default {
           }
         });
       }
+
       if (val.action) {
         this.selectedSequence.push(val);
       } else {
         this.selectedSequence = this.selectedSequence.filter(
-          (el) =>
-            el.id !== val.id ||
-            (el.id === val.id && el.manufacturer.id !== val.manufacturer.id)
+          (el) => !this.isMatchingItem(el, val)
         );
       }
+    },
+
+    isMatchingItem(item1, item2) {
+      return (
+        item1.id === item2.id && item1.manufacturer.id === item2.manufacturer.id
+      );
     },
     setPreselect() {
       if (
