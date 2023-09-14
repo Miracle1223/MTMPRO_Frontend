@@ -17,7 +17,7 @@
               <v-card
                 outlined
                 class="scrollable custom-scroll pb-6"
-                style="height: 350px; max-height: 600px"
+                style="min-height: 360px; max-height: 500px"
               >
                 <div
                   v-for="(manufacturerName, i) in sortedManufacturerNames"
