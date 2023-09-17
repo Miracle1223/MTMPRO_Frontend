@@ -141,38 +141,40 @@ export default {
     this.fabricSourceId = this.item.selected;
     this.initialVal = this.item.selected;
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
-    if (!this.garment.hasManufacturerFabrics) {
-      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-        (el) => !el.isStockFabric
-      );
-    } else {
-      this.updateInStockFabricName();
-    }
-    if (!this.garment.hasCMTFabrics) {
-      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-        (el) => el.isStockFabric
-      );
-    }
-    if (this.garment.hasManufacturerOrderedFabrics) {
-      let stockFabricSources = this.fabricSourcesForGarment.filter(
-        (el) => el.isStockFabric
-      );
-      let nonStockFabricSources = this.fabricSourcesForGarment.filter(
-        (el) => !el.isStockFabric
-      );
-      let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-      manuFabricSources = manuFabricSources.filter(
-        (el) => el.manu.id == this.garment.form.manufacturer.id
-      );
-      manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-      for (let mfs of manuFabricSources) {
-        mfs.isStockFabric = 2;
+    if (this.garment) {
+      if (!this.garment.hasManufacturerFabrics) {
+        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+          (el) => !el.isStockFabric
+        );
+      } else {
+        this.updateInStockFabricName();
       }
-      this.fabricSourcesForGarment = [
-        ...stockFabricSources,
-        ...manuFabricSources,
-        ...nonStockFabricSources,
-      ];
+      if (!this.garment.hasCMTFabrics) {
+        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+          (el) => el.isStockFabric
+        );
+      }
+      if (this.garment.hasManufacturerOrderedFabrics) {
+        let stockFabricSources = this.fabricSourcesForGarment.filter(
+          (el) => el.isStockFabric
+        );
+        let nonStockFabricSources = this.fabricSourcesForGarment.filter(
+          (el) => !el.isStockFabric
+        );
+        let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+        manuFabricSources = manuFabricSources.filter(
+          (el) => el.manu.id == this.garment.form.manufacturer.id
+        );
+        manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
+        for (let mfs of manuFabricSources) {
+          mfs.isStockFabric = 2;
+        }
+        this.fabricSourcesForGarment = [
+          ...stockFabricSources,
+          ...manuFabricSources,
+          ...nonStockFabricSources,
+        ];
+      }
     }
 
     this.index = this.fabricSourcesForGarment.findIndex(
