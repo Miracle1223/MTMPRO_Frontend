@@ -12,7 +12,7 @@
           small
           icon
           style="position: absolute; right: 20px; top: 16px"
-          @click="editing ? (isOpen = false) : resetForm()"
+          @click="editing ? (isOpen = false) : cancel()"
         >
           <v-icon size="20">mdi-close</v-icon>
         </v-btn>
@@ -74,6 +74,7 @@
                 :rules="[rules.required]"
                 class="mb-4"
                 tabindex="1"
+                @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
             <!-- <v-col class="py-0" cols="12" sm="5" md="5">
@@ -99,6 +100,7 @@
                 label="Last Name*"
                 :rules="[rules.required]"
                 tabindex="3"
+                @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
             <!--Company-->
@@ -114,6 +116,7 @@
                   tabindex="4"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -127,6 +130,7 @@
                   tabindex="5"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
             </template>
@@ -164,6 +168,7 @@
                   tabindex="7"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -176,6 +181,7 @@
                   tabindex="8"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-select> </v-col
             ></template>
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
@@ -196,6 +202,7 @@
                   tabindex="9"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -208,6 +215,7 @@
                   tabindex="10"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-select>
               </v-col>
             </template>
@@ -227,6 +235,7 @@
                   tabindex="11"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
             </template>
@@ -284,6 +293,7 @@
                   tabindex="12"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12">
@@ -296,6 +306,7 @@
                   tabindex="13"
                   hide-details
                   class="mb-4"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -306,6 +317,7 @@
                   label="City"
                   v-model="form.city"
                   tabindex="14"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" md="3" sm="3">
@@ -316,6 +328,7 @@
                   label="State / Province"
                   v-model="form.state"
                   tabindex="15"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col class="py-0" cols="6" md="3" sm="3">
@@ -328,6 +341,7 @@
                   :rules="[rules.zip]"
                   tabindex="16"
                   class="zip-field"
+                  @input="editing ? updateForm() : null"
                 ></v-text-field>
               </v-col>
               <v-col cols="12">
@@ -347,6 +361,7 @@
                   @blur="isFocused = false"
                   :extensions="extensions"
                   :class="{ 'tiptap-focus': isFocused }"
+                  @input="editing ? updateForm() : null"
               /></v-col>
             </template>
           </v-row>
@@ -367,17 +382,18 @@
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <!-- <v-btn
+
+        <template v-if="editing">
+          <v-btn
             color="primary"
             @click="saveCustomer"
             :loading="saving"
-            :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
             elevation="0"
-            :disabled="!form.firstName || !form.lastName"
-            id="save-customer"
+            :disabled="!isFormChanged || !form.firstName || !form.lastName"
           >
-            {{ editing ? "Save" : "Save" }}
-            <v-chip
+            Update Customer
+          </v-btn>
+          <!-- <v-chip
               v-if="$vuetify.breakpoint.mdAndUp"
               class="keyboard-hint ml-2"
               :class="
@@ -388,86 +404,79 @@
               x-small
               label
               >{{ isMac ? "⌘" : "CTRL" }} + S
-            </v-chip>
-          </v-btn> -->
-        <v-menu
-          right
-          top
-          offset-y
-          v-if="$auth.isAuthenticated && storeId"
-          transition="slide-y-reverse-transition"
-          :close-on-content-click="false"
-        >
-          <!--  open-on-hover -->
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              color="primary"
-              elevation="0"
-              v-bind="attrs"
-              v-on="on"
-              :loading="saving"
-              :disabled="!form.firstName || !form.lastName"
-              id="save-customer"
-              class="pl-1"
-              ><v-icon left>mdi-menu-down</v-icon>Save</v-btn
-            >
-          </template>
-          <v-card flat>
-            <v-card-text class="caption pt-3 px-4 pb-1"
-              >Save and...</v-card-text
-            >
-            <v-list dense class="save-menu pt-0">
-              <v-list-item selectable @click="saveCustomer()">
-                <!-- <v-list-icon class="mr-3">
-                    <v-icon size="15"> icon </v-icon>
-                  </v-list-icon> -->
-                <v-list-item-title> Go to Profile </v-list-item-title>
-                <v-list-item-action-text>
-                  <v-chip
-                    v-if="$vuetify.breakpoint.mdAndUp"
-                    class="keyboard-hint hint-light"
-                    x-small
-                    label
-                    >{{ isMac ? "⌘" : "CTRL" }} + S
-                  </v-chip></v-list-item-action-text
-                >
-              </v-list-item>
-              <v-divider class="my-1"></v-divider>
-              <v-list-item selectable @click="saveCustomerAndOrder()">
-                <!-- <v-list-icon class="mr-3">
-                    <v-icon size="15"> icon </v-icon>
-                  </v-list-icon> -->
-                <v-list-item-title>Add Order</v-list-item-title>
-                <v-list-item-action-text
-                  ><v-chip
-                    v-if="$vuetify.breakpoint.mdAndUp"
-                    class="keyboard-hint hint-light"
-                    x-small
-                    label
-                    >{{ isMac ? "⌘" : "CTRL" }} + O
-                  </v-chip></v-list-item-action-text
-                >
-              </v-list-item>
-              <v-list-item selectable @click="saveCustomerAndMeasurements">
-                <!-- <v-list-icon class="mr-3">
-                    <v-icon size="15"> icon </v-icon>
-                  </v-list-icon> -->
-                <v-list-item-title>Add Measurements</v-list-item-title>
-                <v-list-item-action
-                  ><v-chip
-                    v-if="$vuetify.breakpoint.mdAndUp"
-                    class="keyboard-hint hint-light"
-                    x-small
-                    label
-                    >{{ isMac ? "⌘" : "CTRL" }} + M
-                  </v-chip></v-list-item-action
-                >
-              </v-list-item>
-            </v-list>
-          </v-card>
-        </v-menu>
+            </v-chip> -->
+        </template>
+        <template v-else>
+          <v-menu
+            right
+            top
+            offset-y
+            v-if="$auth.isAuthenticated && storeId"
+            transition="slide-y-reverse-transition"
+            :close-on-content-click="false"
+          >
+            <!--  Save Button Menu -->
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                color="primary"
+                elevation="0"
+                v-bind="attrs"
+                v-on="on"
+                :loading="saving"
+                :disabled="!form.firstName || !form.lastName"
+                id="save-customer"
+                class="pl-1"
+                ><v-icon left>mdi-menu-down</v-icon>Save</v-btn
+              >
+            </template>
+            <v-card flat>
+              <v-card-text class="caption pt-3 px-4 pb-1"
+                >Save and...</v-card-text
+              >
+              <v-list dense class="save-menu pt-0">
+                <v-list-item selectable @click="saveCustomer()">
+                  <v-list-item-title> Go to Profile </v-list-item-title>
+                  <v-list-item-action-text>
+                    <v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      class="keyboard-hint hint-light"
+                      x-small
+                      label
+                      >{{ isMac ? "⌘" : "CTRL" }} + S
+                    </v-chip></v-list-item-action-text
+                  >
+                </v-list-item>
+                <v-divider class="my-1"></v-divider>
+                <v-list-item selectable @click="saveCustomerAndOrder()">
+                  <v-list-item-title>Add Order</v-list-item-title>
+                  <v-list-item-action-text
+                    ><v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      class="keyboard-hint hint-light"
+                      x-small
+                      label
+                      >{{ isMac ? "⌘" : "CTRL" }} + O
+                    </v-chip></v-list-item-action-text
+                  >
+                </v-list-item>
+                <v-list-item selectable @click="saveCustomerAndMeasurements">
+                  <v-list-item-title>Add Measurements</v-list-item-title>
+                  <v-list-item-action
+                    ><v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      class="keyboard-hint hint-light"
+                      x-small
+                      label
+                      >{{ isMac ? "⌘" : "CTRL" }} + M
+                    </v-chip></v-list-item-action
+                  >
+                </v-list-item>
+              </v-list>
+            </v-card>
+          </v-menu>
+        </template>
 
-        <v-btn text @click="editing ? (isOpen = false) : resetForm()">
+        <v-btn text @click="editing ? (isOpen = false) : cancel()">
           Cancel
         </v-btn>
       </v-card-actions>
@@ -559,10 +568,16 @@ export default {
       { id: 6, name: "Notes", isVisible: true },
     ],
     showField: {},
+    originalForm: null,
+    isFormChanged: false,
   }),
   mixins: [checkApp],
   computed: {
     ...mapGetters(["storeId"]),
+  },
+  isFormChanged() {
+    // Check if the current form is different from the original form
+    return JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
   },
   watch: {
     defaultFormatDate(value) {
@@ -584,12 +599,18 @@ export default {
   },
   mounted() {
     document.addEventListener("keydown", this.saveKey);
+    this.originalForm = { ...this.form };
   },
   beforeDestroy() {
     document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
     ...mapActions(["setOpenMeasurement"]),
+    updateForm() {
+      // This method is called whenever a form field is updatedd
+      this.isFormChanged =
+        JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
+    },
     async getUserOption() {
       const vm = this;
       try {
@@ -650,7 +671,6 @@ export default {
       }
     },
     async deleteCustomer() {
-      //Rahul fix customer delete
       const vm = this;
       vm.loading = true;
       try {
@@ -690,65 +710,59 @@ export default {
       }
       this.isOpen = true;
       this.form.notes = "";
+      this.originalForm = { ...this.form };
     },
-    resetForm() {
-      this.isOpen = false;
+    cancel() {
+      this.originalForm = { ...this.form };
       this.$refs.form.reset();
+      this.isOpen = false;
     },
     async saveCustomer() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        await vm.saveCustomerFieldOption();
-        vm.saving = true;
+      if (this.$refs.form.validate()) {
+        this.saving = true;
         const options = {
           headers: {
             "Content-Type": "application/json",
           },
         };
-        vm.form.storeId = vm.storeId;
-        if (vm.editing) {
-          try {
-            const resp = await vm.$http.put(
-              "/customers/" + vm.form.id,
-              vm.form,
+        this.form.storeId = this.storeId;
+
+        try {
+          let resp;
+          if (this.editing) {
+            resp = await this.$http.put(
+              `/customers/${this.form.id}`,
+              this.form,
               options
             );
-            const obj = {
-              message: "Customer updated",
-              color: "info",
-            };
-            vm.$root.openSnackbar(obj);
-            vm.$refs.form.reset();
-            vm.isOpen = false;
-            vm.$emit("customerSaved", resp.data);
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
+            this.$emit("customerSaved", resp.data);
+          } else {
+            resp = await this.$http.post("/customers", this.form, options);
+            this.$emit("customerCreated", resp.data);
           }
-        } else {
-          try {
-            const resp = await vm.$http.post("/customers", vm.form, options);
-            const obj = {
-              message: "Customer added",
-              color: "info",
-            };
-            vm.$root.openSnackbar(obj);
-            vm.$refs.form.reset();
-            vm.isOpen = false;
-            vm.$emit("customerCreated", resp.data);
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
+
+          const message = this.editing ? "Customer updated" : "Customer added";
+          const obj = {
+            message,
+            color: "info",
+          };
+          this.$root.openSnackbar(obj);
+
+          this.$refs.form.reset();
+          this.isOpen = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+        } finally {
+          if (this.editing) {
+            this.originalForm = { ...this.form };
           }
+          this.saving = false;
         }
       }
-      vm.saving = false;
     },
     async saveCustomerAndOrder() {
       const vm = this;
