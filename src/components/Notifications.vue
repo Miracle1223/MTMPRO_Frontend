@@ -62,6 +62,7 @@
                 {{ notie | notieOrderNumber }} for review.
                 <a
                   href="#"
+                  class="underline"
                   @click.prevent="
                     $router.push(
                       `/orders/${notie.storeId}/${notie.orderAliasId}`
