@@ -4,15 +4,13 @@
       <v-card-title class="headline">Add Portal</v-card-title>
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <v-autocomplete
-            label="Manufacturer"
-            :items="manufacturers"
+          <v-text-field
+            label="Portal Name"
             :rules="[rules.required]"
-            item-text="name"
-            item-value="id"
-            v-model="manufacturerId"
-            chips
-          ></v-autocomplete>
+            v-model="name"
+            required
+            outlined
+          ></v-text-field>
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -32,47 +30,36 @@ import { formInputRules } from "@/utils/utils";
 export default {
   props: {
     activator: String,
-    manufacturers: {
-      type: Array,
-      default: () => [],
-    },
   },
   data() {
     return {
       dialog: false,
       valid: true,
-      manufacturerId: null,
+      name: "",
       rules: formInputRules,
+      portalId: null,
       savingPortal: false,
     };
   },
-  async created() {
-    if (this.$auth.isGlobalAdmin) {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/stores");
-        this.stores = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    }
-  },
   methods: {
-    open() {
+    open(item) {
       this.dialog = true;
       this.valid = true;
-      this.manufacturerId = null;
+      if (item) {
+        this.portalId = item.id;
+        this.name = item.name;
+      } else {
+        this.portalId = null;
+        this.name = "";
+      }
       this.savingPortal = false;
     },
     resetForm() {
       this.dialog = false;
       this.valid = true;
-      this.manufacturerId = null;
+      this.name = "";
       this.savingPortal = false;
+      this.portalId = null;
       this.$refs.form.reset();
     },
     async addPortal() {
@@ -81,14 +68,26 @@ export default {
         vm.savingPortal = true;
 
         try {
-          const resp = await vm.$http.post("/m/portals", {
-            manufacturerId: vm.manufacturerId,
-          });
-          const obj = {
-            message: "Manufacturer portal created!",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
+          if (vm.portalId) {
+            await vm.$http.put("/m/portals", {
+              id: vm.portalId,
+              name: vm.name,
+            });
+            const obj = {
+              message: "Manufacturer portal updated!",
+              color: "success",
+            };
+            vm.$root.openSnackbar(obj);
+          } else {
+            await vm.$http.post("/m/portals", {
+              name: vm.name,
+            });
+            const obj = {
+              message: "Manufacturer portal created!",
+              color: "success",
+            };
+            vm.$root.openSnackbar(obj);
+          }
           vm.$refs.form.resetValidation();
           vm.$emit("created");
           vm.resetForm();
