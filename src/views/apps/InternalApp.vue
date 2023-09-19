@@ -1100,7 +1100,6 @@ export default Vue.extend({
       "isCalendarEnabled",
       "portalId",
       "portalName",
-      "curPortalName",
       "hasUnreadNotifications",
       "numberOfUnreadNotifications",
       "pinnedOrders",
