@@ -8,7 +8,7 @@
             <v-card-text>
               <!-- -->
               <!-- Tutorials -->
-              <!-- <v-card-text
+              <v-card-text
                 class="notice-info notice-text d-flex flex-row py-6 px-8"
               >
                 <div>
@@ -34,9 +34,9 @@
                     >
                   </div>
                 </div>
-              </v-card-text> -->
+              </v-card-text>
               <!-- articles -->
-              <v-row>
+              <v-row class="mt-6">
                 <!-- class="mt-6" -->
                 <v-col cols="12" md="6" class="py-0">
                   <!-- Applying templates -->
