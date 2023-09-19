@@ -17,6 +17,13 @@
             class="mb-5"
             v-model="fixedMail"
           ></v-text-field>
+          <v-autocomplete
+            label="Portal"
+            :items="portals"
+            item-text="name"
+            item-value="id"
+            v-model="form.portalId"
+          ></v-autocomplete>
 
           <!-- <v-col cols='4' v-if='editing'>
               <v-img :src='form.imgUrl' contain></v-img>
@@ -124,6 +131,7 @@ const defaultForm = Object.freeze({
   isGlobal: true,
   storeId: [],
   isUserOption: 1,
+  portalId: null,
 });
 export default {
   props: {
@@ -148,6 +156,7 @@ export default {
       emailArray: [],
       fixedMail: "",
       manufName: "",
+      portals: [],
     };
   },
   async created() {
@@ -181,6 +190,20 @@ export default {
         this.form.storeId = ids;
       }
       this.manufName = this.form.name;
+      this.getPortals();
+    },
+    async getPortals() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get("/m/portals");
+        vm.portals = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     isGlobalSwitched(val: boolean) {
       if (!val && this.selectedStores && this.selectedStores.length) {
@@ -272,6 +295,7 @@ export default {
               //              ActiveStatus: vm.form.ActiveStatus,
               email: this.emailArray,
               name: this.form.name,
+              portalId: this.form.portalId,
             };
           } else {
             formData = {
@@ -279,6 +303,7 @@ export default {
               storeId: null,
               //              ActiveStatus: vm.form.ActiveStatus,
               email: this.emailArray,
+              portalId: this.form.portalId,
             };
           }
           if (!this.form.isGlobal) {
