@@ -412,14 +412,7 @@ export default new Vuex.Store({
       state.store.isPOEnabled &&
       state.store.isAutoUpdateFabricPO,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
-    curPortalName: (state) =>
-      state.portal && state.portal.manufacturer
-        ? state.portal.manufacturer.name
-        : "Global",
-    portalName: (state) =>
-      state.portal && state.portal.manufacturer
-        ? state.portal.manufacturer.name
-        : "",
+    portalName: (state) => (state.portal ? state.portal.name : "Global"),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,
 
