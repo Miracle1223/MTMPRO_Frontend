@@ -9,7 +9,7 @@
           >
         </div>
         <v-card-title class="headline px-0 pb-6"
-          >Sales Essentials Tutorials</v-card-title
+          >Essential Tutorials</v-card-title
         >
 
         <v-row>
@@ -79,10 +79,76 @@
                   </div>
                 </v-card-text>
                 <!-- Navigation -->
-                <v-card-text v-else-if="selectedItem === 0" key="1"
-                  >video 1
-                  <helpItem :postId="111"></helpItem>
-                </v-card-text>
+                <div v-else-if="selectedItem === 0" key="1">
+                  <v-card-text>
+                    <VimeoPlayer
+                      :videoId="866068541"
+                      :options="{ autoplay: false }"
+                      ref="player"
+                      :currentTime="currentTime"
+                    ></VimeoPlayer>
+                  </v-card-text>
+
+                  <v-card-text>
+                    <v-simple-table style="max-width: 600px">
+                      <thead>
+                        <tr>
+                          <th class="text-left" style="width: 300px">Topic</th>
+                          <th class="text-left">Location</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr @click="setVideoTime(0.42)" class="pointer">
+                          <td>User Profile</td>
+                          <td>0:42</td>
+                        </tr>
+                        <tr @click="setVideoTime(1.5)" class="pointer">
+                          <td>Home Screen</td>
+                          <td>1:50</td>
+                        </tr>
+                        <tr @click="setVideoTime(2.48)" class="pointer">
+                          <td>Customers List</td>
+                          <td>2:48</td>
+                        </tr>
+                        <tr @click="setVideoTime(4.18)" class="pointer">
+                          <td>Orders List</td>
+                          <td>4:18</td>
+                        </tr>
+                        <tr @click="setVideoTime(5.5)" class="pointer">
+                          <td>Calendar</td>
+                          <td>5:50</td>
+                        </tr>
+                        <tr @click="setVideoTime(7.08)" class="pointer">
+                          <td>Information Hierarchy</td>
+                          <td>7:08</td>
+                        </tr>
+                        <tr @click="setVideoTime(10.01)" class="pointer">
+                          <td>Customer Profile, Tags, Wardrobe</td>
+                          <td>10.01</td>
+                        </tr>
+                        <tr @click="setVideoTime(12.0)" class="pointer">
+                          <td>Orders Details</td>
+                          <td>12:00</td>
+                        </tr>
+                        <tr @click="setVideoTime(14.05)" class="pointer">
+                          <td>Adding Garments and Reorders</td>
+                          <td>14:05</td>
+                        </tr>
+                        <tr @click="setVideoTime(16.35)" class="pointer">
+                          <td>Pinned Orders</td>
+                          <td>16:35</td>
+                        </tr>
+                        <tr @click="setVideoTime(17.36)" class="pointer">
+                          <td>Shortcut Navigation</td>
+                          <td>17:36</td>
+                        </tr>
+                      </tbody>
+                    </v-simple-table>
+                  </v-card-text>
+                  <v-card-title>Related Content</v-card-title>
+                  <v-card-text><helpItem :postId="111"></helpItem></v-card-text>
+                </div>
+
                 <!-- Creating Garments -->
                 <v-card-text v-else-if="selectedItem === 1" key="2"
                   >video 2 Covered in this video
@@ -104,22 +170,46 @@
 
 <script lang="ts">
 import helpItem from "@/components/help/HelpItem.vue";
-import axios from "axios";
+import VimeoPlayer from "@/components/VimeoPlayer.vue";
+
 export default {
   data() {
     return {
+      currentTime: 0,
       postId: null,
       selectedItem: null,
       steps: [
         {
-          title: "Navigation Essentials",
-          dur: "3:30",
-          desc: "Overview of main navigation, and critical functions on the customer and order screens.",
+          title: "Navigation",
+          dur: "20:00",
+          desc: "Overview of the main navigation and basic functions accross the application.",
+          bookmarks: [
+            {
+              name: "Bookmark 1",
+              videoTime: "0:30", // Represents 30 seconds into the video
+            },
+            {
+              name: "Bookmark 2",
+              videoTime: "1:00", // Represents 1 minute into the video
+            },
+            // Add more bookmarks for this step as needed
+          ],
         },
         {
           title: "Creating Garments",
           dur: "3:30",
           desc: "Create new garments and reorders. Utilize the full capabilities of the garment card layout.",
+          bookmarks: [
+            {
+              name: "Bookmark 1",
+              videoTime: "0:30", // Represents 30 seconds into the video
+            },
+            {
+              name: "Bookmark 2",
+              videoTime: "1:00", // Represents 1 minute into the video
+            },
+            // Add more bookmarks for this step as needed
+          ],
         },
         {
           title: "Order Form Mastery",
@@ -139,31 +229,68 @@ export default {
           desc: "here is the desc",
         },
       ],
+      bookmarks: [
+        {
+          name: "List 1",
+          items: [
+            {
+              name: "URL 1",
+              selectedItem: 0,
+              videoTime: 60, // Represents 60 seconds (1 minute)
+            },
+            {
+              name: "URL 2",
+              selectedItem: 1,
+              videoTime: 120, // Represents 120 seconds (2 minutes)
+            },
+            // Add more bookmark items as needed
+          ],
+        },
+        {
+          name: "List 2",
+          items: [
+            // Add items for List 2
+          ],
+        },
+        // Add more bookmark lists as needed
+      ],
+      selectedList: 0,
     };
   },
   components: {
     helpItem,
+    VimeoPlayer,
   },
   mounted() {
     this.postId = this.$route.params.postId; //ensures url passes correct prop
-    this.fetchPosts();
-    this.fetchUpdateArticle();
   },
   methods: {
+    setVideoTime(startTime) {
+      this.currentTime = startTime;
+    },
+    onReady() {
+      this.playerReady = true;
+    },
+    play() {
+      this.$refs.player.play();
+    },
+    pause() {
+      this.$refs.player.pause();
+    },
     selectItem(index) {
       this.selectedItem = index;
     },
-    fetchPosts() {
-      axios
-        .get("https://michaelbarone.com/mtmpro-support/wp-json/wp/v2/posts")
-        .then((response) => {
-          const posts = response.data;
-          this.organizePostsByCategory(posts);
-        })
-        .catch((error) => {
-          console.error(error);
-        });
-    },
+    // fetchPosts() {
+    //   axios
+    //     .get("https://michaelbarone.com/mtmpro-support/wp-json/wp/v2/posts")
+    //     .then((response) => {
+    //       const posts = response.data;
+    //       this.organizePostsByCategory(posts);
+    //     })
+    //     .catch((error) => {
+    //       console.error(error);
+    //     });
+    // },
   },
 };
 </script>
