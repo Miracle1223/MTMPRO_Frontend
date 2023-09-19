@@ -1270,9 +1270,9 @@ tr {
 
   .v-label--active {
     // max-width: 133% !important;
-    transform: translateY(-19px) translateX(.2rem) scale(0.76) !important;
-    background: white;
-    padding: 0 4px;
+    transform: translateY(-19px) scale(.76) !important;
+    background: #fff;
+    padding: 0px 12px;
     z-index: 99;
   }
 }
