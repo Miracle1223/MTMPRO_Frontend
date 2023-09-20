@@ -8,14 +8,14 @@
   >
     <div
       style="filter: contrast(1.25) brightness(0.7)"
-      :style="'color:' + item.statuses.color"
+      :style="'color:' + statusColor"
     >
       {{ nextStatus }}
     </div>
     <v-icon
       right
       size="20"
-      :style="'color:' + item.statuses.color + '!important'"
+      :style="'color:' + statusColor + '!important'"
       style="filter: contrast(1.25) brightness(0.7)"
       >mdi-arrow-right-thin</v-icon
     >
@@ -27,12 +27,19 @@
 </template>
 
 <script lang="ts">
+import { orderStatuses } from "@/utils/statusUtils";
+
 export default {
   props: {
     item: {
       type: Object,
       default: () => {},
     },
+  },
+  data() {
+    return {
+      orderStatuses,
+    };
   },
   computed: {
     nextStatus() {
@@ -79,13 +86,16 @@ export default {
           return "";
       }
     },
-    // statusColor() {
-    //   const statusName = this.nextStatus.toLowerCase();
-    //   return this.item.statuses &&
-    //     this.item.statuses.name.toLowerCase() === statusName
-    //     ? this.item.statuses.color || ""
-    //     : "";
-    // },
+    statusColor() {
+      const statusName = this.nextStatus.toLowerCase();
+      const status = this.orderStatuses.find(
+        (el) => el.name.toLowerCase() === statusName
+      );
+      if (status) {
+        return status.color;
+      }
+      return "#000";
+    },
   },
   methods: {
     handleClickNextStatus() {
