@@ -1,5 +1,5 @@
 <template>
-  <div ref="vimeoPlayer"></div>
+  <div ref="vimeoPlayer" class="custom-player d-flex"></div>
 </template>
 
 <script>
@@ -46,6 +46,8 @@ export default {
   mounted() {
     const player = new Vimeo(this.$refs.vimeoPlayer, {
       id: this.videoId,
+      width: "600px", // Set the width to 100%
+      height: "340px",
     });
 
     this.vimeoPlayer = player;
@@ -72,3 +74,14 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+.custom-player {
+  max-width: fit-content;
+  max-height: fit-content;
+  box-shadow:
+    rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
+    rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+</style>

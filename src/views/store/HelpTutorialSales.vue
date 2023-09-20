@@ -82,6 +82,7 @@
                 <div v-else-if="selectedItem === 0" key="1">
                   <v-card-text>
                     <VimeoPlayer
+                      class="mt-n4"
                       :videoId="866068541"
                       :options="{ autoplay: true }"
                       ref="player"
@@ -95,9 +96,9 @@
                     <v-simple-table style="max-width: 500px">
                       <thead>
                         <tr>
-                          <th class="text-left" style="width: 20px"></th>
+                          <th class="text-left" style="width: 36px"></th>
                           <th class="text-left" style="width: 350px">Topic</th>
-                          <th class="text-left" style="width: 40px">
+                          <th class="text-left" style="width: 36px">
                             Location
                           </th>
                           <th></th>
@@ -127,8 +128,8 @@
                           <td>
                             {{ navBookmark.name }}
                           </td>
-                          <td>{{ navBookmark.videoTime }}</td>
-                          <td>
+                          <td>{{ navBookmark.videoTime | formatTime }}</td>
+                          <td class="text-right">
                             <v-btn
                               @click.stop="copyURL(navBookmark)"
                               icon
@@ -144,8 +145,7 @@
                       </tbody>
                     </v-simple-table>
                   </v-card-text>
-                  <v-card-title>Related Content</v-card-title>
-                  <v-card-text><helpItem :postId="111"></helpItem></v-card-text>
+                  <!-- <helpItem :postId="111"></helpItem> -->
                 </div>
 
                 <!-- Creating Garments -->
@@ -168,9 +168,9 @@
 </template>
 
 <script lang="ts">
-import helpItem from "@/components/help/HelpItem.vue";
+// import helpItem from "@/components/help/HelpItem.vue";
 import VimeoPlayer from "@/components/VimeoPlayer.vue";
-import { times } from "@/utils/utils";
+// import { times } from "@/utils/utils";
 
 export default {
   data() {
@@ -180,7 +180,7 @@ export default {
       timeUpdateValue: null,
       currentTime: 0,
       postId: null,
-      selectedItem: -1,
+      selectedItem: null,
       steps: [
         {
           title: "Navigation",
@@ -258,13 +258,28 @@ export default {
       ],
     };
   },
+
   components: {
-    helpItem,
+    // helpItem,
     VimeoPlayer,
+  },
+  filters: {
+    formatTime(time) {
+      if (!isNaN(time)) {
+        const minutes = Math.floor(time);
+        const seconds = Math.round((time - minutes) * 60);
+        return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+      }
+      return "0:00"; // Handle invalid or NaN values
+    },
   },
   created() {
     this.selectedItem = parseInt(this.$route.query.selectedItem, 10);
     const videoTimeQueryParam = this.$route.query.videoTime;
+
+    if (!this.$route.query.selectedItem) {
+      this.selectedItem = null;
+    }
 
     if (/^\d+(\.\d+)?$/.test(videoTimeQueryParam)) {
       this.$nextTick(() => {
@@ -280,17 +295,18 @@ export default {
     this.postId = this.$route.params.postId; //ensures url passes correct prop for articles
   },
   computed: {
-    formattedTime() {
-      // takes emitted time from child and converts to minute decimal format. Used to determine bookmark position.
+    mostRecentBookmarkIndex() {
       const minutes = Math.floor(this.timeUpdateValue / 60);
       const seconds = Math.floor(this.timeUpdateValue % 60);
-      return parseFloat(`${minutes}.${seconds < 10 ? "0" : ""}${seconds}`);
-    },
-    mostRecentBookmarkIndex() {
+      const formattedTime = parseFloat(
+        //time that is emitted from player in decimal format
+        `${minutes}.${seconds < 10 ? "0" : ""}${seconds}`
+      );
+
       let mostRecentIndex = -1;
       for (let i = 0; i < this.navBookmarks.length; i++) {
         if (
-          this.formattedTime >= this.navBookmarks[i].videoTime ||
+          formattedTime >= this.navBookmarks[i].videoTime ||
           this.currentTime == this.navBookmarks[i].videoTime
         ) {
           mostRecentIndex = i;
