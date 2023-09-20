@@ -15,6 +15,7 @@ export default {
       type: Number,
       default: 0, // Default value for currentTime
     },
+    playVid: Boolean,
   },
 
   data() {
@@ -35,6 +36,10 @@ export default {
         // Update the Vimeo player's currentTime
         this.vimeoPlayer.setCurrentTime(totalSeconds);
       }
+      if (this.vimeoPlayer && this.playVid) {
+        // Update the Vimeo player's currentTime
+        this.vimeoPlayer.play();
+      }
     },
   },
 
@@ -45,10 +50,25 @@ export default {
 
     this.vimeoPlayer = player;
 
+    // Set up the timeupdate event listener and emit it
+    this.vimeoPlayer.on("timeupdate", ({ duration, percent, seconds }) => {
+      // Emit the timeupdate event to the parent component
+      this.$emit("timeupdate", { duration, percent, seconds });
+    });
+
     // Set the initial currentTime when the component is mounted
     if (this.currentTime > 0) {
       this.currentTime = this.currentTime; // Trigger the watch handler
     }
+  },
+  methods: {
+    play() {
+      // Access the player and play the video
+      const player = this.$refs.vimeoPlayer;
+      if (player) {
+        player.play();
+      }
+    },
   },
 };
 </script>

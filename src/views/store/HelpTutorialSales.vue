@@ -83,64 +83,63 @@
                   <v-card-text>
                     <VimeoPlayer
                       :videoId="866068541"
-                      :options="{ autoplay: false }"
+                      :options="{ autoplay: true }"
                       ref="player"
                       :currentTime="currentTime"
+                      @timeupdate="handleTimeUpdate"
+                      :playVid="startPlay"
                     ></VimeoPlayer>
                   </v-card-text>
 
                   <v-card-text>
-                    <v-simple-table style="max-width: 600px">
+                    <v-simple-table style="max-width: 500px">
                       <thead>
                         <tr>
-                          <th class="text-left" style="width: 300px">Topic</th>
-                          <th class="text-left">Location</th>
+                          <th class="text-left" style="width: 20px"></th>
+                          <th class="text-left" style="width: 350px">Topic</th>
+                          <th class="text-left" style="width: 40px">
+                            Location
+                          </th>
+                          <th></th>
                         </tr>
                       </thead>
                       <tbody>
-                        <tr @click="setVideoTime(0.42)" class="pointer">
-                          <td>User Profile</td>
-                          <td>0:42</td>
-                        </tr>
-                        <tr @click="setVideoTime(1.5)" class="pointer">
-                          <td>Home Screen</td>
-                          <td>1:50</td>
-                        </tr>
-                        <tr @click="setVideoTime(2.48)" class="pointer">
-                          <td>Customers List</td>
-                          <td>2:48</td>
-                        </tr>
-                        <tr @click="setVideoTime(4.18)" class="pointer">
-                          <td>Orders List</td>
-                          <td>4:18</td>
-                        </tr>
-                        <tr @click="setVideoTime(5.5)" class="pointer">
-                          <td>Calendar</td>
-                          <td>5:50</td>
-                        </tr>
-                        <tr @click="setVideoTime(7.08)" class="pointer">
-                          <td>Information Hierarchy</td>
-                          <td>7:08</td>
-                        </tr>
-                        <tr @click="setVideoTime(10.01)" class="pointer">
-                          <td>Customer Profile, Tags, Wardrobe</td>
-                          <td>10.01</td>
-                        </tr>
-                        <tr @click="setVideoTime(12.0)" class="pointer">
-                          <td>Orders Details</td>
-                          <td>12:00</td>
-                        </tr>
-                        <tr @click="setVideoTime(14.05)" class="pointer">
-                          <td>Adding Garments and Reorders</td>
-                          <td>14:05</td>
-                        </tr>
-                        <tr @click="setVideoTime(16.35)" class="pointer">
-                          <td>Pinned Orders</td>
-                          <td>16:35</td>
-                        </tr>
-                        <tr @click="setVideoTime(17.36)" class="pointer">
-                          <td>Shortcut Navigation</td>
-                          <td>17:36</td>
+                        <tr
+                          v-for="(navBookmark, i) in navBookmarks"
+                          :key="i"
+                          @click="setVideoTime(navBookmark.videoTime)"
+                          class="pointer"
+                          :class="
+                            i === mostRecentBookmarkIndex
+                              ? 'font-weight-bold grey lighten-4'
+                              : ''
+                          "
+                        >
+                          <td>
+                            <v-icon
+                              v-if="i === mostRecentBookmarkIndex"
+                              color="primary"
+                              >mdi-play-circle</v-icon
+                            ><v-icon v-else color="grey lighten-1"
+                              >mdi-play-circle-outline</v-icon
+                            >
+                          </td>
+                          <td>
+                            {{ navBookmark.name }}
+                          </td>
+                          <td>{{ navBookmark.videoTime }}</td>
+                          <td>
+                            <v-btn
+                              @click.stop="copyURL(navBookmark)"
+                              icon
+                              small
+                              depr
+                            >
+                              <v-icon color="grey lighten-1" size="18"
+                                >mdi-link</v-icon
+                              >
+                            </v-btn>
+                          </td>
                         </tr>
                       </tbody>
                     </v-simple-table>
@@ -171,45 +170,27 @@
 <script lang="ts">
 import helpItem from "@/components/help/HelpItem.vue";
 import VimeoPlayer from "@/components/VimeoPlayer.vue";
+import { times } from "@/utils/utils";
 
 export default {
   data() {
     return {
+      urlNav: null,
+      startPlay: false,
+      timeUpdateValue: null,
       currentTime: 0,
       postId: null,
-      selectedItem: null,
+      selectedItem: -1,
       steps: [
         {
           title: "Navigation",
           dur: "20:00",
           desc: "Overview of the main navigation and basic functions accross the application.",
-          bookmarks: [
-            {
-              name: "Bookmark 1",
-              videoTime: "0:30", // Represents 30 seconds into the video
-            },
-            {
-              name: "Bookmark 2",
-              videoTime: "1:00", // Represents 1 minute into the video
-            },
-            // Add more bookmarks for this step as needed
-          ],
         },
         {
           title: "Creating Garments",
           dur: "3:30",
           desc: "Create new garments and reorders. Utilize the full capabilities of the garment card layout.",
-          bookmarks: [
-            {
-              name: "Bookmark 1",
-              videoTime: "0:30", // Represents 30 seconds into the video
-            },
-            {
-              name: "Bookmark 2",
-              videoTime: "1:00", // Represents 1 minute into the video
-            },
-            // Add more bookmarks for this step as needed
-          ],
         },
         {
           title: "Order Form Mastery",
@@ -229,68 +210,127 @@ export default {
           desc: "here is the desc",
         },
       ],
-      bookmarks: [
+      navBookmarks: [
         {
-          name: "List 1",
-          items: [
-            {
-              name: "URL 1",
-              selectedItem: 0,
-              videoTime: 60, // Represents 60 seconds (1 minute)
-            },
-            {
-              name: "URL 2",
-              selectedItem: 1,
-              videoTime: 120, // Represents 120 seconds (2 minutes)
-            },
-            // Add more bookmark items as needed
-          ],
+          name: "User Profile",
+          videoTime: 0.42,
         },
         {
-          name: "List 2",
-          items: [
-            // Add items for List 2
-          ],
+          name: "Home Screen",
+          videoTime: 1.5,
         },
-        // Add more bookmark lists as needed
+        {
+          name: "Customer List",
+          videoTime: 2.48,
+        },
+        {
+          name: "Oders List",
+          videoTime: 4.18,
+        },
+        {
+          name: "Calendar",
+          videoTime: 5.5,
+        },
+        {
+          name: "Information Hierarchy",
+          videoTime: 7.08,
+        },
+        {
+          name: "Customer Profile, Tags, Wardrobe",
+          videoTime: 10.01,
+        },
+        {
+          name: "Order Screen",
+          videoTime: 12.0,
+        },
+        {
+          name: "Adding Garments and Reorders",
+          videoTime: 14.05,
+        },
+        {
+          name: "Pinning Orders",
+          videoTime: 16.35,
+        },
+        {
+          name: "Navigation Shortcuts",
+          videoTime: 17.36,
+        },
       ],
-      selectedList: 0,
     };
   },
   components: {
     helpItem,
     VimeoPlayer,
   },
+  created() {
+    this.selectedItem = parseInt(this.$route.query.selectedItem, 10);
+    const videoTimeQueryParam = this.$route.query.videoTime;
+
+    if (/^\d+(\.\d+)?$/.test(videoTimeQueryParam)) {
+      this.$nextTick(() => {
+        this.setVideoTime(Number(videoTimeQueryParam));
+      });
+      this.urlNav = true;
+    } else {
+      this.setVideoTime(0);
+    }
+  },
+
   mounted() {
-    this.postId = this.$route.params.postId; //ensures url passes correct prop
+    this.postId = this.$route.params.postId; //ensures url passes correct prop for articles
+  },
+  computed: {
+    formattedTime() {
+      // takes emitted time from child and converts to minute decimal format. Used to determine bookmark position.
+      const minutes = Math.floor(this.timeUpdateValue / 60);
+      const seconds = Math.floor(this.timeUpdateValue % 60);
+      return parseFloat(`${minutes}.${seconds < 10 ? "0" : ""}${seconds}`);
+    },
+    mostRecentBookmarkIndex() {
+      let mostRecentIndex = -1;
+      for (let i = 0; i < this.navBookmarks.length; i++) {
+        if (
+          this.formattedTime >= this.navBookmarks[i].videoTime ||
+          this.currentTime == this.navBookmarks[i].videoTime
+        ) {
+          mostRecentIndex = i;
+        }
+      }
+      return mostRecentIndex;
+    },
   },
   methods: {
     setVideoTime(startTime) {
+      // Update the Vimeo player's currentTime
       this.currentTime = startTime;
+      if (this.urlNav) {
+        this.startPlay = false;
+        this.urlNav = false;
+      } else this.startPlay = true;
     },
-    onReady() {
-      this.playerReady = true;
+    handleTimeUpdate({ seconds }) {
+      // Update emitted time value from vid
+      this.timeUpdateValue = seconds;
     },
-    play() {
-      this.$refs.player.play();
-    },
-    pause() {
-      this.$refs.player.pause();
+    copyURL(navBookmark) {
+      const selectedItem = 0; // Modify this value as needed
+      const route = "http://127.0.0.1:8080/tutorial-sales"; // Modify this route as needed
+      const url = `${route}?selectedItem=${selectedItem}&videoTime=${navBookmark.videoTime}`;
+      const textArea = document.createElement("textarea");
+      textArea.value = url;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textArea);
+      const obj = {
+        message: "Link copied",
+        color: "success",
+      };
+      this.$root.openSnackbar(obj);
     },
     selectItem(index) {
       this.selectedItem = index;
     },
-    // fetchPosts() {
-    //   axios
-    //     .get("https://michaelbarone.com/mtmpro-support/wp-json/wp/v2/posts")
-    //     .then((response) => {
-    //       const posts = response.data;
-    //       this.organizePostsByCategory(posts);
-    //     })
-    //     .catch((error) => {
-    //       console.error(error);
-    //     });
-    // },
   },
 };
 </script>
