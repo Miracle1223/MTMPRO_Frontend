@@ -696,7 +696,7 @@ import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
-import EditTableCellText from "@/components/manufacturer/editable/EditTableCellText.vue";
+import EditTableCellText from "@/components/editable/EditTableCellText.vue";
 // import EditTableCellText from "@/components/manufacturer/editable/EditTableCellDate.vue";
 import NextStatusButton from "@/components/manufacturer/processing/NextStatusButton.vue";
 
