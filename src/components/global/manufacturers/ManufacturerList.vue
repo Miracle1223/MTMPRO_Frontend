@@ -101,6 +101,7 @@ export default {
       headers: [
         { text: "Name", value: "name" },
         { text: "Searchable", value: "isSearchable", align: "center" },
+        { text: "Portal", value: "portalName", align: "center" },
         { text: "", value: "action", align: "right" },
       ],
       search: "",
@@ -121,6 +122,7 @@ export default {
         const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
         resp.data.forEach((el) => {
           el.portalId = el.portal ? el.portal.id : null;
+          el.portalName = el.portal ? el.portal.name : "";
         });
         this.manufacturers = resp.data;
       } catch (error) {
