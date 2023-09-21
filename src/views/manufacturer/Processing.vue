@@ -139,13 +139,22 @@
                 </v-card>
               </v-menu>
             </div>
-            <div class="d-flex ml-auto">
+            <div class="d-flex ml-auto flex-column">
               <v-switch
                 v-model="isOnlyViewMyOrders"
                 label="View only my orders"
                 inset
                 dense
                 color="primary darken-1"
+              ></v-switch>
+              <v-switch
+                v-model="isDownloadOnReceived"
+                @change="updateDownloadInReceivedOption"
+                label="Download in received"
+                inset
+                dense
+                color="primary darken-1"
+                class="mt-0"
               ></v-switch>
             </div></div
         ></v-card-text>
@@ -734,6 +743,7 @@ export default {
     const wrapper = this.$refs.dataTable.$el.children[0];
     wrapper.addEventListener("scroll", this.onScroll);
     await this.fetchRepStores();
+    await this.getUserOption();
   },
   data() {
     return {
@@ -879,6 +889,7 @@ export default {
       selectedTab: "",
       isOnlyViewMyOrders: this.$auth.isManufRep,
       storeIds: [],
+      isDownloadOnReceived: false,
     };
   },
   watch: {
@@ -1004,6 +1015,36 @@ export default {
     },
   },
   methods: {
+    async getUserOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.isDownloadOnReceived = resp.data.isDownloadOnReceived;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateDownloadInReceivedOption() {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/stores/download-in-received/${vm.$auth.user.sub}`,
+          { isDownloadOnReceived: vm.isDownloadOnReceived }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     toggleEditMfrRef(item) {
       item.editMfrRefActive = !item.editMfrRefActive;
     },
@@ -2129,6 +2170,9 @@ export default {
       this.garment = item;
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
       this.curGarmentStatusList.selectUpdateStatus({ name: status });
+      if (status.toLowerCase() === "received" && this.isDownloadOnReceived) {
+        this.downloadPdf(item, false);
+      }
     },
     async updateGarmentMfrRef(item, mfrRef) {
       try {
