@@ -752,7 +752,7 @@ export default {
       panel: 0,
       modelPlaceholder: null,
       header: [
-        { text: "Submitted", value: "created", width: 60 },
+        { text: "Rcvd", value: "created", width: 60 },
         // { text: "", value: "createdBy", width: 40, sortable: false },
         {
           text: "Account",

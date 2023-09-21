@@ -20,7 +20,7 @@
       >mdi-arrow-right-thin</v-icon
     >
     <div
-      :style="'background-color:' + item.statuses.color"
+      :style="'background-color:' + statusColor"
       style="position: absolute; opacity: 0.12; inset: 0"
     ></div>
   </v-btn>
