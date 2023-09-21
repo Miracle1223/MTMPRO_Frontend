@@ -14,7 +14,14 @@
 
         <v-row>
           <v-col cols="12" md="4" sm="12">
-            <v-card outlined tile>
+            <v-card
+              outlined
+              tile
+              style="
+                border-top-right-radius: 8px !important;
+                border-bottom-right-radius: 8px !important;
+              "
+            >
               <v-list class="py-0">
                 <div v-for="(step, i) in steps" :key="i">
                   <v-list-item
@@ -34,15 +41,15 @@
                     </div>
                     <v-card-text class="d-flex flex-column">
                       <div class="font-weight-bold">{{ step.title }}</div>
-                      <div>
+                      <!-- <div>
                         <v-chip x-small color="grey lighten-4">{{
                           step.dur
                         }}</v-chip>
-                      </div>
+                      </div> -->
                       <div>{{ step.desc }}</div>
                     </v-card-text>
                   </v-list-item>
-                  <v-divider></v-divider>
+                  <v-divider v-if="i !== steps.length - 1"></v-divider>
                 </div>
               </v-list>
             </v-card>
@@ -91,7 +98,6 @@
                       :playVid="startPlay"
                     ></VimeoPlayer>
                   </v-card-text>
-
                   <v-card-text>
                     <v-simple-table style="max-width: 500px">
                       <thead>
@@ -128,7 +134,11 @@
                           <td>
                             {{ navBookmark.name }}
                           </td>
-                          <td>{{ navBookmark.videoTime | formatTime }}</td>
+                          <td>
+                            {{
+                              navBookmark.videoTime.toString().replace(".", ":")
+                            }}
+                          </td>
                           <td class="text-right">
                             <v-btn
                               @click.stop="copyURL(navBookmark)"
@@ -149,12 +159,78 @@
                 </div>
 
                 <!-- Creating Garments -->
-                <v-card-text v-else-if="selectedItem === 1" key="2"
-                  >video 2 Covered in this video
-                  <ul>
-                    <li></li>
-                  </ul>
-                </v-card-text>
+                <div v-else-if="selectedItem === 1" key="2">
+                  <v-card-text>
+                    <VimeoPlayer
+                      class="mt-n4"
+                      :videoId="866604149"
+                      :options="{ autoplay: true }"
+                      ref="player"
+                      :currentTime="currentTime"
+                      @timeupdate="handleTimeUpdate"
+                      :playVid="startPlay"
+                    ></VimeoPlayer>
+                  </v-card-text>
+                  <v-card-text>
+                    <v-simple-table style="max-width: 500px">
+                      <thead>
+                        <tr>
+                          <th class="text-left" style="width: 36px"></th>
+                          <th class="text-left" style="width: 350px">Topic</th>
+                          <th class="text-left" style="width: 36px">
+                            Location
+                          </th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(gcardBookmark, i) in gcardBookmarks"
+                          :key="i"
+                          @click="setVideoTime(gcardBookmark.videoTime)"
+                          class="pointer"
+                          :class="
+                            i === mostRecentBookmarkIndex
+                              ? 'font-weight-bold grey lighten-4'
+                              : ''
+                          "
+                        >
+                          <td>
+                            <v-icon
+                              v-if="i === mostRecentBookmarkIndex"
+                              color="primary"
+                              >mdi-play-circle</v-icon
+                            ><v-icon v-else color="grey lighten-1"
+                              >mdi-play-circle-outline</v-icon
+                            >
+                          </td>
+                          <td>
+                            {{ gcardBookmark.name }}
+                          </td>
+                          <td>
+                            {{
+                              gcardBookmark.videoTime
+                                .toString()
+                                .replace(".", ":")
+                            }}
+                          </td>
+                          <td class="text-right">
+                            <v-btn
+                              @click.stop="copyURL(gcardBookmark)"
+                              icon
+                              small
+                              depr
+                            >
+                              <v-icon color="grey lighten-1" size="18"
+                                >mdi-link</v-icon
+                              >
+                            </v-btn>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </v-simple-table>
+                  </v-card-text>
+                </div>
                 <v-card-text v-else-if="selectedItem === 2" key="3"
                   >video 3
                 </v-card-text>
@@ -188,16 +264,16 @@ export default {
           desc: "Overview of the main navigation and basic functions accross the application.",
         },
         {
-          title: "Creating Garments",
-          dur: "3:30",
-          desc: "Create new garments and reorders. Utilize the full capabilities of the garment card layout.",
+          title: "Garment Cards",
+          dur: "12:00",
+          desc: "Get to know the Garment Card interface, and how to use it for common MTM tasks.",
         },
         {
-          title: "Order Form Mastery",
+          title: "Design and Measurement Entry",
           desc: "Generate orders with minium effort and maximum accuracy.",
         },
         {
-          title: "Taking Measurements",
+          title: "Measurement Workflow",
           desc: "Explore different work flows and shortcuts when taking and updating customer measurements.  ",
         },
         {
@@ -233,7 +309,7 @@ export default {
         },
         {
           name: "Information Hierarchy",
-          videoTime: 7.08,
+          videoTime: 7.11,
         },
         {
           name: "Customer Profile, Tags, Wardrobe",
@@ -256,6 +332,44 @@ export default {
           videoTime: 17.36,
         },
       ],
+      gcardBookmarks: [
+        {
+          name: "Overview",
+          videoTime: 1.12,
+        },
+        {
+          name: "Status and History Timeline",
+          videoTime: 2.15,
+        },
+        {
+          name: "Style and Measurements",
+          videoTime: 3.39,
+        },
+        {
+          name: "Edit Info",
+          videoTime: 4.29,
+        },
+        {
+          name: "Edit Fabric",
+          videoTime: 6.06,
+        },
+        {
+          name: "Preview Garment Order",
+          videoTime: 8.27,
+        },
+        {
+          name: "Cloning",
+          videoTime: 9.37,
+        },
+        {
+          name: "Deleting Garments",
+          videoTime: 10.25,
+        },
+        {
+          name: "Garment Locking",
+          videoTime: 10.37,
+        },
+      ],
     };
   },
 
@@ -266,8 +380,8 @@ export default {
   filters: {
     formatTime(time) {
       if (!isNaN(time)) {
-        const minutes = Math.floor(time);
-        const seconds = Math.round((time - minutes) * 60);
+        const minutes = Math.floor(time); // Get the whole minutes
+        const seconds = Math.round((time - minutes) * 60); // Calculate remaining seconds
         return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
       }
       return "0:00"; // Handle invalid or NaN values
@@ -304,12 +418,23 @@ export default {
       );
 
       let mostRecentIndex = -1;
-      for (let i = 0; i < this.navBookmarks.length; i++) {
-        if (
-          formattedTime >= this.navBookmarks[i].videoTime ||
-          this.currentTime == this.navBookmarks[i].videoTime
-        ) {
-          mostRecentIndex = i;
+      if (this.selectedItem === 0) {
+        for (let i = 0; i < this.navBookmarks.length; i++) {
+          if (
+            formattedTime >= this.navBookmarks[i].videoTime ||
+            this.currentTime == this.navBookmarks[i].videoTime
+          ) {
+            mostRecentIndex = i;
+          }
+        }
+      } else if (this.selectedItem === 1) {
+        for (let i = 0; i < this.gcardBookmarks.length; i++) {
+          if (
+            formattedTime >= this.gcardBookmarks[i].videoTime ||
+            this.currentTime == this.gcardBookmarks[i].videoTime
+          ) {
+            mostRecentIndex = i;
+          }
         }
       }
       return mostRecentIndex;
@@ -328,16 +453,19 @@ export default {
       // Update emitted time value from vid
       this.timeUpdateValue = seconds;
     },
-    copyURL(navBookmark) {
-      const selectedItem = 0; // Modify this value as needed
-      const route = "http://127.0.0.1:8080/tutorial-sales"; // Modify this route as needed
-      const url = `${route}?selectedItem=${selectedItem}&videoTime=${navBookmark.videoTime}`;
+    copyURL(bookmark) {
+      // Dynamically determine the current base domain
+      const baseDomain = `${window.location.protocol}//${window.location.host}`;
+      const route = `${baseDomain}/tutorial-sales`;
+
+      const url = `${route}?selectedItem=${this.selectedItem}&videoTime=${bookmark.videoTime}`;
       const textArea = document.createElement("textarea");
       textArea.value = url;
       document.body.appendChild(textArea);
       textArea.select();
       document.execCommand("copy");
       document.body.removeChild(textArea);
+
       const obj = {
         message: "Link copied",
         color: "success",
