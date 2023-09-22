@@ -570,7 +570,7 @@
         <span v-if="typeof message === 'string'">{{ message }}</span>
         <div class="d-flex align-center" v-else>
           <span class="d-flex">
-            Preparing Download {{ message[0] }} / {{ message[1] }}
+            Preparing Download {{ message[0] + 1 }} / {{ message[1] }}
           </span>
           <v-progress-circular
             class="d-flex ml-auto"
