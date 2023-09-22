@@ -3053,11 +3053,7 @@ export default {
         return false;
       }
       const manufacturer = garment.form.manufacturer;
-      if (
-        garment.submittedDate &&
-        manufacturer.portals &&
-        manufacturer.portals.length
-      ) {
+      if (garment.submittedDate && manufacturer.portal) {
         return true;
       }
       return false;

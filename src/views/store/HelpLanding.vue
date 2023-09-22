@@ -8,7 +8,7 @@
             <v-card-text>
               <!-- -->
               <!-- Tutorials -->
-              <!-- <v-card-text
+              <v-card-text
                 class="notice-info notice-text d-flex flex-row py-6 px-8"
               >
                 <div>
@@ -34,14 +34,13 @@
                     >
                   </div>
                 </div>
-              </v-card-text> -->
+              </v-card-text>
               <!-- articles -->
-              <v-row>
-                <!-- class="mt-6" -->
-                <v-col cols="12" md="6" class="py-0">
-                  <!-- Applying templates -->
-                  <helpItem :postId="227"
-                /></v-col>
+              <v-row class="mt-6">
+                <!-- <v-col cols="12" md="6" class="py-0"> -->
+                <!-- Applying templates -->
+                <!-- <helpItem :postId="227" -->
+                <!-- /></v-col> -->
                 <v-col cols="12" md="6" class="py-0">
                   <!-- Pin Orders -->
                   <helpItem :postId="53" />

@@ -169,7 +169,7 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     isConnectedToPortal() {
-      if (this.manufacturer && this.manufacturer.portals.length) {
+      if (this.manufacturer && this.manufacturer.portal) {
         return true;
       }
       return false;

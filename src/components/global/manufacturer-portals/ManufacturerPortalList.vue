@@ -31,8 +31,9 @@
                 class="d-flex ml-auto"
                 depressed
                 @click="$refs.modal.open()"
+                dark
               >
-                <v-icon left size="18">mdi-rocket-launch</v-icon>New
+                <v-icon left size="18">mdi-rocket-launch</v-icon>Create
                 Portal</v-btn
               >
             </div>
@@ -40,7 +41,12 @@
 
           <template v-slot:[`item.action`]="{ item }">
             <div class="float-right">
-              <v-btn small depressed class="mr-2">
+              <v-btn
+                small
+                depressed
+                class="mr-2"
+                @click="handleClickSetting(item)"
+              >
                 <v-icon left size="15" color="grey darken-1"> mdi-cog </v-icon>
                 Settings
               </v-btn>
@@ -52,11 +58,7 @@
           </template>
         </v-data-table>
 
-        <add-portal-modal
-          :manufacturers="manufacturers"
-          @created="getPortals"
-          ref="modal"
-        ></add-portal-modal>
+        <add-portal-modal @created="getPortals" ref="modal"></add-portal-modal>
       </v-card-text>
     </v-card>
   </v-container>
@@ -77,7 +79,7 @@ export default {
       portals: null,
       headers: [
         { text: "ID", value: "id" },
-        { text: "Name", value: "manufacturer.name" },
+        { text: "Name", value: "name" },
         { text: "", value: "action", align: "right" },
       ],
       manufacturers: [],
@@ -124,6 +126,9 @@ export default {
       localStorage.removeItem("storeIdLocal");
       localStorage.setItem("portalIdLocal", portal.id);
       this.$router.push("/m/processing");
+    },
+    handleClickSetting(item) {
+      this.$refs.modal.open(item);
     },
   },
 };

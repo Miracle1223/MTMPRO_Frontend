@@ -100,8 +100,10 @@ export const storeRoutes = [
   },
   {
     path: "/tutorial-sales",
+    name: "TutorialSales",
     component: () => import("@/views/store/HelpTutorialSales.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+    props: true,
   },
   {
     path: "/:path?",

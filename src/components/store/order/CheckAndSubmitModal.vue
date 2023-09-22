@@ -986,8 +986,7 @@ export default {
             lockGarmentIds.push(obj.garmentId);
           }
           garments.push(obj);
-          const hasPortal =
-            el.manufacturer.portals && el.manufacturer.portals.length;
+          const hasPortal = !!el.manufacturer.portal;
           if (hasPortal && el.submittedDate) {
             return;
           }
@@ -1198,7 +1197,7 @@ export default {
           }
         });
         this.manufacturers.forEach((el) => {
-          if (!el.portals.length) {
+          if (!el.portal) {
             return;
           }
           if (!this.availableManufMails.includes(el.name)) {
