@@ -27,7 +27,9 @@
                   <v-list-item
                     class="d-flex flex-row align-center relative"
                     @click="selectItem(i)"
-                    :class="{ 'selected-item': i === selectedItem }"
+                    :class="{
+                      'selected-item grey lighten-4': i === selectedItem,
+                    }"
                     style="overflow-x: hidden"
                   >
                     <v-slide-x-transition>
