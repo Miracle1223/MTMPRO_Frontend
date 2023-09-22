@@ -819,7 +819,8 @@ nav.v-navigation-drawer {
 }
 
 .v-chip.v-size--default {
-  font-size: 0.82rem;
+  font-size: 0.82rem !important;
+  height: 30px !important;
 }
 
 .v-chip.v-size--x-small {
@@ -1270,9 +1271,9 @@ tr {
 
   .v-label--active {
     // max-width: 133% !important;
-    transform: translateY(-19px) translateX(.2rem) scale(0.76) !important;
-    background: white;
-    padding: 0 4px;
+    transform: translateY(-19px) scale(.76) !important;
+    background: #fff;
+    padding: 0px 12px;
     z-index: 99;
   }
 }
@@ -1346,7 +1347,7 @@ tr {
 
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
-  transform: scale(0.72);
+  transform: scale(0.70);
 }
 
 //adjust for cleaner text-field underline

@@ -88,15 +88,8 @@
               >
               <v-tab href="#status">Statuses</v-tab>
               <!-- <v-tab href="#notification">Notifications</v-tab> -->
-              <v-tab href="#review">
+              <v-tab v-if="isReviewProcess" href="#review">
                 Review Process
-                <v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isReviewProcess"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                >
               </v-tab>
               <v-tab href="#tags">Customer Tags</v-tab>
             </v-card>
@@ -106,11 +99,7 @@
               >Manufacturers & Forms
             </v-tab>
             <v-tab href="#linked_measurements">Connected Measurements</v-tab>
-            <v-tab
-              v-if="isMeasurementBoundary"
-              href="#boundaries"
-              class="text-left"
-            >
+            <v-tab v-if="isMeasurementBoundary" href="#boundaries">
               Measurement Boundaries
             </v-tab>
             <v-tab href="#alterations">Alterations</v-tab>
@@ -121,7 +110,7 @@
             <v-tab v-if="isPOEnabled" href="#fabric_pos">Purchase Orders</v-tab>
             <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
-            <v-tab href="#review">Review Process</v-tab>
+            <v-tab v-if="isReviewProcess" href="#review">Review Process</v-tab>
             <v-tab href="#tags">Tags</v-tab>
           </template>
           <v-tabs-items :value="tab" class="pt-1">

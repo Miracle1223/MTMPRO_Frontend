@@ -42,7 +42,7 @@
               <img v-else :src="uploadedImg" />
             </v-avatar>
           </v-hover>
-          <div v-if="uploadedImg" class="mt-2 mb-4">
+          <div v-if="!uploadedImg" class="mt-2 mb-4">
             <v-btn text class="primary--text" @click="$refs.file.click()"
               ><v-icon left>mdi-tray-arrow-up</v-icon>Upload Profile
               Photo</v-btn

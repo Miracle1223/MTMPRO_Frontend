@@ -31,8 +31,9 @@
                 class="d-flex ml-auto"
                 depressed
                 @click="$refs.modal.open()"
+                dark
               >
-                <v-icon left size="18">mdi-rocket-launch</v-icon>New
+                <v-icon left size="18">mdi-rocket-launch</v-icon>Create
                 Portal</v-btn
               >
             </div>
