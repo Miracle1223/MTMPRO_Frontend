@@ -27,7 +27,9 @@
                   <v-list-item
                     class="d-flex flex-row align-center relative"
                     @click="selectItem(i)"
-                    :class="{ 'selected-item': i === selectedItem }"
+                    :class="{
+                      'selected-item grey lighten-4': i === selectedItem,
+                    }"
                     style="overflow-x: hidden"
                   >
                     <v-slide-x-transition>
@@ -66,7 +68,7 @@
                     />
                     <div>
                       <v-card-title class="headline pb-6"
-                        >Accelerate Your Productivitzy</v-card-title
+                        >Accelerate Your Productivity</v-card-title
                       >
                       <v-card-text
                         ><p>
@@ -268,23 +270,23 @@ export default {
           dur: "12:00",
           desc: "Get to know the Garment Card interface, and how to use it for common MTM tasks.",
         },
-        {
-          title: "Design and Measurement Entry",
-          desc: "Generate orders with minium effort and maximum accuracy.",
-        },
-        {
-          title: "Measurement Workflow",
-          desc: "Explore different work flows and shortcuts when taking and updating customer measurements.  ",
-        },
-        {
-          title: "Processing Orders and Fabrics",
-          desc: "Taking the next steps after your order is ready to submit.",
-        },
+        // {
+        //   title: "Design and Measurement Entry",
+        //   desc: "Generate orders with minium effort and maximum accuracy.",
+        // },
+        // {
+        //   title: "Measurement Workflow",
+        //   desc: "Explore different work flows and shortcuts when taking and updating customer measurements.  ",
+        // },
+        // {
+        //   title: "Processing Orders and Fabrics",
+        //   desc: "Taking the next steps after your order is ready to submit.",
+        // },
 
-        {
-          title: "YHere Is The Title",
-          desc: "here is the desc",
-        },
+        // {
+        //   title: "YHere Is The Title",
+        //   desc: "here is the desc",
+        // },
       ],
       navBookmarks: [
         {
@@ -334,7 +336,7 @@ export default {
       ],
       gcardBookmarks: [
         {
-          name: "Overview",
+          name: "Interface Overview",
           videoTime: 1.12,
         },
         {
