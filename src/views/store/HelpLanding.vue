@@ -37,11 +37,10 @@
               </v-card-text>
               <!-- articles -->
               <v-row class="mt-6">
-                <!-- class="mt-6" -->
-                <v-col cols="12" md="6" class="py-0">
-                  <!-- Applying templates -->
-                  <helpItem :postId="227"
-                /></v-col>
+                <!-- <v-col cols="12" md="6" class="py-0"> -->
+                <!-- Applying templates -->
+                <!-- <helpItem :postId="227" -->
+                <!-- /></v-col> -->
                 <v-col cols="12" md="6" class="py-0">
                   <!-- Pin Orders -->
                   <helpItem :postId="53" />
