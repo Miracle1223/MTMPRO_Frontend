@@ -2,15 +2,15 @@
   <v-container class="pt-2">
     <v-card flat>
       <v-card-text>
-        <div class="pt-0 pb-1">
+        <div class="pt-0 pb-6">
           <router-link to="/help" class="back-link"
             ><v-icon>mdi-chevron-left</v-icon
             ><span>Tutorials</span></router-link
           >
         </div>
-        <v-card-title class="headline px-0 pb-6"
-          >Essential Tutorials</v-card-title
-        >
+        <!-- <v-card-title class="headline px-0 pb-6"
+          >Productivity Essentials</v-card-title
+        > -->
 
         <v-row>
           <v-col cols="12" md="4" sm="12">
