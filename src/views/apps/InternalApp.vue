@@ -567,10 +567,12 @@
       transition="slide-y-reverse-transition"
     >
       <template v-slot:default="{ message }">
-        <span v-if="message != 'download'">{{ message }}</span>
+        <span v-if="typeof message === 'string'">{{ message }}</span>
         <div class="d-flex align-center" v-else>
-          <span class="d-flex">Generating PDF</span
-          ><v-progress-circular
+          <span class="d-flex">
+            Preparing Download {{ message[0] }} / {{ message[1] }}
+          </span>
+          <v-progress-circular
             class="d-flex ml-auto"
             style="margin-top: -2px"
             indeterminate
@@ -971,7 +973,14 @@ export default Vue.extend({
       }
       if (obj.isDownload) {
         obj.color = "rgba(0, 0, 0, 0.75)";
-        this.objects.push(obj);
+        const obj1 = this.objects.find((el) => el.isDownload);
+        if (!obj1) {
+          obj.message = [0, 1];
+          this.objects.push(obj);
+        } else {
+          obj1.message = [obj1.message[0], obj1.message[1] + 1];
+          this.objects.splice(0, this.objects.length, ...this.objects);
+        }
       } else {
         this.objects.push(payload);
       }
@@ -980,9 +989,22 @@ export default Vue.extend({
       }, vm.timeout);
     },
     removeSnackbar(obj) {
-      const index = this.objects.indexOf(obj);
-      if (index >= 0) {
-        this.objects.splice(index, 1);
+      if (!obj.isDownload) {
+        const index = this.objects.indexOf(obj);
+        if (index >= 0) {
+          this.objects.splice(index, 1);
+        }
+      } else {
+        const obj1 = this.objects.find((el) => el.isDownload);
+        const index = this.objects.findIndex((el) => el.isDownload);
+        if (obj1) {
+          obj1.message = [obj1.message[0] + 1, obj1.message[1]];
+          if (obj1.message[0] === obj1.message[1] && index > -1) {
+            this.objects.splice(index, 1);
+          } else {
+            this.objects.splice(0, this.objects.length, ...this.objects);
+          }
+        }
       }
     },
     openPrompt(obj) {
