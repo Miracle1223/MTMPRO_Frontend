@@ -14,43 +14,19 @@
           color="#444"
           :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
         >
-          <template v-if="$vuetify.breakpoint.smAndUp">
-            <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
-              <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
-                >Account Settings</v-card-text
-              >
-
-              <v-tab href="#users">Team Members</v-tab>
-              <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-                Store Locations
-              </v-tab>
-              <v-tab
-                href="#account_options"
-                v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
-              >
-                App Branding
-              </v-tab>
-              <v-tab
-                href="#billing"
-                v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
-              >
-                Billing
-              </v-tab>
-            </v-card>
-          </template>
-          <template v-else>
-            <v-tab
-              href="#account_options"
-              v-if="$auth.isGlobalAdmin || $auth.isStoreOwner"
+          <v-card flat :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'">
+            <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
+              >Account Settings</v-card-text
             >
-              Account Options
-            </v-tab>
+
             <v-tab href="#users">Team Members</v-tab>
             <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-              Multi-Store
+              Store Locations
             </v-tab>
-            <v-tab href="#review">Review Process</v-tab>
-          </template>
+            <v-tab href="#account_options"> App Branding </v-tab>
+            <v-tab href="#billing"> Billing </v-tab>
+          </v-card>
+
           <v-tabs-items :value="tab" class="pt-1">
             <v-tab-item value="users" class="mb-10" :transition="false">
               <Users ref="users"></Users>

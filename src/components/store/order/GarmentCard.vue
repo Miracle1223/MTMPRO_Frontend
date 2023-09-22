@@ -1681,11 +1681,7 @@ export default {
         return false;
       }
       const manufacturer = this.garment.form.manufacturer;
-      if (
-        this.garment.submittedDate &&
-        manufacturer.portals &&
-        manufacturer.portals.length
-      ) {
+      if (this.garment.submittedDate && manufacturer.portal) {
         return true;
       }
       return false;

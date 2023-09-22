@@ -1,62 +1,62 @@
 <template>
-  <v-card class="px-4 py-2">
-    <!-- Select List -->
-    <v-list dense class="py-0">
-      <template v-for="(status, i) in nextFiveStatuses">
+  <v-card class="pa-2" flat>
+    <!-- Mfr Portal -->
+    <template v-if="manuPortal">
+      <v-list dense class="py-0">
         <v-list-item
+          v-for="(status, i) in statuses"
           :key="i"
           @click="handleClickStatus(status)"
-          style="min-height: 30px; max-height: 30px; margin-bottom: 3px"
-          class="px-0 py-0"
+          class="px-0 py-0 status-list-item"
           dark
           :color="status.color"
           :class="status.name == 'Issue' ? 'mt-4' : ''"
         >
           <v-list-item-content>
             <v-chip
-              v-if="manuPortal && (status.name || '').toLowerCase() === 'new'"
               label
               dark
               :color="status.color"
               class="pointer px-3 chip-width"
             >
-              <!-- <v-icon
-                size="17"
-                color="white"
-                class="mr-4"
-                style="opacity: 0.6"
-                >{{ status.icon }}</v-icon
-              > -->
-              New
+              {{
+                (status.name || "").toLowerCase() === "new"
+                  ? "New"
+                  : status.name | status
+              }}
             </v-chip>
+          </v-list-item-content>
+        </v-list-item>
+      </v-list></template
+    >
+    <!-- Store Portal -->
+    <template v-else>
+      <v-list dense class="py-0">
+        <v-list-item
+          v-for="(status, i) in nextFiveStatuses"
+          :key="i"
+          @click="handleClickStatus(status)"
+          class="px-0 py-0 status-list-item"
+          dark
+          :color="status.color"
+          :class="status.name == 'Issue' ? 'mt-4' : ''"
+        >
+          <v-list-item-content>
             <v-chip
-              v-else
               label
               dark
               :color="status.color"
               class="pointer px-3 chip-width"
             >
-              <!-- <v-icon
-                size="17"
-                color="white"
-                class="mr-4"
-                style="opacity: 0.6"
-                >{{ status.icon }}</v-icon
-              > -->
               {{ status.name | status }}
             </v-chip>
           </v-list-item-content>
         </v-list-item>
-        <!-- <v-divider
-          v-if="status.name == 'Delivered to Client'"
-          :key="`${i}-divider`"
-          class="my-2"
-        ></v-divider> -->
-      </template>
-    </v-list>
-    <v-btn v-if="!showAll" block class="mt-4" @click="handleClickShowAll">
-      Show All
-    </v-btn>
+      </v-list>
+      <v-btn v-if="!showAll" block class="mt-4" @click="handleClickShowAll">
+        Show All
+      </v-btn>
+    </template>
   </v-card>
 </template>
 
@@ -219,5 +219,9 @@ export default {
 }
 .v-list-item__content::v-deep {
   padding: 0 !important;
+}
+.v-list.v-list--dense .v-list-item.status-list-item::v-deep {
+  min-height: 32px;
+  height: auto;
 }
 </style>

@@ -8,7 +8,6 @@
     </div>
     <div v-else>
       <v-skeleton-loader
-        v-bind="attrs"
         type="card-heading, list-item"
         class="mx-n4"
       ></v-skeleton-loader>

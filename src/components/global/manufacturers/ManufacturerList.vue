@@ -101,6 +101,7 @@ export default {
       headers: [
         { text: "Name", value: "name" },
         { text: "Searchable", value: "isSearchable", align: "center" },
+        { text: "Portal", value: "portalName", align: "center" },
         { text: "", value: "action", align: "right" },
       ],
       search: "",
@@ -119,6 +120,10 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
+        resp.data.forEach((el) => {
+          el.portalId = el.portal ? el.portal.id : null;
+          el.portalName = el.portal ? el.portal.name : "";
+        });
         this.manufacturers = resp.data;
       } catch (error) {
         const obj = {
@@ -164,6 +169,10 @@ export default {
       }
     },
     async getEmails(storeId, param) {
+      if (!storeId) {
+        this.emails = [];
+        return;
+      }
       try {
         const resp = await this.$http.get(
           `/manufacturers/email/${storeId}/${param}`

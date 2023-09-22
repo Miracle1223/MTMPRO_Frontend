@@ -139,14 +139,44 @@
                 </v-card>
               </v-menu>
             </div>
-            <div class="d-flex ml-auto">
-              <v-switch
-                v-model="isOnlyViewMyOrders"
-                label="View only my orders"
-                inset
-                dense
-                color="primary darken-1"
-              ></v-switch>
+            <div class="d-flex ml-auto flex-row">
+              <v-btn elevation="1" class="mr-2"
+                ><v-icon size="17" left>mdi-package-variant-closed-plus</v-icon
+                >Create Shipment</v-btn
+              >
+              <v-menu
+                offset-y
+                left
+                transition="slide-y-transition"
+                :close-on-content-click="false"
+                eager
+              >
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-btn elevation="1" v-on="onMenu"
+                    ><v-icon size="17" left>mdi-menu-down</v-icon>Options</v-btn
+                  ></template
+                >
+                <v-card flat class="pl-4 pr-6">
+                  <div class="d-flex flex-column">
+                    <v-switch
+                      v-model="isOnlyViewMyOrders"
+                      label="View only my orders"
+                      inset
+                      dense
+                      color="primary darken-1"
+                      hide-details
+                      class="mb-2"
+                    ></v-switch>
+                    <v-switch
+                      v-model="isDownloadOnReceived"
+                      @change="updateDownloadInReceivedOption"
+                      label="Download on received"
+                      inset
+                      dense
+                      color="primary darken-1"
+                      class="mt-0"
+                    ></v-switch></div></v-card
+              ></v-menu>
             </div></div
         ></v-card-text>
         <!-- Div for horizontal status chips -->
@@ -495,6 +525,7 @@
               >
 
               <!-- Udpate Status  -->
+
               <v-menu
                 offset-y
                 eager
@@ -502,7 +533,7 @@
                 @input="(v) => handleMenuOpen(v, item.id)"
               >
                 <template v-slot:activator="{ on: onMenu }">
-                  <v-btn small icon v-on="onMenu" class="ml-4 mr-2">
+                  <v-btn icon v-on="onMenu">
                     <v-icon size="19">mdi-progress-clock</v-icon>
                   </v-btn></template
                 >
@@ -696,7 +727,7 @@ import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
-import EditTableCellText from "@/components/manufacturer/editable/EditTableCellText.vue";
+import EditTableCellText from "@/components/editable/EditTableCellText.vue";
 // import EditTableCellText from "@/components/manufacturer/editable/EditTableCellDate.vue";
 import NextStatusButton from "@/components/manufacturer/processing/NextStatusButton.vue";
 
@@ -734,6 +765,7 @@ export default {
     const wrapper = this.$refs.dataTable.$el.children[0];
     wrapper.addEventListener("scroll", this.onScroll);
     await this.fetchRepStores();
+    await this.getUserOption();
   },
   data() {
     return {
@@ -742,7 +774,7 @@ export default {
       panel: 0,
       modelPlaceholder: null,
       header: [
-        { text: "Submitted", value: "created", width: 60 },
+        { text: "Rcvd", value: "created", width: 60 },
         // { text: "", value: "createdBy", width: 40, sortable: false },
         {
           text: "Account",
@@ -879,6 +911,7 @@ export default {
       selectedTab: "",
       isOnlyViewMyOrders: this.$auth.isManufRep,
       storeIds: [],
+      isDownloadOnReceived: false,
     };
   },
   watch: {
@@ -1004,6 +1037,36 @@ export default {
     },
   },
   methods: {
+    async getUserOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        vm.isDownloadOnReceived = resp.data.isDownloadOnReceived;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateDownloadInReceivedOption() {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/stores/download-in-received/${vm.$auth.user.sub}`,
+          { isDownloadOnReceived: vm.isDownloadOnReceived }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     toggleEditMfrRef(item) {
       item.editMfrRefActive = !item.editMfrRefActive;
     },
@@ -2129,6 +2192,9 @@ export default {
       this.garment = item;
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
       this.curGarmentStatusList.selectUpdateStatus({ name: status });
+      if (status.toLowerCase() === "received" && this.isDownloadOnReceived) {
+        this.downloadPdf(item, false);
+      }
     },
     async updateGarmentMfrRef(item, mfrRef) {
       try {
@@ -2327,7 +2393,9 @@ export default {
       }
     }
     td.actions {
-      min-width: 200px;
+      // min-width: 196px;
+      width: 1%;
+      white-space: nowrap;
     }
     td.minCell {
       width: 1%;

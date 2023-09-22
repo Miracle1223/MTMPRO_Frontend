@@ -2206,7 +2206,6 @@ export default {
             );
           });
         }
-        debugger;
         // check if in-stock fabric
         const sourceField = newData.find(
           (el) =>
