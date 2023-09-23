@@ -9,20 +9,31 @@
           All units in {{ unit ? "centimeters" : "inches" }}
         </v-card-text>
       </div>
-      <div style="max-height: 500px" class="scrollable custom-scroll">
+      <div style="max-height: 600px" class="scrollable custom-scroll">
         <v-list dense>
           <div v-for="field in fields" :key="field.id">
-            <v-list-item>
+            <v-list-item
+              :disabled="
+                field.inputType !== 'NUMERIC' &&
+                field.inputType !== 'NUMERIC_ALLOWANCE'
+              "
+              :style="
+                field.inputType !== 'NUMERIC' &&
+                field.inputType !== 'NUMERIC_ALLOWANCE'
+                  ? 'opacity: .5'
+                  : ''
+              "
+            >
               <v-list-item-content
                 class="d-flex align-center"
                 style="max-width: 50px"
               >
                 <v-checkbox
-                  v-model="field.isBoundaryEnabled"
-                  :disabled="
-                    field.inputType !== 'NUMERIC' &&
-                    field.inputType !== 'NUMERIC_ALLOWANCE'
+                  v-if="
+                    field.inputType === 'NUMERIC' ||
+                    field.inputType === 'NUMERIC_ALLOWANCE'
                   "
+                  v-model="field.isBoundaryEnabled"
                   class="ml-3 mt-0 pt-0"
                   dense
                   hide-details
@@ -32,8 +43,16 @@
                 :style="{ 'min-width: 190px': $vuetify.breakpoint.mdAndUp }"
               >
                 <div class="d-flex flex-row">
-                  <v-card-text class="pa-0 black--text">
-                    <div :class="field.mfCode ? 'mt-1' : ''">
+                  <v-card-text
+                    class="pa-0"
+                    :class="
+                      field.inputType === 'NUMERIC' ||
+                      field.inputType === 'NUMERIC_ALLOWANCE'
+                        ? 'black--text'
+                        : ''
+                    "
+                  >
+                    <div>
                       <span
                         class="font-weight-bold"
                         v-if="field.inputType == 'SECTION'"
@@ -45,58 +64,35 @@
                         >*</span
                       >
                     </div>
-                    <div
+                    <!-- <div
                       class="caption"
                       style="margin-top: -2px"
                       v-if="field.mfCode"
                     >
                       {{ field.mfCode }}
-                    </div>
+                    </div> -->
                   </v-card-text>
                 </div>
               </v-list-item-content>
               <!-- field type -->
               <v-list-item-content>
-                <v-card-text
-                  class="pa-0 grey--text d-flex align-center"
-                  style="font-size: 0.82rem"
-                >
+                <v-card-text class="pa-0 d-flex align-center">
                   <template>
-                    <div v-if="field.inputType == 'ALPHA_NUM'">
-                      <!-- <v-icon class="mr-2" size="16" color="grey"
-                        >mdi-form-textbox</v-icon
-                      > -->
-                      Text Field
-                    </div>
+                    <div v-if="field.inputType == 'ALPHA_NUM'">Text Field</div>
                     <div v-else-if="field.inputType == 'TEXT'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-form-textarea</v-icon
-                      > -->
                       Formatted Notes
                     </div>
                     <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-order-bool-descending-variant</v-icon
-                      > -->
                       Select Single
                     </div>
                     <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-format-list-checkbox</v-icon
-                      > -->
                       Select Multiple
                     </div>
                     <div v-else-if="field.inputType == 'NUMERIC'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-numeric</v-icon
-                      > -->
                       Measurement
                     </div>
                     <div v-else-if="field.inputType == 'BOOLEAN'">Checkbox</div>
                     <div v-else-if="field.inputType == 'SECTION'">
-                      <!-- <v-icon class="mr-3" size="16" color="grey"
-                        >mdi-format-size</v-icon
-                      > -->
                       Section Header
                     </div>
                     <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
@@ -115,8 +111,16 @@
                 </v-card-text></v-list-item-content
               >
               <!-- Min Max Fields -->
-              <v-list-item-content style="min-width: 134px; padding-top: 12px">
-                <div class="d-flex align-center justify-end">
+              <v-list-item-content
+                style="min-width: 134px; padding-top: 12px; overflow: visible"
+              >
+                <div
+                  v-if="
+                    field.inputType === 'NUMERIC' ||
+                    field.inputType === 'NUMERIC_ALLOWANCE'
+                  "
+                  class="d-flex align-center justify-end"
+                >
                   <v-text-field
                     v-model="field.minValue"
                     v-on:keydown.enter.prevent
@@ -299,7 +303,11 @@ export default {
 .v-list.v-list--dense::v-deep .v-list-item {
   min-height: 44px;
   height: 44px;
+  &:not(.v-list-item--disabled):hover {
+    background: $hover-row-background-color;
+  }
 }
+
 .v-text-field--outlined.v-input--is-disabled::v-deep fieldset {
   border-color: rgba(0, 0, 0, 0.1);
 }
