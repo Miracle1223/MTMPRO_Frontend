@@ -137,9 +137,7 @@
                             {{ navBookmark.name }}
                           </td>
                           <td>
-                            {{
-                              navBookmark.videoTime.toString().replace(".", ":")
-                            }}
+                            {{ formattedVideoTimes("navBookmarks")[i] }}
                           </td>
                           <td class="text-right">
                             <v-btn
@@ -210,11 +208,7 @@
                             {{ gcardBookmark.name }}
                           </td>
                           <td>
-                            {{
-                              gcardBookmark.videoTime
-                                .toString()
-                                .replace(".", ":")
-                            }}
+                            {{ formattedVideoTimes("gcardBookmarks")[i] }}
                           </td>
                           <td class="text-right">
                             <v-btn
@@ -440,6 +434,16 @@ export default {
         }
       }
       return mostRecentIndex;
+    },
+    formattedVideoTimes() {
+      return (arrayName) => {
+        return this[arrayName].map((bookmark) => {
+          const videoTime = bookmark.videoTime.toFixed(2); // Ensure two decimal places
+          const [wholePart, decimalPart] = videoTime.split(".");
+          const formattedDecimalPart = decimalPart.padEnd(2, "0");
+          return `${wholePart}:${formattedDecimalPart}`;
+        });
+      };
     },
   },
   methods: {
