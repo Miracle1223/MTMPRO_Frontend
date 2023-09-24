@@ -184,6 +184,12 @@ export default {
           }
         );
         this.$emit("fetch-data", this.garmentId);
+        if (
+          status.isDownloadOnReceived &&
+          status.name.toLowerCase() === "received"
+        ) {
+          return;
+        }
         const obj = {
           message: "Status updated",
           color: "info",
