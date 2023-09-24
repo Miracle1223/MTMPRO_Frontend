@@ -2191,7 +2191,10 @@ export default {
     async updateGarmentStatus(item, status) {
       this.garment = item;
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
-      this.curGarmentStatusList.selectUpdateStatus({ name: status });
+      this.curGarmentStatusList.selectUpdateStatus({
+        name: status,
+        isDownloadOnReceived: this.isDownloadOnReceived,
+      });
       if (status.toLowerCase() === "received" && this.isDownloadOnReceived) {
         this.downloadPdf(item, false);
       }
