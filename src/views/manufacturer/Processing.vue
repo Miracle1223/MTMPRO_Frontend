@@ -637,7 +637,7 @@
       <DialogUpdateStatus
         ref="dialogUpdateStatus"
         :selectedGarments="selectedGarments"
-        @update-garments="updateSelected"
+        @update-garments="updateSelected($event)"
       />
       <DialogUpdateMfrRef
         ref="dialogUpdateMfrRef"
@@ -789,7 +789,7 @@ export default {
           // width: "180px",
         },
         { text: "Type", value: "garmentType" },
-        // { text: "Manf", value: "manf" },
+        { text: "Manf", value: "form.manufacturer.name" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
         {
           text: "Mfr Ref #",
@@ -2125,10 +2125,13 @@ export default {
         }
       }
     },
-    async updateSelected() {
+    async updateSelected(fromStatusUpdate = false) {
       const vm = this;
       try {
         const ids = vm.selectedGarments.map((item) => item.id);
+        if (fromStatusUpdate === true) {
+          vm.selectedGarments = [];
+        }
         if (!ids.length) {
           return;
         }
