@@ -140,7 +140,10 @@
               </v-menu>
             </div>
             <div class="d-flex ml-auto flex-row">
-              <v-btn elevation="1" class="mr-2"
+              <v-btn
+                @click="$refs.addShipmentModal.open()"
+                elevation="1"
+                class="mr-2"
                 ><v-icon size="17" left>mdi-package-variant-closed-plus</v-icon
                 >Create Shipment</v-btn
               >
@@ -698,6 +701,7 @@
         @lock-confirm="submitGarment"
       ></submit-prompt-modal>
     </v-container>
+    <AddShipmentModal ref="addShipmentModal" />
   </div>
 </template>
 
@@ -720,16 +724,13 @@ import DialogUpdateEstShipDate from "@/components/manufacturer/processing/Update
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
-import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
-import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
-import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
+// import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
-import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
 import EditTableCellText from "@/components/editable/EditTableCellText.vue";
-// import EditTableCellText from "@/components/manufacturer/editable/EditTableCellDate.vue";
 import NextStatusButton from "@/components/manufacturer/processing/NextStatusButton.vue";
+import AddShipmentModal from "@/components/manufacturer/shipping/AddShipmentModal.vue";
 
 export default {
   mixins: [mixin, checkApp],
@@ -741,16 +742,13 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
     DialogLookup,
-    // DialogDatePicker,
     DialogUpdateMfrRef,
     DialogUpdateEstShipDate,
-    // DialogRadio,
     FabricOrderStatus,
-    SubmitPromptModal,
-    // LockPromptModal,
+    // SubmitPromptModal,
     EditTableCellText,
-    // EditTableCellDate,
     NextStatusButton,
+    AddShipmentModal,
   },
   filters,
   async created() {
@@ -1037,6 +1035,21 @@ export default {
     },
   },
   methods: {
+    async fetchShipments() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/shipment?portalId=${vm.portalId}`
+        );
+        vm.shipments = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async getUserOption() {
       const vm = this;
       try {

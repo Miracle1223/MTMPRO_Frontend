@@ -2,15 +2,15 @@
   <v-container class="pt-2">
     <v-card flat>
       <v-card-text>
-        <div class="pt-0 pb-1">
+        <div class="pt-0 pb-6">
           <router-link to="/help" class="back-link"
             ><v-icon>mdi-chevron-left</v-icon
             ><span>Tutorials</span></router-link
           >
         </div>
-        <v-card-title class="headline px-0 pb-6"
-          >Essential Tutorials</v-card-title
-        >
+        <!-- <v-card-title class="headline px-0 pb-6"
+          >Productivity Essentials</v-card-title
+        > -->
 
         <v-row>
           <v-col cols="12" md="4" sm="12">
@@ -27,7 +27,9 @@
                   <v-list-item
                     class="d-flex flex-row align-center relative"
                     @click="selectItem(i)"
-                    :class="{ 'selected-item': i === selectedItem }"
+                    :class="{
+                      'selected-item grey lighten-4': i === selectedItem,
+                    }"
                     style="overflow-x: hidden"
                   >
                     <v-slide-x-transition>
@@ -66,7 +68,7 @@
                     />
                     <div>
                       <v-card-title class="headline pb-6"
-                        >Accelerate Your Productivitzy</v-card-title
+                        >Accelerate Your Productivity</v-card-title
                       >
                       <v-card-text
                         ><p>
@@ -135,9 +137,7 @@
                             {{ navBookmark.name }}
                           </td>
                           <td>
-                            {{
-                              navBookmark.videoTime.toString().replace(".", ":")
-                            }}
+                            {{ formattedVideoTimes("navBookmarks")[i] }}
                           </td>
                           <td class="text-right">
                             <v-btn
@@ -208,11 +208,7 @@
                             {{ gcardBookmark.name }}
                           </td>
                           <td>
-                            {{
-                              gcardBookmark.videoTime
-                                .toString()
-                                .replace(".", ":")
-                            }}
+                            {{ formattedVideoTimes("gcardBookmarks")[i] }}
                           </td>
                           <td class="text-right">
                             <v-btn
@@ -268,23 +264,23 @@ export default {
           dur: "12:00",
           desc: "Get to know the Garment Card interface, and how to use it for common MTM tasks.",
         },
-        {
-          title: "Design and Measurement Entry",
-          desc: "Generate orders with minium effort and maximum accuracy.",
-        },
-        {
-          title: "Measurement Workflow",
-          desc: "Explore different work flows and shortcuts when taking and updating customer measurements.  ",
-        },
-        {
-          title: "Processing Orders and Fabrics",
-          desc: "Taking the next steps after your order is ready to submit.",
-        },
+        // {
+        //   title: "Design and Measurement Entry",
+        //   desc: "Generate orders with minium effort and maximum accuracy.",
+        // },
+        // {
+        //   title: "Measurement Workflow",
+        //   desc: "Explore different work flows and shortcuts when taking and updating customer measurements.  ",
+        // },
+        // {
+        //   title: "Processing Orders and Fabrics",
+        //   desc: "Taking the next steps after your order is ready to submit.",
+        // },
 
-        {
-          title: "YHere Is The Title",
-          desc: "here is the desc",
-        },
+        // {
+        //   title: "YHere Is The Title",
+        //   desc: "here is the desc",
+        // },
       ],
       navBookmarks: [
         {
@@ -334,7 +330,7 @@ export default {
       ],
       gcardBookmarks: [
         {
-          name: "Overview",
+          name: "Interface Overview",
           videoTime: 1.12,
         },
         {
@@ -438,6 +434,16 @@ export default {
         }
       }
       return mostRecentIndex;
+    },
+    formattedVideoTimes() {
+      return (arrayName) => {
+        return this[arrayName].map((bookmark) => {
+          const videoTime = bookmark.videoTime.toFixed(2); // Ensure two decimal places
+          const [wholePart, decimalPart] = videoTime.split(".");
+          const formattedDecimalPart = decimalPart.padEnd(2, "0");
+          return `${wholePart}:${formattedDecimalPart}`;
+        });
+      };
     },
   },
   methods: {
