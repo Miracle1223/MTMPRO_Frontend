@@ -87,7 +87,7 @@ export default {
         this.$root.openSnackbar(obj);
 
         this.cancel();
-        this.$emit("update-garments", ids);
+        this.$emit("update-garments", true);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
