@@ -521,7 +521,12 @@
               >
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
-                  <v-btn icon @click="downloadPdf(item, true)" v-on="on">
+                  <v-btn
+                    icon
+                    @click="downloadPdf(item, true)"
+                    v-on="on"
+                    :disabled="!item.hasMeasurementImage"
+                  >
                     <v-icon size="19">mdi-camera-outline</v-icon>
                   </v-btn></template
                 ><span>Download Photos</span></v-tooltip
@@ -696,10 +701,10 @@
         @modalhide="$emit('softreset')"
         hide-download-button
       />
-      <submit-prompt-modal
+      <!-- <submit-prompt-modal
         ref="submitPromptModal"
         @lock-confirm="submitGarment"
-      ></submit-prompt-modal>
+      ></submit-prompt-modal> -->
     </v-container>
     <AddShipmentModal ref="addShipmentModal" />
   </div>
@@ -1537,6 +1542,7 @@ export default {
       obj.storeUserFirstName = item.storeUserFirstName;
       obj.editMfrRefActive = false;
       obj.mfrRef = item.mfrRef;
+      obj.hasMeasurementImage = item.hasMeasurementImage;
     },
     viewForm(param) {
       this.ReviewLockParam = {
