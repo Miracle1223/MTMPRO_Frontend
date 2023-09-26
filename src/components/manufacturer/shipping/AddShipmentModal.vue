@@ -107,7 +107,7 @@
               $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
-            <v-card-text class="d-flex flex-row">
+            <v-card-text class="d-flex flex-row" style="gap: 16px">
               <!-- List of garments in production and rush production for the selected account (and applicable ship-to if selected, sort by date oldest to newest), checmark next to each garment item -->
               <div class="w-100">
                 <!-- v-if selected account has garments with multiple ship-to locations. In autocomplete show the available ship-to in the current array of garments for the selected account -->
@@ -119,7 +119,51 @@
                     item-value="id"
                     outlined
                     label="Ship To"
-                  ></v-autocomplete>
+                  >
+                    <template v-slot:item="{ item, on, attrs }">
+                      <v-list-item
+                        v-bind="attrs"
+                        v-on="on"
+                        class="flex-wrap"
+                        style="display: block; padding: 0"
+                        v-if="item.id === -1"
+                      >
+                        <v-list-item-title style="padding: 10px 16px">{{
+                          item.location
+                        }}</v-list-item-title>
+                        <v-divider class="mt-n1" />
+                      </v-list-item>
+                      <v-list-item
+                        v-bind="attrs"
+                        v-on="on"
+                        class="flex-wrap"
+                        v-else
+                      >
+                        <v-list-item-title>
+                          {{ item.location }} ({{ getCountForLocation(item) }})
+                        </v-list-item-title>
+                      </v-list-item>
+                    </template>
+                  </v-autocomplete>
+                </div>
+                <div class="mt-2">
+                  <v-text-field
+                    placeholder="Search Garments"
+                    v-model="search"
+                    hide-details
+                    dense
+                    outlined
+                    prepend-inner-icon="mdi-magnify"
+                    :style="
+                      $vuetify.breakpoint.smAndUp
+                        ? 'max-width:200px'
+                        : 'min-width: 100%'
+                    "
+                    class="mr-3"
+                    :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
+                    autoCorrect="off"
+                    autoComplete="off"
+                  ></v-text-field>
                 </div>
                 <v-card-text
                   class="px-0"
@@ -130,17 +174,30 @@
                 <v-data-table
                   :items="filteredGarments"
                   :items-per-page="-1"
-                  v-model="selectedGarments"
                   mobile-breakpoint="200"
                   fixed-header
                   hide-default-footer
                   class="status-check custom-scroll"
                   disable-pagination
-                  show-select
                   :headers="header"
+                  :search="search"
+                  :item-class="itemRowBackground"
                   flat
-                  @click:row="selectGarment"
                 >
+                  <template v-slot:[`item.action`]="{ item }">
+                    <v-btn
+                      x-small
+                      icon
+                      depressed
+                      class="ml-2 my-1"
+                      @click="handleClickAdd(item)"
+                      outlined
+                      :disabled="!isSelectable(item)"
+                    >
+                      <v-icon v-if="item.selected">mdi-minus</v-icon>
+                      <v-icon v-else>mdi-plus</v-icon>
+                    </v-btn>
+                  </template>
                   <template v-slot:[`item.created`]="{ item }">
                     {{ item.created | twoformatyear1 }}
                   </template>
@@ -193,46 +250,34 @@
                   </template>
                 </v-data-table>
               </div>
-              <!-- Add to shipment -->
-              <div
-                class="d-flex flex-column px-6"
-                style="max-width: 150px; margin-top: 100px"
-              >
-                <v-btn
-                  class="mb-6"
-                  block
-                  :disabled="!selectedGarments.length || !storeLocationId"
-                  @click="handleClickAdd"
-                >
-                  Add<v-icon right>mdi-chevron-right</v-icon>
-                </v-btn>
-                <v-btn
-                  block
-                  :disabled="!selectedGarments1.length || !storeLocationId"
-                  @click="handleClickRemove"
-                >
-                  <v-icon left>mdi-chevron-left</v-icon>Remove
-                </v-btn>
-              </div>
               <!-- Shipmet list  -->
               <div class="w-100">
-                <v-card-text class="px-0" style="margin-top: 72px">
+                <v-card-text class="px-0" style="margin-top: 113px">
                   Garments in Shipment
                 </v-card-text>
                 <v-data-table
                   :items="addedGarments"
                   :items-per-page="-1"
-                  v-model="selectedGarments1"
                   mobile-breakpoint="200"
                   fixed-header
                   hide-default-footer
                   class="status-check custom-scroll"
                   disable-pagination
-                  show-select
                   :headers="header"
                   flat
-                  @click:row="selectGarment1"
                 >
+                  <template v-slot:[`item.action`]="{ item }">
+                    <v-btn
+                      x-small
+                      icon
+                      depressed
+                      class="ml-2 my-1"
+                      @click="handleClickRemove(item)"
+                      outlined
+                    >
+                      <v-icon>mdi-minus</v-icon>
+                    </v-btn>
+                  </template>
                   <template v-slot:[`item.created`]="{ item }">
                     {{ item.created | twoformatyear1 }}
                   </template>
@@ -415,18 +460,17 @@ export default {
       formStep: 1,
       stores: [],
       garments: [],
-      selectedGarments: [],
-      selectedGarments1: [],
       garmentData: [],
-      addedGarments: [],
       carriers: Carriers,
       isDefault: false,
       carrier: "",
       defaultCarrier: "",
       trackingNumber: "",
+      search: "",
       storeId: null,
       storeLocationId: null,
       header: [
+        { text: "", value: "action", width: 40, sortable: false },
         { text: "Submitted", value: "created", width: 60, sortable: false },
         {
           text: "Customer",
@@ -467,9 +511,9 @@ export default {
       }
       const store = this.stores.find((el) => el.id === this.storeId);
       if (!store) {
-        return [];
+        return [{ id: -1, location: "All locations" }];
       }
-      return store.locations;
+      return [{ id: -1, location: "All locations" }, ...store.locations];
     },
     storeGarments() {
       if (!this.storeId) {
@@ -478,16 +522,22 @@ export default {
       return this.garments.filter((el) => el.order.store.id === this.storeId);
     },
     filteredGarments() {
-      if (!this.storeLocationId) {
-        return this.garmentData;
+      let arr = [];
+      if (!this.storeLocationId || this.storeLocationId == -1) {
+        arr = [...this.garmentData];
+      } else {
+        arr = this.garmentData.filter((el) => {
+          if (el.storeLocation) {
+            return el.storeLocation.id === this.storeLocationId;
+          } else {
+            return false;
+          }
+        });
       }
-      return this.garmentData.filter((el) => {
-        if (el.storeLocation) {
-          return el.storeLocation.id === this.storeLocationId;
-        } else {
-          return false;
-        }
-      });
+      return arr;
+    },
+    addedGarments() {
+      return this.garmentData.filter((el) => el.selected);
     },
     currentStoreName() {
       if (!this.storeId) {
@@ -498,6 +548,13 @@ export default {
         return "";
       }
       return store.name;
+    },
+    curLocationId() {
+      const garment = this.garmentData.find((el) => el.selected);
+      if (garment) {
+        return garment.storeLocation ? garment.storeLocation.id : null;
+      }
+      return null;
     },
   },
   methods: {
@@ -510,21 +567,15 @@ export default {
     init() {
       this.formStep = 1;
       this.storeId = null;
-      this.storeLocationId = null;
+      this.storeLocationId = -1;
       this.stores = [];
       this.garments = [];
-      this.selectedGarments = [];
-      this.selectedGarments1 = [];
       this.garmentData = [];
-      this.addedGarments = [];
       this.carrier = "";
       this.trackingNumber = "";
     },
     initForSecondStep() {
-      this.storeLocationId = null;
-      this.selectedGarments = [];
-      this.selectedGarments1 = [];
-      this.addedGarments = [];
+      this.storeLocationId = -1;
       this.carrier = "";
       this.trackingNumber = "";
     },
@@ -631,6 +682,7 @@ export default {
       obj.storeUserFirstName = item.storeUserFirstName;
       obj.mfrRef = item.mfrRef;
       obj.storeLocation = item.order.storeLocation;
+      obj.selected = false;
     },
     goToThirdStep() {
       this.formStep = 3;
@@ -649,10 +701,11 @@ export default {
         const payload = {
           storeId: vm.storeId,
           portalId: vm.portalId,
-          storeLocationId: vm.storeLocationId,
+          storeLocationId: vm.curLocationId,
           garmentIds: vm.addedGarments.map((el) => el.id).join(","),
           carrier: vm.carrier,
           trackingNumber: vm.trackingNumber,
+          createdBy: vm.$auth.user.picture,
         };
         await vm.$http.post("/m/portals/shipment", payload);
         const obj = {
@@ -707,38 +760,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    selectGarment(item) {
-      if (this.selectedGarments.includes(item)) {
-        this.selectedGarments = this.selectedGarments.filter(
-          (el) => el !== item
-        );
-      } else {
-        this.selectedGarments.push(item);
-      }
-    },
-    selectGarment1(item) {
-      if (this.selectedGarments1.includes(item)) {
-        this.selectedGarments1 = this.selectedGarments1.filter(
-          (el) => el !== item
-        );
-      } else {
-        this.selectedGarments1.push(item);
-      }
-    },
-    handleClickAdd() {
-      this.addedGarments.push(...this.selectedGarments);
-      this.garmentData = this.garmentData.filter(
-        (el) => !this.selectedGarments.includes(el)
-      );
-      this.selectedGarments = [];
-    },
-    handleClickRemove() {
-      this.garmentData.push(...this.selectedGarments1);
-      this.addedGarments = this.addedGarments.filter(
-        (el) => !this.selectedGarments1.includes(el)
-      );
-      this.selectedGarments1 = [];
-    },
     async fetchManufRep() {
       const vm = this;
       try {
@@ -772,8 +793,40 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    handleClickAdd(item) {
+      item.selected = !item.selected;
+    },
+    handleClickRemove(item) {
+      item.selected = false;
+    },
+    getCountForLocation(location) {
+      return this.garmentData.reduce((count, el) => {
+        return (
+          count + (el.storeLocation && el.storeLocation.id === location.id)
+        );
+      }, 0);
+    },
+    itemRowBackground(item) {
+      return item.selected ? "grey--text" : "";
+    },
+    isSelectable(item) {
+      if (!this.curLocationId && !this.addedGarments.length) {
+        return true;
+      }
+      const storeLocationId = item.storeLocation ? item.storeLocation.id : null;
+      if (storeLocationId === this.curLocationId) {
+        return true;
+      }
+      return false;
+    },
   },
-  watch: {},
+  watch: {
+    storeLocationId() {
+      this.garmentData.forEach((el) => {
+        el.selected = false;
+      });
+    },
+  },
 };
 </script>
 <style lang="scss" scoped>
