@@ -140,7 +140,10 @@
               </v-menu>
             </div>
             <div class="d-flex ml-auto flex-row">
-              <v-btn elevation="1" class="mr-2"
+              <v-btn
+                @click="$refs.addShipmentModal.open()"
+                elevation="1"
+                class="mr-2"
                 ><v-icon size="17" left>mdi-package-variant-closed-plus</v-icon
                 >Create Shipment</v-btn
               >
@@ -518,7 +521,12 @@
               >
               <v-tooltip bottom>
                 <template v-slot:activator="{ on }">
-                  <v-btn icon @click="downloadPdf(item, true)" v-on="on">
+                  <v-btn
+                    icon
+                    @click="downloadPdf(item, true)"
+                    v-on="on"
+                    :disabled="!item.hasMeasurementImage"
+                  >
                     <v-icon size="19">mdi-camera-outline</v-icon>
                   </v-btn></template
                 ><span>Download Photos</span></v-tooltip
@@ -637,7 +645,7 @@
       <DialogUpdateStatus
         ref="dialogUpdateStatus"
         :selectedGarments="selectedGarments"
-        @update-garments="updateSelected"
+        @update-garments="updateSelected($event)"
       />
       <DialogUpdateMfrRef
         ref="dialogUpdateMfrRef"
@@ -693,11 +701,12 @@
         @modalhide="$emit('softreset')"
         hide-download-button
       />
-      <submit-prompt-modal
+      <!-- <submit-prompt-modal
         ref="submitPromptModal"
         @lock-confirm="submitGarment"
-      ></submit-prompt-modal>
+      ></submit-prompt-modal> -->
     </v-container>
+    <AddShipmentModal ref="addShipmentModal" />
   </div>
 </template>
 
@@ -720,16 +729,13 @@ import DialogUpdateEstShipDate from "@/components/manufacturer/processing/Update
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogLookup from "@/components/store/garments/DialogLookup";
-import DialogDatePicker from "@/components/store/garments/DialogDatePicker";
-import DialogRadio from "@/components/store/garments/DialogRadio";
 import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
-import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
+// import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
-import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
 import EditTableCellText from "@/components/editable/EditTableCellText.vue";
-// import EditTableCellText from "@/components/manufacturer/editable/EditTableCellDate.vue";
 import NextStatusButton from "@/components/manufacturer/processing/NextStatusButton.vue";
+import AddShipmentModal from "@/components/manufacturer/shipping/AddShipmentModal.vue";
 
 export default {
   mixins: [mixin, checkApp],
@@ -741,16 +747,13 @@ export default {
     ReviewAndLock,
     DownloadPdfSnack,
     DialogLookup,
-    // DialogDatePicker,
     DialogUpdateMfrRef,
     DialogUpdateEstShipDate,
-    // DialogRadio,
     FabricOrderStatus,
-    SubmitPromptModal,
-    // LockPromptModal,
+    // SubmitPromptModal,
     EditTableCellText,
-    // EditTableCellDate,
     NextStatusButton,
+    AddShipmentModal,
   },
   filters,
   async created() {
@@ -789,7 +792,7 @@ export default {
           // width: "180px",
         },
         { text: "Type", value: "garmentType" },
-        // { text: "Manf", value: "manf" },
+        { text: "Manf", value: "form.manufacturer.name" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
         {
           text: "Mfr Ref #",
@@ -1037,6 +1040,21 @@ export default {
     },
   },
   methods: {
+    async fetchShipments() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/shipment?portalId=${vm.portalId}`
+        );
+        vm.shipments = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async getUserOption() {
       const vm = this;
       try {
@@ -1524,6 +1542,7 @@ export default {
       obj.storeUserFirstName = item.storeUserFirstName;
       obj.editMfrRefActive = false;
       obj.mfrRef = item.mfrRef;
+      obj.hasMeasurementImage = item.hasMeasurementImage;
     },
     viewForm(param) {
       this.ReviewLockParam = {
@@ -2125,10 +2144,13 @@ export default {
         }
       }
     },
-    async updateSelected() {
+    async updateSelected(fromStatusUpdate = false) {
       const vm = this;
       try {
         const ids = vm.selectedGarments.map((item) => item.id);
+        if (fromStatusUpdate === true) {
+          vm.selectedGarments = [];
+        }
         if (!ids.length) {
           return;
         }
@@ -2191,7 +2213,10 @@ export default {
     async updateGarmentStatus(item, status) {
       this.garment = item;
       this.curGarmentStatusList = this.$refs["garmentStatusList" + item.id];
-      this.curGarmentStatusList.selectUpdateStatus({ name: status });
+      this.curGarmentStatusList.selectUpdateStatus({
+        name: status,
+        isDownloadOnReceived: this.isDownloadOnReceived,
+      });
       if (status.toLowerCase() === "received" && this.isDownloadOnReceived) {
         this.downloadPdf(item, false);
       }
