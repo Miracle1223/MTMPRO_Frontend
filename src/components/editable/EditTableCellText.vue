@@ -1,6 +1,6 @@
 <template>
   <div style="height: 100%" class="editCellWrapper">
-    <div v-if="item.editMfrRefActive" class="editCellActive">
+    <div v-if="item[activeKeyName]" class="editCellActive">
       <!-- textfield save on 1) icon click 2) enter key or 3) field blur -->
       <v-text-field
         dense
@@ -8,12 +8,12 @@
         flat
         hide-details
         autofocus
-        v-model="mfrRef"
-        @keydown.enter="toggleEditMfrRef"
-        @blur="toggleEditMfrRef"
+        v-model="value"
+        @keydown.enter="toggleEditInput"
+        @blur="toggleEditInput"
       >
         <template v-slot:append>
-          <v-icon color="success" @click="toggleEditMfrRef" size="17">
+          <v-icon color="success" @click="toggleEditInput" size="17">
             mdi-check
           </v-icon>
         </template>
@@ -21,10 +21,10 @@
     </div>
     <div
       v-else
-      @click="toggleEditMfrRef"
+      @click="toggleEditInput"
       class="d-flex flex-row align-center editCellInactive"
     >
-      <div>{{ item.mfrRef }}</div>
+      <div>{{ item[keyName] }}</div>
       <v-icon size="15" class="ml-auto editPencilIcon" color="grey lighten-1">
         mdi-pencil
       </v-icon>
@@ -43,23 +43,31 @@ export default {
       type: Object,
       default: () => {},
     },
+    keyName: {
+      type: String,
+      default: "",
+    },
+    activeKeyName: {
+      type: String,
+      default: "",
+    },
   },
   data() {
     return {
-      mfrRef: "",
+      value: "",
     };
   },
   mounted() {},
   methods: {
-    toggleEditMfrRef() {
-      this.item.editMfrRefActive = !this.item.editMfrRefActive;
-      if (!this.item.editMfrRefActive) {
-        if (this.item.mfrRef != this.mfrRef) {
-          this.item.mfrRef = this.mfrRef;
-          this.$emit("updated", this.item, this.mfrRef);
+    toggleEditInput() {
+      this.item[this.activeKeyName] = !this.item[this.activeKeyName];
+      if (!this.item[this.activeKeyName]) {
+        if (this.item[this.keyName] != this.value) {
+          this.item[this.keyName] = this.value;
+          this.$emit("updated", this.item, this.value);
         }
       } else {
-        this.mfrRef = this.item.mfrRef;
+        this.value = this.item[this.keyName];
       }
     },
   },
