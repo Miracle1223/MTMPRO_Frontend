@@ -165,12 +165,13 @@
                     autoComplete="off"
                   ></v-text-field>
                 </div>
-                <v-card-text
+                <v-card-title
                   class="px-0"
                   :style="{ marginTop: hasShipFilter ? '0px' : '72px' }"
                 >
-                  Available garments in Production and Rush Production
-                </v-card-text>
+                  <v-icon size="30" class="mr-2">mdi-layers-triple</v-icon
+                  >Available Garments
+                </v-card-title>
                 <v-data-table
                   :items="filteredGarments"
                   :items-per-page="-1"
@@ -252,9 +253,10 @@
               </div>
               <!-- Shipmet list  -->
               <div class="w-100">
-                <v-card-text class="px-0" style="margin-top: 113px">
-                  Garments in Shipment
-                </v-card-text>
+                <v-card-title class="px-0" style="margin-top: 113px">
+                  <v-icon size="30" class="mr-2">mdi-package-variant</v-icon
+                  >Shipment
+                </v-card-title>
                 <v-data-table
                   :items="addedGarments"
                   :items-per-page="-1"
@@ -807,7 +809,7 @@ export default {
       }, 0);
     },
     itemRowBackground(item) {
-      return item.selected ? "grey--text" : "";
+      return item.selected ? "grey--text text--lighten-1" : "";
     },
     isSelectable(item) {
       if (!this.curLocationId && !this.addedGarments.length) {
