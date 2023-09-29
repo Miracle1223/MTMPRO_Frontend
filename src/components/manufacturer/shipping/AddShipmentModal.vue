@@ -192,8 +192,8 @@
                       class="ml-2 my-1"
                       @click="handleClickAdd(item)"
                       outlined
-                      :disabled="!isSelectable(item)"
                     >
+                      <!-- :disabled="!isSelectable(item)" -->
                       <v-icon v-if="item.selected">mdi-minus</v-icon>
                       <v-icon v-else>mdi-plus</v-icon>
                     </v-btn>
