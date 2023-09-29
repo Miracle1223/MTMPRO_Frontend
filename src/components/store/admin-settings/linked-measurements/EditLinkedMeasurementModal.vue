@@ -189,7 +189,7 @@ export default {
       this.dialog = true;
       this.init(item);
     },
-    init(item) {
+    async init(item) {
       this.curItem = item;
       this.option = item.type;
       this.linkName = item.name;
@@ -198,43 +198,56 @@ export default {
       this.dataForMeasurement = [];
       this.dataForOption = [];
       if (item.type == "options") {
-        this.dataForOption = this.getDataFromFields(item.fields);
+        this.dataForOption = await this.getDataFromFields(item.fields);
       } else {
-        this.dataForMeasurement = this.getDataFromFields(item.fields);
+        this.dataForMeasurement = await this.getDataFromFields(item.fields);
       }
     },
-    getDataFromFields(fields) {
-      return fields.map((item) => {
-        const field = item.field;
-        if (!field) {
-          return {};
-        }
+    async getDataFromFields(fields) {
+      const vm = this;
+      try {
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        return fields
+          .map((item) => {
+            const field = item.field;
+            if (!field) {
+              return {};
+            }
 
-        const manu = field.parentManufacturer;
-        let manuName = manu.name;
-        // if (manu.displayName && manu.displayName.length) {
-        //   manu.displayName.forEach((ele) => {
-        //     if (ele.storeId === this.storeId) {
-        //       if (ele.displayName) {
-        //         manuName = ele.displayName;
-        //       }
-        //     }
-        //   });
-        // }
-        let data = {
-          id: item.id,
-          field,
-          option: item.fieldOption,
-          manuName,
-          garmentTypeName: field.parentGarmentType.name,
-          fieldName: field.name,
-          optionName: "",
+            const manu = field.parentManufacturer;
+            let active = true;
+            let manuName = manu.name;
+            const manuShow = respShows.data.find(
+              (show) => show.manu.id == manu.id
+            );
+            if (manuShow) {
+              active = manuShow.isShow;
+            }
+            let data = {
+              id: item.id,
+              field,
+              option: item.fieldOption,
+              manuName,
+              garmentTypeName: field.parentGarmentType.name,
+              fieldName: field.name,
+              optionName: "",
+              active,
+            };
+            if (this.option == "options" && item.fieldOption) {
+              data.optionName = item.fieldOption.value;
+            }
+            return data;
+          })
+          .filter((el) => el.active);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
         };
-        if (this.option == "options" && item.fieldOption) {
-          data.optionName = item.fieldOption.value;
-        }
-        return data;
-      });
+        vm.$root.openSnackbar(obj);
+      }
     },
     openAddModal() {
       if (this.option == "options") {

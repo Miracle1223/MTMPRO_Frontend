@@ -110,7 +110,7 @@
       :garmentType="garmentType"
       ref="mt"
       :showManuCode="showManuCode"
-      @closed="$router.push('/settings?tab=manufacturers')"
+      @closed="handleCloseFormBuilder"
     />
   </v-card>
 </template>
@@ -346,12 +346,19 @@ export default {
       return filtered;
     },
     async manageDefaultTemplate(gt, item) {
-      let { showManuCode } = await this.getManufacturerPrefix(item.id);
+      let { showManuCode } = await this.getManufacturerPrefix(
+        item.manufacturer.id
+      );
       this.garmentType = item.garmentType.name;
       this.manufacturer = item.manufacturer;
       this.showManuCode = showManuCode;
       this.$refs.mt.open(gt, item);
       this.$router.push("/settings/edit?tab=manufacturers");
+    },
+    async handleCloseFormBuilder() {
+      await this.fetchForms();
+      await this.getManufacturers();
+      this.$router.push("/settings?tab=manufacturers");
     },
   },
   computed: {
