@@ -180,7 +180,6 @@
                       >
                         <v-data-table
                           fixed-header
-                          height="400"
                           :items="filteredGarments"
                           :items-per-page="-1"
                           mobile-breakpoint="200"
