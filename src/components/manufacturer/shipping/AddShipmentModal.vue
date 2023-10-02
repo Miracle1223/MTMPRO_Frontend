@@ -196,13 +196,14 @@
                       x-small
                       icon
                       depressed
-                      class="ml-2 my-1"
+                      class="grey lighten-4"
                       @click="handleClickAdd(item)"
-                      outlined
                     >
                       <!-- :disabled="!isSelectable(item)" -->
-                      <v-icon v-if="item.selected">mdi-minus</v-icon>
-                      <v-icon v-else>mdi-plus</v-icon>
+                      <v-icon v-if="item.selected" color="error lighten-1"
+                        >mdi-minus</v-icon
+                      >
+                      <v-icon v-else color="success lighten-1">mdi-plus</v-icon>
                     </v-btn>
                   </template>
                   <template v-slot:[`item.created`]="{ item }">
