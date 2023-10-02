@@ -581,7 +581,7 @@ export default {
   methods: {
     selectStore(store) {
       this.storeId = store.id;
-      this.formStep = 2;
+      this.goToSecondStep();
     },
     async open() {
       this.isOpen = true;
