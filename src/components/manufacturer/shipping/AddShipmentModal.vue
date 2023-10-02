@@ -2,8 +2,7 @@
   <v-dialog
     v-model="isOpen"
     persistent
-    max-width="1200"
-    :fullscreen="$vuetify.breakpoint.lgAndDown"
+    fullscreen
     transition="dialog-bottom-transition"
   >
     <v-card>
@@ -101,246 +100,274 @@
           </v-stepper-content>
 
           <!-- STEP 2 -->
-          <v-stepper-content
-            step="2"
-            :style="
-              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
-            "
-          >
-            <v-card-text class="d-flex flex-row" style="gap: 16px">
-              <!-- List of garments in production and rush production for the selected account (and applicable ship-to if selected, sort by date oldest to newest), checmark next to each garment item -->
-              <div class="w-100">
-                <!-- v-if selected account has garments with multiple ship-to locations. In autocomplete show the available ship-to in the current array of garments for the selected account -->
-
-                <div class="mt-2 mb-2 d-flex flex-row align-center">
-                  <v-text-field
-                    placeholder="Search Garments"
-                    v-model="search"
-                    hide-details
-                    outlined
-                    prepend-inner-icon="mdi-magnify"
-                    :style="
-                      $vuetify.breakpoint.smAndUp
-                        ? 'max-width:200px'
-                        : 'min-width: 100%'
-                    "
-                    class="mr-3"
-                    :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
-                    autoCorrect="off"
-                    autoComplete="off"
-                  ></v-text-field>
-                  <template v-if="hasShipFilter">
-                    <v-autocomplete
-                      v-model="storeLocationId"
-                      :items="storeLocations"
-                      item-text="location"
-                      item-value="id"
-                      outlined
-                      placeholder="Filter Location"
-                      class="ml-2"
-                      hide-details
-                      style="max-width: 200px"
-                    >
-                      <template v-slot:item="{ item, on, attrs }">
-                        <v-list-item
-                          v-bind="attrs"
-                          v-on="on"
-                          class="flex-wrap"
-                          style="display: block; padding: 0"
-                          v-if="item.id === -1"
+          <v-stepper-content step="2" style="height: calc(100vh - 94px)">
+            <v-container style="max-width: 1600px">
+              <v-card-text>
+                <v-row style="gap: 46px">
+                  <v-col>
+                    <v-card-title class="px-0 pb-8">
+                      <v-icon size="22" class="mr-2">mdi-layers-triple</v-icon
+                      >Available Garments
+                    </v-card-title>
+                    <div class="mb-4 d-flex flex-row align-center">
+                      <v-text-field
+                        placeholder="Search Garments"
+                        v-model="search"
+                        hide-details
+                        outlined
+                        prepend-inner-icon="mdi-magnify"
+                        :style="
+                          $vuetify.breakpoint.smAndUp
+                            ? 'max-width:200px'
+                            : 'min-width: 100%'
+                        "
+                        class="mr-3"
+                        :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
+                        autoCorrect="off"
+                        autoComplete="off"
+                        dense
+                      ></v-text-field>
+                      <template v-if="hasShipFilter">
+                        <v-autocomplete
+                          v-model="storeLocationId"
+                          :items="storeLocations"
+                          item-text="location"
+                          item-value="id"
+                          outlined
+                          placeholder="Filter Location"
+                          class="ml-2"
+                          hide-details
+                          style="max-width: 200px"
+                          prepend-inner-icon="mdi-store-marker"
+                          clearable
+                          dense
                         >
-                          <v-list-item-title style="padding: 10px 16px">{{
-                            item.location
-                          }}</v-list-item-title>
-                          <v-divider class="mt-n1" />
-                        </v-list-item>
-                        <v-list-item
-                          v-bind="attrs"
-                          v-on="on"
-                          class="flex-wrap"
-                          v-else
-                        >
-                          <v-list-item-title>
-                            {{ item.location }} ({{
-                              getCountForLocation(item)
-                            }})
-                          </v-list-item-title>
-                        </v-list-item>
+                          <template v-slot:item="{ item, on, attrs }">
+                            <v-list-item
+                              v-bind="attrs"
+                              v-on="on"
+                              class="flex-wrap"
+                              style="display: block; padding: 0"
+                              v-if="item.id === -1"
+                            >
+                              <v-list-item-title style="padding: 10px 16px">{{
+                                item.location
+                              }}</v-list-item-title>
+                              <v-divider class="mt-n1" />
+                            </v-list-item>
+                            <v-list-item
+                              v-bind="attrs"
+                              v-on="on"
+                              class="flex-wrap"
+                              v-else
+                            >
+                              <v-list-item-title>
+                                {{ item.location }} ({{
+                                  getCountForLocation(item)
+                                }})
+                              </v-list-item-title>
+                            </v-list-item>
+                          </template>
+                        </v-autocomplete>
                       </template>
-                    </v-autocomplete>
-                  </template>
-                </div>
-                <v-card-title
-                  class="px-0"
-                  :style="{ marginTop: hasShipFilter ? '0px' : '72px' }"
-                >
-                  <v-icon size="30" class="mr-2">mdi-layers-triple</v-icon
-                  >Available Garments
-                </v-card-title>
-                <v-data-table
-                  :items="filteredGarments"
-                  :items-per-page="-1"
-                  mobile-breakpoint="200"
-                  fixed-header
-                  hide-default-footer
-                  class="shipment-table"
-                  disable-pagination
-                  :headers="header"
-                  :search="search"
-                  :item-class="itemRowBackground"
-                  flat
-                  @click:row="(item) => handleClickAdd(item)"
-                >
-                  <template v-slot:[`item.action`]="{ item }">
-                    <v-btn
-                      x-small
-                      icon
-                      depressed
-                      class="grey lighten-4"
-                      @click="handleClickAdd(item)"
-                    >
-                      <!-- :disabled="!isSelectable(item)" -->
-                      <v-icon v-if="item.selected" color="error lighten-1"
-                        >mdi-minus</v-icon
+                    </div>
+                    <!-- Available Garments Table -->
+
+                    <v-card flat>
+                      <div
+                        class="custom-scroll scrollable"
+                        style="max-height: 400px"
                       >
-                      <v-icon v-else color="success lighten-1">mdi-plus</v-icon>
-                    </v-btn>
-                  </template>
-                  <template v-slot:[`item.created`]="{ item }">
-                    {{ item.created | twoformatyear1 }}
-                  </template>
-                  <template v-slot:[`item.store`]="{ item }">
-                    {{ storeName(item) }}
-                  </template>
-                  <template v-slot:[`item.customer`]="{ item }">
-                    {{ item.customer }}
-                  </template>
-                  <template v-slot:[`item.priority`]="{ item }">
-                    <span class="text-capitalize">{{ item.priority }}</span>
-                  </template>
-                  <template v-slot:[`item.fabric`]="{ item }">
-                    <div class="d-flex flex-column">
-                      <div class="d-flex align-center">
-                        <div>{{ item.fabricName }}</div>
-                        <div v-if="item.fabricNumber">
-                          &nbsp;{{ item.fabricNumber }}
-                        </div>
-                        <div class="ml-auto">
-                          <fabric-order-status
-                            isPOEnabled
-                            :fabricStatus="item.firstFabricStatus"
-                            :sendDate="item.firstFabricSendDate"
-                          />
-                        </div>
+                        <v-data-table
+                          fixed-header
+                          height="400"
+                          :items="filteredGarments"
+                          :items-per-page="-1"
+                          mobile-breakpoint="200"
+                          hide-default-footer
+                          class="shipment-table custom-scroll"
+                          disable-pagination
+                          :headers="header"
+                          :search="search"
+                          :item-class="itemRowBackground"
+                          flat
+                          @click:row="(item) => handleClickAdd(item)"
+                          sort-by="garmentNumber"
+                        >
+                          <template v-slot:[`item.action`]="{ item }">
+                            <v-btn
+                              x-small
+                              icon
+                              depressed
+                              class="grey lighten-4"
+                              @click="handleClickAdd(item)"
+                            >
+                              <!-- :disabled="!isSelectable(item)" -->
+                              <v-icon v-if="item.selected" size="16"
+                                >mdi-minus</v-icon
+                              >
+                              <v-icon v-else size="16">mdi-plus</v-icon>
+                            </v-btn>
+                          </template>
+                          <template v-slot:[`item.created`]="{ item }">
+                            {{ item.created | twoformatyear1 }}
+                          </template>
+                          <template v-slot:[`item.store`]="{ item }">
+                            {{ storeName(item) }}
+                          </template>
+                          <template v-slot:[`item.customer`]="{ item }">
+                            {{ item.customer }}
+                          </template>
+                          <template v-slot:[`item.priority`]="{ item }">
+                            <span class="text-capitalize">{{
+                              item.priority
+                            }}</span>
+                          </template>
+                          <template v-slot:[`item.fabric`]="{ item }">
+                            <div class="d-flex flex-column">
+                              <!-- <div>{{ item.fabricName }}</div> -->
+                              <div v-if="item.fabricNumber">
+                                {{ item.fabricNumber }}
+                              </div>
+                              <!-- <div class="ml-auto">
+                                <fabric-order-status
+                                  isPOEnabled
+                                  :fabricStatus="item.firstFabricStatus"
+                                  :sendDate="item.firstFabricSendDate"
+                                />
+                              </div> -->
+                              <!-- <div>{{ item.fabricName2 }}</div> -->
+                              <div v-if="item.fabricNumber2">
+                                {{ item.fabricNumber2 }}
+                              </div>
+                              <!-- <div class="ml-auto">
+                                <fabric-order-status
+                                  isPOEnabled
+                                  :fabricStatus="item.secondFabricStatus"
+                                  :sendDate="item.secondFabricSendDate"
+                                />
+                              </div> -->
+                            </div>
+                          </template>
+                          <template v-slot:[`item.priorityCol`]="{ item }">
+                            <v-icon
+                              v-if="item.priority === 'rush'"
+                              color="error lighten-1"
+                            >
+                              mdi-timer
+                            </v-icon>
+                          </template>
+                        </v-data-table>
                       </div>
-                      <div class="d-flex align-center">
-                        <div>{{ item.fabricName2 }}</div>
-                        <div v-if="item.fabricNumber2">
-                          &nbsp;{{ item.fabricNumber2 }}
-                        </div>
-                        <div class="ml-auto">
-                          <fabric-order-status
-                            isPOEnabled
-                            :fabricStatus="item.secondFabricStatus"
-                            :sendDate="item.secondFabricSendDate"
-                          />
-                        </div>
+                    </v-card>
+                  </v-col>
+                  <v-col>
+                    <v-card min-height="400" elevation="6" class="pb-6">
+                      <!--                 style="margin-top: 56px" -->
+                      <div class="d-flex flex-row secondary">
+                        <v-card-title class="white--text">
+                          <v-icon size="26" class="mr-3" color="white"
+                            >mdi-package-variant</v-icon
+                          >Shipment
+                        </v-card-title>
                       </div>
-                    </div>
-                  </template>
-                  <template v-slot:[`item.priorityCol`]="{ item }">
-                    <v-icon
-                      v-if="item.priority === 'rush'"
-                      color="error lighten-1"
-                    >
-                      mdi-timer
-                    </v-icon>
-                  </template>
-                </v-data-table>
-              </div>
-              <!-- Shipmet list  -->
-              <div class="w-100">
-                <v-card-title class="px-0" style="margin-top: 113px">
-                  <v-icon size="30" class="mr-2">mdi-package-variant</v-icon
-                  >Shipment
-                </v-card-title>
-                <v-data-table
-                  :items="addedGarments"
-                  :items-per-page="-1"
-                  mobile-breakpoint="200"
-                  fixed-header
-                  hide-default-footer
-                  class="shipment-table"
-                  disable-pagination
-                  :headers="header"
-                  flat
-                  @click:row="(item) => handleClickRemove(item)"
-                >
-                  <template v-slot:[`item.action`]="{ item }">
-                    <v-btn
-                      x-small
-                      icon
-                      depressed
-                      class="ml-2 my-1"
-                      @click="handleClickRemove(item)"
-                      outlined
-                    >
-                      <v-icon>mdi-minus</v-icon>
-                    </v-btn>
-                  </template>
-                  <template v-slot:[`item.created`]="{ item }">
-                    {{ item.created | twoformatyear1 }}
-                  </template>
-                  <template v-slot:[`item.store`]="{ item }">
-                    {{ storeName(item) }}
-                  </template>
-                  <template v-slot:[`item.customer`]="{ item }">
-                    {{ item.customer }}
-                  </template>
-                  <template v-slot:[`item.priority`]="{ item }">
-                    <span class="text-capitalize">{{ item.priority }}</span>
-                  </template>
-                  <template v-slot:[`item.fabric`]="{ item }">
-                    <div class="d-flex flex-column">
-                      <div class="d-flex align-center">
-                        <div>{{ item.fabricName }}</div>
-                        <div v-if="item.fabricNumber">
-                          &nbsp;{{ item.fabricNumber }}
-                        </div>
-                        <div class="ml-auto">
-                          <fabric-order-status
-                            isPOEnabled
-                            :fabricStatus="item.firstFabricStatus"
-                            :sendDate="item.firstFabricSendDate"
-                          />
-                        </div>
-                      </div>
-                      <div class="d-flex align-center">
-                        <div>{{ item.fabricName2 }}</div>
-                        <div v-if="item.fabricNumber2">
-                          &nbsp;{{ item.fabricNumber2 }}
-                        </div>
-                        <div class="ml-auto">
-                          <fabric-order-status
-                            isPOEnabled
-                            :fabricStatus="item.secondFabricStatus"
-                            :sendDate="item.secondFabricSendDate"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                  <template v-slot:[`item.priorityCol`]="{ item }">
-                    <v-icon
-                      v-if="item.priority === 'rush'"
-                      color="error lighten-1"
-                    >
-                      mdi-timer
-                    </v-icon>
-                  </template>
-                </v-data-table>
-              </div>
-            </v-card-text>
+                      <!-- <v-card-subtitle
+                        class="grey--text grey--lighten-3 pl-16 mt-n6"
+                        >{{ addedGarments.length }} garments</v-card-subtitle
+                      > -->
+                      <template v-if="addedGarments.length">
+                        <v-card-text class="pt-6" style="font-size: 1rem">
+                          {{ addedGarments.length }} garments
+                        </v-card-text>
+                        <v-data-table
+                          :items="addedGarments"
+                          :items-per-page="-1"
+                          mobile-breakpoint="200"
+                          fixed-header
+                          hide-default-footer
+                          class="shipment-table custom-scroll"
+                          disable-pagination
+                          :headers="header"
+                          flat
+                          @click:row="(item) => handleClickRemove(item)"
+                          no-data-text="Add garments to create this shipment"
+                        >
+                          <template v-slot:[`item.action`]="{ item }">
+                            <v-btn
+                              x-small
+                              icon
+                              depressed
+                              class="grey lighten-4"
+                              @click="handleClickRemove(item)"
+                            >
+                              <v-icon size="16">mdi-minus</v-icon>
+                            </v-btn>
+                          </template>
+                          <template v-slot:[`item.created`]="{ item }">
+                            {{ item.created | twoformatyear1 }}
+                          </template>
+                          <template v-slot:[`item.store`]="{ item }">
+                            {{ storeName(item) }}
+                          </template>
+                          <template v-slot:[`item.customer`]="{ item }">
+                            {{ item.customer }}
+                          </template>
+                          <template v-slot:[`item.priority`]="{ item }">
+                            <span class="text-capitalize">{{
+                              item.priority
+                            }}</span>
+                          </template>
+                          <template v-slot:[`item.fabric`]="{ item }">
+                            <div class="d-flex flex-column">
+                              <div class="d-flex align-center">
+                                <div>{{ item.fabricName }}</div>
+                                <div v-if="item.fabricNumber">
+                                  &nbsp;{{ item.fabricNumber }}
+                                </div>
+                                <div class="ml-auto">
+                                  <fabric-order-status
+                                    isPOEnabled
+                                    :fabricStatus="item.firstFabricStatus"
+                                    :sendDate="item.firstFabricSendDate"
+                                  />
+                                </div>
+                              </div>
+                              <div class="d-flex align-center">
+                                <div>{{ item.fabricName2 }}</div>
+                                <div v-if="item.fabricNumber2">
+                                  &nbsp;{{ item.fabricNumber2 }}
+                                </div>
+                                <div class="ml-auto">
+                                  <fabric-order-status
+                                    isPOEnabled
+                                    :fabricStatus="item.secondFabricStatus"
+                                    :sendDate="item.secondFabricSendDate"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </template>
+                          <template v-slot:[`item.priorityCol`]="{ item }">
+                            <v-icon
+                              v-if="item.priority === 'rush'"
+                              color="error lighten-1"
+                            >
+                              mdi-timer
+                            </v-icon>
+                          </template>
+                        </v-data-table>
+                        <v-divider></v-divider>
+                      </template>
+                      <template v-else>
+                        <v-card-text class="pt-6">
+                          Add garment to begin this shipment
+                        </v-card-text>
+                      </template>
+                    </v-card>
+                  </v-col>
+                </v-row>
+              </v-card-text>
+            </v-container>
             <div
               class="d-flex justify-space-between"
               style="position: absolute; bottom: 20px; left: 24px; right: 24px"
@@ -481,30 +508,36 @@ export default {
       storeLocationId: null,
       header: [
         { text: "", value: "action", width: 40, sortable: false },
-        { text: "Submitted", value: "created", width: 60, sortable: false },
+        // { text: "Submitted", value: "created", width: 60 },
         {
           text: "Customer",
           value: "customer",
           cellClass: "customer-name",
-          sortable: false,
+
           // width: "180px",
         },
-        { text: "Type", value: "garmentType", sortable: false },
+        { text: "Type", value: "garmentType" },
         // { text: "Manf", value: "manf" },
-        { text: "Garment #", value: "garmentNumber", sortable: false },
+        { text: "Garment #", value: "garmentNumber" },
         {
           text: "Mfr Ref #",
           value: "mfrRef",
-          sortable: false,
         },
-        { text: "Fabric", value: "fabric", sortable: false },
-        { text: "Rush", value: "priorityCol", sortable: false, width: "1%" },
+        { text: "Fabric #", value: "fabric", sortable: false },
+        { value: "priorityCol", width: "1%", sortable: false },
       ],
     };
   },
   filters,
   computed: {
     ...mapGetters(["portalId"]),
+    modifiedItems() {
+      // Create a copy of the items array and modify the garmentNumber property
+      return this.items.map((item) => ({
+        ...item,
+        garmentNumber: this.extractGarmentNumber(item.garmentNumber),
+      }));
+    },
     filteredStores() {
       return this.stores.filter((store) =>
         store.name.toLowerCase().includes(this.searchAccounts.toLowerCase())
@@ -557,6 +590,7 @@ export default {
       }
       return arr;
     },
+
     addedGarments() {
       return this.garmentData.filter((el) => el.selected);
     },
@@ -579,6 +613,13 @@ export default {
     },
   },
   methods: {
+    extractGarmentNumber(fullGarmentNumber) {
+      // Find the first occurrence of a dash and take the substring after it
+      const indexOfDash = fullGarmentNumber.indexOf("-");
+      return indexOfDash !== -1
+        ? fullGarmentNumber.slice(indexOfDash + 1)
+        : fullGarmentNumber;
+    },
     selectStore(store) {
       this.storeId = store.id;
       this.goToSecondStep();
@@ -690,8 +731,7 @@ export default {
           ? item.form.garmentType.name
           : item.form.compositeGarmentType.name
         : item.garmentTypeName;
-      obj.customer =
-        item.order.customer.firstName + " " + item.order.customer.lastName;
+      obj.customer = item.order.customer.lastName;
 
       obj.customerObj = item.order.customer;
       obj.storeUserId = item.order ? item.order.storeUserId : "";
@@ -859,8 +899,19 @@ export default {
   overflow-y: scroll !important;
 }
 
-.shipment-table::v-deep tr {
-  cursor: pointer;
+.shipment-table::v-deep {
+  .v-data-table__wrapper {
+    min-height: 200px;
+    height: min-content;
+    max-height: calc(100vh - 376px) !important;
+  }
+  tr {
+    cursor: pointer;
+  }
+}
+
+.v-data-table::v-deep .v-data-table__empty-wrapper > td {
+  padding-left: 26px !important;
 }
 
 // .v-input::v-deep {
