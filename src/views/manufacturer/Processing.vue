@@ -815,7 +815,11 @@ export default {
           sortable: false,
           cellClass: "editCell",
         },
-        { text: "Est. Ship", value: "estShippingDate" },
+        {
+          text: "Est. Ship",
+          value: "estShippingDate",
+          cellClass: "editDateCell",
+        },
         { text: "Need By", value: "expectedBy" },
         { text: "Rush", value: "priorityCol", sortable: false, width: "1%" },
         { text: "Fabric", value: "fabric", sortable: false },

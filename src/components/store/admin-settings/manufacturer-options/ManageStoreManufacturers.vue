@@ -303,6 +303,7 @@ export default {
       item.hasManufacturerOrderedFabrics = hasManufacturerOrderedFabrics;
       item.fabricFieldOption = fabricFieldOption;
       item.manufacturerFabrics = manufacturerFabrics;
+      item.portal = item.portal;
       this.$emit("manage-manu", item);
     },
     update() {

@@ -5,21 +5,22 @@
       <v-menu
         ref="dateMenu"
         v-model="dateMenu"
-        :close-on-content-click="false"
-        :return-value.sync="dateValue"
         transition="scale-transition"
         offset-y
       >
         <template v-slot:activator="{ on }">
           <v-text-field
             v-model="dateValue"
-            prepend-inner-icon="mdi-airplane-clock"
             readonly
             v-on="on"
             clearable
             class="mt-0"
             tabindex="3"
+            dense
+            solo
+            flat
             hide-details
+            autofocus
           >
             <template v-slot:append>
               <v-icon color="success" @click="toggleEditInput" size="17">
@@ -92,36 +93,46 @@ export default {
     defaultFormatDate(value) {
       this.dateValue = this.formatDate(value);
     },
-    dateValue(val) {
-      if (!val) {
-        this.defaultFormatDate = "";
-      } else if (val && this.$refs.dateMenu) {
-        this.$refs.dateMenu.save(val);
-      }
-    },
   },
   methods: {
     formatDate(date) {
       if (!date) return null;
       const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
+      return `${+month}/${+day}/${year.substr(-2)}`;
     },
-    estShippingDate(val) {
-      if (!val) {
-        this.defaultFormatDate = "";
-      } else if (val && this.$refs.estShippingDateMenu) {
-        this.$refs.estShippingDateMenu.save(val);
+    formatDate1(date) {
+      if (!date) return null;
+      let [month, day, year] = date.split("/");
+      if (month.length == 1) {
+        month = "0" + month;
       }
+      if (day.length == 1) {
+        day = "0" + day;
+      }
+      return `${year}-${month}-${day}`;
+    },
+    formatDate2(date) {
+      if (!date) return null;
+      let [month, day, year] = date.split("/");
+      if (month.length == 1) {
+        month = "0" + month;
+      }
+      if (day.length == 1) {
+        day = "0" + day;
+      }
+      return `${month}/${day}/20${year}`;
     },
     toggleEditInput() {
       this.item[this.activeKeyName] = !this.item[this.activeKeyName];
       if (!this.item[this.activeKeyName]) {
-        if (this.item[this.keyName] != this.dateValue) {
-          this.item[this.keyName] = this.dateValue;
-          this.$emit("updated", this.item, this.dateValue);
+        if (this.item[this.keyName] != this.formatDate2(this.dateValue)) {
+          this.item[this.keyName] = this.formatDate2(this.dateValue);
+          this.$emit("updated", this.item, this.formatDate2(this.dateValue));
         }
       } else {
-        this.dateValue = this.item[this.keyName];
+        // this.dateValue = this.item[this.keyName];
+        this.defaultFormatDate = this.formatDate1(this.item[this.keyName]);
+        this.dateMenu = true;
       }
     },
   },
