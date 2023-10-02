@@ -19,27 +19,21 @@
       <v-stepper v-model="formStep" style="box-shadow: none" alt-labels>
         <v-stepper-header class="px-7">
           <v-stepper-step :complete="formStep > 1" step="1">
-            <span class="stepper-caption">Destination</span>
+            <span class="stepper-caption">Select Account</span>
           </v-stepper-step>
           <v-divider></v-divider>
           <v-stepper-step :complete="formStep > 2" step="2">
-            <span class="stepper-caption">Add Garments to Shipment</span>
+            <span class="stepper-caption">Add Garments</span>
           </v-stepper-step>
           <v-divider></v-divider>
           <v-stepper-step :complete="formStep > 3" step="3">
-            <span class="stepper-caption">Tracking Number</span>
-          </v-stepper-step>
-          <v-divider></v-divider>
-          <v-stepper-step :complete="formStep > 4" step="4">
-            <span class="stepper-caption">
-              <!-- View Packing Slip and Complete Shipment -->
-              Complete Shipment
-            </span>
+            <span class="stepper-caption">Review and Track </span>
           </v-stepper-step>
         </v-stepper-header>
         <!-- <v-divider></v-divider> -->
         <v-stepper-items>
           <!-- Step 1 -->
+          <!-- <v-slide-y-reverse-transition mode="out-in"> -->
           <v-stepper-content
             step="1"
             class="step-content"
@@ -47,41 +41,47 @@
               $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
-            <v-card-text class="pb-8">
-              <div>
-                <v-autocomplete
-                  v-model="storeId"
-                  :items="stores"
-                  item-text="name"
-                  item-value="id"
-                  outlined
-                  label="Select Account"
-                >
-                  <template v-slot:no-data>
-                    <v-list-item>
-                      <v-list-item-title>No Accounts</v-list-item-title>
-                    </v-list-item>
-                  </template>
-                  <template v-slot:item="{ props, on, item }">
+            <v-card outlined max-width="600" style="margin: 0 auto">
+              <v-card-text>
+                <!-- v-list -->
+                <v-list>
+                  <v-text-field
+                    v-model="searchAccounts"
+                    placeholder="Search Account"
+                    autofocus
+                    prepend-inner-icon="mdi-magnify"
+                    outlined
+                  ></v-text-field>
+
+                  <v-list-item-group v-if="filteredStores.length > 0">
                     <v-list-item
-                      v-bind="props"
-                      v-on="on"
-                      :disabled="!item.numberOfGarments"
+                      v-for="store in sortedStores"
+                      :key="store.id"
+                      @click="selectStore(store)"
+                      style="border-radius: 6px; overflow: hidden"
+                      :disabled="!store.numberOfGarments"
                     >
-                      <v-list-item-title>
-                        {{ item.name }}
-                      </v-list-item-title>
-                      <v-list-item-subtitle
-                        v-if="!item.numberOfGarments"
-                        class="text-right pr-4"
-                      >
-                        No garments in production
-                      </v-list-item-subtitle>
+                      <!--  :disabled="!item.numberOfGarments" -->
+                      <v-list-item-content>
+                        <v-list-item-title>{{ store.name }}</v-list-item-title>
+                        <v-list-item-subtitle v-if="store.numberOfGarments">
+                          {{ store.numberOfGarments }} garments in production
+                        </v-list-item-subtitle>
+                        <v-list-item-subtitle v-else
+                          >No garments in production</v-list-item-subtitle
+                        >
+                      </v-list-item-content>
                     </v-list-item>
-                  </template>
-                </v-autocomplete>
-              </div>
-            </v-card-text>
+                  </v-list-item-group>
+
+                  <v-list-item v-else>
+                    <v-list-item-content>
+                      <v-list-item-title>No Accounts</v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-list>
+              </v-card-text></v-card
+            >
             <div
               class="d-flex justify-space-between"
               style="position: absolute; bottom: 20px; left: 24px; right: 24px"
@@ -111,47 +111,12 @@
               <!-- List of garments in production and rush production for the selected account (and applicable ship-to if selected, sort by date oldest to newest), checmark next to each garment item -->
               <div class="w-100">
                 <!-- v-if selected account has garments with multiple ship-to locations. In autocomplete show the available ship-to in the current array of garments for the selected account -->
-                <div v-if="hasShipFilter">
-                  <v-autocomplete
-                    v-model="storeLocationId"
-                    :items="storeLocations"
-                    item-text="location"
-                    item-value="id"
-                    outlined
-                    label="Ship To"
-                  >
-                    <template v-slot:item="{ item, on, attrs }">
-                      <v-list-item
-                        v-bind="attrs"
-                        v-on="on"
-                        class="flex-wrap"
-                        style="display: block; padding: 0"
-                        v-if="item.id === -1"
-                      >
-                        <v-list-item-title style="padding: 10px 16px">{{
-                          item.location
-                        }}</v-list-item-title>
-                        <v-divider class="mt-n1" />
-                      </v-list-item>
-                      <v-list-item
-                        v-bind="attrs"
-                        v-on="on"
-                        class="flex-wrap"
-                        v-else
-                      >
-                        <v-list-item-title>
-                          {{ item.location }} ({{ getCountForLocation(item) }})
-                        </v-list-item-title>
-                      </v-list-item>
-                    </template>
-                  </v-autocomplete>
-                </div>
-                <div class="mt-2">
+
+                <div class="mt-2 mb-2 d-flex flex-row align-center">
                   <v-text-field
                     placeholder="Search Garments"
                     v-model="search"
                     hide-details
-                    dense
                     outlined
                     prepend-inner-icon="mdi-magnify"
                     :style="
@@ -164,25 +129,67 @@
                     autoCorrect="off"
                     autoComplete="off"
                   ></v-text-field>
+                  <template v-if="hasShipFilter">
+                    <v-autocomplete
+                      v-model="storeLocationId"
+                      :items="storeLocations"
+                      item-text="location"
+                      item-value="id"
+                      outlined
+                      placeholder="Filter Location"
+                      class="ml-2"
+                      hide-details
+                      style="max-width: 200px"
+                    >
+                      <template v-slot:item="{ item, on, attrs }">
+                        <v-list-item
+                          v-bind="attrs"
+                          v-on="on"
+                          class="flex-wrap"
+                          style="display: block; padding: 0"
+                          v-if="item.id === -1"
+                        >
+                          <v-list-item-title style="padding: 10px 16px">{{
+                            item.location
+                          }}</v-list-item-title>
+                          <v-divider class="mt-n1" />
+                        </v-list-item>
+                        <v-list-item
+                          v-bind="attrs"
+                          v-on="on"
+                          class="flex-wrap"
+                          v-else
+                        >
+                          <v-list-item-title>
+                            {{ item.location }} ({{
+                              getCountForLocation(item)
+                            }})
+                          </v-list-item-title>
+                        </v-list-item>
+                      </template>
+                    </v-autocomplete>
+                  </template>
                 </div>
-                <v-card-text
+                <v-card-title
                   class="px-0"
                   :style="{ marginTop: hasShipFilter ? '0px' : '72px' }"
                 >
-                  Available garments in Production and Rush Production
-                </v-card-text>
+                  <v-icon size="30" class="mr-2">mdi-layers-triple</v-icon
+                  >Available Garments
+                </v-card-title>
                 <v-data-table
                   :items="filteredGarments"
                   :items-per-page="-1"
                   mobile-breakpoint="200"
                   fixed-header
                   hide-default-footer
-                  class="status-check custom-scroll"
+                  class="shipment-table"
                   disable-pagination
                   :headers="header"
                   :search="search"
                   :item-class="itemRowBackground"
                   flat
+                  @click:row="(item) => handleClickAdd(item)"
                 >
                   <template v-slot:[`item.action`]="{ item }">
                     <v-btn
@@ -192,8 +199,8 @@
                       class="ml-2 my-1"
                       @click="handleClickAdd(item)"
                       outlined
-                      :disabled="!isSelectable(item)"
                     >
+                      <!-- :disabled="!isSelectable(item)" -->
                       <v-icon v-if="item.selected">mdi-minus</v-icon>
                       <v-icon v-else>mdi-plus</v-icon>
                     </v-btn>
@@ -252,19 +259,21 @@
               </div>
               <!-- Shipmet list  -->
               <div class="w-100">
-                <v-card-text class="px-0" style="margin-top: 113px">
-                  Garments in Shipment
-                </v-card-text>
+                <v-card-title class="px-0" style="margin-top: 113px">
+                  <v-icon size="30" class="mr-2">mdi-package-variant</v-icon
+                  >Shipment
+                </v-card-title>
                 <v-data-table
                   :items="addedGarments"
                   :items-per-page="-1"
                   mobile-breakpoint="200"
                   fixed-header
                   hide-default-footer
-                  class="status-check custom-scroll"
+                  class="shipment-table"
                   disable-pagination
                   :headers="header"
                   flat
+                  @click:row="(item) => handleClickRemove(item)"
                 >
                   <template v-slot:[`item.action`]="{ item }">
                     <v-btn
@@ -350,7 +359,6 @@
               </v-btn>
             </div>
           </v-stepper-content>
-
           <!-- STEP 3 -->
           <v-stepper-content
             step="3"
@@ -453,6 +461,7 @@ export default {
   },
   data() {
     return {
+      searchAccounts: "",
       orderStatuses,
       garmentStatuses,
       importantStatuses,
@@ -495,6 +504,17 @@ export default {
   filters,
   computed: {
     ...mapGetters(["portalId"]),
+    filteredStores() {
+      return this.stores.filter((store) =>
+        store.name.toLowerCase().includes(this.searchAccounts.toLowerCase())
+      );
+    },
+    sortedStores() {
+      // Sort the filtered stores alphabetically by name
+      return this.filteredStores
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
     hasShipFilter() {
       if (!this.storeId) {
         return false;
@@ -558,6 +578,10 @@ export default {
     },
   },
   methods: {
+    selectStore(store) {
+      this.storeId = store.id;
+      this.formStep = 2;
+    },
     async open() {
       this.isOpen = true;
       this.init();
@@ -807,7 +831,7 @@ export default {
       }, 0);
     },
     itemRowBackground(item) {
-      return item.selected ? "grey--text" : "";
+      return item.selected ? "grey--text text--lighten-1" : "";
     },
     isSelectable(item) {
       if (!this.curLocationId && !this.addedGarments.length) {
@@ -832,6 +856,10 @@ export default {
 <style lang="scss" scoped>
 .v-dialog__content::v-deep .scroll-bar {
   overflow-y: scroll !important;
+}
+
+.shipment-table::v-deep tr {
+  cursor: pointer;
 }
 
 // .v-input::v-deep {
@@ -862,5 +890,11 @@ export default {
 
 .stepper-caption {
   font-size: 0.9rem;
+  text-align: center;
+  display: block;
+}
+::v-deep .v-stepper__content,
+.v-overlay {
+  transition: none !important;
 }
 </style>
