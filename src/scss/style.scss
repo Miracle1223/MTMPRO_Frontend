@@ -1098,6 +1098,12 @@ tr {
     max-width: 130px;
   }
 
+  .editDateCell {
+    width: 1%;
+    min-width: 150px;
+    max-width: 170px;
+  }
+
   //cell class applied in data cellClass: "editCell"
   .editCellWrapper {
     height: 100%;

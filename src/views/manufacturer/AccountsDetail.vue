@@ -76,6 +76,22 @@
                 class="carrier-input px-3"
               ></v-autocomplete>
             </v-col>
+            <v-col
+              class="col-12 col-xs-12 col-sm-8 col-md-8 d-flex align-center px-8"
+            >
+              <v-text-field
+                style="max-width: 250px"
+                v-model="prefix"
+                hide-details
+                outlined
+                placeholder="ABC"
+              >
+              </v-text-field>
+              <!-- Hide save button if mfr has portal -->
+              <v-btn depressed class="primary--text ml-3" @click="updatePrefix">
+                Save
+              </v-btn>
+            </v-col>
           </v-col>
 
           <!-- Assign User -->
@@ -222,6 +238,7 @@ export default {
     await this.fetchManufRep();
     await this.fetchStore();
     await this.fetchAllOrders();
+    await this.getManufacturerPrefix();
   },
   data() {
     return {
@@ -280,6 +297,7 @@ export default {
       orderStatuses,
       total: 0,
       editMfrRefActive: false,
+      prefix: "",
     };
   },
   computed: {
@@ -530,6 +548,23 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async getManufacturerPrefix(manuId) {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/prefix/${this.id}/${manuId}`
+        );
+
+        this.prefix = resp.data.prefix;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+      return null;
+    },
+    updatePrefix() {},
   },
 };
 </script>
