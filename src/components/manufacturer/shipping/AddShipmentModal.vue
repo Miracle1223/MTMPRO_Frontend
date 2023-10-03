@@ -32,15 +32,18 @@
         <!-- <v-divider></v-divider> -->
         <v-stepper-items>
           <!-- Step 1 -->
-          <!-- <v-slide-y-reverse-transition mode="out-in"> -->
+
           <v-stepper-content
             step="1"
             class="step-content"
-            :style="
-              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
-            "
+            style="height: calc(100vh - 94px)"
           >
-            <v-card outlined max-width="600" style="margin: 0 auto">
+            <v-card
+              outlined
+              max-width="600"
+              class="mt-6"
+              style="margin: 0 auto"
+            >
               <v-card-text>
                 <!-- v-list -->
                 <v-list>
@@ -81,7 +84,7 @@
                 </v-list>
               </v-card-text></v-card
             >
-            <div
+            <!-- <div
               class="d-flex justify-space-between"
               style="position: absolute; bottom: 20px; left: 24px; right: 24px"
             >
@@ -96,10 +99,11 @@
                 Next
                 <v-icon right>mdi-chevron-right</v-icon>
               </v-btn>
-            </div>
+            </div> -->
           </v-stepper-content>
 
           <!-- STEP 2 -->
+
           <v-stepper-content step="2" style="height: calc(100vh - 94px)">
             <v-container style="max-width: 1600px">
               <v-card-text class="px-10">
@@ -392,27 +396,40 @@
               </v-btn>
             </div>
           </v-stepper-content>
+
           <!-- STEP 3 -->
-          <v-stepper-content
-            step="3"
-            :style="
-              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
-            "
-          >
+          <v-stepper-content step="3" style="height: calc(100vh - 94px)">
             <v-card
               outlined
               max-width="600"
               class="mt-6"
               style="margin: 0 auto"
             >
-              <v-card-text class="pt-10 pb-10 px-8">
+              <v-card-text class="pt-8 pb-10 px-8">
                 <div>
+                  <v-scroll-y-reverse-transition mode="out-in">
+                    <div
+                      v-if="carrier"
+                      class="mb-6"
+                      :key="getCarrierAvatar(carrier)"
+                    >
+                      <v-avatar
+                        tile
+                        size="120"
+                        style="border-radius: 8px !important; overflow: hidden"
+                      >
+                        <img :src="getCarrierAvatar(carrier)" />
+                      </v-avatar>
+                    </div>
+                  </v-scroll-y-reverse-transition>
                   <v-autocomplete
                     v-model="carrier"
                     :items="carriers"
                     outlined
                     hide-details
                     label="Carrier"
+                    return-object
+                    :menu-props="{ closeOnContentClick: true }"
                   >
                     <template v-slot:item="{ item }">
                       <v-list-item @click="selectCarrier(item)" selectable>
@@ -426,19 +443,34 @@
                         </v-list-item-content>
                       </v-list-item>
                     </template>
+                    <!-- Customization for the selected item -->
+                    <!-- <template v-slot:selection="{ item }">
+                      <v-list-item>
+                        <v-list-item-icon class="ml-n2 my-1 mr-3">
+                          <v-avatar tile size="32" style="margin-top: 4px">
+                            <img :src="getCarrierAvatar(item)" />
+                          </v-avatar>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                          <v-list-item-title>{{ item }}</v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </template> -->
                   </v-autocomplete>
                   <div
                     v-if="carrier && defaultCarrier == carrier"
                     class="mt-2 d-flex flex-row align-center"
                   >
-                    <v-icon class="mr-1">mdi-check</v-icon> This is the default
-                    carrier for {{ currentStoreName }}
+                    <v-icon size="20" class="mr-1" color="success lighten-1"
+                      >mdi-check</v-icon
+                    >
+                    This is the default carrier for {{ currentStoreName }}
                   </div>
                   <v-checkbox
                     v-else-if="carrier && defaultCarrier !== carrier"
                     v-model="isDefault"
-                    color="error"
-                    :label="`Make this default carrier in ${currentStoreName}`"
+                    color="primary"
+                    :label="`Update the default carrier for ${currentStoreName}`"
                     hide-details
                     class="mt-3 pt-0"
                   ></v-checkbox>
@@ -449,6 +481,7 @@
                   outlined
                   label="Tracking Number"
                   hide-details
+                  autofocus
                 ></v-text-field> </v-card-text
             ></v-card>
 
@@ -462,39 +495,11 @@
               <v-btn
                 elevation="0"
                 color="primary"
-                @click="goToFourthStep()"
+                @click="createShipment"
                 :disabled="!carrier"
                 large
               >
-                Next
-                <v-icon right>mdi-chevron-right</v-icon>
-              </v-btn>
-            </div>
-          </v-stepper-content>
-
-          <!-- STEP 4 -->
-          <v-stepper-content
-            step="4"
-            :style="
-              $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
-            "
-          >
-            <v-card-text>You have completed shipment</v-card-text>
-            <div
-              class="d-flex justify-space-between"
-              style="position: absolute; bottom: 20px; left: 24px; right: 24px"
-            >
-              <v-btn depressed @click="formStep = 3" large>
-                <v-icon left>mdi-chevron-left</v-icon> Back
-              </v-btn>
-              <v-btn
-                elevation="0"
-                color="primary"
-                @click="createShipment"
-                large
-              >
                 Create Shipment
-                <v-icon right>mdi-chevron-right</v-icon>
               </v-btn>
             </div>
           </v-stepper-content>
