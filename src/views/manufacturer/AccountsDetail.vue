@@ -301,7 +301,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["portalId"]),
+    ...mapGetters(["portalId", "portal"]),
     storeName() {
       if (!this.store) {
         return "";
@@ -548,23 +548,44 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async getManufacturerPrefix(manuId) {
+    async getManufacturerPrefix() {
+      const vm = this;
       try {
-        const resp = await this.$http.get(
-          `/manufacturers/prefix/${this.id}/${manuId}`
-        );
-
-        this.prefix = resp.data.prefix;
+        const resp = await vm.$http.post(`/manufacturers/prefix/${vm.id}`, {
+          manuIds: vm.portal.manufacturers.map((el) => el.id),
+        });
+        if (resp.data.length) {
+          vm.prefix = resp.data[0].prefix;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
       return null;
     },
-    updatePrefix() {},
+    async updatePrefix() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(
+          `/manufacturers/portal/prefix/${vm.portalId}/${vm.id}`,
+          { prefix: vm.prefix }
+        );
+        const obj = {
+          message: "Prefix is updated successfully",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
 };
 </script>
