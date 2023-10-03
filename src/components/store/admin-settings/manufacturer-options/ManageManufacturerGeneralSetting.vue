@@ -59,7 +59,7 @@
       <v-col class="col-md-5">
         <v-card-title class="pb-2">Automatic Garment Numbers </v-card-title>
         <!-- v-if below div if mfr has portal -->
-        <!-- <div class="mt-n1 mb-4 ml-6">
+        <div v-if="isConnectedToPortal" class="mt-n1 mb-4 ml-6">
           <v-tooltip bottom max-width="250">
             <template v-slot:activator="{ on }">
               <v-chip v-on="on" label class="notice-info notice-info-text"
@@ -73,7 +73,7 @@
               are disabled (grey).</span
             >
           </v-tooltip>
-        </div> -->
+        </div>
         <v-card-text class="pt-0">
           Automatically generates a unique garment number for each new garment.
           Garment numbers can be edited even after they are automatically
@@ -93,6 +93,7 @@
             @click="updateManufacturer"
             class="pt-2 mt-0"
             hide-details
+            :disabled="isConnectedToPortal"
           ></v-switch>
         </v-card-text>
       </v-col>
@@ -118,6 +119,7 @@
               hide-details
               outlined
               placeholder="ABC"
+              :disabled="isConnectedToPortal"
             >
             </v-text-field>
             <v-text-field
@@ -130,7 +132,12 @@
             >
             </v-text-field>
             <!-- Hide save button if mfr has portal -->
-            <v-btn depressed class="primary--text ml-3" @click="updatePrefix">
+            <v-btn
+              v-if="!isConnectedToPortal"
+              depressed
+              class="primary--text ml-3"
+              @click="updatePrefix"
+            >
               Save
             </v-btn>
           </div>
@@ -320,6 +327,7 @@ export default {
         targetUnit: 0,
         heightUnit: 0,
         targetHeightUnit: 0,
+        portal: null,
         // showManuCode: false,
       },
       displayName: "",
@@ -340,6 +348,10 @@ export default {
     this.manufacturer.targetUnit = this.manu.targetUnit;
     this.manufacturer.heightUnit = this.manu.heightUnit;
     this.manufacturer.targetHeightUnit = this.manu.targetHeightUnit;
+    this.manufacturer.portal = this.manu.portal;
+    if (this.manufacturer.portal) {
+      this.manufacturer.isAutomatic = true;
+    }
   },
   methods: {
     close() {
@@ -483,6 +495,12 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    isConnectedToPortal() {
+      if (this.manufacturer && this.manufacturer.portal) {
+        return true;
+      }
+      return false;
+    },
   },
 };
 </script>
