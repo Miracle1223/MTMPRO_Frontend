@@ -102,45 +102,54 @@
           <!-- STEP 2 -->
           <v-stepper-content step="2" style="height: calc(100vh - 94px)">
             <v-container style="max-width: 1600px">
-              <v-card-text>
-                <v-row style="gap: 46px">
+              <v-card-text class="px-10">
+                <v-row style="gap: 36px">
+                  <!-- COL LEFT -->
                   <v-col>
                     <v-card-title class="px-0 pb-8">
-                      <v-icon size="22" class="mr-2">mdi-layers-triple</v-icon
-                      >Available Garments
+                      <!-- <v-icon size="22" class="mr-2">mdi-layers-triple</v-icon
+                      > -->
+                      Available Garments
+                      <v-icon
+                        size="17"
+                        color="grey lighten-1"
+                        class="ml-3"
+                        style="margin-bottom: -3px"
+                        >mdi-information-outline</v-icon
+                      >
                     </v-card-title>
+                    <!-- Filters -->
                     <div class="mb-4 d-flex flex-row align-center">
                       <v-text-field
                         placeholder="Search Garments"
                         v-model="search"
                         hide-details
-                        outlined
                         prepend-inner-icon="mdi-magnify"
                         :style="
                           $vuetify.breakpoint.smAndUp
                             ? 'max-width:200px'
                             : 'min-width: 100%'
                         "
-                        class="mr-3"
+                        class="mr-4"
                         :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
                         autoCorrect="off"
                         autoComplete="off"
+                        outlined
                         dense
                       ></v-text-field>
                       <template v-if="hasShipFilter">
                         <v-autocomplete
+                          outlined
+                          dense
                           v-model="storeLocationId"
                           :items="storeLocations"
                           item-text="location"
                           item-value="id"
-                          outlined
                           placeholder="Filter Location"
-                          class="ml-2"
                           hide-details
                           style="max-width: 200px"
-                          prepend-inner-icon="mdi-store-marker"
+                          prepend-inner-icon="mdi-map-marker-outline"
                           clearable
-                          dense
                         >
                           <template v-slot:item="{ item, on, attrs }">
                             <v-list-item
@@ -172,102 +181,98 @@
                       </template>
                     </div>
                     <!-- Available Garments Table -->
-
                     <v-card flat>
-                      <div
-                        class="custom-scroll scrollable"
-                        style="max-height: 400px"
+                      <v-data-table
+                        fixed-header
+                        :items="filteredGarments"
+                        :items-per-page="-1"
+                        mobile-breakpoint="200"
+                        hide-default-footer
+                        class="shipment-table custom-scroll"
+                        disable-pagination
+                        :headers="header"
+                        :search="search"
+                        :item-class="itemRowBackground"
+                        flat
+                        @click:row="(item) => handleClickAdd(item)"
+                        sort-by="garmentNumber"
                       >
-                        <v-data-table
-                          fixed-header
-                          :items="filteredGarments"
-                          :items-per-page="-1"
-                          mobile-breakpoint="200"
-                          hide-default-footer
-                          class="shipment-table custom-scroll"
-                          disable-pagination
-                          :headers="header"
-                          :search="search"
-                          :item-class="itemRowBackground"
-                          flat
-                          @click:row="(item) => handleClickAdd(item)"
-                          sort-by="garmentNumber"
-                        >
-                          <template v-slot:[`item.action`]="{ item }">
-                            <v-btn
-                              x-small
-                              icon
-                              depressed
-                              class="grey lighten-4"
-                              @click="handleClickAdd(item)"
+                        <template v-slot:[`item.action`]="{ item }">
+                          <v-btn
+                            x-small
+                            icon
+                            depressed
+                            class="grey lighten-4"
+                            @click="handleClickAdd(item)"
+                          >
+                            <!-- :disabled="!isSelectable(item)" -->
+                            <v-icon v-if="item.selected" size="16"
+                              >mdi-minus</v-icon
                             >
-                              <!-- :disabled="!isSelectable(item)" -->
-                              <v-icon v-if="item.selected" size="16"
-                                >mdi-minus</v-icon
-                              >
-                              <v-icon v-else size="16">mdi-plus</v-icon>
-                            </v-btn>
-                          </template>
-                          <template v-slot:[`item.created`]="{ item }">
-                            {{ item.created | twoformatyear1 }}
-                          </template>
-                          <template v-slot:[`item.store`]="{ item }">
-                            {{ storeName(item) }}
-                          </template>
-                          <template v-slot:[`item.customer`]="{ item }">
-                            {{ item.customer }}
-                          </template>
-                          <template v-slot:[`item.priority`]="{ item }">
-                            <span class="text-capitalize">{{
-                              item.priority
-                            }}</span>
-                          </template>
-                          <template v-slot:[`item.fabric`]="{ item }">
-                            <div class="d-flex flex-column">
-                              <!-- <div>{{ item.fabricName }}</div> -->
-                              <div v-if="item.fabricNumber">
-                                {{ item.fabricNumber }}
-                              </div>
-                              <!-- <div class="ml-auto">
+                            <v-icon v-else size="16">mdi-plus</v-icon>
+                          </v-btn>
+                        </template>
+                        <template v-slot:[`item.created`]="{ item }">
+                          {{ item.created | twoformatyear1 }}
+                        </template>
+                        <template v-slot:[`item.store`]="{ item }">
+                          {{ storeName(item) }}
+                        </template>
+                        <template v-slot:[`item.customer`]="{ item }">
+                          {{ item.customer }}
+                        </template>
+                        <template v-slot:[`item.priority`]="{ item }">
+                          <span class="text-capitalize">{{
+                            item.priority
+                          }}</span>
+                        </template>
+                        <template v-slot:[`item.fabric`]="{ item }">
+                          <div class="d-flex flex-column">
+                            <!-- <div>{{ item.fabricName }}</div> -->
+                            <div v-if="item.fabricNumber">
+                              {{ item.fabricNumber }}
+                            </div>
+                            <!-- <div class="ml-auto">
                                 <fabric-order-status
                                   isPOEnabled
                                   :fabricStatus="item.firstFabricStatus"
                                   :sendDate="item.firstFabricSendDate"
                                 />
                               </div> -->
-                              <!-- <div>{{ item.fabricName2 }}</div> -->
-                              <div v-if="item.fabricNumber2">
-                                {{ item.fabricNumber2 }}
-                              </div>
-                              <!-- <div class="ml-auto">
+                            <!-- <div>{{ item.fabricName2 }}</div> -->
+                            <div v-if="item.fabricNumber2">
+                              {{ item.fabricNumber2 }}
+                            </div>
+                            <!-- <div class="ml-auto">
                                 <fabric-order-status
                                   isPOEnabled
                                   :fabricStatus="item.secondFabricStatus"
                                   :sendDate="item.secondFabricSendDate"
                                 />
                               </div> -->
-                            </div>
-                          </template>
-                          <template v-slot:[`item.priorityCol`]="{ item }">
-                            <v-icon
-                              v-if="item.priority === 'rush'"
-                              color="error lighten-1"
-                            >
-                              mdi-timer
-                            </v-icon>
-                          </template>
-                        </v-data-table>
-                      </div>
+                          </div>
+                        </template>
+                        <template v-slot:[`item.priorityCol`]="{ item }">
+                          <v-icon
+                            v-if="item.priority === 'rush'"
+                            color="error lighten-1"
+                          >
+                            mdi-timer
+                          </v-icon>
+                        </template>
+                      </v-data-table>
                     </v-card>
                   </v-col>
+                  <!-- COL RIGHT -->
                   <v-col>
-                    <v-card min-height="400" elevation="6" class="pb-6">
+                    <v-card min-height="400" elevation="6">
                       <!--                 style="margin-top: 56px" -->
                       <div class="d-flex flex-row secondary">
                         <v-card-title class="white--text">
-                          <v-icon size="26" class="mr-3" color="white"
+                          <!-- <v-icon size="26" class="mr-3" color="white"
                             >mdi-package-variant</v-icon
-                          >Shipment
+                          > -->
+                          Shipment
                         </v-card-title>
                       </div>
                       <!-- <v-card-subtitle
@@ -278,6 +283,7 @@
                         <v-card-text class="pt-6" style="font-size: 1rem">
                           {{ addedGarments.length }} garments
                         </v-card-text>
+                        <!-- Shipment Table -->
                         <v-data-table
                           :items="addedGarments"
                           :items-per-page="-1"
@@ -296,7 +302,7 @@
                               x-small
                               icon
                               depressed
-                              class="grey lighten-4"
+                              class="grey lighten-4 ml-2 mr-2"
                               @click="handleClickRemove(item)"
                             >
                               <v-icon size="16">mdi-minus</v-icon>
@@ -355,12 +361,12 @@
                             </v-icon>
                           </template>
                         </v-data-table>
-                        <v-divider></v-divider>
                       </template>
                       <template v-else>
                         <v-card-text class="pt-6">
                           Add garment to begin this shipment
                         </v-card-text>
+                        <div class="table-placeholder"></div>
                       </template>
                     </v-card>
                   </v-col>
@@ -377,7 +383,7 @@
               <v-btn
                 elevation="0"
                 color="primary"
-                :disabled="!addedGarments.length || !storeLocationId"
+                :disabled="!addedGarments.length"
                 @click="goToThirdStep()"
                 large
               >
@@ -393,31 +399,59 @@
               $vuetify.breakpoint.lgAndDown ? 'height: calc(100vh - 73px);' : ''
             "
           >
-            <v-card-text>
-              <div>
-                <v-autocomplete
-                  v-model="carrier"
-                  :items="carriers"
+            <v-card
+              outlined
+              max-width="600"
+              class="mt-6"
+              style="margin: 0 auto"
+            >
+              <v-card-text class="pt-10 pb-10 px-8">
+                <div>
+                  <v-autocomplete
+                    v-model="carrier"
+                    :items="carriers"
+                    outlined
+                    hide-details
+                    label="Carrier"
+                  >
+                    <template v-slot:item="{ item }">
+                      <v-list-item @click="selectCarrier(item)" selectable>
+                        <v-list-item-icon>
+                          <v-avatar tile size="30"
+                            ><img :src="getCarrierAvatar(item)"
+                          /></v-avatar>
+                        </v-list-item-icon>
+                        <v-list-item-content>
+                          <v-list-item-title>{{ item }}</v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </template>
+                  </v-autocomplete>
+                  <div
+                    v-if="carrier && defaultCarrier == carrier"
+                    class="mt-2 d-flex flex-row align-center"
+                  >
+                    <v-icon class="mr-1">mdi-check</v-icon> This is the default
+                    carrier for {{ currentStoreName }}
+                  </div>
+                  <v-checkbox
+                    v-else-if="carrier && defaultCarrier !== carrier"
+                    v-model="isDefault"
+                    color="error"
+                    :label="`Make this default carrier in ${currentStoreName}`"
+                    hide-details
+                    class="mt-3 pt-0"
+                  ></v-checkbox>
+                </div>
+                <v-text-field
+                  class="mt-10 pt-0"
+                  v-model="trackingNumber"
                   outlined
+                  label="Tracking Number"
                   hide-details
-                  label="Carrier"
-                ></v-autocomplete>
-                <v-checkbox
-                  v-if="carrier && defaultCarrier !== carrier"
-                  v-model="isDefault"
-                  color="error"
-                  :label="`Make this default carrier in ${currentStoreName}`"
-                  hide-details
-                  class="mt-3 pt-0"
-                ></v-checkbox>
-              </div>
-              <v-text-field
-                class="mt-3 pt-0"
-                v-model="trackingNumber"
-                outlined
-                label="Tracking Number"
-              ></v-text-field>
-            </v-card-text>
+                ></v-text-field> </v-card-text
+            ></v-card>
+
             <div
               class="d-flex justify-space-between"
               style="position: absolute; bottom: 20px; left: 24px; right: 24px"
@@ -525,6 +559,12 @@ export default {
         { text: "Fabric #", value: "fabric", sortable: false },
         { value: "priorityCol", width: "1%", sortable: false },
       ],
+      carrierAvatars: {
+        UPS: "/carriers/ups.webp",
+        FedEx: "/carriers/fedex.webp",
+        DHL: "/carriers/dhl.webp",
+        SFExpress: "/carriers/sf.webp",
+      },
     };
   },
   filters,
@@ -612,6 +652,13 @@ export default {
     },
   },
   methods: {
+    selectCarrier(selectedItem) {
+      // Set the selected item to the v-model
+      this.carrier = selectedItem;
+    },
+    getCarrierAvatar(carrier) {
+      return this.carrierAvatars[carrier] || ""; // Return the avatar URL for the selected carrier
+    },
     extractGarmentNumber(fullGarmentNumber) {
       // Find the first occurrence of a dash and take the substring after it
       const indexOfDash = fullGarmentNumber.indexOf("-");
@@ -898,15 +945,19 @@ export default {
   overflow-y: scroll !important;
 }
 
+$table-height: calc(100vh - 344px) !important;
 .shipment-table::v-deep {
   .v-data-table__wrapper {
-    min-height: 200px;
-    height: min-content;
-    max-height: calc(100vh - 376px) !important;
+    // min-height: 200px;
+    height: $table-height;
+    // max-height: calc(100vh - 336px) !important;
   }
   tr {
     cursor: pointer;
   }
+}
+.table-placeholder {
+  height: $table-height;
 }
 
 .v-data-table::v-deep .v-data-table__empty-wrapper > td {
