@@ -301,7 +301,20 @@
               {{ item.customer }}
             </template>
             <template v-slot:[`item.mfrRef`]="{ item }">
-              <EditTableCellText :item="item" @updated="updateGarmentMfrRef" />
+              <EditTableCellText
+                :item="item"
+                @updated="updateGarmentMfrRef"
+                keyName="mfrRef"
+                activeKeyName="editMfrRefActive"
+              />
+            </template>
+            <template v-slot:[`item.estShippingDate`]="{ item }">
+              <EditTableCellDate
+                :item="item"
+                @updated="updateGarmentEstShippingDate"
+                keyName="estShippingDate"
+                activeKeyName="editEstShippingDateRefActive"
+              />
             </template>
             <template v-slot:[`item.priority`]="{ item }">
               <span class="text-capitalize">{{ item.priority }}</span>
@@ -734,6 +747,7 @@ import FabricOrderStatus from "@/components/store/garments/FabricOrderStatus";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import EditTableCellText from "@/components/editable/EditTableCellText.vue";
+import EditTableCellDate from "@/components/editable/EditTableCellDate.vue";
 import NextStatusButton from "@/components/manufacturer/processing/NextStatusButton.vue";
 import AddShipmentModal from "@/components/manufacturer/shipping/AddShipmentModal.vue";
 
@@ -754,6 +768,7 @@ export default {
     EditTableCellText,
     NextStatusButton,
     AddShipmentModal,
+    EditTableCellDate,
   },
   filters,
   async created() {
@@ -800,7 +815,11 @@ export default {
           sortable: false,
           cellClass: "editCell",
         },
-        { text: "Est. Ship", value: "estShippingDate" },
+        {
+          text: "Est. Ship",
+          value: "estShippingDate",
+          cellClass: "editDateCell",
+        },
         { text: "Need By", value: "expectedBy" },
         { text: "Rush", value: "priorityCol", sortable: false, width: "1%" },
         { text: "Fabric", value: "fabric", sortable: false },
@@ -1084,9 +1103,6 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-    },
-    toggleEditMfrRef(item) {
-      item.editMfrRefActive = !item.editMfrRefActive;
     },
     storeName(garment) {
       return garment.order && garment.order.store && garment.order.store.name;
@@ -1518,7 +1534,7 @@ export default {
       } else {
         obj.expectedBy = null;
       }
-      obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+      obj.estShippingDate = item.estShippingDate;
       obj.shipToClient = item.shipToClient;
       obj.garmentType = item.form
         ? item.form.garmentType
@@ -1541,6 +1557,7 @@ export default {
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
       obj.editMfrRefActive = false;
+      obj.editEstShippingDateRefActive = false;
       obj.mfrRef = item.mfrRef;
       obj.hasMeasurementImage = item.hasMeasurementImage;
     },
@@ -2231,6 +2248,29 @@ export default {
 
         const successObj = {
           message: "Mfr Ref # updated",
+          color: "info",
+        };
+        this.$root.openSnackbar(successObj);
+
+        this.fetchGarment(garmentId);
+      } catch (error) {
+        const errorObj = {
+          message: error.message,
+          color: "error",
+        };
+        this.$root.openSnackbar(errorObj);
+      }
+    },
+    async updateGarmentEstShippingDate(item, estShippingDate) {
+      try {
+        const { garmentId } = item;
+        const response = await this.$http.post(
+          `garment/update-est-shipping-date`,
+          { ids: [garmentId], date: estShippingDate }
+        );
+
+        const successObj = {
+          message: "Est. Shipping Date updated",
           color: "info",
         };
         this.$root.openSnackbar(successObj);

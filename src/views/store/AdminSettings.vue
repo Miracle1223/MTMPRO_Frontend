@@ -132,7 +132,7 @@
               class="mb-10"
               :transition="false"
             >
-              <LinkedMeasurements></LinkedMeasurements>
+              <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
             </v-tab-item>
             <!-- Measurement Boundaries -->
             <v-tab-item value="boundaries" class="mb-10" :transition="false">
@@ -301,6 +301,11 @@ export default {
           this.$refs.orderEmails.getEmails();
         } else if (tab === "template" && this.$refs.templates) {
           this.$refs.templates.fetchForms();
+        } else if (
+          tab === "linked_measurements" &&
+          this.$refs.linkedMeasurements
+        ) {
+          this.$refs.linkedMeasurements.fetchLinkedMeasurements();
         }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },
