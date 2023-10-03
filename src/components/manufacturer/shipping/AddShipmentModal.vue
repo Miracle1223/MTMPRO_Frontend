@@ -203,7 +203,7 @@
                             icon
                             depressed
                             class="grey lighten-4"
-                            @click="handleClickAdd(item)"
+                            @click="(e) => handleClickAdd1(e, item)"
                           >
                             <!-- :disabled="!isSelectable(item)" -->
                             <v-icon v-if="item.selected" size="16"
@@ -416,7 +416,7 @@
                   >
                     <template v-slot:item="{ item }">
                       <v-list-item @click="selectCarrier(item)" selectable>
-                        <v-list-item-icon>
+                        <v-list-item-icon class="my-1">
                           <v-avatar tile size="30"
                             ><img :src="getCarrierAvatar(item)"
                           /></v-avatar>
@@ -563,20 +563,13 @@ export default {
         UPS: "/carriers/ups.webp",
         FedEx: "/carriers/fedex.webp",
         DHL: "/carriers/dhl.webp",
-        SFExpress: "/carriers/sf.webp",
+        "SF Express": "/carriers/sf.webp",
       },
     };
   },
   filters,
   computed: {
     ...mapGetters(["portalId"]),
-    modifiedItems() {
-      // Create a copy of the items array and modify the garmentNumber property
-      return this.items.map((item) => ({
-        ...item,
-        garmentNumber: this.extractGarmentNumber(item.garmentNumber),
-      }));
-    },
     filteredStores() {
       return this.stores.filter((store) =>
         store.name.toLowerCase().includes(this.searchAccounts.toLowerCase())
@@ -603,10 +596,7 @@ export default {
         return [];
       }
       const store = this.stores.find((el) => el.id === this.storeId);
-      if (!store) {
-        return [{ id: -1, location: "All locations" }];
-      }
-      return [{ id: -1, location: "All locations" }, ...store.locations];
+      return store.locations;
     },
     storeGarments() {
       if (!this.storeId) {
@@ -660,11 +650,11 @@ export default {
       return this.carrierAvatars[carrier] || ""; // Return the avatar URL for the selected carrier
     },
     extractGarmentNumber(fullGarmentNumber) {
-      // Find the first occurrence of a dash and take the substring after it
-      const indexOfDash = fullGarmentNumber.indexOf("-");
-      return indexOfDash !== -1
-        ? fullGarmentNumber.slice(indexOfDash + 1)
-        : fullGarmentNumber;
+      const arr = fullGarmentNumber.split("-");
+      if (arr.length < 3) {
+        return fullGarmentNumber;
+      }
+      return arr.slice(1).join("-");
     },
     selectStore(store) {
       this.storeId = store.id;
@@ -713,11 +703,13 @@ export default {
         const resp = await vm.$http.get(
           `/m/portals/garment-data?garmentIds=${garmentIds.join(",")}`
         );
-        vm.garmentData = resp.data.map((garment) => {
-          const obj = {};
-          vm.updateGarment(obj, garment);
-          return obj;
-        });
+        vm.garmentData = vm.getModifiedItems(
+          resp.data.map((garment) => {
+            const obj = {};
+            vm.updateGarment(obj, garment);
+            return obj;
+          })
+        );
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -904,6 +896,10 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    handleClickAdd1(e, item) {
+      e.stopPropagation();
+      item.selected = !item.selected;
+    },
     handleClickAdd(item) {
       item.selected = !item.selected;
     },
@@ -929,6 +925,13 @@ export default {
         return true;
       }
       return false;
+    },
+    getModifiedItems(garments) {
+      // Create a copy of the items array and modify the garmentNumber property
+      return garments.map((item) => ({
+        ...item,
+        garmentNumber: this.extractGarmentNumber(item.garmentNumber),
+      }));
     },
   },
   watch: {
