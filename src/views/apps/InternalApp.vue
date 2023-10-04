@@ -777,8 +777,8 @@ export default Vue.extend({
         icon: "mdi-store",
       },
       {
-        title: "Shipping",
-        path: "/m/shipping",
+        title: "Shipments",
+        path: "/m/shipments",
         icon: "mdi-package-variant-closed",
       },
     ],

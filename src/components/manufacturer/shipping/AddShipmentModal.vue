@@ -44,44 +44,51 @@
               class="mt-6"
               style="margin: 0 auto"
             >
-              <v-card-text>
+              <v-card-text class="pt-6">
                 <!-- v-list -->
-                <v-list>
-                  <v-text-field
-                    v-model="searchAccounts"
-                    placeholder="Search Account"
-                    autofocus
-                    prepend-inner-icon="mdi-magnify"
-                    outlined
-                  ></v-text-field>
-
-                  <v-list-item-group v-if="filteredStores.length > 0">
-                    <v-list-item
-                      v-for="store in sortedStores"
-                      :key="store.id"
-                      @click="selectStore(store)"
-                      style="border-radius: 6px; overflow: hidden"
-                      :disabled="!store.numberOfGarments"
-                    >
-                      <!--  :disabled="!item.numberOfGarments" -->
+                <v-text-field
+                  v-model="searchAccounts"
+                  placeholder="Search Account"
+                  autofocus
+                  prepend-inner-icon="mdi-magnify"
+                  outlined
+                  hide-details
+                  class="mb-4"
+                ></v-text-field>
+                <div
+                  style="max-height: calc(100vh - 310px)"
+                  class="scrollable custom-scroll mr-n5 pr-1"
+                >
+                  <v-list>
+                    <v-list-item-group v-if="filteredStores.length > 0">
+                      <v-list-item
+                        v-for="store in sortedStores"
+                        :key="store.id"
+                        @click="selectStore(store)"
+                        style="border-radius: 6px; overflow: hidden"
+                        :disabled="!store.numberOfGarments"
+                      >
+                        <!--  :disabled="!item.numberOfGarments" -->
+                        <v-list-item-content>
+                          <v-list-item-title>{{
+                            store.name
+                          }}</v-list-item-title>
+                          <v-list-item-subtitle v-if="store.numberOfGarments">
+                            {{ store.numberOfGarments }} garments in production
+                          </v-list-item-subtitle>
+                          <v-list-item-subtitle v-else
+                            >No garments in production</v-list-item-subtitle
+                          >
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list-item-group>
+                    <v-list-item v-else>
                       <v-list-item-content>
-                        <v-list-item-title>{{ store.name }}</v-list-item-title>
-                        <v-list-item-subtitle v-if="store.numberOfGarments">
-                          {{ store.numberOfGarments }} garments in production
-                        </v-list-item-subtitle>
-                        <v-list-item-subtitle v-else
-                          >No garments in production</v-list-item-subtitle
-                        >
+                        <v-list-item-title>No Accounts</v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
-                  </v-list-item-group>
-
-                  <v-list-item v-else>
-                    <v-list-item-content>
-                      <v-list-item-title>No Accounts</v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                </v-list>
+                  </v-list>
+                </div>
               </v-card-text></v-card
             >
             <!-- <div

@@ -14,46 +14,12 @@
         <v-row>
           <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
             <!-- Avatar and Header -->
-            <div
-              class="d-flex align-center"
-              :class="
-                $vuetify.breakpoint.smAndDown
-                  ? 'flex-column'
-                  : !storeLogo
-                  ? 'mt-n1'
-                  : 'flex-row'
-              "
-              style="width: 100%"
+            <v-card-title
+              class="headline pl-0 pr-0 pt-0 pb-0 d-flex align-self-start"
+              style="flex-wrap: nowrap"
             >
-              <v-avatar
-                :size="$vuetify.breakpoint.smAndDown ? 76 : 70"
-                :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
-                :style="$vuetify.breakpoint.smAndDown ? '' : 'margin-top: 5px;'"
-                class="mr-5 d-flex elevation-3"
-                style="filter: saturate(0.75)"
-                v-if="storeLogo"
-              >
-                <img :src="UpdateAvatarURL(storeLogo)" />
-              </v-avatar>
-              <v-icon
-                v-else
-                size="70"
-                class="mr-3 d-flex"
-                color="grey lighten-2"
-                style="margin-top: -1px; margin-left: -4px"
-              >
-                mdi-account-circle
-              </v-icon>
-              <!-- <v-divider vertical class="mr-4"></v-divider> -->
-              <div class="d-flex flex-column" style="height: 100%">
-                <v-card-title
-                  class="headline pl-0 pr-0 pt-0 pb-0 d-flex align-self-start"
-                  style="flex-wrap: nowrap"
-                >
-                  {{ storeName }}
-                </v-card-title>
-              </div>
-            </div>
+              {{ storeName }}
+            </v-card-title>
             <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
               <v-autocomplete
                 dense
