@@ -227,9 +227,74 @@
                     </v-simple-table>
                   </v-card-text>
                 </div>
-                <v-card-text v-else-if="selectedItem === 2" key="3"
-                  >video 3
-                </v-card-text>
+                <div v-else-if="selectedItem === 2" key="3">
+                  <v-card-text>
+                    <VimeoPlayer
+                      class="mt-n4"
+                      :videoId="871611066"
+                      :options="{ autoplay: true }"
+                      ref="player"
+                      :currentTime="currentTime"
+                      @timeupdate="handleTimeUpdate"
+                      :playVid="startPlay"
+                    ></VimeoPlayer>
+                  </v-card-text>
+                  <v-card-text>
+                    <v-simple-table style="max-width: 500px">
+                      <thead>
+                        <tr>
+                          <th class="text-left" style="width: 36px"></th>
+                          <th class="text-left" style="width: 350px">Topic</th>
+                          <th class="text-left" style="width: 36px">
+                            Location
+                          </th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(dataEntryBookmark, i) in dataEntryBookmarks"
+                          :key="i"
+                          @click="setVideoTime(dataEntryBookmark.videoTime)"
+                          class="pointer"
+                          :class="
+                            i === mostRecentBookmarkIndex
+                              ? 'font-weight-bold grey lighten-4'
+                              : ''
+                          "
+                        >
+                          <td>
+                            <v-icon
+                              v-if="i === mostRecentBookmarkIndex"
+                              color="primary"
+                              >mdi-play-circle</v-icon
+                            ><v-icon v-else color="grey lighten-1"
+                              >mdi-play-circle-outline</v-icon
+                            >
+                          </td>
+                          <td>
+                            {{ dataEntryBookmark.name }}
+                          </td>
+                          <td>
+                            {{ formattedVideoTimes("dataEntryBookmarks")[i] }}
+                          </td>
+                          <td class="text-right">
+                            <v-btn
+                              @click.stop="copyURL(dataEntryBookmark)"
+                              icon
+                              small
+                              depr
+                            >
+                              <v-icon color="grey lighten-1" size="18"
+                                >mdi-link</v-icon
+                              >
+                            </v-btn>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </v-simple-table>
+                  </v-card-text>
+                </div>
               </v-fade-transition>
             </v-card>
           </v-col></v-row
@@ -264,10 +329,10 @@ export default {
           dur: "12:00",
           desc: "Get to know the Garment Card interface, and how to use it for common MTM tasks.",
         },
-        // {
-        //   title: "Design and Measurement Entry",
-        //   desc: "Generate orders with minium effort and maximum accuracy.",
-        // },
+        {
+          title: "Design and Measurement Entry",
+          desc: "Generate orders with minium effort and maximum accuracy.",
+        },
         // {
         //   title: "Measurement Workflow",
         //   desc: "Explore different work flows and shortcuts when taking and updating customer measurements.  ",
@@ -285,47 +350,51 @@ export default {
       navBookmarks: [
         {
           name: "User Profile",
-          videoTime: 0.42,
+          videoTime: 0.38,
         },
         {
           name: "Home Screen",
-          videoTime: 1.5,
+          videoTime: 1.41,
         },
         {
           name: "Customer List",
-          videoTime: 2.48,
+          videoTime: 2.3,
         },
         {
-          name: "Oders List",
-          videoTime: 4.18,
+          name: "Order List",
+          videoTime: 3.46,
+        },
+        {
+          name: "Garment List",
+          videoTime: 4.35,
         },
         {
           name: "Calendar",
-          videoTime: 5.5,
+          videoTime: 5.11,
         },
         {
           name: "Information Hierarchy",
-          videoTime: 7.11,
+          videoTime: 6.21,
         },
         {
           name: "Customer Profile, Tags, Wardrobe",
-          videoTime: 10.01,
+          videoTime: 8.26,
         },
         {
-          name: "Order Screen",
-          videoTime: 12.0,
+          name: "Order Detail Screen",
+          videoTime: 10.2,
         },
         {
           name: "Adding Garments and Reorders",
-          videoTime: 14.05,
+          videoTime: 12.14,
         },
         {
           name: "Pinning Orders",
-          videoTime: 16.35,
+          videoTime: 14.52,
         },
         {
           name: "Navigation Shortcuts",
-          videoTime: 17.36,
+          videoTime: 15.42,
         },
       ],
       gcardBookmarks: [
@@ -364,6 +433,53 @@ export default {
         {
           name: "Garment Locking",
           videoTime: 10.37,
+        },
+      ],
+      dataEntryBookmarks: [
+        {
+          name: "Style Form Navigation",
+          videoTime: 1.2,
+        },
+        {
+          name: "Auto Select on Next",
+          videoTime: 2.22,
+        },
+        {
+          name: "Adding Fabrics",
+          videoTime: 2.58,
+        },
+        {
+          name: "Applying Templates",
+          videoTime: 3.32,
+        },
+        {
+          name: "Search",
+          videoTime: 4.3,
+        },
+        {
+          name: "Checking for Errors",
+          videoTime: 4.59,
+        },
+        {
+          name: "Saving",
+          videoTime: 5.48,
+        },
+        {
+          name: "Measurement Form Navigation",
+          videoTime: 6.12,
+        },
+
+        {
+          name: "Connected Measurements",
+          videoTime: 6.51,
+        },
+        {
+          name: "Customer Photos",
+          videoTime: 7.56,
+        },
+        {
+          name: "Try-on Sizes",
+          videoTime: 8.27,
         },
       ],
     };
@@ -428,6 +544,15 @@ export default {
           if (
             formattedTime >= this.gcardBookmarks[i].videoTime ||
             this.currentTime == this.gcardBookmarks[i].videoTime
+          ) {
+            mostRecentIndex = i;
+          }
+        }
+      } else if (this.selectedItem === 2) {
+        for (let i = 0; i < this.dataEntryBookmarks.length; i++) {
+          if (
+            formattedTime >= this.dataEntryBookmarks[i].videoTime ||
+            this.currentTime == this.dataEntryBookmarks[i].videoTime
           ) {
             mostRecentIndex = i;
           }

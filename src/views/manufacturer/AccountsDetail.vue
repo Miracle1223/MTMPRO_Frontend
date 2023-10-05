@@ -36,7 +36,11 @@
                 <v-list-item-content>
                   <!-- hover-div cursor-pointer -->
 
-                  <div v-if="!editPrefix" class="d-flex flex-row align-center">
+                  <div
+                    v-if="!editPrefix"
+                    class="d-flex flex-row align-center pointer"
+                    @click="editPrefix = !editPrefix"
+                  >
                     <div>{{ prefix }}</div>
                     <v-btn
                       icon
@@ -154,6 +158,7 @@
                     }"
                     class="inline-select"
                     hide-details
+                    placeholder="Please Select"
                   >
                   </v-select>
                 </v-list-item-content>
