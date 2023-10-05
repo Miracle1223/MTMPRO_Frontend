@@ -62,7 +62,7 @@
             :linearLoading="linearLoading"
             :templates="measurementTemplates"
             :isDisplayPostureField="isDisplayPostureField"
-            @linked-applied="openEMModal(curSel, 'master-set', true)"
+            @linked-applied="updateChildFields"
             ref="addMeasurementsModal"
           />
         </v-card-text>
@@ -848,6 +848,20 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    updateChildFields({ list, item }) {
+      this.childFields.forEach((gr) => {
+        gr.form.forEach((el) => {
+          const data = list.find((gtfs) => gtfs.id === el.gtfsId);
+          if (!data || el === item) {
+            return;
+          }
+          if (el.inputType === "NUMERIC") {
+            el.selected = data.value;
+          }
+        });
+      });
+      this.childFields = [...this.childFields];
     },
   },
 };
