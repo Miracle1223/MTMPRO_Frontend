@@ -992,10 +992,7 @@
                     :garmentId="garmentId"
                     :bAutoLink="bAutoLink"
                     :bAutoNext="bAutoNextMeasurement"
-                    @linked-applied="
-                      bDisableSetDefault = true;
-                      $emit('linked-applied', garment);
-                    "
+                    @linked-applied="handleLinkApplied"
                     :isMobile="isMobile"
                     :isIos="isIos"
                     :bTemplate="templateMode"
@@ -1199,11 +1196,11 @@ export default {
     item(index) {
       this.setCurrentComponent(index);
     },
-    garment() {
-      this.setDefault();
-    },
+    // garment() {
+    // },
     isOpen(isOpened) {
       if (isOpened) {
+        this.setDefault();
         this.preventDocScroll();
       } else {
         this.resetDocScroll();
@@ -2454,6 +2451,9 @@ export default {
         return v < min || max < v;
       }
       return false;
+    },
+    handleLinkApplied(data) {
+      this.$emit("linked-applied", data);
     },
   },
   filters,
