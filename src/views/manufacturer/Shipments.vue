@@ -14,7 +14,8 @@
           id="add-shipment"
           @click="$refs.addShipmentModal.open()"
         >
-          <v-icon dark left size="17">mdi-plus</v-icon>Add Shipment
+          <v-icon dark left size="19">mdi-package-variant-closed-plus</v-icon
+          >Create Shipment
         </v-btn>
         <v-text-field
           placeholder="Search Accounts"
@@ -39,17 +40,15 @@
           :headers="headers"
           :items-per-page="20"
           :loading="false"
-          no-data-text="There are currently no accounts."
+          no-data-text="There are no shipments yet. Create a shipment to see it displayed here."
           :search="search"
         >
-          <template v-slot:[`item.info`]="{ item }">
-            {{ item.carrier + " #" + item.trackingNumber }}
-          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn small elevation="1" class="float-right">
               Manage Shipment
             </v-btn>
           </template>
+          <template v-slot:[`item.trackStatus`]="{ item }"> Hiiii </template>
         </v-data-table>
       </v-card-text>
     </v-card>
@@ -74,8 +73,12 @@ export default {
     return {
       search: "",
       headers: [
+        { text: "Created", value: "store.name", sortable: true },
+        { text: "Created By", value: "store.name", sortable: true },
         { text: "Account", value: "store.name", sortable: true },
-        { text: "Info", value: "info", sortable: false },
+        { text: "Carrier", value: "carrier", sortable: false },
+        { text: "Tracking #", value: "trackingNumber", sortable: false },
+        { text: "Status", value: "trackStatus", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
       shipments: [],
@@ -95,8 +98,8 @@ export default {
         vm.shipments = resp.data;
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
+          // message: `${error.response.statusText}`,
+          // color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
