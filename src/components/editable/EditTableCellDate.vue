@@ -1,6 +1,6 @@
 <template>
   <div style="height: 100%" class="editCellWrapper" ref="updateDiv">
-    <div v-if="item[activeKeyName]" class="editCellActive">
+    <div class="editCellActive" :class="item[activeKeyName] ? '' : 'd-none'">
       <!-- textfield save on 1) icon click 2) enter key or 3) field blur -->
       <v-menu
         ref="dateMenu"
@@ -42,9 +42,9 @@
       </v-menu>
     </div>
     <div
-      v-else
-      @click="toggleEditInput"
       class="d-flex flex-row align-center editCellInactive"
+      @click="toggleEditInput"
+      :style="{ display: !item[activeKeyName] ? '' : 'none!important' }"
     >
       <div>{{ item[keyName] | normalDate1 }}</div>
       <v-icon size="15" class="ml-auto editPencilIcon" color="grey lighten-1">
