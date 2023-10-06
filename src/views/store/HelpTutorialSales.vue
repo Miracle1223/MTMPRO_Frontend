@@ -525,39 +525,36 @@ export default {
       const minutes = Math.floor(this.timeUpdateValue / 60);
       const seconds = Math.floor(this.timeUpdateValue % 60);
       const formattedTime = parseFloat(
-        //time that is emitted from player in decimal format
         `${minutes}.${seconds < 10 ? "0" : ""}${seconds}`
       );
 
+      let bookmarks = [];
+
+      switch (this.selectedItem) {
+        case 0:
+          bookmarks = this.navBookmarks;
+          break;
+        case 1:
+          bookmarks = this.gcardBookmarks;
+          break;
+        case 2:
+          bookmarks = this.dataEntryBookmarks;
+          break;
+        default:
+          break;
+      }
+
       let mostRecentIndex = -1;
-      if (this.selectedItem === 0) {
-        for (let i = 0; i < this.navBookmarks.length; i++) {
-          if (
-            formattedTime >= this.navBookmarks[i].videoTime ||
-            this.currentTime == this.navBookmarks[i].videoTime
-          ) {
-            mostRecentIndex = i;
-          }
-        }
-      } else if (this.selectedItem === 1) {
-        for (let i = 0; i < this.gcardBookmarks.length; i++) {
-          if (
-            formattedTime >= this.gcardBookmarks[i].videoTime ||
-            this.currentTime == this.gcardBookmarks[i].videoTime
-          ) {
-            mostRecentIndex = i;
-          }
-        }
-      } else if (this.selectedItem === 2) {
-        for (let i = 0; i < this.dataEntryBookmarks.length; i++) {
-          if (
-            formattedTime >= this.dataEntryBookmarks[i].videoTime ||
-            this.currentTime == this.dataEntryBookmarks[i].videoTime
-          ) {
-            mostRecentIndex = i;
-          }
+
+      for (let i = 0; i < bookmarks.length; i++) {
+        if (
+          formattedTime >= bookmarks[i].videoTime ||
+          this.currentTime === bookmarks[i].videoTime
+        ) {
+          mostRecentIndex = i;
         }
       }
+
       return mostRecentIndex;
     },
     formattedVideoTimes() {
