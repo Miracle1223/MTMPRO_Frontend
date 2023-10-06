@@ -366,11 +366,13 @@ export default {
           customerId: vm.ongoingCustomer.id,
           bAutoLink,
         };
-        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        const resp = await vm.$http.post("/linked-measurement/apply-to-empty", {
+          payload,
+        });
         if (vm._isDestroyed) {
-          vm.$listeners["linked-applied"]();
+          vm.$listeners["linked-applied"]({ list: resp.data, item: vm.item });
         } else {
-          vm.$emit("linked-applied");
+          vm.$emit("linked-applied", { list: resp.data, item: vm.item });
         }
         const obj = {
           message: "Connected measurement applied",

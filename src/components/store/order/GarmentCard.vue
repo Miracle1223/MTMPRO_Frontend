@@ -1249,7 +1249,7 @@
       :templates="measurementTemplates"
       :garmentId="garment.id"
       :isDisplayPostureField="isDisplayPostureField"
-      @linked-applied="openEMModal(garment, 'master-set', true)"
+      @linked-applied="updateChildFields"
       ref="addMeasurementsModal"
     />
     <!-- full screen dialog for Review And Lock -->
@@ -3338,6 +3338,20 @@ export default {
       }
       const fs = this.fabricSourcesForGarment[index + 1];
       return fs && fs.isStockFabric != item.isStockFabric;
+    },
+    updateChildFields({ list, item }) {
+      this.childFields.forEach((gr) => {
+        gr.form.forEach((el) => {
+          const data = list.find((gtfs) => gtfs.id === el.gtfsId);
+          if (!data || el === item) {
+            return;
+          }
+          if (el.inputType === "NUMERIC") {
+            el.selected = data.value;
+          }
+        });
+      });
+      this.childFields = [...this.childFields];
     },
   },
   filters,
