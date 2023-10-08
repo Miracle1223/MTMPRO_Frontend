@@ -42,7 +42,29 @@
           :loading="false"
           no-data-text="There are no shipments yet. Create a shipment to see it displayed here."
           :search="search"
+          @click:row="handleShowModal"
         >
+          <template v-slot:[`item.created`]="{ item }">
+            {{ item.created | twoformatyear1 }}
+          </template>
+          <template v-slot:[`item.createdBy`]="{ item }">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on }">
+                <v-avatar size="24" class="mr-2" v-on="on">
+                  <img
+                    alt="Avatar"
+                    :src="item.storeUserPicture"
+                    class="img-optimize"
+                  />
+                </v-avatar>
+                {{ item.storeUserFirstName }} {{ item.storeUserLastName }}
+              </template>
+              <span
+                >{{ item.storeUserFirstName }}
+                {{ item.storeUserLastName }}</span
+              >
+            </v-tooltip>
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn small elevation="1" class="float-right">
               Manage Shipment
@@ -60,6 +82,7 @@
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
 import AddShipmentModal from "@/components/manufacturer/shipping/AddShipmentModal.vue";
+import { filters } from "@/utils/filters";
 
 export default {
   components: {
@@ -69,12 +92,13 @@ export default {
   mounted() {
     this.fetchShipments();
   },
+  filters,
   data() {
     return {
       search: "",
       headers: [
-        { text: "Created", value: "store.name", sortable: true },
-        { text: "Created By", value: "store.name", sortable: true },
+        { text: "Created", value: "created", sortable: true },
+        { text: "Created By", value: "createdBy", sortable: true },
         { text: "Account", value: "store.name", sortable: true },
         { text: "Carrier", value: "carrier", sortable: false },
         { text: "Tracking #", value: "trackingNumber", sortable: false },
@@ -95,15 +119,23 @@ export default {
         const resp = await vm.$http.get(
           `/m/portals/shipment?portalId=${vm.portalId}`
         );
+        resp.data.forEach((item) => {
+          if (item.createdDate) {
+            item.created = new Date(item.createdDate);
+          } else {
+            item.created = null;
+          }
+        });
         vm.shipments = resp.data;
       } catch (error) {
         const obj = {
-          // message: `${error.response.statusText}`,
-          // color: "error",
+          message: `${error.response.statusText}`,
+          color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
     },
+    handleShowModal() {},
   },
 };
 </script>
