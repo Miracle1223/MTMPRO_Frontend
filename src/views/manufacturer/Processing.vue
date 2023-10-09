@@ -941,7 +941,7 @@ export default {
     ...mapGetters(["portalId", "ongoingCustomer"]),
     tableResponsiveHeight() {
       return this.$vuetify.breakpoint.mdAndUp && !this.lookupMode
-        ? "calc(100vh - 115px)"
+        ? "calc(100vh - 170px)"
         : "100%";
     },
     filteredGarments() {
