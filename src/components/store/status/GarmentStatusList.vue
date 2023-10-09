@@ -22,7 +22,7 @@
               {{
                 (status.name || "").toLowerCase() === "new"
                   ? "New"
-                  : status.name | status
+                  : $options.filters.status(status.name)
               }}
             </v-chip>
           </v-list-item-content>
