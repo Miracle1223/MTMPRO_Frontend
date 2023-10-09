@@ -24,9 +24,9 @@ export const manufacturerRoutes = [
     ]),
   },
   {
-    path: "/m/shipping",
-    name: "shipping",
-    component: () => import("../views/manufacturer/Shipping.vue"),
+    path: "/m/shipments",
+    name: "shipments",
+    component: () => import("../views/manufacturer/Shipments.vue"),
     beforeEnter: multiguard([
       authGuard,
       manufacturerAdminGuard,

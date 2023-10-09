@@ -20,6 +20,7 @@
               style="
                 border-top-right-radius: 8px !important;
                 border-bottom-right-radius: 8px !important;
+                overflow: hidden;
               "
             >
               <v-list class="py-0">
@@ -76,7 +77,7 @@
                           collection of informative videos which illustrate how
                           to navigate efficiently, reveal time-saving tricks,
                           and provide ideas on how to leverage the full power of
-                          the system in your daily process.
+                          MTMPRO in your daily process.
                         </p>
                         <p>
                           By watching, you'll accelerate your path to success,
@@ -227,9 +228,142 @@
                     </v-simple-table>
                   </v-card-text>
                 </div>
-                <v-card-text v-else-if="selectedItem === 2" key="3"
-                  >video 3
-                </v-card-text>
+                <div v-else-if="selectedItem === 2" key="3">
+                  <v-card-text>
+                    <VimeoPlayer
+                      class="mt-n4"
+                      :videoId="871611066"
+                      :options="{ autoplay: true }"
+                      ref="player"
+                      :currentTime="currentTime"
+                      @timeupdate="handleTimeUpdate"
+                      :playVid="startPlay"
+                    ></VimeoPlayer>
+                  </v-card-text>
+                  <v-card-text>
+                    <v-simple-table style="max-width: 500px">
+                      <thead>
+                        <tr>
+                          <th class="text-left" style="width: 36px"></th>
+                          <th class="text-left" style="width: 350px">Topic</th>
+                          <th class="text-left" style="width: 36px">
+                            Location
+                          </th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(dataEntryBookmark, i) in dataEntryBookmarks"
+                          :key="i"
+                          @click="setVideoTime(dataEntryBookmark.videoTime)"
+                          class="pointer"
+                          :class="
+                            i === mostRecentBookmarkIndex
+                              ? 'font-weight-bold grey lighten-4'
+                              : ''
+                          "
+                        >
+                          <td>
+                            <v-icon
+                              v-if="i === mostRecentBookmarkIndex"
+                              color="primary"
+                              >mdi-play-circle</v-icon
+                            ><v-icon v-else color="grey lighten-1"
+                              >mdi-play-circle-outline</v-icon
+                            >
+                          </td>
+                          <td>
+                            {{ dataEntryBookmark.name }}
+                          </td>
+                          <td>
+                            {{ formattedVideoTimes("dataEntryBookmarks")[i] }}
+                          </td>
+                          <td class="text-right">
+                            <v-btn
+                              @click.stop="copyURL(dataEntryBookmark)"
+                              icon
+                              small
+                              depr
+                            >
+                              <v-icon color="grey lighten-1" size="18"
+                                >mdi-link</v-icon
+                              >
+                            </v-btn>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </v-simple-table>
+                  </v-card-text>
+                </div>
+                <div v-else-if="selectedItem === 3" key="4">
+                  <v-card-text>
+                    <VimeoPlayer
+                      class="mt-n4"
+                      :videoId="871927133"
+                      :options="{ autoplay: true }"
+                      ref="player"
+                      :currentTime="currentTime"
+                      @timeupdate="handleTimeUpdate"
+                      :playVid="startPlay"
+                    ></VimeoPlayer>
+                  </v-card-text>
+                  <v-card-text>
+                    <v-simple-table style="max-width: 500px">
+                      <thead>
+                        <tr>
+                          <th class="text-left" style="width: 36px"></th>
+                          <th class="text-left" style="width: 350px">Topic</th>
+                          <th class="text-left" style="width: 36px">
+                            Location
+                          </th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(mFlowBookmark, i) in mFlowBookmarks"
+                          :key="i"
+                          @click="setVideoTime(mFlowBookmark.videoTime)"
+                          class="pointer"
+                          :class="
+                            i === mostRecentBookmarkIndex
+                              ? 'font-weight-bold grey lighten-4'
+                              : ''
+                          "
+                        >
+                          <td>
+                            <v-icon
+                              v-if="i === mostRecentBookmarkIndex"
+                              color="primary"
+                              >mdi-play-circle</v-icon
+                            ><v-icon v-else color="grey lighten-1"
+                              >mdi-play-circle-outline</v-icon
+                            >
+                          </td>
+                          <td>
+                            {{ mFlowBookmark.name }}
+                          </td>
+                          <td>
+                            {{ formattedVideoTimes("mFlowBookmarks")[i] }}
+                          </td>
+                          <td class="text-right">
+                            <v-btn
+                              @click.stop="copyURL(mFlowBookmark)"
+                              icon
+                              small
+                              depr
+                            >
+                              <v-icon color="grey lighten-1" size="18"
+                                >mdi-link</v-icon
+                              >
+                            </v-btn>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </v-simple-table>
+                  </v-card-text>
+                </div>
               </v-fade-transition>
             </v-card>
           </v-col></v-row
@@ -264,14 +398,14 @@ export default {
           dur: "12:00",
           desc: "Get to know the Garment Card interface, and how to use it for common MTM tasks.",
         },
-        // {
-        //   title: "Design and Measurement Entry",
-        //   desc: "Generate orders with minium effort and maximum accuracy.",
-        // },
-        // {
-        //   title: "Measurement Workflow",
-        //   desc: "Explore different work flows and shortcuts when taking and updating customer measurements.  ",
-        // },
+        {
+          title: "Design and Measurement Entry",
+          desc: "Generate orders with minium effort and maximum accuracy.",
+        },
+        {
+          title: "Measurement Workflow",
+          desc: "Explore various methods to capture and manage customer measurements.  ",
+        },
         // {
         //   title: "Processing Orders and Fabrics",
         //   desc: "Taking the next steps after your order is ready to submit.",
@@ -285,47 +419,51 @@ export default {
       navBookmarks: [
         {
           name: "User Profile",
-          videoTime: 0.42,
+          videoTime: 0.38,
         },
         {
           name: "Home Screen",
-          videoTime: 1.5,
+          videoTime: 1.41,
         },
         {
           name: "Customer List",
-          videoTime: 2.48,
+          videoTime: 2.3,
         },
         {
-          name: "Oders List",
-          videoTime: 4.18,
+          name: "Order List",
+          videoTime: 3.46,
+        },
+        {
+          name: "Garment List",
+          videoTime: 4.35,
         },
         {
           name: "Calendar",
-          videoTime: 5.5,
+          videoTime: 5.11,
         },
         {
           name: "Information Hierarchy",
-          videoTime: 7.11,
+          videoTime: 6.21,
         },
         {
           name: "Customer Profile, Tags, Wardrobe",
-          videoTime: 10.01,
+          videoTime: 8.26,
         },
         {
-          name: "Order Screen",
-          videoTime: 12.0,
+          name: "Order Detail Screen",
+          videoTime: 10.2,
         },
         {
           name: "Adding Garments and Reorders",
-          videoTime: 14.05,
+          videoTime: 12.14,
         },
         {
           name: "Pinning Orders",
-          videoTime: 16.35,
+          videoTime: 14.52,
         },
         {
           name: "Navigation Shortcuts",
-          videoTime: 17.36,
+          videoTime: 15.42,
         },
       ],
       gcardBookmarks: [
@@ -364,6 +502,71 @@ export default {
         {
           name: "Garment Locking",
           videoTime: 10.37,
+        },
+      ],
+      dataEntryBookmarks: [
+        {
+          name: "Style Form Navigation",
+          videoTime: 1.2,
+        },
+        {
+          name: "Auto Select on Next",
+          videoTime: 2.22,
+        },
+        {
+          name: "Adding Fabrics",
+          videoTime: 2.58,
+        },
+        {
+          name: "Applying Templates",
+          videoTime: 3.32,
+        },
+        {
+          name: "Search",
+          videoTime: 4.3,
+        },
+        {
+          name: "Checking for Errors",
+          videoTime: 4.59,
+        },
+        {
+          name: "Saving",
+          videoTime: 5.48,
+        },
+        {
+          name: "Measurement Form Navigation",
+          videoTime: 6.12,
+        },
+
+        {
+          name: "Connected Measurements",
+          videoTime: 6.51,
+        },
+        {
+          name: "Customer Photos",
+          videoTime: 7.56,
+        },
+        {
+          name: "Try-on Sizes",
+          videoTime: 8.27,
+        },
+      ],
+      mFlowBookmarks: [
+        {
+          name: "Combining Measurements on Suits",
+          videoTime: 0.27,
+        },
+        {
+          name: "Consultation then Measure",
+          videoTime: 0.55,
+        },
+        {
+          name: "Measure then Consult",
+          videoTime: 3.18,
+        },
+        {
+          name: "Editing from the Custom Profile",
+          videoTime: 4.59,
         },
       ],
     };
@@ -409,31 +612,51 @@ export default {
       const minutes = Math.floor(this.timeUpdateValue / 60);
       const seconds = Math.floor(this.timeUpdateValue % 60);
       const formattedTime = parseFloat(
-        //time that is emitted from player in decimal format
         `${minutes}.${seconds < 10 ? "0" : ""}${seconds}`
       );
 
-      let mostRecentIndex = -1;
-      if (this.selectedItem === 0) {
-        for (let i = 0; i < this.navBookmarks.length; i++) {
-          if (
-            formattedTime >= this.navBookmarks[i].videoTime ||
-            this.currentTime == this.navBookmarks[i].videoTime
-          ) {
-            mostRecentIndex = i;
-          }
-        }
-      } else if (this.selectedItem === 1) {
-        for (let i = 0; i < this.gcardBookmarks.length; i++) {
-          if (
-            formattedTime >= this.gcardBookmarks[i].videoTime ||
-            this.currentTime == this.gcardBookmarks[i].videoTime
-          ) {
-            mostRecentIndex = i;
-          }
+      if (!this.bookmarkIndices) {
+        // Initialize the bookmarkIndices object if not already done
+        this.bookmarkIndices = {};
+      }
+
+      if (!this.bookmarkIndices.hasOwnProperty(this.selectedItem)) {
+        // If the mostRecentIndex for the current selectedItem doesn't exist, initialize it
+        this.bookmarkIndices[this.selectedItem] = -1;
+      }
+
+      let bookmarks = [];
+
+      switch (this.selectedItem) {
+        case 0:
+          bookmarks = this.navBookmarks;
+          break;
+        case 1:
+          bookmarks = this.gcardBookmarks;
+          break;
+        case 2:
+          bookmarks = this.dataEntryBookmarks;
+          break;
+        case 3:
+          bookmarks = this.mFlowBookmarks;
+          break;
+        default:
+          break;
+      }
+
+      // Find the mostRecentIndex for the current array
+      this.bookmarkIndices[this.selectedItem] = -1;
+
+      for (let i = 0; i < bookmarks.length; i++) {
+        if (
+          formattedTime >= bookmarks[i].videoTime ||
+          this.currentTime === bookmarks[i].videoTime
+        ) {
+          this.bookmarkIndices[this.selectedItem] = i;
         }
       }
-      return mostRecentIndex;
+
+      return this.bookmarkIndices[this.selectedItem];
     },
     formattedVideoTimes() {
       return (arrayName) => {

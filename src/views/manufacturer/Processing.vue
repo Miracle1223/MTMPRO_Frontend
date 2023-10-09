@@ -719,7 +719,7 @@
         @lock-confirm="submitGarment"
       ></submit-prompt-modal> -->
     </v-container>
-    <AddShipmentModal ref="addShipmentModal" />
+    <AddShipmentModal ref="addShipmentModal" @created="fetchAllOrders" />
   </div>
 </template>
 
@@ -2235,7 +2235,9 @@ export default {
         isDownloadOnReceived: this.isDownloadOnReceived,
       });
       if (status.toLowerCase() === "received" && this.isDownloadOnReceived) {
-        this.downloadPdf(item, false);
+        setTimeout(() => {
+          this.downloadPdf(item, false);
+        }, 500);
       }
     },
     async updateGarmentMfrRef(item, mfrRef) {

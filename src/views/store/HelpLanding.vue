@@ -25,10 +25,14 @@
                   <div class="mt-4">
                     <v-btn
                       to="/tutorial-sales"
-                      outlined
-                      color="blue darken-2"
+                      color="blue darken-4"
                       dark
-                      ><v-icon left color="blue darken-2" size="20"
+                      elevation="0"
+                      ><v-icon
+                        left
+                        color="white"
+                        size="20"
+                        style="margin-top: 0px"
                         >mdi-play-circle-outline</v-icon
                       >Explore the Tutorial</v-btn
                     >
