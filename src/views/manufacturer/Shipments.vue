@@ -42,7 +42,7 @@
           :loading="false"
           no-data-text="There are no shipments yet. Create a shipment to see it displayed here."
           :search="search"
-          @click:row="handleShowModal"
+          @click:row="(item) => handleShowModal(item)"
         >
           <template v-slot:[`item.created`]="{ item }">
             {{ item.created | twoformatyear1 }}
@@ -75,6 +75,7 @@
       </v-card-text>
     </v-card>
     <AddShipmentModal ref="addShipmentModal" @created="fetchShipments" />
+    <ShipmentDetailModal ref="shipmentDetailModal" />
   </v-container>
 </template>
 
@@ -82,11 +83,13 @@
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
 import AddShipmentModal from "@/components/manufacturer/shipping/AddShipmentModal.vue";
+import ShipmentDetailModal from "@/components/manufacturer/shipping/ShipmentDetailModal.vue";
 import { filters } from "@/utils/filters";
 
 export default {
   components: {
     AddShipmentModal,
+    ShipmentDetailModal,
   },
   created() {},
   mounted() {
@@ -135,7 +138,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    handleShowModal() {},
+    handleShowModal(item) {
+      this.$refs.shipmentDetailModal.open(item);
+    },
   },
 };
 </script>

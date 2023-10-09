@@ -117,7 +117,7 @@
                 <v-row style="gap: 36px">
                   <!-- COL LEFT -->
                   <v-col>
-                    <v-card-title class="px-0 pb-8">
+                    <v-card-title class="px-0 pb-6">
                       <!-- <v-icon size="22" class="mr-2">mdi-layers-triple</v-icon
                       > -->
                       Available Garments
@@ -291,7 +291,7 @@
                         >{{ addedGarments.length }} garments</v-card-subtitle
                       > -->
                       <template v-if="addedGarments.length">
-                        <v-card-text class="pt-6" style="font-size: 1rem">
+                        <v-card-text class="pt-4" style="font-size: 1rem">
                           {{ addedGarments.length }} garments
                         </v-card-text>
                         <!-- Shipment Table -->
