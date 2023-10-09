@@ -5,20 +5,46 @@
     depressed
     @click="handleClickNextStatus"
     style="background: transparent"
+    :disabled="isButtonDisabled"
   >
     <div
       style="filter: contrast(1.25) brightness(0.7)"
-      :style="'color:' + statusColor"
+      :style="`color: ${statusColor}; ${
+        isButtonDisabled ? 'visibility: hidden;' : ''
+      }`"
     >
       {{ nextStatus }}
     </div>
     <v-icon
       right
       size="20"
-      :style="'color:' + statusColor + '!important'"
+      :style="`color: ${statusColor} !important; ${
+        isButtonDisabled ? 'visibility: hidden;' : ''
+      }`"
       style="filter: contrast(1.25) brightness(0.7)"
       >mdi-arrow-right-thin</v-icon
     >
+
+    <div
+      style="
+        width: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      "
+    >
+      <v-icon
+        v-if="isButtonDisabled"
+        size="18"
+        width="2"
+        indeterminate
+        style="filter: contrast(1.25) brightness(0.7); margin-top: 4px"
+        :style="`color: ${statusColor} !important`"
+        >mdi-check</v-icon
+      >
+    </div>
     <div
       :style="'background-color:' + statusColor"
       style="position: absolute; opacity: 0.12; inset: 0"
@@ -39,6 +65,7 @@ export default {
   data() {
     return {
       orderStatuses,
+      isButtonDisabled: false,
     };
   },
   computed: {
@@ -99,6 +126,7 @@ export default {
   },
   methods: {
     handleClickNextStatus() {
+      this.isButtonDisabled = true;
       this.$emit("update-status", this.item, this.nextStatus);
     },
   },
@@ -110,6 +138,9 @@ export default {
   overflow: hidden;
   .v-btn__content {
     position: initial;
+  }
+  &.v-btn--disabled .v-icon {
+    color: initial !important;
   }
 }
 </style>

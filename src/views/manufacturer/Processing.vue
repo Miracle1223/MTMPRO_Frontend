@@ -383,7 +383,22 @@
                 </div>
               </div>
             </template>
+            <template v-slot:[`item.status`]="{ item }">
+              <!-- Current Status Chip -->
+              <div class="d-flex align-center">
+                <v-chip
+                  class="px-2"
+                  dark
+                  small
+                  label
+                  :color="item.statuses.color"
+                >
+                  {{ item.statuses.name }}
+                </v-chip>
+              </div>
+            </template>
             <template v-slot:[`item.moveStatus`]="{ item }">
+              <!-- Move to Next Status Button -->
               <NextStatusButton
                 :item="item"
                 @update-status="updateGarmentStatus"
@@ -394,117 +409,6 @@
                 >mdi-timer</v-icon
               >
             </template>
-
-            <template v-slot:[`item.status`]="{ item }">
-              <div class="d-flex align-center">
-                <!-- Show button if status is new. Change status to "Received" onclick -->
-                <!-- <v-btn
-                  v-if="
-                    item.statuses &&
-                    (item.statuses.name || '').toLowerCase() === 'new'
-                  "
-                  small
-                  outlined
-                  color="success"
-                  @click="markReceived(item)"
-                >
-                  <v-icon left>mdi-check</v-icon>Mark Received
-                </v-btn> -->
-                <!-- Show chip with any other status (including Received) -->
-                <v-chip
-                  class="px-2"
-                  dark
-                  small
-                  label
-                  :color="item.statuses.color"
-                >
-                  {{ item.statuses.name }}
-                </v-chip>
-                <!--                   v-show="
-                    item.statuses &&
-                    (item.statuses.name || '').toLowerCase() !== 'new'
-                  " -->
-                <!-- <v-chip
-                  v-show="
-                    item.statuses &&
-                    (item.statuses.name || '').toLowerCase() !== 'new'
-                  "
-                  class="px-0 status-chip"
-                  dark
-                  small
-                  label
-                  :color="item.statuses.color"
-                >
-                  <v-menu
-                    offset-y
-                    eager
-                    transition="slide-y-transition"
-                    @input="(v) => handleMenuOpen(v, item.id)"
-                  >
-                    <template v-slot:activator="{ on: onMenu }">
-                      <div class="status-dropdown" v-on="onMenu">
-                        <v-icon color="white" size="15">mdi-menu-down</v-icon>
-                      </div></template
-                    >
-                    <v-card>
-                      <GarmentStatusList
-                        :ref="'garmentStatusList' + item.id"
-                        :garmentId="item.garmentId"
-                        :curGarmentStatus="item.status"
-                        :statuses="orderStatuses"
-                        :manuPortal="true"
-                        isManufacturer
-                        @fetch-data="fetchGarment(item.garmentId)"
-                        @prompt="
-                          garment = item;
-                          curGarmentStatusList =
-                            $refs['garmentStatusList' + item.id];
-                          curGarmentStatusList.selectUpdateStatus();
-                        " /></v-card
-                  ></v-menu>
-                  timeline menu
-                  <div
-                    class="status-button d-flex align-center"
-                    @click="
-                      $refs.garmentStatusTimeline.open(
-                        item.garmentId,
-                        item.submittedUser,
-                        item.createdBy,
-                        item.garmentType,
-                        item.fabric.fabricImage,
-                        item.garmentNumber,
-                        item.form &&
-                          item.form.manufacturer &&
-                          item.form.manufacturer.showName,
-                        item.garmentStatus
-                      )
-                    "
-                  >
-                    {{ item.statuses.name }}
-                    <div
-                      :style="'background:' + item.statuses.color"
-                      class="status-hover-icon pl-3 pr-2"
-                    >
-                      <v-icon dark size="16">mdi-clock-outline</v-icon>
-                    </div>
-                  </div>
-                </v-chip> -->
-              </div>
-            </template>
-            <!-- <template v-slot:[`item.createdBy`]="{ item }">
-              <v-tooltip bottom>
-                <template v-slot:activator="{ on }">
-                  <v-avatar size="24" v-on="on">
-                    <img
-                      alt="Avatar"
-                      :src="item.createdBy"
-                      class="img-optimize user"
-                    />
-                  </v-avatar>
-                </template>
-                <span>{{ item.createdByName }}</span>
-              </v-tooltip>
-            </template> -->
 
             <template v-slot:[`item.expectedBy`]="{ item }">
               {{ item.expectedBy | twoformatyear1 }}
@@ -1059,6 +963,14 @@ export default {
     },
   },
   methods: {
+    receiveWait(item) {
+      // Your logic to determine whether to show content based on isMouseDown
+      return item.isMouseDown;
+    },
+    handleMouseDown(item) {
+      // Set the boolean value for the specific item
+      this.$set(item, "isMouseDown", true);
+    },
     async fetchShipments() {
       const vm = this;
       try {
