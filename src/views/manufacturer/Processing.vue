@@ -1051,7 +1051,11 @@ export default {
       return filtered;
     },
     filteredHeaders() {
-      if (!this.selectedTab) {
+      if (
+        !this.selectedTab ||
+        this.selectedTab === "Production" ||
+        this.selectedTab === "Rush Production"
+      ) {
         return this.header.filter((el) => el.value !== "moveStatus");
       } else {
         return this.header.filter((el) => el.value !== "status");

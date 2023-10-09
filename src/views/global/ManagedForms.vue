@@ -32,6 +32,7 @@
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
+          ref="table"
           :headers="headers"
           :items="datafortable"
           :loading="false"
@@ -133,7 +134,7 @@
     <manage-template
       :manufacturer="manufacturer"
       :garmentType="garmentType"
-      @closed="$router.push('/managed-forms')"
+      @closed="handleClose"
       ref="mt"
     />
   </v-container>
@@ -168,6 +169,7 @@ export default {
       deleteForm: false,
       manufacturer: null,
       garmentType: null,
+      scrollTop: 0,
     };
   },
   computed: {
@@ -245,6 +247,7 @@ export default {
       }
     },
     manageDefaultTemplate(gt, item) {
+      this.scrollTop = window.document.documentElement.scrollTop;
       this.$router.push("/managed-forms/edit");
       this.garmentType = item.garmentName;
       this.manufacturer = item.manufacturer;
@@ -287,6 +290,12 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleClose() {
+      this.$router.push("/managed-forms");
+      this.$nextTick(() => {
+        window.document.documentElement.scrollTop = this.scrollTop;
+      });
     },
   },
 };
