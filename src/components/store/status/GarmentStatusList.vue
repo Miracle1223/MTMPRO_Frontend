@@ -4,7 +4,7 @@
     <template v-if="manuPortal">
       <v-list dense class="py-0">
         <v-list-item
-          v-for="(status, i) in statuses"
+          v-for="(status, i) in filteredStatuses"
           :key="i"
           @click="handleClickStatus(status)"
           class="px-0 py-0 status-list-item"
@@ -113,6 +113,11 @@ export default {
   mounted() {},
   computed: {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
+    filteredStatuses() {
+      return this.statuses.filter((el) => {
+        return el.name !== "Shipped";
+      });
+    },
     nextFiveStatuses() {
       const curStatus = (this.curGarmentStatus || "").toLowerCase();
       if (
