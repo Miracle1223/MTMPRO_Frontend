@@ -3346,7 +3346,10 @@ export default {
           if (!data || el === item) {
             return;
           }
-          if (el.inputType === "NUMERIC") {
+          if (
+            el.inputType === "NUMERIC" ||
+            el.inputType === "NUMERIC_ALLOWANCE"
+          ) {
             el.selected = data.value;
           }
         });
