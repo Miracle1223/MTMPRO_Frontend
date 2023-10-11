@@ -126,7 +126,16 @@
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
-            <v-list-item class="px-2" :to="'/help'" link>
+            <v-list-item
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId)
+              "
+              class="px-2"
+              :to="'/help'"
+              link
+            >
               <v-list-item-icon class="mr-1">
                 <v-icon size="17" color="grey">mdi-school</v-icon>
               </v-list-item-icon>
@@ -137,7 +146,10 @@
               v-if="
                 $auth.isStoreAdmin ||
                 $auth.isStoreOwner ||
-                ($auth.isGlobalAdmin && storeId)
+                ($auth.isGlobalAdmin && storeId) ||
+                $auth.isManufAdmin ||
+                $auth.isManufRep ||
+                ($auth.isGlobalAdmin && portalId)
               "
               link
               :to="
