@@ -1065,6 +1065,7 @@ export default {
           }
 
           const payload = {
+            replyEmail: this.companyMails ? this.companyMails.email : "--",
             location: window.location.origin,
             to: filteredOnlyEmails,
             carbonType: this.carbonType,
