@@ -267,7 +267,10 @@
                     <!-- Manufacturer Name -->
                     <v-card-text
                       class="pa-0 ml-4 manf-name"
-                      :style="
+                      v-if="cf.manufacturer"
+                      >{{ cf.manufacturer.showName }}</v-card-text
+                    >
+                    <!--                       :style="
                         $vuetify.breakpoint.smAndDown &&
                         cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
@@ -279,10 +282,7 @@
                         templates.length
                           ? 'width: 96px'
                           : ''
-                      "
-                      v-if="cf.manufacturer"
-                      >{{ cf.manufacturer.showName }}</v-card-text
-                    >
+                      " -->
 
                     <v-spacer></v-spacer>
 
@@ -369,7 +369,6 @@
                             :key="'template' + index1"
                             @click="selectedTemplate(template, index)"
                           >
-                            <!-- @click="selectedTemplate(template, index)" -->
                             <v-list-item-title>{{
                               template.name
                             }}</v-list-item-title>
@@ -383,7 +382,7 @@
                             <router-link
                               :to="'/settings?tab=measurement_template'"
                               target="_blank"
-                              class="hover-link"
+                              class="underlined"
                               >Click here to create a template</router-link
                             >
                             <v-icon size="16" color="grey" class="ml-1"
@@ -675,11 +674,10 @@
                                   v-if="cfsubitem.inputType == 'TRY_ON_SIZE'"
                                   class="mr-6"
                                 ></span
-                                >{{ cfsubitem.name }}
-                                <span
+                                >{{ cfsubitem.name
+                                }}<span
                                   v-if="cfsubitem.required"
                                   class="asterisk"
-                                  style="margin-left: -1px"
                                   >*</span
                                 >
                               </div>
@@ -824,71 +822,74 @@
         <v-col class="container-right col-md-7 custom-scroll white">
           <div v-if="selectedChildElement">
             <!--field card-->
-            <v-card
-              flat
-              class="pa-0"
-              :class="
-                $vuetify.breakpoint.xs
-                  ? 'ma-0 rounded-0'
-                  : $vuetify.breakpoint.sm
-                  ? 'mt-5 mx-5 pl-6'
-                  : 'mt-6 mx-10 pl-4'
-              "
-            >
-              <v-row>
-                <v-col
-                  cols="12"
-                  :class="
-                    isDisplaySearch(selectedChildElement)
-                      ? 'col-sm-7'
-                      : isGalleryItem
-                      ? 'col-sm-11'
-                      : 'col-sm-12'
-                  "
-                >
-                  <!-- title -->
-                  <v-card-title
-                    class="headline"
+            <v-fade-transition hide-on-leave>
+              <v-card
+                :key="selectedChildElement.name"
+                flat
+                class="pa-0"
+                :class="
+                  $vuetify.breakpoint.xs
+                    ? 'ma-0 rounded-0'
+                    : $vuetify.breakpoint.sm
+                    ? 'mt-5 mx-5 pl-8 pr-2'
+                    : 'mt-6 mx-10 pl-4'
+                "
+              >
+                <v-row>
+                  <!-- Child Header -->
+                  <v-col
+                    cols="12"
                     :class="
-                      $vuetify.breakpoint.xs ? 'pt-4 pb-1 px-5' : 'pb-0 px-2'
+                      isDisplaySearch(selectedChildElement)
+                        ? 'col-sm-7'
+                        : isGalleryItem
+                        ? 'col-sm-10'
+                        : 'col-sm-12'
                     "
                   >
-                    <v-fade-transition hide-on-leave>
+                    <!-- title -->
+                    <v-card-title
+                      class="headline"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-4 pb-1 px-5'
+                          : $vuetify.breakpoint.sm
+                          ? 'pa-0'
+                          : 'pb-0 pl-2 pr-0'
+                      "
+                    >
                       <div
                         class="text-capitalize"
                         :key="selectedChildElement.name"
                       >
                         {{ selectedChildElement.name }}
                       </div>
-                    </v-fade-transition>
-                  </v-card-title>
-                  <!-- manf code -->
-                  <v-fade-transition hide-on-leave>
+                    </v-card-title>
+                    <!-- manf code -->
+
                     <v-card-subtitle
+                      v-if="(garment && garment.showManuCode) || showManuCode"
                       :class="
                         $vuetify.breakpoint.xs
                           ? 'pt-2 pb-0 px-5'
                           : 'pt-4 pb-0 px-2'
                       "
                       class="manf-code"
-                      v-if="(garment && garment.showManuCode) || showManuCode"
                     >
                       <div style="margin-left: 3px">
                         {{ selectedChildElement.mfCode }}
                       </div>
-                    </v-card-subtitle></v-fade-transition
-                  >
-                </v-col>
+                    </v-card-subtitle>
+                  </v-col>
 
-                <!-- Search -->
-                <v-fade-transition hide-on-leave>
+                  <!-- Gallery and Search -->
                   <v-col
                     v-if="
                       isDisplaySearch(selectedChildElement) ||
                       (isGalleryItem && $vuetify.breakpoint.smAndUp)
                     "
                     cols="12"
-                    class="flex-row d-flex"
+                    class="flex-row d-flex pl-0"
                     :class="
                       isDisplaySearch(selectedChildElement) &&
                       $vuetify.breakpoint.xs
@@ -903,23 +904,38 @@
                         : isGalleryItem &&
                           !isDisplaySearch(selectedChildElement) &&
                           $vuetify.breakpoint.smAndUp
-                        ? 'col-sm-1'
+                        ? 'col-sm-2'
                         : ''
                     "
                   >
                     <v-card-text
-                      class="py-0 d-flex flex-row align-center"
-                      :class="$vuetify.breakpoint.xs ? 'px-5' : 'px-2'"
+                      class="py-0 d-flex flex-row align-end justify-end pb-2"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'px-5'
+                          : $vuetify.breakpoint.sm
+                          ? 'px-0'
+                          : 'px-3'
+                      "
                     >
                       <!-- Expand gallery button -->
                       <div
                         v-if="isGalleryItem && $vuetify.breakpoint.smAndUp"
-                        class="d-flex mt-3"
+                        class="d-flex"
                         :class="
-                          isDisplaySearch(selectedChildElement) ? 'mr-5' : ''
+                          isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndDown
+                            ? 'mr-2'
+                            : isDisplaySearch(selectedChildElement)
+                            ? 'mr-5'
+                            : ''
                         "
                       >
-                        <v-btn icon plain @click="openGallery()"
+                        <v-btn
+                          icon
+                          plain
+                          @click="openGallery()"
+                          style="margin-bottom: 2px"
                           ><v-icon size="32">mdi-overscan</v-icon></v-btn
                         >
                       </div>
@@ -930,10 +946,10 @@
                             ? 'pt-4 pb-0'
                             : $vuetify.breakpoint.smAndUp &&
                               selectedChildElement.mfCode != ''
-                            ? 'justify-end pb-3'
-                            : 'justify-end pb-0'
+                            ? 'justify-end'
+                            : 'justify-end'
                         "
-                        class="d-flex align-end h-100 w-100"
+                        class="d-flex align-end h-100"
                         v-if="isDisplaySearch(selectedChildElement)"
                       >
                         <v-text-field
@@ -945,19 +961,22 @@
                           "
                           outlined
                           :autofocus="!isIos && !isMobile"
-                          placeholder="Search Options"
+                          :placeholder="
+                            $vuetify.breakpoint.mdAndUp
+                              ? 'Search Options'
+                              : 'Search'
+                          "
                           v-model="search"
                           hide-details
                           class="search-options d-flex"
                           prepend-inner-icon="mdi-magnify"
                         ></v-text-field>
                       </div>
-                    </v-card-text> </v-col
-                ></v-fade-transition>
-              </v-row>
+                    </v-card-text>
+                  </v-col>
+                </v-row>
 
-              <!-- Hint -->
-              <v-fade-transition hide-on-leave>
+                <!-- Hint -->
                 <v-card-text
                   v-if="selectedChildElement.hint"
                   :class="
@@ -968,14 +987,18 @@
                   ><v-icon size="18" class="mr-2" style="margin-top: -2px"
                     >mdi-information-outline</v-icon
                   >{{ selectedChildElement.hint }}</v-card-text
-                ></v-fade-transition
-              >
-              <!-- Child Field -->
-              <v-card-text
-                v-if="!manuId || isLoadedManuInfo"
-                :class="$vuetify.breakpoint.xs ? 'px-6 pt-0' : 'ma-0 px-3 pt-3'"
-              >
-                <v-fade-transition leave-absolute>
+                >
+                <!-- Child Field -->
+                <v-card-text
+                  v-if="!manuId || isLoadedManuInfo"
+                  :class="
+                    $vuetify.breakpoint.xs
+                      ? 'px-6 pt-0'
+                      : $vuetify.breakpoint.sm
+                      ? 'px-0 pt-2'
+                      : 'px-3 pt-3'
+                  "
+                >
                   <component
                     v-if="showComponent"
                     ref="curComponent"
@@ -999,10 +1022,11 @@
                     :measurementUnit="measurementUnit(selectedChildElement)"
                     :heightUnit="heightUnit(selectedChildElement)"
                   />
-                </v-fade-transition>
-              </v-card-text>
-            </v-card>
+                </v-card-text>
+              </v-card>
+            </v-fade-transition>
           </div>
+
           <div v-else>Please select an item</div>
         </v-col>
 
