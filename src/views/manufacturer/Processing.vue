@@ -61,7 +61,10 @@
                 </template>
                 <v-card>
                   <v-list dense class="py-0">
-                    <v-list-item @click="updateStatus()">
+                    <v-list-item
+                      @click="updateStatus()"
+                      :disabled="selectedTab === 'Shipped'"
+                    >
                       <v-list-item-icon class="mr-2">
                         <v-icon size="16" color="grey darken-1"
                           >mdi-progress-clock</v-icon
@@ -458,7 +461,7 @@
                 @input="(v) => handleMenuOpen(v, item.id)"
               >
                 <template v-slot:activator="{ on: onMenu }">
-                  <v-btn icon v-on="onMenu">
+                  <v-btn icon v-on="onMenu" :disabled="isShippedGarment(item)">
                     <v-icon size="19">mdi-progress-clock</v-icon>
                   </v-btn></template
                 >
@@ -637,6 +640,7 @@ import {
   importantStatuses,
   orderStatuses,
   invalidStatus,
+  convertOrderStatus,
 } from "@/utils/statusUtils";
 import GarmentStatusTimelineForManufacturer from "@/components/manufacturer/status/GarmentStatusTimelineForManufacturer";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
@@ -1419,14 +1423,16 @@ export default {
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
       obj.status = item.statusWorkflow;
+      obj.garmentWorkflowStatusHistory = item.garmentWorkflowStatusHistory;
       let statusWorkflow = item.statusWorkflow.toUpperCase();
-      if (statusWorkflow == "SUBMITTED") {
-        obj.statuses = this.orderStatuses[0];
-      } else {
-        obj.statuses = this.orderStatuses.find(
-          (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
-        );
-      }
+      this.getLastGarmentOrderStatus(obj);
+      // if (statusWorkflow == "SUBMITTED") {
+      //   obj.statuses = this.orderStatuses[0];
+      // } else {
+      //   obj.statuses = this.orderStatuses.find(
+      //     (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+      //   );
+      // }
       if (!obj.statuses) {
         obj.statuses = { ...invalidStatus };
       }
@@ -2201,6 +2207,35 @@ export default {
         };
         this.$root.openSnackbar(errorObj);
       }
+    },
+    getLastGarmentOrderStatus(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      let status = null;
+      garmentWorkflowStatusHistory.sort((a, b) => b.id - a.id);
+      const lastStatus = garmentWorkflowStatusHistory.find((el) => {
+        return this.orderStatuses.some((item) => {
+          if (
+            convertOrderStatus(item.name).toUpperCase() ===
+            el.statusWorkflow.toUpperCase()
+          ) {
+            status = item;
+            return true;
+          }
+          return false;
+        });
+      });
+      if (status) {
+        garment.statuses = status;
+      } else {
+        garment.statuses = { ...invalidStatus };
+      }
+    },
+    isShippedGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      return garmentWorkflowStatusHistory.some(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
     },
   },
 };
