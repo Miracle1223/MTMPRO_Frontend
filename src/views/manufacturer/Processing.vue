@@ -2136,10 +2136,12 @@ export default {
     },
     getNumberOfGarments(status) {
       const count = this.garments.reduce((count, garment) => {
-        if (status.name !== "New") {
-          return count + Number(garment.status === status.name);
-        }
-        return count + Number(["Submitted", "New"].includes(garment.status));
+        return (
+          count +
+          Number(
+            garment.statuses.name.toLowerCase() === status.name.toLowerCase()
+          )
+        );
       }, 0);
       return count || 0;
     },
