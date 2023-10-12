@@ -10,6 +10,16 @@ const convertSpecialStatus = function (v) {
   return v;
 };
 
+const convertOrderStatus = function (v) {
+  switch (v) {
+    case "Shipped":
+      return "Shipped from mfr";
+    case "New":
+      return "Submitted";
+  }
+  return v;
+};
+
 const garmentStatuses = [
   { name: "New", color: "#d4d4d4", icon: "mdi-octagram" }, //cdcdcd
   {
@@ -219,4 +229,5 @@ export {
   invalidStatus,
   importantStatuses,
   convertSpecialStatus,
+  convertOrderStatus,
 };

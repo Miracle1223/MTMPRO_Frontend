@@ -1677,7 +1677,7 @@ export default {
       if (!this.garment.form || !this.garment.form.manufacturer) {
         return false;
       }
-      if ((this.garment.statusWorkflow || "").toLowerCase() === "shipped") {
+      if (this.isShippedGarment(this.garment)) {
         return false;
       }
       const manufacturer = this.garment.form.manufacturer;
@@ -3355,6 +3355,13 @@ export default {
         });
       });
       this.childFields = [...this.childFields];
+    },
+    isShippedGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      return garmentWorkflowStatusHistory.some(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
     },
   },
   filters,
