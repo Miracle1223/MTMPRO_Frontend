@@ -375,24 +375,35 @@
                     </v-list>
                   </v-sheet>
                   <v-sheet v-else class="py-1">
-                    <v-card-text v-if="!$auth.isStoreUser">
-                      There are no templates available for this garment.
-                      <div class="mt-2">
+                    <v-card-text>
+                      <div>
+                        <img
+                          src="/loading.png"
+                          style="height: 200px; width: auto"
+                        />
+                      </div>
+                      <v-card-title class="pa-0"
+                        >Design Garments Faster</v-card-title
+                      >
+                      <div>
+                        Create a style template in the settings to preload your
+                        most popular styles and apply them here.
+                      </div>
+                      <div class="mt-2 mb-2" v-if="!$auth.isStoreUser">
                         <router-link
                           :to="'/settings?tab=template'"
                           target="_blank"
-                          class="underlined"
+                          class="underline"
                           >Click here to create a template</router-link
                         >
                         <v-icon size="16" color="grey" class="ml-1"
                           >mdi-open-in-new</v-icon
                         >
                       </div>
-                    </v-card-text>
-                    <v-card-text v-else-if="$auth.isStoreUser">
-                      No template available. Please ask your Administrator to
-                      create a template to automatically fill options for this
-                      garment.
+                      <div v-else class="mt-2">
+                        Ask your administrator to add a style template to get
+                        started.
+                      </div>
                     </v-card-text>
                   </v-sheet>
                 </v-menu>
