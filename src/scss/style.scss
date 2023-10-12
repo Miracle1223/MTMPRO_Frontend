@@ -289,6 +289,10 @@ a.back-link {
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+.v-list-item.v-list-item--disabled {
+  opacity: .5;
+}
+
 // ELEMENTS
 
 //top swatch for fabric avatar display

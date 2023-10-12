@@ -166,7 +166,7 @@
                   <div class="d-flex flex-column">
                     <v-switch
                       v-model="isOnlyViewMyOrders"
-                      label="View only my orders"
+                      label="View only my accounts"
                       inset
                       dense
                       color="primary darken-1"
@@ -495,15 +495,14 @@
                 >
                 <v-card>
                   <v-list dense class="py-0">
-                    <v-list-item>
+                    <!-- <v-list-item>
                       <v-list-item-icon class="mr-3">
                         <v-icon size="19">mdi-list-box-outline</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title
                         >List all garments in order</v-list-item-title
                       >
-                    </v-list-item>
-
+                    </v-list-item> -->
                     <v-list-item
                       @click="
                         $refs.garmentStatusTimeline.open(
@@ -533,6 +532,7 @@
                         Download PDF (only customers)
                       </v-list-item-title>
                     </v-list-item>
+                    -->
                   </v-list>
                 </v-card>
               </v-menu>
