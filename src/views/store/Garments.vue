@@ -2223,6 +2223,7 @@ export default {
       obj.id = item.id;
       obj.order = item.order;
       obj.isExpired = item.isExpired;
+      obj.garmentWorkflowStatusHistory = item.garmentWorkflowStatusHistory;
 
       // Checking if `item.createdDate` exists
       if (item.createdDate) {
@@ -3045,14 +3046,14 @@ export default {
       );
     },
     isPortalSubmittedGarment(garment) {
-      if (!this.garment.form || !this.garment.form.manufacturer) {
+      if (!garment.form || !garment.form.manufacturer) {
         return false;
       }
-      if (this.isShippedGarment(this.garment)) {
+      if (this.isShippedGarment(garment)) {
         return false;
       }
-      const manufacturer = this.garment.form.manufacturer;
-      if (this.garment.submittedDate && manufacturer.portal) {
+      const manufacturer = garment.form.manufacturer;
+      if (garment.submittedDate && manufacturer.portal) {
         return true;
       }
       return false;
