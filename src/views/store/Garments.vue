@@ -2224,6 +2224,7 @@ export default {
       obj.id = item.id;
       obj.order = item.order;
       obj.isExpired = item.isExpired;
+      obj.garmentWorkflowStatusHistory = item.garmentWorkflowStatusHistory;
 
       // Checking if `item.createdDate` exists
       if (item.createdDate) {
