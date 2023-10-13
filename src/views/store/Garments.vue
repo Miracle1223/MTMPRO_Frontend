@@ -3038,15 +3038,22 @@ export default {
           this.$refs["garmentStatusList" + garmentId].reset();
       }
     },
+    isShippedGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      return garmentWorkflowStatusHistory.some(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
+    },
     isPortalSubmittedGarment(garment) {
-      if (!garment.form || !garment.form.manufacturer) {
+      if (!this.garment.form || !this.garment.form.manufacturer) {
         return false;
       }
-      if ((garment.status || "").toLowerCase() === "shipped") {
+      if (this.isShippedGarment(this.garment)) {
         return false;
       }
-      const manufacturer = garment.form.manufacturer;
-      if (garment.submittedDate && manufacturer.portal) {
+      const manufacturer = this.garment.form.manufacturer;
+      if (this.garment.submittedDate && manufacturer.portal) {
         return true;
       }
       return false;
