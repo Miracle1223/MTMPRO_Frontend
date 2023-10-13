@@ -18,7 +18,7 @@
           >Create Shipment
         </v-btn>
         <v-text-field
-          placeholder="Search Accounts"
+          placeholder="Search Shipments"
           v-model="search"
           hide-details
           dense
@@ -42,35 +42,36 @@
           :loading="false"
           no-data-text="There are no shipments yet. Create a shipment to see it displayed here."
           :search="search"
-          @click:row="(item) => handleShowModal(item)"
+          sort-by="created"
+          :sort-desc="true"
         >
           <template v-slot:[`item.created`]="{ item }">
             {{ item.created | twoformatyear1 }}
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on }">
-                <v-avatar size="24" class="mr-2" v-on="on">
-                  <img
-                    alt="Avatar"
-                    :src="item.storeUserPicture"
-                    class="img-optimize"
-                  />
-                </v-avatar>
-                {{ item.storeUserFirstName }} {{ item.storeUserLastName }}
-              </template>
-              <span
-                >{{ item.storeUserFirstName }}
-                {{ item.storeUserLastName }}</span
-              >
-            </v-tooltip>
+            <v-avatar size="24" class="mr-2" v-on="on">
+              <img
+                alt="Avatar"
+                :src="item.storeUserPicture"
+                class="img-optimize"
+              />
+            </v-avatar>
+            {{ item.storeUserFirstName }} {{ item.storeUserLastName }}
+          </template>
+          <template v-slot:[`item.tracking`]="{ item }">
+            {{ item.carrier }} {{ item.trackingNumber }}
           </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small elevation="1" class="float-right">
-              Manage Shipment
+            <v-btn
+              small
+              elevation="1"
+              class="float-right"
+              @click="handleShowModal(item)"
+            >
+              View Shipment
             </v-btn>
           </template>
-          <template v-slot:[`item.trackStatus`]="{ item }"> Hiiii </template>
+          <!-- <template v-slot:[`item.trackStatus`]="{ item }">Tracking Data</template> -->
         </v-data-table>
       </v-card-text>
     </v-card>
@@ -103,9 +104,9 @@ export default {
         { text: "Created", value: "created", sortable: true },
         { text: "Created By", value: "createdBy", sortable: true },
         { text: "Account", value: "store.name", sortable: true },
-        { text: "Carrier", value: "carrier", sortable: false },
-        { text: "Tracking #", value: "trackingNumber", sortable: false },
-        { text: "Status", value: "trackStatus", sortable: false },
+        { text: "Carrier", value: "tracking" },
+        { text: "Items", value: "noItems" },
+        // { text: "Status", value: "trackStatus", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
       shipments: [],
