@@ -1,7 +1,7 @@
 const convertSpecialStatus = function (v) {
   switch (v) {
     case "Shipped":
-      return "Shipped from mfr";
+      return "Shipped from Mfr";
     case "Received":
       return "Order Received";
     case "New":
@@ -13,7 +13,7 @@ const convertSpecialStatus = function (v) {
 const convertOrderStatus = function (v) {
   switch (v) {
     case "Shipped":
-      return "Shipped from mfr";
+      return "Shipped from Mfr";
     case "New":
       return "Submitted";
   }
