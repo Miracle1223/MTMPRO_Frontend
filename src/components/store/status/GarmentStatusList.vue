@@ -63,7 +63,7 @@
 <script lang="ts">
 import { mapGetters } from "vuex";
 import { filters } from "@/utils/filters";
-import { garmentStatuses } from "@/utils/statusUtils";
+import { garmentStatuses, convertOrderStatus } from "@/utils/statusUtils";
 
 export default {
   props: {
@@ -177,6 +177,9 @@ export default {
         status = this.status;
       }
       try {
+        const statusName = this.manuPortal
+          ? convertOrderStatus(status.name)
+          : status.name;
         const resp = await this.$http.post(
           "/garment/garmentworkflowhistory/last/" + this.garmentId,
           {
@@ -184,7 +187,7 @@ export default {
             createdBy: this.$auth.user.picture,
             submittedUser: this.$auth.user.sub,
             historyId: 0,
-            statusWorkflow: status.name,
+            statusWorkflow: statusName,
             isManufacturer: this.isManufacturer,
           }
         );

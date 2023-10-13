@@ -126,7 +126,16 @@
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
-            <v-list-item class="px-2" :to="'/help'" link>
+            <v-list-item
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId)
+              "
+              class="px-2"
+              :to="'/help'"
+              link
+            >
               <v-list-item-icon class="mr-1">
                 <v-icon size="17" color="grey">mdi-school</v-icon>
               </v-list-item-icon>
@@ -137,7 +146,10 @@
               v-if="
                 $auth.isStoreAdmin ||
                 $auth.isStoreOwner ||
-                ($auth.isGlobalAdmin && storeId)
+                ($auth.isGlobalAdmin && storeId) ||
+                $auth.isManufAdmin ||
+                $auth.isManufRep ||
+                ($auth.isGlobalAdmin && portalId)
               "
               link
               :to="
@@ -257,7 +269,7 @@
           <template v-slot:activator="{ on, attrs }">
             <div class="mr-5">
               <v-btn depressed v-bind="attrs" v-on="on">
-                <v-icon left size="20">mdi-plus</v-icon>New
+                <v-icon left size="17">mdi-plus</v-icon>New
               </v-btn>
             </div>
           </template>
@@ -313,7 +325,7 @@
                     size="18"
                     style="margin-top: 0.1em"
                     color="grey darken-4"
-                    >mdi-pin</v-icon
+                    >mdi-star</v-icon
                   >
                   <v-scale-transition :appear="false"
                     ><div
@@ -325,7 +337,7 @@
                   >
                 </v-btn></template
               >
-              <span>Pinned Orders</span>
+              <span>Favorites</span>
             </v-tooltip>
           </template>
           <PinnedOrders ref="pinnedOrdersRef" @close="showPinMenu = false" />

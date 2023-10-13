@@ -1,9 +1,8 @@
 <template>
   <v-card
     :id="garment.id"
-    class="mx-auto mx-2 hover-card-outline"
+    class="mx-auto mx-2 hover-card-outline garment-card"
     style="margin: -1px -1px !important"
-    elevation="2"
   >
     <v-img
       height="72px"
@@ -15,6 +14,7 @@
       @mouseleave="hoverFabric = false"
       v-if="!garment.fabric_source2"
     >
+      <div class="gradient-layer"></div>
       <!-- Drag Handle -->
       <span class="handle"
         ><v-icon size="24" dark class="pl-2 pt-2">mdi-drag</v-icon></span
@@ -1677,7 +1677,7 @@ export default {
       if (!this.garment.form || !this.garment.form.manufacturer) {
         return false;
       }
-      if ((this.garment.statusWorkflow || "").toLowerCase() === "shipped") {
+      if (this.isShippedGarment(this.garment)) {
         return false;
       }
       const manufacturer = this.garment.form.manufacturer;
@@ -3346,12 +3346,22 @@ export default {
           if (!data || el === item) {
             return;
           }
-          if (el.inputType === "NUMERIC") {
+          if (
+            el.inputType === "NUMERIC" ||
+            el.inputType === "NUMERIC_ALLOWANCE"
+          ) {
             el.selected = data.value;
           }
         });
       });
       this.childFields = [...this.childFields];
+    },
+    isShippedGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      return garmentWorkflowStatusHistory.some(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
     },
   },
   filters,
@@ -3386,7 +3396,10 @@ export default {
 }
 .v-card::v-deep {
   transition: 0.1s outline ease;
-  outline: thin solid transparent;
+  outline: thin solid rgba(0, 0, 0, 0.058);
+  box-shadow:
+    rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
+    rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
 
   &.hover-card:hover {
     outline: thin solid rgba(0, 0, 0, 0.3);
@@ -3399,6 +3412,18 @@ export default {
 .fabric-gradient {
   position: absolute;
   bottom: 0;
+}
+::v-deep > .gradient-layer {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.03) 0%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  z-index: 1;
 }
 #updateGarmentInfo:focus,
 #updateFabricInfo:focus {

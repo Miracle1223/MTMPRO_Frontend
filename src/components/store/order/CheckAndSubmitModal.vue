@@ -981,6 +981,9 @@ export default {
           obj["manufacturerID"] = el.manufacturer.id
             ? el.manufacturer.id
             : "--";
+          obj["manufacturerName"] = el.manufacturer.name
+            ? el.manufacturer.name
+            : "--";
           // send only unlocked garment to lock
           if (el.garmentStatus !== "locked") {
             lockGarmentIds.push(obj.garmentId);
@@ -1050,6 +1053,7 @@ export default {
           else this.carbonType = "cc";
 
           let hasMeasurements = false;
+          let manufacturerName = "";
           if (filteredGarments.length) {
             const garmentId =
               filteredGarments[filteredGarments.length - 1].garmentId;
@@ -1057,9 +1061,11 @@ export default {
               `garment/check-image-pdf-data/${this.storeId}/${garmentId}`
             );
             hasMeasurements = resp1.data;
+            manufacturerName = filteredGarments[0].manufacturerName;
           }
 
           const payload = {
+            replyEmail: this.companyMails ? this.companyMails.email : "--",
             location: window.location.origin,
             to: filteredOnlyEmails,
             carbonType: this.carbonType,
@@ -1070,6 +1076,8 @@ export default {
             date: filters.filteredDate(currentDate),
             garments: filteredGarments, //,
             hasMeasurements,
+            manufacturerName,
+            isPortalManufacturer,
             clothier:
               this.$auth.user["https://api.mtmpro.com/firstName"] +
               " " +
@@ -1082,13 +1090,11 @@ export default {
             Authorization: "Bearer " + this.$auth.accessToken,
           };
           try {
-            if (!isPortalManufacturer) {
-              await this.$http.post(
-                `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
-                payload,
-                { headers: headers }
-              );
-            }
+            await this.$http.post(
+              `${process.env.VUE_APP_PDF_GEN_BASE_URL}/email-garment-orders`,
+              payload,
+              { headers: headers }
+            );
             this.updateGarmentStatus(garments);
           } catch (error) {
             const obj = {
