@@ -426,7 +426,7 @@
     <div style="position: sticky; top: 0; z-index: 2" class="white">
       <v-container class="py-0">
         <v-card flat>
-          <v-card-text>
+          <v-card-text style="padding-bottom: 18px">
             <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
               <!-- Add Garments -->
               <v-btn
