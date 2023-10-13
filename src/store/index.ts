@@ -207,7 +207,7 @@ export default new Vuex.Store({
         return resp;
       } catch (error) {
         const obj = {
-          message: "Pinned Orders not found",
+          message: "Favorites not found",
           color: "error",
         };
         commit("snackbar/showMessage", obj, { root: true });
