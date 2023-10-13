@@ -57,7 +57,7 @@
             </v-list-item-content>
             <v-list-item-action style="max-width: max-content" class="ml-0"
               ><v-btn icon text small @click.stop="unpinOrder(pinnedOrder)"
-                ><v-icon size="17">mdi-pin-off</v-icon></v-btn
+                ><v-icon size="17">mdi-star-off</v-icon></v-btn
               ></v-list-item-action
             >
           </v-list-item>
@@ -68,9 +68,9 @@
           <img src="/pin2.png" style="width: 80px; height: auto" />
         </div>
         <div class="mt-2">
-          No pinned orders.
+          No favorites added yet.<br />
           <router-link to="/help/53" class="underline"
-            >Learn more about pins</router-link
+            >Learn more about favorites</router-link
           >
         </div>
       </v-card-text>

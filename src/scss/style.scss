@@ -124,6 +124,10 @@ html {
   line-height: 1.2rem !important;
 }
 
+.elevation-half {
+  box-shadow: rgba(33, 35, 38, 0.8) 0px 5px 4px -6px !important; // rgba(33, 35, 38, .6) 0px 5px 3px -5px
+}
+
 //container for table and text area links
 
 //HOVER LINK CLASS FOR EXCEPTIONS
@@ -288,6 +292,18 @@ a.back-link {
 .list-item-border-bottom {
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
+
+// List Table
+.v-list.list-table {
+  .v-list-item {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    padding-left: 0;
+    padding-right: 0;
+    height: 38px;
+    min-height: 38px;
+  }
+}
+
 
 // .v-list-item.v-list-item--disabled.item-opacity {
 //   opacity: .5;
@@ -837,9 +853,9 @@ nav.v-navigation-drawer {
   // }
 }
 
-.v-chip.v-size--small.v-chip--label {
-  border-radius: 4px !important;
-}
+// .v-chip.v-size--small.v-chip--label {
+//   border-radius: 4px !important;
+// }
 
 //chips for autocomplete in search bar
 .v-autocomplete.search-tags .v-chip {
@@ -1506,7 +1522,7 @@ tr {
 
 //light button hover darken
 .theme--light.v-btn:hover::before {
-  opacity: 0.03; //.04
+  opacity: 0.03 !important; //.04
 }
 
 //icon hover
