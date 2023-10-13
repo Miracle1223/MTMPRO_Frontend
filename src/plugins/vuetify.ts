@@ -29,13 +29,14 @@ export default new Vuetify({
         background: "#f9f9f9",
         anchor: "#455e90", //link color #56688c
         accent: "#333333", //#44607c
-        primary: "#85837e", //94928f //7b7976 //84827F
+        primary: "#7f7d78", //85837e
         secondary: "#292929", //dark headers
         error: "#8e2e30",
         info: "#000000",
         success: "#458a77", //60a58b //3cae7f
         warning: "#9b3234", //a59a7c
         upgrade: "#4b9ed6",
+        favorite: "#d4c696",
       },
       dark: {},
     },

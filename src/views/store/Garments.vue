@@ -141,7 +141,7 @@
                 <v-btn
                   v-on="onMenu"
                   elevation="1"
-                  class="ml-10"
+                  class="ml-12"
                   @click="showFilters = !showFilters"
                 >
                   <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
@@ -186,9 +186,6 @@
 
                 <div class="d-flex flex-row">
                   <div style="width: 260px">
-                    <!-- <v-card-subtitle class="px-5 pb-0 caps"
-                      >More
-                    </v-card-subtitle> -->
                     <v-card-text class="px-8 pt-2">
                       <div>
                         <!-- Created Date -->
@@ -571,15 +568,11 @@
             <saved-filters
               @apply-filter="applyFilter"
               @empty="initOptions"
-              class="ml-10"
+              class="ml-3"
             />
 
             <!-- Saved Filters -->
-            <garment-columns
-              ref="garmentColumns"
-              :cols="filteredShowColumns"
-              class="ml-10"
-            />
+            <garment-columns ref="garmentColumns" :cols="filteredShowColumns" />
           </div>
         </v-card-text>
         <!-- <v-card-text class="pt-0 pb-3 d-flex flex-wrap" style="gap: 8px">
@@ -3091,7 +3084,7 @@ export default {
 }
 
 .v-chip.status-chip::v-deep {
-  border-radius: 6px !important;
+  // border-radius: 6px !important;
   height: 26px;
   box-shadow:
     rgba(0, 0, 0, 0.12) 0px 1px 3px,

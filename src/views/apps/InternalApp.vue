@@ -269,7 +269,7 @@
           <template v-slot:activator="{ on, attrs }">
             <div class="mr-5">
               <v-btn depressed v-bind="attrs" v-on="on">
-                <v-icon left size="20">mdi-plus</v-icon>New
+                <v-icon left size="17">mdi-plus</v-icon>New
               </v-btn>
             </div>
           </template>
@@ -325,7 +325,7 @@
                     size="18"
                     style="margin-top: 0.1em"
                     color="grey darken-4"
-                    >mdi-pin</v-icon
+                    >mdi-star</v-icon
                   >
                   <v-scale-transition :appear="false"
                     ><div
@@ -337,7 +337,7 @@
                   >
                 </v-btn></template
               >
-              <span>Pinned Orders</span>
+              <span>Favorites</span>
             </v-tooltip>
           </template>
           <PinnedOrders ref="pinnedOrdersRef" @close="showPinMenu = false" />
