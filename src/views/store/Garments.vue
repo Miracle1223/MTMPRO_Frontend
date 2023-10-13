@@ -916,8 +916,8 @@
                     )
                   "
                 >
-                  <div class="status-factory" @click.stop>
-                    <v-icon color="white" size="13">mdi-factory</v-icon>
+                  <div class="status-factory">
+                    <v-icon color="white" size="14">mdi-factory</v-icon>
                   </div>
                   <div class="status-button d-flex align-center">
                     <span>
@@ -3090,9 +3090,12 @@ export default {
   font-weight: 400;
 }
 
-.status-chip::v-deep {
-  border-radius: 5px;
+.v-chip.status-chip::v-deep {
+  border-radius: 6px !important;
   height: 26px;
+  box-shadow:
+    rgba(0, 0, 0, 0.12) 0px 1px 3px,
+    rgba(0, 0, 0, 0.24) 0px 1px 2px;
 
   .status-dropdown {
     height: -webkit-fill-available;
@@ -3112,8 +3115,8 @@ export default {
   }
   .status-factory {
     height: -webkit-fill-available;
-    padding: 0 4px 0 5px;
-    background: rgba(255, 255, 255, 0.2);
+    padding: 0px 2px 0 8px;
+    // background: rgba(255, 255, 255, 0.2);
     cursor: default !important;
     -webkit-box-align: center !important;
     -ms-flex-align: center !important;
@@ -3125,9 +3128,9 @@ export default {
   .status-button {
     position: relative;
     height: -webkit-fill-available;
-    padding: 1px 8px 0 8px;
+    padding: 1px 10px 0 8px;
     cursor: pointer;
-    min-width: 127px;
+    // min-width: 127px;
 
     .status-hover-icon {
       display: none;
