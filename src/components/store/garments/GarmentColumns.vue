@@ -20,7 +20,7 @@
           v-for="(item, i) in filteredColumns"
           dense
           :key="item.id"
-          class="px-1 py-2 filter-item"
+          class="px-2 py-2 filter-item"
           :class="!i ? 'mt-1' : ''"
           style="cursor:"
           @click="item.show = !item.show"
@@ -43,7 +43,7 @@
         </v-list-item>
       </v-list>
       <div class="pa-2">
-        <v-btn small block depressed color="primary" @click="saveSetting">
+        <v-btn block depressed color="primary" @click="saveSetting">
           Save Settings
         </v-btn>
       </div>
@@ -106,6 +106,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-list.v-list--dense::v-deep .v-list-item {
+  min-height: 30px;
+  height: 30px;
+}
 .filter-item {
   min-height: 30px;
   height: 30px;

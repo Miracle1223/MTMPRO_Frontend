@@ -141,7 +141,7 @@
                 <v-btn
                   v-on="onMenu"
                   elevation="1"
-                  class="ml-10"
+                  class="ml-12"
                   @click="showFilters = !showFilters"
                 >
                   <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
@@ -186,9 +186,6 @@
 
                 <div class="d-flex flex-row">
                   <div style="width: 260px">
-                    <!-- <v-card-subtitle class="px-5 pb-0 caps"
-                      >More
-                    </v-card-subtitle> -->
                     <v-card-text class="px-8 pt-2">
                       <div>
                         <!-- Created Date -->
@@ -571,15 +568,11 @@
             <saved-filters
               @apply-filter="applyFilter"
               @empty="initOptions"
-              class="ml-10"
+              class="ml-3"
             />
 
             <!-- Saved Filters -->
-            <garment-columns
-              ref="garmentColumns"
-              :cols="filteredShowColumns"
-              class="ml-10"
-            />
+            <garment-columns ref="garmentColumns" :cols="filteredShowColumns" />
           </div>
         </v-card-text>
         <!-- <v-card-text class="pt-0 pb-3 d-flex flex-wrap" style="gap: 8px">
@@ -916,8 +909,8 @@
                     )
                   "
                 >
-                  <div class="status-factory" @click.stop>
-                    <v-icon color="white" size="13">mdi-factory</v-icon>
+                  <div class="status-factory">
+                    <v-icon color="white" size="14">mdi-factory</v-icon>
                   </div>
                   <div class="status-button d-flex align-center">
                     <span>
@@ -2231,6 +2224,7 @@ export default {
       obj.id = item.id;
       obj.order = item.order;
       obj.isExpired = item.isExpired;
+      obj.garmentWorkflowStatusHistory = item.garmentWorkflowStatusHistory;
 
       // Checking if `item.createdDate` exists
       if (item.createdDate) {
@@ -3045,11 +3039,18 @@ export default {
           this.$refs["garmentStatusList" + garmentId].reset();
       }
     },
+    isShippedGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      return garmentWorkflowStatusHistory.some(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
+    },
     isPortalSubmittedGarment(garment) {
       if (!garment.form || !garment.form.manufacturer) {
         return false;
       }
-      if ((garment.status || "").toLowerCase() === "shipped") {
+      if (this.isShippedGarment(garment)) {
         return false;
       }
       const manufacturer = garment.form.manufacturer;
@@ -3090,9 +3091,12 @@ export default {
   font-weight: 400;
 }
 
-.status-chip::v-deep {
-  border-radius: 5px;
+.v-chip.status-chip::v-deep {
+  // border-radius: 6px !important;
   height: 26px;
+  box-shadow:
+    rgba(0, 0, 0, 0.12) 0px 1px 3px,
+    rgba(0, 0, 0, 0.24) 0px 1px 2px;
 
   .status-dropdown {
     height: -webkit-fill-available;
@@ -3112,8 +3116,8 @@ export default {
   }
   .status-factory {
     height: -webkit-fill-available;
-    padding: 0 4px 0 5px;
-    background: rgba(255, 255, 255, 0.2);
+    padding: 0px 2px 0 8px;
+    // background: rgba(255, 255, 255, 0.2);
     cursor: default !important;
     -webkit-box-align: center !important;
     -ms-flex-align: center !important;
@@ -3125,9 +3129,9 @@ export default {
   .status-button {
     position: relative;
     height: -webkit-fill-available;
-    padding: 1px 8px 0 8px;
+    padding: 1px 10px 0 8px;
     cursor: pointer;
-    min-width: 127px;
+    // min-width: 127px;
 
     .status-hover-icon {
       display: none;
