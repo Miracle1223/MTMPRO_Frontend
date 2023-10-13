@@ -997,64 +997,75 @@
     </v-card-text>
     <!-- Status Chip -->
     <v-card-text style="padding-top: 12px; padding-bottom: 12px">
-      <template v-if="!isPortalSubmittedGarment">
+      <v-chip
+        v-if="!isPortalSubmittedGarment"
+        class="px-0 status-chip"
+        dark
+        small
+        label
+        :color="getStatus(garment.statusWorkflow).color"
+      >
         <v-menu
           offset-y
+          easger
+          content-class="elevation-2"
           transition="slide-y-transition"
           @input="handleMenuOpen"
-        >
-          <template v-slot:activator="{ on: onMenu }">
-            <v-chip
-              class="px-0"
-              dark
-              small
-              label
-              :color="getStatus(garment.statusWorkflow).color"
+          ><template v-slot:activator="{ on: onMenu }">
+            <div class="status-dropdown" v-on="onMenu">
+              <v-icon color="white" size="15">mdi-menu-down</v-icon>
+            </div>
+            <!-- timeline menu -->
+            <div
+              class="status-button d-flex align-center"
+              @click="openGarmentStatusTimeline"
             >
-              <div class="status-dropdown" v-on="onMenu">
-                <v-icon color="white" size="15">mdi-menu-down</v-icon>
-              </div>
+              {{ getStatus(garment.statusWorkflow).name | status }}
               <div
-                class="status-button d-flex align-center"
-                @click="openGarmentStatusTimeline"
+                :style="'background:' + getStatus(garment.statusWorkflow).color"
+                class="status-hover-icon pl-3 pr-2"
               >
-                {{ getStatus(garment.statusWorkflow).name | status }}
+                <v-icon dark size="17">mdi-history</v-icon>
               </div>
-            </v-chip>
+            </div>
           </template>
-          <v-card>
-            <GarmentStatusList
-              ref="garmentStatusList"
-              :garmentId="garment.id"
-              :curGarmentStatus="garment.statusWorkflow"
-              :statuses="statuses"
-              @fetch-data="fetchData"
-              @prompt="
-                garment.garmentStatus !== 'locked'
-                  ? $refs.submitPromptModal.open()
-                  : $refs.garmentStatusList.selectUpdateStatus()
-              "
-            />
-          </v-card>
-        </v-menu>
-      </template>
-      <template v-else>
-        <v-chip
-          class="px-0"
-          dark
-          small
-          label
-          :color="getStatus(garment.statusWorkflow).color"
-          @click="openGarmentStatusTimeline"
-        >
+
+          <GarmentStatusList
+            ref="garmentStatusList"
+            :garmentId="garment.id"
+            :curGarmentStatus="garment.statusWorkflow"
+            :statuses="statuses"
+            @fetch-data="fetchData"
+            @prompt="
+              garment.garmentStatus !== 'locked'
+                ? $refs.submitPromptModal.open()
+                : $refs.garmentStatusList.selectUpdateStatus()
+            "
+          /> </v-menu
+      ></v-chip>
+
+      <v-chip
+        v-else
+        class="px-0 status-chip"
+        dark
+        small
+        label
+        :color="getStatus(garment.statusWorkflow).color"
+        @click="openGarmentStatusTimeline"
+      >
+        <div class="status-factory">
+          <v-icon color="white" size="14">mdi-factory</v-icon>
           <div class="status-button d-flex align-center">
-            <v-icon color="white" size="15">mdi-factory</v-icon>
-            <span
-              >&nbsp;{{ getStatus(garment.statusWorkflow).name | status }}</span
+            <span> {{ getStatus(garment.statusWorkflow).name | status }}</span>
+            <div
+              :style="'background:' + getStatus(garment.statusWorkflow).color"
+              class="status-hover-icon pl-3 pr-2"
             >
+              <v-icon dark size="17">mdi-history</v-icon>
+            </div>
           </div>
-        </v-chip>
-      </template>
+        </div></v-chip
+      >
 
       <!-- Rush Status -->
       <v-chip

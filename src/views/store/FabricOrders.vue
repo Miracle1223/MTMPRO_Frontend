@@ -91,9 +91,8 @@
       >
         <v-btn
           color="primary"
-          depressed
           @click="$refs.orderOneOffModal.open()"
-          class="mr-6"
+          class="mr-6 elevation-half"
           ><v-icon size="16" left>mdi-plus</v-icon>Order Fabric</v-btn
         >
         <v-text-field

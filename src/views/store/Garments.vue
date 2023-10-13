@@ -33,8 +33,7 @@
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
-                  depressed
-                  color="primary"
+                  color="primary elevation-half"
                   :disabled="!selectedGarments.length"
                 >
                   <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
@@ -3091,89 +3090,18 @@ export default {
   font-weight: 400;
 }
 
-.v-chip.status-chip::v-deep {
-  // border-radius: 6px !important;
-  height: 26px;
-  box-shadow:
-    rgba(0, 0, 0, 0.12) 0px 1px 3px,
-    rgba(0, 0, 0, 0.24) 0px 1px 2px;
-
-  .status-dropdown {
-    height: -webkit-fill-available;
-    padding: 0 4px 0 5px;
-    background: rgba(255, 255, 255, 0.2);
-    cursor: pointer;
-    -webkit-box-align: center !important;
-    -ms-flex-align: center !important;
-    align-items: center !important;
-    display: -webkit-box !important;
-    display: -ms-flexbox !important;
-    display: flex !important;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.3);
-    }
-  }
-  .status-factory {
-    height: -webkit-fill-available;
-    padding: 0px 2px 0 8px;
-    // background: rgba(255, 255, 255, 0.2);
-    cursor: default !important;
-    -webkit-box-align: center !important;
-    -ms-flex-align: center !important;
-    align-items: center !important;
-    display: -webkit-box !important;
-    display: -ms-flexbox !important;
-    display: flex !important;
-  }
-  .status-button {
-    position: relative;
-    height: -webkit-fill-available;
-    padding: 1px 10px 0 8px;
-    cursor: pointer;
-    // min-width: 127px;
-
-    .status-hover-icon {
-      display: none;
-      position: absolute;
-      right: 0;
-      height: -webkit-fill-available;
-      -webkit-box-align: center !important;
-      -ms-flex-align: center !important;
-      align-items: center !important;
-
-      &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(255, 255, 255, 0.2);
-      }
-    }
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.15);
-
-      .status-hover-icon {
-        display: -webkit-box !important;
-        display: -ms-flexbox !important;
-        display: flex !important;
-      }
-    }
-  }
-}
-.v-input--checkbox::v-deep {
-  margin-top: 8px;
-}
 .status-check::v-deep {
   .v-input--selection-controls__ripple:before {
     content: none !important;
   }
+
   i.mdi-checkbox-blank-outline {
     opacity: 0.5;
   }
+}
+
+.v-input--checkbox::v-deep {
+  margin-top: 8px;
 }
 .hover-check {
   &:hover {
