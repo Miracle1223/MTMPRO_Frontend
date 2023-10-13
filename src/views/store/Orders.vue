@@ -11,7 +11,7 @@
           @click="$refs.DialogAddOrder.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
-          class="elevation-0"
+          class="elevation-half"
         >
           <v-icon dark left size="17">mdi-plus</v-icon>Add Order
         </v-btn>
