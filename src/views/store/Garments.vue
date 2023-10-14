@@ -3164,10 +3164,8 @@ export default {
   }
   // progress bar
   .v-data-table__progress {
-    position: relative !important;
-    .v-progress-linear.v-progress-linear--absolute {
-      position: fixed !important;
-    }
+    position: sticky;
+    top: 40px;
   }
   tr:not(.v-data-table__progress) {
     height: 40px !important;
