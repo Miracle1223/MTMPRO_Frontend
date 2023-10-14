@@ -1,9 +1,8 @@
 <template>
   <v-card
     :id="garment.id"
-    class="mx-auto mx-2 hover-card-outline"
+    class="mx-auto mx-2 hover-card-outline garment-card"
     style="margin: -1px -1px !important"
-    elevation="2"
   >
     <v-img
       height="72px"
@@ -15,6 +14,7 @@
       @mouseleave="hoverFabric = false"
       v-if="!garment.fabric_source2"
     >
+      <div class="gradient-layer"></div>
       <!-- Drag Handle -->
       <span class="handle"
         ><v-icon size="24" dark class="pl-2 pt-2">mdi-drag</v-icon></span
@@ -997,64 +997,75 @@
     </v-card-text>
     <!-- Status Chip -->
     <v-card-text style="padding-top: 12px; padding-bottom: 12px">
-      <template v-if="!isPortalSubmittedGarment">
+      <v-chip
+        v-if="!isPortalSubmittedGarment"
+        class="px-0 status-chip"
+        dark
+        small
+        label
+        :color="getStatus(garment.statusWorkflow).color"
+      >
         <v-menu
           offset-y
+          easger
+          content-class="elevation-2"
           transition="slide-y-transition"
           @input="handleMenuOpen"
-        >
-          <template v-slot:activator="{ on: onMenu }">
-            <v-chip
-              class="px-0"
-              dark
-              small
-              label
-              :color="getStatus(garment.statusWorkflow).color"
+          ><template v-slot:activator="{ on: onMenu }">
+            <div class="status-dropdown" v-on="onMenu">
+              <v-icon color="white" size="15">mdi-menu-down</v-icon>
+            </div>
+            <!-- timeline menu -->
+            <div
+              class="status-button d-flex align-center"
+              @click="openGarmentStatusTimeline"
             >
-              <div class="status-dropdown" v-on="onMenu">
-                <v-icon color="white" size="15">mdi-menu-down</v-icon>
-              </div>
+              {{ getStatus(garment.statusWorkflow).name | status }}
               <div
-                class="status-button d-flex align-center"
-                @click="openGarmentStatusTimeline"
+                :style="'background:' + getStatus(garment.statusWorkflow).color"
+                class="status-hover-icon pl-3 pr-2"
               >
-                {{ getStatus(garment.statusWorkflow).name | status }}
+                <v-icon dark size="17">mdi-history</v-icon>
               </div>
-            </v-chip>
+            </div>
           </template>
-          <v-card>
-            <GarmentStatusList
-              ref="garmentStatusList"
-              :garmentId="garment.id"
-              :curGarmentStatus="garment.statusWorkflow"
-              :statuses="statuses"
-              @fetch-data="fetchData"
-              @prompt="
-                garment.garmentStatus !== 'locked'
-                  ? $refs.submitPromptModal.open()
-                  : $refs.garmentStatusList.selectUpdateStatus()
-              "
-            />
-          </v-card>
-        </v-menu>
-      </template>
-      <template v-else>
-        <v-chip
-          class="px-0"
-          dark
-          small
-          label
-          :color="getStatus(garment.statusWorkflow).color"
-          @click="openGarmentStatusTimeline"
-        >
+
+          <GarmentStatusList
+            ref="garmentStatusList"
+            :garmentId="garment.id"
+            :curGarmentStatus="garment.statusWorkflow"
+            :statuses="statuses"
+            @fetch-data="fetchData"
+            @prompt="
+              garment.garmentStatus !== 'locked'
+                ? $refs.submitPromptModal.open()
+                : $refs.garmentStatusList.selectUpdateStatus()
+            "
+          /> </v-menu
+      ></v-chip>
+
+      <v-chip
+        v-else
+        class="px-0 status-chip"
+        dark
+        small
+        label
+        :color="getStatus(garment.statusWorkflow).color"
+        @click="openGarmentStatusTimeline"
+      >
+        <div class="status-factory">
+          <v-icon color="white" size="14">mdi-factory</v-icon>
           <div class="status-button d-flex align-center">
-            <v-icon color="white" size="15">mdi-factory</v-icon>
-            <span
-              >&nbsp;{{ getStatus(garment.statusWorkflow).name | status }}</span
+            <span> {{ getStatus(garment.statusWorkflow).name | status }}</span>
+            <div
+              :style="'background:' + getStatus(garment.statusWorkflow).color"
+              class="status-hover-icon pl-3 pr-2"
             >
+              <v-icon dark size="17">mdi-history</v-icon>
+            </div>
           </div>
-        </v-chip>
-      </template>
+        </div></v-chip
+      >
 
       <!-- Rush Status -->
       <v-chip
@@ -3396,7 +3407,10 @@ export default {
 }
 .v-card::v-deep {
   transition: 0.1s outline ease;
-  outline: thin solid transparent;
+  outline: thin solid rgba(0, 0, 0, 0.058);
+  box-shadow:
+    rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
+    rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
 
   &.hover-card:hover {
     outline: thin solid rgba(0, 0, 0, 0.3);
@@ -3409,6 +3423,18 @@ export default {
 .fabric-gradient {
   position: absolute;
   bottom: 0;
+}
+::v-deep > .gradient-layer {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.03) 0%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  z-index: 1;
 }
 #updateGarmentInfo:focus,
 #updateFabricInfo:focus {

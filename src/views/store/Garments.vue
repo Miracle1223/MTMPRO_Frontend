@@ -33,8 +33,7 @@
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
-                  depressed
-                  color="primary"
+                  color="primary elevation-half"
                   :disabled="!selectedGarments.length"
                 >
                   <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
@@ -141,7 +140,7 @@
                 <v-btn
                   v-on="onMenu"
                   elevation="1"
-                  class="ml-10"
+                  class="ml-12"
                   @click="showFilters = !showFilters"
                 >
                   <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
@@ -186,9 +185,6 @@
 
                 <div class="d-flex flex-row">
                   <div style="width: 260px">
-                    <!-- <v-card-subtitle class="px-5 pb-0 caps"
-                      >More
-                    </v-card-subtitle> -->
                     <v-card-text class="px-8 pt-2">
                       <div>
                         <!-- Created Date -->
@@ -571,15 +567,11 @@
             <saved-filters
               @apply-filter="applyFilter"
               @empty="initOptions"
-              class="ml-10"
+              class="ml-3"
             />
 
             <!-- Saved Filters -->
-            <garment-columns
-              ref="garmentColumns"
-              :cols="filteredShowColumns"
-              class="ml-10"
-            />
+            <garment-columns ref="garmentColumns" :cols="filteredShowColumns" />
           </div>
         </v-card-text>
         <!-- <v-card-text class="pt-0 pb-3 d-flex flex-wrap" style="gap: 8px">
@@ -2231,6 +2223,7 @@ export default {
       obj.id = item.id;
       obj.order = item.order;
       obj.isExpired = item.isExpired;
+      obj.garmentWorkflowStatusHistory = item.garmentWorkflowStatusHistory;
 
       // Checking if `item.createdDate` exists
       if (item.createdDate) {
@@ -3045,11 +3038,18 @@ export default {
           this.$refs["garmentStatusList" + garmentId].reset();
       }
     },
+    isShippedGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      return garmentWorkflowStatusHistory.some(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
+    },
     isPortalSubmittedGarment(garment) {
       if (!garment.form || !garment.form.manufacturer) {
         return false;
       }
-      if ((garment.status || "").toLowerCase() === "shipped") {
+      if (this.isShippedGarment(garment)) {
         return false;
       }
       const manufacturer = garment.form.manufacturer;
@@ -3090,89 +3090,18 @@ export default {
   font-weight: 400;
 }
 
-.v-chip.status-chip::v-deep {
-  border-radius: 6px !important;
-  height: 26px;
-  box-shadow:
-    rgba(0, 0, 0, 0.12) 0px 1px 3px,
-    rgba(0, 0, 0, 0.24) 0px 1px 2px;
-
-  .status-dropdown {
-    height: -webkit-fill-available;
-    padding: 0 4px 0 5px;
-    background: rgba(255, 255, 255, 0.2);
-    cursor: pointer;
-    -webkit-box-align: center !important;
-    -ms-flex-align: center !important;
-    align-items: center !important;
-    display: -webkit-box !important;
-    display: -ms-flexbox !important;
-    display: flex !important;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.3);
-    }
-  }
-  .status-factory {
-    height: -webkit-fill-available;
-    padding: 0px 2px 0 8px;
-    // background: rgba(255, 255, 255, 0.2);
-    cursor: default !important;
-    -webkit-box-align: center !important;
-    -ms-flex-align: center !important;
-    align-items: center !important;
-    display: -webkit-box !important;
-    display: -ms-flexbox !important;
-    display: flex !important;
-  }
-  .status-button {
-    position: relative;
-    height: -webkit-fill-available;
-    padding: 1px 10px 0 8px;
-    cursor: pointer;
-    // min-width: 127px;
-
-    .status-hover-icon {
-      display: none;
-      position: absolute;
-      right: 0;
-      height: -webkit-fill-available;
-      -webkit-box-align: center !important;
-      -ms-flex-align: center !important;
-      align-items: center !important;
-
-      &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(255, 255, 255, 0.2);
-      }
-    }
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.15);
-
-      .status-hover-icon {
-        display: -webkit-box !important;
-        display: -ms-flexbox !important;
-        display: flex !important;
-      }
-    }
-  }
-}
-.v-input--checkbox::v-deep {
-  margin-top: 8px;
-}
 .status-check::v-deep {
   .v-input--selection-controls__ripple:before {
     content: none !important;
   }
+
   i.mdi-checkbox-blank-outline {
     opacity: 0.5;
   }
+}
+
+.v-input--checkbox::v-deep {
+  margin-top: 8px;
 }
 .hover-check {
   &:hover {
