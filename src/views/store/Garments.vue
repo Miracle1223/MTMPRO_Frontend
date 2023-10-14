@@ -1017,7 +1017,7 @@
                         <v-icon size="18">mdi-format-list-checkbox</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title
-                        >List All Garments from Order</v-list-item-title
+                        >List All Garments in this Order</v-list-item-title
                       >
                     </v-list-item>
                     <v-list-item @click="viewForm(item)">
