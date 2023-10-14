@@ -15,7 +15,7 @@
                     <v-chip
                       small
                       label
-                      class="status-chip"
+                      class="status-chip pointer"
                       dark
                       :color="item.color"
                     >
