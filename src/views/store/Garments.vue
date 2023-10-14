@@ -134,7 +134,6 @@
               :close-on-content-click="false"
               :close-on-click="false"
               v-model="showFilters"
-              lazy
             >
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
