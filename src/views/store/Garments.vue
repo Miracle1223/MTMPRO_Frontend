@@ -949,7 +949,7 @@
             <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
               <template v-if="isTimerStatus(item)">
-                <div v-if="item.isExpired" class="expired-day">
+                <div v-if="item.isExpired" class="expired-day elevation-half">
                   {{ diffDate(item.status_date) }}
                 </div>
                 <div v-else>{{ diffDate(item.status_date) }}</div>
@@ -3198,7 +3198,7 @@ export default {
   }
   .expired-day {
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: $border-radius-root;
     background: var(--v-error-base);
     color: white;
     width: fit-content;

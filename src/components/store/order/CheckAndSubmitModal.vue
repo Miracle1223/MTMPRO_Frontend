@@ -371,7 +371,7 @@
                   <v-icon
                     size="20"
                     class="cursor-default check-color-match"
-                    style="margin-left: 2px"
+                    style="margin: 0 1px 0 3px"
                     disabled
                     >mdi-checkbox-blank-off-outline</v-icon
                   >
@@ -743,6 +743,7 @@
           :class="$vuetify.breakpoint.xsOnly ? 'mobile' : ''"
           @click="continueSending()"
           :disabled="!selectedCount && !selectedCountPO"
+          :dark="selectedCount > 0 || selectedCountPO > 0"
           block
           large
           depressed
