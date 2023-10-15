@@ -134,7 +134,6 @@
               :close-on-content-click="false"
               :close-on-click="false"
               v-model="showFilters"
-              lazy
             >
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
@@ -1009,7 +1008,7 @@
                         <v-icon size="18">mdi-format-list-checkbox</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title
-                        >List All Garments from Order</v-list-item-title
+                        >List All Garments in this Order</v-list-item-title
                       >
                     </v-list-item>
                     <v-list-item @click="viewForm(item)">
@@ -3164,10 +3163,8 @@ export default {
   }
   // progress bar
   .v-data-table__progress {
-    position: relative !important;
-    .v-progress-linear.v-progress-linear--absolute {
-      position: fixed !important;
-    }
+    position: sticky;
+    top: 40px;
   }
   tr:not(.v-data-table__progress) {
     height: 40px !important;

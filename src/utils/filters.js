@@ -97,6 +97,12 @@ const getNewWeightValue = function (v) {
 };
 
 const filters = {
+  numOfShipments(v) {
+    if (!v) {
+      return 0;
+    }
+    return v.split(",").length;
+  },
   emptify(v) {
     if (v.name == "source") {
       if (v.selectedItem === "In-Stock") {
