@@ -7,7 +7,7 @@
           {{ selectedGarments.length }} garments are selected
         </div>
         <v-row
-          ><v-col>
+          ><v-col cols="12" md="5">
             <v-radio-group v-model="status">
               <template v-for="(item, index) in statuses">
                 <v-radio :key="index" :value="item.name" dense>
@@ -25,7 +25,7 @@
                 </v-radio>
               </template>
             </v-radio-group> </v-col
-          ><v-col>
+          ><v-col cols="12" md="7">
             <tiptap-vuetify
               data-private
               placeholder="Add a note to the updated status..."
@@ -190,7 +190,7 @@ export default {
 </script>
 <style scoped lang="scss">
 .status-chip {
-  margin-top: -3px;
+  margin-top: -2px;
 }
 .v-list--dense::v-deep .v-list-item {
   height: 40px;
@@ -202,7 +202,7 @@ export default {
     outline: 1px #999 solid;
   }
   .ProseMirror {
-    min-height: 60px;
+    min-height: 120px;
     margin-top: 10px !important;
   }
 }
