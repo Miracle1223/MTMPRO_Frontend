@@ -49,7 +49,7 @@
             {{ item.created | twoformatyear1 }}
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
-            <v-avatar size="24" class="mr-2" v-on="on">
+            <v-avatar size="24" class="mr-2">
               <img
                 alt="Avatar"
                 :src="item.storeUserPicture"
@@ -60,6 +60,9 @@
           </template>
           <template v-slot:[`item.tracking`]="{ item }">
             {{ item.carrier }} {{ item.trackingNumber }}
+          </template>
+          <template v-slot:[`item.count`]="{ item }">
+            {{ item.garmentIds | numOfShipments }}
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
@@ -105,7 +108,7 @@ export default {
         { text: "Created By", value: "createdBy", sortable: true },
         { text: "Account", value: "store.name", sortable: true },
         { text: "Carrier", value: "tracking" },
-        { text: "Items", value: "noItems" },
+        { text: "Items", value: "count" },
         // { text: "Status", value: "trackStatus", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],

@@ -667,7 +667,13 @@ import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasure
 import { mapActions, mapGetters } from "vuex";
 import { convertMeasurementTemplates } from "@/utils/utils";
 import { filters } from "@/utils/filters";
-import { importantStatuses, garmentStatuses } from "@/utils/statusUtils";
+import {
+  invalidStatus,
+  orderStatuses,
+  garmentStatuses,
+  importantStatuses,
+  convertSpecialStatus,
+} from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
@@ -983,6 +989,23 @@ export default {
         return false;
       }
     },
+    getStatus(workflowStatus) {
+      let status = garmentStatuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
+      if (!status) {
+        const orderStatus = orderStatuses.find(
+          (o) => o.name.toUpperCase() === workflowStatus.toUpperCase()
+        );
+        if (orderStatus) {
+          status = { ...orderStatus };
+          status.name = convertSpecialStatus(status.name);
+        } else {
+          return { ...invalidStatus };
+        }
+      }
+      return status;
+    },
     async fetchGarmentCards() {
       const vm = this;
       vm.loadCards = true;
@@ -993,6 +1016,9 @@ export default {
         );
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach((el) => {
+          el.status = el.statusWorkflow;
+          el.garmentId = el.id;
+          el.statuses = this.getStatus(el.statusWorkflow);
           el.createdBy = el.storeUserPicture;
           // el.customer =
           //   el.order.customer.firstName + " " + el.order.customer.lastName;
