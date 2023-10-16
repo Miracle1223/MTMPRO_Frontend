@@ -19,7 +19,7 @@
                       dark
                       :color="item.color"
                     >
-                      {{ item.name }}</v-chip
+                      {{ item.name | status }}</v-chip
                     >
                   </template>
                 </v-radio>
@@ -61,6 +61,7 @@ import {
 } from "tiptap-vuetify";
 import { garmentStatuses, importantStatuses } from "@/utils/statusUtils";
 import { mapGetters } from "vuex";
+import { filters } from "@/utils/filters";
 
 export default {
   components: {
@@ -70,6 +71,7 @@ export default {
     activator: String,
     selectedGarments: Array,
   },
+  filters,
   data() {
     return {
       isOpen: false,
