@@ -36,7 +36,7 @@ export default new Vuetify({
         success: "#458a77", //60a58b //3cae7f
         warning: "#9b3234", //a59a7c
         upgrade: "#4b9ed6",
-        favorite: "#d4c696",
+        favorite: "#d6c072",
       },
       dark: {},
     },

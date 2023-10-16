@@ -959,11 +959,7 @@ export default {
       return filtered;
     },
     filteredHeaders() {
-      if (
-        !this.selectedTab ||
-        this.selectedTab === "Production" ||
-        this.selectedTab === "Rush Production"
-      ) {
+      if (!this.selectedTab) {
         return this.header.filter((el) => el.value !== "moveStatus");
       } else {
         return this.header.filter((el) => el.value !== "status");

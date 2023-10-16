@@ -134,7 +134,6 @@
               :close-on-content-click="false"
               :close-on-click="false"
               v-model="showFilters"
-              lazy
             >
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
@@ -819,124 +818,26 @@
             <!-- Status -->
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
-                <v-chip
-                  v-if="item.statuses && !isPortalSubmittedGarment(item)"
-                  class="px-0 status-chip"
-                  dark
-                  small
-                  label
-                  :color="item.statuses.color"
-                >
-                  <v-menu
-                    offset-y
-                    eager
-                    content-class="elevation-2"
-                    transition="slide-y-transition"
-                    nudge-left="13"
-                    @input="(v) => handleMenuOpen(v, item.id)"
-                  >
-                    <template v-slot:activator="{ on: onMenu }">
-                      <div class="status-dropdown" v-on="onMenu">
-                        <v-icon color="white" size="15">mdi-menu-down</v-icon>
-                      </div>
-                      <!-- timeline menu -->
-                      <div
-                        class="status-button d-flex align-center"
-                        @click="
-                          $refs.garmentStatusTimeline.open(
-                            item.garmentId,
-                            item.submittedUser,
-                            item.createdBy,
-                            item.customer,
-                            item.garmentType,
-                            item.fabric.fabricImage,
-                            item.garmentNumber,
-                            item.form &&
-                              item.form.manufacturer &&
-                              item.form.manufacturer.showName,
-                            item.garmentStatus
-                          )
-                        "
-                      >
-                        {{ item.statuses.name | status }}
-                        <div
-                          :style="'background:' + item.statuses.color"
-                          class="status-hover-icon pl-3 pr-2"
-                        >
-                          <v-icon dark size="17">mdi-history</v-icon>
-                        </div>
-                      </div>
-                    </template>
-
-                    <GarmentStatusList
-                      :ref="'garmentStatusList' + item.id"
-                      :garmentId="item.garmentId"
-                      :curGarmentStatus="item.status"
-                      :statuses="statuses"
-                      @fetch-data="fetchGarment(item.garmentId)"
-                      @prompt="
-                        garment = item;
-                        curGarmentStatusList =
-                          $refs['garmentStatusList' + item.id];
-                        garment.garmentStatus != 'locked'
-                          ? $refs.submitPromptModal.open()
-                          : curGarmentStatusList.selectUpdateStatus();
-                      "
-                    />
-                  </v-menu>
-                </v-chip>
-                <v-chip
-                  v-else
-                  class="px-0 status-chip"
-                  dark
-                  small
-                  label
-                  :color="getStatus(item.status).color"
-                  @click="
-                    $refs.garmentStatusTimeline.open(
-                      item.garmentId,
-                      item.submittedUser,
-                      item.createdBy,
-                      item.customer,
-                      item.garmentType,
-                      item.fabric.fabricImage,
-                      item.garmentNumber,
-                      item.form &&
-                        item.form.manufacturer &&
-                        item.form.manufacturer.showName,
-                      item.garmentStatus
-                    )
-                  "
-                >
-                  <div class="status-factory">
-                    <v-icon color="white" size="14">mdi-factory</v-icon>
-                  </div>
-                  <div class="status-button d-flex align-center">
-                    <span>
-                      {{ getStatus(item.status).name | status }}
-                    </span>
-                    <div
-                      :style="'background:' + getStatus(item.status).color"
-                      class="status-hover-icon pl-3 pr-2"
-                    >
-                      <v-icon dark size="17">mdi-history</v-icon>
-                    </div>
-                  </div>
-                </v-chip>
-
+                <RetailerStatusChip
+                  :item="item"
+                  :garmentStatusTimeline="$refs.garmentStatusTimeline"
+                  :statuses="statuses"
+                  @fetch-data="fetchGarment"
+                  @prompt="handleStatusChange"
+                />
                 <v-icon
+                  v-if="item.priority == 'rush'"
                   color="error"
                   size="16"
                   class="ml-1"
-                  v-if="item.priority == 'rush'"
                 >
                   mdi-timer-alert
                 </v-icon>
                 <v-icon
+                  v-if="item.shipToClient"
                   color="#585858"
                   size="16"
                   class="ml-1"
-                  v-if="item.shipToClient"
                 >
                   mdi-truck
                 </v-icon>
@@ -949,7 +850,7 @@
             <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
               <template v-if="isTimerStatus(item)">
-                <div v-if="item.isExpired" class="expired-day">
+                <div v-if="item.isExpired" class="expired-day elevation-half">
                   {{ diffDate(item.status_date) }}
                 </div>
                 <div v-else>{{ diffDate(item.status_date) }}</div>
@@ -1009,7 +910,7 @@
                         <v-icon size="18">mdi-format-list-checkbox</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title
-                        >List All Garments from Order</v-list-item-title
+                        >List All Garments in this Order</v-list-item-title
                       >
                     </v-list-item>
                     <v-list-item @click="viewForm(item)">
@@ -1133,7 +1034,7 @@ import {
   convertSpecialStatus,
 } from "@/utils/statusUtils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
-import GarmentStatusList from "@/components/store/status/GarmentStatusList";
+// import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
@@ -1150,13 +1051,14 @@ import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
+import RetailerStatusChip from "@/components/store/RetailerStatusChip";
 
 export default {
   mixins: [mixin, checkApp],
   name: "Garments",
   components: {
     GarmentStatusTimeline,
-    GarmentStatusList,
+    // GarmentStatusList,
     CustomerPreviewCard,
     DialogUpdateStatus,
     ReviewAndLock,
@@ -1171,6 +1073,7 @@ export default {
     FabricOrderStatus,
     SubmitPromptModal,
     LockPromptModal,
+    RetailerStatusChip,
   },
   filters,
   async created() {
@@ -3032,32 +2935,6 @@ export default {
         status !== "Cancelled".toUpperCase()
       );
     },
-    handleMenuOpen(v, garmentId) {
-      if (v) {
-        this.$refs["garmentStatusList" + garmentId] &&
-          this.$refs["garmentStatusList" + garmentId].reset();
-      }
-    },
-    isShippedGarment(garment) {
-      const { garmentWorkflowStatusHistory } = garment;
-      return garmentWorkflowStatusHistory.some(
-        (el) =>
-          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
-      );
-    },
-    isPortalSubmittedGarment(garment) {
-      if (!garment.form || !garment.form.manufacturer) {
-        return false;
-      }
-      if (this.isShippedGarment(garment)) {
-        return false;
-      }
-      const manufacturer = garment.form.manufacturer;
-      if (garment.submittedDate && manufacturer.portal) {
-        return true;
-      }
-      return false;
-    },
     handleToggleTag(statusName) {
       if (this.selectedStatuses.includes(statusName)) {
         this.selectedStatuses = this.selectedStatuses.filter(
@@ -3066,6 +2943,13 @@ export default {
       } else {
         this.selectedStatuses.push(statusName);
       }
+    },
+    handleStatusChange({ item, ref }) {
+      this.garment = item;
+      this.curGarmentStatusList = ref;
+      this.garment.garmentStatus != "locked"
+        ? this.$refs.submitPromptModal.open()
+        : ref.selectUpdateStatus();
     },
   },
 };
@@ -3164,10 +3048,8 @@ export default {
   }
   // progress bar
   .v-data-table__progress {
-    position: relative !important;
-    .v-progress-linear.v-progress-linear--absolute {
-      position: fixed !important;
-    }
+    position: sticky;
+    top: 40px;
   }
   tr:not(.v-data-table__progress) {
     height: 40px !important;
@@ -3198,7 +3080,7 @@ export default {
   }
   .expired-day {
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: $border-radius-root;
     background: var(--v-error-base);
     color: white;
     width: fit-content;

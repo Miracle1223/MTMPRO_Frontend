@@ -868,6 +868,9 @@ export default Vue.extend({
     ]),
 
     newCustomer(e) {
+      if (!this.storeId || this.portalId) {
+        return;
+      }
       const pressedKey = e.key;
       const isCtrlOrMetaPressed = e.ctrlKey || e.metaKey;
       const selection = window.getSelection();
