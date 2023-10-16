@@ -1418,11 +1418,9 @@ export default {
       "columnSetting",
     ]),
     isPortalGarmentSelected() {
-      const ret = this.selectedGarments.some((el) => {
+      return this.selectedGarments.some((el) => {
         return this.isPortalStatusGarment(el);
       });
-      console.log(ret);
-      return ret;
     },
     // items() {
     //   let items = [];
