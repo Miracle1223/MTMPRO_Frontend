@@ -233,4 +233,7 @@ export default {
   min-height: 32px;
   height: auto;
 }
+.theme--dark.v-chip:hover::before {
+  opacity: 0.2;
+}
 </style>
