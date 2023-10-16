@@ -225,12 +225,7 @@ export default {
 .chip-width {
   min-width: 145px;
 }
-.status-icon {
-  position: absolute;
-  right: 76px;
-  opacity: 0.3;
-  font-size: 34px;
-}
+
 .v-list-item__content::v-deep {
   padding: 0 !important;
 }
