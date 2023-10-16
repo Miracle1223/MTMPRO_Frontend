@@ -42,7 +42,10 @@
               </template>
               <v-card>
                 <v-list dense class="py-0">
-                  <v-list-item @click="updateStatus()">
+                  <v-list-item
+                    @click="updateStatus()"
+                    :disabled="isPortalGarmentSelected"
+                  >
                     <!-- <v-list-item-icon class="mr-2">
                       <v-icon size="16" color="grey darken-1"
                         >mdi-timeline-text</v-icon
@@ -1414,7 +1417,13 @@ export default {
       "savedFilters",
       "columnSetting",
     ]),
-
+    isPortalGarmentSelected() {
+      const ret = this.selectedGarments.some((el) => {
+        return this.isPortalStatusGarment(el);
+      });
+      console.log(ret);
+      return ret;
+    },
     // items() {
     //   let items = [];
     //   if (
@@ -2950,6 +2959,20 @@ export default {
       this.garment.garmentStatus != "locked"
         ? this.$refs.submitPromptModal.open()
         : ref.selectUpdateStatus();
+    },
+    isPortalStatusGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      const hasSubmitted = garmentWorkflowStatusHistory.some(
+        (el) => el.statusWorkflow.toUpperCase() === "Submitted".toUpperCase()
+      );
+      if (!hasSubmitted) {
+        return false;
+      }
+      const shippedIndex = garmentWorkflowStatusHistory.findIndex(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
+      return shippedIndex === -1;
     },
   },
 };
