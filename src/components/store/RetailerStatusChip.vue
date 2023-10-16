@@ -104,7 +104,7 @@ import {
   convertSpecialStatus,
 } from "@/utils/statusUtils";
 import { filters } from "@/utils/filters";
-import GarmentStatusList from "@/components/store/status/GarmentStatusList";
+import GarmentStatusList from "@/components/store/status/GarmentStatusList.vue";
 
 export default {
   name: "RetailerStatusChip",
