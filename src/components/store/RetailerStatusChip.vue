@@ -12,7 +12,7 @@
       eager
       content-class="elevation-2"
       transition="slide-y-transition"
-      nudge-left="13"
+      nudge-left="8"
       @input="(v) => handleMenuOpen(v, item.id)"
     >
       <template v-slot:activator="{ on: onMenu }">
@@ -79,16 +79,16 @@
       )
     "
   >
-    <div class="status-factory">
-      <v-icon color="white" size="14">mdi-factory</v-icon>
-    </div>
     <div class="status-button d-flex align-center">
+      <div class="status-factory">
+        <v-icon color="white" size="14">mdi-factory</v-icon>
+      </div>
       <span>
         {{ getStatus(item.status).name | status }}
       </span>
       <div
         :style="'background:' + getStatus(item.status).color"
-        class="status-hover-icon pl-3 pr-2"
+        class="status-hover-icon pl-2 pr-2"
       >
         <v-icon dark size="17">mdi-history</v-icon>
       </div>

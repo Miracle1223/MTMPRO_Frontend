@@ -225,17 +225,15 @@ export default {
 .chip-width {
   min-width: 145px;
 }
-.status-icon {
-  position: absolute;
-  right: 76px;
-  opacity: 0.3;
-  font-size: 34px;
-}
+
 .v-list-item__content::v-deep {
   padding: 0 !important;
 }
 .v-list.v-list--dense .v-list-item.status-list-item::v-deep {
   min-height: 32px;
   height: auto;
+}
+.theme--dark.v-chip:hover::before {
+  opacity: 0.2;
 }
 </style>
