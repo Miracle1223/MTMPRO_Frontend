@@ -131,17 +131,15 @@ export default {
       showFraction: true,
     };
   },
-  mounted() {
-    this.item.status = this.item.statusWorkflow;
-  },
   methods: {
     getStatus(workflowStatus) {
+      let statusName = workflowStatus || "";
       let status = garmentStatuses.find(
-        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+        (status) => status.name.toUpperCase() === statusName.toUpperCase()
       );
       if (!status) {
         const orderStatus = orderStatuses.find(
-          (o) => o.name.toUpperCase() === workflowStatus.toUpperCase()
+          (o) => o.name.toUpperCase() === statusName.toUpperCase()
         );
         if (orderStatus) {
           status = { ...orderStatus };
