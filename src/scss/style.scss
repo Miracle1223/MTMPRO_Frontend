@@ -870,20 +870,13 @@ nav.v-navigation-drawer {
 }
 
 //status chip
-// .v-chip.status-chip {
-//   border: none !important;
-// }
 .v-chip.status-chip {
-  // border-radius: 6px !important;
   height: 26px !important;
-  // box-shadow:
-  // rgba(0, 0, 0, 0.12) 0px 1px 3px,
-  // rgba(0, 0, 0, 0.24) 0px 1px 2px;
-  // elevation-1
-  // webkit-box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
-  // box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
   box-shadow: rgba(33, 35, 38, 0.8) 0px 5px 4px -6px !important;
-  ;
+
+  &:hover::before {
+    display: none;
+  }
 
   .status-dropdown {
     height: -webkit-fill-available;
@@ -898,15 +891,13 @@ nav.v-navigation-drawer {
     display: flex !important;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, .28);
     }
   }
 
   .status-factory {
     height: -webkit-fill-available;
-    padding: 0px 2px 0 8px;
-    // background: rgba(255, 255, 255, 0.2);
-    cursor: default !important;
+    padding: 0px 10px 0 0;
     -webkit-box-align: center !important;
     -ms-flex-align: center !important;
     align-items: center !important;
@@ -921,6 +912,16 @@ nav.v-navigation-drawer {
     padding: 0 10px 0 8px;
     cursor: pointer;
     // min-width: 127px;
+
+    &:hover {
+      background: rgba(255, 255, 255, .28);
+
+      .status-hover-icon {
+        display: -webkit-box !important;
+        display: -ms-flexbox !important;
+        display: flex !important;
+      }
+    }
 
     .status-hover-icon {
       display: none;
@@ -938,19 +939,11 @@ nav.v-navigation-drawer {
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, .25);
       }
     }
 
-    &:hover {
-      background: rgba(255, 255, 255, 0.15);
 
-      .status-hover-icon {
-        display: -webkit-box !important;
-        display: -ms-flexbox !important;
-        display: flex !important;
-      }
-    }
   }
 }
 
