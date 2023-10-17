@@ -44,6 +44,16 @@ export const manufacturerRoutes = [
     ]),
   },
   {
+    path: "/m/archive",
+    name: "archive",
+    component: () => import("../views/manufacturer/Archive.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      manufacturerAdminGuard,
+      nullManufacturerGuard,
+    ]),
+  },
+  {
     path: "/m/accounts/:id",
     name: "account-detail",
     props: true,
