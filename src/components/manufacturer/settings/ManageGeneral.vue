@@ -19,7 +19,7 @@
                   outlined
                   hint="0-30 Days"
                   persistent-hint
-                  :value="20"
+                  v-model="archivedDays"
                   style="max-width: 120px"
                   suffix="days"
                   type="number"
@@ -30,6 +30,7 @@
                   elevation="0"
                   class="ml-2"
                   style="margin-top: 5px"
+                  @click="updateArchivedDays"
                 >
                   Save
                 </v-btn>
@@ -91,11 +92,56 @@ export default {
   name: "ManageGeneral",
   components: {},
   data() {
-    return {};
+    return {
+      archivedDays: 20,
+      completedGarments: [],
+    };
   },
-  created() {},
-  computed: {},
-  methods: {},
+  mounted() {
+    this.getArchivedDays();
+  },
+  computed: {
+    ...mapGetters(["portalId"]),
+  },
+  methods: {
+    async getArchivedDays() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/archived/${vm.portalId}`);
+        vm.archivedDays = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    async updateArchivedDays() {
+      const vm = this;
+      if (vm.archivedDays < 0 || vm.archivedDays > 30) {
+        const obj = {
+          message: "This value should be within 0 ~ 30 days.",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+      try {
+        await vm.$http.put(`/m/portals/archived/${vm.portalId}`, {
+          archivedDays: vm.archivedDays,
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+  },
 };
 </script>
 
