@@ -30,6 +30,7 @@
                   elevation="0"
                   class="ml-2"
                   style="margin-top: 5px"
+                  @click="updateArchivedDays"
                 >
                   Save
                 </v-btn>
