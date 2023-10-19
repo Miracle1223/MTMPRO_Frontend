@@ -52,7 +52,7 @@
                         :disabled="isPortalGarmentSelected"
                         size="16"
                         color="grey darken-1"
-                        >mdi-update</v-icon
+                        >mdi-progress-clock</v-icon
                       >
                     </v-list-item-icon>
                     <v-list-item-content>
