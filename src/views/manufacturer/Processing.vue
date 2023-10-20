@@ -193,7 +193,7 @@
                 All {{ selectedTab ? total : "" }}
               </v-tab>
               <v-tab
-                v-for="(status, i) in orderStatuses"
+                v-for="(status, i) in filteredTabs"
                 :key="i"
                 @click="handleClickStatus(status)"
                 :class="{ active: selected.includes(status) }"
@@ -474,6 +474,7 @@
                     :manuPortal="true"
                     isManufacturer
                     @fetch-data="fetchGarment(item.garmentId)"
+                    @prompt-cancelled="handleCancelGarment(item)"
                     @prompt="
                       garment = item;
                       curGarmentStatusList =
@@ -532,7 +533,6 @@
                         Download PDF (only customers)
                       </v-list-item-title>
                     </v-list-item>
-                    -->
                   </v-list>
                 </v-card>
               </v-menu>
@@ -625,6 +625,10 @@
         ref="submitPromptModal"
         @lock-confirm="submitGarment"
       ></submit-prompt-modal> -->
+      <dialog-alert-confirm-cancelled
+        ref="cancelModal"
+        @continue="cancelGarment"
+      />
     </v-container>
     <AddShipmentModal ref="addShipmentModal" @created="fetchAllOrders" />
   </div>
@@ -643,6 +647,7 @@ import {
   convertOrderStatus,
 } from "@/utils/statusUtils";
 import GarmentStatusTimelineForManufacturer from "@/components/manufacturer/status/GarmentStatusTimelineForManufacturer";
+import DialogAlertConfirmCancelled from "@/components/manufacturer/status/DialogAlertConfirmCancelled";
 import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import DialogUpdateStatus from "@/components/manufacturer/processing/UpdateStatusModal";
 import DialogUpdateMfrRef from "@/components/manufacturer/processing/UpdateMfrRefModal";
@@ -666,6 +671,7 @@ export default {
     GarmentStatusTimelineForManufacturer,
     GarmentStatusList,
     DialogUpdateStatus,
+    DialogAlertConfirmCancelled,
     ReviewAndLock,
     DownloadPdfSnack,
     DialogLookup,
@@ -959,11 +965,18 @@ export default {
       return filtered;
     },
     filteredHeaders() {
-      if (!this.selectedTab) {
+      if (
+        !this.selectedTab ||
+        this.selectedTab === "Production" ||
+        this.selectedTab === "Rush Production"
+      ) {
         return this.header.filter((el) => el.value !== "moveStatus");
       } else {
         return this.header.filter((el) => el.value !== "status");
       }
+    },
+    filteredTabs() {
+      return this.orderStatuses.filter((el) => el.name !== "Cancelled");
     },
   },
   methods: {
@@ -2234,6 +2247,37 @@ export default {
         (el) =>
           el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
       );
+    },
+    handleCancelGarment(item) {
+      this.garment = item;
+      this.$refs.cancelModal.open();
+    },
+    async cancelGarment() {
+      const vm = this;
+      try {
+        const garmentId = vm.garment.id;
+        const response = await vm.$http.put(
+          `/garment/cancel-garment/${garmentId}`,
+          {
+            createdBy: this.$auth.user.picture,
+            submittedUser: this.$auth.user.sub,
+          }
+        );
+
+        const successObj = {
+          message: "Cancelled the garment successfully",
+          color: "info",
+        };
+        vm.$root.openSnackbar(successObj);
+
+        await vm.fetchAllOrders();
+      } catch (error) {
+        const errorObj = {
+          message: error.message,
+          color: "error",
+        };
+        vm.$root.openSnackbar(errorObj);
+      }
     },
   },
 };

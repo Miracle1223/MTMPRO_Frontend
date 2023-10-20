@@ -166,6 +166,10 @@ export default {
         this.$emit("prompt");
         return;
       }
+      if (status.name == "Cancelled") {
+        this.$emit("prompt-cancelled");
+        return;
+      }
       this.selectUpdateStatus(status);
     },
     async selectUpdateStatus(status) {
