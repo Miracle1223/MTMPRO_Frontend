@@ -1,0 +1,59 @@
+<template>
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="340">
+    <v-card class="pa-1">
+      <v-card-title class="flex-nowrap">
+        <v-icon color="error" size="24" class="mr-2">mdi-alert</v-icon>
+        Do you want to cancel garment?
+      </v-card-title>
+      <v-card-text class="pt-0 pb-8">
+        <div>This will cancel the garment.</div>
+      </v-card-text>
+
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn
+          depressed
+          color="error"
+          dark
+          @click="continueToModal"
+          :class="$vuetify.breakpoint.xs ? ' px-4' : ''"
+        >
+          Cancel this garment
+        </v-btn>
+        <v-btn
+          text
+          @click="cancel"
+          :class="$vuetify.breakpoint.xs ? ' px-4' : ''"
+        >
+          Go Back
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts">
+export default {
+  props: {
+    activator: String,
+  },
+  data() {
+    return {
+      isOpen: false,
+    };
+  },
+  methods: {
+    open() {
+      this.isOpen = true;
+    },
+    cancel() {
+      this.isOpen = false;
+    },
+    continueToModal() {
+      this.$emit("continue");
+      this.cancel();
+    },
+  },
+};
+</script>
+<style scoped lang="scss"></style>
