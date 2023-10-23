@@ -1139,6 +1139,7 @@ export default {
           width: 46,
           sortable: false,
           show: true,
+          width: "1%",
         },
         {
           id: 3,
