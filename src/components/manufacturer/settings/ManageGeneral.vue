@@ -132,6 +132,11 @@ export default {
         await vm.$http.put(`/m/portals/archived/${vm.portalId}`, {
           archivedDays: vm.archivedDays,
         });
+        const obj = {
+          message: "Archived timer updated",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

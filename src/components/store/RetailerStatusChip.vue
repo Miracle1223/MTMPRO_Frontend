@@ -154,7 +154,7 @@ export default {
       if (!garment.form || !garment.form.manufacturer) {
         return false;
       }
-      if (this.isShippedGarment(garment)) {
+      if (this.isShippedGarment(garment) || this.isCancelledGarment(garment)) {
         return false;
       }
       const manufacturer = garment.form.manufacturer;
@@ -168,6 +168,12 @@ export default {
       return garmentWorkflowStatusHistory.some(
         (el) =>
           el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
+    },
+    isCancelledGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      return garmentWorkflowStatusHistory.some(
+        (el) => el.statusWorkflow.toUpperCase() === "Cancelled".toUpperCase()
       );
     },
     handleMenuOpen(v) {
