@@ -380,6 +380,7 @@
                   ></v-select>
                   <v-text-field
                     v-model="garmentNumber"
+                    :disabled="isPortalLockedGarment"
                     label="Garment #"
                     hide-details
                     tabindex="1"
@@ -448,6 +449,7 @@
                   ></v-checkbox>
                   <v-text-field
                     v-model="mfrRef"
+                    :disabled="isPortalLockedGarment"
                     label="Mfr Ref #"
                     hide-details
                     tabindex="1"
@@ -456,6 +458,7 @@
                   <v-menu
                     ref="estShippingDateMenu"
                     v-model="estShippingDateMenu"
+                    :disabled="isPortalLockedGarment"
                     :close-on-content-click="false"
                     :return-value.sync="estShippingDate"
                     transition="scale-transition"
@@ -464,6 +467,7 @@
                     <template v-slot:activator="{ on }">
                       <v-text-field
                         v-model="estShippingDate"
+                        :disabled="isPortalLockedGarment"
                         label="Est. Shipping Date"
                         prepend-inner-icon="mdi-airplane-clock"
                         readonly
@@ -1623,6 +1627,16 @@ export default {
       return this.garment.form
         ? this.garment.form.manufacturer.id
         : this.garment.manufacturerId;
+    },
+    isPortalLockedGarment() {
+      if (this.garment.garmentStatus !== "locked") {
+        return false;
+      }
+      const manufacturer = this.garment.form.manufacturer;
+      if (this.garment.submittedDate && manufacturer.portal) {
+        return true;
+      }
+      return false;
     },
     isPortalSubmittedGarment() {
       if (!this.garment.form || !this.garment.form.manufacturer) {

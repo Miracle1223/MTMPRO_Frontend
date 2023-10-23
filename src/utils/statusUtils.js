@@ -101,6 +101,7 @@ const orderStatuses = [
   },
   { name: "Shipped", color: "#39417e", icon: "mdi-airplane" },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
+  { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
 
 const invalidStatus = {
