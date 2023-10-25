@@ -4,13 +4,19 @@
   >
     <v-card flat class="pt-2">
       <v-card-title class="headline">Archive</v-card-title>
-      <v-card-text class="py-0">
+      <v-card-text class="pt-4 mb-2">
         <div>
-          <v-text-field label="Search"></v-text-field>
+          <v-text-field
+            placeholder="Search Archive"
+            outlined
+            style="max-width: 250px"
+            dense
+            prepend-inner-icon="mdi-magnify"
+          ></v-text-field>
         </div>
         <v-tabs v-model="tab" ref="tabs" color="#444">
-          <v-tab href="#completed">Completed Garments</v-tab>
-          <v-tab href="#cancelled">Cancelled Garments</v-tab>
+          <v-tab href="#completed">Completed</v-tab>
+          <v-tab href="#cancelled">Cancelled</v-tab>
           <v-tabs-items :value="tab" class="pt-1">
             <v-tab-item value="completed" class="mb-10" :transition="false">
               <v-card-text class="pa-0">
@@ -885,4 +891,8 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-tabs::v-deep .v-slide-group__content {
+  margin-left: 0;
+}
+</style>
