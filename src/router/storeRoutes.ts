@@ -63,6 +63,12 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
+    path: "/shipments",
+    name: "shipments",
+    component: () => import("../views/store/Shipments.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
+  {
     path: "/alterations",
     name: "alterations-global",
     component: () => import("../views/store/Alterations.vue"),

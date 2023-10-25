@@ -28,7 +28,7 @@
                 hide-details
                 dense
                 clearable
-                style="max-width: 200px"
+                style="max-width: 250px"
               ></v-text-field>
             </div>
 
@@ -189,9 +189,9 @@
         <div class="d-flex">
           <div>
             <v-tabs>
-              <v-tab @click="selectedTab = ''">
+              <!-- <v-tab @click="selectedTab = ''">
                 All {{ selectedTab ? total : "" }}
-              </v-tab>
+              </v-tab> -->
               <v-tab
                 v-for="(status, i) in filteredTabs"
                 :key="i"

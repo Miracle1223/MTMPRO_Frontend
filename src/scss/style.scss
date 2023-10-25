@@ -752,7 +752,7 @@ nav.v-navigation-drawer {
     }
 
     .v-slide-group__content {
-      margin-left: 25px;
+      margin-left: 24px;
     }
 
     .v-slide-group__prev.v-slide-group__prev--disabled {
@@ -1335,6 +1335,7 @@ tr {
   padding: 4px 0 2px;
 }
 
+
 //outlined dense field height
 .v-text-field--outlined.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
 .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot {
@@ -1342,7 +1343,7 @@ tr {
   height: 33px;
 
   i {
-    margin-top: -8px !important;
+    margin-top: -4px !important;
   }
 }
 

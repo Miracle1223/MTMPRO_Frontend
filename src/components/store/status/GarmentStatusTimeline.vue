@@ -2,8 +2,8 @@
   <v-navigation-drawer
     v-model="isOpen"
     :activator="activator"
-    width="450"
-    class="elevation-10 custom-scroll"
+    width="500"
+    class="custom-scroll"
     app
     temporary
     hide-overlay
@@ -34,25 +34,12 @@
         </div>
 
         <v-btn
-          depressed
+          icon
           class="ml-auto align-self-start primary--text"
           @click="handleClickDone()"
-          >Done</v-btn
+          ><v-icon size="20">mdi-close</v-icon></v-btn
         >
       </v-sheet>
-      <v-divider />
-      <!-- <div class="px-6 pb-3">
-        <v-btn
-          outlined
-          block
-          @click="selectStatus = !selectStatus"
-          v-ripple="{ class: 'primary--text' }"
-        >
-          Update Status
-          <v-icon right v-if="selectStatus">mdi-menu-up </v-icon>
-          <v-icon right v-else>mdi-menu-down </v-icon></v-btn
-        >
-      </div> -->
     </template>
 
     <!-- Select List -->
@@ -102,28 +89,33 @@
     </v-slide-y-transition> -->
 
     <!-- Timeline -->
-    <div v-show="!selectStatus" ref="timeline">
+    <div ref="timeline">
       <v-sheet v-if="workflowStatuses.length" class="pt-6">
-        <v-timeline dense align-top class="ml-n2">
+        <v-timeline dense align-top class="mr-3">
           <!-- Status -->
-          <transition-group name="fade-transition" tag="div">
-            <v-timeline-item
-              v-for="(workflowStatus, i) in workflowStatuses"
-              :key="workflowStatus.transitionKey"
-              class="mb-9"
-            >
-              <!-- :small="!workflowStatus.isManualAction" -->
-              <template v-slot:icon>
-                <v-avatar class="elevation-3" size="36">
-                  <img v-bind:src="workflowStatus.createdBy" />
-                </v-avatar>
-              </template>
-              <div class="status-overline d-flex align-center">
-                <v-card-text class="d-flex pa-0">
-                  {{ workflowStatus.createdDate }}
-                </v-card-text>
-                <!-- Timer -->
-                <!-- <div class="d-flex ml-auto mt-n2">
+          <v-timeline-item
+            v-for="(workflowStatus, i) in workflowStatuses"
+            :key="workflowStatus.transitionKey"
+            class="mb-12"
+          >
+            <!-- :small="!workflowStatus.isManualAction" -->
+            <template v-slot:icon>
+              <v-avatar size="38" class="avatar-style">
+                <img
+                  v-if="workflowStatus.createdBy"
+                  v-bind:src="workflowStatus.createdBy"
+                />
+                <v-icon v-else size="22" color="#dcb63a"
+                  >mdi-lightning-bolt</v-icon
+                >
+              </v-avatar>
+            </template>
+            <div class="status-overline d-flex align-center">
+              <v-card-text class="d-flex pa-0 font-weight-bold explainer">
+                {{ workflowStatus.createdDate }}
+              </v-card-text>
+              <!-- Timer -->
+              <!-- <div class="d-flex ml-auto mt-n2">
                 <v-progress-circular
                   rotate="270"
                   size="30"
@@ -134,22 +126,27 @@
                   <span>{{ workflowStatus.daysPassed }}</span>
                 </v-progress-circular>
               </div> -->
-              </div>
-              <!-- delete button -->
-              <div
-                v-if="
-                  ($auth.isGlobalAdmin ||
-                    $auth.isStoreOwner ||
-                    $auth.isStoreAdmin) &&
-                  i
-                "
-                class="status-action"
+            </div>
+            <!-- delete button -->
+            <div
+              v-if="
+                ($auth.isGlobalAdmin ||
+                  $auth.isStoreOwner ||
+                  $auth.isStoreAdmin) &&
+                i
+              "
+              class="status-action"
+            >
+              <v-btn
+                icon
+                small
+                @click="onClickDelete(workflowStatus)"
+                color="error"
               >
-                <v-btn icon small @click="onClickDelete(workflowStatus)">
-                  <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
-                </v-btn>
-              </div>
-              <!-- <div v-else class="status-action" style="right: 4px">
+                <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
+              </v-btn>
+            </div>
+            <!-- <div v-else class="status-action" style="right: 4px">
                 <v-tooltip slot="append" top max-width="160">
                   <template v-slot:activator="{ on }">
                     <v-icon size="20" color="orange" v-on="on"
@@ -159,94 +156,88 @@
                   <span>System generated status</span>
                 </v-tooltip>
               </div> -->
-              <!-- timeline card -->
-              <v-card
-                :color="workflowStatus.statusColor"
-                outlined
-                class="status-card"
+            <!-- timeline card -->
+            <v-card
+              :color="workflowStatus.statusColor"
+              class="status-card ml-1"
+            >
+              <v-card-text
+                class="white--text align-center d-flex"
+                style="padding: 7px 16px"
               >
-                <v-card-text
-                  class="white--text align-center d-flex"
-                  style="padding: 6px 16px"
-                >
-                  <div>{{ workflowStatus.statusWorkflow | status }}</div>
-                  <v-spacer></v-spacer>
+                <div>{{ workflowStatus.statusWorkflow | status }}</div>
+                <v-spacer></v-spacer>
 
-                  <div class="d-inline" v-if="workflowStatus.daysPassed != -1">
-                    {{ workflowStatus.daysPassed }} days
-                  </div>
-                  <!-- <v-icon color="white" class="status-icon">{{
+                <div class="d-inline" v-if="workflowStatus.daysPassed != -1">
+                  {{ workflowStatus.daysPassed }} days
+                </div>
+                <!-- <v-icon color="white" class="status-icon">{{
                     workflowStatus.statusIcon
                   }}</v-icon> -->
-                </v-card-text>
-                <v-card-text
-                  v-if="workflowStatus.textFocusStatus"
-                  class="pa-0 white"
-                >
-                  <tiptap-vuetify
-                    :ref="'tipTap' + i"
-                    style="caret-color: #424242 !important"
-                    v-model="workflowStatus.note"
-                    placeholder="Add a note..."
-                    :extensions="extensions"
-                  />
-                  <div class="pl-6">
-                    <v-btn
-                      color="primary"
-                      depressed
-                      small
-                      class="mb-3"
-                      @click="saveNote(workflowStatus)"
-                      >Save</v-btn
-                    >
-                    <v-btn
-                      depressed
-                      small
-                      class="ml-2 mb-3"
-                      @click="workflowStatus.textFocusStatus = false"
-                      >Cancel</v-btn
-                    >
-                  </div>
-                </v-card-text>
-                <!-- Display Finished Note -->
-                <v-card-text
-                  v-else-if="
-                    !workflowStatus.textFocusStatus &&
-                    !isEmptyNote(workflowStatus.note)
-                  "
-                  class="white pb-2"
-                  style="cursor: pointer"
-                  @click="focusStatusNote(workflowStatus, i)"
-                >
-                  <div
-                    class="notes-text pb-2"
-                    v-html="workflowStatus.note"
-                  ></div>
-                </v-card-text>
-              </v-card>
-              <!-- Show if note is null -->
-              <div
-                v-if="
-                  !workflowStatus.textFocusStatus &&
-                  isEmptyNote(workflowStatus.note)
-                "
-                class="pl-0 d-inline-block"
-                style="margin-top: 6px"
+              </v-card-text>
+              <v-card-text
+                v-if="workflowStatus.textFocusStatus"
+                class="pa-0 white"
               >
-                <v-btn
-                  @click="
-                    workflowStatus.noteAdded = true;
-                    focusStatusNote(workflowStatus, i);
-                  "
-                  small
-                  depressed
-                  class="text primary--text"
-                  ><v-icon size="15" left>mdi-plus</v-icon> Note</v-btn
-                >
-              </div>
-              <v-spacer></v-spacer>
-            </v-timeline-item>
-          </transition-group>
+                <tiptap-vuetify
+                  :ref="'tipTap' + i"
+                  style="caret-color: #424242 !important"
+                  v-model="workflowStatus.note"
+                  placeholder="Add a note..."
+                  :extensions="extensions"
+                />
+                <div class="pl-6">
+                  <v-btn
+                    color="primary"
+                    depressed
+                    small
+                    class="mb-3"
+                    @click="saveNote(workflowStatus)"
+                    >Save</v-btn
+                  >
+                  <v-btn
+                    depressed
+                    small
+                    class="ml-2 mb-3"
+                    @click="workflowStatus.textFocusStatus = false"
+                    >Cancel</v-btn
+                  >
+                </div>
+              </v-card-text>
+              <!-- Display Finished Note -->
+              <v-card-text
+                v-else-if="
+                  !workflowStatus.textFocusStatus &&
+                  !isEmptyNote(workflowStatus.note)
+                "
+                class="white pb-2"
+                style="cursor: pointer"
+                @click="focusStatusNote(workflowStatus, i)"
+              >
+                <div class="notes-text pb-2" v-html="workflowStatus.note"></div>
+              </v-card-text>
+            </v-card>
+            <!-- Show if note is null -->
+            <div
+              v-if="
+                !workflowStatus.textFocusStatus &&
+                isEmptyNote(workflowStatus.note)
+              "
+              class="pl-0 d-inline-block"
+              style="margin: 2px 0 0 4px"
+            >
+              <v-btn
+                @click="
+                  workflowStatus.noteAdded = true;
+                  focusStatusNote(workflowStatus, i);
+                "
+                small
+                text
+                class="text grey--text"
+                ><v-icon size="15" left>mdi-plus</v-icon>Note</v-btn
+              >
+            </div>
+          </v-timeline-item>
         </v-timeline>
       </v-sheet>
       <dialog-delete-status
@@ -309,7 +300,7 @@ export default {
   filters,
   data() {
     return {
-      selectStatus: false,
+      // selectStatus: false,
       // textFocusStatus: false,
       textFocusComment: false,
       // noteAdded: false,
@@ -626,10 +617,15 @@ function diffDate(arg0: Date, arg1: Date = null) {
 }
 </script>
 <style scoped lang="scss">
+.avatar-style {
+  outline: 10px white solid;
+  background: white;
+  margin-top: -2px;
+}
 .status-action {
   position: absolute;
   right: 0;
-  top: -3px;
+  top: -4px;
 }
 .v-timeline::v-deep {
   &:before {
@@ -666,14 +662,14 @@ function diffDate(arg0: Date, arg1: Date = null) {
     max-width: calc(100% - 88px);
 
     .status-card {
-      width: calc(100% - 34px);
+      width: calc(100% - 40px);
 
       &::before {
         display: none;
       }
       &::after {
-        left: -9px !important;
-        top: 8px !important;
+        left: -6px !important;
+        top: 10px !important;
       }
     }
   }
@@ -707,7 +703,7 @@ function diffDate(arg0: Date, arg1: Date = null) {
   }
 }
 .status-overline {
-  margin: -30px 0 3px 14px !important;
+  margin: -30px 0 4px 14px !important;
   // color: #909090;
   // font-size: 0.85rem;
 }
