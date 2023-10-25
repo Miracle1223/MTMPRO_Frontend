@@ -33,7 +33,7 @@
 </template>
 
 <script lang="ts">
-import { orderStatuses } from "@/utils/statusUtils";
+import { orderStatuses, convertOrderStatus } from "@/utils/statusUtils";
 
 export default {
   props: {
@@ -75,7 +75,7 @@ export default {
         await this.$http.put("/garment/update", {
           ids,
           note: "",
-          status: this.status,
+          status: convertOrderStatus(this.status),
           createdBy: this.$auth.user.picture,
           submittedUser: this.$auth.user.sub,
         });
