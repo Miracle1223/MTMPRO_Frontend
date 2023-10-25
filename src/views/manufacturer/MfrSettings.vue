@@ -21,7 +21,8 @@
               >Account Settings</v-card-text
             > -->
             <v-tab href="#settings">General</v-tab>
-            <v-tab href="#shipping">Shipment</v-tab>
+            <v-tab href="#forms">Order Forms</v-tab>
+            <!-- <v-tab href="#shipping">Shipment</v-tab> -->
           </v-card>
           <v-tabs-items :value="tab" class="pt-1">
             <!-- <v-tab-item value="settings" class="mb-10" :transition="false">
@@ -33,7 +34,10 @@
             <v-tab-item value="settings" class="mb-10" :transition="false">
               <manage-general ref="general"></manage-general>
             </v-tab-item>
-            <v-tab-item value="shipping" class="mb-10" :transition="false">
+            <v-tab-item value="forms" class="mb-10" :transition="false">
+              <manage-order-forms ref="forms"></manage-order-forms>
+            </v-tab-item>
+            <!-- <v-tab-item value="shipping" class="mb-10" :transition="false">
               <v-list dense>
                 <v-list-item
                   ><v-list-item-content>DHL</v-list-item-content></v-list-item
@@ -50,7 +54,7 @@
                   ><v-list-item-content>UPS</v-list-item-content></v-list-item
                 >
               </v-list>
-            </v-tab-item>
+            </v-tab-item> -->
           </v-tabs-items>
         </v-tabs>
       </v-card-text>
@@ -61,11 +65,13 @@
 <script>
 import { mapGetters } from "vuex";
 import ManageGeneral from "@/components/manufacturer/settings/ManageGeneral.vue";
+import ManageOrderForms from "@/components/manufacturer/settings/ManageOrderForms.vue";
 
 export default {
   name: "AdminSettings",
   components: {
     ManageGeneral,
+    ManageOrderForms,
   },
   data() {
     return {
