@@ -965,15 +965,22 @@ export default {
       return filtered;
     },
     filteredHeaders() {
+      let header = [...this.header];
       if (
         !this.selectedTab ||
         this.selectedTab === "Production" ||
         this.selectedTab === "Rush Production"
       ) {
-        return this.header.filter((el) => el.value !== "moveStatus");
-      } else {
-        return this.header.filter((el) => el.value !== "status");
+        header = header.filter((el) => el.value !== "moveStatus");
       }
+
+      if (
+        this.selectedTab === "Production" ||
+        this.selectedTab === "Rush Production"
+      ) {
+        header = header.filter((el) => el.value !== "status");
+      }
+      return header;
     },
     filteredTabs() {
       return this.orderStatuses.filter((el) => el.name !== "Cancelled");
