@@ -28,7 +28,7 @@
                 hide-details
                 dense
                 clearable
-                style="max-width: 200px"
+                style="max-width: 250px"
               ></v-text-field>
             </div>
 
@@ -189,9 +189,9 @@
         <div class="d-flex">
           <div>
             <v-tabs>
-              <v-tab @click="selectedTab = ''">
+              <!-- <v-tab @click="selectedTab = ''">
                 All {{ selectedTab ? total : "" }}
-              </v-tab>
+              </v-tab> -->
               <v-tab
                 v-for="(status, i) in filteredTabs"
                 :key="i"
@@ -965,15 +965,22 @@ export default {
       return filtered;
     },
     filteredHeaders() {
+      let header = [...this.header];
       if (
         !this.selectedTab ||
         this.selectedTab === "Production" ||
         this.selectedTab === "Rush Production"
       ) {
-        return this.header.filter((el) => el.value !== "moveStatus");
-      } else {
-        return this.header.filter((el) => el.value !== "status");
+        header = header.filter((el) => el.value !== "moveStatus");
       }
+
+      if (
+        this.selectedTab === "Production" ||
+        this.selectedTab === "Rush Production"
+      ) {
+        header = header.filter((el) => el.value !== "status");
+      }
+      return header;
     },
     filteredTabs() {
       return this.orderStatuses.filter((el) => el.name !== "Cancelled");

@@ -42,12 +42,32 @@
           no-data-text="There are currently no accounts."
           :search="search"
         >
+          <template v-slot:[`item.assigned`]="{ item }">
+            <v-avatar v-if="item.assigned" size="24" class="mr-2">
+              <img
+                alt="Avatar"
+                :src="item.assigned?.picture"
+                class="img-optimize"
+              />
+            </v-avatar>
+            {{ getAssignedName(item) }}
+          </template>
+          <template v-slot:[`item.carrier`]="{ item }">
+            <v-avatar
+              v-if="item.carrierIcon"
+              tile
+              size="50"
+              style="border-radius: 8px !important; overflow: hidden"
+            >
+              <img :src="item.carrierIcon" />
+            </v-avatar>
+          </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
               elevation="1"
               class="float-right"
-              :to="'/m/accounts/' + item.id"
+              @click="handleManageAccount(item)"
             >
               Manage Account
             </v-btn>
@@ -57,6 +77,7 @@
     </v-card>
     <!-- <add-account-modal ref="addAcctModal" /> -->
     <!-- <account-settings-modal ref="acctSettingsModal" /> -->
+    <manage-account-modal ref="manageAccountModal" @updated="handleUpdate" />
   </v-container>
 </template>
 
@@ -64,27 +85,38 @@
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
 import AddAccountModal from "@/components/manufacturer/accounts/AddAccountModal.vue";
+import ManageAccountModal from "@/components/manufacturer/accounts/ManageAccountModal.vue";
 // import AccountSettingsModal from "@/components/manufacturer/accounts/AccountSettingsModal.vue";
 
 export default {
   components: {
     // AddAccountModal,
     // AccountSettingsModal,
+    ManageAccountModal,
   },
   async created() {},
-  mounted() {
-    this.fetchAccounts();
+  async mounted() {
+    await this.fetchAccounts();
+    await this.fetchAccountInfo();
   },
   data() {
     return {
       stores: [],
+      info: [],
       search: "",
       headers: [
         { text: "Account", value: "name", sortable: true },
         { text: "Prefix", sortable: false },
-        { text: "Assigned", sortable: false },
+        { text: "Assigned", value: "assigned", sortable: false },
+        { text: "Default carrier", value: "carrier", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
+      carrierAvatars: {
+        UPS: "/carriers/ups.webp",
+        FedEx: "/carriers/fedex.webp",
+        DHL: "/carriers/dhl.webp",
+        "SF Express": "/carriers/sf.webp",
+      },
     };
   },
   computed: {
@@ -92,10 +124,21 @@ export default {
   },
   methods: {
     ...mapActions({}),
+    getAssignedName(item) {
+      if (!item.assigned || !item.assigned.user_metadata) {
+        return "";
+      }
+      const el = item.assigned.user_metadata;
+      return `${el.firstName} ${el.lastName}`;
+    },
     async fetchAccounts() {
       const vm = this;
       try {
         const resp = await vm.$http.get(`/m/portals/accounts/${vm.portalId}`);
+        resp.data.forEach((el) => {
+          el.assigned = null;
+          el.carrier = null;
+        });
         vm.stores = resp.data;
       } catch (error) {
         const obj = {
@@ -104,6 +147,37 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async fetchAccountInfo() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/portal-info/${vm.portalId}`
+        );
+        vm.info = resp.data;
+        vm.stores.forEach((store) => {
+          const storeId = store.id;
+          const data = vm.info.find((el) => el.store?.id === storeId);
+          if (data) {
+            store.assigned = data.user;
+            store.carrier = data.carrier;
+            store.carrierIcon = vm.carrierAvatars[store.carrier] || "";
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    handleManageAccount(item) {
+      this.$refs.manageAccountModal.open(item.id);
+    },
+    async handleUpdate() {
+      await this.fetchAccounts();
+      await this.fetchAccountInfo();
     },
   },
 };
