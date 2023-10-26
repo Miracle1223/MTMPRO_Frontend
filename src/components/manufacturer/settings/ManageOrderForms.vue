@@ -9,10 +9,9 @@
       <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"
-          :items="MfrGarments"
+          :items="portalForms"
           :loading="false"
           no-data-text="Please contant MTMPRO support to see order forms appear here."
-          :search="search"
           :items-per-page="-1"
           hide-default-footer
           group-by="manufacturer.name"
@@ -48,9 +47,19 @@
             </v-btn>
           </template>
         </v-data-table>
-        <v-btn v-if="$auth.isGlobalAdmin" outlined color="orange"
-          >Add Managed Forms</v-btn
+        <v-btn
+          v-if="$auth.isGlobalAdmin"
+          outlined
+          color="orange"
+          @click="$refs.addPortalFormModal.open()"
         >
+          Add Managed Forms
+        </v-btn>
+        <AddPortalFormModal
+          @continue="addForm"
+          :itemsforTemplate="managedForms"
+          ref="addPortalFormModal"
+        />
       </v-card-text>
     </v-card>
   </div>
@@ -58,18 +67,67 @@
 
 <script>
 import { mapGetters } from "vuex";
+import AddPortalFormModal from "@/components/manufacturer/settings/AddPortalFormModal.vue";
 
 export default {
   name: "ManageOrderForms",
-  components: {},
+  components: {
+    AddPortalFormModal,
+  },
   data() {
-    return {};
+    return {
+      headers: [
+        { text: "", value: "garmentName", sortable: false, width: "100%" },
+        {
+          text: "",
+          value: "action",
+          sortable: false,
+          align: "right",
+          width: "150px",
+        },
+      ],
+      garments: [],
+      managedForms: [],
+      portalForms: [],
+    };
   },
 
   computed: {
     ...mapGetters(["portalId"]),
   },
-  methods: {},
+  async mounted() {
+    await this.fetchManagedForms();
+    await this.fetchPortalForms();
+  },
+  methods: {
+    async fetchManagedForms() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get("/forms");
+        vm.managedForms = resp.data.filter((el) => el.garmentType);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchPortalForms() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/forms/${vm.portalId}`);
+        vm.portalForms = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    addForm() {},
+  },
 };
 </script>
 
