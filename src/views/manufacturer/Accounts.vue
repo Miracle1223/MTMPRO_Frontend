@@ -96,17 +96,17 @@ export default {
   },
   async created() {},
   async mounted() {
-    await this.fetchAccounts();
-    await this.fetchAccountInfo();
+    this.handleUpdate();
   },
   data() {
     return {
       stores: [],
       info: [],
+      prefixes: [],
       search: "",
       headers: [
         { text: "Account", value: "name", sortable: true },
-        { text: "Prefix", sortable: false },
+        { text: "Prefix", value: "prefix", sortable: false },
         { text: "Assigned", value: "assigned", sortable: false },
         { text: "Default carrier", value: "carrier", sortable: false },
         { value: "action", sortable: false, width: "1%" },
@@ -138,6 +138,7 @@ export default {
         resp.data.forEach((el) => {
           el.assigned = null;
           el.carrier = null;
+          el.prefix = "";
         });
         vm.stores = resp.data;
       } catch (error) {
@@ -172,12 +173,36 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async fetchManufacturerPrefixes() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/manufacturers/portal/prefix/${vm.portalId}`
+        );
+        vm.prefixes = resp.data;
+        vm.stores.forEach((store) => {
+          const storeId = store.id;
+          const data = vm.prefixes.find((el) => el.storeId === storeId);
+          if (data) {
+            store.prefix = data.prefix;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      return null;
+    },
     handleManageAccount(item) {
       this.$refs.manageAccountModal.open(item.id);
     },
     async handleUpdate() {
       await this.fetchAccounts();
       await this.fetchAccountInfo();
+      await this.fetchManufacturerPrefixes();
     },
   },
 };

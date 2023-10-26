@@ -974,10 +974,7 @@ export default {
         header = header.filter((el) => el.value !== "moveStatus");
       }
 
-      if (
-        this.selectedTab === "Production" ||
-        this.selectedTab === "Rush Production"
-      ) {
+      if (this.selectedTab) {
         header = header.filter((el) => el.value !== "status");
       }
       return header;
