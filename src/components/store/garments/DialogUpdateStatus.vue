@@ -26,16 +26,17 @@
               </template>
             </v-radio-group> </v-col
           ><v-col cols="12" md="7">
-            <tiptap-vuetify
-              data-private
-              placeholder="Add a note to the updated status..."
-              @focus="isFocused = true"
-              @blur="isFocused = false"
-              :extensions="extensions"
-              :class="{ 'tiptap-focus': isFocused }"
-              class=""
-              v-model="note"
-            /> </v-col
+            <v-card outlined class="hover-card-border">
+              <tiptap-vuetify
+                data-private
+                placeholder="Add a note to the updated status..."
+                @focus="isFocused = true"
+                @blur="isFocused = false"
+                :extensions="extensions"
+                :class="{ 'tiptap-focus': isFocused }"
+                class=""
+                v-model="note"
+              /> </v-card></v-col
         ></v-row>
       </v-card-text>
       <v-card-actions>
@@ -201,7 +202,6 @@ export default {
 .tiptap-vuetify-editor::v-deep {
   .v-card {
     box-shadow: none;
-    outline: 1px #999 solid;
   }
   .ProseMirror {
     min-height: 120px;
