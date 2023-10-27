@@ -9,6 +9,7 @@
   >
     <v-card class="pt-5 pl-5 pr-7 pb-7">
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
+      <v-card-title>Add Managed Form</v-card-title>
       <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
         class="d-flex"
@@ -18,136 +19,61 @@
       >
         <v-icon>mdi-close</v-icon>
       </v-btn>
-      <v-stepper
-        class="pb-5"
-        v-model="formStep"
-        vertical
-        style="box-shadow: none"
+      <v-data-table
+        :search="search"
+        :headers="headers"
+        :items="itemsforTemplate"
+        item-key="name+manufacturer.name"
+        :sort-by="'manufacturer.name'"
+        :sort-asc="true"
+        :loading="false"
+        no-data-text="No garments available"
+        :items-per-page="5"
+        @click:row="(item) => selectItem(item)"
       >
-        <v-stepper-step dark step="1" :complete="formStep > 1">
-          <v-fade-transition>
-            <div v-if="formStep > 1">
-              {{ selectedManfGarment.manufacturer }}
-              {{ selectedManfGarment.garment }}
-            </div>
-            <div v-else>Select a Garment</div>
-          </v-fade-transition>
-        </v-stepper-step>
-        <v-stepper-content step="1">
-          <v-card-text class="px-0 pt-0"
-            >Which garment would you like to create a template for?</v-card-text
+        <template v-slot:top>
+          <v-text-field
+            class="mt-2 mb-3"
+            outlined
+            prepend-inner-icon="mdi-magnify"
+            v-model="search"
+            placeholder="Search Garments"
+            clear-icon="pb-10"
+            hide-details
+            style="max-width: 200px"
+            dense
+          ></v-text-field>
+        </template>
+        <template v-slot:[`item.action`]="{ item }">
+          <v-radio-group
+            dense
+            v-model="item.action"
+            hide-details
+            style="width: min-content"
+            class="mr-0"
           >
-          <v-data-table
-            :search="search"
-            :headers="headers"
-            :items="itemsforTemplate"
-            item-key="name+manufacturer.name"
-            :sort-by="'manufacturer.name'"
-            :sort-asc="true"
-            :loading="false"
-            no-data-text="No garments available"
-            :items-per-page="5"
-            @click:row="(item) => selectItem(item)"
-          >
-            <template v-slot:top>
-              <v-text-field
-                class="mt-2 mb-3"
-                outlined
-                prepend-inner-icon="mdi-magnify"
-                v-model="search"
-                placeholder="Search Garments"
-                clear-icon="pb-10"
-                hide-details
-                style="max-width: 200px"
-                dense
-              ></v-text-field>
-            </template>
-            <template v-slot:[`item.action`]="{ item }">
-              <v-radio-group
-                dense
-                v-model="item.action"
-                hide-details
-                style="width: min-content"
-                class="mr-0"
-              >
-                <v-radio @click="selectItem(item)" :value="true" />
-              </v-radio-group>
-            </template>
-          </v-data-table>
-          <div class="mt-0 mb-5">
-            <v-btn
-              color="primary"
-              @click="formStep = 2"
-              class="mr-2"
-              :disabled="disableBtn"
-              elevation="0"
-            >
-              Next
-            </v-btn>
-            <v-btn text @click="cancel()"> Cancel </v-btn>
-          </div>
-        </v-stepper-content>
-        <v-stepper-step step="2" :complete="formStep > 2">
-          <v-fade-transition>
-            <div v-if="formStep > 2">
-              {{ templateName }}
-            </div>
-            <div v-else>Name Template</div>
-          </v-fade-transition>
-        </v-stepper-step>
-        <v-stepper-content step="2">
-          <v-card-text class="pa-0"
-            >What is the name of this template? <br /><span
-              >Example: '2 Button Notch Lapel'</span
-            ></v-card-text
-          >
-          <div class="mt-6 mb-3" style="max-width: 300px">
-            <v-text-field
-              autofocus
-              hide-details
-              dense
-              outlined
-              placeholder="My Awesome Template"
-              v-model="templateName"
-            ></v-text-field>
-          </div>
-          <div class="mb-5">
-            <v-btn
-              color="primary"
-              elevation="0"
-              class="mr-2"
-              @click="formStep = 3"
-              :disabled="templateName == ''"
-            >
-              Next
-            </v-btn>
-            <v-btn text @click="formStep = 1"> Back </v-btn>
-          </div>
-        </v-stepper-content>
-        <v-stepper-step step="3"> Add Style Options</v-stepper-step>
-        <v-stepper-content step="3">
-          <v-card-text class="px-0 pt-0 pb-5"
-            >Click below to select style options for this template.</v-card-text
-          >
-          <div>
-            <v-btn
-              color="primary"
-              elevation="0"
-              class="mr-2"
-              @click="continueAddTemplate()"
-              large
-            >
-              Continue<v-icon right size="16">mdi-arrow-right</v-icon>
-            </v-btn>
-            <v-btn text @click="formStep = 2"> Back </v-btn>
-          </div>
-        </v-stepper-content>
-      </v-stepper>
+            <v-radio @click="selectItem(item)" :value="true" />
+          </v-radio-group>
+        </template>
+      </v-data-table>
+      <div class="mt-3 d-flex justify-end">
+        <v-btn
+          color="primary"
+          @click="handleClickAdd"
+          class="mr-2"
+          :disabled="disableBtn"
+          elevation="0"
+        >
+          Add
+        </v-btn>
+        <v-btn text @click="cancel()"> Cancel </v-btn>
+      </div>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
+import { mapGetters } from "vuex";
 export default {
   components: {},
   props: {
@@ -157,12 +83,12 @@ export default {
       default: () => [],
     },
   },
+  computed: {
+    ...mapGetters(["portalId"]),
+  },
   data() {
     return {
       search: "",
-      formStep: 1,
-      steps: 3,
-      templateName: "",
       isOpen: false,
       isLoading: true,
       allowSpaces: [],
@@ -175,7 +101,7 @@ export default {
           sortable: false,
         },
         { text: "Manufacturer", value: "manufacturer.name" },
-        { text: "Garment", value: "garmentName" },
+        { text: "Garment", value: "garmentType.name" },
       ],
     };
   },
@@ -202,39 +128,10 @@ export default {
       this.isOpen = false;
       this.allowSpaces = [];
       this.disableBtn = false;
-      this.formStep = 1;
-      this.templateName = "";
-    },
-    async continueAddTemplate() {
-      const vm = this;
-      vm.disableBtn = true;
-      const item = vm.allowSpaces[0];
-      const payload = {
-        name: vm.templateName,
-        storeId: item.store.id,
-        manufacturerId: item.manufacturer.id,
-        garmentTypeId: item.garmentType.id,
-      };
-      try {
-        const resp = await vm.$http.post("/template", payload);
-        if (resp.data && resp.data.length) {
-          vm.$emit("continue", {
-            templateName: vm.templateName,
-            response: resp.data,
-          });
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.cancel();
     },
     selectItem(val) {
       this.selectedManfGarment.manufacturer = val.manufacturer.name;
-      this.selectedManfGarment.garment = val.garmentName;
+      this.selectedManfGarment.garment = val.garmentType.name;
       this.itemsforTemplate.forEach((el) => {
         if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
           el.action = true;
@@ -245,6 +142,28 @@ export default {
       this.allowSpaces = [];
       this.allowSpaces.push(val);
       this.$forceUpdate();
+    },
+    async handleClickAdd() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/m/portals/forms/${vm.portalId}`, {
+          formId: vm.allowSpaces[0].id,
+        });
+
+        const obj = {
+          message: "Managed form added",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.cancel();
+        vm.$emit("added");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };

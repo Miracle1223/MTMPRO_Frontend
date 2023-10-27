@@ -844,7 +844,7 @@ export default {
       bAppend: false,
       initingOptions: false,
       curGarmentStatusList: null,
-      selectedTab: "",
+      selectedTab: "New",
       isOnlyViewMyOrders: this.$auth.isManufRep,
       storeIds: [],
       isDownloadOnReceived: false,
