@@ -698,6 +698,7 @@ export default Vue.extend({
     promptMessage: null,
     promptTitle: null,
     snackbarCloseButton: false,
+    hasManuPortal: false,
     globalLinks: [
       // {
       //   title: "Dashboard",
@@ -772,6 +773,11 @@ export default Vue.extend({
         title: "Calendar",
         path: "/calendar",
         icon: "mdi-calendar-today",
+      },
+      {
+        title: "Shipments",
+        path: "/shipments",
+        icon: "mdi-package-variant-closed",
       },
       {
         title: "Fabric Orders",
@@ -1054,9 +1060,23 @@ export default Vue.extend({
       const vm = this;
       try {
         const resp = await vm.$http.get(`/stores/${vm.storeId}`);
+        vm.hasManuPortal = await vm.checkHasManuPortal();
         return resp.data;
       } catch (error) {
         return null;
+      }
+    },
+    async checkHasManuPortal() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/has-portal/${vm.storeId}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: "",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     async getStoreNotifications() {
@@ -1169,6 +1189,12 @@ export default Vue.extend({
 
       if (!this.isPOEnabled || this.$auth.isStoreUser) {
         links = links.filter((link) => link.path != "/fabric-orders");
+        if (this.$auth.isStoreUser) {
+          links = links.filter((link) => link.path != "/shipments");
+        }
+      }
+      if (!this.hasManuPortal) {
+        links = links.filter((link) => link.path != "/shipments");
       }
       if (!this.isCalendarEnabled) {
         links = links.filter((link) => link.path != "/calendar");

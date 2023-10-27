@@ -93,11 +93,11 @@
                   <!-- Garment Number -->
                   <v-list-item
                     @click="openEditGarmentNumberModal()"
-                    :disabled="isPortalGarmentSelected"
+                    :disabled="isPortalLockedGarmentSelected"
                   >
                     <v-list-item-icon class="mr-2">
                       <v-icon
-                        :disabled="isPortalGarmentSelected"
+                        :disabled="isPortalLockedGarmentSelected"
                         size="16"
                         color="grey darken-1"
                         >mdi-pound</v-icon
@@ -110,11 +110,11 @@
                   <!-- Est shipping date -->
                   <v-list-item
                     @click="openDatePickerModal2()"
-                    :disabled="isPortalGarmentSelected"
+                    :disabled="isPortalConnectedGarmentSelected"
                   >
                     <v-list-item-icon class="mr-2">
                       <v-icon
-                        :disabled="isPortalGarmentSelected"
+                        :disabled="isPortalConnectedGarmentSelected"
                         size="16"
                         color="grey darken-1"
                         >mdi-airplane-clock</v-icon
@@ -1139,6 +1139,7 @@ export default {
           width: 46,
           sortable: false,
           show: true,
+          width: "1%",
         },
         {
           id: 3,
@@ -1439,6 +1440,16 @@ export default {
     isPortalGarmentSelected() {
       return this.selectedGarments.some((el) => {
         return this.isPortalStatusGarment(el);
+      });
+    },
+    isPortalConnectedGarmentSelected() {
+      return this.selectedGarments.some((el) => {
+        return this.isPortalConnectedGarment(el);
+      });
+    },
+    isPortalLockedGarmentSelected() {
+      return this.selectedGarments.some((el) => {
+        return this.isPortalLockedGarment(el);
       });
     },
     // items() {
@@ -2990,6 +3001,20 @@ export default {
           el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
       );
       return shippedIndex === -1;
+    },
+    isPortalConnectedGarment(garment) {
+      const manuf = garment.form && garment.form.manufacturer;
+      return manuf && manuf.portal;
+    },
+    isPortalLockedGarment(garment) {
+      if (garment.garmentStatus !== "locked") {
+        return false;
+      }
+      const manufacturer = garment.form.manufacturer;
+      if (garment.submittedDate && manufacturer.portal) {
+        return true;
+      }
+      return false;
     },
   },
 };
