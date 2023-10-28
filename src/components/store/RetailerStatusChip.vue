@@ -41,7 +41,7 @@
           {{ item.statuses.name | status }}
           <div
             :style="'background:' + item.statuses.color"
-            class="status-hover-icon pl-3 pr-2"
+            class="status-hover-icon pl-2 pr-2"
           >
             <v-icon dark size="17">mdi-history</v-icon>
           </div>
