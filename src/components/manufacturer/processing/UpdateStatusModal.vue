@@ -7,7 +7,7 @@
         </div>
         <v-radio-group dense v-model="status" class="mt-0" hide-details>
           <v-radio
-            v-for="item in statuses"
+            v-for="item in filteredStatuses"
             :key="item.name"
             :value="item.name"
             :label="item.name"
@@ -46,6 +46,13 @@ export default {
       status: "",
       statuses: orderStatuses.slice(),
     };
+  },
+  computed: {
+    filteredStatuses() {
+      return this.statuses.filter((el) => {
+        return el.name !== "Shipped";
+      });
+    },
   },
   methods: {
     open() {

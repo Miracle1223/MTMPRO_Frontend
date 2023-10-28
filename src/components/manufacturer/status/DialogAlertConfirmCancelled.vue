@@ -1,12 +1,22 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="340">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card class="pa-1">
-      <v-card-title class="flex-nowrap">
-        <v-icon color="error" size="24" class="mr-2">mdi-alert</v-icon>
-        Do you want to cancel garment?
-      </v-card-title>
+      <v-card-title class="flex-nowrap"> Cancel MTM-1253-4? </v-card-title>
       <v-card-text class="pt-0 pb-8">
-        <div>This will cancel the garment.</div>
+        <div>
+          <div class="mb-2">This action will:</div>
+          <ul>
+            <li class="mb-2">Premanently remove the garment from Processing</li>
+            <li class="mb-2">
+              Add a record of the cancellation to the Archive for future
+              reference
+            </li>
+            <li class="mb-2">
+              Allow the retailer to view the cancelled status
+            </li>
+          </ul>
+          This action cannot be undone.
+        </div>
       </v-card-text>
 
       <v-card-actions>
@@ -18,7 +28,7 @@
           @click="continueToModal"
           :class="$vuetify.breakpoint.xs ? ' px-4' : ''"
         >
-          Cancel this garment
+          Cancel Garment
         </v-btn>
         <v-btn
           text
@@ -39,7 +49,7 @@ export default {
   },
   data() {
     return {
-      isOpen: false,
+      isOpen: true,
     };
   },
   methods: {
