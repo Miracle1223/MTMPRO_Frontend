@@ -275,14 +275,18 @@ export default {
       this.$root.openSnackbar(obj);
       await this.fetchForms();
     },
-    async fetchForms() {
+    async fetchForms(loading = true) {
       const vm = this;
-      vm.setLoading(true);
+      if (loading) {
+        vm.setLoading(true);
+      }
       try {
         const resp = await this.$http.get(`/forms`);
         vm.forms = resp.data.filter((el) => el.garmentType);
         vm.formsfortable = resp.data;
-        vm.setLoading(false);
+        if (loading) {
+          vm.setLoading(false);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -293,6 +297,7 @@ export default {
     },
     handleClose() {
       this.$router.push("/managed-forms");
+      this.fetchForms(false);
       this.$nextTick(() => {
         window.document.documentElement.scrollTop = this.scrollTop;
       });
