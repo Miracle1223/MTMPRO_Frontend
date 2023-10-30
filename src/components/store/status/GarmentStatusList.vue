@@ -239,5 +239,6 @@ export default {
 }
 .theme--dark.v-chip:hover::before {
   opacity: 0.2;
+  transition: 170ms all ease;
 }
 </style>

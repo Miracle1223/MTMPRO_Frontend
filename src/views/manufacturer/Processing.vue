@@ -844,7 +844,7 @@ export default {
       bAppend: false,
       initingOptions: false,
       curGarmentStatusList: null,
-      selectedTab: "",
+      selectedTab: "New",
       isOnlyViewMyOrders: this.$auth.isManufRep,
       storeIds: [],
       isDownloadOnReceived: false,
@@ -965,15 +965,19 @@ export default {
       return filtered;
     },
     filteredHeaders() {
+      let header = [...this.header];
       if (
         !this.selectedTab ||
         this.selectedTab === "Production" ||
         this.selectedTab === "Rush Production"
       ) {
-        return this.header.filter((el) => el.value !== "moveStatus");
-      } else {
-        return this.header.filter((el) => el.value !== "status");
+        header = header.filter((el) => el.value !== "moveStatus");
       }
+
+      if (this.selectedTab) {
+        header = header.filter((el) => el.value !== "status");
+      }
+      return header;
     },
     filteredTabs() {
       return this.orderStatuses.filter((el) => el.name !== "Cancelled");

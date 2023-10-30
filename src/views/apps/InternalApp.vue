@@ -775,14 +775,14 @@ export default Vue.extend({
         icon: "mdi-calendar-today",
       },
       {
-        title: "Shipments",
-        path: "/shipments",
-        icon: "mdi-package-variant-closed",
-      },
-      {
         title: "Fabric Orders",
         path: "/fabric-orders",
         icon: "mdi-content-cut", //$fabricIcon
+      },
+      {
+        title: "Shipments",
+        path: "/shipments",
+        icon: "mdi-package-variant-closed",
       },
       // {
       //   title: "Issues",
