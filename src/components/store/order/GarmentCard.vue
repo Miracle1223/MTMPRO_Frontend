@@ -1220,7 +1220,6 @@
       ref="reviewAndLock"
       @modalhide="$emit('softreset')"
     />
-
     <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
     <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
     <DuplicateModal
@@ -1394,6 +1393,7 @@ export default {
       },
       orderTypes: ["Custom", "Stock Single"],
       saleTypes: ["Standard", "Winter Sale", "Trunk Show", "Employee Order"],
+      curStatusRef: null,
     };
   },
   mounted() {
@@ -3018,8 +3018,10 @@ export default {
       this.openReviewLock(param);
     },
     async submitGarment() {
-      await this.$refs.garmentStatusList.selectUpdateStatus();
-      this.lockGarment();
+      if (this.curStatusRef) {
+        await this.curStatusRef.selectUpdateStatus();
+        this.lockGarment();
+      }
     },
     lockGarment() {
       this.ReviewLockParam = {
@@ -3329,6 +3331,7 @@ export default {
       );
     },
     handleStatusChange({ ref }) {
+      this.curStatusRef = ref;
       this.garment.garmentStatus != "locked"
         ? this.$refs.submitPromptModal.open()
         : ref.selectUpdateStatus();

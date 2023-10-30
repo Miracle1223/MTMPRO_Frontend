@@ -872,7 +872,7 @@ nav.v-navigation-drawer {
 //status chip
 .v-chip.status-chip {
   height: 26px !important;
-  box-shadow: rgba(33, 35, 38, 0.8) 0px 5px 4px -6px !important;
+  // box-shadow: rgba(33, 35, 38, 0.6) 0px 5px 4px -6px !important;
 
   &:hover::before {
     display: none;
@@ -889,6 +889,7 @@ nav.v-navigation-drawer {
     display: -webkit-box !important;
     display: -ms-flexbox !important;
     display: flex !important;
+    transition: 170ms all ease;
 
     &:hover {
       background: rgba(255, 255, 255, .28);
@@ -912,19 +913,23 @@ nav.v-navigation-drawer {
     padding: 0 10px 0 8px;
     cursor: pointer;
     // min-width: 127px;
+    transition: 120ms all ease;
 
     &:hover {
       background: rgba(255, 255, 255, .28);
 
+
       .status-hover-icon {
-        display: -webkit-box !important;
-        display: -ms-flexbox !important;
-        display: flex !important;
+        opacity: 1;
       }
     }
 
     .status-hover-icon {
-      display: none;
+      opacity: 0;
+      transition: 180ms all ease;
+      display: -webkit-box !important;
+      display: -ms-flexbox !important;
+      display: flex !important;
       position: absolute;
       right: 0;
       height: -webkit-fill-available;
@@ -939,7 +944,7 @@ nav.v-navigation-drawer {
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(255, 255, 255, .25);
+        background: rgba(255, 255, 255, .28);
       }
     }
 
