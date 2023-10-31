@@ -162,49 +162,8 @@
           </v-card-text>
         </v-col>
       </v-row>
-      <v-divider class="ml-6"></v-divider>
+      <!-- <v-divider class="ml-6"></v-divider> -->
       <!-- Fractions -->
-      <v-card-title class="pt-8 pb-2"
-        >Highlight Measurement Changes</v-card-title
-      >
-      <v-card-text class="pt-0 mb-12">
-        <div class="pb-0">
-          Optionally strike-out the old measurements and highlight the updated
-          values, when the customers measurements have been modified since the
-          previous order was submitted.
-        </div>
-        <v-switch
-          inset
-          class="mt-5"
-          color="primary darken-1"
-          dense
-          :true-value="true"
-          :false-value="false"
-          v-model="showHighlight"
-          @click="updateManufacturer(true)"
-          label="Highlight measurement changes"
-        ></v-switch>
-      </v-card-text>
-
-      <!-- Fractions -->
-      <!-- <v-card-title class=" pt-8 pb-2"
-        >Decimal or Fraction Format</v-card-title
-      >
-      <v-card-text class="pt-0 mb-12">
-        <div class="pb-0">
-          Optionally display fractions by default, and automatically convert .25
-          and .125 decimal increments to fractions. This preference applies to
-          all values when entering orders, and on submitted PDFs.
-        </div>
-        <v-radio-group dense hide-details class="mt-5 pt-0">
-          <v-radio :value="true" label="Display decimal format"></v-radio>
-          <v-radio
-            :value="false"
-            label="Display fraction format, and convert decimals to fractions"
-          ></v-radio>
-        </v-radio-group>
-      </v-card-text> -->
-
       <!-- <v-divider></v-divider> -->
 
       <!-- Fractions -->
@@ -269,7 +228,7 @@ export default {
   },
   async created() {
     this.showManuCode = this.manu.showManuCode;
-    this.showHighlight = this.manu.showHighlight;
+    // this.showHighlight = this.manu.showHighlight;
     await this.fetchForms();
     if (this.$route.path != "/settings") {
       this.$router.push("/settings?tab=manufacturers");
@@ -295,7 +254,7 @@ export default {
       manufacturer: null,
       garmentType: null,
       showManuCode: true,
-      showHighlight: true,
+      // showHighlight: true,
     };
   },
   computed: {
@@ -424,33 +383,23 @@ export default {
     update() {
       this.$forceUpdate();
     },
-    async updateManufacturer(isHighlight = false) {
+    async updateManufacturer() {
       const vm = this;
       try {
         const payload = {
           showManuCode: vm.showManuCode,
-          showHighlight: vm.showHighlight,
+          // showHighlight: vm.showHighlight,
           storeId: vm.storeId,
         };
         vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
 
-        if (isHighlight) {
-          const obj = {
-            message: vm.showHighlight
-              ? "Highlighting measurement changes activated"
-              : "Highlighting measurement changes deactivated",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-        } else {
-          const obj = {
-            message: vm.showManuCode
-              ? "Manufacturer code activated"
-              : "Manufacturer code deactivated",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-        }
+        const obj = {
+          message: vm.showManuCode
+            ? "Manufacturer code activated"
+            : "Manufacturer code deactivated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

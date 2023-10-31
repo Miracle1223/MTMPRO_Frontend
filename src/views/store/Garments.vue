@@ -1436,6 +1436,7 @@ export default {
       "isMultiStoreEnabled",
       "savedFilters",
       "columnSetting",
+      "hasAllStatuses",
     ]),
     isPortalGarmentSelected() {
       return this.selectedGarments.some((el) => {
@@ -1889,6 +1890,10 @@ export default {
               )
             ) {
               return true;
+            }
+
+            if (!this.hasAllStatuses) {
+              return false;
             }
 
             let status = resp.data.find(

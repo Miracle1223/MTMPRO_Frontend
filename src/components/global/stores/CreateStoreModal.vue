@@ -161,6 +161,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="All Statuses"
+                v-model="form.hasAllStatuses"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -205,6 +212,7 @@ export default {
       isMultiStoreEnabled: false,
       isReviewProcess: false,
       isMeasurementBoundary: false,
+      hasAllStatuses: false,
     });
     return {
       isOpen: false,
@@ -257,6 +265,7 @@ export default {
         this.form.isMultiStoreEnabled = false;
         this.form.isReviewProcess = false;
         this.form.isMeasurementBoundary = false;
+        this.form.hasAllStatuses = false;
       }
       this.isOpen = true;
     },
@@ -335,6 +344,7 @@ export default {
             isMultiStoreEnabled: vm.form.isMultiStoreEnabled,
             isReviewProcess: vm.form.isReviewProcess,
             isMeasurementBoundary: vm.form.isMeasurementBoundary,
+            hasAllStatuses: vm.form.hasAllStatuses,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
