@@ -93,7 +93,7 @@ export default {
   components: {},
   data() {
     return {
-      archivedDays: 20,
+      archivedDays: "",
       completedGarments: [],
     };
   },
