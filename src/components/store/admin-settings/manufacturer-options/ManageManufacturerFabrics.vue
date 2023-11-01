@@ -139,10 +139,67 @@
                   </v-list-item-content>
                 </v-list-item>
               </v-list>
-              <div class="mt-3">
-                <v-btn elevation="1" @click="handleShowSupplierModal"
-                  ><v-icon size="17" left>mdi-plus</v-icon> Add Fabric Supplier
-                </v-btn>
+              <div class="mt-3" style="max-width: 220px">
+                <v-form
+                  ref="form"
+                  autocomplete="off"
+                  v-model="valid"
+                  lazy-validation
+                >
+                  <v-autocomplete
+                    :items="sortedArray"
+                    item-text="name"
+                    item-value="id"
+                    label="Select fabric supplier"
+                    v-model="fabricSourceId"
+                    outlined
+                    @keydown.enter.prevent="handleEnter"
+                    @change="selectFabricSource"
+                    :search-input.sync="searchInput"
+                    prepend-inner-icon="mdi-magnify"
+                    :hide-no-data="!searchInput"
+                    tabindex="1"
+                    append-icon=""
+                    ref="fabricSourceInput"
+                    :rules="[
+                      () =>
+                        !fabricSourceAlreadyExisting ||
+                        'This fabric supplier has already been added',
+                    ]"
+                  >
+                    <template v-slot:no-data>
+                      <v-list dense class="py-0">
+                        <v-list-item>
+                          <v-list-item-content>
+                            <v-list-item-title
+                              style="
+                                display: flex;
+                                align-items: center;
+                                gap: 16px;
+                              "
+                            >
+                              <span>Fabric source not found</span>
+                              <span class="float-right">
+                                <a
+                                  href="#"
+                                  @click="
+                                    openSupportSite(
+                                      'https://support.mtmpro.com/26'
+                                    )
+                                  "
+                                  >Request to add a fabric source</a
+                                >
+                                <v-icon size="16" color="grey" class="ml-1"
+                                  >mdi-open-in-new</v-icon
+                                >
+                              </span>
+                            </v-list-item-title>
+                          </v-list-item-content>
+                        </v-list-item>
+                      </v-list>
+                    </template>
+                  </v-autocomplete>
+                </v-form>
               </div>
             </v-card-text>
           </v-col>
@@ -360,22 +417,23 @@
         </v-col>
       </v-row>
     </v-card>
-    <AddManufacturerFabricModal
+    <!-- <AddManufacturerFabricModal
       ref="fabricModal"
       :manuId="manu.id"
       :existingFabrics="manu.manufacturerFabrics"
       @updated="updateInfo"
-    />
+    /> -->
   </div>
 </template>
 
 <script lang="ts">
-import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
+// import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
 import { mapGetters } from "vuex";
+import { openSupportSite } from "@/utils/supportSite.js";
 export default {
-  components: {
-    AddManufacturerFabricModal,
-  },
+  // components: {
+  //   AddManufacturerFabricModal,
+  // },
   props: {
     manu: {
       type: Object,
@@ -404,6 +462,10 @@ export default {
       show: false,
       show1: false,
       curFabricSource: null,
+      valid: false,
+      searchInput: "",
+      fabricSourceId: null,
+      fabricSources: [],
     };
   },
   mounted() {
@@ -430,6 +492,7 @@ export default {
     } catch (error) {
       console.log("Failed to parse fabric option", error);
     }
+    this.fetchFabricSources();
     this.$root.$on("update-fabrics", () => {
       this.$forceUpdate();
     });
@@ -442,6 +505,31 @@ export default {
       }
       return false;
     },
+    hasError() {
+      return !this.fabricSourceId;
+    },
+    sortedArray() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      let searchResult = [];
+      if (this.searchInput) {
+        searchResult = this.fabricSources.filter((f) =>
+          f.name.toLowerCase().includes(this.searchInput.toLowerCase())
+        );
+      }
+      return searchResult.slice(0, 4).sort(compare);
+    },
+    fabricSourceAlreadyExisting() {
+      return (
+        this.fabricSourceId &&
+        this.manu.manufacturerFabrics.some(
+          (el) => el.fabricSource.id == this.fabricSourceId
+        )
+      );
+    },
   },
   watch: {
     hasSupplier() {
@@ -449,6 +537,7 @@ export default {
     },
   },
   methods: {
+    openSupportSite,
     async saveSettings() {
       const vm = this;
       try {
@@ -498,6 +587,28 @@ export default {
     updateInfo() {
       this.$root.$emit("update-manu");
     },
+    async fetchFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/store/${this.storeId}`
+        );
+        resp.data.sort((fs1, fs2) => {
+          if (fs1.name < fs2.name) {
+            return -1;
+          } else if (fs1.name > fs2.name) {
+            return 1;
+          }
+          return 0;
+        });
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     async removeFabricSource(item) {
       const vm = this;
       try {
@@ -519,6 +630,38 @@ export default {
     },
     handleClickEdit(item) {
       this.$refs.fabricModal.open(item);
+    },
+    handleEnter() {},
+    async selectFabricSource() {
+      const vm = this;
+
+      if (
+        vm.$refs.form.validate() &&
+        vm.fabricSourceId &&
+        !vm.fabricSourceAlreadyExisting
+      ) {
+        try {
+          vm.savingFabricSource = true;
+          await vm.$http.post(
+            `/manufacturers/fabrics/${vm.storeId}/${vm.manu.id}/${vm.fabricSourceId}`
+          );
+          const obj = {
+            message: "Fabric supplier added",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$root.$emit("update-manu");
+          vm.fabricSourceId = null;
+        } catch (error) {
+          const obj = {
+            message: "Already existing fabric source",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+
+        vm.savingFabricSource = false;
+      }
     },
   },
 };
