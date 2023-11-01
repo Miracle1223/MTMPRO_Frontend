@@ -24,14 +24,17 @@
             class="action-icon"
             :headers="headers"
             :items="items"
-            item-key="name+manufacturer.showName"
-            :sort-by="['name', 'manufacturer.showName']"
+            item-key="name+showName"
+            :sort-by="['name', 'showName']"
             :sort-desc="[false, false]"
             :loading="false"
             no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
             :items-per-page="-1"
             hide-default-footer
           >
+            <template v-slot:[`item.showName`]="{ item }">
+              {{ item.manufacturer.showName }}
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-btn
                 small
@@ -112,7 +115,7 @@ export default {
       stores: null,
       headers: [
         { text: "Garment Type", value: "name" },
-        { text: "Manufacturer", value: "manufacturer.showName" },
+        { text: "Manufacturer", value: "showName" },
         { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],

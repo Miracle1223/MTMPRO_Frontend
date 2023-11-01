@@ -279,7 +279,7 @@ export default {
         prefix,
         isAutomatic,
         showManuCode,
-        showHighlight,
+        // showHighlight,
         unit,
         targetUnit,
         heightUnit,
@@ -293,7 +293,7 @@ export default {
       item.prefix = prefix;
       item.isAutomatic = isAutomatic;
       item.showManuCode = showManuCode;
-      item.showHighlight = showHighlight;
+      // item.showHighlight = showHighlight;
       item.unit = unit;
       item.targetUnit = targetUnit;
       item.heightUnit = heightUnit;

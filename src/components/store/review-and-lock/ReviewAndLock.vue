@@ -354,7 +354,6 @@
                   :garmentType="garment.form.garmentType.name"
                   :status="garment.garmentStatus"
                   :section="section.design"
-                  :showHighlight="garment.showHighlight"
                   :manufacturerData="manufacturerData"
                   :isShowConversions="isShowConversions"
                 />
@@ -368,7 +367,6 @@
                   :section="section.measurements"
                   :whFields="measurementsBookendBasicInfo"
                   :lockedFields="lastLockedMeasurementFields"
-                  :showHighlight="garment.showHighlight"
                   :isDisplayPostureField="isDisplayPostureField"
                   :manufacturerData="manufacturerData"
                   :isShowConversions="isShowConversions"
@@ -392,7 +390,6 @@
                     :garmentType="n.gType"
                     :status="garment.garmentStatus"
                     :section="section.design"
-                    :showHighlight="garment.showHighlight"
                     :manufacturerData="manufacturerData"
                     :isShowConversions="isShowConversions"
                   />
@@ -411,7 +408,6 @@
                     :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
                     :lockedFields="getLastLockedFieldForGarment(n.gType)"
                     :composite="true"
-                    :showHighlight="garment.showHighlight"
                     :manufacturerData="manufacturerData"
                     :isShowConversions="isShowConversions"
                   />
