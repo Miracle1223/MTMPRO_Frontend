@@ -436,6 +436,7 @@ export default new Vuex.Store({
     isOpenMeasurement: (state) => state.isOpenMeasurement,
     isMeasurementBoundary: (state) =>
       state.store && state.store.isMeasurementBoundary,
+    hasAllStatuses: (state) => state.store && state.store.hasAllStatuses,
   },
   modules: {
     customer,
