@@ -104,7 +104,16 @@
           <v-col class="col-md-5">
             <v-card-title class="pb-2">Fabrics Suppliers</v-card-title>
             <v-card-text class="pt-0">
-              Add the fabric suppliers that {{ manu.name }} can order for you.
+              <p>
+                Add the fabric suppliers that {{ manu.name }} can order from on
+                your behalf.
+              </p>
+              <p>
+                These are not CMT fabrics,
+                <router-link class="underline" to="/settings?tab=fabrics"
+                  >which can be managed here</router-link
+                >.
+              </p>
             </v-card-text>
           </v-col>
           <v-col class="col-md-7">
@@ -150,13 +159,13 @@
                     :items="sortedArray"
                     item-text="name"
                     item-value="id"
-                    label="Select fabric supplier"
+                    placeholder="Add Fabric Supplier"
                     v-model="fabricSourceId"
                     outlined
                     @keydown.enter.prevent="handleEnter"
                     @change="selectFabricSource"
                     :search-input.sync="searchInput"
-                    prepend-inner-icon="mdi-magnify"
+                    prepend-inner-icon="mdi-plus"
                     :hide-no-data="!searchInput"
                     tabindex="1"
                     append-icon=""
@@ -178,21 +187,7 @@
                                 gap: 16px;
                               "
                             >
-                              <span>Fabric source not found</span>
-                              <span class="float-right">
-                                <a
-                                  href="#"
-                                  @click="
-                                    openSupportSite(
-                                      'https://support.mtmpro.com/26'
-                                    )
-                                  "
-                                  >Request to add a fabric source</a
-                                >
-                                <v-icon size="16" color="grey" class="ml-1"
-                                  >mdi-open-in-new</v-icon
-                                >
-                              </span>
+                              <div>Fabric supplier not found.</div>
                             </v-list-item-title>
                           </v-list-item-content>
                         </v-list-item>
