@@ -351,8 +351,10 @@ export default {
           value: vm.curValue,
           customerId: vm.ongoingCustomer.id,
         };
-        await vm.$http.post("/linked-measurement/apply", { payload });
-        vm.$emit("linked-applied");
+        const resp = await vm.$http.post("/linked-measurement/apply", {
+          payload,
+        });
+        vm.$emit("linked-applied", { list: resp.data, item: vm.item });
         const obj = {
           message: "Connected measurement applied",
           color: "success",
