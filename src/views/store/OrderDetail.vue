@@ -801,6 +801,7 @@ export default {
       "isUseReviewProcess",
       "isReviewProcess",
       "pinnedOrders",
+      "hasAllStatuses",
     ]),
     originalStoreLocationName() {
       if (!this.originStoreLocationId) {
@@ -876,6 +877,10 @@ export default {
             )
           ) {
             return true;
+          }
+
+          if (!this.hasAllStatuses) {
+            return false;
           }
 
           let status = resp.data.find(

@@ -1,6 +1,9 @@
 <template>
   <v-card flat>
     <v-card-title class="headline pb-2">Garment Statuses</v-card-title>
+    <!-- <div v-if="!hasAllStatuses" class="px-6">
+      Show me if retailer setting toggle is off
+    </div> -->
     <v-card-text class="pb-3">
       Every garment in MTMPRO can be managed using statuses, which indicate
       where the garment is in the production cycle. Some statuses have
@@ -23,7 +26,7 @@
           <v-card-subtitle class="caps pa-0 pb-5"
             >Statuses to Display</v-card-subtitle
           >
-          <div v-for="(status, i) in statuses" :key="i">
+          <div v-for="(status, i) in filteredStatuses" :key="i">
             <v-checkbox
               :label="$options.filters.status(status.name)"
               hide-details=""
@@ -35,12 +38,29 @@
               @change="onChangeVisible(status)"
             ></v-checkbox>
           </div>
+          <!-- <template v-if="!hasAllStatuses">
+            <v-card-subtitle class="caps pt-8 pa-0 pb-5"
+              >Additional Statuses<v-icon color="upgrade" class="ml-3"
+                >mdi-arrow-up-circle</v-icon
+              ></v-card-subtitle
+            >
+            <div>
+              <v-checkbox
+                :label="$options.filters.status(status.name)"
+                hide-details=""
+                class="status-checkbox mt-2 pt-0"
+                color="primary darken-1"
+                :value="false"
+                disabled
+              ></v-checkbox>
+            </div>
+          </template> -->
         </v-col>
         <v-col cols="12" class="col-md-7">
           <v-card-subtitle class="caps pa-0 pb-7"
             >Status Timers and Options</v-card-subtitle
           >
-          <div v-for="(status, i) in statuses" :key="i" class="mb-7">
+          <div v-for="(status, i) in filteredStatuses" :key="i" class="mb-7">
             <v-slide-y-reverse-transition>
               <v-card v-if="status.isVisible">
                 <v-toolbar
@@ -159,7 +179,7 @@
                     <!-- Info - New -->
                     <div
                       v-if="status.name == 'New'"
-                      class="d-flex align-start mb-5"
+                      class="d-flex align-start pb-5"
                     >
                       <v-icon size="18" color="orange" class="mt-1 mr-2"
                         >mdi-lightning-bolt</v-icon
@@ -172,14 +192,14 @@
                     <!-- Info - Submitted -->
                     <div
                       v-if="status.name == 'Submitted'"
-                      class="d-flex align-start mb-5"
+                      class="d-flex align-start pb-5"
                     >
                       <v-icon size="18" color="orange" class="mt-1 mr-2"
                         >mdi-lightning-bolt</v-icon
                       >
                       <div>
                         This status is automatically applied when a garment
-                        order is sent through MTMPRO
+                        order is submitted through MTMPRO
                       </div>
                     </div>
                     <!-- Info - Alts -->
@@ -373,7 +393,14 @@ export default {
       "isCalendarEnabled",
       "isUseReviewProcess",
       "isAutoUpdateFabricPO",
+      "hasAllStatuses",
     ]),
+    filteredStatuses() {
+      if (!this.hasAllStatuses) {
+        return this.statuses.filter((el) => el.isVisible === 2);
+      }
+      return this.statuses;
+    },
   },
   watch: {
     isUseReviewProcess(v) {
