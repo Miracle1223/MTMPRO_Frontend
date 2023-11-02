@@ -1321,6 +1321,7 @@ export default {
             return false;
           }
           if (
+            (field.selected === "#" && field.inputType === "ALTERATION_TYPE") ||
             (!field.selected && field.selected !== 0) ||
             (field.selected && field.selected.length === 0)
           ) {

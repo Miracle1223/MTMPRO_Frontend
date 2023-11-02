@@ -1165,11 +1165,12 @@ export default {
     handleClickInputType() {
       if (isNotNullish(this.curInputTypeIndex)) {
         this.showInputTypes = false;
+        const inputType = this.filteredInputTypes[this.curInputTypeIndex].type;
         if (
           this.field.required &&
-          (this.field.inputType == "SECTION" ||
-            this.field.inputType == "FIXED_VALUE" ||
-            this.field.inputType == "BOOLEAN")
+          (inputType == "SECTION" ||
+            inputType == "FIXED_VALUE" ||
+            inputType == "BOOLEAN")
         ) {
           this.field.required = false;
           this.field.isHideEmpty = false;
