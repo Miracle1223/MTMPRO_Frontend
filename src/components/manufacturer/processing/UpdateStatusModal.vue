@@ -7,7 +7,7 @@
         </div>
         <v-radio-group dense v-model="status" class="mt-0" hide-details>
           <v-radio
-            v-for="item in statuses"
+            v-for="item in filteredStatuses"
             :key="item.name"
             :value="item.name"
             :label="item.name"
@@ -33,7 +33,7 @@
 </template>
 
 <script lang="ts">
-import { orderStatuses } from "@/utils/statusUtils";
+import { orderStatuses, convertOrderStatus } from "@/utils/statusUtils";
 
 export default {
   props: {
@@ -46,6 +46,13 @@ export default {
       status: "",
       statuses: orderStatuses.slice(),
     };
+  },
+  computed: {
+    filteredStatuses() {
+      return this.statuses.filter((el) => {
+        return el.name !== "Shipped";
+      });
+    },
   },
   methods: {
     open() {
@@ -75,7 +82,7 @@ export default {
         await this.$http.put("/garment/update", {
           ids,
           note: "",
-          status: this.status,
+          status: convertOrderStatus(this.status),
           createdBy: this.$auth.user.picture,
           submittedUser: this.$auth.user.sub,
         });
@@ -87,7 +94,7 @@ export default {
         this.$root.openSnackbar(obj);
 
         this.cancel();
-        this.$emit("update-garments", ids);
+        this.$emit("update-garments", true);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

@@ -14,7 +14,7 @@
           <template v-slot:[`item.value`]="{ item }">
             <span
               v-if="item.field.inputType == 'NUMERIC_ALLOWANCE'"
-              v-html="$options.filters.allowance(item.value)"
+              v-html="$options.filters.allowance([item.value, false])"
             ></span>
             <span v-else>
               {{ item.value }}

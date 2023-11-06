@@ -962,10 +962,10 @@
             :disabled="!isValid || loading"
             :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
           >
-            <span v-if="editing">Save</span><span v-else>Save</span>
+            Save
             <v-chip
               v-if="$vuetify.breakpoint.mdAndUp"
-              class="keyboard-hint ml-3"
+              class="keyboard-hint ml-2"
               :class="
                 !isValid || loading
                   ? 'grey--text text--lighten-1'
@@ -973,7 +973,7 @@
               "
               x-small
               label
-              >CTRL + S
+              >{{ isMac ? "⌘" : "CTRL" }} + S
             </v-chip>
           </v-btn>
           <v-btn
@@ -1021,6 +1021,7 @@ import { log } from "logrocket";
 import { isNotNullish } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { parseLogicString } from "@/utils/logicUtils";
+import checkApp from "@/utils/checkApp";
 
 export default {
   components: {
@@ -1039,6 +1040,7 @@ export default {
       default: () => [],
     },
   },
+  mixins: [checkApp],
   filters,
   data() {
     return {
@@ -1163,11 +1165,12 @@ export default {
     handleClickInputType() {
       if (isNotNullish(this.curInputTypeIndex)) {
         this.showInputTypes = false;
+        const inputType = this.filteredInputTypes[this.curInputTypeIndex].type;
         if (
           this.field.required &&
-          (this.field.inputType == "SECTION" ||
-            this.field.inputType == "FIXED_VALUE" ||
-            this.field.inputType == "BOOLEAN")
+          (inputType == "SECTION" ||
+            inputType == "FIXED_VALUE" ||
+            inputType == "BOOLEAN")
         ) {
           this.field.required = false;
           this.field.isHideEmpty = false;
@@ -1175,7 +1178,7 @@ export default {
       }
     },
     saveKey(e) {
-      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+      if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.save();
       } else return;

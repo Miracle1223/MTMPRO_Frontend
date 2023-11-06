@@ -14,12 +14,6 @@ import { multiguard } from "../auth/multiguard";
 
 export const storeRoutes = [
   {
-    path: "/help/:postId",
-    name: "HelpArticle",
-    component: () => import("@/views/store/Help.vue"),
-    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
-  },
-  {
     path: "/pricing",
     name: "pricing",
     component: () => import("../views/store/Pricing.vue"),
@@ -69,6 +63,12 @@ export const storeRoutes = [
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
   },
   {
+    path: "/shipments",
+    name: "shipments",
+    component: () => import("../views/store/Shipments.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
+  {
     path: "/alterations",
     name: "alterations-global",
     component: () => import("../views/store/Alterations.vue"),
@@ -95,8 +95,21 @@ export const storeRoutes = [
   },
   {
     path: "/help",
+    component: () => import("@/views/store/HelpLanding.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
+  {
+    path: "/help/:postId",
+    name: "HelpArticle",
     component: () => import("@/views/store/Help.vue"),
     beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+  },
+  {
+    path: "/tutorial-sales",
+    name: "TutorialSales",
+    component: () => import("@/views/store/HelpTutorialSales.vue"),
+    beforeEnter: multiguard([authGuard, storeAdminGuard, nullStoreGuard]),
+    props: true,
   },
   {
     path: "/:path?",

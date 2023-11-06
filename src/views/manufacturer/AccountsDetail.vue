@@ -1,136 +1,171 @@
 <template>
   <v-container>
     <v-card flat>
-      <div
-        :class="$vuetify.breakpoint.xsOnly ? 'pb-2' : 'pt-2 pb-3'"
-        class="px-6"
-        style="width: 100%"
-      >
-        <div class="relative mb-4">
-          <router-link to="/m/accounts" class="back-link mb-3">
-            <v-icon>mdi-chevron-left</v-icon><span>Accounts</span>
-          </router-link>
-        </div>
-        <v-row>
-          <v-col class="col-12 col-xs-12 col-sm-8 col-md-8">
-            <!-- Avatar and Header -->
-            <div
-              class="d-flex align-center"
-              :class="
-                $vuetify.breakpoint.smAndDown
-                  ? 'flex-column'
-                  : !storeLogo
-                  ? 'mt-n1'
-                  : 'flex-row'
-              "
-              style="width: 100%"
-            >
-              <v-avatar
-                :size="$vuetify.breakpoint.smAndDown ? 76 : 70"
-                :class="$vuetify.breakpoint.smAndDown ? 'mb-2' : ''"
-                :style="$vuetify.breakpoint.smAndDown ? '' : 'margin-top: 5px;'"
-                class="mr-5 d-flex elevation-3"
-                style="filter: saturate(0.75)"
-                v-if="storeLogo"
-              >
-                <img :src="UpdateAvatarURL(storeLogo)" />
-              </v-avatar>
-              <v-icon
-                v-else
-                size="70"
-                class="mr-3 d-flex"
-                color="grey lighten-2"
-                style="margin-top: -1px; margin-left: -4px"
-              >
-                mdi-account-circle
-              </v-icon>
-              <!-- <v-divider vertical class="mr-4"></v-divider> -->
-              <div class="d-flex flex-column" style="height: 100%">
-                <v-card-title
-                  class="headline pl-0 pr-0 pt-0 pb-0 d-flex align-self-start"
-                  style="flex-wrap: nowrap"
-                >
-                  {{ storeName }}
-                </v-card-title>
-              </div>
-            </div>
-          </v-col>
+      <div class="relative mb-4 px-6">
+        <router-link to="/m/accounts" class="back-link mb-3">
+          <v-icon>mdi-chevron-left</v-icon><span>Accounts</span>
+        </router-link>
+      </div>
 
-          <!-- Assign User -->
-          <v-col
-            v-if="!$auth.isStoreUser"
-            class="col-12 col-xs-12 col-sm-4 col-md-4"
-          >
-            <v-card-text
-              class="pa-0 d-flex"
-              :class="
-                $vuetify.breakpoint.smAndUp ? 'justify-end' : 'ml-n2 mb-5'
-              "
-            >
-              <div class="d-flex flex-column">
-                <div>
-                  <v-card-subtitle class="ml-3 caps pa-0">
-                    Assigned Rep
-                  </v-card-subtitle>
-                  <div style="width: 280px">
-                    <v-select
+      <!-- Avatar and Header -->
+      <v-card-title class="headline">
+        {{ storeName }}
+      </v-card-title>
+      <v-card-text>
+        <v-row>
+          <v-col class="col-12 col-xs-12 col-sm-5 col-md-5">
+            <v-list dense class="list-table">
+              <v-list-item>
+                <v-list-item-content class="font-weight-bold"
+                  ><div class="d-flex flex-row align-center">
+                    Garment # Prefix<v-tooltip bottom max-width="200">
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-icon
+                          class="ml-2"
+                          size="15"
+                          color="grey lighten-1"
+                          v-on="on"
+                          v-bind="attrs"
+                          >mdi-information-outline</v-icon
+                        > </template
+                      >For internal reference only. This is the store location
+                      where the order was created.</v-tooltip
+                    >
+                  </div></v-list-item-content
+                >
+                <v-list-item-content>
+                  <!-- hover-div cursor-pointer -->
+
+                  <div
+                    v-if="!editPrefix"
+                    class="d-flex flex-row align-center pointer"
+                    @click="editPrefix = !editPrefix"
+                  >
+                    <div>{{ prefix }}</div>
+                    <v-btn
+                      icon
+                      x-small
+                      class="ml-auto"
+                      @click="editPrefix = !editPrefix"
+                    >
+                      <v-icon size="16">mdi-pencil</v-icon>
+                    </v-btn>
+                  </div>
+                  <div v-else class="d-flex flex-row align center">
+                    <v-text-field
+                      v-model="prefix"
+                      hide-details
+                      placeholder="ABC"
                       dense
-                      @change="handleChangeRep"
-                      color="grey darken-4"
-                      v-model="selectedAssignee"
-                      :label="assignLabel"
-                      :items="reps"
-                      item-value="user_id"
-                      item-text="name"
-                      :menu-props="{
-                        offsetY: true,
-                        transition: 'slide-y-transition',
-                        nudgeBottom: 2,
-                      }"
-                      class="assign-input px-0"
                       solo
                       flat
-                      :append-icon="
-                        $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
-                      "
-                      hide-details
+                      autofocus
+                      style="margin: -3px 0 0 -9px"
                     >
-                      <!-- append-icon="" -->
-                      <template v-slot:selection="{ item, index }">
-                        <div>
-                          <v-chip
-                            v-if="index === 0"
-                            color="grey lighten-2"
-                            class="ml-n1 mr-2"
-                            style="cursor: pointer"
-                            small
-                          >
-                            {{ item.name }}</v-chip
-                          >
-                          <v-chip
-                            v-if="index === 1"
-                            color="grey lighten-2"
-                            class="ml-n1 mr-2"
-                            style="cursor: pointer"
-                            small
-                          >
-                            <span>
-                              +{{ selectedAssignee.length - 1 }}
-                              <span v-if="selectedAssignee.length === 2"
-                                >other</span
-                              ><span v-else>others</span>
-                            </span>
-                          </v-chip>
-                        </div>
-                      </template></v-select
+                    </v-text-field>
+                    <!-- Hide save button if mfr has portal -->
+                    <v-btn
+                      color="primary"
+                      elevation="0"
+                      dark
+                      class="ml-auto"
+                      @click="updatePrefix"
+                      small
+                      style="margin-top: 2px"
+                    >
+                      Save
+                    </v-btn>
+                  </div>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item>
+                <v-list-item-content class="font-weight-bold">
+                  <div class="d-flex flex-row align-center">
+                    Assigned Service Rep<v-tooltip bottom max-width="200">
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-icon
+                          class="ml-2"
+                          size="15"
+                          color="grey lighten-1"
+                          v-on="on"
+                          v-bind="attrs"
+                          >mdi-information-outline</v-icon
+                        > </template
+                      >For internal reference only. This is the store location
+                      where the order was created.</v-tooltip
                     >
                   </div>
-                </div>
-              </div>
-            </v-card-text>
-          </v-col>
-        </v-row>
-      </div>
+                </v-list-item-content>
+                <v-list-item-content>
+                  <v-select
+                    clearable
+                    dense
+                    @change="handleChangeRep"
+                    v-model="selectedAssignee"
+                    :label="assignLabel"
+                    :items="reps"
+                    item-value="user_id"
+                    item-text="name"
+                    solo
+                    flat
+                    color="grey darken-4"
+                    :menu-props="{
+                      offsetY: true,
+                      transition: 'slide-y-transition',
+                      nudgeBottom: 2,
+                    }"
+                    class="inline-select"
+                    :append-icon="
+                      $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
+                    "
+                    hide-details
+                  >
+                  </v-select>
+                </v-list-item-content>
+              </v-list-item>
+              <!-- Location -->
+              <v-list-item>
+                <v-list-item-content class="font-weight-bold">
+                  <div class="d-flex flex-row align-center">
+                    Default Shipping Carrier
+                    <v-tooltip bottom max-width="200">
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-icon
+                          class="ml-2"
+                          size="15"
+                          color="grey lighten-1"
+                          v-on="on"
+                          v-bind="attrs"
+                          >mdi-information-outline</v-icon
+                        > </template
+                      >For internal reference only. This is the store location
+                      where the order was created.</v-tooltip
+                    >
+                  </div></v-list-item-content
+                >
+                <v-list-item-content>
+                  <v-select
+                    v-model="carrier"
+                    :items="carriers"
+                    dense
+                    solo
+                    flat
+                    color="grey darken-4"
+                    :menu-props="{
+                      offsetY: true,
+                      transition: 'slide-y-transition',
+                      nudgeBottom: 2,
+                    }"
+                    class="inline-select"
+                    hide-details
+                    placeholder="Please Select"
+                  >
+                  </v-select>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-col> </v-row
+      ></v-card-text>
     </v-card>
     <div>
       <v-tabs ref="tabs" v-model="tab" class="horizontal mt-4">
@@ -184,7 +219,7 @@ import {
   orderStatuses,
   invalidStatus,
 } from "@/utils/statusUtils";
-import { updateDisplayName } from "@/utils/utils";
+import { updateDisplayName, Carriers } from "@/utils/utils";
 import _ from "lodash";
 import AddAccountModal from "@/components/manufacturer/accounts/AddAccountModal.vue";
 
@@ -203,9 +238,11 @@ export default {
     await this.fetchManufRep();
     await this.fetchStore();
     await this.fetchAllOrders();
+    await this.getManufacturerPrefix();
   },
   data() {
     return {
+      editPrefix: false,
       customers: [],
       customer: {},
       selectedTags: [],
@@ -213,6 +250,8 @@ export default {
       search: "",
       selectedAssignee: null,
       assignLabel: "",
+      carriers: Carriers,
+      carrier: "",
       headers: [
         { text: "Submitted", value: "created" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
@@ -259,10 +298,11 @@ export default {
       orderStatuses,
       total: 0,
       editMfrRefActive: false,
+      prefix: "",
     };
   },
   computed: {
-    ...mapGetters(["portalId"]),
+    ...mapGetters(["portalId", "portal"]),
     storeName() {
       if (!this.store) {
         return "";
@@ -317,6 +357,7 @@ export default {
           `/m/portals/manuf-reps/${vm.portalId}/${vm.id}`
         );
         vm.selectedAssignee = resp.data.userId;
+        vm.carrier = resp.data.carrier;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -493,6 +534,60 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async handleChangeCarrier() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(
+          `/m/portals/manuf-reps/${vm.portalId}/${vm.id}`,
+          { carrier: vm.carrier }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturerPrefix() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(`/manufacturers/prefix/${vm.id}`, {
+          manuIds: vm.portal.manufacturers.map((el) => el.id),
+        });
+        if (resp.data.length) {
+          vm.prefix = resp.data[0].prefix;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      return null;
+    },
+    async updatePrefix() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(
+          `/manufacturers/portal/prefix/${vm.portalId}/${vm.id}`,
+          { prefix: vm.prefix }
+        );
+        const obj = {
+          message: "Prefix is updated successfully",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      this.editPrefix = false;
+    },
   },
 };
 </script>
@@ -603,5 +698,16 @@ export default {
 }
 .hover-row a:hover i {
   display: inline;
+}
+.carrier-input {
+  max-width: 300px;
+}
+.v-list.list-table::v-deep {
+  .v-list-item {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding-left: 0;
+    padding-right: 0;
+    min-height: 44px;
+  }
 }
 </style>

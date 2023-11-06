@@ -1,58 +1,43 @@
 <template>
-  <v-dialog v-model="isOpen" :activator="activator" max-width="400">
-    <v-card>
-      <v-card-text>
+  <v-dialog v-model="isOpen" :activator="activator" max-width="600">
+    <v-card class="pa-1">
+      <v-card-title class="pb-0">Update Status</v-card-title>
+      <v-card-text class="pt-0">
         <div class="pb-2">
-          Change the status of {{ selectedGarments.length }} garments to:
+          {{ selectedGarments.length }} garments are selected
         </div>
-        <v-autocomplete
-          autofocus
-          outlined
-          dense
-          :items="statuses"
-          item-text="name"
-          item-value="name"
-          v-model="status"
-          placeholder="Status"
-          ref="customerName"
-          @click:clear="clearStatus()"
-          clearable
-          hide-details
-          class="pb-5"
-        >
-          <template v-slot:no-data>
-            <v-list-item>
-              <v-list-item-title>No Status</v-list-item-title>
-            </v-list-item>
-          </template>
-          <template slot="item" slot-scope="{ item }">
-            <v-list dense class="py-0">
-              <v-list-item class="px-2">
-                <v-list-item-icon class="mr-5">
-                  <div class="d-flex align-center justify-center">
-                    <v-icon size="20" :color="item.color">{{
-                      item.icon
-                    }}</v-icon>
-                  </div>
-                </v-list-item-icon>
-                <v-list-item-content class="d-flex align-center"
-                  ><v-list-item-title>{{ item.name }}</v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-            </v-list>
-          </template>
-        </v-autocomplete>
-
-        <tiptap-vuetify
-          data-private
-          placeholder="Add a note to the updated status..."
-          @focus="isFocused = true"
-          @blur="isFocused = false"
-          :extensions="extensions"
-          :class="{ 'tiptap-focus': isFocused }"
-          class=""
-          v-model="note"
-        />
+        <v-row
+          ><v-col cols="12" md="5">
+            <v-radio-group v-model="status">
+              <template v-for="(item, index) in statuses">
+                <v-radio :key="index" :value="item.name" dense>
+                  <template v-slot:label>
+                    <v-chip
+                      small
+                      label
+                      class="status-chip pointer"
+                      dark
+                      :color="item.color"
+                    >
+                      {{ item.name | status }}</v-chip
+                    >
+                  </template>
+                </v-radio>
+              </template>
+            </v-radio-group> </v-col
+          ><v-col cols="12" md="7">
+            <v-card outlined class="hover-card-border">
+              <tiptap-vuetify
+                data-private
+                placeholder="Add a note to the updated status..."
+                @focus="isFocused = true"
+                @blur="isFocused = false"
+                :extensions="extensions"
+                :class="{ 'tiptap-focus': isFocused }"
+                class=""
+                v-model="note"
+              /> </v-card></v-col
+        ></v-row>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -77,6 +62,7 @@ import {
 } from "tiptap-vuetify";
 import { garmentStatuses, importantStatuses } from "@/utils/statusUtils";
 import { mapGetters } from "vuex";
+import { filters } from "@/utils/filters";
 
 export default {
   components: {
@@ -86,6 +72,7 @@ export default {
     activator: String,
     selectedGarments: Array,
   },
+  filters,
   data() {
     return {
       isOpen: false,
@@ -205,6 +192,9 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.status-chip {
+  margin-top: -2px;
+}
 .v-list--dense::v-deep .v-list-item {
   height: 40px;
 }
@@ -212,10 +202,9 @@ export default {
 .tiptap-vuetify-editor::v-deep {
   .v-card {
     box-shadow: none;
-    outline: 1px #999 solid;
   }
   .ProseMirror {
-    min-height: 60px;
+    min-height: 120px;
     margin-top: 10px !important;
   }
 }

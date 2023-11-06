@@ -154,6 +154,20 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Measurement Boundaries"
+                v-model="form.isMeasurementBoundary"
+                hide-details
+                dense
+                inset
+              ></v-switch>
+              <v-switch
+                label="All Statuses"
+                v-model="form.hasAllStatuses"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -197,6 +211,8 @@ export default {
       permittedUsers: 1,
       isMultiStoreEnabled: false,
       isReviewProcess: false,
+      isMeasurementBoundary: false,
+      hasAllStatuses: false,
     });
     return {
       isOpen: false,
@@ -248,6 +264,8 @@ export default {
         this.form.permittedUsers = 1;
         this.form.isMultiStoreEnabled = false;
         this.form.isReviewProcess = false;
+        this.form.isMeasurementBoundary = false;
+        this.form.hasAllStatuses = false;
       }
       this.isOpen = true;
     },
@@ -325,6 +343,8 @@ export default {
             permittedUsers: +vm.form.permittedUsers,
             isMultiStoreEnabled: vm.form.isMultiStoreEnabled,
             isReviewProcess: vm.form.isReviewProcess,
+            isMeasurementBoundary: vm.form.isMeasurementBoundary,
+            hasAllStatuses: vm.form.hasAllStatuses,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

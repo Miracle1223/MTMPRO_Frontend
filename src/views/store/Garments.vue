@@ -29,12 +29,11 @@
             >
               {{ selectedGarments.length }} garments selected
             </div>
-            <v-menu offset-y transition="slide-y-transition">
+            <v-menu offset-y transition="slide-y-transition" open-on-hover>
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
-                  depressed
-                  color="primary"
+                  color="primary elevation-half"
                   :disabled="!selectedGarments.length"
                 >
                   <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
@@ -43,73 +42,95 @@
               </template>
               <v-card>
                 <v-list dense class="py-0">
-                  <v-list-item @click="updateStatus()">
-                    <!-- <v-list-item-icon class="mr-2">
-                      <v-icon size="16" color="grey darken-1"
-                        >mdi-timeline-text</v-icon
+                  <!-- Status -->
+                  <v-list-item
+                    @click="updateStatus()"
+                    :disabled="isPortalGarmentSelected"
+                  >
+                    <v-list-item-icon class="mr-2">
+                      <v-icon
+                        :disabled="isPortalGarmentSelected"
+                        size="16"
+                        color="grey darken-1"
+                        >mdi-progress-clock</v-icon
                       >
-                    </v-list-item-icon> -->
+                    </v-list-item-icon>
                     <v-list-item-content>
                       <v-list-item-title> Status </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
                   <!-- Need-by date -->
                   <v-list-item @click="openDatePickerModal1()">
-                    <!-- <v-list-item-icon class="mr-2">
+                    <v-list-item-icon class="mr-2">
                       <v-icon size="16" color="grey darken-1"
                         >mdi-calendar-alert</v-icon
                       >
-                    </v-list-item-icon> -->
+                    </v-list-item-icon>
                     <v-list-item-content>
                       <v-list-item-title> Need-By Date </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
-                  <!-- Est shipping date -->
-                  <v-list-item @click="openDatePickerModal2()">
-                    <!-- <v-list-item-icon class="mr-2">
-                      <v-icon size="16" color="grey darken-1"
-                        >mdi-airplane-clock</v-icon
-                      >
-                    </v-list-item-icon> -->
-                    <v-list-item-content>
-                      <v-list-item-title>
-                        Est. Shipping Date
-                      </v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                  <!-- Garment Number -->
-                  <v-list-item @click="openEditGarmentNumberModal()">
-                    <!-- <v-list-item-icon class="mr-2">
-                      <v-icon size="16" color="grey darken-1">mdi-pound</v-icon>
-                    </v-list-item-icon> -->
-                    <v-list-item-content>
-                      <v-list-item-title> Garment Number </v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
                   <!-- Rush -->
                   <v-list-item @click="openRushStatusModal()">
-                    <!-- <v-list-item-icon class="mr-2">
+                    <v-list-item-icon class="mr-2">
                       <v-icon size="16" color="grey darken-1"
                         >mdi-timer-alert</v-icon
                       >
-                    </v-list-item-icon> -->
+                    </v-list-item-icon>
                     <v-list-item-content>
                       <v-list-item-title> Rush Status </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
                   <!-- Ship to Customer -->
                   <v-list-item @click="openShipToClientModal()">
-                    <!-- <v-list-item-icon class="mr-2">
+                    <v-list-item-icon class="mr-2">
                       <v-icon size="16" color="grey darken-1">mdi-truck</v-icon>
-                    </v-list-item-icon> -->
+                    </v-list-item-icon>
                     <v-list-item-content>
                       <v-list-item-title> Ship to Customer </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
+                  <!-- Garment Number -->
+                  <v-list-item
+                    @click="openEditGarmentNumberModal()"
+                    :disabled="isPortalLockedGarmentSelected"
+                  >
+                    <v-list-item-icon class="mr-2">
+                      <v-icon
+                        :disabled="isPortalLockedGarmentSelected"
+                        size="16"
+                        color="grey darken-1"
+                        >mdi-pound</v-icon
+                      >
+                    </v-list-item-icon>
+                    <v-list-item-content>
+                      <v-list-item-title> Garment Number </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <!-- Est shipping date -->
+                  <v-list-item
+                    @click="openDatePickerModal2()"
+                    :disabled="isPortalConnectedGarmentSelected"
+                  >
+                    <v-list-item-icon class="mr-2">
+                      <v-icon
+                        :disabled="isPortalConnectedGarmentSelected"
+                        size="16"
+                        color="grey darken-1"
+                        >mdi-airplane-clock</v-icon
+                      >
+                    </v-list-item-icon>
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        Est. Shipping Date
+                      </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <!-- Lock -->
                   <v-list-item @click="openLockModal()">
-                    <!-- <v-list-item-icon class="mr-2">
+                    <v-list-item-icon class="mr-2">
                       <v-icon size="16" color="grey darken-1">mdi-lock</v-icon>
-                    </v-list-item-icon> -->
+                    </v-list-item-icon>
                     <v-list-item-content>
                       <v-list-item-title> Lock Garments </v-list-item-title>
                     </v-list-item-content>
@@ -135,13 +156,12 @@
               :close-on-content-click="false"
               :close-on-click="false"
               v-model="showFilters"
-              lazy
             >
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
                   elevation="1"
-                  class="ml-10"
+                  class="ml-12"
                   @click="showFilters = !showFilters"
                 >
                   <v-icon left class="mr-2">mdi-filter-menu-outline</v-icon>
@@ -186,9 +206,6 @@
 
                 <div class="d-flex flex-row">
                   <div style="width: 260px">
-                    <!-- <v-card-subtitle class="px-5 pb-0 caps"
-                      >More
-                    </v-card-subtitle> -->
                     <v-card-text class="px-8 pt-2">
                       <div>
                         <!-- Created Date -->
@@ -571,15 +588,11 @@
             <saved-filters
               @apply-filter="applyFilter"
               @empty="initOptions"
-              class="ml-10"
+              class="ml-3"
             />
 
             <!-- Saved Filters -->
-            <garment-columns
-              ref="garmentColumns"
-              :cols="filteredShowColumns"
-              class="ml-10"
-            />
+            <garment-columns ref="garmentColumns" :cols="filteredShowColumns" />
           </div>
         </v-card-text>
         <!-- <v-card-text class="pt-0 pb-3 d-flex flex-wrap" style="gap: 8px">
@@ -827,124 +840,26 @@
             <!-- Status -->
             <template v-slot:[`item.status`]="{ item }">
               <div class="d-flex align-center">
-                <v-chip
-                  v-if="item.statuses && !isPortalSubmittedGarment(item)"
-                  class="px-0 status-chip"
-                  dark
-                  small
-                  label
-                  :color="item.statuses.color"
-                >
-                  <v-menu
-                    offset-y
-                    eager
-                    content-class="elevation-2"
-                    transition="slide-y-transition"
-                    nudge-left="13"
-                    @input="(v) => handleMenuOpen(v, item.id)"
-                  >
-                    <template v-slot:activator="{ on: onMenu }">
-                      <div class="status-dropdown" v-on="onMenu">
-                        <v-icon color="white" size="15">mdi-menu-down</v-icon>
-                      </div>
-                      <!-- timeline menu -->
-                      <div
-                        class="status-button d-flex align-center"
-                        @click="
-                          $refs.garmentStatusTimeline.open(
-                            item.garmentId,
-                            item.submittedUser,
-                            item.createdBy,
-                            item.customer,
-                            item.garmentType,
-                            item.fabric.fabricImage,
-                            item.garmentNumber,
-                            item.form &&
-                              item.form.manufacturer &&
-                              item.form.manufacturer.showName,
-                            item.garmentStatus
-                          )
-                        "
-                      >
-                        {{ item.statuses.name | status }}
-                        <div
-                          :style="'background:' + item.statuses.color"
-                          class="status-hover-icon pl-3 pr-2"
-                        >
-                          <v-icon dark size="17">mdi-history</v-icon>
-                        </div>
-                      </div>
-                    </template>
-
-                    <GarmentStatusList
-                      :ref="'garmentStatusList' + item.id"
-                      :garmentId="item.garmentId"
-                      :curGarmentStatus="item.status"
-                      :statuses="statuses"
-                      @fetch-data="fetchGarment(item.garmentId)"
-                      @prompt="
-                        garment = item;
-                        curGarmentStatusList =
-                          $refs['garmentStatusList' + item.id];
-                        garment.garmentStatus != 'locked'
-                          ? $refs.submitPromptModal.open()
-                          : curGarmentStatusList.selectUpdateStatus();
-                      "
-                    />
-                  </v-menu>
-                </v-chip>
-                <v-chip
-                  v-else
-                  class="px-0 status-chip"
-                  dark
-                  small
-                  label
-                  :color="getStatus(item.status).color"
-                  @click="
-                    $refs.garmentStatusTimeline.open(
-                      item.garmentId,
-                      item.submittedUser,
-                      item.createdBy,
-                      item.customer,
-                      item.garmentType,
-                      item.fabric.fabricImage,
-                      item.garmentNumber,
-                      item.form &&
-                        item.form.manufacturer &&
-                        item.form.manufacturer.showName,
-                      item.garmentStatus
-                    )
-                  "
-                >
-                  <div class="status-factory" @click.stop>
-                    <v-icon color="white" size="13">mdi-factory</v-icon>
-                  </div>
-                  <div class="status-button d-flex align-center">
-                    <span>
-                      {{ getStatus(item.status).name | status }}
-                    </span>
-                    <div
-                      :style="'background:' + getStatus(item.status).color"
-                      class="status-hover-icon pl-3 pr-2"
-                    >
-                      <v-icon dark size="17">mdi-history</v-icon>
-                    </div>
-                  </div>
-                </v-chip>
-
+                <RetailerStatusChip
+                  :item="item"
+                  :garmentStatusTimeline="$refs.garmentStatusTimeline"
+                  :statuses="statuses"
+                  @fetch-data="fetchGarment"
+                  @prompt="handleStatusChange"
+                />
                 <v-icon
+                  v-if="item.priority == 'rush'"
                   color="error"
                   size="16"
                   class="ml-1"
-                  v-if="item.priority == 'rush'"
                 >
                   mdi-timer-alert
                 </v-icon>
                 <v-icon
+                  v-if="item.shipToClient"
                   color="#585858"
                   size="16"
                   class="ml-1"
-                  v-if="item.shipToClient"
                 >
                   mdi-truck
                 </v-icon>
@@ -957,7 +872,7 @@
             <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
               <template v-if="isTimerStatus(item)">
-                <div v-if="item.isExpired" class="expired-day">
+                <div v-if="item.isExpired" class="expired-day elevation-half">
                   {{ diffDate(item.status_date) }}
                 </div>
                 <div v-else>{{ diffDate(item.status_date) }}</div>
@@ -1017,7 +932,7 @@
                         <v-icon size="18">mdi-format-list-checkbox</v-icon>
                       </v-list-item-icon>
                       <v-list-item-title
-                        >List All Garments from Order</v-list-item-title
+                        >List All Garments in this Order</v-list-item-title
                       >
                     </v-list-item>
                     <v-list-item @click="viewForm(item)">
@@ -1141,7 +1056,7 @@ import {
   convertSpecialStatus,
 } from "@/utils/statusUtils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
-import GarmentStatusList from "@/components/store/status/GarmentStatusList";
+// import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
@@ -1158,13 +1073,14 @@ import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
+import RetailerStatusChip from "@/components/store/RetailerStatusChip";
 
 export default {
   mixins: [mixin, checkApp],
   name: "Garments",
   components: {
     GarmentStatusTimeline,
-    GarmentStatusList,
+    // GarmentStatusList,
     CustomerPreviewCard,
     DialogUpdateStatus,
     ReviewAndLock,
@@ -1179,6 +1095,7 @@ export default {
     FabricOrderStatus,
     SubmitPromptModal,
     LockPromptModal,
+    RetailerStatusChip,
   },
   filters,
   async created() {
@@ -1222,6 +1139,7 @@ export default {
           width: 46,
           sortable: false,
           show: true,
+          width: "1%",
         },
         {
           id: 3,
@@ -1518,8 +1436,23 @@ export default {
       "isMultiStoreEnabled",
       "savedFilters",
       "columnSetting",
+      "hasAllStatuses",
     ]),
-
+    isPortalGarmentSelected() {
+      return this.selectedGarments.some((el) => {
+        return this.isPortalStatusGarment(el);
+      });
+    },
+    isPortalConnectedGarmentSelected() {
+      return this.selectedGarments.some((el) => {
+        return this.isPortalConnectedGarment(el);
+      });
+    },
+    isPortalLockedGarmentSelected() {
+      return this.selectedGarments.some((el) => {
+        return this.isPortalLockedGarment(el);
+      });
+    },
     // items() {
     //   let items = [];
     //   if (
@@ -1959,6 +1892,10 @@ export default {
               return true;
             }
 
+            if (!this.hasAllStatuses) {
+              return false;
+            }
+
             let status = resp.data.find(
               (st) => st.name.toUpperCase() == item.name.toUpperCase()
             );
@@ -2231,6 +2168,7 @@ export default {
       obj.id = item.id;
       obj.order = item.order;
       obj.isExpired = item.isExpired;
+      obj.garmentWorkflowStatusHistory = item.garmentWorkflowStatusHistory;
 
       // Checking if `item.createdDate` exists
       if (item.createdDate) {
@@ -3039,29 +2977,6 @@ export default {
         status !== "Cancelled".toUpperCase()
       );
     },
-    handleMenuOpen(v, garmentId) {
-      if (v) {
-        this.$refs["garmentStatusList" + garmentId] &&
-          this.$refs["garmentStatusList" + garmentId].reset();
-      }
-    },
-    isPortalSubmittedGarment(garment) {
-      if (!garment.form || !garment.form.manufacturer) {
-        return false;
-      }
-      if ((garment.status || "").toLowerCase() === "shipped") {
-        return false;
-      }
-      const manufacturer = garment.form.manufacturer;
-      if (
-        garment.submittedDate &&
-        manufacturer.portals &&
-        manufacturer.portals.length
-      ) {
-        return true;
-      }
-      return false;
-    },
     handleToggleTag(statusName) {
       if (this.selectedStatuses.includes(statusName)) {
         this.selectedStatuses = this.selectedStatuses.filter(
@@ -3070,6 +2985,41 @@ export default {
       } else {
         this.selectedStatuses.push(statusName);
       }
+    },
+    handleStatusChange({ item, ref }) {
+      this.garment = item;
+      this.curGarmentStatusList = ref;
+      this.garment.garmentStatus != "locked"
+        ? this.$refs.submitPromptModal.open()
+        : ref.selectUpdateStatus();
+    },
+    isPortalStatusGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      const hasSubmitted = garmentWorkflowStatusHistory.some(
+        (el) => el.statusWorkflow.toUpperCase() === "Submitted".toUpperCase()
+      );
+      if (!hasSubmitted) {
+        return false;
+      }
+      const shippedIndex = garmentWorkflowStatusHistory.findIndex(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
+      return shippedIndex === -1;
+    },
+    isPortalConnectedGarment(garment) {
+      const manuf = garment.form && garment.form.manufacturer;
+      return manuf && manuf.portal;
+    },
+    isPortalLockedGarment(garment) {
+      if (garment.garmentStatus !== "locked") {
+        return false;
+      }
+      const manufacturer = garment.form.manufacturer;
+      if (garment.submittedDate && manufacturer.portal) {
+        return true;
+      }
+      return false;
     },
   },
 };
@@ -3094,86 +3044,18 @@ export default {
   font-weight: 400;
 }
 
-.status-chip::v-deep {
-  border-radius: 5px;
-  height: 26px;
-
-  .status-dropdown {
-    height: -webkit-fill-available;
-    padding: 0 4px 0 5px;
-    background: rgba(255, 255, 255, 0.2);
-    cursor: pointer;
-    -webkit-box-align: center !important;
-    -ms-flex-align: center !important;
-    align-items: center !important;
-    display: -webkit-box !important;
-    display: -ms-flexbox !important;
-    display: flex !important;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.3);
-    }
-  }
-  .status-factory {
-    height: -webkit-fill-available;
-    padding: 0 4px 0 5px;
-    background: rgba(255, 255, 255, 0.2);
-    cursor: default !important;
-    -webkit-box-align: center !important;
-    -ms-flex-align: center !important;
-    align-items: center !important;
-    display: -webkit-box !important;
-    display: -ms-flexbox !important;
-    display: flex !important;
-  }
-  .status-button {
-    position: relative;
-    height: -webkit-fill-available;
-    padding: 1px 8px 0 8px;
-    cursor: pointer;
-    min-width: 127px;
-
-    .status-hover-icon {
-      display: none;
-      position: absolute;
-      right: 0;
-      height: -webkit-fill-available;
-      -webkit-box-align: center !important;
-      -ms-flex-align: center !important;
-      align-items: center !important;
-
-      &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(255, 255, 255, 0.2);
-      }
-    }
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.15);
-
-      .status-hover-icon {
-        display: -webkit-box !important;
-        display: -ms-flexbox !important;
-        display: flex !important;
-      }
-    }
-  }
-}
-.v-input--checkbox::v-deep {
-  margin-top: 8px;
-}
 .status-check::v-deep {
   .v-input--selection-controls__ripple:before {
     content: none !important;
   }
+
   i.mdi-checkbox-blank-outline {
     opacity: 0.5;
   }
+}
+
+.v-input--checkbox::v-deep {
+  margin-top: 8px;
 }
 .hover-check {
   &:hover {
@@ -3236,10 +3118,8 @@ export default {
   }
   // progress bar
   .v-data-table__progress {
-    position: relative !important;
-    .v-progress-linear.v-progress-linear--absolute {
-      position: fixed !important;
-    }
+    position: sticky;
+    top: 40px;
   }
   tr:not(.v-data-table__progress) {
     height: 40px !important;
@@ -3270,7 +3150,7 @@ export default {
   }
   .expired-day {
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: $border-radius-root;
     background: var(--v-error-base);
     color: white;
     width: fit-content;

@@ -6,90 +6,92 @@
           <v-card-title class="pt-6 pb-2">Fabric Ordering</v-card-title>
           <v-card-text class="pt-0 pb-10">
             <p>
-              Choose which types of fabrics can be ordered when creating
-              garments for {{ manu.name }}.
+              Select how fabrics are ordered when creating garments for
+              {{ manu.name }}.
+              <a href="http://my.mtmpro.com/help/161" class="underline"
+                >Learn more</a
+              >
             </p>
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
-          <v-card-text class="pt-6 pb-10">
-            <v-switch
-              v-model="hasCMTFabrics"
-              inset
-              dense
-              label="CMT Fabrics"
-              hide-details
-              class="pt-0"
-              color="primary darken-1"
-            ></v-switch>
-            <v-switch
-              v-model="hasManufacturerFabrics"
-              inset
-              dense
-              label="Manufacturer Supplied Fabrics"
-              hide-details
-              class="mt-3 pt-0"
-              color="primary darken-1"
-            ></v-switch>
-            <div v-if="hasManufacturerFabrics" class="mt-5 ml-4">
-              <v-radio-group
-                v-model="hasOwnFabric"
+          <v-card-text class="pt-7 pb-10">
+            <div class="d-flex flex-row mb-6">
+              <v-switch
+                v-model="hasManufacturerFabrics"
+                inset
                 dense
                 hide-details
-                class="pt-0 mt-2"
+                class="mt-1 pt-0"
+                color="primary darken-1"
+              ></v-switch>
+              <div
+                class="d-flex flex-column cursor-pointer"
+                @click="hasManufacturerFabrics = !hasManufacturerFabrics"
               >
-                <v-radio :value="1" color="primary" class="mb-2">
-                  <template v-slot:label>
-                    <div>
-                      {{ manu.name }} has their own fabric line
-                      <v-tooltip bottom max-width="250">
-                        <template v-slot:activator="{ on }">
-                          <v-icon
-                            v-on="on"
-                            class="ml-1"
-                            size="15"
-                            color="grey"
-                            style="margin-top: -1px"
-                            >mdi-information-outline</v-icon
-                          >
-                        </template>
-                        <span
-                          >The manufacturer provides its own swatch books and
-                          fabric numbers. Commonly seen with shirt
-                          manufacturers.</span
-                        >
-                      </v-tooltip>
-                    </div>
-                  </template>
-                </v-radio>
-                <v-radio :value="2" color="primary">
-                  <template v-slot:label>
-                    <div>
-                      {{ manu.name }} orders fabrics for me from other suppliers
-                      <v-tooltip bottom max-width="250">
-                        <template v-slot:activator="{ on }">
-                          <v-icon
-                            v-on="on"
-                            class="ml-1"
-                            size="15"
-                            color="grey"
-                            style="margin-top: -1px"
-                            >mdi-information-outline</v-icon
-                          >
-                        </template>
-                        <span>
-                          The manufacturer will order the fabric for you from
-                          specific fabric suppliers, so you do not need to
-                          generate a purchase order. You can select fabrics
-                          directly from the fabric suppliers' swatch books
-                          (e.g., Gladson).
-                        </span>
-                      </v-tooltip>
-                    </div>
-                  </template>
-                </v-radio>
-              </v-radio-group>
+                <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                  {{ manu.name }} supplies their own fabrics
+                </div>
+                <div>
+                  {{ manu.name }} provides the fabrics and fabric numbers that
+                  you choose from. This is common with large manufacturers and
+                  shirt makers.
+                </div>
+              </div>
             </div>
+            <!-- Mfr Ordered -->
+            <div class="d-flex flex-row mb-6">
+              <v-switch
+                v-model="hasManufacturerOrderedFabrics"
+                inset
+                dense
+                hide-details
+                class="mt-1 pt-0"
+                color="primary darken-1"
+              ></v-switch>
+              <div
+                class="d-flex flex-column cursor-pointer"
+                @click="
+                  hasManufacturerOrderedFabrics = !hasManufacturerOrderedFabrics
+                "
+              >
+                <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                  {{ manu.name }} orders fabrics for me
+                </div>
+                <div>
+                  {{ manu.name }} will order fabrics from other fabric suppliers
+                  on your behalf. If this option is saved, a special section
+                  will appear below where you can add the specific fabric
+                  suppliers that {{ manu.name }} will order from.
+                </div>
+              </div>
+            </div>
+            <!-- CMT Switch -->
+            <div class="d-flex flex-row">
+              <v-switch
+                v-model="hasCMTFabrics"
+                inset
+                dense
+                hide-details
+                class="mt-1 pt-0"
+                color="primary darken-1"
+              >
+              </v-switch>
+              <div
+                class="d-flex flex-column cursor-pointer"
+                @click="hasCMTFabrics = !hasCMTFabrics"
+              >
+                <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                  I send fabric purchase orders to my suppliers for CMT
+                </div>
+                <div class="explainer-text">
+                  You are required to send a fabric purchase orders directly to
+                  your mills and distributors to have the fabric shipped to the
+                  manufacturer.
+                </div>
+              </div>
+            </div>
+
             <div class="mt-10">
               <v-btn depressed @click="saveSettings()">Save</v-btn>
             </div>
@@ -102,7 +104,16 @@
           <v-col class="col-md-5">
             <v-card-title class="pb-2">Fabrics Suppliers</v-card-title>
             <v-card-text class="pt-0">
-              Add the fabric suppliers that {{ manu.name }} can order for you.
+              <p>
+                Add the fabric suppliers that {{ manu.name }} can order from on
+                your behalf.
+              </p>
+              <p>
+                These are not CMT fabrics,
+                <router-link class="underline" to="/settings?tab=fabrics"
+                  >which can be managed here</router-link
+                >.
+              </p>
             </v-card-text>
           </v-col>
           <v-col class="col-md-7">
@@ -137,10 +148,53 @@
                   </v-list-item-content>
                 </v-list-item>
               </v-list>
-              <div class="mt-3">
-                <v-btn elevation="1" @click="handleShowSupplierModal"
-                  ><v-icon size="17" left>mdi-plus</v-icon> Add Fabric Supplier
-                </v-btn>
+              <div class="mt-3" style="max-width: 220px">
+                <v-form
+                  ref="form"
+                  autocomplete="off"
+                  v-model="valid"
+                  lazy-validation
+                >
+                  <v-autocomplete
+                    :items="sortedArray"
+                    item-text="name"
+                    item-value="id"
+                    placeholder="Add Fabric Supplier"
+                    v-model="fabricSourceId"
+                    outlined
+                    @keydown.enter.prevent="handleEnter"
+                    @change="selectFabricSource"
+                    :search-input.sync="searchInput"
+                    prepend-inner-icon="mdi-plus"
+                    :hide-no-data="!searchInput"
+                    tabindex="1"
+                    append-icon=""
+                    ref="fabricSourceInput"
+                    :rules="[
+                      () =>
+                        !fabricSourceAlreadyExisting ||
+                        'This fabric supplier has already been added',
+                    ]"
+                  >
+                    <template v-slot:no-data>
+                      <v-list dense class="py-0">
+                        <v-list-item>
+                          <v-list-item-content>
+                            <v-list-item-title
+                              style="
+                                display: flex;
+                                align-items: center;
+                                gap: 16px;
+                              "
+                            >
+                              <div>Fabric supplier not found.</div>
+                            </v-list-item-title>
+                          </v-list-item-content>
+                        </v-list-item>
+                      </v-list>
+                    </template>
+                  </v-autocomplete>
+                </v-form>
               </div>
             </v-card-text>
           </v-col>
@@ -324,7 +378,8 @@
                       v-if="
                         fabLengthRequired &&
                         hasCMTFabrics &&
-                        hasManufacturerFabrics
+                        (hasManufacturerFabrics ||
+                          hasManufacturerOrderedFabrics)
                       "
                     >
                       <v-radio-group
@@ -357,22 +412,23 @@
         </v-col>
       </v-row>
     </v-card>
-    <AddManufacturerFabricModal
+    <!-- <AddManufacturerFabricModal
       ref="fabricModal"
       :manuId="manu.id"
       :existingFabrics="manu.manufacturerFabrics"
       @updated="updateInfo"
-    />
+    /> -->
   </div>
 </template>
 
 <script lang="ts">
-import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
+// import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
 import { mapGetters } from "vuex";
+import { openSupportSite } from "@/utils/supportSite.js";
 export default {
-  components: {
-    AddManufacturerFabricModal,
-  },
+  // components: {
+  //   AddManufacturerFabricModal,
+  // },
   props: {
     manu: {
       type: Object,
@@ -383,7 +439,7 @@ export default {
     return {
       hasCMTFabrics: true,
       hasManufacturerFabrics: true,
-      hasOwnFabric: 1,
+      hasManufacturerOrderedFabrics: true,
       showFabricSourceList: false,
       fabSupplier: true,
       fabSupplierRequired: false,
@@ -401,17 +457,18 @@ export default {
       show: false,
       show1: false,
       curFabricSource: null,
+      valid: false,
+      searchInput: "",
+      fabricSourceId: null,
+      fabricSources: [],
     };
   },
   mounted() {
     this.hasCMTFabrics = this.manu.hasCMTFabrics;
     this.hasManufacturerFabrics = this.manu.hasManufacturerFabrics;
-    if (!this.hasManufacturerFabrics) {
-      this.hasOwnFabric = 1;
-    } else {
-      this.hasOwnFabric = this.manu.hasOwnFabric;
-    }
-    this.showFabricSourceList = this.hasOwnFabric == 2;
+    this.hasManufacturerOrderedFabrics =
+      this.manu.hasManufacturerOrderedFabrics;
+    this.showFabricSourceList = this.hasManufacturerOrderedFabrics;
     try {
       const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
       this.fabSupplier = fabricFieldOption.fabSupplier;
@@ -430,6 +487,7 @@ export default {
     } catch (error) {
       console.log("Failed to parse fabric option", error);
     }
+    this.fetchFabricSources();
     this.$root.$on("update-fabrics", () => {
       this.$forceUpdate();
     });
@@ -437,26 +495,44 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     hasSupplier() {
-      if (
-        this.hasCMTFabrics ||
-        (this.hasManufacturerFabrics && this.hasOwnFabric == 2)
-      ) {
+      if (this.hasCMTFabrics || this.hasManufacturerOrderedFabrics) {
         return true;
       }
       return false;
+    },
+    hasError() {
+      return !this.fabricSourceId;
+    },
+    sortedArray() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      let searchResult = [];
+      if (this.searchInput) {
+        searchResult = this.fabricSources.filter((f) =>
+          f.name.toLowerCase().includes(this.searchInput.toLowerCase())
+        );
+      }
+      return searchResult.slice(0, 4).sort(compare);
+    },
+    fabricSourceAlreadyExisting() {
+      return (
+        this.fabricSourceId &&
+        this.manu.manufacturerFabrics.some(
+          (el) => el.fabricSource.id == this.fabricSourceId
+        )
+      );
     },
   },
   watch: {
     hasSupplier() {
       this.fabSupplier = this.hasSupplier;
     },
-    hasManufacturerFabrics() {
-      if (!this.hasManufacturerFabrics) {
-        this.hasOwnFabric = 1;
-      }
-    },
   },
   methods: {
+    openSupportSite,
     async saveSettings() {
       const vm = this;
       try {
@@ -464,7 +540,7 @@ export default {
           storeId: vm.storeId,
           hasCMTFabrics: vm.hasCMTFabrics,
           hasManufacturerFabrics: vm.hasManufacturerFabrics,
-          hasOwnFabric: vm.hasManufacturerFabrics ? vm.hasOwnFabric : 1,
+          hasManufacturerOrderedFabrics: vm.hasManufacturerOrderedFabrics,
           fabricFieldOption: JSON.stringify({
             fabSupplier: vm.fabSupplier,
             fabSupplierRequired: vm.fabSupplierRequired,
@@ -485,11 +561,7 @@ export default {
           "/manufacturers/fabric-option/" + vm.manu.id,
           payload
         );
-        if (vm.hasOwnFabric == 2) {
-          vm.showFabricSourceList = true;
-        } else {
-          vm.showFabricSourceList = false;
-        }
+        vm.showFabricSourceList = vm.hasManufacturerOrderedFabrics;
 
         const obj = {
           message: "Fabric option updated",
@@ -509,6 +581,28 @@ export default {
     },
     updateInfo() {
       this.$root.$emit("update-manu");
+    },
+    async fetchFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/fabric-sources/store/${this.storeId}`
+        );
+        resp.data.sort((fs1, fs2) => {
+          if (fs1.name < fs2.name) {
+            return -1;
+          } else if (fs1.name > fs2.name) {
+            return 1;
+          }
+          return 0;
+        });
+        this.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
     },
     async removeFabricSource(item) {
       const vm = this;
@@ -531,6 +625,38 @@ export default {
     },
     handleClickEdit(item) {
       this.$refs.fabricModal.open(item);
+    },
+    handleEnter() {},
+    async selectFabricSource() {
+      const vm = this;
+
+      if (
+        vm.$refs.form.validate() &&
+        vm.fabricSourceId &&
+        !vm.fabricSourceAlreadyExisting
+      ) {
+        try {
+          vm.savingFabricSource = true;
+          await vm.$http.post(
+            `/manufacturers/fabrics/${vm.storeId}/${vm.manu.id}/${vm.fabricSourceId}`
+          );
+          const obj = {
+            message: "Fabric supplier added",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$root.$emit("update-manu");
+          vm.fabricSourceId = null;
+        } catch (error) {
+          const obj = {
+            message: "Already existing fabric source",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+
+        vm.savingFabricSource = false;
+      }
     },
   },
 };

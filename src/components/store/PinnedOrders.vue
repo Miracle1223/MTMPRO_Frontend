@@ -1,5 +1,5 @@
 <template>
-  <v-card flat max-width="420" min-width="420" width="420" class="mb-0">
+  <v-card flat :width="pinnedOrders.length ? '420' : '328'" class="mb-0">
     <v-list dense class="my-0">
       <draggable
         v-if="pinnedOrders.length"
@@ -57,18 +57,23 @@
             </v-list-item-content>
             <v-list-item-action style="max-width: max-content" class="ml-0"
               ><v-btn icon text small @click.stop="unpinOrder(pinnedOrder)"
-                ><v-icon size="17">mdi-pin-off</v-icon></v-btn
+                ><v-icon size="17">mdi-star-off</v-icon></v-btn
               ></v-list-item-action
             >
           </v-list-item>
         </transition-group>
       </draggable>
-      <v-card-text v-else
-        >No pinned orders.
-        <router-link to="/help/53" class="underline"
-          >Learn more about pins</router-link
-        ></v-card-text
-      >
+      <v-card-text v-else class="py-6 text-center">
+        <div>
+          <img src="/pin2.png" style="width: 80px; height: auto" />
+        </div>
+        <div class="mt-2">
+          No favorites added yet.<br />
+          <router-link to="/help/53" class="underline"
+            >Learn more about favorites</router-link
+          >
+        </div>
+      </v-card-text>
     </v-list>
   </v-card>
 </template>

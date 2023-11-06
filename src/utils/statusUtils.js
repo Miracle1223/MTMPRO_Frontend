@@ -1,9 +1,19 @@
 const convertSpecialStatus = function (v) {
   switch (v) {
     case "Shipped":
-      return "Shipped from mfr";
+      return "Shipped from Mfr";
     case "Received":
       return "Order Received";
+    case "New":
+      return "Submitted";
+  }
+  return v;
+};
+
+const convertOrderStatus = function (v) {
+  switch (v) {
+    case "Shipped":
+      return "Shipped from Mfr";
     case "New":
       return "Submitted";
   }
@@ -91,6 +101,7 @@ const orderStatuses = [
   },
   { name: "Shipped", color: "#39417e", icon: "mdi-airplane" },
   { name: "Issue", color: "#82041a", icon: "mdi-alert" },
+  { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
 ];
 
 const invalidStatus = {
@@ -105,6 +116,7 @@ const importantStatuses = [
   "Fabric Ordered", // only if isPOEnabled
   "Alterations", // only if isAltsEnabled
   "Issue",
+  "Hold",
   "Shipped to Customer",
   "Delivered",
   "Cancelled",
@@ -219,4 +231,5 @@ export {
   invalidStatus,
   importantStatuses,
   convertSpecialStatus,
+  convertOrderStatus,
 };

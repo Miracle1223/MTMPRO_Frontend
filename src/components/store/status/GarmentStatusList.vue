@@ -1,69 +1,69 @@
 <template>
-  <v-card class="px-4 py-2">
-    <!-- Select List -->
-    <v-list dense class="py-0">
-      <template v-for="(status, i) in nextFiveStatuses">
+  <v-card class="pa-2" flat>
+    <!-- Mfr Portal -->
+    <template v-if="manuPortal">
+      <v-list dense class="py-0">
         <v-list-item
+          v-for="(status, i) in filteredStatuses"
           :key="i"
           @click="handleClickStatus(status)"
-          style="min-height: 30px; max-height: 30px; margin-bottom: 3px"
-          class="px-0 py-0"
+          class="px-0 py-0 status-list-item"
           dark
           :color="status.color"
           :class="status.name == 'Issue' ? 'mt-4' : ''"
         >
           <v-list-item-content>
             <v-chip
-              v-if="manuPortal && (status.name || '').toLowerCase() === 'new'"
               label
               dark
               :color="status.color"
               class="pointer px-3 chip-width"
             >
-              <!-- <v-icon
-                size="17"
-                color="white"
-                class="mr-4"
-                style="opacity: 0.6"
-                >{{ status.icon }}</v-icon
-              > -->
-              New
+              {{
+                (status.name || "").toLowerCase() === "new"
+                  ? "New"
+                  : $options.filters.status(status.name)
+              }}
             </v-chip>
+          </v-list-item-content>
+        </v-list-item>
+      </v-list></template
+    >
+    <!-- Store Portal -->
+    <template v-else>
+      <v-list dense class="py-0">
+        <v-list-item
+          v-for="(status, i) in nextFiveStatuses"
+          :key="i"
+          @click="handleClickStatus(status)"
+          class="px-0 py-0 status-list-item"
+          dark
+          :color="status.color"
+          :class="status.name == 'Issue' ? 'mt-4' : ''"
+        >
+          <v-list-item-content>
             <v-chip
-              v-else
               label
               dark
               :color="status.color"
               class="pointer px-3 chip-width"
             >
-              <!-- <v-icon
-                size="17"
-                color="white"
-                class="mr-4"
-                style="opacity: 0.6"
-                >{{ status.icon }}</v-icon
-              > -->
               {{ status.name | status }}
             </v-chip>
           </v-list-item-content>
         </v-list-item>
-        <!-- <v-divider
-          v-if="status.name == 'Delivered to Client'"
-          :key="`${i}-divider`"
-          class="my-2"
-        ></v-divider> -->
-      </template>
-    </v-list>
-    <v-btn v-if="!showAll" block class="mt-4" @click="handleClickShowAll">
-      Show All
-    </v-btn>
+      </v-list>
+      <v-btn v-if="!showAll" block class="mt-4" @click="handleClickShowAll">
+        Show All
+      </v-btn>
+    </template>
   </v-card>
 </template>
 
 <script lang="ts">
 import { mapGetters } from "vuex";
 import { filters } from "@/utils/filters";
-import { garmentStatuses } from "@/utils/statusUtils";
+import { garmentStatuses, convertOrderStatus } from "@/utils/statusUtils";
 
 export default {
   props: {
@@ -113,6 +113,11 @@ export default {
   mounted() {},
   computed: {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
+    filteredStatuses() {
+      return this.statuses.filter((el) => {
+        return el.name !== "Shipped";
+      });
+    },
     nextFiveStatuses() {
       const curStatus = (this.curGarmentStatus || "").toLowerCase();
       if (
@@ -161,6 +166,10 @@ export default {
         this.$emit("prompt");
         return;
       }
+      if (status.name == "Cancelled") {
+        this.$emit("prompt-cancelled");
+        return;
+      }
       this.selectUpdateStatus(status);
     },
     async selectUpdateStatus(status) {
@@ -172,6 +181,9 @@ export default {
         status = this.status;
       }
       try {
+        const statusName = this.manuPortal
+          ? convertOrderStatus(status.name)
+          : status.name;
         const resp = await this.$http.post(
           "/garment/garmentworkflowhistory/last/" + this.garmentId,
           {
@@ -179,11 +191,17 @@ export default {
             createdBy: this.$auth.user.picture,
             submittedUser: this.$auth.user.sub,
             historyId: 0,
-            statusWorkflow: status.name,
+            statusWorkflow: statusName,
             isManufacturer: this.isManufacturer,
           }
         );
         this.$emit("fetch-data", this.garmentId);
+        if (
+          status.isDownloadOnReceived &&
+          status.name.toLowerCase() === "received"
+        ) {
+          return;
+        }
         const obj = {
           message: "Status updated",
           color: "info",
@@ -211,13 +229,16 @@ export default {
 .chip-width {
   min-width: 145px;
 }
-.status-icon {
-  position: absolute;
-  right: 76px;
-  opacity: 0.3;
-  font-size: 34px;
-}
+
 .v-list-item__content::v-deep {
   padding: 0 !important;
+}
+.v-list.v-list--dense .v-list-item.status-list-item::v-deep {
+  min-height: 32px;
+  height: auto;
+}
+.theme--dark.v-chip:hover::before {
+  opacity: 0.2;
+  transition: 170ms all ease;
 }
 </style>

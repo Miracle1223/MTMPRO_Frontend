@@ -12,14 +12,50 @@
           small
           icon
           style="position: absolute; right: 20px; top: 16px"
-          @click="editing ? (isOpen = false) : resetForm()"
+          @click="editing ? (isOpen = false) : cancel()"
         >
           <v-icon size="20">mdi-close</v-icon>
         </v-btn>
+        <v-spacer></v-spacer>
+        <!-- open-on-click -->
+        <v-menu
+          right
+          bottom
+          offset-y
+          v-if="$auth.isAuthenticated && storeId"
+          transition="slide-y-transition"
+          :close-on-content-click="false"
+        >
+          <!--  open-on-hover -->
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn text small class="mr-10" v-bind="attrs" v-on="on"
+              ><v-icon left>mdi-menu-down</v-icon>Fields</v-btn
+            >
+          </template>
+          <v-list dense class="py-1">
+            <v-list-item
+              v-for="field in fields"
+              :key="field.id"
+              selectable
+              @click="toggleField(field.id)"
+            >
+              <v-list-item-icon class="mr-3">
+                <v-icon size="15">
+                  {{
+                    fields[field.id - 1].isVisible ? "mdi-eye-off" : "mdi-eye"
+                  }}
+                </v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>
+                {{ field.name }}
+              </v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
       </v-card-title>
       <v-card-text
         class="pt-2 scrollable custom-scroll"
-        style="max-height: calc(90vh - 120px)"
+        style="max-height: calc(90vh - 172px)"
       >
         <!-- <v-row style="column-gap: 36px"> -->
         <!-- <v-col> -->
@@ -38,6 +74,7 @@
                 :rules="[rules.required]"
                 class="mb-4"
                 tabindex="1"
+                @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
             <!-- <v-col class="py-0" cols="12" sm="5" md="5">
@@ -63,35 +100,40 @@
                 label="Last Name*"
                 :rules="[rules.required]"
                 tabindex="3"
+                @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
             <!--Company-->
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                autoComplete="nope"
-                autoCorrect="off"
-                data-private
-                label="Title"
-                v-model="form.title"
-                tabindex="4"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                autoComplete="nope"
-                autoCorrect="off"
-                data-private
-                label="Company"
-                v-model="form.company"
-                tabindex="5"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
+            <template v-if="fields[0].isVisible">
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  autoComplete="nope"
+                  autoCorrect="off"
+                  data-private
+                  label="Title"
+                  v-model="form.title"
+                  tabindex="4"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  autoComplete="nope"
+                  autoCorrect="off"
+                  data-private
+                  label="Company"
+                  v-model="form.company"
+                  tabindex="5"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+            </template>
             <!--DOB-->
             <!-- <v-col class="py-0 col-12 col-md-6">
                 <v-text-field
@@ -106,85 +148,106 @@
               </v-col>-->
 
             <!-- Contact Info -->
-            <v-col cols="12">
-              <!-- <v-card-title class="pl-0 pb-2"
-                  >Contact Info</v-card-title
-                > -->
-              <v-spacer class="my-2"></v-spacer>
-            </v-col>
 
+            <v-col cols="12">
+              <v-spacer></v-spacer>
+            </v-col>
             <!--Primary No.-->
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                prepend-inner-icon="mdi-phone-outline"
-                label="Primary Phone"
-                v-model="form.phonePrimary"
-                @change="updatePhoneType(form.phonePrimary, 'phonePrimaryType')"
-                tabindex="7"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-select
-                dense
-                clearable
-                :items="phoneType"
-                label="Type"
-                v-model="form.phonePrimaryType"
-                tabindex="8"
-                hide-details
-                class="mb-4"
-              ></v-select>
-            </v-col>
+            <template v-if="fields[1].isVisible">
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  prepend-inner-icon="mdi-phone-outline"
+                  label="Primary Phone"
+                  v-model="form.phonePrimary"
+                  @change="
+                    updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                  "
+                  tabindex="7"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-select
+                  dense
+                  clearable
+                  :items="phoneType"
+                  label="Type"
+                  v-model="form.phonePrimaryType"
+                  tabindex="8"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-select> </v-col
+            ></template>
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
             <!--Secondary No.-->
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                prepend-inner-icon="mdi-phone-outline"
-                label="Secondary Phone"
-                v-model="form.phoneSecondary"
-                @change="updatePhoneType(form.phonePrimary, 'phonePrimaryType')"
-                tabindex="9"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-select
-                dense
-                clearable
-                :items="phoneType"
-                label="Type"
-                v-model="form.phoneSecondaryType"
-                tabindex="10"
-                hide-details
-                class="mb-4"
-              ></v-select>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="0"></v-col>
+            <template v-if="fields[2].isVisible">
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  prepend-inner-icon="mdi-phone-outline"
+                  label="Secondary Phone"
+                  v-model="form.phoneSecondary"
+                  @change="
+                    updatePhoneType(form.phonePrimary, 'phonePrimaryType')
+                  "
+                  tabindex="9"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-select
+                  dense
+                  clearable
+                  :items="phoneType"
+                  label="Type"
+                  v-model="form.phoneSecondaryType"
+                  tabindex="10"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-select>
+              </v-col>
+            </template>
+            <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
             <!--Email-->
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                prepend-inner-icon="mdi-email-outline"
-                label="Email"
-                v-model="form.email"
-                :rules="[rules.email]"
-                tabindex="11"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
+            <template v-if="fields[3].isVisible">
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  prepend-inner-icon="mdi-email-outline"
+                  label="Email"
+                  v-model="form.email"
+                  :rules="[rules.email]"
+                  tabindex="11"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+            </template>
+            <v-col
+              cols="12"
+              v-if="
+                fields[1].isVisible ||
+                fields[2].isVisible ||
+                fields[3].isVisible
+              "
+            >
+              <v-spacer></v-spacer>
             </v-col>
 
             <!--Web presence-->
@@ -219,138 +282,201 @@
                     v-model="form.address"
                   ></v-text-field>
                 </v-col>-->
+            <template v-if="fields[4].isVisible">
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="Address Line 1"
+                  v-model="form.streetl1"
+                  tabindex="12"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="Address Line 2"
+                  v-model="form.streetl2"
+                  tabindex="13"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="12" md="6" sm="6">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="City"
+                  v-model="form.city"
+                  tabindex="14"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="6" md="3" sm="3">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="State / Province"
+                  v-model="form.state"
+                  tabindex="15"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+              <v-col class="py-0" cols="6" md="3" sm="3">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  label="ZIP / Postal Code"
+                  v-model="form.zip"
+                  :rules="[rules.zip]"
+                  tabindex="16"
+                  class="zip-field"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-spacer></v-spacer>
+              </v-col>
+            </template>
 
-            <v-col cols="12">
-              <v-spacer class="my-2"></v-spacer>
-            </v-col>
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="Address Line 1"
-                v-model="form.streetl1"
-                tabindex="12"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="Address Line 2"
-                v-model="form.streetl2"
-                tabindex="13"
-                hide-details
-                class="mb-4"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="12" md="6" sm="6">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="City"
-                v-model="form.city"
-                tabindex="14"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="6" md="3" sm="3">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="State"
-                v-model="form.state"
-                tabindex="15"
-              ></v-text-field>
-            </v-col>
-            <v-col class="py-0" cols="6" md="3" sm="3">
-              <v-text-field
-                dense
-                data-private
-                autoComplete="nope"
-                label="ZIP"
-                v-model="form.zip"
-                :rules="[rules.zip]"
-                tabindex="16"
-              ></v-text-field>
-            </v-col>
-
-            <v-col cols="12">
-              <v-spacer class="my-8"></v-spacer>
-            </v-col>
+            <!-- Notes -->
+            <template v-if="fields[5].isVisible">
+              <v-col cols="12">
+                <tiptap-vuetify
+                  tabindex="17"
+                  data-private
+                  placeholder="Add notes..."
+                  v-model="form.notes"
+                  @focus="isFocused = true"
+                  @blur="isFocused = false"
+                  :extensions="extensions"
+                  :class="{ 'tiptap-focus': isFocused }"
+                  @input="editing ? updateForm() : null"
+              /></v-col>
+            </template>
           </v-row>
         </v-form>
-        <!-- </v-col> -->
-        <!-- <v-col
-              > -->
-
-        <tiptap-vuetify
-          tabindex="17"
-          data-private
-          placeholder="Add notes..."
-          v-model="form.notes"
-          @focus="isFocused = true"
-          @blur="isFocused = false"
-          :extensions="extensions"
-          :class="{ 'tiptap-focus': isFocused }"
-          class="mb-6"
-        />
-        <!-- </v-col> -->
-        <!-- </v-row> -->
-
         <v-btn
           v-if="!$auth.isStoreUser && editing"
           color="error"
-          text
+          outlined
           @click="
             loading = false;
             $refs.deletecustomer.open(form);
           "
+          :class="{ 'mt-6': fields[5].isVisible }"
         >
-          <v-icon left>mdi-trash-can-outline</v-icon>
-          Delete Client (Admin)
+          <v-icon left size="17">mdi-trash-can-outline</v-icon>
+          Delete Customer (Admin)
         </v-btn>
       </v-card-text>
-      <v-card-actions
-        :class="
-          $vuetify.breakpoint.xs
-            ? 'd-flex justify-end'
-            : 'd-flex justify-end pr-8'
-        "
-        class="pt-0"
-      >
-        <v-btn
-          color="primary"
-          @click="saveCustomer"
-          :loading="saving"
-          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : 'px-3'"
-          elevation="0"
-          :disabled="!form.firstName || !form.lastName"
-          id="save-customer"
-        >
-          {{ editing ? "Save" : "Save" }}
-          <v-chip
-            v-if="$vuetify.breakpoint.mdAndUp"
-            class="keyboard-hint ml-3"
-            :class="
-              !form.firstName || !form.lastName
-                ? 'grey--text text--lighten-1'
-                : 'white--text'
-            "
-            x-small
-            label
-            >CTRL + S
-          </v-chip>
-        </v-btn>
-        <v-btn
-          text
-          @click="editing ? (isOpen = false) : resetForm()"
-          :class="$vuetify.breakpoint.xs ? 'px-4 d-flex' : ''"
-        >
+      <v-card-actions>
+        <v-spacer></v-spacer>
+
+        <template v-if="editing">
+          <v-btn
+            color="primary"
+            @click="saveCustomer"
+            :loading="saving"
+            elevation="0"
+            :disabled="!isFormChanged || !form.firstName || !form.lastName"
+          >
+            Update Customer
+          </v-btn>
+          <!-- <v-chip
+              v-if="$vuetify.breakpoint.mdAndUp"
+              class="keyboard-hint ml-2"
+              :class="
+                !form.firstName || !form.lastName
+                  ? 'grey--text text--lighten-1'
+                  : 'white--text'
+              "
+              x-small
+              label
+              >{{ isMac ? "⌘" : "CTRL" }} + S
+            </v-chip> -->
+        </template>
+        <template v-else>
+          <v-menu
+            right
+            top
+            offset-y
+            v-if="$auth.isAuthenticated && storeId"
+            transition="slide-y-reverse-transition"
+            :close-on-content-click="false"
+          >
+            <!--  Save Button Menu -->
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                color="primary"
+                elevation="0"
+                v-bind="attrs"
+                v-on="on"
+                :loading="saving"
+                :disabled="!form.firstName || !form.lastName"
+                id="save-customer"
+                class="pl-1"
+                ><v-icon left>mdi-menu-down</v-icon>Save</v-btn
+              >
+            </template>
+            <v-card flat>
+              <v-card-text class="caption pt-3 px-4 pb-1"
+                >Save and...</v-card-text
+              >
+              <v-list dense class="save-menu pt-0">
+                <v-list-item selectable @click="saveCustomer()">
+                  <v-list-item-title> Go to Profile </v-list-item-title>
+                  <v-list-item-action-text>
+                    <v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      class="keyboard-hint hint-light"
+                      x-small
+                      label
+                      >{{ isMac ? "⌘" : "CTRL" }} + S
+                    </v-chip></v-list-item-action-text
+                  >
+                </v-list-item>
+                <v-divider class="my-1"></v-divider>
+                <v-list-item selectable @click="saveCustomerAndOrder()">
+                  <v-list-item-title>Add Order</v-list-item-title>
+                  <v-list-item-action-text
+                    ><v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      class="keyboard-hint hint-light"
+                      x-small
+                      label
+                      >{{ isMac ? "⌘" : "CTRL" }} + O
+                    </v-chip></v-list-item-action-text
+                  >
+                </v-list-item>
+                <v-list-item selectable @click="saveCustomerAndMeasurements">
+                  <v-list-item-title>Add Measurements</v-list-item-title>
+                  <v-list-item-action
+                    ><v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp"
+                      class="keyboard-hint hint-light"
+                      x-small
+                      label
+                      >{{ isMac ? "⌘" : "CTRL" }} + M
+                    </v-chip></v-list-item-action
+                  >
+                </v-list-item>
+              </v-list>
+            </v-card>
+          </v-menu>
+        </template>
+
+        <v-btn text @click="editing ? (isOpen = false) : cancel()">
           Cancel
         </v-btn>
       </v-card-actions>
@@ -365,7 +491,8 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
+import _ from "lodash";
 import { formInputRules } from "@/utils/utils";
 import CustomerDeletePromptModal from "@/components/store/CustomerDeletePromptModal";
 import {
@@ -386,6 +513,7 @@ import {
   HorizontalRule,
   History,
 } from "tiptap-vuetify";
+import checkApp from "@/utils/checkApp";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -425,14 +553,31 @@ export default {
     valid: true,
     form: Object.assign({}, defaultForm),
     saving: false,
+    saving1: false,
     isOpen: false,
     phoneType: ["Mobile", "Work", "Home", "Other"],
     extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
     dobmenu: false,
     defaultFormatDate: "",
+    fields: [
+      { id: 1, name: "Title Company", isVisible: true },
+      { id: 2, name: "Primary Phone", isVisible: true },
+      { id: 3, name: "Secondary Phone", isVisible: true },
+      { id: 4, name: "Email", isVisible: true },
+      { id: 5, name: "Address", isVisible: true },
+      { id: 6, name: "Notes", isVisible: true },
+    ],
+    showField: {},
+    originalForm: null,
+    isFormChanged: false,
   }),
+  mixins: [checkApp],
   computed: {
     ...mapGetters(["storeId"]),
+  },
+  isFormChanged() {
+    // Check if the current form is different from the original form
+    return JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
   },
   watch: {
     defaultFormatDate(value) {
@@ -446,22 +591,86 @@ export default {
         this.defaultFormatDate = "";
       }
     },
+    isOpen() {
+      if (this.isOpen) {
+        this.getUserOption();
+      }
+    },
   },
   mounted() {
     document.addEventListener("keydown", this.saveKey);
+    this.originalForm = { ...this.form };
   },
   beforeDestroy() {
     document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
+    ...mapActions(["setOpenMeasurement"]),
+    updateForm() {
+      // This method is called whenever a form field is updatedd
+      this.isFormChanged =
+        JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
+    },
+    async getUserOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        const option = resp.data.customerFieldOption || "";
+        if (!option) {
+          vm.fields.forEach((el) => {
+            el.isVisible = true;
+          });
+          return;
+        }
+        const arr = option.split(",").map((el) => +el);
+        vm.fields.forEach((el) => {
+          el.isVisible = arr.includes(el.id);
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveCustomerFieldOption() {
+      const vm = this;
+      try {
+        const customerFieldOption = vm.fields
+          .filter((el) => el.isVisible)
+          .map((el) => el.id)
+          .join(",");
+        await vm.$http.post(
+          `/stores/customer-field-option/${vm.$auth.user.sub}`,
+          { customerFieldOption }
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    toggleField(fieldId) {
+      this.fields[fieldId - 1].isVisible = !this.fields[fieldId - 1].isVisible;
+    },
     saveKey(e) {
-      if (e.key == "s" && e.ctrlKey && this.isOpen) {
+      if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.saveCustomer();
-      } else return;
+      } else if (e.key == "o" && (e.ctrlKey || e.metaKey) && this.isOpen) {
+        e.preventDefault();
+        this.saveCustomerAndOrder();
+      } else if (e.key == "m" && (e.ctrlKey || e.metaKey) && this.isOpen) {
+        e.preventDefault();
+        this.saveCustomerAndMeasurements();
+      }
     },
     async deleteCustomer() {
-      //Rahul fix customer delete
       const vm = this;
       vm.loading = true;
       try {
@@ -477,7 +686,7 @@ export default {
         }
 
         const obj = {
-          message: `Client deleted`,
+          message: `Customer deleted`,
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -497,18 +706,128 @@ export default {
       const vm = this;
       if (cust) {
         vm.editing = true;
-        vm.form = cust;
+        vm.form = _.cloneDeep(cust);
       }
       this.isOpen = true;
+      this.form.notes = "";
+      this.originalForm = { ...this.form };
     },
-    resetForm() {
-      this.isOpen = false;
+    cancel() {
+      this.originalForm = { ...this.form };
       this.$refs.form.reset();
+      this.isOpen = false;
     },
-
     async saveCustomer() {
+      if (this.$refs.form.validate()) {
+        this.saving = true;
+        const options = {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        };
+        this.form.storeId = this.storeId;
+
+        try {
+          let resp;
+          if (this.editing) {
+            resp = await this.$http.put(
+              `/customers/${this.form.id}`,
+              this.form,
+              options
+            );
+            this.$emit("customerSaved", resp.data);
+          } else {
+            resp = await this.$http.post("/customers", this.form, options);
+            this.$emit("customerCreated", resp.data);
+          }
+
+          const message = this.editing ? "Customer updated" : "Customer added";
+          const obj = {
+            message,
+            color: "info",
+          };
+          this.$root.openSnackbar(obj);
+
+          this.$refs.form.reset();
+          this.isOpen = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          this.$root.openSnackbar(obj);
+        } finally {
+          if (this.editing) {
+            this.originalForm = { ...this.form };
+          }
+          this.saving = false;
+        }
+      }
+    },
+    async saveCustomerAndOrder() {
+      const vm = this;
+      const date = new Date().toISOString().substr(0, 10);
+      const createdDate = vm.formatDate(date);
+      if (vm.$refs.form.validate()) {
+        await vm.saveCustomerFieldOption();
+        vm.saving1 = true;
+        const options = {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        };
+        vm.form.storeId = vm.storeId;
+        vm.form.storeUserId = vm.$auth.user.sub;
+        vm.form.orderDate = createdDate;
+        if (vm.editing) {
+          try {
+            const resp = await vm.$http.post(
+              "/customers/update-customer-order",
+              vm.form,
+              options
+            );
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            const order = resp.data;
+            vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error",
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        } else {
+          try {
+            const resp = await vm.$http.post(
+              "/customers/create-customer-order",
+              vm.form,
+              options
+            );
+            const obj = {
+              message: "Customer added",
+              color: "info",
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            const order = resp.data;
+            vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: "error",
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        }
+      }
+      vm.saving1 = false;
+    },
+    async saveCustomerAndMeasurements() {
       const vm = this;
       if (vm.$refs.form.validate()) {
+        await vm.saveCustomerFieldOption();
         vm.saving = true;
         const options = {
           headers: {
@@ -530,7 +849,15 @@ export default {
             vm.$root.openSnackbar(obj);
             vm.$refs.form.reset();
             vm.isOpen = false;
-            vm.$emit("customerSaved", resp.data);
+            if (vm.$route.name === "customer-detail") {
+              vm.setOpenMeasurement(true);
+              vm.$router.replace(`/customers/${resp.data.id}?tab=measurements`);
+            } else {
+              vm.setOpenMeasurement(true);
+              vm.$nextTick(() => {
+                vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
+              });
+            }
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
@@ -548,7 +875,13 @@ export default {
             vm.$root.openSnackbar(obj);
             vm.$refs.form.reset();
             vm.isOpen = false;
-            vm.$emit("customerCreated", resp.data);
+            if (vm.$route.name === "customer-detail") {
+              vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
+              vm.setOpenMeasurement(true);
+            } else {
+              vm.setOpenMeasurement(true);
+              vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
+            }
           } catch (error) {
             const obj = {
               message: `${error.response.statusText}`,
@@ -625,5 +958,11 @@ nav::v-deep .v-navigation-drawer__append {
       border-radius: 0px !important;
     }
   }
+}
+.zip-field::v-deep .v-label {
+  overflow: inherit;
+}
+.save-menu::v-deep .v-list-item__action {
+  min-width: auto;
 }
 </style>

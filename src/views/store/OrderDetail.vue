@@ -2,27 +2,35 @@
   <div>
     <v-container>
       <v-card flat>
-        <div class="px-6 d-flex flex-row align-center pb-2">
-          <v-card-title class="px-0 headline pb-0">Order</v-card-title>
+        <div class="px-6 d-flex flex-row align-center pb-2 pt-3">
+          <v-card-title class="pa-0 headline">
+            <span v-if="!hideDetails">Order</span
+            ><span v-else>{{ customer | name }}</span>
+          </v-card-title>
           <div class="ml-auto">
+            <v-btn text @click="hideDetails = !hideDetails" class="mr-1"
+              ><v-icon left>{{
+                !hideDetails ? "mdi-chevron-up" : "mdi-chevron-down"
+              }}</v-icon
+              >Hide Details</v-btn
+            >
             <v-btn
-              small
               :text="!isPinnedOrder"
               :outlined="isPinnedOrder"
               color="primary darken-1"
               @click="togglePinOrder"
             >
-              <v-icon size="16" left v-if="!isPinnedOrder">mdi-pin</v-icon
-              ><v-icon v-else size="16" left>mdi-pin-off</v-icon>
-
-              <div class="d-flex justify-self-start">
-                <span v-if="!isPinnedOrder">Pin</span
-                ><span v-else>Unpin</span>&nbsp;Order
-              </div>
+              <v-icon size="16" left v-if="!isPinnedOrder" color="favorite"
+                >mdi-star</v-icon
+              ><v-icon v-else size="16" color="favorite" left
+                >mdi-star-off</v-icon
+              >
+              <span v-if="!isPinnedOrder">Add to Favorites</span
+              ><span v-else>Remove Favorite</span>
             </v-btn>
           </div>
         </div>
-        <v-card-text>
+        <v-card-text v-if="!hideDetails" class="pb-8">
           <v-row class="mx-n6">
             <v-col
               class="col-12 col-xs-12 col-sm-6 px-6"
@@ -41,14 +49,59 @@
                     <div>
                       <router-link
                         v-if="customer"
-                        class="hover-link"
+                        class="underline"
                         :to="'../../customers/' + customer.id"
                         >{{ customer | name }}</router-link
                       >
                     </div>
                   </v-list-item-content>
                 </v-list-item>
-
+                <!-- Date -->
+                <v-list-item>
+                  <v-list-item-content class="font-weight-bold"
+                    >Date</v-list-item-content
+                  >
+                  <v-list-item-content class="">
+                    <!-- hover-div cursor-pointer -->
+                    <div class="d-flex flex-row align-center">
+                      <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
+                      <div>
+                        {{ order.createdDate | filteredDate1 }}
+                      </div>
+                    </div>
+                  </v-list-item-content>
+                </v-list-item>
+                <!-- Sales Rep -->
+                <v-list-item>
+                  <v-list-item-content class="font-weight-bold">
+                    <div class="d-flex flex-row align-center">
+                      Sales Rep
+                      <!-- <v-icon class="ml-2" size="15" color="grey lighten-1"
+                        >mdi-information-outline</v-icon
+                      > -->
+                    </div>
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    <div class="d-flex flex-row align-center">
+                      <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
+                      <v-avatar
+                        v-if="$vuetify.breakpoint.smAndUp"
+                        size="24"
+                        :class="{ primary: !order.storeUserNickName }"
+                        ><img
+                          v-if="order.storeUserPicture"
+                          :src="order.storeUserPicture"
+                          class="img-optimize"
+                        />
+                      </v-avatar>
+                      <div class="ml-2">
+                        {{ order.storeUserFirstName }}
+                        <!-- {{ order.storeUserLastName }} -->
+                      </div>
+                    </div>
+                  </v-list-item-content>
+                </v-list-item>
+                <!-- Order # -->
                 <v-list-item>
                   <v-list-item-content class="font-weight-bold">
                     <div class="d-flex flex-row align-center">
@@ -91,50 +144,7 @@
                     </div>
                   </v-list-item-content>
                 </v-list-item>
-                <!-- Date -->
-                <v-list-item>
-                  <v-list-item-content class="font-weight-bold"
-                    >Date</v-list-item-content
-                  >
-                  <v-list-item-content class="">
-                    <!-- hover-div cursor-pointer -->
-                    <div class="d-flex flex-row align-center">
-                      <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
-                      <div>
-                        {{ order.createdDate | filteredDate1 }}
-                      </div>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-list-item>
-                  <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      Sales Rep
-                      <!-- <v-icon class="ml-2" size="15" color="grey lighten-1"
-                        >mdi-information-outline</v-icon
-                      > -->
-                    </div>
-                  </v-list-item-content>
-                  <v-list-item-content>
-                    <div class="d-flex flex-row align-center">
-                      <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
-                      <v-avatar
-                        v-if="$vuetify.breakpoint.smAndUp"
-                        size="24"
-                        :class="{ primary: !order.storeUserNickName }"
-                        ><img
-                          v-if="order.storeUserPicture"
-                          :src="order.storeUserPicture"
-                          class="img-optimize"
-                        />
-                      </v-avatar>
-                      <div class="ml-2">
-                        {{ order.storeUserFirstName }}
-                        <!-- {{ order.storeUserLastName }} -->
-                      </div>
-                    </div>
-                  </v-list-item-content>
-                </v-list-item>
+
                 <!-- Location -->
                 <v-list-item
                   v-if="isMultiStoreEnabled && $vuetify.breakpoint.smAndDown"
@@ -347,54 +357,66 @@
               class="col-12 col-xs-12 col-sm-6 pt-2 px-6"
               :class="isMultiStoreEnabled ? 'col-md-4' : 'col-md-5'"
             >
-              <v-card
-                :outlined="!isFocused"
-                :flat="isFocused"
-                :class="
-                  ($vuetify.breakpoint.mdAndUp
-                    ? 'ml-4'
-                    : $vuetify.breakpoint.sm
-                    ? 'ml-0'
-                    : '') && !isFocused
-                    ? 'hover-card-border'
-                    : isFocused
-                    ? 'tiptap-focus-div'
-                    : ''
-                "
-                height="100%"
-              >
-                <!-- When inactive -->
-                <div
-                  v-show="!isFocused"
-                  @click="focusNotes()"
-                  class="notes-text"
-                  style="height: 100%"
+              <v-hover v-slot="{ hover }">
+                <v-card
+                  :outlined="!isFocused"
+                  :flat="isFocused"
+                  :class="
+                    ($vuetify.breakpoint.mdAndUp
+                      ? 'ml-4'
+                      : $vuetify.breakpoint.sm
+                      ? 'ml-0'
+                      : '') && !isFocused
+                      ? 'hover-card-border'
+                      : isFocused
+                      ? 'tiptap-focus-div'
+                      : ''
+                  "
+                  height="100%"
                 >
-                  <v-card-text
-                    style="max-height: 195px; overflow: auto"
-                    class="custom-scroll pt-y"
+                  <!-- When inactive -->
+                  <div
+                    v-show="!isFocused"
+                    @click="focusNotes()"
+                    class="notes-text"
+                    style="height: 100%"
                   >
-                    <span v-html="notes ? notes : 'Internal Notes'"></span>
-                  </v-card-text>
-                </div>
-                <!-- When active -->
-                <div v-show="isFocused">
-                  <tiptap-vuetify
-                    :card-props="{ flat: true }"
-                    ref="tipTap"
-                    placeholder=""
-                    :extensions="extensions"
-                    v-model="notes"
-                    @blur="saveNotes"
-                  >
-                  </tiptap-vuetify>
-                  <div style="position: absolute; bottom: 10px; left: 12px">
-                    <v-btn small depressed color="primary" @click="saveNotes">
-                      Save</v-btn
+                    <v-card-text
+                      style="max-height: 198px; overflow: auto"
+                      class="custom-scroll pt-y"
                     >
+                      <div v-if="notes" v-html="notes"></div>
+                      <div v-else>
+                        <div
+                          :class="!hover ? 'grey--text text--lighten-1' : ''"
+                        >
+                          Add Internal Note
+                        </div>
+                        <div v-if="hover" class="grey--text text--lighten-1">
+                          Only you and your team can see this.
+                        </div>
+                      </div>
+                    </v-card-text>
                   </div>
-                </div>
-              </v-card>
+                  <!-- When active -->
+                  <div v-show="isFocused">
+                    <tiptap-vuetify
+                      :card-props="{ flat: true }"
+                      ref="tipTap"
+                      placeholder=""
+                      :extensions="extensions"
+                      v-model="notes"
+                      @blur="saveNotes"
+                    >
+                    </tiptap-vuetify>
+                    <div style="position: absolute; bottom: 10px; left: 12px">
+                      <v-btn small depressed color="primary" @click="saveNotes">
+                        Save</v-btn
+                      >
+                    </div>
+                  </div>
+                </v-card></v-hover
+              >
             </v-col>
           </v-row></v-card-text
         >
@@ -404,23 +426,33 @@
     <div style="position: sticky; top: 0; z-index: 2" class="white">
       <v-container class="py-0">
         <v-card flat>
-          <v-card-text>
+          <v-card-text style="padding-bottom: 18px">
             <div :class="$vuetify.breakpoint.xs ? 'd-block' : 'd-flex'">
               <!-- Add Garments -->
               <v-btn
-                class="primary"
+                dark
+                color="primary"
+                class="elevation-half"
                 :class="
                   $vuetify.breakpoint.xs
                     ? 'd-block mb-3 w-100'
                     : $vuetify.breakpoint.sm
                     ? 'mr-2'
-                    : 'mr-3'
+                    : 'mr-3 pl-3'
                 "
                 @click="$refs.addGarmentModal.open()"
-                elevation="0"
               >
                 <v-icon left size="17">mdi-plus</v-icon>
-                <span v-if="!$vuetify.breakpoint.sm">Add&nbsp;</span>Garments
+                <span v-if="$vuetify.breakpoint.smAndUp">Add&nbsp;</span>
+                Garments
+                <!-- <v-chip
+                  v-if="$vuetify.breakpoint.mdAndUp"
+                  class="keyboard-hint ml-2"
+                  x-small
+                  label
+                  dark
+                  >{{ isMac ? "⌘" : "CTRL" }} + G
+                </v-chip> -->
               </v-btn>
               <!-- Measure All -->
               <v-btn
@@ -460,7 +492,7 @@
                   isReviewProcess && isUseReviewProcess && garmentCards.length
                 "
                 :loading="loadingReviewOrderModal"
-                class="mr-2"
+                class="mr-3"
                 @click="showIncompleteModal(1)"
                 :block="$vuetify.breakpoint.xs"
                 elevation="1"
@@ -485,8 +517,8 @@
                 elevation="1"
               >
                 <!-- :disabled="!$auth.isGlobalAdmin" -->
-                <v-icon size="18" left>mdi-send-variant-outline</v-icon>
-                Send to Production
+                <v-icon size="18" left>mdi-send-check-outline</v-icon>
+                Check and Submit
               </v-btn>
             </div>
           </v-card-text>
@@ -504,10 +536,10 @@
     <v-container
       fluid
       class="pt-0 px-0 pb-12"
-      style="background: rgba(0, 0, 0, 0.016); min-height: calc(100vh - 347px)"
+      style="background: rgba(0, 0, 0, 0.008); min-height: calc(100vh - 347px)"
     >
       <v-container>
-        <div style="padding-top: 36px; padding-left: 18px; padding-right: 18px">
+        <div style="padding-top: 34px; padding-left: 18px; padding-right: 18px">
           <div class="card-container">
             <!-- Empty card -->
             <v-col
@@ -543,7 +575,7 @@
             >
               <v-col
                 class="col-md-4 col-sm-6 col-xs-12"
-                style="padding: 22px"
+                style="padding: 25px"
                 v-for="garment in garmentCards"
                 :key="garment.id"
               >
@@ -635,14 +667,21 @@ import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasure
 import { mapActions, mapGetters } from "vuex";
 import { convertMeasurementTemplates } from "@/utils/utils";
 import { filters } from "@/utils/filters";
-import { importantStatuses, garmentStatuses } from "@/utils/statusUtils";
+import {
+  invalidStatus,
+  orderStatuses,
+  garmentStatuses,
+  importantStatuses,
+  convertSpecialStatus,
+} from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
-import { openSupportSite } from "@/utils/supportSite";
-import SubmitOrderModal from "@/components/store/order/DialogSelectForProduction.vue";
+import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
+import checkApp from "@/utils/checkApp";
+
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
 import {
   TiptapVuetify,
@@ -664,7 +703,8 @@ import {
 
 export default {
   name: "OrderDetail",
-  mixins: [mixin],
+  mixins: [mixin, checkApp],
+
   components: {
     OrderCard,
     MarkForModal,
@@ -676,21 +716,6 @@ export default {
     TiptapVuetify,
     AlertIncompleteOrdersModal,
     // StoreLocationModal,
-  },
-  created() {
-    this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
-        return false;
-      }
-      if (status == "Alterations" && !this.isAltsEnabled) {
-        return false;
-      }
-      return true;
-    });
-    this.fetchAllDetails();
-  },
-  mounted() {
-    window.scroll(0, 0);
   },
   data() {
     return {
@@ -704,6 +729,7 @@ export default {
         { text: "Created by", value: "createdBy" },
         { text: false, value: "action", sortable: false },
       ],
+      hideDetails: false,
       notes: null,
       customerFullName: null,
       customer: null,
@@ -740,6 +766,25 @@ export default {
       modalType: 0,
     };
   },
+  created() {
+    this.importantStatuses = this.importantStatuses.filter((status) => {
+      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+        return false;
+      }
+      if (status == "Alterations" && !this.isAltsEnabled) {
+        return false;
+      }
+      return true;
+    });
+    this.fetchAllDetails();
+  },
+  mounted() {
+    window.scroll(0, 0);
+    document.addEventListener("keydown", this.garmentKey);
+  },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.garmentKey);
+  },
   watch: {
     notes(val) {
       const editor = this.$refs.tipTap.editor;
@@ -756,6 +801,7 @@ export default {
       "isUseReviewProcess",
       "isReviewProcess",
       "pinnedOrders",
+      "hasAllStatuses",
     ]),
     originalStoreLocationName() {
       if (!this.originStoreLocationId) {
@@ -806,7 +852,6 @@ export default {
     },
   },
   methods: {
-    openSupportSite,
     ...mapActions({
       setLoading: "setLoading",
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
@@ -815,6 +860,12 @@ export default {
       getPinnedOrders: "getPinnedOrders",
       pinOrder: "pinOrder",
     }),
+    garmentKey(e) {
+      if (e.key == "g" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        this.$refs.addGarmentModal.open();
+      }
+    },
     async fetchStatuses() {
       try {
         const resp = await this.$http.get("/stores/statuses/" + this.storeId);
@@ -826,6 +877,10 @@ export default {
             )
           ) {
             return true;
+          }
+
+          if (!this.hasAllStatuses) {
+            return false;
           }
 
           let status = resp.data.find(
@@ -939,6 +994,23 @@ export default {
         return false;
       }
     },
+    getStatus(workflowStatus) {
+      let status = garmentStatuses.find(
+        (status) => status.name.toUpperCase() == workflowStatus.toUpperCase()
+      );
+      if (!status) {
+        const orderStatus = orderStatuses.find(
+          (o) => o.name.toUpperCase() === workflowStatus.toUpperCase()
+        );
+        if (orderStatus) {
+          status = { ...orderStatus };
+          status.name = convertSpecialStatus(status.name);
+        } else {
+          return { ...invalidStatus };
+        }
+      }
+      return status;
+    },
     async fetchGarmentCards() {
       const vm = this;
       vm.loadCards = true;
@@ -949,6 +1021,9 @@ export default {
         );
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach((el) => {
+          el.status = el.statusWorkflow;
+          el.garmentId = el.id;
+          el.statuses = this.getStatus(el.statusWorkflow);
           el.createdBy = el.storeUserPicture;
           // el.customer =
           //   el.order.customer.firstName + " " + el.order.customer.lastName;
@@ -1322,6 +1397,7 @@ export default {
           }
         }
       } catch (error) {
+        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -1720,13 +1796,13 @@ export default {
       }
     },
     showIncompleteModal(type) {
+      // 1: review modal, 2: submit modal
+      this.modalType = type;
       // if all garments has design and measurement fields
       if (!this.incompleteGarments.length) {
         this.continueToModal();
         return;
       }
-      // 1: review modal, 2: submit modal
-      this.modalType = type;
       this.$refs.incompleteModal.open();
     },
     continueToModal() {
@@ -2023,13 +2099,6 @@ export default {
 <style scoped lang="scss">
 .pin-active {
   background: #c8a73c !important;
-}
-.v-list.list-table::v-deep {
-  .v-list-item {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-    padding-left: 0;
-    padding-right: 0;
-  }
 }
 
 .hover-div {

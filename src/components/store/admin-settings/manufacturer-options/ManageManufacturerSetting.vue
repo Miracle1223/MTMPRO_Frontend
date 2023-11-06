@@ -22,7 +22,7 @@
         <v-icon class="mr-2" size="17">$fabricIcon</v-icon>Fabric Options
       </v-tab>
       <v-tab href="#emailManagement" id="email-management">
-        <v-icon class="mr-2" size="22">mdi-account-check-outline</v-icon>Email
+        <v-icon class="mr-2" size="22">mdi-email-fast-outline</v-icon>Email
         Recipients
       </v-tab>
       <v-tab-item value="general" :transition="false">

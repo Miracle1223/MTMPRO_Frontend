@@ -60,8 +60,8 @@
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
                 >
-                  <v-icon :left="$vuetify.breakpoint.smAndUp">mdi-plus</v-icon
-                  ><span v-if="$vuetify.breakpoint.smAndUp"
+                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-plus</v-icon
+                  ><span v-if="$vuetify.breakpoint.mdAndUp"
                     >Increase</span
                   ></v-btn
                 >
@@ -82,8 +82,8 @@
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"
                 >
-                  <v-icon :left="$vuetify.breakpoint.smAndUp">mdi-minus</v-icon
-                  ><span v-if="$vuetify.breakpoint.smAndUp">Decrease</span>
+                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-minus</v-icon
+                  ><span v-if="$vuetify.breakpoint.mdAndUp">Decrease</span>
                 </v-btn>
               </div>
               <div class="mt-4 ml-4">
@@ -148,7 +148,7 @@
 
     <v-card
       flat
-      :disabled="isIncrease == -1"
+      :disabled="isIncrease == -1 && !bTemplate"
       :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''"
     >
       <Keypad
@@ -404,7 +404,7 @@ export default {
         await vm.$http.post("/linked-measurement/apply", { payload });
         vm.$emit("linked-applied");
         const obj = {
-          message: "Link successfully applied",
+          message: "Connected measurement applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -452,7 +452,7 @@ export default {
           vm.$emit("linked-applied");
         }
         const obj = {
-          message: "Link successfully applied",
+          message: "Connected measurement applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);

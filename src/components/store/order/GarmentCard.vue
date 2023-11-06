@@ -1,9 +1,8 @@
 <template>
   <v-card
     :id="garment.id"
-    class="mx-auto mx-2 hover-card-outline"
+    class="mx-auto mx-2 hover-card-outline garment-card"
     style="margin: -1px -1px !important"
-    elevation="2"
   >
     <v-img
       height="72px"
@@ -15,6 +14,7 @@
       @mouseleave="hoverFabric = false"
       v-if="!garment.fabric_source2"
     >
+      <div class="gradient-layer"></div>
       <!-- Drag Handle -->
       <span class="handle"
         ><v-icon size="24" dark class="pl-2 pt-2">mdi-drag</v-icon></span
@@ -324,7 +324,7 @@
         style="padding-top: 8px; margin-right: -6px; padding-bottom: 2px"
         id="icon-bar"
       >
-        <!-- Garment Info -->
+        <!-- Garment Logistics Menu -->
         <v-menu
           v-model="garmentInfoMenu"
           :close-on-content-click="false"
@@ -380,6 +380,7 @@
                   ></v-select>
                   <v-text-field
                     v-model="garmentNumber"
+                    :disabled="isPortalLockedGarment"
                     label="Garment #"
                     hide-details
                     tabindex="1"
@@ -448,6 +449,7 @@
                   ></v-checkbox>
                   <v-text-field
                     v-model="mfrRef"
+                    :disabled="isPortalLockedGarment"
                     label="Mfr Ref #"
                     hide-details
                     tabindex="1"
@@ -456,6 +458,7 @@
                   <v-menu
                     ref="estShippingDateMenu"
                     v-model="estShippingDateMenu"
+                    :disabled="isPortalLockedGarment"
                     :close-on-content-click="false"
                     :return-value.sync="estShippingDate"
                     transition="scale-transition"
@@ -464,6 +467,7 @@
                     <template v-slot:activator="{ on }">
                       <v-text-field
                         v-model="estShippingDate"
+                        :disabled="isPortalLockedGarment"
                         label="Est. Shipping Date"
                         prepend-inner-icon="mdi-airplane-clock"
                         readonly
@@ -509,7 +513,7 @@
             </div>
           </v-card>
         </v-menu>
-        <!-- Fabric Info Icon  -->
+        <!-- Fabric Supplier Menu  -->
         <v-menu
           v-model="fabricInfoMenu"
           :close-on-content-click="false"
@@ -559,11 +563,11 @@
                         </span>
                         <span v-else>Update Photo</span>
                       </v-btn>
-                      <!-- in case of manufacturer supplier only -->
+                      <!-- Fabric Supplier List -->
                       <v-autocomplete
                         v-if="hasSupplier"
                         :label="supplierLabel"
-                        :items="fabricSourcesForGarment"
+                        :items="fabricSourceMenuItems"
                         item-text="name"
                         item-value="id"
                         v-model="fabric.fabric_source"
@@ -574,21 +578,32 @@
                       >
                         <template v-slot:no-data>
                           <v-list-item>
-                            <v-list-item-title>No Status</v-list-item-title>
+                            <v-list-item-title
+                              >Supplier not found</v-list-item-title
+                            >
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
+                          <!-- fabric section title -->
+                          <v-list-item
+                            class="flex-wra mt-1 mb-n1"
+                            v-if="item.id < 0"
+                          >
+                            <v-card-text class="caption pa-0">
+                              {{ item.name }}</v-card-text
+                            >
+                          </v-list-item>
                           <v-list-item
                             v-bind="attrs"
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="endOfManufacturerFabric(item)"
+                            v-else-if="endOfManufacturerFabric(item)"
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
                             }}</v-list-item-title>
-                            <v-divider />
+                            <v-divider class="mt-1" />
                           </v-list-item>
                           <v-list-item
                             v-bind="attrs"
@@ -719,7 +734,7 @@
                       <v-autocomplete
                         v-if="hasSupplier"
                         :label="supplierLabel"
-                        :items="fabricSourcesForGarment"
+                        :items="fabricSourceMenuItems"
                         item-text="name"
                         item-value="id"
                         v-model="fabric2.fabric_source"
@@ -730,16 +745,25 @@
                       >
                         <template v-slot:no-data>
                           <v-list-item>
-                            <v-list-item-title>No Status</v-list-item-title>
+                            <v-list-item-title
+                              >Supplier not found</v-list-item-title
+                            >
                           </v-list-item>
                         </template>
                         <template v-slot:item="{ item, on, attrs }">
+                          <v-list-item class="flex-wrap" v-if="item.id < 0">
+                            <v-list-item-title
+                              class="grey--text text--lighten-1"
+                            >
+                              {{ item.name }}
+                            </v-list-item-title>
+                          </v-list-item>
                           <v-list-item
                             v-bind="attrs"
                             v-on="on"
                             class="flex-wrap"
                             style="display: block; padding: 0"
-                            v-if="endOfManufacturerFabric(item)"
+                            v-else-if="endOfManufacturerFabric(item)"
                           >
                             <v-list-item-title style="padding: 10px 16px">{{
                               item.name
@@ -977,64 +1001,13 @@
     </v-card-text>
     <!-- Status Chip -->
     <v-card-text style="padding-top: 12px; padding-bottom: 12px">
-      <template v-if="!isPortalSubmittedGarment">
-        <v-menu
-          offset-y
-          transition="slide-y-transition"
-          @input="handleMenuOpen"
-        >
-          <template v-slot:activator="{ on: onMenu }">
-            <v-chip
-              class="px-0"
-              dark
-              small
-              label
-              :color="getStatus(garment.statusWorkflow).color"
-            >
-              <div class="status-dropdown" v-on="onMenu">
-                <v-icon color="white" size="15">mdi-menu-down</v-icon>
-              </div>
-              <div
-                class="status-button d-flex align-center"
-                @click="openGarmentStatusTimeline"
-              >
-                {{ getStatus(garment.statusWorkflow).name | status }}
-              </div>
-            </v-chip>
-          </template>
-          <v-card>
-            <GarmentStatusList
-              ref="garmentStatusList"
-              :garmentId="garment.id"
-              :curGarmentStatus="garment.statusWorkflow"
-              :statuses="statuses"
-              @fetch-data="fetchData"
-              @prompt="
-                garment.garmentStatus !== 'locked'
-                  ? $refs.submitPromptModal.open()
-                  : $refs.garmentStatusList.selectUpdateStatus()
-              "
-            />
-          </v-card>
-        </v-menu>
-      </template>
-      <template v-else>
-        <v-chip
-          class="px-0"
-          dark
-          small
-          label
-          :color="getStatus(garment.statusWorkflow).color"
-          @click="openGarmentStatusTimeline"
-        >
-          <div class="status-button d-flex align-center">
-            <v-icon color="white" size="15">mdi-factory</v-icon>
-            <span
-              >&nbsp;{{ getStatus(garment.statusWorkflow).name | status }}</span
-            >
-          </div>
-        </v-chip>
-      </template>
+      <RetailerStatusChip
+        :item="garment"
+        :garmentStatusTimeline="$refs.garmentStatusTimeline"
+        :statuses="statuses"
+        @fetch-data="fetchData"
+        @prompt="handleStatusChange"
+      />
 
       <!-- Rush Status -->
       <v-chip
@@ -1229,7 +1202,7 @@
       :templates="measurementTemplates"
       :garmentId="garment.id"
       :isDisplayPostureField="isDisplayPostureField"
-      @linked-applied="openEMModal(garment, 'master-set', true)"
+      @linked-applied="updateChildFields"
       ref="addMeasurementsModal"
     />
     <!-- full screen dialog for Review And Lock -->
@@ -1247,7 +1220,6 @@
       ref="reviewAndLock"
       @modalhide="$emit('softreset')"
     />
-
     <LockPromptModal ref="lockPromptModal" @lock-confirm="lockGarment" />
     <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
     <DuplicateModal
@@ -1280,7 +1252,7 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
-import GarmentStatusList from "@/components/store/status/GarmentStatusList";
+// import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import { formatFabricLength, convertMeasurementTemplates } from "@/utils/utils";
 import { filters } from "@/utils/filters";
@@ -1295,6 +1267,7 @@ import mixin from "@/utils/mixin";
 import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
+import RetailerStatusChip from "@/components/store/RetailerStatusChip";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -1318,8 +1291,9 @@ export default {
     DownloadPdfSnack,
     GarmentStatusTimeline,
     SecondFabricImageModal,
-    GarmentStatusList,
+    // GarmentStatusList,
     SubmitPromptModal,
+    RetailerStatusChip,
   },
   props: {
     garment: {
@@ -1419,6 +1393,7 @@ export default {
       },
       orderTypes: ["Custom", "Stock Single"],
       saleTypes: ["Standard", "Winter Sale", "Trunk Show", "Employee Order"],
+      curStatusRef: null,
     };
   },
   mounted() {
@@ -1432,46 +1407,40 @@ export default {
       return true;
     });
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
-    if (this.garment.hasCMTFabrics) {
-      if (!this.garment.hasManufacturerFabrics) {
-        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-          (el) => !el.isStockFabric
-        );
-      } else {
-        if (this.garment.hasOwnFabric == 2) {
-          let fabricSources = this.fabricSourcesForGarment.filter(
-            (el) => !el.isStockFabric
-          );
-          let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-          manuFabricSources = manuFabricSources.filter(
-            (el) => el.manu.id == this.garment.form.manufacturer.id
-          );
-          manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-          for (let mfs of manuFabricSources) {
-            mfs.isStockFabric = true;
-          }
-          fabricSources = [...manuFabricSources, ...fabricSources];
-          this.fabricSourcesForGarment = fabricSources;
-        } else {
-          this.updateInStockFabricName();
-        }
-      }
+    if (!this.garment.hasManufacturerFabrics) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
     } else {
-      if (
-        this.garment.hasManufacturerFabrics &&
-        this.garment.hasOwnFabric == 2
-      ) {
-        let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-        manuFabricSources = manuFabricSources.filter(
-          (el) => el.manu.id == this.garment.form.manufacturer.id
-        );
-        manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
-        for (let mfs of manuFabricSources) {
-          mfs.isStockFabric = true;
-        }
-        this.fabricSourcesForGarment = manuFabricSources;
-      }
+      this.updateInStockFabricName();
     }
+    if (!this.garment.hasCMTFabrics) {
+      this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric
+      );
+    }
+    if (this.garment.hasManufacturerOrderedFabrics) {
+      let stockFabricSources = this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric
+      );
+      let nonStockFabricSources = this.fabricSourcesForGarment.filter(
+        (el) => !el.isStockFabric
+      );
+      let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+      manuFabricSources = manuFabricSources.filter(
+        (el) => el.manu.id == this.garment.form.manufacturer.id
+      );
+      manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
+      for (let mfs of manuFabricSources) {
+        mfs.isStockFabric = 2;
+      }
+      this.fabricSourcesForGarment = [
+        ...stockFabricSources,
+        ...manuFabricSources,
+        ...nonStockFabricSources,
+      ];
+    }
+
     this.fetchFabricSourceInfo();
   },
   computed: {
@@ -1659,19 +1628,25 @@ export default {
         ? this.garment.form.manufacturer.id
         : this.garment.manufacturerId;
     },
+    isPortalLockedGarment() {
+      if (this.garment.garmentStatus !== "locked") {
+        return false;
+      }
+      const manufacturer = this.garment.form.manufacturer;
+      if (this.garment.submittedDate && manufacturer.portal) {
+        return true;
+      }
+      return false;
+    },
     isPortalSubmittedGarment() {
       if (!this.garment.form || !this.garment.form.manufacturer) {
         return false;
       }
-      if ((this.garment.statusWorkflow || "").toLowerCase() === "shipped") {
+      if (this.isShippedGarment(this.garment)) {
         return false;
       }
       const manufacturer = this.garment.form.manufacturer;
-      if (
-        this.garment.submittedDate &&
-        manufacturer.portals &&
-        manufacturer.portals.length
-      ) {
+      if (this.garment.submittedDate && manufacturer.portal) {
         return true;
       }
       return false;
@@ -1767,8 +1742,9 @@ export default {
       }
       const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
       if (
-        this.garment.hasManufacturerFabrics &&
         this.garment.hasCMTFabrics &&
+        (this.garment.hasManufacturerFabrics ||
+          this.garment.hasManufacturerOrderedFabrics) &&
         fabLengthRequiredType == 0
       ) {
         const fs = this.fabricSourcesForGarment.find(
@@ -1796,8 +1772,9 @@ export default {
       }
       const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
       if (
-        this.garment.hasManufacturerFabrics &&
         this.garment.hasCMTFabrics &&
+        (this.garment.hasManufacturerFabrics ||
+          this.garment.hasManufacturerOrderedFabrics) &&
         fabLengthRequiredType == 0
       ) {
         const fs = this.fabricSourcesForGarment.find(
@@ -1815,11 +1792,40 @@ export default {
     hasSupplier() {
       if (
         this.garment.hasCMTFabrics ||
-        (this.garment.hasManufacturerFabrics && this.garment.hasOwnFabric == 2)
+        this.garment.hasManufacturerOrderedFabrics
       ) {
         return true;
       }
       return false;
+    },
+    stockFabricSources() {
+      return this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric === true
+      );
+    },
+    manuFabricSources() {
+      return this.fabricSourcesForGarment.filter(
+        (el) => el.isStockFabric === 2
+      );
+    },
+    nonStockFabricSources() {
+      return this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
+    },
+    fabricSourceMenuItems() {
+      const items = [...this.fabricSourcesForGarment];
+      const stockFs = [...this.stockFabricSources];
+      const manuFs = [...this.manuFabricSources];
+      const nonStockFs = [...this.nonStockFabricSources];
+      if (stockFs.length) {
+        stockFs.unshift({ id: -1, name: "Mfr Supplied" });
+      }
+      if (manuFs.length) {
+        manuFs.unshift({ id: -2, name: "Mfr Ordered" });
+      }
+      if (nonStockFs.length) {
+        nonStockFs.unshift({ id: -3, name: "CMT Order Required" });
+      }
+      return [...stockFs, ...manuFs, ...nonStockFs];
     },
   },
   watch: {
@@ -3012,8 +3018,10 @@ export default {
       this.openReviewLock(param);
     },
     async submitGarment() {
-      await this.$refs.garmentStatusList.selectUpdateStatus();
-      this.lockGarment();
+      if (this.curStatusRef) {
+        await this.curStatusRef.selectUpdateStatus();
+        this.lockGarment();
+      }
     },
     lockGarment() {
       this.ReviewLockParam = {
@@ -3279,7 +3287,7 @@ export default {
         this.garment.form &&
         this.garment.form.manufacturer
       ) {
-        inStockFabric.name += ` (${this.garment.form.manufacturer.showName})`;
+        inStockFabric.name = this.garment.form.manufacturer.showName;
       }
     },
     handleMenuOpen(v) {
@@ -3296,7 +3304,37 @@ export default {
         return false;
       }
       const fs = this.fabricSourcesForGarment[index + 1];
-      return fs && !fs.isStockFabric;
+      return fs && fs.isStockFabric != item.isStockFabric;
+    },
+    updateChildFields({ list, item }) {
+      this.childFields.forEach((gr) => {
+        gr.form.forEach((el) => {
+          const data = list.find((gtfs) => gtfs.id === el.gtfsId);
+          if (!data || el === item) {
+            return;
+          }
+          if (
+            el.inputType === "NUMERIC" ||
+            el.inputType === "NUMERIC_ALLOWANCE"
+          ) {
+            el.selected = data.value;
+          }
+        });
+      });
+      this.childFields = [...this.childFields];
+    },
+    isShippedGarment(garment) {
+      const { garmentWorkflowStatusHistory } = garment;
+      return garmentWorkflowStatusHistory.some(
+        (el) =>
+          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
+      );
+    },
+    handleStatusChange({ ref }) {
+      this.curStatusRef = ref;
+      this.garment.garmentStatus != "locked"
+        ? this.$refs.submitPromptModal.open()
+        : ref.selectUpdateStatus();
     },
   },
   filters,
@@ -3331,7 +3369,10 @@ export default {
 }
 .v-card::v-deep {
   transition: 0.1s outline ease;
-  outline: thin solid transparent;
+  outline: thin solid rgba(0, 0, 0, 0.058);
+  box-shadow:
+    rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
+    rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
 
   &.hover-card:hover {
     outline: thin solid rgba(0, 0, 0, 0.3);
@@ -3344,6 +3385,18 @@ export default {
 .fabric-gradient {
   position: absolute;
   bottom: 0;
+}
+::v-deep > .gradient-layer {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.03) 0%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  z-index: 1;
 }
 #updateGarmentInfo:focus,
 #updateFabricInfo:focus {
@@ -3404,14 +3457,14 @@ export default {
 // }
 .v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
 .v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
-  border-top-left-radius: 7px !important;
-  border-top-right-radius: 7px !important;
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
 }
 .v-card .left-image {
-  border-top-left-radius: 7px !important;
+  border-top-left-radius: 8px !important;
 }
 .v-card .right-image {
-  border-top-right-radius: 7px !important;
+  border-top-right-radius: 8px !important;
 }
 .status-dropdown {
   height: -webkit-fill-available;

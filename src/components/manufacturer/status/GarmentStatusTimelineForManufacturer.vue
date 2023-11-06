@@ -11,7 +11,7 @@
   >
     <!-- Prepend top area -->
     <template v-slot:prepend>
-      <v-card-title class="d-flex w-100">
+      <v-sheet class="d-flex pt-5 pb-4 px-6">
         <v-avatar tile size="48" class="swatch rounded" v-if="fabricImage">
           <img :src="UpdateFabricURL(fabricImage)" />
         </v-avatar>
@@ -41,8 +41,9 @@
           @click="handleClickDone()"
           >Done</v-btn
         >
-      </v-card-title>
-      <div class="px-6 pb-3">
+      </v-sheet>
+      <v-divider />
+      <!-- <div class="px-6 pb-3">
         <v-btn
           outlined
           block
@@ -53,11 +54,11 @@
           <v-icon right v-if="selectStatus">mdi-menu-up </v-icon>
           <v-icon right v-else>mdi-menu-down </v-icon></v-btn
         >
-      </div>
+      </div> -->
     </template>
 
     <!-- Select List -->
-    <v-slide-y-transition mode="in-out" leave-absolute>
+    <!-- <v-slide-y-transition mode="in-out" leave-absolute>
       <div v-show="selectStatus">
         <v-card flat class="ml-7 mr-3">
           <v-list dense class="py-0 rounded-md">
@@ -101,16 +102,11 @@
                   </v-chip>
                 </v-list-item-content>
               </v-list-item>
-              <!-- <v-divider
-              v-if="status.name == 'Delivered to Client'"
-              :key="`${i}-divider`"
-              class="my-3"
-            ></v-divider> -->
             </template>
           </v-list>
         </v-card>
       </div>
-    </v-slide-y-transition>
+    </v-slide-y-transition> -->
 
     <!-- Timeline -->
     <div v-show="!selectStatus" ref="timeline">
@@ -641,12 +637,18 @@ nav::v-deep {
     overflow-y: scroll;
   }
 }
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(
+    .v-expansion-panels--tile
+  )
   > .v-expansion-panel--active {
-  -webkit-box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
-  box-shadow: 0px 3px 1px -2px rgb(0 0 0 / 20%),
-    0px 2px 2px 0px rgb(0 0 0 / 14%), 0px 1px 5px 0px rgb(0 0 0 / 12%);
+  -webkit-box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
+  box-shadow:
+    0px 3px 1px -2px rgb(0 0 0 / 20%),
+    0px 2px 2px 0px rgb(0 0 0 / 14%),
+    0px 1px 5px 0px rgb(0 0 0 / 12%);
 }
 .v-expansion-panel-header--active::v-deep {
   min-height: 48px;
@@ -678,7 +680,9 @@ nav::v-deep {
     outline: none;
   }
 }
-.v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)
+.v-expansion-panels:not(.v-expansion-panels--accordion):not(
+    .v-expansion-panels--tile
+  )
   > .v-expansion-panel--next-active
   .v-expansion-panel-header {
   border-bottom-left-radius: 0px;

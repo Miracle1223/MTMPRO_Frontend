@@ -31,6 +31,7 @@ export default new Vuex.Store({
     appVersion: localStorage.getItem("appVersion") || "",
     isReloadRequired: localStorage.getItem("isReloadRequired") === "true",
     pinNavDrawer: false,
+    isOpenMeasurement: false,
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -142,6 +143,9 @@ export default new Vuex.Store({
     setPinNavDrawer(state, pinNavDrawer) {
       state.pinNavDrawer = pinNavDrawer;
     },
+    setOpenMeasurement(state, isOpenMeasurement) {
+      state.isOpenMeasurement = isOpenMeasurement;
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -192,6 +196,9 @@ export default new Vuex.Store({
     setPinNavDrawer(context, pinNavDrawer) {
       context.commit("setPinNavDrawer", pinNavDrawer);
     },
+    setOpenMeasurement(context, isOpenMeasurement) {
+      context.commit("setOpenMeasurement", isOpenMeasurement);
+    },
     async getPinnedOrders(context, userId) {
       const { commit } = context;
       try {
@@ -200,7 +207,7 @@ export default new Vuex.Store({
         return resp;
       } catch (error) {
         const obj = {
-          message: "Pinned Orders not found",
+          message: "Favorites not found",
           color: "error",
         };
         commit("snackbar/showMessage", obj, { root: true });
@@ -405,14 +412,7 @@ export default new Vuex.Store({
       state.store.isPOEnabled &&
       state.store.isAutoUpdateFabricPO,
     curStoreName: (state) => (state.store ? state.store.name : "Global"),
-    curPortalName: (state) =>
-      state.portal && state.portal.manufacturer
-        ? state.portal.manufacturer.name
-        : "Global",
-    portalName: (state) =>
-      state.portal && state.portal.manufacturer
-        ? state.portal.manufacturer.name
-        : "",
+    portalName: (state) => (state.portal ? state.portal.name : "Global"),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,
 
@@ -433,6 +433,10 @@ export default new Vuex.Store({
     isReloadRequired: (state) => state.isReloadRequired,
     updateTrigger: (state) => state.updateTrigger,
     pinNavDrawer: (state) => state.pinNavDrawer,
+    isOpenMeasurement: (state) => state.isOpenMeasurement,
+    isMeasurementBoundary: (state) =>
+      state.store && state.store.isMeasurementBoundary,
+    hasAllStatuses: (state) => state.store && state.store.hasAllStatuses,
   },
   modules: {
     customer,

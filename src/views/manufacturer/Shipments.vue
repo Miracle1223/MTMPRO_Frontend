@@ -14,10 +14,11 @@
           id="add-shipment"
           @click="$refs.addShipmentModal.open()"
         >
-          <v-icon dark left size="17">mdi-plus</v-icon>Add Shipment
+          <v-icon dark left size="19">mdi-package-variant-closed-plus</v-icon
+          >Create Shipment
         </v-btn>
         <v-text-field
-          placeholder="Search Accounts"
+          placeholder="Search Shipments"
           v-model="search"
           hide-details
           dense
@@ -35,21 +36,50 @@
       <v-card-text>
         <v-data-table
           class="action-icon"
+          :items="shipments"
           :headers="headers"
           :items-per-page="20"
           :loading="false"
-          no-data-text="There are currently no accounts."
+          no-data-text="There are no shipments yet. Create a shipment to see it displayed here."
           :search="search"
+          sort-by="created"
+          :sort-desc="true"
         >
+          <template v-slot:[`item.created`]="{ item }">
+            {{ item.created | twoformatyear1 }}
+          </template>
+          <template v-slot:[`item.createdBy`]="{ item }">
+            <v-avatar size="24" class="mr-2">
+              <img
+                alt="Avatar"
+                :src="item.storeUserPicture"
+                class="img-optimize"
+              />
+            </v-avatar>
+            {{ item.storeUserFirstName }} {{ item.storeUserLastName }}
+          </template>
+          <template v-slot:[`item.tracking`]="{ item }">
+            {{ item.carrier }} {{ item.trackingNumber }}
+          </template>
+          <template v-slot:[`item.count`]="{ item }">
+            {{ item.garmentIds | numOfShipments }}
+          </template>
           <template v-slot:[`item.action`]="{ item }">
-            <v-btn small elevation="1" class="float-right">
-              Manage Shipment
+            <v-btn
+              small
+              elevation="1"
+              class="float-right"
+              @click="handleShowModal(item)"
+            >
+              View Shipment
             </v-btn>
           </template>
+          <!-- <template v-slot:[`item.trackStatus`]="{ item }">Tracking Data</template> -->
         </v-data-table>
       </v-card-text>
     </v-card>
-    <AddShipmentModal ref="addShipmentModal" />
+    <AddShipmentModal ref="addShipmentModal" @created="fetchShipments" />
+    <ShipmentDetailModal ref="shipmentDetailModal" />
   </v-container>
 </template>
 
@@ -57,22 +87,32 @@
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
 import AddShipmentModal from "@/components/manufacturer/shipping/AddShipmentModal.vue";
+import ShipmentDetailModal from "@/components/manufacturer/shipping/ShipmentDetailModal.vue";
+import { filters } from "@/utils/filters";
 
 export default {
   components: {
     AddShipmentModal,
+    ShipmentDetailModal,
   },
   created() {},
-  mounted() {},
+  mounted() {
+    this.fetchShipments();
+  },
+  filters,
   data() {
     return {
       search: "",
       headers: [
-        { text: "Account", value: "name", sortable: true },
-        { text: "Prefix", sortable: false },
-        { text: "Assigned", sortable: false },
+        { text: "Created", value: "created", sortable: true },
+        { text: "Created By", value: "createdBy", sortable: true },
+        { text: "Account", value: "store.name", sortable: true },
+        { text: "Carrier", value: "tracking" },
+        { text: "Items", value: "count" },
+        // { text: "Status", value: "trackStatus", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
+      shipments: [],
     };
   },
   computed: {
@@ -80,6 +120,31 @@ export default {
   },
   methods: {
     ...mapActions({}),
+    async fetchShipments() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/m/portals/shipment?portalId=${vm.portalId}`
+        );
+        resp.data.forEach((item) => {
+          if (item.createdDate) {
+            item.created = new Date(item.createdDate);
+          } else {
+            item.created = null;
+          }
+        });
+        vm.shipments = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    handleShowModal(item) {
+      this.$refs.shipmentDetailModal.open(item);
+    },
   },
 };
 </script>

@@ -24,9 +24,9 @@ export const manufacturerRoutes = [
     ]),
   },
   {
-    path: "/m/shipping",
-    name: "shipping",
-    component: () => import("../views/manufacturer/Shipping.vue"),
+    path: "/m/shipments",
+    name: "manu-shipments",
+    component: () => import("../views/manufacturer/Shipments.vue"),
     beforeEnter: multiguard([
       authGuard,
       manufacturerAdminGuard,
@@ -37,6 +37,16 @@ export const manufacturerRoutes = [
     path: "/m/settings",
     name: "settings",
     component: () => import("../views/manufacturer/MfrSettings.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      manufacturerAdminGuard,
+      nullManufacturerGuard,
+    ]),
+  },
+  {
+    path: "/m/archive",
+    name: "archive",
+    component: () => import("../views/manufacturer/Archive.vue"),
     beforeEnter: multiguard([
       authGuard,
       manufacturerAdminGuard,

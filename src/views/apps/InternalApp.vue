@@ -25,11 +25,20 @@
               >mdi-backburger
             </v-icon></v-btn
           >
+          <v-btn
+            v-if="pinNavDrawer && $auth.isGlobalAdmin"
+            icon
+            @click="hideGlobalUi = !hideGlobalUi"
+            ><v-icon size="19" color="grey">
+              {{ hideGlobalUi ? "mdi-earth-plus" : "mdi-earth-off" }}
+            </v-icon></v-btn
+          >
         </div>
 
         <!-- Global Admin Menu -->
-        <template v-if="$auth.isGlobalAdmin">
-          <v-card-subtitle class="px-4 pb-2 caps grey--text text--lighten-1"
+        <template v-if="$auth.isGlobalAdmin && !hideGlobalUi">
+          <v-card-subtitle
+            class="px-4 pt-0 pb-2 caps grey--text text--lighten-1"
             >Global</v-card-subtitle
           >
           <v-list class="py-0 main-menu-list" dense>
@@ -58,7 +67,7 @@
           "
         >
           <v-card-subtitle
-            v-if="$auth.isGlobalAdmin && storeId"
+            v-if="$auth.isGlobalAdmin && storeId && !hideGlobalUi"
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Store</v-card-subtitle
           >
@@ -92,7 +101,7 @@
           "
         >
           <v-card-subtitle
-            v-if="$auth.isGlobalAdmin && portalId"
+            v-if="$auth.isGlobalAdmin && portalId && !hideGlobalUi"
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Manufacturer</v-card-subtitle
           >
@@ -117,27 +126,45 @@
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list" dense>
-            <v-list-item class="px-2" :to="'/help/1'" link>
-              <v-list-item-icon class="mr-1">
-                <v-icon size="17" color="grey">mdi-school</v-icon>
-              </v-list-item-icon>
-              <v-list-item-title>How-to Guides</v-list-item-title>
-            </v-list-item>
-            <v-list-item
-              v-if="$auth.isStoreOwner || ($auth.isGlobalAdmin && storeId)"
-              to="/account"
-              class="px-2"
-            >
-              <v-list-item-icon class="mr-1">
-                <v-icon size="17" color="grey">mdi-store-cog</v-icon>
-              </v-list-item-icon>
-              <v-list-item-title>Account</v-list-item-title>
-            </v-list-item>
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
                 $auth.isStoreOwner ||
                 ($auth.isGlobalAdmin && storeId)
+              "
+              class="px-2"
+              :to="'/help'"
+              link
+            >
+              <v-list-item-icon class="mr-1">
+                <v-icon size="17" color="grey">mdi-school</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Tutorials</v-list-item-title>
+            </v-list-item>
+            <v-list-item
+              v-if="
+                $auth.isManufAdmin ||
+                $auth.isManufRep ||
+                ($auth.isGlobalAdmin && portalId)
+              "
+              class="px-2"
+              :to="'/m/archive'"
+              link
+            >
+              <v-list-item-icon class="mr-1">
+                <v-icon size="17" color="grey">mdi-archive</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Archive</v-list-item-title>
+            </v-list-item>
+
+            <v-list-item
+              v-if="
+                $auth.isStoreAdmin ||
+                $auth.isStoreOwner ||
+                ($auth.isGlobalAdmin && storeId) ||
+                $auth.isManufAdmin ||
+                $auth.isManufRep ||
+                ($auth.isGlobalAdmin && portalId)
               "
               link
               :to="
@@ -161,7 +188,17 @@
               </v-list-item-content>
             </v-list-item>
             <v-list-item
-              v-if="$auth.isGlobalAdmin"
+              v-if="$auth.isStoreOwner || ($auth.isGlobalAdmin && storeId)"
+              to="/account"
+              class="px-2"
+            >
+              <v-list-item-icon class="mr-1">
+                <v-icon size="17" color="grey">mdi-store-cog</v-icon>
+              </v-list-item-icon>
+              <v-list-item-title>Account</v-list-item-title>
+            </v-list-item>
+            <v-list-item
+              v-if="$auth.isGlobalAdmin && !hideGlobalUi"
               class="orange darken-4"
               dark
               link
@@ -190,18 +227,12 @@
         >
           <v-icon size="26">mdi-menu</v-icon>
         </v-btn>
-        <!-- Store Image -->
-        <div
-          v-if="storeLogo"
-          :style="'background-image: url(' + storeLogo + ')'"
-          class="toolbar-logo-container"
-        ></div>
         <!-- Manage Retail Chip -->
         <div>
           <v-chip
-            v-if="$auth.isGlobalAdmin && storeId !== null"
+            v-if="$auth.isGlobalAdmin && storeId !== null && !hideGlobalUi"
             color="orange darken-4"
-            class="mr-3 elevation-2"
+            class="mr-3"
             label
             dark
             >Managing #{{ storeId }} - {{ storeName }}
@@ -209,14 +240,22 @@
 
           <!-- Manage Mfr Portal Chip -->
           <v-chip
-            v-else-if="$auth.isGlobalAdmin && portalId !== null"
+            v-else-if="
+              $auth.isGlobalAdmin && portalId !== null && !hideGlobalUi
+            "
             color="orange darken-4"
-            class="mr-3 elevation-2"
+            class="mr-3"
             label
             dark
             >Managing Portal #{{ portalId }}</v-chip
           >
         </div>
+        <!-- Store Image -->
+        <div
+          v-if="storeLogo"
+          :style="'background-image: url(' + storeLogo + ')'"
+          class="toolbar-logo-container"
+        ></div>
         <div
           class="store-name"
           v-if="!storeLogo && $vuetify.breakpoint.smAndUp && storeId !== null"
@@ -245,13 +284,22 @@
           <template v-slot:activator="{ on, attrs }">
             <div class="mr-5">
               <v-btn depressed v-bind="attrs" v-on="on">
-                <v-icon left size="20">mdi-plus</v-icon>New
+                <v-icon left size="17">mdi-plus</v-icon>New
               </v-btn>
             </div>
           </template>
           <v-list dense class="py-1">
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
-              <v-list-item-title>Customer</v-list-item-title></v-list-item
+              <v-list-item-title
+                >Customer
+                <v-chip
+                  v-if="$vuetify.breakpoint.mdAndUp"
+                  class="keyboard-hint hint-light ml-2"
+                  x-small
+                  label
+                  >{{ isMac ? "⌘" : "CTRL" }} + C
+                </v-chip></v-list-item-title
+              ></v-list-item
             >
             <v-list-item @click="$refs.DialogAddOrder.open()">
               <v-list-item-title>Order</v-list-item-title></v-list-item
@@ -274,7 +322,7 @@
           transition="slide-y-transition"
           content-class="pin-menu-content"
         >
-          <template v-slot:activator="{ on: onMenu }">
+          <template v-slot:activator="{ on: onMenu, attrs }">
             <v-tooltip bottom>
               <template v-slot:activator="{ on: onTooltip }">
                 <v-btn
@@ -285,7 +333,6 @@
                   "
                   icon
                   small
-                  v-bind="attrs"
                   v-on="{ ...onMenu, ...onTooltip }"
                   class="toolbar-btn mr-3"
                 >
@@ -293,7 +340,7 @@
                     size="18"
                     style="margin-top: 0.1em"
                     color="grey darken-4"
-                    >mdi-pin</v-icon
+                    >mdi-star</v-icon
                   >
                   <v-scale-transition :appear="false"
                     ><div
@@ -305,7 +352,7 @@
                   >
                 </v-btn></template
               >
-              <span>Pinned Orders</span>
+              <span>Favorites</span>
             </v-tooltip>
           </template>
           <PinnedOrders ref="pinnedOrdersRef" @close="showPinMenu = false" />
@@ -547,10 +594,12 @@
       transition="slide-y-reverse-transition"
     >
       <template v-slot:default="{ message }">
-        <span v-if="message != 'download'">{{ message }}</span>
+        <span v-if="typeof message === 'string'">{{ message }}</span>
         <div class="d-flex align-center" v-else>
-          <span class="d-flex">Generating PDF</span
-          ><v-progress-circular
+          <span class="d-flex">
+            Preparing Download {{ message[0] + 1 }} / {{ message[1] }}
+          </span>
+          <v-progress-circular
             class="d-flex ml-auto"
             style="margin-top: -2px"
             indeterminate
@@ -649,6 +698,7 @@ export default Vue.extend({
     promptMessage: null,
     promptTitle: null,
     snackbarCloseButton: false,
+    hasManuPortal: false,
     globalLinks: [
       // {
       //   title: "Dashboard",
@@ -729,6 +779,11 @@ export default Vue.extend({
         path: "/fabric-orders",
         icon: "mdi-content-cut", //$fabricIcon
       },
+      {
+        title: "Shipments",
+        path: "/shipments",
+        icon: "mdi-package-variant-closed",
+      },
       // {
       //   title: "Issues",
       //   path: "/issues",
@@ -755,8 +810,8 @@ export default Vue.extend({
         icon: "mdi-store",
       },
       {
-        title: "Shipping",
-        path: "/m/shipping",
+        title: "Shipments",
+        path: "/m/shipments",
         icon: "mdi-package-variant-closed",
       },
     ],
@@ -765,18 +820,22 @@ export default Vue.extend({
     messages: [],
     objects: [],
     showPinMenu: false,
+    hideGlobalUi: false,
   }),
   created() {
     this.resetSnackbar();
     // Set initial value based on breakpoint
     this.showMainMenu = this.$vuetify.breakpoint.mdAndUp;
   },
+
   async mounted() {
+    document.addEventListener("keydown", this.newCustomer);
+
     // window.addEventListener("storeName-ls", (event) => {
     //   this.storeName = event["detail"].storage;
     // });
     await this.getUserOption();
-    if (this.storeId) {
+    if (this.storeId && !this.$auth.isManufAdmin && !this.$auth.isManufRep) {
       this.setStore(await this.fetchStore());
       await this.getStoreNotifications();
       await this.getPinnedOrders(this.$auth.user.sub);
@@ -785,7 +844,12 @@ export default Vue.extend({
       }
     }
     this.getLatestAppVersion();
-    if (this.portalId) {
+    if (
+      this.portalId &&
+      (this.$auth.isGlobalAdmin ||
+        this.$auth.isManufAdmin ||
+        this.$auth.isManufRep)
+    ) {
       this.setPortal(await this.fetchPortal());
     }
 
@@ -806,6 +870,9 @@ export default Vue.extend({
     this.loadUsetifulScript();
     this.detectAdblocker();
   },
+  beforeDestroy() {
+    document.removeEventListener("keydown", this.newCustomer);
+  },
   methods: {
     ...mapActions([
       "setStore",
@@ -820,6 +887,24 @@ export default Vue.extend({
       "getLatestAppVersion",
       "setPinNavDrawer",
     ]),
+
+    newCustomer(e) {
+      if (!this.storeId || this.portalId) {
+        return;
+      }
+      const pressedKey = e.key;
+      const isCtrlOrMetaPressed = e.ctrlKey || e.metaKey;
+      const selection = window.getSelection();
+      const isInputField =
+        e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
+      // ctrl + N option not available in chrome
+      if (pressedKey === "c" && isCtrlOrMetaPressed) {
+        if (selection.isCollapsed && !isInputField) {
+          e.preventDefault();
+          this.$refs.DialogCustomerInfo.open();
+        }
+      }
+    },
     createSocket() {
       this.$socket = getSocket(this.$auth.user.sub);
       if (this.$socket) {
@@ -924,7 +1009,14 @@ export default Vue.extend({
       }
       if (obj.isDownload) {
         obj.color = "rgba(0, 0, 0, 0.75)";
-        this.objects.push(obj);
+        const obj1 = this.objects.find((el) => el.isDownload);
+        if (!obj1) {
+          obj.message = [0, 1];
+          this.objects.push(obj);
+        } else {
+          obj1.message = [obj1.message[0], obj1.message[1] + 1];
+          this.objects.splice(0, this.objects.length, ...this.objects);
+        }
       } else {
         this.objects.push(payload);
       }
@@ -933,9 +1025,22 @@ export default Vue.extend({
       }, vm.timeout);
     },
     removeSnackbar(obj) {
-      const index = this.objects.indexOf(obj);
-      if (index >= 0) {
-        this.objects.splice(index, 1);
+      if (!obj.isDownload) {
+        const index = this.objects.indexOf(obj);
+        if (index >= 0) {
+          this.objects.splice(index, 1);
+        }
+      } else {
+        const obj1 = this.objects.find((el) => el.isDownload);
+        const index = this.objects.findIndex((el) => el.isDownload);
+        if (obj1) {
+          obj1.message = [obj1.message[0] + 1, obj1.message[1]];
+          if (obj1.message[0] === obj1.message[1] && index > -1) {
+            this.objects.splice(index, 1);
+          } else {
+            this.objects.splice(0, this.objects.length, ...this.objects);
+          }
+        }
       }
     },
     openPrompt(obj) {
@@ -955,9 +1060,23 @@ export default Vue.extend({
       const vm = this;
       try {
         const resp = await vm.$http.get(`/stores/${vm.storeId}`);
+        vm.hasManuPortal = await vm.checkHasManuPortal();
         return resp.data;
       } catch (error) {
         return null;
+      }
+    },
+    async checkHasManuPortal() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/has-portal/${vm.storeId}`);
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: "",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     async getStoreNotifications() {
@@ -1053,7 +1172,6 @@ export default Vue.extend({
       "isCalendarEnabled",
       "portalId",
       "portalName",
-      "curPortalName",
       "hasUnreadNotifications",
       "numberOfUnreadNotifications",
       "pinnedOrders",
@@ -1071,6 +1189,12 @@ export default Vue.extend({
 
       if (!this.isPOEnabled || this.$auth.isStoreUser) {
         links = links.filter((link) => link.path != "/fabric-orders");
+        if (this.$auth.isStoreUser) {
+          links = links.filter((link) => link.path != "/shipments");
+        }
+      }
+      if (!this.hasManuPortal) {
+        links = links.filter((link) => link.path != "/shipments");
       }
       if (!this.isCalendarEnabled) {
         links = links.filter((link) => link.path != "/calendar");

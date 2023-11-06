@@ -5,6 +5,8 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
+    @keydown.esc="handleDone({ loading: true })"
+    no-click-animation
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -104,6 +106,13 @@
           depressed
         >
           Done
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-2 white--text"
+            x-small
+            label
+            >ESC
+          </v-chip>
         </v-btn>
         <v-btn
           v-if="previewMode"
@@ -192,7 +201,10 @@
                   small
                   :outlined="checkForm"
                   :color="checkForm ? 'primary' : ''"
-                  @click="checkForm = !checkForm"
+                  @click="
+                    checkForm = !checkForm;
+                    checkFormChanged = true;
+                  "
                   v-on="on"
                 >
                   <!-- Completion Icon -->
@@ -255,7 +267,10 @@
                     <!-- Manufacturer Name -->
                     <v-card-text
                       class="pa-0 ml-4 manf-name"
-                      :style="
+                      v-if="cf.manufacturer"
+                      >{{ cf.manufacturer.showName }}</v-card-text
+                    >
+                    <!--                       :style="
                         $vuetify.breakpoint.smAndDown &&
                         cf.name !== 'body profile' &&
                         cf.name !== 'fabric' &&
@@ -267,10 +282,7 @@
                         templates.length
                           ? 'width: 96px'
                           : ''
-                      "
-                      v-if="cf.manufacturer"
-                      >{{ cf.manufacturer.showName }}</v-card-text
-                    >
+                      " -->
 
                     <v-spacer></v-spacer>
 
@@ -357,7 +369,6 @@
                             :key="'template' + index1"
                             @click="selectedTemplate(template, index)"
                           >
-                            <!-- @click="selectedTemplate(template, index)" -->
                             <v-list-item-title>{{
                               template.name
                             }}</v-list-item-title>
@@ -371,7 +382,7 @@
                             <router-link
                               :to="'/settings?tab=measurement_template'"
                               target="_blank"
-                              class="hover-link"
+                              class="underlined"
                               >Click here to create a template</router-link
                             >
                             <v-icon size="16" color="grey" class="ml-1"
@@ -550,12 +561,13 @@
                             cfsubitem.inputType != 'TRY_ON_SIZE' &&
                             cfsubitem.inputType != 'FIXED_VALUE'
                               ? 'active-form-item'
-                              : (!cfsubitem.selected ||
-                                  (Array.isArray(cfsubitem.selected) &&
-                                    !cfsubitem.selected.length)) &&
-                                cfsubitem.required &&
-                                cfsubitem.selected !== 0 &&
-                                checkForm == true
+                              : '',
+                            (!cfsubitem.selected ||
+                              (Array.isArray(cfsubitem.selected) &&
+                                !cfsubitem.selected.length)) &&
+                            cfsubitem.required &&
+                            cfsubitem.selected !== 0 &&
+                            checkForm == true
                               ? 'missing-field-background'
                               : '',
                             $vuetify.breakpoint.xsOnly && !isIos
@@ -585,7 +597,6 @@
                           ]"
                           @click="selectedItem(cfsubitem)"
                           :key="cfsubitem.id + cfsubitem.name"
-                          v-ripple="{ class: `primary--text` }"
                           :disabled="
                             cfsubitem.inputType == 'SECTION' ||
                             cfsubitem.inputType == 'TRY_ON_SIZE' ||
@@ -597,6 +608,7 @@
                               ? 'background: #f9f9f9'
                               : ''
                           "
+                          :ripple="false"
                         >
                           <div
                             class="scroll-target"
@@ -605,6 +617,34 @@
 
                           <!-- field content -->
                           <div class="d-flex">
+                            <!-- Check Field Error Div -->
+                            <v-slide-x-transition>
+                              <div
+                                v-if="
+                                  (!cfsubitem.selected ||
+                                    (Array.isArray(cfsubitem.selected) &&
+                                      !cfsubitem.selected.length)) &&
+                                  cfsubitem.required &&
+                                  cfsubitem.selected !== 0 &&
+                                  checkForm == true
+                                "
+                                class="check-error-block"
+                              ></div>
+                            </v-slide-x-transition>
+                            <!-- VLAD add boundary notify v-if here -->
+                            <v-slide-x-transition>
+                              <div
+                                v-if="isOutOfBoundary(cfsubitem)"
+                                style="
+                                  position: absolute;
+                                  top: 0;
+                                  bottom: 0;
+                                  left: 0;
+                                  width: 12px;
+                                  background: #ecd385;
+                                "
+                              ></div>
+                            </v-slide-x-transition>
                             <v-list-item-content class="align-self-start">
                               <div
                                 class="text-capitalize label"
@@ -615,6 +655,13 @@
                                       cfsubitem.inputType == 'FIXED_VALUE' ||
                                       cfsubitem.isReadonlyField
                                     ? 'grey--text'
+                                    : (!cfsubitem.selected ||
+                                        (Array.isArray(cfsubitem.selected) &&
+                                          !cfsubitem.selected.length)) &&
+                                      cfsubitem.required &&
+                                      cfsubitem.selected !== 0 &&
+                                      checkForm == true
+                                    ? 'error--text text--lighten-1'
                                     : ''
                                 "
                               >
@@ -627,14 +674,12 @@
                                   v-if="cfsubitem.inputType == 'TRY_ON_SIZE'"
                                   class="mr-6"
                                 ></span
-                                >{{ cfsubitem.name }}
-                                <span
+                                >{{ cfsubitem.name
+                                }}<span
                                   v-if="cfsubitem.required"
                                   class="asterisk"
-                                  style="margin-left: -1px"
+                                  >*</span
                                 >
-                                  *
-                                </span>
                               </div>
                             </v-list-item-content>
                             <v-list-item-content
@@ -777,71 +822,74 @@
         <v-col class="container-right col-md-7 custom-scroll white">
           <div v-if="selectedChildElement">
             <!--field card-->
-            <v-card
-              flat
-              class="pa-0"
-              :class="
-                $vuetify.breakpoint.xs
-                  ? 'ma-0 rounded-0'
-                  : $vuetify.breakpoint.sm
-                  ? 'mt-5 mx-5 pl-6'
-                  : 'mt-6 mx-10 pl-4'
-              "
-            >
-              <v-row>
-                <v-col
-                  cols="12"
-                  :class="
-                    isDisplaySearch(selectedChildElement)
-                      ? 'col-sm-7'
-                      : isGalleryItem
-                      ? 'col-sm-11'
-                      : 'col-sm-12'
-                  "
-                >
-                  <!-- title -->
-                  <v-card-title
-                    class="headline"
+            <v-fade-transition hide-on-leave>
+              <v-card
+                :key="selectedChildElement.name"
+                flat
+                class="pa-0"
+                :class="
+                  $vuetify.breakpoint.xs
+                    ? 'ma-0 rounded-0'
+                    : $vuetify.breakpoint.sm
+                    ? 'mt-5 mx-5 pl-8 pr-2'
+                    : 'mt-6 mx-10 pl-4'
+                "
+              >
+                <v-row>
+                  <!-- Child Header -->
+                  <v-col
+                    cols="12"
                     :class="
-                      $vuetify.breakpoint.xs ? 'pt-4 pb-1 px-5' : 'pb-0 px-2'
+                      isDisplaySearch(selectedChildElement)
+                        ? 'col-sm-7'
+                        : isGalleryItem
+                        ? 'col-sm-10'
+                        : 'col-sm-12'
                     "
                   >
-                    <v-fade-transition hide-on-leave>
+                    <!-- title -->
+                    <v-card-title
+                      class="headline"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-4 pb-1 px-5'
+                          : $vuetify.breakpoint.sm
+                          ? 'pa-0'
+                          : 'pb-0 pl-2 pr-0'
+                      "
+                    >
                       <div
                         class="text-capitalize"
                         :key="selectedChildElement.name"
                       >
                         {{ selectedChildElement.name }}
                       </div>
-                    </v-fade-transition>
-                  </v-card-title>
-                  <!-- manf code -->
-                  <v-fade-transition hide-on-leave>
+                    </v-card-title>
+                    <!-- manf code -->
+
                     <v-card-subtitle
+                      v-if="(garment && garment.showManuCode) || showManuCode"
                       :class="
                         $vuetify.breakpoint.xs
                           ? 'pt-2 pb-0 px-5'
                           : 'pt-4 pb-0 px-2'
                       "
                       class="manf-code"
-                      v-if="(garment && garment.showManuCode) || showManuCode"
                     >
                       <div style="margin-left: 3px">
                         {{ selectedChildElement.mfCode }}
                       </div>
-                    </v-card-subtitle></v-fade-transition
-                  >
-                </v-col>
+                    </v-card-subtitle>
+                  </v-col>
 
-                <!-- Search -->
-                <v-fade-transition hide-on-leave>
+                  <!-- Gallery and Search -->
                   <v-col
                     v-if="
                       isDisplaySearch(selectedChildElement) ||
                       (isGalleryItem && $vuetify.breakpoint.smAndUp)
                     "
                     cols="12"
-                    class="flex-row d-flex"
+                    class="flex-row d-flex pl-0"
                     :class="
                       isDisplaySearch(selectedChildElement) &&
                       $vuetify.breakpoint.xs
@@ -856,23 +904,38 @@
                         : isGalleryItem &&
                           !isDisplaySearch(selectedChildElement) &&
                           $vuetify.breakpoint.smAndUp
-                        ? 'col-sm-1'
+                        ? 'col-sm-2'
                         : ''
                     "
                   >
                     <v-card-text
-                      class="py-0 d-flex flex-row align-center"
-                      :class="$vuetify.breakpoint.xs ? 'px-5' : 'px-2'"
+                      class="py-0 d-flex flex-row align-end justify-end pb-2"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'px-5'
+                          : $vuetify.breakpoint.sm
+                          ? 'px-0'
+                          : 'px-3'
+                      "
                     >
                       <!-- Expand gallery button -->
                       <div
                         v-if="isGalleryItem && $vuetify.breakpoint.smAndUp"
-                        class="d-flex mt-3"
+                        class="d-flex"
                         :class="
-                          isDisplaySearch(selectedChildElement) ? 'mr-5' : ''
+                          isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndDown
+                            ? 'mr-2'
+                            : isDisplaySearch(selectedChildElement)
+                            ? 'mr-5'
+                            : ''
                         "
                       >
-                        <v-btn icon plain @click="openGallery()"
+                        <v-btn
+                          icon
+                          plain
+                          @click="openGallery()"
+                          style="margin-bottom: 2px"
                           ><v-icon size="32">mdi-overscan</v-icon></v-btn
                         >
                       </div>
@@ -883,10 +946,10 @@
                             ? 'pt-4 pb-0'
                             : $vuetify.breakpoint.smAndUp &&
                               selectedChildElement.mfCode != ''
-                            ? 'justify-end pb-3'
-                            : 'justify-end pb-0'
+                            ? 'justify-end'
+                            : 'justify-end'
                         "
-                        class="d-flex align-end h-100 w-100"
+                        class="d-flex align-end h-100"
                         v-if="isDisplaySearch(selectedChildElement)"
                       >
                         <v-text-field
@@ -898,19 +961,22 @@
                           "
                           outlined
                           :autofocus="!isIos && !isMobile"
-                          placeholder="Search Options"
+                          :placeholder="
+                            $vuetify.breakpoint.mdAndUp
+                              ? 'Search Options'
+                              : 'Search'
+                          "
                           v-model="search"
                           hide-details
                           class="search-options d-flex"
                           prepend-inner-icon="mdi-magnify"
                         ></v-text-field>
                       </div>
-                    </v-card-text> </v-col
-                ></v-fade-transition>
-              </v-row>
+                    </v-card-text>
+                  </v-col>
+                </v-row>
 
-              <!-- Hint -->
-              <v-fade-transition hide-on-leave>
+                <!-- Hint -->
                 <v-card-text
                   v-if="selectedChildElement.hint"
                   :class="
@@ -921,14 +987,18 @@
                   ><v-icon size="18" class="mr-2" style="margin-top: -2px"
                     >mdi-information-outline</v-icon
                   >{{ selectedChildElement.hint }}</v-card-text
-                ></v-fade-transition
-              >
-              <!-- Child Field -->
-              <v-card-text
-                v-if="!manuId || isLoadedManuInfo"
-                :class="$vuetify.breakpoint.xs ? 'px-6 pt-0' : 'ma-0 px-3 pt-3'"
-              >
-                <v-fade-transition leave-absolute>
+                >
+                <!-- Child Field -->
+                <v-card-text
+                  v-if="!manuId || isLoadedManuInfo"
+                  :class="
+                    $vuetify.breakpoint.xs
+                      ? 'px-6 pt-0'
+                      : $vuetify.breakpoint.sm
+                      ? 'px-0 pt-2'
+                      : 'px-3 pt-3'
+                  "
+                >
                   <component
                     v-if="showComponent"
                     ref="curComponent"
@@ -945,20 +1015,18 @@
                     :garmentId="garmentId"
                     :bAutoLink="bAutoLink"
                     :bAutoNext="bAutoNextMeasurement"
-                    @linked-applied="
-                      bDisableSetDefault = true;
-                      $emit('linked-applied', garment);
-                    "
+                    @linked-applied="handleLinkApplied"
                     :isMobile="isMobile"
                     :isIos="isIos"
                     :bTemplate="templateMode"
                     :measurementUnit="measurementUnit(selectedChildElement)"
                     :heightUnit="heightUnit(selectedChildElement)"
                   />
-                </v-fade-transition>
-              </v-card-text>
-            </v-card>
+                </v-card-text>
+              </v-card>
+            </v-fade-transition>
           </div>
+
           <div v-else>Please select an item</div>
         </v-col>
 
@@ -1027,7 +1095,12 @@ import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vu
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
-import { isHideFixed, getAllowance, filterSectionFields } from "@/utils/utils";
+import {
+  getValues,
+  isHideFixed,
+  getAllowance,
+  filterSectionFields,
+} from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
 import { mapGetters } from "vuex";
@@ -1098,6 +1171,7 @@ export default {
   data() {
     return {
       checkForm: false,
+      checkFormChanged: false,
       requiredShake: false,
       isOpen: false,
       item: 0,
@@ -1146,11 +1220,11 @@ export default {
     item(index) {
       this.setCurrentComponent(index);
     },
-    garment() {
-      this.setDefault();
-    },
+    // garment() {
+    // },
     isOpen(isOpened) {
       if (isOpened) {
+        this.setDefault();
         this.preventDocScroll();
       } else {
         this.resetDocScroll();
@@ -1193,6 +1267,7 @@ export default {
       "isLogicField",
       "ongoingCustomer",
       "isGalleryEnabled",
+      "isMeasurementBoundary",
     ]),
     filteredLengths() {
       // const searchLength = this.searchLength.toLowerCase();
@@ -1246,6 +1321,7 @@ export default {
             return false;
           }
           if (
+            (field.selected === "#" && field.inputType === "ALTERATION_TYPE") ||
             (!field.selected && field.selected !== 0) ||
             (field.selected && field.selected.length === 0)
           ) {
@@ -1454,10 +1530,14 @@ export default {
             });
           } else {
             el.form.forEach((field) => {
-              field.toShow = true;
+              if (vm.checkFormChanged || !vm.checkForm) {
+                field.toShow = true;
+              }
               if (field.inputType === "MULTI_SELECT") {
                 if (vm.checkForm && field.selected.length > 0) {
-                  field.toShow = false;
+                  if (vm.checkFormChanged) {
+                    field.toShow = false;
+                  }
                 }
               } else if (
                 vm.checkForm &&
@@ -1467,7 +1547,9 @@ export default {
                   field.inputType != "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
-                field.toShow = false;
+                if (vm.checkFormChanged) {
+                  field.toShow = false;
+                }
               }
               // if (field.toShow) {
               //   sectionContainsRequiredFields = true;
@@ -1536,6 +1618,7 @@ export default {
         //   });
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return measurementData;
       } else {
         return [];
@@ -1712,7 +1795,7 @@ export default {
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");
-      if (!(e.keyCode === 70 && e.ctrlKey)) return;
+      if (!(e.keyCode === 70 && (e.ctrlKey || e.metaKey))) return;
       e.preventDefault();
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
@@ -2344,7 +2427,8 @@ export default {
         return 0;
       }
       let manuId =
-        (headerItem.manufacturer && headerItem.manufacturer.id) || this.manuId;
+        (headerItem && headerItem.manufacturer && headerItem.manufacturer.id) ||
+        this.manuId;
       const data = this.manufacturerData.find((el) => el.manuId === manuId);
       if (!data) {
         return 0;
@@ -2365,12 +2449,36 @@ export default {
         return 0;
       }
       let manuId =
-        (headerItem.manufacturer && headerItem.manufacturer.id) || this.manuId;
+        (headerItem && headerItem.manufacturer && headerItem.manufacturer.id) ||
+        this.manuId;
       const data = this.manufacturerData.find((el) => el.manuId === manuId);
       if (!data) {
         return 0;
       }
       return data.heightUnit;
+    },
+    isOutOfBoundary(field) {
+      if (
+        !this.isMeasurementBoundary ||
+        !field.isBoundaryEnabled ||
+        !field.selected
+      ) {
+        return false;
+      }
+      const min = +field.minValue,
+        max = +field.maxValue;
+      if (field.inputType === "NUMERIC") {
+        const v = +field.selected;
+        return v < min || max < v;
+      } else if (field.inputType === "NUMERIC_ALLOWANCE") {
+        const a = getValues(field.selected);
+        const v = +a[0] + +a[1];
+        return v < min || max < v;
+      }
+      return false;
+    },
+    handleLinkApplied(data) {
+      this.$emit("linked-applied", data);
     },
   },
   filters,

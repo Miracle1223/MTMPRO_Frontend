@@ -322,6 +322,13 @@
   }
 }
 
+.full-photo-container {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
 .locked-field {
   text-decoration: line-through;
   text-decoration-color: #990000;

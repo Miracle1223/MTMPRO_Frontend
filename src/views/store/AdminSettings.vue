@@ -36,6 +36,13 @@
                   >mdi-arrow-up-bold-circle</v-icon
                 >
               </v-tab>
+              <v-tab
+                v-if="isMeasurementBoundary"
+                href="#boundaries"
+                class="text-left"
+              >
+                Measurement Boundaries
+              </v-tab>
               <v-tab href="#alterations"
                 >Alterations<v-icon
                   size="19"
@@ -57,10 +64,7 @@
                 >CMT Fabrics</v-card-text
               >
               <v-tab href="#fabrics" @click="curSupplier = null">
-                CMT Fabric Suppliers
-              </v-tab>
-              <v-tab href="#fabric_pos">
-                Purchase Orders
+                Fabric Suppliers
                 <v-icon
                   size="19"
                   class="d-flex ml-auto"
@@ -68,9 +72,12 @@
                   color="upgrade"
                   >mdi-arrow-up-bold-circle</v-icon
                 >
+              </v-tab>
+              <v-tab v-if="isPOEnabled" href="#fabric_pos">
+                Purchase Orders
                 <v-icon
                   class="d-flex ml-auto"
-                  v-else-if="isPOEnabled && missingFabricPosInfo"
+                  v-if="isPOEnabled && missingFabricPosInfo"
                   color="error lighten-1"
                   >mdi-alert-circle-outline</v-icon
                 >
@@ -81,15 +88,8 @@
               >
               <v-tab href="#status">Statuses</v-tab>
               <!-- <v-tab href="#notification">Notifications</v-tab> -->
-              <v-tab href="#review">
+              <v-tab v-if="isReviewProcess" href="#review">
                 Review Process
-                <v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isReviewProcess"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                >
               </v-tab>
               <v-tab href="#tags">Customer Tags</v-tab>
             </v-card>
@@ -99,15 +99,18 @@
               >Manufacturers & Forms
             </v-tab>
             <v-tab href="#linked_measurements">Connected Measurements</v-tab>
+            <v-tab v-if="isMeasurementBoundary" href="#boundaries">
+              Measurement Boundaries
+            </v-tab>
             <v-tab href="#alterations">Alterations</v-tab>
             <v-tab href="#template">Style Templates</v-tab>
             <v-tab href="#measurement_template">Measurement Templates</v-tab>
             <v-tab href="#tryon_template">Try-on Sizes</v-tab>
             <v-tab href="#fabrics">CMT Fabric Suppliers </v-tab>
-            <v-tab href="#fabric_pos">Purchase Orders</v-tab>
+            <v-tab v-if="isPOEnabled" href="#fabric_pos">Purchase Orders</v-tab>
             <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
             <v-tab href="#status">Garment Status</v-tab>
-            <v-tab href="#review">Review Process</v-tab>
+            <v-tab v-if="isReviewProcess" href="#review">Review Process</v-tab>
             <v-tab href="#tags">Tags</v-tab>
           </template>
           <v-tabs-items :value="tab" class="pt-1">
@@ -129,7 +132,13 @@
               class="mb-10"
               :transition="false"
             >
-              <LinkedMeasurements></LinkedMeasurements>
+              <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
+            </v-tab-item>
+            <!-- Measurement Boundaries -->
+            <v-tab-item value="boundaries" class="mb-10" :transition="false">
+              <ManageMeasurementBoundaries
+                ref="boundaries"
+              ></ManageMeasurementBoundaries>
             </v-tab-item>
             <v-tab-item value="alterations" class="mb-10" :transition="false">
               <Alterations ref="alterations"></Alterations>
@@ -177,6 +186,7 @@
               ></manage-fabric-quantities>
             </v-tab-item>
             <v-tab-item
+              v-if="isPOEnabled"
               eager
               value="fabric_pos"
               class="mb-10"
@@ -223,6 +233,8 @@ import ManageSupplierGeneralSetting from "@/components/store/admin-settings/fabr
 import ManageSupplierSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting";
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
+import ManageMeasurementBoundaries from "@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries";
+
 // import ManageNotifications from "@/components/store/admin-settings/notifications/ManageNotifications.vue";
 
 export default {
@@ -242,6 +254,7 @@ export default {
     ManageMeasurementTemplates,
     Alterations,
     ManageReview,
+    ManageMeasurementBoundaries,
     // ManageNotifications,
   },
   data() {
@@ -256,9 +269,9 @@ export default {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
 
-    setTimeout(() => {
-      this.$refs.tabs.callSlider();
-    }, 1000);
+    // setTimeout(() => {
+    //   this.$refs.tabs.callSlider();
+    // }, 1000);
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;
@@ -278,6 +291,7 @@ export default {
       "isPOEnabled",
       "isMultiStoreEnabled",
       "isReviewProcess",
+      "isMeasurementBoundary",
     ]),
     tab: {
       set(tab) {
@@ -287,6 +301,11 @@ export default {
           this.$refs.orderEmails.getEmails();
         } else if (tab === "template" && this.$refs.templates) {
           this.$refs.templates.fetchForms();
+        } else if (
+          tab === "linked_measurements" &&
+          this.$refs.linkedMeasurements
+        ) {
+          this.$refs.linkedMeasurements.fetchLinkedMeasurements();
         }
         this.$router.replace({ query: { ...this.$route.query, tab } });
       },

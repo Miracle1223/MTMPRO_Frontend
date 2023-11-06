@@ -5,6 +5,8 @@
     :activator="activator"
     max-width="1185"
     :fullscreen="$vuetify.breakpoint.smAndDown"
+    @keydown.esc="handleDone({ loading: true })"
+    no-click-animation
   >
     <v-card id="design-modal">
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
@@ -12,7 +14,8 @@
           v-if="!templateMode && $vuetify.breakpoint.smAndUp"
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
-          ><span v-if="garment && garment.form && garment.form.garmentType">
+        >
+          <span v-if="garment && garment.form && garment.form.garmentType">
             {{ garment.form.garmentType.name }}
           </span>
           <span
@@ -107,6 +110,13 @@
           depressed
         >
           Done
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-2 white--text"
+            x-small
+            label
+            >ESC
+          </v-chip>
         </v-btn>
         <v-btn
           v-if="previewMode"
@@ -196,7 +206,10 @@
                   small
                   :outlined="checkForm"
                   :color="checkForm ? 'primary' : ''"
-                  @click="checkForm = !checkForm"
+                  @click="
+                    checkForm = !checkForm;
+                    checkFormChanged = true;
+                  "
                   v-on="on"
                 >
                   <!-- Completion Icon -->
@@ -343,7 +356,6 @@
                         ></v-text-field>
                       </form>
                     </div>
-                    <!-- <v-divider></v-divider> -->
                     <v-list
                       dense
                       class="scrollable custom-scroll pt-0 pb-1"
@@ -363,44 +375,55 @@
                     </v-list>
                   </v-sheet>
                   <v-sheet v-else class="py-1">
-                    <v-card-text v-if="!$auth.isStoreUser">
-                      There are no templates available for this garment.
-                      <div class="mt-2">
+                    <v-card-text>
+                      <div>
+                        <img
+                          src="/loading.png"
+                          style="height: 200px; width: auto"
+                        />
+                      </div>
+                      <v-card-title class="pa-0"
+                        >Design Garments Faster</v-card-title
+                      >
+                      <div>
+                        Create a style template in the settings to preload your
+                        most popular styles and apply them here.
+                      </div>
+                      <div class="mt-2 mb-2" v-if="!$auth.isStoreUser">
                         <router-link
                           :to="'/settings?tab=template'"
                           target="_blank"
+                          class="underline"
                           >Click here to create a template</router-link
                         >
                         <v-icon size="16" color="grey" class="ml-1"
                           >mdi-open-in-new</v-icon
                         >
                       </div>
-                    </v-card-text>
-                    <v-card-text v-else-if="$auth.isStoreUser">
-                      No template available. Please ask your Administrator to
-                      create a template to automatically fill options for this
-                      garment.
+                      <div v-else class="mt-2">
+                        Ask your administrator to add a style template to get
+                        started.
+                      </div>
                     </v-card-text>
                   </v-sheet>
                 </v-menu>
               </v-card-title>
 
+              <!--LIST ITEM-->
               <transition-group name="field" tag="div">
-                <!--LIST ITEM-->
                 <template v-for="cfsubitem in cf.form">
                   <!-- property added in childFields to determine if field matches search condition -->
                   <template v-if="cfsubitem.toShow">
                     <v-list-item
                       class="d-block"
                       :class="[
-                        cfsubitem.tid === item
-                          ? 'active-form-item'
-                          : (!cfsubitem.selected ||
-                              (Array.isArray(cfsubitem.selected) &&
-                                !cfsubitem.selected.length)) &&
-                            cfsubitem.required &&
-                            cfsubitem.selected !== 0 &&
-                            checkForm == true
+                        cfsubitem.tid === item ? 'active-form-item' : '',
+                        (!cfsubitem.selected ||
+                          (Array.isArray(cfsubitem.selected) &&
+                            !cfsubitem.selected.length)) &&
+                        cfsubitem.required &&
+                        cfsubitem.selected !== 0 &&
+                        checkForm == true
                           ? 'missing-field-background'
                           : '',
                         $vuetify.breakpoint.xsOnly && !isIos
@@ -419,7 +442,6 @@
                       ]"
                       @click="selectedItem(cfsubitem)"
                       :key="cfsubitem.id + cfsubitem.name"
-                      v-ripple="{ class: `primary--text` }"
                       :disabled="
                         cfsubitem.inputType == 'SECTION' ||
                         cfsubitem.inputType == 'FIXED_VALUE' ||
@@ -430,6 +452,7 @@
                           ? 'background: #f9f9f9'
                           : ''
                       "
+                      :ripple="false"
                     >
                       <div
                         class="scroll-target"
@@ -438,9 +461,22 @@
 
                       <!-- field content -->
                       <div class="d-flex">
+                        <v-slide-x-transition>
+                          <div
+                            v-if="
+                              (!cfsubitem.selected ||
+                                (Array.isArray(cfsubitem.selected) &&
+                                  !cfsubitem.selected.length)) &&
+                              cfsubitem.required &&
+                              cfsubitem.selected !== 0 &&
+                              checkForm == true
+                            "
+                            class="check-error-block"
+                          ></div>
+                        </v-slide-x-transition>
                         <v-list-item-content class="align-self-start">
                           <div
-                            class="text-capitalize label d-flex"
+                            class="text-capitalize label"
                             :class="
                               cfsubitem.inputType == 'SECTION'
                                 ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
@@ -453,19 +489,17 @@
                                   cfsubitem.required &&
                                   cfsubitem.selected !== 0 &&
                                   checkForm == true
-                                ? 'error--text'
+                                ? 'error--text text--lighten-1'
                                 : ''
                             "
                           >
-                            <template v-if="isFabricFields(index)">
-                              {{ cfsubitem.name | updateFabricName }}
-                            </template>
-                            <template v-else>
-                              {{ cfsubitem.name }}
-                            </template>
-                            <span v-if="cfsubitem.required" class="asterisk">
-                              *
-                            </span>
+                            <template v-if="isFabricFields(index)">{{
+                              cfsubitem.name | updateFabricName
+                            }}</template>
+                            <template v-else>{{ cfsubitem.name }}</template>
+                            <span v-if="cfsubitem.required" class="asterisk"
+                              >*</span
+                            >
                             <!-- <div
                               v-if="cfsubitem.inputType == 'SECTION'"
                               class="d-flex ml-auto"
@@ -516,15 +550,13 @@
                           <span
                             class="form-value"
                             v-else-if="cfsubitem.inputType == 'FIXED_VALUE'"
+                            >{{ cfsubitem | isSelected }}</span
                           >
-                            {{ cfsubitem | isSelected }}
-                          </span>
                           <span
                             class="form-value"
                             v-else-if="cfsubitem.inputType != 'TEXT'"
+                            >{{ cfsubitem | isSelected }}</span
                           >
-                            {{ cfsubitem | isSelected }}
-                          </span>
                           <span
                             v-else
                             v-html="cfsubitem.selected"
@@ -574,36 +606,42 @@
         <v-col class="container-right col-md-7 custom-scroll white">
           <div v-if="selectedChildElement">
             <!--field card-->
-            <v-card
-              flat
-              class="pa-0"
-              :class="
-                $vuetify.breakpoint.xs
-                  ? 'ma-0 rounded-0'
-                  : $vuetify.breakpoint.sm
-                  ? 'mt-5 mx-5 pl-6'
-                  : 'mt-6 mx-10 pl-4'
-              "
-            >
-              <v-row>
-                <v-col
-                  cols="12"
-                  :class="
-                    isDisplaySearch(selectedChildElement)
-                      ? 'col-sm-7'
-                      : isGalleryItem
-                      ? 'col-sm-11'
-                      : 'col-sm-12'
-                  "
-                >
-                  <!-- title -->
-                  <v-card-title
-                    class="headline"
+            <v-fade-transition hide-on-leave>
+              <v-card
+                :key="selectedChildElement.name"
+                flat
+                class="pa-0"
+                :class="
+                  $vuetify.breakpoint.xs
+                    ? 'ma-0 rounded-0'
+                    : $vuetify.breakpoint.sm
+                    ? 'mt-5 mx-5 pl-8 pr-0'
+                    : 'mt-6 mx-10 pl-4'
+                "
+              >
+                <v-row>
+                  <!-- Child Header -->
+                  <v-col
+                    cols="12"
                     :class="
-                      $vuetify.breakpoint.xs ? 'pt-4 pb-1 px-5' : 'pb-0 px-2'
+                      isDisplaySearch(selectedChildElement)
+                        ? 'col-sm-7'
+                        : isGalleryItem
+                        ? 'col-sm-10'
+                        : 'col-sm-12'
                     "
                   >
-                    <v-fade-transition hide-on-leave>
+                    <!-- title -->
+                    <v-card-title
+                      class="headline"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-4 pb-1 px-5'
+                          : $vuetify.breakpoint.sm
+                          ? 'pa-0'
+                          : 'pb-0 pl-2 pr-0'
+                      "
+                    >
                       <div
                         v-if="
                           selectedChildElement.header === 'fabric' ||
@@ -621,10 +659,9 @@
                       >
                         {{ selectedChildElement.name }}
                       </div>
-                    </v-fade-transition>
-                  </v-card-title>
-                  <!-- manf code -->
-                  <v-fade-transition hide-on-leave>
+                    </v-card-title>
+                    <!-- manf code -->
+
                     <v-card-subtitle
                       v-if="(garment && garment.showManuCode) || showManuCode"
                       :class="
@@ -638,18 +675,16 @@
                         {{ selectedChildElement.mfCode }}
                       </div>
                     </v-card-subtitle>
-                  </v-fade-transition>
-                </v-col>
+                  </v-col>
 
-                <!-- search -->
-                <v-fade-transition hide-on-leave>
+                  <!-- Gallery and Search -->
                   <v-col
                     v-if="
                       isDisplaySearch(selectedChildElement) ||
                       (isGalleryItem && $vuetify.breakpoint.smAndUp)
                     "
                     cols="12"
-                    class="flex-row d-flex"
+                    class="flex-row d-flex pl-0"
                     :class="
                       isDisplaySearch(selectedChildElement) &&
                       $vuetify.breakpoint.xs
@@ -664,23 +699,38 @@
                         : isGalleryItem &&
                           !isDisplaySearch(selectedChildElement) &&
                           $vuetify.breakpoint.smAndUp
-                        ? 'col-sm-1'
+                        ? 'col-sm-2'
                         : ''
                     "
                   >
                     <v-card-text
-                      class="py-0 d-flex flex-row align-center"
-                      :class="$vuetify.breakpoint.xs ? 'px-5' : 'px-2'"
+                      class="py-0 d-flex flex-row align-end justify-end pb-2"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'px-5'
+                          : $vuetify.breakpoint.sm
+                          ? 'px-0'
+                          : 'px-3'
+                      "
                     >
                       <!-- Expand gallery button -->
                       <div
                         v-if="isGalleryItem && $vuetify.breakpoint.smAndUp"
-                        class="d-flex mt-3"
+                        class="d-flex"
                         :class="
-                          isDisplaySearch(selectedChildElement) ? 'mr-5' : ''
+                          isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndDown
+                            ? 'mr-2'
+                            : isDisplaySearch(selectedChildElement)
+                            ? 'mr-5'
+                            : ''
                         "
                       >
-                        <v-btn icon plain @click="openGallery()"
+                        <v-btn
+                          icon
+                          plain
+                          @click="openGallery()"
+                          style="margin-bottom: 2px"
                           ><v-icon size="32">mdi-overscan</v-icon></v-btn
                         >
                       </div>
@@ -691,10 +741,10 @@
                             ? 'pt-4 pb-0'
                             : $vuetify.breakpoint.smAndUp &&
                               selectedChildElement.mfCode != ''
-                            ? 'justify-end pb-3'
-                            : 'justify-end pb-0'
+                            ? 'justify-end'
+                            : 'justify-end'
                         "
-                        class="d-flex align-end h-100 w-100"
+                        class="d-flex align-end h-100"
                         v-if="isDisplaySearch(selectedChildElement)"
                       >
                         <v-text-field
@@ -706,7 +756,11 @@
                           "
                           outlined
                           :autofocus="!isIos && !isMobile"
-                          placeholder="Search Options"
+                          :placeholder="
+                            $vuetify.breakpoint.mdAndUp
+                              ? 'Search Options'
+                              : 'Search'
+                          "
                           v-model="search"
                           hide-details
                           class="search-options d-flex"
@@ -715,11 +769,9 @@
                       </div>
                     </v-card-text>
                   </v-col>
-                </v-fade-transition>
-              </v-row>
+                </v-row>
 
-              <!-- Hint -->
-              <v-fade-transition hide-on-leave>
+                <!-- Hint -->
                 <v-card-text
                   v-if="
                     selectedChildElement.hint &&
@@ -734,13 +786,16 @@
                     >mdi-information-outline</v-icon
                   >{{ selectedChildElement.hint }}</v-card-text
                 >
-              </v-fade-transition>
-
-              <!-- Child Field -->
-              <v-card-text
-                :class="$vuetify.breakpoint.xs ? 'px-6 pt-0' : 'ma-0 px-3 pt-3'"
-              >
-                <v-fade-transition leave-absolute>
+                <!-- Child Field -->
+                <v-card-text
+                  :class="
+                    $vuetify.breakpoint.xs
+                      ? 'px-6 pt-0'
+                      : $vuetify.breakpoint.sm
+                      ? 'px-0 pt-2'
+                      : 'px-3 pt-3'
+                  "
+                >
                   <component
                     v-if="showComponent"
                     ref="curComponent"
@@ -772,9 +827,9 @@
                     :measurementUnit="measurementUnit"
                     :garment="garment"
                   />
-                </v-fade-transition>
-              </v-card-text>
-            </v-card>
+                </v-card-text>
+              </v-card>
+            </v-fade-transition>
           </div>
 
           <div v-else>Please select an item</div>
@@ -912,6 +967,7 @@ export default {
   data() {
     return {
       checkForm: false,
+      checkFormChanged: false,
       requiredShake: false,
       isOpen: false,
       item: null,
@@ -1053,7 +1109,7 @@ export default {
         if (
           vm.garment &&
           !vm.garment.hasCMTFabrics &&
-          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
+          !vm.garment.hasManufacturerOrderedFabrics
         ) {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
@@ -1109,6 +1165,9 @@ export default {
           });
         } else {
           singleGarmentFields.forEach((field) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             field.toShow = true;
           });
         }
@@ -1136,7 +1195,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1282,6 +1343,7 @@ export default {
         //   }
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return aoutput;
       } else if (
         (vm.garment &&
@@ -1305,7 +1367,7 @@ export default {
         if (
           vm.garment &&
           !vm.garment.hasCMTFabrics &&
-          (!vm.garment.hasManufacturerFabrics || vm.garment.hasOwnFabric == 1)
+          !vm.garment.hasManufacturerOrderedFabrics
         ) {
           filteredBT = filteredBT.filter((el) => {
             return !(
@@ -1369,6 +1431,9 @@ export default {
           });
         } else {
           filteredBT.forEach((el) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             el.toShow = true;
           });
         }
@@ -1388,7 +1453,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1425,6 +1492,9 @@ export default {
             });
           } else {
             val.forEach((fel) => {
+              if (!vm.checkFormChanged && vm.checkForm) {
+                return;
+              }
               fel.toShow = true;
             });
           }
@@ -1445,7 +1515,9 @@ export default {
               ) {
                 field.toShow = true;
               } else {
-                field.toShow = false;
+                if (vm.checkFormChanged) {
+                  field.toShow = false;
+                }
               }
             });
           }
@@ -1523,11 +1595,14 @@ export default {
           });
         } else {
           filteredBB.forEach((el) => {
+            if (!vm.checkFormChanged && vm.checkForm) {
+              return;
+            }
             el.toShow = true;
           });
         }
         if (vm.checkForm) {
-          filteredBB = filteredBB.filter((field) => {
+          filteredBB.forEach((field) => {
             if (!field.toShow) {
               return false;
             }
@@ -1542,7 +1617,9 @@ export default {
             ) {
               field.toShow = true;
             } else {
-              field.toShow = false;
+              if (vm.checkFormChanged) {
+                field.toShow = false;
+              }
             }
           });
         }
@@ -1604,8 +1681,10 @@ export default {
         //   }
         // });
         vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
         return aoutput;
       } else {
+        vm.checkFormChanged = false;
         return [];
       }
     },
@@ -1793,7 +1872,7 @@ export default {
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
       const inputText = this.$refs.searchFields.$el.querySelector("input");
-      if (!(e.keyCode === 70 && e.ctrlKey)) return;
+      if (!(e.keyCode === 70 && (e.ctrlKey || e.metaKey))) return;
       e.preventDefault();
       this.$refs.searchFields.isMenuActive = true;
       this.$refs.searchFields.focus();
@@ -1825,6 +1904,7 @@ export default {
         this.item = 0;
         this.searchFields = "";
         this.checkForm = false;
+        this.checkFormChanged = false;
         if (this.$refs.scrollbox) {
           this.$refs.scrollbox.scrollTop = 0;
         }
@@ -3116,7 +3196,8 @@ export default {
             if (
               this.garment &&
               this.garment.hasCMTFabrics &&
-              this.garment.hasManufacturerFabrics &&
+              (this.garment.hasManufacturerFabrics ||
+                this.garment.hasManufacturerOrderedFabrics) &&
               fabLengthRequiredType == 0
             ) {
               if (fabricSourceField && fabricSourceField.selected) {

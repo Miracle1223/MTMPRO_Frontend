@@ -8,7 +8,7 @@
         <v-btn
           color="primary"
           id="add-orders-button"
-          @click="$refs.addOrderMeasurements.open()"
+          @click="$refs.addOrderMeasurements.open(true)"
           class="btn-xs-100 elevation-0"
           data-tour-step="4"
         >
@@ -24,14 +24,17 @@
             class="action-icon"
             :headers="headers"
             :items="items"
-            item-key="name+manufacturer.showName"
-            :sort-by="['name', 'manufacturer.showName']"
+            item-key="name+showName"
+            :sort-by="['name', 'showName']"
             :sort-desc="[false, false]"
             :loading="false"
             no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
             :items-per-page="-1"
             hide-default-footer
           >
+            <template v-slot:[`item.showName`]="{ item }">
+              {{ item.manufacturer.showName }}
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-btn
                 small
@@ -48,6 +51,7 @@
           <!-- dialogue / modal for selecting garment-type -->
           <AddOrderMeasurementsModal
             @continue="openEMModal"
+            :loadingEMModalForAdd="loadingEMModalForAdd"
             :itemsForMeasurements="itemsForMeasurements"
             ref="addOrderMeasurements"
           />
@@ -61,20 +65,12 @@
             :linearLoading="linearLoading"
             :templates="measurementTemplates"
             :isDisplayPostureField="isDisplayPostureField"
-            @linked-applied="openEMModal(curSel, 'master-set', true)"
+            @linked-applied="updateChildFields"
             ref="addMeasurementsModal"
           />
         </v-card-text>
       </v-card>
     </v-card>
-    <v-overlay :value="loadingEMModal">
-      <v-progress-circular
-        indeterminate
-        color="white"
-        size="50"
-        width="3"
-      ></v-progress-circular>
-    </v-overlay>
   </div>
 </template>
 
@@ -119,21 +115,29 @@ export default {
       stores: null,
       headers: [
         { text: "Garment Type", value: "name" },
-        { text: "Manufacturer", value: "manufacturer.showName" },
+        { text: "Manufacturer", value: "showName" },
         { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],
       loadingEMModal: false,
+      loadingEMModalForAdd: false,
       linearLoading: 0,
       measurementTemplates: [],
       curSel: [],
       isDisplayPostureField: true,
     };
   },
+  mounted() {
+    if (this.isOpenMeasurement) {
+      this.$refs.addOrderMeasurements.open(true);
+      this.setOpenMeasurement(false);
+    }
+  },
   computed: {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
+      isOpenMeasurement: "isOpenMeasurement",
     }),
     customerFullName() {
       if (!this.ongoingCustomer) {
@@ -216,9 +220,18 @@ export default {
       }
     },
   },
+  watch: {
+    isOpenMeasurement() {
+      if (this.isOpenMeasurement) {
+        this.$refs.addOrderMeasurements.open(true);
+        this.setOpenMeasurement(false);
+      }
+    },
+  },
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload",
+      setOpenMeasurement: "setOpenMeasurement",
     }),
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
@@ -240,8 +253,8 @@ export default {
       if (emFor === "item") {
         item[0].isLoading = true;
         await vm.getForm(item[0]);
-      } else {
-        vm.loadingEMModal = true;
+      } else if (!bLinked) {
+        vm.loadingEMModalForAdd = true;
       }
       let formIds = [];
       let childfieldsData = [];
@@ -255,7 +268,7 @@ export default {
       vm.curSel = _.cloneDeep(item);
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
         );
         if (item.length) {
           let FormData = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
@@ -387,7 +400,7 @@ export default {
           if (emFor === "item") {
             item[0].isLoading = false;
           } else {
-            vm.loadingEMModal = false;
+            vm.loadingEMModalForAdd = false;
           }
           if (!bLinked) {
             vm.$refs.addMeasurementsModal.open(true, manuIds[0]);
@@ -401,7 +414,7 @@ export default {
         if (emFor === "item") {
           item[0].isLoading = false;
         } else {
-          vm.loadingEMModal = false;
+          vm.loadingEMModalForAdd = false;
         }
         vm.$root.openSnackbar(obj);
       }
@@ -838,6 +851,23 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    updateChildFields({ list, item }) {
+      this.childFields.forEach((gr) => {
+        gr.form.forEach((el) => {
+          const data = list.find((gtfs) => gtfs.id === el.gtfsId);
+          if (!data || el === item) {
+            return;
+          }
+          if (
+            el.inputType === "NUMERIC" ||
+            el.inputType === "NUMERIC_ALLOWANCE"
+          ) {
+            el.selected = data.value;
+          }
+        });
+      });
+      this.childFields = [...this.childFields];
     },
   },
 };

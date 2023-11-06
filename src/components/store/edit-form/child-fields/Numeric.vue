@@ -322,10 +322,12 @@ export default {
           value: vm.numeric,
           customerId: vm.ongoingCustomer.id,
         };
-        await vm.$http.post("/linked-measurement/apply", { payload });
-        vm.$emit("linked-applied");
+        const resp = await vm.$http.post("/linked-measurement/apply", {
+          payload,
+        });
+        vm.$emit("linked-applied", { list: resp.data, item: vm.item });
         const obj = {
-          message: "Link successfully applied",
+          message: "Connected measurement applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -366,14 +368,16 @@ export default {
           customerId: vm.ongoingCustomer.id,
           bAutoLink,
         };
-        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        const resp = await vm.$http.post("/linked-measurement/apply-to-empty", {
+          payload,
+        });
         if (vm._isDestroyed) {
-          vm.$listeners["linked-applied"]();
+          vm.$listeners["linked-applied"]({ list: resp.data, item: vm.item });
         } else {
-          vm.$emit("linked-applied");
+          vm.$emit("linked-applied", { list: resp.data, item: vm.item });
         }
         const obj = {
-          message: "Link successfully applied",
+          message: "Connected measurement applied",
           color: "success",
         };
         vm.$root.openSnackbar(obj);

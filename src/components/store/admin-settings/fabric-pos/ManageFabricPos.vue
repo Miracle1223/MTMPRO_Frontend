@@ -57,7 +57,7 @@
             >
           </v-tab>
           <v-tab href="#supplier_emails"
-            ><v-icon class="mr-2">mdi-account-check-outline</v-icon> Email
+            ><v-icon class="mr-2">mdi-email-fast-outline</v-icon> Email
             Recipients
             <v-icon
               v-if="isEmailMissingValue"
@@ -548,6 +548,7 @@ export default {
         { enabled: false, day: "Friday", time: null, am: "AM" },
         { enabled: false, day: "Saturday", time: null, am: "AM" },
       ],
+      isLoading: false,
     };
   },
   computed: {
@@ -601,6 +602,7 @@ export default {
   methods: {
     ...mapActions(["setLoading"]),
     async init() {
+      this.isLoading = true;
       await this.getManufacturers();
       await this.getManufacturerPrefixes();
       this.fetchScheduleData();
@@ -609,6 +611,8 @@ export default {
       await this.fetchSelectedFabricSourceEmails();
       await this.fetchSpecialShippingAddresses();
       this.initializeEmailCounts();
+      this.isLoading = false;
+      this.emitMissingFabricPosInfo();
     },
     async fetchSelectedFabricSources() {
       try {
@@ -949,7 +953,6 @@ export default {
       const vm = this;
       vm.loadingRemove = true;
       try {
-        console.log(vm.specialAddressToDelete);
         const specialShippingId = vm.specialAddressToDelete.id;
         await vm.$http.delete(
           `/fabric-sources/special-shipping/${specialShippingId}`
@@ -972,6 +975,9 @@ export default {
       vm.loadingRemove = false;
     },
     emitMissingFabricPosInfo() {
+      if (this.isLoading) {
+        return;
+      }
       const missingInfo =
         this.isAddressMissingValue || this.isEmailMissingValue;
       this.$emit("missing-fabric-pos-info", missingInfo);
