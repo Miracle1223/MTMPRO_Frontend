@@ -137,6 +137,10 @@ export default {
   },
   props: {
     activator: String,
+    items: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -251,9 +255,9 @@ export default {
     },
     openAddModal() {
       if (this.option == "options") {
-        this.$refs.addOptionToLinkModal.open();
+        this.$refs.addOptionToLinkModal.open(this.getAllFieldIds());
       } else {
-        this.$refs.addMeasurementToLinkModal.open();
+        this.$refs.addMeasurementToLinkModal.open(this.getAllFieldIds());
       }
     },
     addMeasurement(item) {
@@ -309,6 +313,21 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    getFieldIds() {
+      return this.items.reduce(
+        (fieldIds, { fields }) => [
+          ...fieldIds,
+          ...fields.map(({ field }) => field.id),
+        ],
+        []
+      );
+    },
+    getAllFieldIds() {
+      return [
+        ...this.getFieldIds(),
+        ...this.dataforTable.map(({ field }) => field.id),
+      ];
     },
   },
 };

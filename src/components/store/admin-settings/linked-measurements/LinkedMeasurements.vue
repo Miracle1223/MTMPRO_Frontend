@@ -106,11 +106,13 @@
       </v-card-text>
       <add-linked-measurement-modal
         ref="addLinkedMeasurementsModal"
+        :items="items"
         @added="fetchLinkedMeasurements"
       >
       </add-linked-measurement-modal>
       <edit-linked-measurement-modal
         ref="editLinkedMeasurementsModal"
+        :items="items"
         @updated="fetchLinkedMeasurements"
       >
       </edit-linked-measurement-modal>

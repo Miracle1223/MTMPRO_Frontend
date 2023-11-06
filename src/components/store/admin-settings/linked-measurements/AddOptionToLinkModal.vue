@@ -95,6 +95,7 @@
                   <div v-for="field in curFields" :key="field.id">
                     <v-list-item
                       @click="handleClickManufacturer"
+                      :disabled="fieldIds.includes(field.id)"
                       active-class="selected"
                     >
                       <v-list-item-content>
@@ -175,6 +176,7 @@ export default {
       forms: [],
       manufacturers: [],
       fields: [],
+      fieldIds: [],
       search: "",
     };
   },
@@ -226,8 +228,9 @@ export default {
   },
   methods: {
     isNullish,
-    open() {
+    open(fieldIds) {
       this.dialog = true;
+      this.fieldIds = fieldIds;
       this.init();
       this.getManufacturers();
       this.fetchForms();
@@ -304,7 +307,7 @@ export default {
         }
         const curManuId = vm.manufacturers[vm.curManuIndex].id;
         const curGarmentTypeId =
-          vm.forms[vm.curGarmentTypeIndex].garmentType.id;
+          vm.curForms[vm.curGarmentTypeIndex].garmentType.id;
         const resp = await vm.$http.get(
           `/field?parentGarmentTypeId=${curGarmentTypeId}&parentManufacturerId=${curManuId}&storeId=${vm.storeId}`
         );
@@ -314,7 +317,7 @@ export default {
             f.inputType == "SINGLE_SELECT" &&
             f.parentGarmentType
         );
-        vm.fields.sort((a, b) => a.sortOrder - b.sortOrder > 0);
+        vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
