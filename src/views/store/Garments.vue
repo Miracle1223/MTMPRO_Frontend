@@ -2994,6 +2994,9 @@ export default {
         : ref.selectUpdateStatus();
     },
     isPortalStatusGarment(garment) {
+      if (!this.isPortalConnectedGarment(garment)) {
+        return false;
+      }
       const { garmentWorkflowStatusHistory } = garment;
       const hasSubmitted = garmentWorkflowStatusHistory.some(
         (el) => el.statusWorkflow.toUpperCase() === "Submitted".toUpperCase()
