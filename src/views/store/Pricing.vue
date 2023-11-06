@@ -102,9 +102,16 @@
             </div>
           </v-card-text>
         </v-card>
-        <!-- Add Fabric -->
 
-        <v-card flat @click="addFabric = !addFabric" :ripple="false">
+        <!-- Add Fabric -->
+        <v-card
+          flat
+          @click="addFabric = !addFabric"
+          :ripple="false"
+          max-width="700"
+          style="margin: 0 auto"
+          class="mt-8 mb-6"
+        >
           <v-card-text class="d-flex flex-row align-start">
             <div>
               <v-switch
@@ -119,36 +126,58 @@
             </div>
             <div class="d-flex flex-column">
               <v-card-title class="pa-0"
-                >Automatic Fabric Purchase Orders</v-card-title
+                >Add automatic fabric ordering</v-card-title
               ><v-card-text class="pa-0"
                 >Automatically batch and send fabric purchase orders to your
-                mills and distributors</v-card-text
+                existing mills and distributors</v-card-text
               >
             </div>
             <!-- Price -->
-            <div class="ml-auto d-flex flex-row align-end">
-              <div>$</div>
-              <v-card-title class="headline d-flex pa-0"> 50 </v-card-title>
-              <div>/mo</div>
+            <div class="d-block ml-auto mt-1" style="min-width: 80px">
+              <div class="ml-auto d-flex flex-row align-end">
+                <div>$</div>
+                <v-card-title class="headline d-flex price pa-0">
+                  50
+                </v-card-title>
+                <div>/mo</div>
+              </div>
             </div></v-card-text
           >
         </v-card>
 
-        <!-- Features for all plans -->
-        <v-card flat max-width="800" style="margin: 0 auto">
-          <v-card-subtitle class="caps text-center"
-            >All plans include these powerful features</v-card-subtitle
-          >
-          <v-card-text>
-            <v-row>
-              <v-col
-                v-for="column in columns"
-                :key="column.id"
-                cols="12"
-                md="4"
+        <!-- Pricing Table -->
+        <v-sheet flat max-width="800" style="margin: 0 auto">
+          <v-row>
+            <v-col cols="12" md="6">
+              <v-card
+                outlined
+                :disabled="
+                  selectedUsers > 1 || selectedLocations > 1 || addFabric
+                "
+                class="pa-2 pb-8"
               >
-                <v-list dense v-if="column.items">
-                  <v-list-item v-for="item in column.items" :key="item.id">
+                <v-card-title class="pb-2">Sponsored</v-card-title>
+                <v-card-text class="explainer pb-6" style="height: 40px"
+                  >For retailers of MTMPRO manufacturing partners.</v-card-text
+                >
+                <v-card-title class="headline py-0">Free</v-card-title>
+                <div class="px-6">
+                  <v-btn
+                    class="mt-6"
+                    color="upgrade"
+                    block
+                    large
+                    elevation="0"
+                    disabled
+                    >Current Tier</v-btn
+                  >
+                </div>
+                <v-list dense class="mt-4">
+                  <v-list-item
+                    v-for="(firstTierFeature, i) in firstTierFeatures"
+                    :key="i"
+                    class="px-6"
+                  >
                     <v-list-item-icon class="mr-2">
                       <v-icon>mdi-check</v-icon>
                     </v-list-item-icon>
@@ -159,40 +188,27 @@
                         max-width="500px"
                         open-on-hover
                         transition="slide-y-transition"
-                        nudge-bottom="10"
+                        nudge-bottom="16"
+                        nudge-left="22"
                       >
                         <template v-slot:activator="{ on }">
                           <span v-on="on" class="feature-name">{{
-                            item.featureName
+                            firstTierFeature.featureName
                           }}</span>
                         </template>
                         <v-card>
                           <v-card-text>
-                            {{ item.featureDesc }}
+                            {{ firstTierFeature.description }}
                           </v-card-text>
                         </v-card>
                       </v-menu>
                     </v-list-item-content>
                   </v-list-item>
                 </v-list>
-              </v-col>
-            </v-row>
-          </v-card-text>
-        </v-card>
-
-        <v-sheet flat max-width="720" style="margin: 0 auto">
-          <v-row>
-            <v-col cols="12" md="6">
-              <v-card outlined>
-                <v-card-title class="pb-2">Sponsored</v-card-title>
-                <v-card-text class="explainer pb-6" style="height: 40px"
-                  >For retailers of MTMPRO manufacturing partners.</v-card-text
-                >
-                <v-card-title class="headline py-0">Free</v-card-title>
               </v-card>
             </v-col>
             <v-col cols="12" md="6">
-              <v-card flat class="background">
+              <v-card flat class="background pb-8 pa-3">
                 <v-card-title class="pb-2">Plus</v-card-title>
                 <v-card-text class="explainer pb-6" style="height: 40px"
                   >For established retailers with advanced operations.
@@ -204,101 +220,101 @@
                   }}</v-card-title>
                   <div>/mo</div>
                 </div>
-                <v-list>
-                  <v-list-item></v-list-item>
+                <div class="px-6">
+                  <v-btn
+                    class="mt-6"
+                    color="upgrade"
+                    dark
+                    block
+                    large
+                    elevation="0"
+                    >Upgrade</v-btn
+                  >
+                </div>
+                <v-list class="mt-4" dense style="background: transparent">
+                  <v-list-item
+                    v-for="(secondTierFeature, i) in secondTierFeatures"
+                    :key="i"
+                    class="px-6"
+                  >
+                    <v-list-item-icon class="mr-2">
+                      <v-icon>mdi-check</v-icon>
+                    </v-list-item-icon>
+                    <v-list-item-content>
+                      <v-menu
+                        offset-y
+                        :close-on-content-click="false"
+                        max-width="500px"
+                        open-on-hover
+                        transition="slide-y-transition"
+                        nudge-bottom="16"
+                        nudge-left="22"
+                      >
+                        <template v-slot:activator="{ on }">
+                          <!-- Use secondTierFeature to refer to the current item -->
+                          <span v-on="on" class="feature-name">{{
+                            secondTierFeature.featureName
+                          }}</span>
+                        </template>
+                        <v-card>
+                          <v-card-text>
+                            <!-- Use secondTierFeature to refer to the current item -->
+                            {{ secondTierFeature.description }}
+                          </v-card-text>
+                        </v-card>
+                      </v-menu>
+                    </v-list-item-content>
+                  </v-list-item>
                 </v-list>
               </v-card>
             </v-col>
           </v-row>
 
-          <!-- Header Row -->
-          <v-row>
-            <!-- Feature column -->
-            <v-col cols="12" md="4"> </v-col>
-            <!-- Plan columns -->
-            <v-col
-              v-for="(title, index) in planTitles"
-              :key="index"
-              cols="12"
-              md="4"
-              :class="title === 'Plus' ? 'background' : ''"
-              class="header-col"
+          <!-- Features for all plans -->
+          <v-card flat max-width="800" style="margin: 24px auto 0 auto">
+            <v-card-subtitle class="caps text-center"
+              >All plans include these powerful features</v-card-subtitle
             >
-              <v-card-title>{{ title }}</v-card-title>
-              <v-card-text class="explainer pb-6" style="height: 80px"
-                ><span v-if="title === 'Sponsored'"
-                  >For retailers of MTMPRO manufacturing partners.</span
-                ><span v-else
-                  >For established retailers with advanced operations.
-                </span></v-card-text
-              >
-              <!-- Price -->
-              <template v-if="title === 'Plus'">
-                <div class="px-6 d-flex flex-row align-end">
-                  <div>$</div>
-                  <v-card-title class="headline d-flex pa-0">{{
-                    plusTierPrice
-                  }}</v-card-title>
-                  <div>/mo</div>
-                </div>
-              </template>
-              <template v-else>
-                <div class="px-6 d-flex flex-row align-end">
-                  <v-card-title class="headline d-flex pa-0">Free</v-card-title>
-                </div>
-              </template>
-              <v-btn class="mt-6" color="upgrade" dark block large elevation="0"
-                >Upgrade</v-btn
-              >
-              <v-divider class="mt-5"></v-divider>
-              <strong></strong>
-            </v-col>
-          </v-row>
-          <!-- Nested loop for the features of each group -->
-          <div v-for="group in featureGroups" :key="group.title">
-            <!-- Check if the group has features before rendering it -->
-            <template v-if="group.features && group.features.length">
-              <!-- Group Title -->
+            <v-card-text>
               <v-row>
-                <v-col cols="12" md="4" class="pa-1 pt-8">
-                  <strong>{{ group.title }}</strong>
-                </v-col>
-                <!-- Placeholder cols for the titles of the plans -->
                 <v-col
-                  v-for="n in planTitles.length"
-                  :key="n"
+                  v-for="column in columns"
+                  :key="column.id"
                   cols="12"
                   md="4"
-                  class="pa-1"
-                  :class="n === 2 ? 'background' : ''"
-                ></v-col>
-              </v-row>
-              <!-- Group Features -->
-              <v-row
-                v-for="feature in group.features"
-                :key="feature.name"
-                class="feature-divider"
-              >
-                <!-- Feature Name -->
-                <v-col cols="12" md="4" class="pa-1">
-                  {{ feature.name }}
-                </v-col>
-                <!-- Feature Plans -->
-                <v-col
-                  v-for="(plan, index) in feature.plans"
-                  :key="index"
-                  cols="12"
-                  md="4"
-                  :class="index === 1 ? 'background' : ''"
-                  class="pa-1"
                 >
-                  <v-icon v-if="plan === true">mdi-check</v-icon>
-                  <span v-else-if="plan === false"></span>
-                  <span v-else>{{ plan }}</span>
+                  <v-list dense v-if="column.items">
+                    <v-list-item v-for="item in column.items" :key="item.id">
+                      <v-list-item-icon class="mr-2">
+                        <v-icon>mdi-check</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-content>
+                        <v-menu
+                          offset-y
+                          :close-on-content-click="false"
+                          max-width="500px"
+                          open-on-hover
+                          transition="slide-y-transition"
+                          nudge-bottom="10"
+                        >
+                          <template v-slot:activator="{ on }">
+                            <span v-on="on" class="feature-name">{{
+                              item.featureName
+                            }}</span>
+                          </template>
+                          <v-card>
+                            <v-card-text>
+                              {{ item.featureDesc }}
+                            </v-card-text>
+                          </v-card>
+                        </v-menu>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list>
                 </v-col>
               </v-row>
-            </template>
-          </div>
+            </v-card-text>
+          </v-card>
         </v-sheet>
       </v-card-text>
     </v-card>
@@ -321,11 +337,12 @@ export default {
   },
   data() {
     return {
+      curLocations: 1,
       value: 0,
       selectedUsers: 1,
       selectedLocations: 1,
       payAnnual: false,
-      addFabric: null,
+      addFabric: false,
       contactUs: false,
       columns: [
         {
@@ -390,45 +407,64 @@ export default {
         },
       ],
       // userLabels: ["1", "2", "3", "4", "5", "6+"],
+      firstTierFeatures: [
+        {
+          id: 1,
+          featureName: "Partner Manufacturers",
+          description: "Description for Second Tier Feature 1",
+        },
+        {
+          id: 2,
+          featureName: "Single User Account",
+          description: "Description for Second Tier Feature 2",
+        },
+        {
+          id: 3,
+          featureName: "Real-time Status Updates",
+          description: "Description for Second Tier Feature 3",
+        },
+        {
+          id: 4,
+          featureName: "Manufacturer Chat (Comimg Soon)",
+          description: "Description for Second Tier Feature 3",
+        },
+        // Add more features as needed
+      ],
 
-      planTitles: ["Sponsored", "Plus"],
-      featureGroups: [
+      secondTierFeatures: [
         {
-          title: "Users",
-          features: [
-            { name: "Maximum Users", plans: [1, "Unlimited"] },
-            { name: "User Permissions", plans: [false, true] },
-            { name: "Multi-Location", plans: [false, true] },
-
-            //... more features for Group 1
-          ],
+          featureName: "Unlimited Manufacturers",
+          description: "Description for Second Tier Feature 1",
         },
         {
-          title: "Order Forms",
-          features: [
-            { name: "Manufacturers", plans: [1, "Unlimited"] },
-            { name: "Customizable Forms", plans: [false, true] },
-            { name: "Basted Fitting Feedback", plans: [false, true] },
-            { name: "Maximum Customer Photos", plans: [6, 12] },
-
-            //... more features for Group 2
-          ],
+          featureName: "Multiple Users with User Permissions",
+          description: "Description for Second Tier Feature 2",
         },
         {
-          title: "Measurements",
-          features: [
-            { name: "Measurement History Timeline", plans: [false, true] },
-            //... more features for Group 2
-          ],
+          featureName: "Multiple Locations with Shipping Options",
+          description: "Description for Second Tier Feature 2",
         },
         {
-          title: "Tracking",
-          features: [
-            { name: "Advanced Statuses", plans: [false, true] },
-            { name: "Status Timers", plans: [false, true] },
-            //... more features for Group 2
-          ],
+          featureName: "Measurement History Timeine",
+          description: "Description for Second Tier Feature 3",
         },
+        {
+          featureName: "Customizable Order Forms",
+          description: "Description for Second Tier Feature 3",
+        },
+        {
+          featureName: "Measurement History Timeine",
+          description: "Description for Second Tier Feature 3",
+        },
+        {
+          featureName: "Advanced Statuses",
+          description: "Description for Second Tier Feature 3",
+        },
+        {
+          featureName: "Status Timers",
+          description: "Description for Second Tier Feature 3",
+        },
+        // Add more features as needed
       ],
     };
   },
@@ -508,6 +544,9 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.price {
+  margin: 0 2px -3px 2px;
+}
 .background {
   background-color: #f4fbfb !important;
 }
@@ -537,7 +576,7 @@ export default {
   border-bottom: thin solid rgba(0, 0, 0, 0.058) !important;
 }
 .feature-name {
-  border-bottom: 1px dotted #777;
+  border-bottom: 1px dotted rgba(0, 0, 0, 0.26);
   max-width: fit-content;
   cursor: default;
 }
