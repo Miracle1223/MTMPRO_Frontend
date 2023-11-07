@@ -162,7 +162,7 @@
                 >
                 <v-card-title class="headline py-0">Free</v-card-title>
                 <div class="px-6">
-                  <v-btn
+                  <!-- <v-btn
                     class="mt-6"
                     color="upgrade"
                     block
@@ -170,7 +170,7 @@
                     elevation="0"
                     disabled
                     >Current Tier</v-btn
-                  >
+                  > -->
                 </div>
                 <v-list dense class="mt-4">
                   <v-list-item
@@ -185,7 +185,7 @@
                       <v-menu
                         offset-y
                         :close-on-content-click="false"
-                        max-width="500px"
+                        max-width="300px"
                         open-on-hover
                         transition="slide-y-reverse-transition"
                         nudge-bottom="16"
@@ -210,7 +210,11 @@
             <v-col cols="12" md="6">
               <v-card flat class="pop-background pb-8 pa-3">
                 <div style="z-index: 2">
-                  <v-card-title class="pb-2">Plus</v-card-title>
+                  <v-card-title class="pb-2"
+                    ><v-icon color="upgrade" class="mr-2"
+                      >mdi-plus-circle-outline</v-icon
+                    >Plus</v-card-title
+                  >
                   <v-card-text class="explainer pb-6" style="height: 40px"
                     >For established retailers with dynamic operations
                   </v-card-text>
@@ -222,15 +226,15 @@
                     <div>/mo</div>
                   </div>
                   <div class="px-6">
-                    <v-btn
+                    <!-- <v-btn
                       class="mt-6"
                       color="upgrade"
                       dark
                       block
                       large
                       elevation="0"
-                      >Upgrade</v-btn
-                    >
+                      >Upgrade</v-btn 
+                    >-->
                   </div>
                 </div>
                 <v-list class="mt-4" dense style="background: transparent">
@@ -246,7 +250,7 @@
                       <v-menu
                         offset-y
                         :close-on-content-click="false"
-                        max-width="500px"
+                        max-width="300px"
                         open-on-hover
                         transition="slide-y-reverse-transition"
                         nudge-bottom="16"
@@ -294,7 +298,7 @@
                         <v-menu
                           offset-y
                           :close-on-content-click="false"
-                          max-width="500px"
+                          max-width="300px"
                           open-on-hover
                           transition="slide-y-reverse-transition"
                           nudge-bottom="10"
@@ -346,94 +350,31 @@ export default {
       payAnnual: false,
       addFabric: false,
       contactUs: false,
-      columns: [
-        {
-          id: 1,
-          items: [
-            {
-              id: 1,
-              featureName: "Order Form Logic",
-              featureDesc: "Description for Feature 1A",
-            },
-            {
-              id: 2,
-              featureName: "Image Galleries",
-              featureDesc: "Description for Feature 1B",
-            },
-            {
-              id: 3,
-              featureName: "Customer and Design Photos",
-              featureDesc: "Description for Feature 1C",
-            },
-            {
-              id: 3,
-              featureName: "Garment Sort and Filter",
-              featureDesc: "Description for Feature 1C",
-            },
-          ],
-        },
-        {
-          id: 2,
-          items: [
-            {
-              id: 4,
-              featureName: "Connected Measurements",
-              featureDesc: "Description for Feature 2A",
-            },
-            {
-              id: 5,
-              featureName: "Flexible Fabric Ordering",
-              featureDesc: "Description for Feature 2B",
-            },
-            {
-              id: 6,
-              featureName: "Style and Measurement Templates",
-              featureDesc: "Description for Feature 2C",
-            },
-          ],
-        },
-        {
-          id: 3,
-          items: [
-            {
-              id: 7,
-              featureName: "Try-on Sizes",
-              featureDesc: "Description for Feature 3A",
-            },
-            {
-              id: 8,
-              featureName: "Custom Branding",
-              featureDesc: "Description for Feature 3B",
-            },
-            {
-              id: 9,
-              featureName: "Favorites",
-              featureDesc: "Description for Feature 3C",
-            },
-          ],
-        },
-      ],
-      // userLabels: ["1", "2", "3", "4", "5", "6+"],
+
       firstTierFeatures: [
         {
           id: 1,
-          featureName: "Partner Manufacturers",
-          description: "Description for Second Tier Feature 1",
+          featureName: "Available for Select Manufacturing Parters",
+          description:
+            "Free tier is only available for select manufacturing partners",
         },
         {
           id: 2,
           featureName: "Single User Account",
-          description: "Description for Second Tier Feature 2",
+          description:
+            "Limited to one user account with Ownership level permissions",
         },
         {
           id: 3,
           featureName: "Real-time Status Updates",
-          description: "Description for Second Tier Feature 3",
+          description:
+            "Receive real-time updates in MTMPRO from your manufacturers, including statuses, estimated shipping dates, and shipment tracking information",
         },
         {
           id: 4,
-          featureName: "Manufacturer Chat (Comimg Soon)",
-          description: "Description for Second Tier Feature 3",
+          featureName: "Manufacturer Chat",
+          description:
+            "Chat directly with the manufacturer in MTMPRO, eliminating the need for email communication",
         },
         // Add more features as needed
       ],
@@ -441,36 +382,110 @@ export default {
       secondTierFeatures: [
         {
           featureName: "Unlimited Manufacturers",
-          description: "Description for Second Tier Feature 1",
+          description:
+            "Add any combination of manufacturers for any type of garment or accessory",
         },
         {
           featureName: "Multiple Users with Permissions",
-          description: "Description for Second Tier Feature 2",
+          description:
+            "Add and track users with permissions to view settings, customers, and send orders",
         },
         {
           featureName: "Multiple Locations",
-          description: "Description for Second Tier Feature 2",
+          description:
+            "Track customers and orders across locations, and set shipping destinations on each outbound order",
         },
 
         {
           featureName: "Customizable Order Forms",
-          description: "Description for Second Tier Feature 3",
+          description:
+            "Create customized order forms for style options and measurements. Includes options for search, image galleries, alphanumeric codes, and more. Available for select manufacturers only.",
         },
-        {
-          featureName: "Measurement History",
-          description: "Description for Second Tier Feature 3",
-        },
+        // {
+        //   featureName: "Measurement History",
+        //   description: "Description for Second Tier Feature 3",
+        // },
         {
           featureName: "Advanced Statuses",
-          description: "Description for Second Tier Feature 3",
+          description:
+            "Go beyond generating garments and submitting them with a comprehensive list of statuses to track garments through your entire product lifecycle.",
         },
         {
           featureName: "Status Timers",
-          description: "Description for Second Tier Feature 3",
+          description:
+            "Add timers to any status to be notified when items are due. View upcoming due dates on a monthly calendar.",
         },
         {
           featureName: "Alterations",
-          description: "Description for Second Tier Feature 3",
+          description:
+            "A full suite of alteration tools to create custom alteration tickets and track due dates in MTMPRO",
+        },
+      ],
+      columns: [
+        {
+          id: 1,
+          items: [
+            {
+              featureName: "Order Form Logic",
+              featureDesc:
+                "Dynamically hides or displayes fields on orders forms",
+            },
+            {
+              featureName: "Image Galleries",
+              featureDesc: "Displays images for design or measurement options",
+            },
+            {
+              featureName: "Customer and Style Photos",
+              featureDesc:
+                "Add images using a device camera and automatically attach them to your orders",
+            },
+            {
+              featureName: "Custom Search Filters",
+              featureDesc:
+                "Create and save custom garment filters to easily manage your garments",
+            },
+          ],
+        },
+        {
+          items: [
+            {
+              featureName: "Connected Measurements",
+              featureDesc:
+                "Automatically copies measurements across garments and manufacturers",
+            },
+            {
+              featureName: "Flexible Fabric Ordering",
+              featureDesc:
+                "Choose from multiple ways of ordering fabric, whether manufacturer provided, manufacturer ordered for CMT, or retailer ordered for CMT with purchase orders",
+            },
+            {
+              featureName: "Unlimited Templates",
+              featureDesc:
+                "Create an unlimited number of pre-loaded templates with locking options for styles and measurements.",
+            },
+            {
+              featureName: "Customer Tagging",
+              featureDesc:
+                "Create custom tags for customers to track garments in groups",
+            },
+          ],
+        },
+        {
+          items: [
+            {
+              featureName: "Try-on Sizes",
+              featureDesc:
+                "Create sets of try-on sizes for your garments. Available with select manufacturers",
+            },
+            {
+              featureName: "Custom Branding",
+              featureDesc: "Upload your company logo for a personalized look",
+            },
+            {
+              featureName: "Favorites",
+              featureDesc: "Add any order to a favorites list for quick access",
+            },
+          ],
         },
       ],
     };
