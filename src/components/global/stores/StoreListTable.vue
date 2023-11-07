@@ -32,7 +32,7 @@
                   v-model="showMenu"
                   :close-on-content-click="false"
                   :return-value.sync="dates"
-                  transition="slide-y"
+                  transition="slide-y-transition"
                 >
                   <template v-slot:activator="{ on }">
                     <v-text-field
