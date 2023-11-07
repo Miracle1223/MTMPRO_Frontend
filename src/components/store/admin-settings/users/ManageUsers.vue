@@ -11,21 +11,6 @@
       >
       <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
     </v-card-text>
-    <!-- <v-card-text
-      class="pb-3"
-      :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-    >
-      <v-btn
-        color="primary"
-        id="new-form"
-        @click="$refs.addUser.open()"
-        :block="$vuetify.breakpoint.xs"
-        :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : 'mb-3'"
-        elevation="0"
-      >
-        <v-icon left size="16" dark>mdi-account-plus</v-icon>Add User
-      </v-btn>
-    </v-card-text> -->
     <v-card-text class="pt-0">
       <div class="mt-3 mb-2 d-flex flex-row align-center">
         <!-- <v-btn large class="mr-2" :disabled="remainUsers <= 0">
@@ -34,6 +19,17 @@
         <v-icon class="mr-1">mdi-account-multiple</v-icon>
         {{ permittedUsers }} seats available. {{ remainUsers }} remaining.
       </div>
+      <v-btn
+        color="primary"
+        id="new-form"
+        :block="$vuetify.breakpoint.xs"
+        :disabled="!hasAvailableSeats"
+        elevation="0"
+        class="my-2"
+        @click="$refs.inviteUser.open()"
+      >
+        <v-icon left size="16" dark>mdi-account-plus</v-icon>Invite User
+      </v-btn>
       <v-data-table
         :headers="headers"
         :items="users"
@@ -67,19 +63,19 @@
       </v-data-table>
     </v-card-text>
     <UserModal ref="userModal" @updateData="updateData"></UserModal>
-    <AddUser ref="addUser"></AddUser>
+    <InviteUser ref="inviteUser"></InviteUser>
   </v-card>
 </template>
 
 <script>
 import UserModal from "@/components/store/admin-settings/users/DialogManageUser";
-import AddUser from "@/components/store/admin-settings/users/DialogAddUser";
+import InviteUser from "@/components/store/admin-settings/users/DialogInviteUser";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
 export default {
   components: {
     UserModal,
-    AddUser,
+    InviteUser,
   },
   data() {
     return {
@@ -160,6 +156,9 @@ export default {
     },
     remainUsers() {
       return this.permittedUsers - this.users.length;
+    },
+    hasAvailableSeats() {
+      return this.permittedUsers >= this.users.length;
     },
   },
 };
