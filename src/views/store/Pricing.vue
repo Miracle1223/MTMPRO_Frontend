@@ -4,7 +4,7 @@
       <v-card-text class="pb-5">
         <v-card
           outlined
-          max-width="700"
+          max-width="794"
           style="margin: 0 auto; outline: 2px solid #5b8e93"
           class="mb-2"
         >
@@ -150,7 +150,7 @@
           <v-row>
             <v-col cols="12" md="6">
               <v-card
-                outlined
+                flat
                 :disabled="
                   selectedUsers > 1 || selectedLocations > 1 || addFabric
                 "
@@ -187,7 +187,7 @@
                         :close-on-content-click="false"
                         max-width="500px"
                         open-on-hover
-                        transition="slide-y-transition"
+                        transition="slide-y-reverse-transition"
                         nudge-bottom="16"
                         nudge-left="22"
                       >
@@ -208,28 +208,30 @@
               </v-card>
             </v-col>
             <v-col cols="12" md="6">
-              <v-card flat class="background pb-8 pa-3">
-                <v-card-title class="pb-2">Plus</v-card-title>
-                <v-card-text class="explainer pb-6" style="height: 40px"
-                  >For established retailers with advanced operations.
-                </v-card-text>
-                <div class="px-6 d-flex flex-row align-end">
-                  <div>$</div>
-                  <v-card-title class="headline d-flex pa-0">{{
-                    plusTierPrice
-                  }}</v-card-title>
-                  <div>/mo</div>
-                </div>
-                <div class="px-6">
-                  <v-btn
-                    class="mt-6"
-                    color="upgrade"
-                    dark
-                    block
-                    large
-                    elevation="0"
-                    >Upgrade</v-btn
-                  >
+              <v-card flat class="pop-background pb-8 pa-3">
+                <div style="z-index: 2">
+                  <v-card-title class="pb-2">Plus</v-card-title>
+                  <v-card-text class="explainer pb-6" style="height: 40px"
+                    >For established retailers with dynamic operations
+                  </v-card-text>
+                  <div class="px-6 d-flex flex-row align-end">
+                    <div>$</div>
+                    <v-card-title class="headline price d-flex pa-0">{{
+                      plusTierPrice
+                    }}</v-card-title>
+                    <div>/mo</div>
+                  </div>
+                  <div class="px-6">
+                    <v-btn
+                      class="mt-6"
+                      color="upgrade"
+                      dark
+                      block
+                      large
+                      elevation="0"
+                      >Upgrade</v-btn
+                    >
+                  </div>
                 </div>
                 <v-list class="mt-4" dense style="background: transparent">
                   <v-list-item
@@ -246,7 +248,7 @@
                         :close-on-content-click="false"
                         max-width="500px"
                         open-on-hover
-                        transition="slide-y-transition"
+                        transition="slide-y-reverse-transition"
                         nudge-bottom="16"
                         nudge-left="22"
                       >
@@ -294,7 +296,7 @@
                           :close-on-content-click="false"
                           max-width="500px"
                           open-on-hover
-                          transition="slide-y-transition"
+                          transition="slide-y-reverse-transition"
                           nudge-bottom="10"
                         >
                           <template v-slot:activator="{ on }">
@@ -350,17 +352,22 @@ export default {
           items: [
             {
               id: 1,
-              featureName: "Feature 1A",
+              featureName: "Order Form Logic",
               featureDesc: "Description for Feature 1A",
             },
             {
               id: 2,
-              featureName: "Feature 1B",
+              featureName: "Image Galleries",
               featureDesc: "Description for Feature 1B",
             },
             {
               id: 3,
-              featureName: "Feature 1C",
+              featureName: "Customer and Design Photos",
+              featureDesc: "Description for Feature 1C",
+            },
+            {
+              id: 3,
+              featureName: "Garment Sort and Filter",
               featureDesc: "Description for Feature 1C",
             },
           ],
@@ -370,17 +377,17 @@ export default {
           items: [
             {
               id: 4,
-              featureName: "Feature 2A",
+              featureName: "Connected Measurements",
               featureDesc: "Description for Feature 2A",
             },
             {
               id: 5,
-              featureName: "Feature 2B",
+              featureName: "Flexible Fabric Ordering",
               featureDesc: "Description for Feature 2B",
             },
             {
               id: 6,
-              featureName: "Feature 2C",
+              featureName: "Style and Measurement Templates",
               featureDesc: "Description for Feature 2C",
             },
           ],
@@ -390,17 +397,17 @@ export default {
           items: [
             {
               id: 7,
-              featureName: "Feature 3A",
+              featureName: "Try-on Sizes",
               featureDesc: "Description for Feature 3A",
             },
             {
               id: 8,
-              featureName: "Feature 3B",
+              featureName: "Custom Branding",
               featureDesc: "Description for Feature 3B",
             },
             {
               id: 9,
-              featureName: "Feature 3C",
+              featureName: "Favorites",
               featureDesc: "Description for Feature 3C",
             },
           ],
@@ -437,23 +444,20 @@ export default {
           description: "Description for Second Tier Feature 1",
         },
         {
-          featureName: "Multiple Users with User Permissions",
+          featureName: "Multiple Users with Permissions",
           description: "Description for Second Tier Feature 2",
         },
         {
-          featureName: "Multiple Locations with Shipping Options",
+          featureName: "Multiple Locations",
           description: "Description for Second Tier Feature 2",
         },
-        {
-          featureName: "Measurement History Timeine",
-          description: "Description for Second Tier Feature 3",
-        },
+
         {
           featureName: "Customizable Order Forms",
           description: "Description for Second Tier Feature 3",
         },
         {
-          featureName: "Measurement History Timeine",
+          featureName: "Measurement History",
           description: "Description for Second Tier Feature 3",
         },
         {
@@ -464,7 +468,10 @@ export default {
           featureName: "Status Timers",
           description: "Description for Second Tier Feature 3",
         },
-        // Add more features as needed
+        {
+          featureName: "Alterations",
+          description: "Description for Second Tier Feature 3",
+        },
       ],
     };
   },
@@ -547,22 +554,24 @@ export default {
 .price {
   margin: 0 2px -3px 2px;
 }
-.background {
-  background-color: #f4fbfb !important;
+.pop-background::v-deep {
+  content: "";
+  // background-color: #f4fbfb !important;
+  background: url("/public/upgrade_bg2.jpg");
+  background-size: cover;
 }
-.header-col {
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-}
-.v-list-item__title span {
-  border-bottom: 1px dotted grey;
-}
-.subtext {
-  margin-top: 6px;
-  color: rgba(0, 0, 0, 0.5);
-  white-space: normal;
-  line-height: 1.1rem;
-}
+// &:after {
+//   content: "";
+//   background-color: #f4fbfb !important;
+//   mix-blend-mode: color;
+//   position: absolute;
+//   left: 0;
+//   right: 0;
+//   top: 0;
+//   bottom: 0;
+//   width: 100%;
+//   height: 100%;
+// }
 .v-card--link:before {
   opacity: 0 !important;
 }
@@ -579,5 +588,11 @@ export default {
   border-bottom: 1px dotted rgba(0, 0, 0, 0.26);
   max-width: fit-content;
   cursor: default;
+}
+.v-card::v-deep {
+  transition: opacity 0.5s ease;
+  &.v-card--disabled {
+    opacity: 0.7;
+  }
 }
 </style>
