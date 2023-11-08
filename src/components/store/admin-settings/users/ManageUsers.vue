@@ -62,20 +62,51 @@
         </template>
       </v-data-table>
     </v-card-text>
+    <v-card-title class="headline pb-2">Pending Invitations</v-card-title>
+    <v-card-text class="pt-0">
+      <v-data-table
+        :headers="headers1"
+        :items="invitations"
+        :items-per-page="-1"
+        no-data-text="No invitations found"
+        :mobile-breakpoint="200"
+        hide-default-footer
+      >
+        <template v-slot:[`item.action`]="{ item }">
+          <v-btn
+            small
+            elevation="1"
+            @click="
+              curItem = item;
+              $refs.confirmModal.open();
+            "
+          >
+            <!-- <v-icon size="13" left>mdi-cog</v-icon> -->
+            Cancel Invite
+          </v-btn>
+        </template>
+      </v-data-table>
+    </v-card-text>
     <UserModal ref="userModal" @updateData="updateData"></UserModal>
-    <InviteUser ref="inviteUser"></InviteUser>
+    <InviteUser ref="inviteUser" @created="getInvitations"></InviteUser>
+    <CancelInvitationConfirmModal
+      ref="confirmModal"
+      @confirm="cancelInvitation"
+    />
   </v-card>
 </template>
 
 <script>
 import UserModal from "@/components/store/admin-settings/users/DialogManageUser";
 import InviteUser from "@/components/store/admin-settings/users/DialogInviteUser";
+import CancelInvitationConfirmModal from "@/components/store/admin-settings/users/CancelInvitationConfirmModal";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
 export default {
   components: {
     UserModal,
     InviteUser,
+    CancelInvitationConfirmModal,
   },
   data() {
     return {
@@ -86,12 +117,22 @@ export default {
         { text: "Client Access", value: "access", sortable: false },
         { value: "action", align: "right", sortable: false },
       ],
+      headers1: [
+        { text: "First Name", value: "firstName" },
+        { text: "Last Name", value: "lastName" },
+        { text: "Email", value: "email", sortable: false },
+        { text: "Role", value: "role", sortable: false },
+        { value: "action", align: "right", sortable: false },
+      ],
       users: [],
+      invitations: [],
       access: null,
+      curItem: null,
     };
   },
   mounted() {
     this.getStoreUsers();
+    this.getInvitations();
   },
   methods: {
     async getStoreUsers() {
@@ -137,6 +178,40 @@ export default {
         });
 
         vm.users = filteredData.filter((el) => !el.blocked);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getInvitations() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/invitation/${vm.storeId}`);
+        vm.invitations = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async cancelInvitation() {
+      const vm = this;
+      vm.$refs.confirmModal.close();
+      try {
+        const resp = await vm.$http.put(
+          `/stores/invitation/cancel/${vm.curItem.id}`
+        );
+        const obj = {
+          message: "Invitation is cancelled",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.getInvitations();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

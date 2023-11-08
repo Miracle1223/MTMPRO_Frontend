@@ -165,15 +165,37 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async sendInvitation() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.post(`/stores/invitation/${vm.storeId}`, {
+          firstName: vm.userFirstName,
+          lastName: vm.userLastName,
+          email: vm.userEmail,
+          role: vm.accountTypePermission,
+          locationId: vm.locationId,
+        });
+        const obj = {
+          message: "Invitation is sent",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.cancel();
+        vm.$emit("created");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     cancel() {
       this.userFirstName = null;
       this.userLastName = null;
       this.userEmail = null;
       this.accountTypePermission = null;
       this.isOpen = false;
-    },
-    sendInvitation() {
-      //do something awesome here
     },
   },
   computed: {
