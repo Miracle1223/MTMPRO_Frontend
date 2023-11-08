@@ -469,7 +469,7 @@ export default {
     },
     resetField() {
       this.curIndex = -1;
-      numeric = null;
+      this.numeric = null;
     },
   },
 };

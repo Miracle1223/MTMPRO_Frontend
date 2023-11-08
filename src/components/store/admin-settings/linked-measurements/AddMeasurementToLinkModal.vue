@@ -112,6 +112,7 @@
                   <div v-for="field in curFields" :key="field.id">
                     <v-list-item
                       @click="handleClickManufacturer"
+                      :disabled="fieldIds.includes(field.id)"
                       active-class="selected"
                     >
                       <v-list-item-content>
@@ -161,6 +162,7 @@ export default {
       forms: [],
       manufacturers: [],
       fields: [],
+      fieldIds: [],
       search: "",
     };
   },
@@ -202,8 +204,9 @@ export default {
   },
   methods: {
     isNullish,
-    open() {
+    open(fieldIds) {
       this.dialog = true;
+      this.fieldIds = fieldIds;
       this.init();
       this.getManufacturers();
       this.fetchForms();
@@ -289,7 +292,7 @@ export default {
             (f.inputType == "NUMERIC" || f.inputType == "NUMERIC_ALLOWANCE") &&
             f.parentGarmentType
         );
-        vm.fields.sort((a, b) => a.sortOrder - b.sortOrder > 0);
+        vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
