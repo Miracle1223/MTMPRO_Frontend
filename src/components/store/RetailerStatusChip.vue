@@ -158,6 +158,13 @@ export default {
         return false;
       }
       const manufacturer = garment.form.manufacturer;
+      if (manufacturer.portal && manufacturer.connectedDate) {
+        const connDate = new Date(manufacturer.connectedDate);
+        const createdDate = garment.created;
+        if (createdDate.getTime() <= connDate.getTime()) {
+          return false;
+        }
+      }
       if (garment.submittedDate && manufacturer.portal) {
         return true;
       }
