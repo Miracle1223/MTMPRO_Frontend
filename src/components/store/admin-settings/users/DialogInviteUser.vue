@@ -109,7 +109,8 @@
         <v-btn
           color="primary"
           elevation="0"
-          :disabled="!canInviteUser"
+          :loading="sending"
+          :disabled="!canInviteUser || sending"
           @click="sendInvitation"
         >
           <v-icon left>mdi-email-fast</v-icon>
@@ -144,12 +145,14 @@ export default {
       ],
       locations: [],
       locationId: null,
+      sending: false,
     };
   },
   methods: {
     openSupportSite,
     open() {
       this.isOpen = true;
+      this.sending = false;
       this.getStoreLocations();
     },
     async getStoreLocations() {
@@ -168,6 +171,7 @@ export default {
     async sendInvitation() {
       const vm = this;
       try {
+        vm.sending = true;
         const resp = await vm.$http.post(`/stores/invitation/${vm.storeId}`, {
           firstName: vm.userFirstName,
           lastName: vm.userLastName,
@@ -189,6 +193,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.sending = false;
     },
     cancel() {
       this.userFirstName = null;
