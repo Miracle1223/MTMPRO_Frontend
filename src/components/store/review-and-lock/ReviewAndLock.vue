@@ -427,7 +427,7 @@
                 :key="'a' + index"
               >
                 <div
-                  class="d-flex align-center justify-center"
+                  class="photo-container d-flex align-center justify-center"
                   v-if="n.selectedItem"
                 >
                   <!-- :class="{
@@ -435,8 +435,9 @@
 												}" -->
                   <!-- @click="expandDesignImg(index)" -->
                   <img
+                    :class="{ rotate: n.isRotate }"
                     :src="imgSrc(n.selectedItem)"
-                    class="full-photo-container photo"
+                    class="photo"
                   />
                 </div>
               </v-col>
@@ -457,7 +458,7 @@
               >
                 <div
                   v-if="n.selectedItem"
-                  class="d-flex align-center justify-center"
+                  class="photo-container d-flex align-center justify-center"
                 >
                   <!-- @click="expandMeasurementImg(index)"
                                 :class="{
@@ -465,7 +466,8 @@
                                 }" -->
                   <img
                     :src="imgSrc(n.selectedItem)"
-                    class="full-photo-container photo d-flex"
+                    :class="{ rotate: n.isRotate }"
+                    class="photo d-flex"
                   />
                 </div>
               </v-col>
@@ -937,7 +939,7 @@ export default {
           if (el.selectedItem) {
             el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isDRotate = await this.fitDesignImage(el.selectedItem);
-            // el["isRotate"] = isDRotate;
+            el["isRotate"] = isDRotate;
             this.$forceUpdate();
           }
         });
@@ -947,7 +949,7 @@ export default {
           if (el.selectedItem) {
             el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isMRotate = await this.fitMeasurementImage(el.selectedItem);
-            // el["isRotate"] = isMRotate;
+            el["isRotate"] = isMRotate;
             this.$forceUpdate();
           }
         });
@@ -1476,7 +1478,7 @@ export default {
             if (el.selectedItem) {
               el.selectedItem = await this.UpdateURL(el.selectedItem);
               const isMRotate = await this.fitMeasurementImage(el.selectedItem);
-              // el["isRotate"] = isMRotate;
+              el["isRotate"] = isMRotate;
             }
           } catch (e) {
             console.log(e);
@@ -1536,7 +1538,7 @@ export default {
           if (el.selectedItem && el.selectedItem.indexOf("http") == 0) {
             el.selectedItem = await this.UpdateURL(el.selectedItem);
             const isDRotate = await this.fitDesignImage(el.selectedItem);
-            // el["isRotate"] = isDRotate;
+            el["isRotate"] = isDRotate;
             this.$forceUpdate();
           }
         });
