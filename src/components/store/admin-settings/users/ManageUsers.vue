@@ -233,7 +233,7 @@ export default {
       return this.permittedUsers - this.users.length;
     },
     hasAvailableSeats() {
-      return this.permittedUsers >= this.users.length;
+      return this.permittedUsers > this.users.length + this.invitations.length;
     },
   },
 };

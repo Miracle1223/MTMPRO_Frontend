@@ -106,41 +106,86 @@
                   ></v-text-field>
                 </v-col>
 
-                <v-col class="py-0" cols="12" md="12" sm="12">
+                <v-col class="col-md-6 py-0">
+                  <!--New Password-->
+                  <!-- :rules="[rules.required, rules.minpwd]" -->
                   <v-text-field
-                    dense
-                    autoComplete="nope"
-                    autoCorrect="off"
+                    outlined
+                    @input="checkPassword"
                     data-private
-                    label="Password"
-                    type="password"
+                    tabindex="6"
                     v-model="password"
-                    tabindex="4"
-                    hide-details
-                    class="mb-4"
-                    :rules="[rules.required]"
+                    :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
+                    :type="show1 ? 'text' : 'password'"
+                    label="New Password"
+                    counter
+                    @click:append="show1 = !show1"
                   ></v-text-field>
+                  <div
+                    class="d-flex flex-column align-start mt-n2 mb-5 password-checker"
+                  >
+                    <div>
+                      <v-icon
+                        class="mr-1"
+                        :color="
+                          contains_lowercase ? 'success' : 'grey lighten-2'
+                        "
+                        >mdi-check-circle</v-icon
+                      >
+                      1 Lowercase Letter
+                    </div>
+                    <div>
+                      <v-icon
+                        class="mr-1"
+                        :color="
+                          contains_uppercase ? 'success' : 'grey lighten-2'
+                        "
+                        >mdi-check-circle</v-icon
+                      >
+                      1 Uppercase Letter
+                    </div>
+                    <div>
+                      <v-icon
+                        class="mr-1"
+                        :color="contains_number ? 'success' : 'grey lighten-2'"
+                        >mdi-check-circle</v-icon
+                      >
+                      1 Number
+                    </div>
+                    <div>
+                      <v-icon
+                        class="mr-1"
+                        :color="
+                          contains_eight_characters
+                            ? 'success'
+                            : 'grey lighten-2'
+                        "
+                      >
+                        mdi-check-circle
+                      </v-icon>
+                      8 Characters
+                    </div>
+                  </div>
                 </v-col>
-
-                <v-col class="py-0" cols="12" md="12" sm="12">
+                <v-col class="col-md-6 pt-0">
                   <v-text-field
-                    dense
-                    autoComplete="nope"
-                    autoCorrect="off"
-                    data-private
-                    label="Confirm Password"
-                    type="password"
+                    outlined
+                    tabindex="7"
                     v-model="confirmPassword"
-                    tabindex="4"
-                    hide-details
-                    class="mb-4"
+                    :append-icon="show2 ? 'mdi-eye' : 'mdi-eye-off'"
+                    :type="show2 ? 'text' : 'password'"
                     :rules="[rules.required, confirmPwd]"
-                  ></v-text-field>
-                </v-col>
+                    label="Retype New Password"
+                    hint="At least 6 characters"
+                    @click:append="show2 = !show2"
+                  ></v-text-field
+                ></v-col>
               </v-row>
             </v-form>
             <v-btn
               depressed
+              :loading="creating"
+              :disable="creating"
               @click="createAccount()"
               tabindex="4"
               class="primary--text mt-5"
@@ -212,6 +257,15 @@ export default {
       storeId: null,
       uploadedImg: null,
       imgToUpload: null,
+      show1: false,
+      show2: false,
+      password_length: 0,
+      contains_eight_characters: false,
+      contains_number: false,
+      contains_uppercase: false,
+      contains_lowercase: false,
+      valid_password: false,
+      creating: false,
     };
   },
   computed: {
@@ -233,7 +287,7 @@ export default {
   },
   methods: {
     ...mapActions({
-      handleImgUpload: "measurement/handleImgUpload",
+      handleUserImageUpload: "measurement/handleUserImageUpload",
     }),
     async getOnboardingData() {
       const vm = this;
@@ -244,6 +298,7 @@ export default {
         vm.firstName = resp.data.firstName;
         vm.lastName = resp.data.lastName;
         vm.email = resp.data.email;
+        vm.role = resp.data.role;
         vm.storeName = resp.data.store.name;
         vm.storeId = resp.data.store.id;
       } catch (error) {
@@ -277,9 +332,10 @@ export default {
       const vm = this;
       try {
         if (vm.$refs.form.validate()) {
-          let picture = null;
+          vm.creating = true;
+          let picture = "";
           if (vm.imgToUpload) {
-            const image = await vm.handleImgUpload(vm.imgToUpload);
+            const image = await vm.handleUserImageUpload(vm.imgToUpload);
             picture = image.imgUrl;
           }
           await vm.$http.post(
@@ -291,7 +347,7 @@ export default {
               storeId: vm.storeId,
               password: vm.password,
               role: vm.role,
-              picture: vm.picture,
+              picture,
             }
           );
           const obj = {
@@ -299,6 +355,7 @@ export default {
             color: "info",
           };
           vm.openSnackbar(obj);
+          vm.$router.push("/");
         }
       } catch (error) {
         vm.expired = true;
@@ -308,6 +365,7 @@ export default {
         };
         vm.openSnackbar(obj);
       }
+      vm.creating = false;
     },
     onFileChange(fieldName, file) {
       const imageFile = file[0];
@@ -334,7 +392,30 @@ export default {
           formData.append(fieldName, imageFile);
           // this.$emit('input', { formData, imageURL })
         }
-        this.$refs.imageCropperModal.open(imageFile);
+      }
+    },
+    checkPassword() {
+      const pw = this.password;
+      this.password_length = pw.length;
+
+      if (this.password_length >= 8) {
+        this.contains_eight_characters = true;
+      } else {
+        this.contains_eight_characters = false;
+      }
+
+      this.contains_number = /\d/.test(pw);
+      this.contains_uppercase = /[A-Z]/.test(pw);
+      this.contains_lowercase = /[a-z]/.test(pw);
+
+      if (
+        this.contains_eight_characters === true &&
+        this.contains_uppercase === true &&
+        this.contains_number === true
+      ) {
+        this.valid_password = true;
+      } else {
+        this.valid_password = false;
       }
     },
   },
