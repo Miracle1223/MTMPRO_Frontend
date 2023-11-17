@@ -786,6 +786,7 @@ export default {
     },
     // save Emails
     async saveEmails(item) {
+      item.emails = item.emails.filter((el) => el.email);
       const emails = [...item.emails];
       emails.unshift({
         id: item.fixedMailId,
