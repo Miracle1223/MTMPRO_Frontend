@@ -327,7 +327,6 @@ export default {
       ],
       garmentStatuses,
       orderStatuses,
-      statuses: [],
       importantStatuses,
       lastHistoryId: null,
       garmentStatus: "",
@@ -343,44 +342,12 @@ export default {
       }
       return true;
     });
-    this.fetchStatuses();
   },
   computed: {
     ...mapGetters(["storeId", "isAltsEnabled", "isPOEnabled"]),
   },
   methods: {
     isEmptyNote,
-    async fetchStatuses() {
-      try {
-        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
-
-        this.statuses = this.garmentStatuses.filter((item) => {
-          if (
-            this.importantStatuses.find(
-              (status) => status.toUpperCase() == item.name.toUpperCase()
-            )
-          ) {
-            return true;
-          }
-
-          let status = resp.data.find(
-            (st) => st.name.toUpperCase() == item.name.toUpperCase()
-          );
-
-          if (status && !status.isVisible) {
-            return false;
-          }
-
-          return true;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
     focusStatusNote(workflowStatus, i) {
       workflowStatus.textFocusStatus = true;
       this.$nextTick(() => {

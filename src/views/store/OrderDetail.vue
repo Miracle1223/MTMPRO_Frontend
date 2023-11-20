@@ -867,19 +867,20 @@ export default {
       }
     },
     async fetchStatuses() {
+      const vm = this;
       try {
-        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+        const resp = await vm.$http.get("/stores/statuses/" + vm.storeId);
 
-        this.statuses = this.garmentStatuses.filter((item) => {
+        vm.statuses = vm.garmentStatuses.filter((item) => {
           if (
-            this.importantStatuses.find(
+            vm.importantStatuses.find(
               (status) => status.toUpperCase() == item.name.toUpperCase()
             )
           ) {
             return true;
           }
 
-          if (!this.hasAllStatuses) {
+          if (!vm.hasAllStatuses) {
             return false;
           }
 
@@ -1025,6 +1026,7 @@ export default {
           el.garmentId = el.id;
           el.statuses = this.getStatus(el.statusWorkflow);
           el.createdBy = el.storeUserPicture;
+          el.created = new Date(el.createdDate);
           // el.customer =
           //   el.order.customer.firstName + " " + el.order.customer.lastName;
           el.garmentType = el.form

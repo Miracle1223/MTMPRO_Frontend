@@ -44,15 +44,22 @@
     <v-card-title class="pt-10 pb-2"
       >Send Shipments to One Location</v-card-title
     >
-    <v-card-text>
-      <v-col cols="12" md="7" class="col-md-7"
+    <v-card-text class="d-flex">
+      <v-col class="col-md-7 pl-0"
         >Show a default location on all orders. This is can be changed in the
         order if needed.</v-col
       >
-      <v-col cols="12" md="5" class="col-md-5">
-        <v-select :items="locations" outlined clearable></v-select>
+      <v-col class="col-md-5">
+        <v-select
+          v-model="locationId"
+          :items="locations"
+          @change="handleChangePreloadedLocationId"
+          item-text="location"
+          item-value="id"
+          outlined
+          clearable
+        ></v-select>
       </v-col>
-      <v-row></v-row>
     </v-card-text>
     <v-divider class="ml-6"></v-divider>
     <v-card-title class="pt-10 pb-2">Assign Users</v-card-title>
@@ -144,6 +151,7 @@ export default {
       userLocations: [],
       loadingRemove: false,
       deletingLocationId: null,
+      locationId: null,
     };
   },
   async mounted() {
@@ -158,10 +166,37 @@ export default {
     async getStoreLocations() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(
-          `/stores/store-location/${this.storeId}`
+        const resp = await vm.$http.get(`/stores/store-location/${vm.storeId}`);
+        vm.locations = resp.data;
+        const location = vm.locations.find((el) => el.isPreloadedLocation);
+        if (location) {
+          vm.locationId = location.id;
+        } else {
+          vm.locationId = null;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleChangePreloadedLocationId() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.put(
+          `/stores/store-location/preload/${vm.storeId}`,
+          {
+            locationId: vm.locationId,
+          }
         );
-        this.locations = resp.data;
+        const obj = {
+          message: "Location is updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.getStoreLocations();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
