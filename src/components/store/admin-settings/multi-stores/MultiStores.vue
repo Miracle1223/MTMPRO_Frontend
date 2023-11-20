@@ -40,7 +40,21 @@
         </template>
       </v-data-table>
     </v-card-text>
-    <v-divider></v-divider>
+    <v-divider class="ml-6"></v-divider>
+    <v-card-title class="pt-10 pb-2"
+      >Send Shipments to One Location</v-card-title
+    >
+    <v-card-text>
+      <v-col cols="12" md="7" class="col-md-7"
+        >Show a default location on all orders. This is can be changed in the
+        order if needed.</v-col
+      >
+      <v-col cols="12" md="5" class="col-md-5">
+        <v-select :items="locations" outlined clearable></v-select>
+      </v-col>
+      <v-row></v-row>
+    </v-card-text>
+    <v-divider class="ml-6"></v-divider>
     <v-card-title class="pt-10 pb-2">Assign Users</v-card-title>
     <v-card-text
       >Each users must be assigned to a specific store to track orders and

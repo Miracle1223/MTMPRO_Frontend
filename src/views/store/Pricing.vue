@@ -408,7 +408,7 @@ export default {
         {
           featureName: "Advanced Statuses",
           description:
-            "Go beyond generating garments and submitting them with a comprehensive list of statuses to track garments through your entire product lifecycle.",
+            "Track garments beyond order submissions and shipments. With a comprehensive list of statuses, you can track garments through the entire product lifecycle.",
         },
         {
           featureName: "Status Timers",
