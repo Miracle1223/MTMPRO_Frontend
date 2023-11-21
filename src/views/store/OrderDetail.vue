@@ -2003,10 +2003,15 @@ export default {
     async getStoreLocations() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(
-          `/stores/store-location/${this.storeId}`
+        const resp = await vm.$http.get(`/stores/store-location/${vm.storeId}`);
+        vm.locations = resp.data;
+        const preloadedLocation = vm.locations.find(
+          (el) => el.isPreloadedLocation
         );
-        this.locations = resp.data;
+        if (preloadedLocation && !vm.storeLocationId) {
+          vm.storeLocationId = preloadedLocation.id;
+        }
+        await vm.changeLocation(true);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2026,7 +2031,7 @@ export default {
       this.order.originStoreLocation = originStoreLocation;
       this.originStoreLocationId = originStoreLocation.id;
     },
-    async changeLocation() {
+    async changeLocation(isPreloaded = false) {
       const vm = this;
       if (!vm.storeLocationId) {
         return;
@@ -2040,11 +2045,13 @@ export default {
           payload
         );
 
-        const obj = {
-          message: "Shipping location updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (!isPreloaded) {
+          const obj = {
+            message: "Shipping location updated",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
         vm.updateStoreLocation(resp.data);
       } catch (error) {
         const obj = {
