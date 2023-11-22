@@ -456,6 +456,22 @@ $notice-background-red: #f8f2f2;
   }
 }
 
+// upgrade background image
+.pop-background {
+  background: url("/public/upgrade_bg2.jpg");
+  background-size: cover;
+  border-radius: 6px;
+
+  &.banner {
+    outline-width: 2px;
+    outline-color: var(--v-upgrade-base);
+    outline-style: solid;
+
+  }
+}
+
+
+// notification badge
 .notify-badge {
   z-index: 10;
   position: absolute;
