@@ -1,8 +1,7 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline">Account Options</v-card-title>
-      <v-card-title class="mt-8 pb-2">Account Name</v-card-title>
+      <v-card-title class="pb-2">Account Name</v-card-title>
       <v-card-text class="pt-0 pb-8">
         <div class="d-flex align-start">
           <form autocomplete="off">
