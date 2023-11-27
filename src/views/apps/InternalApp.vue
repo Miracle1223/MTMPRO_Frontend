@@ -736,6 +736,11 @@ export default Vue.extend({
         icon: "mdi-sheep",
       },
       {
+        title: "Yardage Fabrics",
+        path: "/yardage-fabrics",
+        icon: "mdi-sheep",
+      },
+      {
         title: "Alterations",
         path: "/alterations",
         icon: "mdi-tag",
