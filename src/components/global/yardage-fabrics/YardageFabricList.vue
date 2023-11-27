@@ -7,12 +7,13 @@
     </v-card-title>
     <v-card-text>
       <v-row class="mt-3">
+        <!-- CMT -->
         <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
             <v-row no-gutters>
-              <v-col md="8" sm="8">
+              <v-col md="4" sm="4">
                 <v-card-title
-                  >Mfr ordered
+                  >CMT Fabric
                   <v-tooltip top max-width="200">
                     <template v-slot:activator="{ on }">
                       <v-icon
@@ -24,50 +25,93 @@
                         >mdi-information-outline</v-icon
                       >
                     </template>
-                    <span>Garments with an issue status</span>
+                    <span>CMT Fabric</span>
                   </v-tooltip>
                 </v-card-title>
               </v-col>
+              <v-col md="8" sm="8" class="d-flex justify-center align-center">
+                <div v-if="condition1 !== 'custom'" style="width: 50%"></div>
+                <v-select
+                  solo
+                  flat
+                  dense
+                  v-model="condition1"
+                  item-text="text"
+                  item-value="value"
+                  :items="conditions1"
+                  @change="handleChangeCondition1"
+                  class="pad-selector pr-3 pl-6"
+                  hide-details
+                ></v-select>
+                <v-menu
+                  v-if="condition1 === 'custom'"
+                  ref="menu"
+                  v-model="showMenu"
+                  :close-on-content-click="false"
+                  :return-value.sync="dates"
+                  transition="slide-y-transition"
+                >
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      class="pad-selector pr-3"
+                      clearable
+                      dense
+                      v-model="dateRangeText"
+                      label="Date Range"
+                      readonly
+                      hide-details
+                      @click:clear="clearInput()"
+                      v-on="on"
+                      append-icon="mdi-menu-down"
+                    >
+                    </v-text-field>
+                  </template>
+                  <v-date-picker range color="accent" v-model="dates" no-title>
+                    <v-card-actions class="text-right">
+                      <v-btn
+                        depressed
+                        small
+                        color="primary"
+                        @click="getDateRange(dates)"
+                        >OK</v-btn
+                      >
+                      <v-btn
+                        text
+                        color="primary"
+                        @click="cancelDateRange()"
+                        small
+                      >
+                        Cancel
+                      </v-btn>
+                    </v-card-actions>
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
             </v-row>
-            <v-card-text
-              class="pt-0 scrollable custom-scroll"
-              style="height: 302px"
-            >
+            <v-card-text class="pt-0">
               <v-data-table
-                :headers="headersissues"
-                :items="issuedGarments"
-                disable-pagination
-                no-data-text="No issues"
-                :mobile-breakpoint="200"
-                sort-by="expected_by"
+                :headers="cmtHeaders"
+                :items="cmtFabricOrders"
+                sort-by="fabricName"
                 :sort-desc="false"
-                hide-default-footer
+                :items-per-page="5"
+                no-data-text="No CMT fabrics"
+                :mobile-breakpoint="200"
               >
-                <template v-slot:[`item.expected_by`]="{ item }">
-                  <span>{{ item.expected_by | twoformatyear }}</span>
-                </template>
-                <template v-slot:[`item.action`]="{ item }">
-                  <v-btn icon small>
-                    <v-icon size="22">mdi-chevron-right</v-icon>
-                  </v-btn>
-                </template>
-                <template v-slot:[`item.note`]="{ item }">
-                  <div
-                    style=""
-                    v-html="item.note"
-                    class="flex justify-center note-text"
-                  ></div>
+                <template v-slot:[`item.total`]="{ item }">
+                  <span>{{ item.total }} yd</span>
                 </template>
               </v-data-table>
             </v-card-text>
           </v-card>
         </v-col>
+        <!-- Mfr -->
         <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="8" sm="8">
                 <v-card-title
-                  >Mfr ordered
+                  >Mfr Order fabric
                   <v-tooltip top max-width="200">
                     <template v-slot:activator="{ on }">
                       <v-icon
@@ -79,39 +123,37 @@
                         >mdi-information-outline</v-icon
                       >
                     </template>
-                    <span>Garments with an issue status</span>
+                    <span>Mfr Order Fabric</span>
                   </v-tooltip>
                 </v-card-title>
               </v-col>
+              <v-col md="4" sm="4">
+                <v-select
+                  solo
+                  flat
+                  dense
+                  v-model="condition2"
+                  item-text="text"
+                  item-value="value"
+                  :items="conditions2"
+                  @change="handleChangeCondition2"
+                  class="pad-selector pr-3 pl-6"
+                  hide-details
+                ></v-select>
+              </v-col>
             </v-row>
-            <v-card-text
-              class="pt-0 scrollable custom-scroll"
-              style="height: 302px"
-            >
+            <v-card-text class="pt-0">
               <v-data-table
-                :headers="headersissues"
-                :items="issuedGarments"
-                disable-pagination
-                no-data-text="No issues"
-                :mobile-breakpoint="200"
-                sort-by="expected_by"
+                :headers="mfrOrderHeaders"
+                :items="mfrFabricOrders"
+                sort-by="fabricName"
                 :sort-desc="false"
-                hide-default-footer
+                :items-per-page="5"
+                no-data-text="No Mfr orders"
+                :mobile-breakpoint="200"
               >
-                <template v-slot:[`item.expected_by`]="{ item }">
-                  <span>{{ item.expected_by | twoformatyear }}</span>
-                </template>
-                <template v-slot:[`item.action`]="{ item }">
-                  <v-btn icon small>
-                    <v-icon size="22">mdi-chevron-right</v-icon>
-                  </v-btn>
-                </template>
-                <template v-slot:[`item.note`]="{ item }">
-                  <div
-                    style=""
-                    v-html="item.note"
-                    class="flex justify-center note-text"
-                  ></div>
+                <template v-slot:[`item.total`]="{ item }">
+                  <span>{{ item.total }} yd</span>
                 </template>
               </v-data-table>
             </v-card-text>
@@ -123,7 +165,6 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
 export default {
   data() {
     return {
@@ -135,43 +176,39 @@ export default {
       search: "",
       editedIndex: -1,
       allStores: null,
-      headersrecentOrders: [
-        { text: "Date", value: "created" },
-        { text: "Sales Rep", value: "createdBy" },
-        { text: "Customer", value: "user" },
-        { text: "Garments", value: "garments" },
-
-        {
-          text: "",
-          value: "action",
-          align: "right",
-          sortable: false,
-          width: "40px",
-        },
+      cmtHeaders: [
+        // { text: "Date", value: "created" },
+        { text: "Fabric Supplier", value: "fabricSourceName" },
+        { text: "Total Yardage", value: "total" },
       ],
-      headersissues: [
-        { text: "Age", value: "status_date" },
-        { text: "Customer", value: "customer" },
-        { text: "Type", value: "garmentTypeName" },
-        { text: "Note", value: "note", width: "230px" },
-        {
-          text: "",
-          value: "action",
-          align: "right",
-          sortable: false,
-          width: "40px",
-        },
+      mfrOrderHeaders: [
+        // { text: "Date", value: "created" },
+        { text: "Fabric Supplier", value: "fabricSourceName" },
+        { text: "Total Yardage", value: "total" },
       ],
-      recentOrders: [],
-      issuedGarments: [],
-      fabricOrders: [],
+      condition1: "last",
+      condition2: "last",
+      cmtFabricOrders: [],
+      mfrFabricOrders: [],
+      dates: [],
+      showMenu: false,
+      dateRangeText: "",
+      conditions1: [
+        { text: "Last 30 days", value: "last" },
+        { text: "Last month", value: "lastm" },
+        { text: "This month", value: "thism" },
+        { text: "Custom range", value: "custom" },
+      ],
+      conditions2: [
+        { text: "Last 30 days", value: "last" },
+        { text: "Last month", value: "lastm" },
+        { text: "This month", value: "thism" },
+      ],
     };
   },
-  async created() {
-    await this.getData();
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
+  created() {
+    this.getCMTFabricInfo();
+    this.getMfrOrderedFabricInfo();
   },
   methods: {
     async getData() {
@@ -220,23 +257,114 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    async getFabricOrderInfo() {
+    handleChangeCondition1() {
+      if (this.condition1 !== "custom") {
+        this.getCMTFabricInfo();
+      }
+    },
+    handleChangeCondition2() {
+      this.getMfrOrderedFabricInfo();
+    },
+    async getCMTFabricInfo() {
       const vm = this;
       try {
-        const resp = await this.$http.get(
-          `fabric-sources/stores/info/${vm.storeId}`
-        );
-        vm.fabricOrders = resp.data;
+        if (vm.condition1 === "custom") {
+          const from = vm.dates[0] ? vm.dates[0] : "";
+          const to = vm.dates[1] ? vm.dates[1] : "";
+          const resp = await vm.$http.get(
+            `/fabric-sources/total/cmt?condition=${vm.condition1}&from=${from}&to=${to}`
+          );
+          vm.cmtFabricOrders = resp.data;
+        } else {
+          const resp = await vm.$http.get(
+            `/fabric-sources/total/cmt?condition=${vm.condition1}`
+          );
+          vm.cmtFabricOrders = resp.data;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
         };
-        this.$root.openSnackbar(obj);
+        vm.$root.openSnackbar(obj);
       }
+    },
+    async getMfrOrderedFabricInfo() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/fabric-sources/total/ordered?condition=${vm.condition2}`
+        );
+        vm.mfrFabricOrders = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    clearInput() {
+      this.dateRangeText = "";
+      this.dates = [];
+    },
+    cancelDateRange() {
+      this.showMenu = false;
+    },
+    getDateRange() {
+      if (this.dates.length != 2) {
+        return;
+      }
+      this.$refs.menu.save(this.dates);
+
+      const newValues = this.dates.map((date) => {
+        const [year, month, day] = date.split("-");
+        const formattedYear = year.substr(-2);
+        return `${month}/${day}/${formattedYear}`;
+      });
+
+      this.dateRangeText = newValues.join(" - ");
+      this.getCMTFabricInfo();
     },
   },
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.pad-selector {
+  padding-top: 14px !important;
+}
+.notice {
+  border-left: #333 solid 8px;
+}
+.v-application .blue--text {
+  color: #248bdc !important;
+}
+
+.v-data-table::v-deep {
+  .v-data-footer {
+    justify-content: flex-end;
+  }
+  .v-data-footer__select {
+    display: none !important;
+  }
+  .v-data-table__wrapper {
+    min-height: 248px;
+
+    .highlightRow {
+      color: var(--v-error-base);
+      background: #fff6f6;
+    }
+    .highlightRow:hover {
+      background: #fcefef !important;
+    }
+  }
+
+  .note-text p {
+    margin: 0;
+  }
+}
+.v-input::v-deep .v-select__selection--comma {
+  overflow: visible;
+}
+</style>
