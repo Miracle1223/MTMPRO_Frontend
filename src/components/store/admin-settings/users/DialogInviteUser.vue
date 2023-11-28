@@ -1,6 +1,6 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="500">
-    <v-card ref="options">
+    <v-card class="pa-1">
       <v-card-title>Invite User</v-card-title>
       <v-card-text>
         <v-row>
@@ -62,47 +62,39 @@
               v-model="accountTypePermission"
             >
               <div v-for="(item, i) in accountType" :key="i">
-                <v-radio :value="item.value" :label="item.text" />
-                <v-col v-if="item.value == 'owner'" class="col-12 py-0">
-                  <v-card-text class="pa-0 explainer mb-5">
-                    <!-- <v-icon size="19" class="mr-1" style="margin-top: -3px">
-                      mdi-information-outline
-                    </v-icon> -->
-                    Owners can change the account types of all other users
-                    including other owners, disable Admins and Sales reps, have
-                    access to billing, and access to all settings.
-                  </v-card-text>
-                </v-col>
-                <v-col class="col-12 py-0" v-else-if="item.value == 'nonAdmin'">
-                  Some info about sales reps
-                  <!-- <v-radio-group dense>
-                    <v-radio label="View all customers"></v-radio>
-                    <v-radio label="View assigned customers only"></v-radio>
-                  </v-radio-group> -->
-                </v-col>
+                <v-radio
+                  :value="item.value"
+                  :label="item.text"
+                  class="permission-label"
+                />
+                <v-card-text
+                  class="pa-0 explainer mb-4 mt-n2 ml-3"
+                  v-if="item.value == 'owner'"
+                >
+                  Owners have access to all admin settings and account settings,
+                  including billing, and the ability to add or remove other
+                  users.
+                </v-card-text>
+                <v-card-text
+                  class="pa-0 explainer mb-4 mt-n2 ml-1"
+                  v-else-if="item.value === 'admin'"
+                >
+                  Owners have access to all admin settings and account settings,
+                  including billing, and the ability to add or remove other
+                  users.
+                </v-card-text>
+                <v-card-text
+                  class="pa-0 explainer mb-4 mt-n2 ml-1"
+                  v-if="item.value == 'nonAdmin'"
+                >
+                  Owners have access to all admin settings and account settings,
+                  including billing, and the ability to add or remove other
+                  users.
+                </v-card-text>
               </div>
             </v-radio-group>
-
-            <!-- <v-card-text
-              v-if="accountTypePermission == 'owner'"
-              class="pa-0 explainer mb-5"
-            >
-              <v-icon size="19" class="mr-1" style="margin-top: -3px"
-                >mdi-information-outline</v-icon
-              >Owners can change the account types of all other users including
-              other owners, disable Admins and Sales reps, have access to
-              billing, and access to all settings.
-            </v-card-text> -->
-            <!-- <div class="text-right mt-n2"><a href="https://my.mtmpro.com/support-site#/109" target="_blank">Learn more about account types and permissions</a></div> -->
-          </v-col>
-          <!-- <v-col class="col-12 py-0" v-if="accountTypePermission == 'nonAdmin'">
-            Some info about sales reps
-            <v-radio-group dense>
-              <v-radio label="View all customers"></v-radio>
-              <v-radio label="View assigned customers only"></v-radio>
-            </v-radio-group>
-          </v-col> -->
-        </v-row>
+          </v-col></v-row
+        >
       </v-card-text>
       <v-card-actions class="pt-9 pb-5">
         <v-spacer></v-spacer>
@@ -113,7 +105,7 @@
           :disabled="!canInviteUser || sending"
           @click="sendInvitation"
         >
-          <v-icon left>mdi-email-fast</v-icon>
+          <!-- <v-icon left>mdi-email-fast</v-icon> -->
           Send Invitation Email
         </v-btn>
         <v-btn text @click="cancel()"> Cancel </v-btn>
@@ -216,4 +208,8 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.permission-label::v-deep label {
+  font-weight: 600;
+}
+</style>

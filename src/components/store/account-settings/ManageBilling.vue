@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-2"
+    <v-card-title class="pb-2"
       >Account Billing
       <!-- <v-btn
           small
@@ -20,6 +20,7 @@
         When logging into the portal, you must use the email address of the
         primary billing contact for your account.
       </p>
+      <p>Please contact support to upgrade or downgrade your subscription.</p>
       <div>
         <v-btn
           elevation="1"

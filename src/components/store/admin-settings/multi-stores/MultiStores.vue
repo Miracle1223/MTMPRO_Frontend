@@ -5,6 +5,7 @@
         <v-card-text
           v-if="!isMultiStoreEnabled"
           class="pop-background banner d-flex align-center"
+          style="min-height: 85px"
         >
           <div class="d-flex flex-column">
             <div class="font-weight-bold upgrade--text">Multiple Locations</div>
@@ -13,8 +14,12 @@
               multiple locations.
             </div>
           </div>
-          <v-btn color="upgrade" outlined class="ml-auto" to="pricing"
-            >View Pricing</v-btn
+          <v-btn
+            outlined
+            color="upgrade"
+            to="account?tab=billing"
+            class="ml-auto"
+            >Manage Billing</v-btn
           ></v-card-text
         >
       </div>

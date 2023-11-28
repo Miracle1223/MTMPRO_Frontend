@@ -1,42 +1,66 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-2">Team Members</v-card-title>
-    <v-card-text>
-      Manage user accounts and client access
-      <!-- <a
-        href="https://my.mtmpro.com/support-site#/187"
-        target="_blank"
-        class="ml-2"
-        >Learn more</a
-      >
-      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
-    </v-card-text>
     <v-card-text class="pt-0">
-      <div class="mt-3 mb-2 d-flex flex-row align-center">
-        <!-- <v-btn large class="mr-2" :disabled="remainUsers <= 0">
-          Disable me when 0 remaining.
-        </v-btn> -->
-        <v-icon class="mr-1">mdi-account-multiple</v-icon>
-        {{ permittedUsers }} seats available. {{ remainUsers }} remaining.
-      </div>
-      <v-btn
-        color="primary"
-        id="new-form"
-        :block="$vuetify.breakpoint.xs"
-        :disabled="!hasAvailableSeats"
-        elevation="0"
-        class="my-2"
-        @click="$refs.inviteUser.open()"
+      <v-card-text
+        style="min-height: 85px"
+        class="pop-background banner pb-0"
+        v-if="permittedUsers === 1"
       >
-        <v-icon left size="16" dark>mdi-account-plus</v-icon>Invite User
-      </v-btn>
+        <img src="/account_unlock2.webp" class="unlock-img" />
+        <div class="text-area d-flex align-center">
+          <div>
+            Upgrade your account to add additional users with custom
+            permissions, including user restrictions for accessing customers and
+            submitting orders.
+          </div>
+          <div class="ml-4">
+            <v-btn outlined color="upgrade" to="account?tab=billing"
+              >Manage Billing</v-btn
+            >
+          </div>
+        </div>
+      </v-card-text>
+    </v-card-text>
+    <v-card-title class="pb-2">My Team</v-card-title>
+    <v-card-text>
+      This account is permitted {{ permittedUsers }}
+      {{ permittedUsers === 1 ? "user" : "users" }}.
+
+      <span v-if="permittedUsers > 1"
+        >&nbsp;<a href="#" class="underline"
+          >Upgrade or downgrade your account</a
+        >&nbsp;to change the number of permitted users.
+        <span v-if="remainUsers >= 1">
+          &nbsp;Click 'Invite User' below to invite a team member to join your
+          account.</span
+        ></span
+      >
+    </v-card-text>
+    <v-card-text class="pt-3">
+      <div v-if="remainUsers >= 1" class="d-flex align-center mb-5">
+        <v-btn
+          id="new-form"
+          :block="$vuetify.breakpoint.xs"
+          :disabled="!hasAvailableSeats"
+          elevation="1"
+          @click="$refs.inviteUser.open()"
+        >
+          <v-icon left size="16" dark class="mr-2"
+            >mdi-email-plus-outline</v-icon
+          >Invite User
+        </v-btn>
+        <div class="grey--text ml-3 font-italic">
+          There are {{ remainUsers }} available seats remaining.
+        </div>
+      </div>
+
       <v-data-table
         :headers="headers"
         :items="users"
         :items-per-page="-1"
         :sort-by="['type', 'name']"
         :sort-desc="[false, false]"
-        no-data-text="No users found"
+        no-data-text="No users"
         :mobile-breakpoint="200"
         hide-default-footer
       >
@@ -62,13 +86,13 @@
         </template>
       </v-data-table>
     </v-card-text>
-    <v-card-title class="headline pb-2">Pending Invitations</v-card-title>
+    <v-card-title>Pending Invitations</v-card-title>
     <v-card-text class="pt-0">
       <v-data-table
         :headers="headers1"
         :items="invitations"
         :items-per-page="-1"
-        no-data-text="No invitations found"
+        no-data-text="No pending invitations"
         :mobile-breakpoint="200"
         hide-default-footer
       >
@@ -239,4 +263,18 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.banner {
+  margin-top: 32px;
+  .text-area {
+    padding-left: 112px;
+  }
+}
+.unlock-img {
+  position: absolute;
+  z-index: 1;
+  height: 100px;
+  margin-top: -40px;
+  width: auto;
+}
+</style>
