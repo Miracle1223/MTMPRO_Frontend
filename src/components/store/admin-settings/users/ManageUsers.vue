@@ -22,14 +22,14 @@
         </div>
       </v-card-text>
     </v-card-text>
-    <v-card-title class="pb-2">My Team</v-card-title>
-    <v-card-text>
-      This account is permitted {{ permittedUsers }}
+    <v-card-title class="pb-2">Users</v-card-title>
+    <v-card-text :class="permittedUsers === 1 || !remainUsers ? 'pb-2' : ''">
+      Your account is permitted {{ permittedUsers }}
       {{ permittedUsers === 1 ? "user" : "users" }}.
 
       <span v-if="permittedUsers > 1"
-        >&nbsp;<a href="#" class="underline"
-          >Upgrade or downgrade your account</a
+        >&nbsp;<router-link class="underline" to="account?tab=billing"
+          >Update your subscription</router-link
         >&nbsp;to change the number of permitted users.
         <span v-if="remainUsers >= 1">
           &nbsp;Click 'Invite User' below to invite a team member to join your
@@ -38,7 +38,7 @@
       >
     </v-card-text>
     <v-card-text class="pt-3">
-      <div v-if="remainUsers >= 1" class="d-flex align-center mb-5">
+      <div class="d-flex align-center mb-5">
         <v-btn
           id="new-form"
           :block="$vuetify.breakpoint.xs"
@@ -50,7 +50,7 @@
             >mdi-email-plus-outline</v-icon
           >Invite User
         </v-btn>
-        <div class="grey--text ml-3 font-italic">
+        <div v-if="remainUsers > 1" class="grey--text ml-3 font-italic">
           There are {{ remainUsers }} available seats remaining.
         </div>
       </div>
@@ -66,12 +66,21 @@
         hide-default-footer
       >
         <template v-slot:[`item.avatar`]="{ item }">
-          <v-avatar size="30px" v-if="item.avatar">
+          <v-avatar size="32" v-if="item.avatar">
             <img alt="Avatar" :src="item.avatar" class="img-optimize" />
           </v-avatar>
           <v-avatar color="purple lighten-5" size="30" v-else>
             {{ item.noAvatar }}
           </v-avatar>
+        </template>
+        <template v-slot:[`item.userName`]="{ item }">
+          <div class="py-2">
+            <div>{{ item.name }}</div>
+            <div class="grey--text">{{ item.email }}</div>
+          </div>
+        </template>
+        <template v-slot:[`item.typeChip`]="{ item }">
+          <v-chip small label color="grey lighten-4">{{ item.type }}</v-chip>
         </template>
         <template v-slot:[`item.access`]="{ item }">
           <span v-if="item.isActive && item.type === 'Associate'"
@@ -81,7 +90,7 @@
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-btn small elevation="1" @click="$refs.userModal.open(item)">
-            <v-icon size="13" left>mdi-cog</v-icon>
+            <v-icon left size="13">mdi-cog</v-icon>
             Manage
           </v-btn>
         </template>
@@ -137,8 +146,8 @@ export default {
     return {
       headers: [
         { value: "avatar", align: "left", sortable: false, width: "30px" },
-        { text: "Name", value: "name" },
-        { text: "Account Type", value: "type" },
+        { text: "Name", value: "userName" },
+        { text: "Account Type", value: "typeChip" },
         { text: "Client Access", value: "access", sortable: false },
         { value: "action", align: "right", sortable: false },
       ],
@@ -170,6 +179,7 @@ export default {
           let obj = {};
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["email"] = el.email;
           obj["id"] = el.user_id;
           obj["avatar"] = el.picture;
           obj["noAvatar"] = el.user_metadata.firstName

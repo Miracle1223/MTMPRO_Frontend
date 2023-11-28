@@ -132,7 +132,7 @@ export default {
   data() {
     return {
       rules: formInputRules,
-      isOpen: true, //change me
+      isOpen: false,
       userFirstName: null,
       userLastName: null,
       userEmail: null,
