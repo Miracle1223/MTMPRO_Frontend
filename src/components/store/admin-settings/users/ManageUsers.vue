@@ -1,11 +1,7 @@
 <template>
   <v-card flat>
-    <v-card-text class="pt-0">
-      <v-card-text
-        style="min-height: 85px"
-        class="pop-background banner"
-        v-if="permittedUsers === 1"
-      >
+    <v-card-text class="pt-0" v-if="permittedUsers === 1">
+      <v-card-text style="min-height: 85px" class="pop-background banner">
         <img src="/account_unlock2.webp" class="unlock-img" />
         <div class="text-area d-flex align-center">
           <div>
@@ -96,7 +92,7 @@
         </template>
       </v-data-table>
     </v-card-text>
-    <v-card-title>Pending Invitations</v-card-title>
+    <v-card-title class="mt-6">Pending Invitations</v-card-title>
     <v-card-text class="pt-0">
       <v-data-table
         :headers="headers1"
@@ -115,6 +111,9 @@
               $refs.confirmModal.open();
             "
           >
+            <template v-slot:[`item.inviteName`]="{ item }">
+              {{ item.firstName }} {{ item.lastName }}
+            </template>
             <!-- <v-icon size="13" left>mdi-cog</v-icon> -->
             Cancel Invite
           </v-btn>
@@ -152,10 +151,9 @@ export default {
         { value: "action", align: "right", sortable: false },
       ],
       headers1: [
-        { text: "First Name", value: "firstName" },
-        { text: "Last Name", value: "lastName" },
+        { text: "Name", value: "inviteName" },
         { text: "Email", value: "email", sortable: false },
-        { text: "Role", value: "role", sortable: false },
+        // { text: "Role", value: "role", sortable: false },
         { value: "action", align: "right", sortable: false },
       ],
       users: [],
