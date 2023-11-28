@@ -1294,6 +1294,10 @@ tr {
   color: rgba(0, 0, 0, 0.46);
 }
 
+.mdi-radiobox-blank::before {
+  color: rgba(0, 0, 0, 0.3);
+}
+
 // hover radio checkmark ripple color
 .v-input--selection-controls__ripple {
   opacity: .5;

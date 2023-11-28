@@ -3,15 +3,16 @@
     <v-card-text class="pt-0">
       <v-card-text
         style="min-height: 85px"
-        class="pop-background banner pb-0"
+        class="pop-background banner"
         v-if="permittedUsers === 1"
       >
         <img src="/account_unlock2.webp" class="unlock-img" />
         <div class="text-area d-flex align-center">
           <div>
-            Upgrade your account to add additional users with custom
-            permissions, including user restrictions for accessing customers and
-            submitting orders.
+            Upgrade your subscription to invite team members to join you on
+            MTMPRO. Track garments for each user user, and view order and
+            measurement histories. Set custom permissions with user restrictions
+            for accessing customers and submitting orders.
           </div>
           <div class="ml-4">
             <v-btn outlined color="upgrade" to="account?tab=billing"
@@ -185,7 +186,7 @@ export default {
             el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreOwner"
           ) {
-            obj.type = "Account Owner";
+            obj.type = "Owner";
           } else if (
             el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreUser"
@@ -267,13 +268,13 @@ export default {
 .banner {
   margin-top: 32px;
   .text-area {
-    padding-left: 112px;
+    padding-left: 122px;
   }
 }
 .unlock-img {
   position: absolute;
   z-index: 1;
-  height: 100px;
+  height: 114px;
   margin-top: -40px;
   width: auto;
 }
