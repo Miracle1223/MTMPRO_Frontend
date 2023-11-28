@@ -1,9 +1,8 @@
 <template>
   <v-card flat>
-    <v-card-text>
+    <v-card-text v-if="!isMultiStoreEnabled">
       <div class="mt-4">
         <v-card-text
-          v-if="!isMultiStoreEnabled"
           class="pop-background banner d-flex align-center"
           style="min-height: 85px"
         >
