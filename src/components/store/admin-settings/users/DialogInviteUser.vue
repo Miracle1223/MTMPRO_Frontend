@@ -1,6 +1,6 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="500">
-    <v-card ref="options">
+  <v-dialog v-model="isOpen" persistent max-width="600">
+    <v-card class="pa-2">
       <v-card-title>Invite User</v-card-title>
       <v-card-text>
         <v-row>
@@ -42,7 +42,7 @@
               persistent-hint
             ></v-select>
           </v-col>
-          <v-col class="col-12 py-0">
+          <v-col class="col-12">
             <!-- <v-select
               v-model="accountTypePermission"
               :items="accountType"
@@ -58,53 +58,52 @@
             <v-radio-group
               dense
               hide-details
-              class="pt-0 mt-2"
+              class="pt-0 mt-2 ml-n1"
               v-model="accountTypePermission"
             >
               <div v-for="(item, i) in accountType" :key="i">
-                <v-radio :value="item.value" :label="item.text" />
-                <v-col v-if="item.value == 'owner'" class="col-12 py-0">
-                  <v-card-text class="pa-0 explainer mb-5">
-                    <!-- <v-icon size="19" class="mr-1" style="margin-top: -3px">
-                      mdi-information-outline
-                    </v-icon> -->
-                    Owners can change the account types of all other users
-                    including other owners, disable Admins and Sales reps, have
-                    access to billing, and access to all settings.
-                  </v-card-text>
-                </v-col>
-                <v-col class="col-12 py-0" v-else-if="item.value == 'nonAdmin'">
-                  Some info about sales reps
-                  <!-- <v-radio-group dense>
-                    <v-radio label="View all customers"></v-radio>
-                    <v-radio label="View assigned customers only"></v-radio>
-                  </v-radio-group> -->
-                </v-col>
+                <v-radio :value="item.value" class="permission-label">
+                  <template v-slot:label>
+                    <v-card-text class="pa-0 mb-4" v-if="item.value == 'owner'">
+                      <div class="font-weight-bold mb-1">{{ item.text }}</div>
+                      <div class="explainer">
+                        Has access to all administrative settings and account
+                        settings, including billing, and the ability to add or
+                        remove other users.
+                      </div>
+                    </v-card-text>
+                    <v-card-text
+                      class="pa-0 mb-4"
+                      v-else-if="item.value === 'admin'"
+                    >
+                      <div class="font-weight-bold mb-1">{{ item.text }}</div>
+                      <div class="explainer">
+                        Has access to all customers, administrative settings,
+                        and CMT fabric ordering. Does not have access to account
+                        settings.
+                      </div>
+                    </v-card-text>
+                    <v-card-text
+                      class="pa-0 mb-4"
+                      v-if="item.value == 'nonAdmin'"
+                    >
+                      <div class="font-weight-bold mb-1">{{ item.text }}</div>
+                      <div class="explainer">
+                        Has access to customers and orders with optional
+                        permissions to view only their own customers or prevent
+                        order submissions. Does not have access to
+                        administrative settings, CMT fabric ordering, or account
+                        settings.
+                      </div>
+                    </v-card-text>
+                  </template>
+                </v-radio>
               </div>
             </v-radio-group>
-
-            <!-- <v-card-text
-              v-if="accountTypePermission == 'owner'"
-              class="pa-0 explainer mb-5"
-            >
-              <v-icon size="19" class="mr-1" style="margin-top: -3px"
-                >mdi-information-outline</v-icon
-              >Owners can change the account types of all other users including
-              other owners, disable Admins and Sales reps, have access to
-              billing, and access to all settings.
-            </v-card-text> -->
-            <!-- <div class="text-right mt-n2"><a href="https://my.mtmpro.com/support-site#/109" target="_blank">Learn more about account types and permissions</a></div> -->
-          </v-col>
-          <!-- <v-col class="col-12 py-0" v-if="accountTypePermission == 'nonAdmin'">
-            Some info about sales reps
-            <v-radio-group dense>
-              <v-radio label="View all customers"></v-radio>
-              <v-radio label="View assigned customers only"></v-radio>
-            </v-radio-group>
-          </v-col> -->
-        </v-row>
+          </v-col></v-row
+        >
       </v-card-text>
-      <v-card-actions class="pt-9 pb-5">
+      <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
@@ -113,7 +112,7 @@
           :disabled="!canInviteUser || sending"
           @click="sendInvitation"
         >
-          <v-icon left>mdi-email-fast</v-icon>
+          <!-- <v-icon left>mdi-email-fast</v-icon> -->
           Send Invitation Email
         </v-btn>
         <v-btn text @click="cancel()"> Cancel </v-btn>
@@ -141,7 +140,7 @@ export default {
       accountType: [
         { text: "Owner", value: "owner" },
         { text: "Admin", value: "admin" },
-        { text: "Sales Rep", value: "nonAdmin" },
+        { text: "Associate", value: "nonAdmin" },
       ],
       locations: [],
       locationId: null,
@@ -216,4 +215,12 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.permission-label::v-deep {
+  display: flex;
+  align-items: start;
+  .v-input--selection-controls__input {
+    margin-top: 1px;
+  }
+}
+</style>

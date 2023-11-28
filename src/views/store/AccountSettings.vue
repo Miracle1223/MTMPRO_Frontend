@@ -19,24 +19,17 @@
               >Account Settings</v-card-text
             >
 
-            <v-tab href="#users">Team Members</v-tab>
-            <v-tab href="#multi_stores" v-if="isMultiStoreEnabled">
-              Store Locations
-            </v-tab>
-            <v-tab href="#account_options"> App Branding </v-tab>
+            <v-tab href="#users">Users</v-tab>
+            <v-tab href="#multi_stores">Locations</v-tab>
             <v-tab href="#billing"> Billing </v-tab>
+            <v-tab href="#account_options">Branding</v-tab>
           </v-card>
 
           <v-tabs-items :value="tab" class="pt-1">
             <v-tab-item value="users" class="mb-10" :transition="false">
               <Users ref="users"></Users>
             </v-tab-item>
-            <v-tab-item
-              value="multi_stores"
-              class="mb-10"
-              :transition="false"
-              v-if="isMultiStoreEnabled"
-            >
+            <v-tab-item value="multi_stores" class="mb-10" :transition="false">
               <multi-stores ref="multiStores"></multi-stores>
             </v-tab-item>
             <v-tab-item value="billing" class="mb-10" :transition="false">
@@ -88,7 +81,6 @@ export default {
   // }, 1000);
   // },
   computed: {
-    ...mapGetters(["isMultiStoreEnabled"]),
     tab: {
       set(tab) {
         // if (tab === "manufacturers" && this.$refs.manufacturer) {

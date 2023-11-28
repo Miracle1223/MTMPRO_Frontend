@@ -1,52 +1,86 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-2">Team Members</v-card-title>
-    <v-card-text>
-      Manage user accounts and client access
-      <!-- <a
-        href="https://my.mtmpro.com/support-site#/187"
-        target="_blank"
-        class="ml-2"
-        >Learn more</a
-      >
-      <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
-    </v-card-text>
     <v-card-text class="pt-0">
-      <div class="mt-3 mb-2 d-flex flex-row align-center">
-        <!-- <v-btn large class="mr-2" :disabled="remainUsers <= 0">
-          Disable me when 0 remaining.
-        </v-btn> -->
-        <v-icon class="mr-1">mdi-account-multiple</v-icon>
-        {{ permittedUsers }} seats available. {{ remainUsers }} remaining.
-      </div>
-      <v-btn
-        color="primary"
-        id="new-form"
-        :block="$vuetify.breakpoint.xs"
-        :disabled="!hasAvailableSeats"
-        elevation="0"
-        class="my-2"
-        @click="$refs.inviteUser.open()"
+      <v-card-text
+        style="min-height: 85px"
+        class="pop-background banner"
+        v-if="permittedUsers === 1"
       >
-        <v-icon left size="16" dark>mdi-account-plus</v-icon>Invite User
-      </v-btn>
+        <img src="/account_unlock2.webp" class="unlock-img" />
+        <div class="text-area d-flex align-center">
+          <div>
+            Upgrade your subscription to invite team members to join you on
+            MTMPRO. Track garments for each user user, and view order and
+            measurement histories. Set custom permissions with user restrictions
+            for accessing customers and submitting orders.
+          </div>
+          <div class="ml-4">
+            <v-btn outlined color="upgrade" to="account?tab=billing"
+              >Manage Billing</v-btn
+            >
+          </div>
+        </div>
+      </v-card-text>
+    </v-card-text>
+    <v-card-title class="pb-2">Users</v-card-title>
+    <v-card-text :class="permittedUsers === 1 || !remainUsers ? 'pb-2' : ''">
+      Your account is permitted {{ permittedUsers }}
+      {{ permittedUsers === 1 ? "user" : "users" }}.
+
+      <span v-if="permittedUsers > 1"
+        >&nbsp;<router-link class="underline" to="account?tab=billing"
+          >Update your subscription</router-link
+        >&nbsp;to change the number of permitted users.
+        <span v-if="remainUsers >= 1">
+          &nbsp;Click 'Invite User' below to invite a team member to join your
+          account.</span
+        ></span
+      >
+    </v-card-text>
+    <v-card-text class="pt-3">
+      <div class="d-flex align-center mb-5">
+        <v-btn
+          id="new-form"
+          :block="$vuetify.breakpoint.xs"
+          :disabled="!hasAvailableSeats"
+          elevation="1"
+          @click="$refs.inviteUser.open()"
+        >
+          <v-icon left size="16" dark class="mr-2"
+            >mdi-email-plus-outline</v-icon
+          >Invite User
+        </v-btn>
+        <div v-if="remainUsers > 1" class="grey--text ml-3 font-italic">
+          There are {{ remainUsers }} available seats remaining.
+        </div>
+      </div>
+
       <v-data-table
         :headers="headers"
         :items="users"
         :items-per-page="-1"
         :sort-by="['type', 'name']"
         :sort-desc="[false, false]"
-        no-data-text="No users found"
+        no-data-text="No users"
         :mobile-breakpoint="200"
         hide-default-footer
       >
         <template v-slot:[`item.avatar`]="{ item }">
-          <v-avatar size="30px" v-if="item.avatar">
+          <v-avatar size="32" v-if="item.avatar">
             <img alt="Avatar" :src="item.avatar" class="img-optimize" />
           </v-avatar>
           <v-avatar color="purple lighten-5" size="30" v-else>
             {{ item.noAvatar }}
           </v-avatar>
+        </template>
+        <template v-slot:[`item.userName`]="{ item }">
+          <div class="py-2">
+            <div>{{ item.name }}</div>
+            <div class="grey--text">{{ item.email }}</div>
+          </div>
+        </template>
+        <template v-slot:[`item.typeChip`]="{ item }">
+          <v-chip small label color="grey lighten-4">{{ item.type }}</v-chip>
         </template>
         <template v-slot:[`item.access`]="{ item }">
           <span v-if="item.isActive && item.type === 'Associate'"
@@ -56,19 +90,19 @@
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-btn small elevation="1" @click="$refs.userModal.open(item)">
-            <v-icon size="13" left>mdi-cog</v-icon>
+            <v-icon left size="13">mdi-cog</v-icon>
             Manage
           </v-btn>
         </template>
       </v-data-table>
     </v-card-text>
-    <v-card-title class="headline pb-2">Pending Invitations</v-card-title>
+    <v-card-title>Pending Invitations</v-card-title>
     <v-card-text class="pt-0">
       <v-data-table
         :headers="headers1"
         :items="invitations"
         :items-per-page="-1"
-        no-data-text="No invitations found"
+        no-data-text="No pending invitations"
         :mobile-breakpoint="200"
         hide-default-footer
       >
@@ -112,8 +146,8 @@ export default {
     return {
       headers: [
         { value: "avatar", align: "left", sortable: false, width: "30px" },
-        { text: "Name", value: "name" },
-        { text: "Account Type", value: "type" },
+        { text: "Name", value: "userName" },
+        { text: "Account Type", value: "typeChip" },
         { text: "Client Access", value: "access", sortable: false },
         { value: "action", align: "right", sortable: false },
       ],
@@ -145,6 +179,7 @@ export default {
           let obj = {};
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["email"] = el.email;
           obj["id"] = el.user_id;
           obj["avatar"] = el.picture;
           obj["noAvatar"] = el.user_metadata.firstName
@@ -161,7 +196,7 @@ export default {
             el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreOwner"
           ) {
-            obj.type = "Account Owner";
+            obj.type = "Owner";
           } else if (
             el.app_metadata.roles &&
             el.app_metadata.roles[0] === "mtmproStoreUser"
@@ -239,4 +274,18 @@ export default {
 };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.banner {
+  margin-top: 32px;
+  .text-area {
+    padding-left: 122px;
+  }
+}
+.unlock-img {
+  position: absolute;
+  z-index: 1;
+  height: 114px;
+  margin-top: -40px;
+  width: auto;
+}
+</style>

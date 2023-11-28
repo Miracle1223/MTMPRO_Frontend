@@ -1,108 +1,149 @@
 <template>
   <v-card flat>
-    <v-card-title class="headline pb-2">Store Locations</v-card-title>
-    <v-card-text>Add multiple locations and assign users.</v-card-text>
-    <v-card-text class="pt-3 pb-10">
-      <v-btn
-        @click="$refs.addStoreLocationModal.open()"
-        :block="$vuetify.breakpoint.xs"
-        elevation="1"
-        class="mb-5"
-      >
-        <v-icon left size="17" dark>mdi-plus</v-icon>Add Store
-      </v-btn>
-
-      <v-data-table
-        :headers="headers"
-        :items="locations"
-        :items-per-page="-1"
-        :sort-by="['Store Name']"
-        :sort-desc="[false]"
-        no-data-text="No stores found"
-        :mobile-breakpoint="200"
-        hide-default-footer
-      >
-        <template v-slot:[`item.action`]="{ item }">
+    <v-card-text>
+      <div class="mt-4">
+        <v-card-text
+          v-if="!isMultiStoreEnabled"
+          class="pop-background banner d-flex align-center"
+          style="min-height: 85px"
+        >
+          <div class="d-flex flex-column">
+            <div class="font-weight-bold upgrade--text">Multiple Locations</div>
+            <div>
+              Track and filter customers, garments, and shipments across
+              multiple locations.
+            </div>
+          </div>
           <v-btn
-            small
-            elevation="1"
-            class="mr-2"
-            @click="$refs.addStoreLocationModal.open(item)"
-          >
-            <v-icon size="14" left color="primary" style="margin-right: 2px"
-              >mdi-cursor-text</v-icon
-            >Rename
-          </v-btn>
-
-          <v-btn icon small color="error" @click="showDeleteModal(item)">
-            <v-icon size="15">mdi-trash-can-outline</v-icon>
-          </v-btn>
-        </template>
-      </v-data-table>
+            outlined
+            color="upgrade"
+            to="account?tab=billing"
+            class="ml-auto"
+            >Manage Billing</v-btn
+          ></v-card-text
+        >
+      </div>
     </v-card-text>
-    <v-divider class="ml-6"></v-divider>
-    <v-card-title class="pt-10 pb-2"
-      >Send Shipments to One Location</v-card-title
-    >
-    <v-card-text class="d-flex">
-      <v-col class="col-md-7 pl-0"
-        >Show a default location on all orders. This is can be changed in the
-        order if needed.</v-col
-      >
-      <v-col class="col-md-5">
-        <v-select
-          v-model="locationId"
+    <v-card flat :disabled="!isMultiStoreEnabled">
+      <v-card-title>Locations</v-card-title>
+      <v-card-text class="pt-3 pb-10">
+        <!-- <div>Add locations to track customers, garments, and shipments.</div> -->
+        <v-btn
+          @click="$refs.addStoreLocationModal.open()"
+          :block="$vuetify.breakpoint.xs"
+          elevation="1"
+          class="mb-5"
+        >
+          <v-icon left size="17" dark>mdi-plus</v-icon>Add Location
+        </v-btn>
+
+        <v-data-table
+          :headers="headers"
           :items="locations"
-          @change="handleChangePreloadedLocationId"
-          item-text="location"
-          item-value="id"
-          outlined
-          clearable
-        ></v-select>
-      </v-col>
-    </v-card-text>
-    <v-divider class="ml-6"></v-divider>
-    <v-card-title class="pt-10 pb-2">Assign Users</v-card-title>
-    <v-card-text
-      >Each users must be assigned to a specific store to track orders and
-      customers by store location.</v-card-text
-    >
-    <v-card-text class="pt-0">
-      <v-data-table
-        :headers="headers1"
-        :items="users"
-        :items-per-page="-1"
-        :sort-by="['type', 'name']"
-        :sort-desc="[false, false]"
-        no-data-text="No users found"
-        :mobile-breakpoint="200"
-        hide-default-footer
-      >
-        <template v-slot:[`item.avatar`]="{ item }">
-          <v-avatar size="30px" v-if="item.avatar">
-            <img alt="Avatar" :src="item.avatar" class="img-optimize" />
-          </v-avatar>
-          <v-avatar color="purple lighten-5" size="30" v-else>
-            {{ item.noAvatar }}
-          </v-avatar>
-        </template>
-        <template v-slot:[`item.userLocation`]="{ item }">
-          <template v-if="item.userLocation">
-            {{ item.userLocation.storeLocation.location }}
+          :items-per-page="-1"
+          :sort-by="['Store Name']"
+          :sort-desc="[false]"
+          no-data-text="No locations available. Click 'Add Location' to get started."
+          :mobile-breakpoint="200"
+          hide-default-footer
+        >
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn
+              small
+              elevation="1"
+              class="mr-2"
+              @click="$refs.addStoreLocationModal.open(item)"
+            >
+              <v-icon size="14" left color="primary" style="margin-right: 2px"
+                >mdi-cursor-text</v-icon
+              >Rename
+            </v-btn>
+
+            <v-btn icon small color="error" @click="showDeleteModal(item)">
+              <v-icon size="15">mdi-trash-can-outline</v-icon>
+            </v-btn>
           </template>
-        </template>
-        <template v-slot:[`item.action`]="{ item }">
-          <v-btn
-            small
-            elevation="1"
-            @click="$refs.assignStoreLocationModal.open(item)"
+        </v-data-table>
+      </v-card-text>
+
+      <v-divider class="ml-6"></v-divider>
+      <v-card-title class="pt-10 pb-2">Assign Users</v-card-title>
+      <v-card-text
+        >Assign a location to each user. The assigned location will
+        automatically be applied to new customers and orders created by the
+        user.</v-card-text
+      >
+      <v-card-text class="pt-0 pb-10">
+        <v-data-table
+          :headers="headers1"
+          :items="users"
+          :items-per-page="-1"
+          :sort-by="['type', 'name']"
+          :sort-desc="[false, false]"
+          no-data-text="No users found"
+          :mobile-breakpoint="200"
+          hide-default-footer
+        >
+          <template v-slot:[`item.avatar`]="{ item }">
+            <v-avatar size="30px" v-if="item.avatar">
+              <img alt="Avatar" :src="item.avatar" class="img-optimize" />
+            </v-avatar>
+            <v-avatar color="purple lighten-5" size="30" v-else>
+              {{ item.noAvatar }}
+            </v-avatar>
+          </template>
+          <template v-slot:[`item.userLocation`]="{ item }">
+            <template v-if="item.userLocation">
+              {{ item.userLocation.storeLocation.location }}
+            </template>
+          </template>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-btn
+              small
+              elevation="1"
+              @click="$refs.assignStoreLocationModal.open(item)"
+            >
+              <v-icon size="15" class="mr-2">mdi-account-arrow-right</v-icon>
+              Assign
+            </v-btn>
+          </template>
+        </v-data-table>
+      </v-card-text>
+      <v-divider class="ml-6"></v-divider>
+      <v-row class="pb-7">
+        <v-col class="col-md-5">
+          <v-card-title class="pt-10 pb-2"
+            >Default Shipping Location</v-card-title
           >
-            <v-icon size="15" class="mr-2">mdi-account-arrow-right</v-icon>
-            Assign
-          </v-btn>
-        </template>
-      </v-data-table>
-    </v-card-text>
+          <v-card-text>
+            <p>
+              Set a default "Ship To" location on all new orders. Users can
+              still change the "Ship To" location on the order if needed.
+            </p>
+            <p>
+              If left empty, the default "Ship To" location will be the location
+              assigned to the user that creates the order.
+            </p></v-card-text
+          >
+        </v-col>
+        <v-col class="col-md-7">
+          <v-card-text class="pt-12">
+            <v-select
+              v-model="locationId"
+              :items="locations"
+              @change="handleChangePreloadedLocationId"
+              item-text="location"
+              item-value="id"
+              outlined
+              clearable
+              style="max-width: 250px"
+              placeholder="Set Default"
+            ></v-select>
+          </v-card-text>
+        </v-col>
+      </v-row>
+    </v-card>
+
     <add-store-location-modal
       ref="addStoreLocationModal"
       @updated="getStoreLocations"
@@ -136,14 +177,14 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Store Name", value: "location" },
+        { text: "Location Name", value: "location" },
         { value: "action", align: "right", sortable: false },
       ],
       headers1: [
         { value: "avatar", align: "left", sortable: false, width: "30px" },
         { text: "Name", value: "name" },
         { text: "Account Type", value: "type" },
-        { text: "Assigned Store", value: "userLocation" },
+        { text: "Assigned Location", value: "userLocation" },
         { value: "action", align: "right", sortable: false },
       ],
       locations: [],
@@ -311,7 +352,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isMultiStoreEnabled"]),
   },
 };
 </script>

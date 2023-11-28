@@ -570,7 +570,6 @@ export default {
   margin: 0 2px -3px 2px;
 }
 .pop-background::v-deep {
-  content: "";
   // background-color: #f4fbfb !important;
   background: url("/public/upgrade_bg2.jpg");
   background-size: cover;
