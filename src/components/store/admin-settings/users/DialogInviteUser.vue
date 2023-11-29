@@ -218,7 +218,7 @@ export default {
 <style scoped lang="scss">
 .permission-label::v-deep {
   display: flex;
-  align-items: start;
+  align-items: flex-start;
   .v-input--selection-controls__input {
     margin-top: 1px;
   }
