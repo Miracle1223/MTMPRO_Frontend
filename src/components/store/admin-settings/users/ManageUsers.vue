@@ -102,6 +102,9 @@
         :mobile-breakpoint="200"
         hide-default-footer
       >
+        <template v-slot:[`item.inviteName`]="{ item }">
+          {{ item.firstName }} {{ item.lastName }}
+        </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-btn
             small
@@ -111,9 +114,6 @@
               $refs.confirmModal.open();
             "
           >
-            <template v-slot:[`item.inviteName`]="{ item }">
-              {{ item.firstName }} {{ item.lastName }}
-            </template>
             <!-- <v-icon size="13" left>mdi-cog</v-icon> -->
             Cancel Invite
           </v-btn>
