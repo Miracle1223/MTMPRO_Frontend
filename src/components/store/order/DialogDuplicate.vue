@@ -3,19 +3,42 @@
     <v-card>
       <v-card-title>Clone Garment</v-card-title>
       <v-card-text class="pt-0">
-        <v-radio-group
-          v-model="isDifferentFabric"
-          dense
-          hide-details
-          class="mt-0 ml-n1"
-        >
-          <v-radio
-            tabindex="1"
-            label="Different Fabric"
-            :value="true"
-          ></v-radio>
-          <v-radio tabindex="2" label="Same Fabric" :value="false"></v-radio>
-        </v-radio-group>
+        <v-row no-gutters>
+          <v-col v-if="garment.form.compositeGarmentType" cols="12" sm="6">
+            <v-radio-group
+              v-model="garmentTypeId"
+              dense
+              hide-details
+              class="mt-0 ml-n1"
+            >
+              <v-radio
+                v-for="garmentType in garmentTypes"
+                :key="garmentType.gId"
+                :label="garmentType.name"
+                :value="garmentType.gId"
+              ></v-radio>
+            </v-radio-group>
+          </v-col>
+          <v-col cols="12" sm="6">
+            <v-radio-group
+              v-model="isDifferentFabric"
+              dense
+              hide-details
+              class="mt-0 ml-n1"
+            >
+              <v-radio
+                tabindex="1"
+                label="Different Fabric"
+                :value="true"
+              ></v-radio>
+              <v-radio
+                tabindex="2"
+                label="Same Fabric"
+                :value="false"
+              ></v-radio>
+            </v-radio-group>
+          </v-col>
+        </v-row>
       </v-card-text>
       <v-card-text class="mt-2 py-0">
         <div>Quantity</div>
@@ -67,12 +90,20 @@
 
 <script>
 export default {
+  props: {
+    garment: {
+      type: Object,
+      default: () => {},
+    },
+  },
   data() {
     return {
       selectedItems: 1,
       isOpen: false,
       infoForDuplicate: null,
       isDifferentFabric: true,
+      garmentTypeId: null,
+      garmentTypes: [],
     };
   },
   computed: {
@@ -88,6 +119,26 @@ export default {
     open(data) {
       this.isOpen = true;
       this.infoForDuplicate = data;
+      this.garmentTypes = [];
+      if (this.garment.form.compositeGarmentType) {
+        this.garmentTypeId = 1;
+        this.garmentTypes.push({
+          gId: 1,
+          garmentTypeId: this.garment.form.compositeGarmentType.id,
+          name: this.garment.form.compositeGarmentType.name,
+          value: true,
+        });
+        this.garment.form.compositeGarmentType.garmentTypeData.forEach(
+          (gt, index) => {
+            this.garmentTypes.push({
+              gId: index + 2,
+              garmentTypeId: gt.id,
+              name: gt.name,
+              value: false,
+            });
+          }
+        );
+      }
     },
     close() {
       this.infoForDuplicate = null;
@@ -100,6 +151,10 @@ export default {
         noOfItems: this.selectedItems,
         isDifferentFabric: this.isDifferentFabric,
       };
+      if (this.garment.form.compositeGarmentType && this.garmentTypeId !== 1) {
+        payload.garmentTypeId =
+          this.garmentTypes[this.garmentTypeId - 1].garmentTypeId;
+      }
       this.$emit("duplicateGarments", payload);
       this.close();
     },
