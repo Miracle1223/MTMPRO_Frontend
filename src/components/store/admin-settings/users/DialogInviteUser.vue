@@ -4,14 +4,11 @@
       <v-card-title>Invite User</v-card-title>
       <v-card-text>
         <v-row>
-          <!-- <v-col class="col-12">
-              Add a user to your MTMPRO account
-              </v-col> -->
           <v-col class="col-12 col-md-6 py-0">
             <form autocomplete="off">
               <v-text-field
                 label="First Name"
-                dense
+                hide-details
                 v-model="userFirstName"
               ></v-text-field>
             </form>
@@ -19,15 +16,16 @@
           <v-col class="col-12 col-md-6 py-0">
             <v-text-field
               label="Last Name"
-              dense
+              hide-details
               v-model="userLastName"
             ></v-text-field>
           </v-col>
           <v-col class="col-12 py-0">
             <v-text-field
               label="Email Address"
-              dense
               v-model="userEmail"
+              class="mb-4"
+              hide-details
             ></v-text-field>
           </v-col>
           <v-col v-if="isMultiStoreEnabled" class="col-12 py-0 mb-4">
