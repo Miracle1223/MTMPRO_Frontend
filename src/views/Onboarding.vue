@@ -16,7 +16,7 @@
             Create Account
           </v-card-text>
           <v-card-text class="text-h6">
-            You are invited with {{ storeName }}.
+            You have been invited to join {{ storeName }}!
           </v-card-text>
           <v-card-text>
             <v-form autoComplete="nope" ref="form" v-model="valid">
@@ -237,8 +237,6 @@ export default {
   data() {
     return {
       rules: formInputRules,
-      seconds: 15, // number of seconds before the window closes
-      intervalId: null, // the ID of the setInterval timer
       storeName: "",
       replyTo: "email@address.com",
       aliasId: "1234",
@@ -277,13 +275,6 @@ export default {
   mounted() {
     this.getOnboardingData();
     // this.confirmEmail();
-    // this.intervalId = setInterval(() => {
-    //   this.seconds--;
-    //   if (this.seconds === 0) {
-    //     clearInterval(this.intervalId); // clear the timer
-    //     window.close(); // close the current window
-    //   }
-    // }, 1000); // update the timer every second
   },
   methods: {
     ...mapActions({
