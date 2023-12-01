@@ -1,23 +1,24 @@
 <template>
-  <v-container class="grey darken-4">
-    <v-row>
-      <v-col class="mt-10 d-flex justify-center">
-        <v-card
-          v-if="!expired"
-          max-width="620"
-          class="pt-7 pb-6 mb-10 text-center"
-          elevation="12"
-        >
-          <!-- <v-icon size="76" color="success">mdi-check-circle-outline</v-icon> -->
-          <v-card-text
-            class="text-center pb-1 pt-2 font-weight-bold"
-            style="font-size: 1.5rem !important; line-height: 2rem"
-          >
-            Create Account
+  <v-container style="width: 100%; height: 100vh" class="pa-0">
+    <v-row style="width: 100%; height: 100%" class="ma-0">
+      <v-col
+        v-if="$vuetify.breakpoint.mdAndUp"
+        cols="12"
+        md="6"
+        style="
+          background: url(https://www.shutterstock.com/shutterstock/photos/1959789946/display_1500/stock-photo-close-up-of-custom-made-high-quality-tailored-suit-by-designer-on-tailor-mannequin-in-luxury-1959789946.jpg);
+          background-size: cover;
+          background-position: center center;
+        "
+      ></v-col>
+      <v-col cols="12" md="6" class="d-flex align-center">
+        <v-card v-if="!expired" max-width="400" flat style="margin: 0 auto">
+          <v-card-text class="text-center pb-2 grey--text">
+            {{ storeName }}
           </v-card-text>
-          <v-card-text class="text-h6">
-            You have been invited to join {{ storeName }}!
-          </v-card-text>
+          <v-card-title class="pt-0 pb-8 d-flex justify-center">
+            Create Your Account
+          </v-card-title>
           <v-card-text>
             <v-form autoComplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
@@ -25,7 +26,13 @@
                   class="d-flex flex-column justify-center align-center w-100 pb-4"
                 >
                   <v-hover v-slot:default="{ hover }">
-                    <v-avatar size="120" class="elevation-5">
+                    <v-avatar size="120" class="elevation-0">
+                      <v-icon
+                        v-if="!uploadedImg"
+                        color="grey lighten-2"
+                        size="172"
+                        >mdi-account-circle</v-icon
+                      >
                       <v-card
                         height="100%"
                         width="100%"
@@ -50,16 +57,17 @@
                         accept="image/x-png,image/jpeg"
                         style="display: none"
                       />
-                      <img :src="uploadedImg" />
+                      <img v-if="uploadedImg" :src="uploadedImg" />
+                      <!-- <img v-else-if="!uploadedImg" src="/user_icon.webp" /> -->
                     </v-avatar>
                   </v-hover>
                   <div v-if="!uploadedImg" class="mt-2 mb-4">
                     <v-btn
                       text
-                      class="primary--text"
+                      class="primary--text text--darken-2"
                       @click="$refs.file.click()"
                       ><v-icon left>mdi-tray-arrow-up</v-icon>Upload Profile
-                      Photo</v-btn
+                      Photo*</v-btn
                     >
                   </div>
                 </div>
@@ -69,10 +77,8 @@
                     hide-details
                     autoComplete="nope"
                     autoCorrect="off"
-                    dense
                     v-model="firstName"
                     label="First Name*"
-                    :rules="[rules.required]"
                     class="mb-4"
                     tabindex="1"
                   ></v-text-field>
@@ -81,17 +87,15 @@
                   <v-text-field
                     hide-details
                     class="mb-4"
-                    dense
                     autoComplete="nope"
                     autoCorrect="off"
                     v-model="lastName"
                     label="Last Name*"
-                    :rules="[rules.required]"
-                    tabindex="3"
+                    tabindex="2"
                   ></v-text-field>
                 </v-col>
 
-                <v-col class="py-0" cols="12" sm="12" md="12">
+                <!-- <v-col class="py-0" cols="12" sm="12" md="12">
                   <v-text-field
                     hide-details
                     class="mb-4"
@@ -104,91 +108,44 @@
                     :rules="[rules.required, rules.email]"
                     tabindex="3"
                   ></v-text-field>
-                </v-col>
+                </v-col> -->
 
-                <v-col class="col-md-6 py-0">
+                <v-col class="col-md-12 py-0">
                   <!--New Password-->
                   <!-- :rules="[rules.required, rules.minpwd]" -->
                   <v-text-field
-                    outlined
                     @input="checkPassword"
                     data-private
-                    tabindex="6"
+                    tabindex="3"
                     v-model="password"
                     :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
                     :type="show1 ? 'text' : 'password'"
-                    label="New Password"
-                    counter
+                    label="Create Password*"
                     @click:append="show1 = !show1"
+                    hint="Must be at least 6 characters"
+                    class="mt-0"
                   ></v-text-field>
-                  <div
-                    class="d-flex flex-column align-start mt-n2 mb-5 password-checker"
-                  >
-                    <div>
-                      <v-icon
-                        class="mr-1"
-                        :color="
-                          contains_lowercase ? 'success' : 'grey lighten-2'
-                        "
-                        >mdi-check-circle</v-icon
-                      >
-                      1 Lowercase Letter
-                    </div>
-                    <div>
-                      <v-icon
-                        class="mr-1"
-                        :color="
-                          contains_uppercase ? 'success' : 'grey lighten-2'
-                        "
-                        >mdi-check-circle</v-icon
-                      >
-                      1 Uppercase Letter
-                    </div>
-                    <div>
-                      <v-icon
-                        class="mr-1"
-                        :color="contains_number ? 'success' : 'grey lighten-2'"
-                        >mdi-check-circle</v-icon
-                      >
-                      1 Number
-                    </div>
-                    <div>
-                      <v-icon
-                        class="mr-1"
-                        :color="
-                          contains_eight_characters
-                            ? 'success'
-                            : 'grey lighten-2'
-                        "
-                      >
-                        mdi-check-circle
-                      </v-icon>
-                      8 Characters
-                    </div>
-                  </div>
-                </v-col>
-                <v-col class="col-md-6 pt-0">
+
                   <v-text-field
-                    outlined
-                    tabindex="7"
+                    tabindex="4"
                     v-model="confirmPassword"
                     :append-icon="show2 ? 'mdi-eye' : 'mdi-eye-off'"
                     :type="show2 ? 'text' : 'password'"
-                    :rules="[rules.required, confirmPwd]"
-                    label="Retype New Password"
-                    hint="At least 6 characters"
+                    label="Confirm Password*"
                     @click:append="show2 = !show2"
-                  ></v-text-field
-                ></v-col>
+                    class="mt-0"
+                  ></v-text-field>
+                </v-col>
               </v-row>
             </v-form>
             <v-btn
-              depressed
               :loading="creating"
-              :disable="creating"
+              :disable="creating || !fieldsComplete"
               @click="createAccount()"
-              tabindex="4"
-              class="primary--text mt-5"
+              tabindex="5"
+              class="mt-12 elevation-half"
+              color="primary"
+              block
             >
               Create Account
             </v-btn>
@@ -196,15 +153,12 @@
         </v-card>
         <v-card
           v-else
-          max-width="620"
-          class="pt-7 pb-6 mb-10 text-center"
+          width="500"
+          class="py-12 mb-10 text-center"
           elevation="12"
         >
-          <v-card-text
-            class="text-center pb-1 pt-2 font-weight-bold"
-            style="font-size: 1.5rem !important; line-height: 2rem"
-          >
-            Invitation is no longer available.
+          <v-card-text class="text-center">
+            This invitation is no longer available.
           </v-card-text>
         </v-card>
       </v-col>
@@ -267,6 +221,15 @@ export default {
     };
   },
   computed: {
+    fieldsComplete() {
+      return (
+        this.firstName &&
+        this.lastName &&
+        this.checkPassword &&
+        this.confirmPassword &&
+        this.uploadedImg
+      );
+    },
     confirmPwd() {
       return () =>
         this.password === this.confirmPassword || "Passwords do not match";
@@ -389,21 +352,13 @@ export default {
       const pw = this.password;
       this.password_length = pw.length;
 
-      if (this.password_length >= 8) {
-        this.contains_eight_characters = true;
+      if (this.password_length >= 6) {
+        this.contains_six_characters = true;
       } else {
-        this.contains_eight_characters = false;
+        this.contains_six_characters = false;
       }
 
-      this.contains_number = /\d/.test(pw);
-      this.contains_uppercase = /[A-Z]/.test(pw);
-      this.contains_lowercase = /[a-z]/.test(pw);
-
-      if (
-        this.contains_eight_characters === true &&
-        this.contains_uppercase === true &&
-        this.contains_number === true
-      ) {
+      if (this.contains_six_characters === true) {
         this.valid_password = true;
       } else {
         this.valid_password = false;
