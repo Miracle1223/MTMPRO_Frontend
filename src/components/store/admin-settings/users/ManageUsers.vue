@@ -46,8 +46,11 @@
             >mdi-email-plus-outline</v-icon
           >Invite User
         </v-btn>
-        <div v-if="remainUsers > 1" class="grey--text ml-3 font-italic">
-          There are {{ remainUsers }} available seats remaining.
+        <div class="grey--text ml-3 font-italic">
+          There {{ remainUsers === 1 && hasAvailableSeats ? "is" : "are" }}
+          {{ !hasAvailableSeats ? "no" : remainUsers }} available
+          {{ remainUsers === 1 && hasAvailableSeats ? "seat" : "seats" }}
+          remaining
         </div>
       </div>
 

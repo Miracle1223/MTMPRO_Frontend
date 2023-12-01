@@ -1,6 +1,6 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="325">
-    <v-card>
+  <v-dialog v-model="isOpen" persistent max-width="400">
+    <v-card class="pa-1">
       <v-card-title>Clone Garment</v-card-title>
       <v-card-text class="pt-0">
         <v-row no-gutters>
@@ -41,7 +41,7 @@
         </v-row>
       </v-card-text>
       <v-card-text class="mt-2 py-0">
-        <div>Quantity</div>
+        <div class="mb-1">Quantity</div>
         <div class="d-flex align-center justify-center border py-3">
           <v-btn
             icon
