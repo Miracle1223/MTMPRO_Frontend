@@ -74,8 +74,8 @@ export const globalRoutes = [
     ]),
   },
   {
-    path: "/yardage-fabrics",
-    name: "yardage-fabrics",
+    path: "/dashboard",
+    name: "dashboard",
     component: () => import("@/views/global/YardageFabrics.vue"),
     beforeEnter: multiguard([
       authGuard,
