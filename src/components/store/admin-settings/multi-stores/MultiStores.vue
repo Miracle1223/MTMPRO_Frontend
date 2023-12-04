@@ -116,11 +116,11 @@
           >
           <v-card-text>
             <p>
-              Set a default "Ship To" location on all new orders. Users can
-              still change the "Ship To" location on the order if needed.
+              Set a default 'Ship To' location on all new orders. Users can
+              still change the 'Ship To' location on the order if needed.
             </p>
             <p>
-              If left empty, the default "Ship To" location will be the location
+              If left empty, the default 'Ship To' location will be the location
               assigned to the user that creates the order.
             </p></v-card-text
           >

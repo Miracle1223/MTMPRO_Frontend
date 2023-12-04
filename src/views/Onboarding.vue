@@ -95,21 +95,6 @@
                   ></v-text-field>
                 </v-col>
 
-                <!-- <v-col class="py-0" cols="12" sm="12" md="12">
-                  <v-text-field
-                    hide-details
-                    class="mb-4"
-                    dense
-                    autoComplete="nope"
-                    autoCorrect="off"
-                    v-model="email"
-                    disabled
-                    label="Email*"
-                    :rules="[rules.required, rules.email]"
-                    tabindex="3"
-                  ></v-text-field>
-                </v-col> -->
-
                 <v-col class="col-md-12 py-0">
                   <!--New Password-->
                   <!-- :rules="[rules.required, rules.minpwd]" -->
@@ -151,12 +136,7 @@
             </v-btn>
           </v-card-text>
         </v-card>
-        <v-card
-          v-else
-          width="500"
-          class="py-12 mb-10 text-center"
-          elevation="12"
-        >
+        <v-card v-else flat class="text-center" style="margin: 0 auto">
           <v-card-text class="text-center">
             This invitation is no longer available.
           </v-card-text>
