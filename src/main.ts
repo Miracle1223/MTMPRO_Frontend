@@ -15,6 +15,7 @@ import "@voerro/vue-tagsinput/dist/style.css";
 import VueHtmlToPaper from "vue-html-to-paper";
 import "./scss/style.scss";
 import jwtDecode from "jwt-decode";
+import VueApexCharts from "vue-apexcharts";
 
 Vue.use(VueHtmlToPaper);
 Vue.component("tags-input", VoerroTagsInput);
@@ -66,7 +67,8 @@ Vue.use(Auth0Plugin, {
     return router.push(window.location.pathname);
   },
 });
-
+Vue.use(VueApexCharts);
+Vue.component("apexchart", VueApexCharts);
 Vue.config.productionTip = false;
 new Vue({
   router,

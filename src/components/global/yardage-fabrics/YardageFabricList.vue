@@ -2,13 +2,13 @@
   <v-card flat>
     <v-card-title class="headline">
       <v-row>
-        <v-col>Yardage Fabrics</v-col>
+        <v-col>Dashboard</v-col>
       </v-row>
     </v-card-title>
     <v-card-text>
       <v-row class="mt-3">
         <!-- CMT -->
-        <v-col class="col-sm-12 col-md-6">
+        <!-- <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="4" sm="4">
@@ -104,9 +104,9 @@
               </v-data-table>
             </v-card-text>
           </v-card>
-        </v-col>
+        </v-col> -->
         <!-- Mfr -->
-        <v-col class="col-sm-12 col-md-6">
+        <!-- <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="8" sm="8">
@@ -158,6 +158,149 @@
               </v-data-table>
             </v-card-text>
           </v-card>
+        </v-col> -->
+        <!-- CMT fabric chart -->
+        <v-col class="col-sm-12 col-md-6">
+          <v-card outlined>
+            <v-row no-gutters>
+              <v-col md="4" sm="4">
+                <v-card-title
+                  >CMT Fabric
+                  <v-tooltip top max-width="200">
+                    <template v-slot:activator="{ on }">
+                      <v-icon
+                        size="15"
+                        color="grey"
+                        class="ml-2"
+                        style="margin-top: 3px"
+                        v-on="on"
+                        >mdi-information-outline</v-icon
+                      >
+                    </template>
+                    <span>CMT Fabric</span>
+                  </v-tooltip>
+                </v-card-title>
+              </v-col>
+              <v-col md="8" sm="8" class="d-flex justify-center align-center">
+                <div v-if="condition1 !== 'custom'" style="width: 50%"></div>
+                <v-select
+                  solo
+                  flat
+                  dense
+                  v-model="condition1"
+                  item-text="text"
+                  item-value="value"
+                  :items="conditions1"
+                  @change="handleChangeCondition1"
+                  class="pad-selector pr-3 pl-6"
+                  hide-details
+                ></v-select>
+                <v-menu
+                  v-if="condition1 === 'custom'"
+                  ref="menu"
+                  v-model="showMenu"
+                  :close-on-content-click="false"
+                  :return-value.sync="dates"
+                  transition="slide-y-transition"
+                >
+                  <template v-slot:activator="{ on }">
+                    <v-text-field
+                      class="pad-selector pr-3"
+                      clearable
+                      dense
+                      v-model="dateRangeText"
+                      label="Date Range"
+                      readonly
+                      hide-details
+                      @click:clear="clearInput()"
+                      v-on="on"
+                      append-icon="mdi-menu-down"
+                    >
+                    </v-text-field>
+                  </template>
+                  <v-date-picker range color="accent" v-model="dates" no-title>
+                    <v-card-actions class="text-right">
+                      <v-btn
+                        depressed
+                        small
+                        color="primary"
+                        @click="getDateRange(dates)"
+                        >OK</v-btn
+                      >
+                      <v-btn
+                        text
+                        color="primary"
+                        @click="cancelDateRange()"
+                        small
+                      >
+                        Cancel
+                      </v-btn>
+                    </v-card-actions>
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+            </v-row>
+            <v-row no-gutters>
+              <v-col md="12" sm="12">
+                <apexchart
+                  ref="chart"
+                  type="bar"
+                  :options="options"
+                  :series="series"
+                  :height="800"
+                ></apexchart>
+              </v-col>
+            </v-row>
+          </v-card>
+        </v-col>
+        <!-- Mfr ordered fabric chart -->
+        <v-col class="col-sm-12 col-md-6">
+          <v-card outlined>
+            <v-row no-gutters>
+              <v-col md="8" sm="8">
+                <v-card-title
+                  >Mfr Order fabric
+                  <v-tooltip top max-width="200">
+                    <template v-slot:activator="{ on }">
+                      <v-icon
+                        size="15"
+                        color="grey"
+                        class="ml-2"
+                        style="margin-top: 3px"
+                        v-on="on"
+                        >mdi-information-outline</v-icon
+                      >
+                    </template>
+                    <span>Mfr Order Fabric</span>
+                  </v-tooltip>
+                </v-card-title>
+              </v-col>
+              <v-col md="4" sm="4">
+                <v-select
+                  solo
+                  flat
+                  dense
+                  v-model="condition2"
+                  item-text="text"
+                  item-value="value"
+                  :items="conditions2"
+                  @change="handleChangeCondition2"
+                  class="pad-selector pr-3 pl-6"
+                  hide-details
+                ></v-select>
+              </v-col>
+            </v-row>
+            <v-row no-gutters>
+              <v-col md="12" sm="12">
+                <apexchart
+                  ref="chart1"
+                  type="bar"
+                  :options="options1"
+                  :series="series1"
+                ></apexchart>
+              </v-col>
+            </v-row>
+          </v-card>
         </v-col>
       </v-row>
     </v-card-text>
@@ -190,6 +333,8 @@ export default {
       condition2: "last",
       cmtFabricOrders: [],
       mfrFabricOrders: [],
+      cmtFabricOrdersForChart: [],
+      mfrFabricOrdersForChart: [],
       dates: [],
       showMenu: false,
       dateRangeText: "",
@@ -204,11 +349,113 @@ export default {
         { text: "Last month", value: "lastm" },
         { text: "This month", value: "thism" },
       ],
+      series: [],
+      options: {
+        chart: {
+          type: "bar",
+          // height: 800,
+          stacked: true,
+        },
+        plotOptions: {
+          bar: {
+            horizontal: true,
+            dataLabels: {
+              total: {
+                enabled: true,
+                offsetX: 0,
+                style: {
+                  fontSize: "13px",
+                  fontWeight: 900,
+                },
+              },
+            },
+          },
+        },
+        stroke: {
+          width: 1,
+          colors: ["#fff"],
+        },
+        xaxis: {
+          categories: [],
+        },
+        yaxis: {
+          title: {
+            text: undefined,
+          },
+        },
+        tooltip: {
+          // y: {
+          //   formatter: function (val) {
+          //     return val + "K";
+          //   },
+          // },
+        },
+        fill: {
+          opacity: 1,
+        },
+        legend: {
+          position: "top",
+          horizontalAlign: "left",
+          offsetX: 40,
+        },
+      },
+      series1: [],
+      options1: {
+        chart: {
+          type: "bar",
+          // height: 800,
+          stacked: true,
+        },
+        plotOptions: {
+          bar: {
+            horizontal: true,
+            dataLabels: {
+              total: {
+                enabled: true,
+                offsetX: 0,
+                style: {
+                  fontSize: "13px",
+                  fontWeight: 900,
+                },
+              },
+            },
+          },
+        },
+        stroke: {
+          width: 1,
+          colors: ["#fff"],
+        },
+        xaxis: {
+          categories: [],
+        },
+        yaxis: {
+          title: {
+            text: undefined,
+          },
+        },
+        tooltip: {
+          // y: {
+          //   formatter: function (val) {
+          //     return val + "K";
+          //   },
+          // },
+        },
+        fill: {
+          opacity: 1,
+        },
+        legend: {
+          position: "top",
+          horizontalAlign: "left",
+          offsetX: 40,
+        },
+      },
     };
   },
-  created() {
-    this.getCMTFabricInfo();
-    this.getMfrOrderedFabricInfo();
+  mounted() {
+    // this.getCMTFabricInfo();
+    this.getCMTFabricInfoForChart();
+    // this.getMfrOrderedFabricInfo();
+    this.getMfrOrderedFabricInfoForChart();
   },
   methods: {
     async getData() {
@@ -259,11 +506,11 @@ export default {
     },
     handleChangeCondition1() {
       if (this.condition1 !== "custom") {
-        this.getCMTFabricInfo();
+        this.getCMTFabricInfoForChart();
       }
     },
     handleChangeCondition2() {
-      this.getMfrOrderedFabricInfo();
+      this.getMfrOrderedFabricInfoForChart();
     },
     async getCMTFabricInfo() {
       const vm = this;
@@ -289,6 +536,57 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async getCMTFabricInfoForChart() {
+      const vm = this;
+      try {
+        if (vm.condition1 === "custom") {
+          const from = vm.dates[0] ? vm.dates[0] : "";
+          const to = vm.dates[1] ? vm.dates[1] : "";
+          const resp = await vm.$http.get(
+            `/fabric-sources/total/cmt/chart?condition=${vm.condition1}&from=${from}&to=${to}`
+          );
+          vm.cmtFabricOrdersForChart = resp.data;
+        } else {
+          const resp = await vm.$http.get(
+            `/fabric-sources/total/cmt/chart?condition=${vm.condition1}`
+          );
+          vm.cmtFabricOrdersForChart = resp.data;
+        }
+        let storeIds = [],
+          storeMap = {};
+        vm.cmtFabricOrdersForChart.forEach((el) => {
+          el.list.forEach((data) => {
+            storeIds.push(data.storeId);
+            storeMap[data.storeId] = data.storeName;
+          });
+        });
+        storeIds = [...new Set(storeIds)];
+        vm.options.xaxis.categories = vm.cmtFabricOrdersForChart.map(
+          (el) => el.fabricSourceName
+        );
+        vm.series = storeIds.map((storeId) => {
+          const row = {
+            name: storeMap[storeId],
+            data: [],
+          };
+          const arr = vm.cmtFabricOrdersForChart.map((data) => {
+            const quantity = data.list
+              .filter((el) => el.storeId === storeId)
+              .reduce((sum, el) => sum + el.quantity, 0);
+            return quantity.toFixed(0);
+          });
+          row.data = arr;
+          return row;
+        });
+        vm.$refs.chart.refresh();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async getMfrOrderedFabricInfo() {
       const vm = this;
       try {
@@ -296,6 +594,48 @@ export default {
           `/fabric-sources/total/ordered?condition=${vm.condition2}`
         );
         vm.mfrFabricOrders = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getMfrOrderedFabricInfoForChart() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/fabric-sources/total/ordered/chart?condition=${vm.condition2}`
+        );
+        vm.mfrFabricOrdersForChart = resp.data;
+        let storeIds = [],
+          storeMap = {};
+        vm.mfrFabricOrdersForChart.forEach((el) => {
+          el.list.forEach((data) => {
+            storeIds.push(data.storeId);
+            storeMap[data.storeId] = data.storeName;
+          });
+        });
+        storeIds = [...new Set(storeIds)];
+        vm.options1.xaxis.categories = vm.mfrFabricOrdersForChart.map(
+          (el) => el.fabricSourceName
+        );
+        vm.series1 = storeIds.map((storeId) => {
+          const row = {
+            name: storeMap[storeId],
+            data: [],
+          };
+          const arr = vm.mfrFabricOrdersForChart.map((data) => {
+            const quantity = data.list
+              .filter((el) => el.storeId === storeId)
+              .reduce((sum, el) => sum + el.quantity, 0);
+            return quantity.toFixed(0);
+          });
+          row.data = arr;
+          return row;
+        });
+        vm.$refs.chart1.refresh();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -324,7 +664,8 @@ export default {
       });
 
       this.dateRangeText = newValues.join(" - ");
-      this.getCMTFabricInfo();
+      // this.getCMTFabricInfo();
+      this.getCMTFabricInfoForChart();
     },
   },
 };
