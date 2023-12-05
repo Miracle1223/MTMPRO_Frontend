@@ -569,7 +569,9 @@ export default {
       );
     },
     filteredManufacturers() {
-      return this.manufacturers.filter((el) => el.option != 1);
+      return this.manufacturers.filter(
+        (el) => el.option != 1 && el.hasCMTFabrics
+      );
     },
   },
   watch: {
@@ -696,8 +698,10 @@ export default {
           const prefix = vm.prefixes.find((el) => el.manuId == manu.id);
           if (prefix) {
             manu.option = prefix.option;
+            manu.hasCMTFabrics = prefix.hasCMTFabrics;
           } else {
             manu.option = 0;
+            manu.hasCMTFabrics = true;
           }
         });
       } catch (error) {
@@ -786,6 +790,7 @@ export default {
     },
     // save Emails
     async saveEmails(item) {
+      item.emails = item.emails.filter((el) => el.email);
       const emails = [...item.emails];
       emails.unshift({
         id: item.fixedMailId,

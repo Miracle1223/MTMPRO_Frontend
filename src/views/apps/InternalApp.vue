@@ -736,6 +736,11 @@ export default Vue.extend({
         icon: "mdi-sheep",
       },
       {
+        title: "Yardage Fabrics",
+        path: "/yardage-fabrics",
+        icon: "mdi-sheep",
+      },
+      {
         title: "Alterations",
         path: "/alterations",
         icon: "mdi-tag",
@@ -836,7 +841,7 @@ export default Vue.extend({
     // });
     await this.getUserOption();
     if (this.storeId && !this.$auth.isManufAdmin && !this.$auth.isManufRep) {
-      this.setStore(await this.fetchStore());
+      await this.fetchStore();
       await this.getStoreNotifications();
       await this.getPinnedOrders(this.$auth.user.sub);
       if (this.isReviewProcess && this.isUseReviewProcess) {
@@ -1060,6 +1065,7 @@ export default Vue.extend({
       const vm = this;
       try {
         const resp = await vm.$http.get(`/stores/${vm.storeId}`);
+        vm.setStore(resp.data);
         vm.hasManuPortal = await vm.checkHasManuPortal();
         return resp.data;
       } catch (error) {
@@ -1214,7 +1220,7 @@ export default Vue.extend({
         this.setStore(null);
         this.setNotifications([]);
       } else {
-        this.setStore(await this.fetchStore());
+        await this.fetchStore();
         this.getStoreNotifications();
         this.getPinnedOrders(this.$auth.user.sub);
         if (this.isReviewProcess && this.isUseReviewProcess) {
