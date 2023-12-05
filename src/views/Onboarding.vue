@@ -237,11 +237,11 @@ export default {
         vm.storeId = resp.data.store.id;
       } catch (error) {
         vm.expired = true;
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.openSnackbar(obj);
+        // const obj = {
+        //   message: `${error.response.statusText}`,
+        //   color: "error",
+        // };
+        // vm.openSnackbar(obj);
       }
     },
     openSnackbar(obj) {
@@ -293,11 +293,11 @@ export default {
         }
       } catch (error) {
         vm.expired = true;
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.openSnackbar(obj);
+        // const obj = {
+        //   message: `${error.response.statusText}`,
+        //   color: "error",
+        // };
+        // vm.openSnackbar(obj);
       }
       vm.creating = false;
     },
