@@ -133,7 +133,8 @@ export default {
     if (item && this.item.selected !== undefined) {
       if (
         typeOfInitialVal === "string" &&
-        this.item.selected !== this.initialVal
+        this.item.selected !== this.initialVal &&
+        this.item.inputType !== "IMAGE"
       ) {
         this.$emit("beforeExit", this.item);
       } else if (

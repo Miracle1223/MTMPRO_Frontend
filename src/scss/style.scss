@@ -456,6 +456,22 @@ $notice-background-red: #f8f2f2;
   }
 }
 
+// upgrade background image
+.pop-background {
+  background: url("/public/upgrade_bg2.jpg");
+  background-size: cover;
+  border-radius: 6px;
+
+  &.banner {
+    outline-width: 2px;
+    outline-color: var(--v-upgrade-base);
+    outline-style: solid;
+
+  }
+}
+
+
+// notification badge
 .notify-badge {
   z-index: 10;
   position: absolute;
@@ -1278,6 +1294,10 @@ tr {
   color: rgba(0, 0, 0, 0.46);
 }
 
+.mdi-radiobox-blank::before {
+  color: rgba(0, 0, 0, 0.3);
+}
+
 // hover radio checkmark ripple color
 .v-input--selection-controls__ripple {
   opacity: .5;
@@ -1782,4 +1802,8 @@ tr {
   max-height: fit-content;
   overflow: hidden !important;
   background-color: white;
+}
+
+.apexcharts-toolbar {
+  display: none !important;
 }

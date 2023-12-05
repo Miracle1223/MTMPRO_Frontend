@@ -1224,6 +1224,7 @@
     <DownloadPdfSnack ref="downloadPdfSnack" :timeout="10 * 7000" />
     <DuplicateModal
       ref="duplicateModal"
+      :garment="garment"
       @duplicateGarments="duplicateGarments"
     />
     <GarmentStatusTimeline
@@ -3088,6 +3089,9 @@ export default {
         cardOrder: param.data.cardOrder,
         isDifferentFabric: param.isDifferentFabric,
       };
+      if (param.garmentTypeId) {
+        payload.garmentTypeId = param.garmentTypeId;
+      }
       try {
         const resp = await this.$http.post("/garment/duplicate", payload);
         if (resp.data === "action not supported") {
