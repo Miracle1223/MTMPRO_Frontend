@@ -14,7 +14,7 @@
               <v-radio
                 v-for="garmentType in garmentTypes"
                 :key="garmentType.gId"
-                :label="garmentType.name"
+                :label="garmentType.name + (garmentType.gId > 1 ? ' Only' : '')"
                 :value="garmentType.gId"
               ></v-radio>
             </v-radio-group>
