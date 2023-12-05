@@ -71,6 +71,10 @@ const newR = [
     component: () => import("@/views/vendor/FabricPoConfirm.vue"),
   },
   {
+    path: "/onboarding",
+    component: () => import("@/views/Onboarding.vue"),
+  },
+  {
     path: "/",
     component: () => import("@/views/apps/InternalApp.vue"),
     children: routes,
