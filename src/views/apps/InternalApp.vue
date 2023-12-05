@@ -706,6 +706,11 @@ export default Vue.extend({
       //   icon: "mdi-view-dashboard"
       // },
       {
+        title: "Dashboard",
+        path: "/dashboard",
+        icon: "mdi-sheep",
+      },
+      {
         title: "Retail Accounts",
         path: "/stores",
         icon: "mdi-store",
@@ -733,11 +738,6 @@ export default Vue.extend({
       {
         title: "Fabric Suppliers",
         path: "/fabric-sources",
-        icon: "mdi-sheep",
-      },
-      {
-        title: "Yardage Fabrics",
-        path: "/yardage-fabrics",
         icon: "mdi-sheep",
       },
       {
