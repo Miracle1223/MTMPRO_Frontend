@@ -109,14 +109,7 @@
           {{ item.firstName }} {{ item.lastName }}
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-btn
-            small
-            elevation="1"
-            @click="
-              curItem = item;
-              $refs.confirmModal.open();
-            "
-          >
+          <v-btn small elevation="1" @click="cancelInvitation(item)">
             <!-- <v-icon size="13" left>mdi-cog</v-icon> -->
             Cancel Invite
           </v-btn>
@@ -125,24 +118,18 @@
     </v-card-text>
     <UserModal ref="userModal" @updateData="updateData"></UserModal>
     <InviteUser ref="inviteUser" @created="getInvitations"></InviteUser>
-    <CancelInvitationConfirmModal
-      ref="confirmModal"
-      @confirm="cancelInvitation"
-    />
   </v-card>
 </template>
 
 <script>
 import UserModal from "@/components/store/admin-settings/users/DialogManageUser";
 import InviteUser from "@/components/store/admin-settings/users/DialogInviteUser";
-import CancelInvitationConfirmModal from "@/components/store/admin-settings/users/CancelInvitationConfirmModal";
 import { mapGetters } from "vuex";
 import { log } from "logrocket";
 export default {
   components: {
     UserModal,
     InviteUser,
-    CancelInvitationConfirmModal,
   },
   data() {
     return {
@@ -235,9 +222,9 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async cancelInvitation() {
+    async cancelInvitation(item) {
       const vm = this;
-      vm.$refs.confirmModal.close();
+      vm.curItem = item;
       try {
         const resp = await vm.$http.put(
           `/stores/invitation/cancel/${vm.curItem.id}`
