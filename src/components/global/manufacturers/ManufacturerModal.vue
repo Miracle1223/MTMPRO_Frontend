@@ -1,71 +1,128 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
-    <v-card>
-      <v-card-title class="headline"
-        >{{ editing ? "Edit" : "New" }} Manufacturer</v-card-title
-      >
+    <v-card class="pa-2">
+      <v-card-title>{{ editing ? "Edit" : "New" }} Manufacturer</v-card-title>
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <v-text-field
-            label="Manufacturer Name"
-            :rules="[rules.required]"
-            v-model="form.name"
-            required
-          ></v-text-field>
-          <v-text-field
-            label="Email Address for Orders"
-            class="mb-5"
-            v-model="fixedMail"
-          ></v-text-field>
-          <v-autocomplete
-            label="Portal"
-            :items="portals"
-            item-text="name"
-            item-value="id"
-            v-model="form.portalId"
-          ></v-autocomplete>
-
-          <!-- <v-col cols='4' v-if='editing'>
+          <v-row class="mb-4">
+            <v-col
+              ><v-text-field
+                label="Name"
+                :rules="[rules.required]"
+                v-model="form.name"
+                required
+                outlined
+                hide-details
+                class="mt-2"
+                persistent-hint="Name as it is displayed in MTMPRO"
+              ></v-text-field
+            ></v-col>
+            <v-col
+              ><v-switch
+                inset
+                dense
+                color="primary"
+                v-model="form.isSearchable"
+                @change="isGlobalSwitched"
+                :true-value="true"
+                :false-value="false"
+                label="Searchable"
+                hide-details
+                class="mt-0"
+              ></v-switch>
+              <v-switch
+                inset
+                dense
+                color="primary"
+                v-model="form.isGlobal"
+                @change="isGlobalSwitched"
+                :true-value="true"
+                :false-value="false"
+                label="Global"
+                hide-details
+                class="mt-0"
+              ></v-switch>
+            </v-col>
+            <v-col v-show="!form.isGlobal" cols="12">
+              <v-autocomplete
+                multiple
+                outlined
+                label="Store"
+                :items="stores"
+                :rules="[rules.conditionallyRequired]"
+                item-text="name"
+                item-value="id"
+                v-model="form.storeId"
+                small-chips
+              ></v-autocomplete>
+            </v-col>
+          </v-row>
+          <v-tabs>
+            <v-tab href="#orders">Orders</v-tab>
+            <v-tab>Shipping Address</v-tab>
+            <v-tab href="#portal">Portal</v-tab>
+            <v-tab href="#marketing">Marketing</v-tab>
+            <v-tab-item value="orders" :transition="false">
+              <v-card-subtitle class="caps px-0"
+                >Required Email Recipient</v-card-subtitle
+              >
+              <v-text-field
+                placeholder="Email Address"
+                class="mb-5"
+                v-model="fixedMail"
+                outlined
+                hide-details
+                style="max-width: 300px"
+              ></v-text-field>
+              <v-card-subtitle class="caps px-0 pb-0"
+                >Conversion</v-card-subtitle
+              >
+              <v-radio-group
+                v-model="form.isUserOption"
+                dense
+                hide-details
+                class="mb-4 mt-2"
+              >
+                <v-radio
+                  :value="1"
+                  label="User Selects"
+                  color="black"
+                ></v-radio>
+                <v-radio
+                  :value="2"
+                  label="Imperial (feet and Inches)"
+                  color="black"
+                ></v-radio>
+                <v-radio
+                  :value="3"
+                  label="Imperial (total inches)"
+                  color="black"
+                ></v-radio>
+                <v-radio :value="4" label="Metric" color="black"></v-radio>
+              </v-radio-group>
+              <!-- <v-col cols='4' v-if='editing'>
               <v-img :src='form.imgUrl' contain></v-img>
             </v-col> -->
 
-          <!-- 
+              <!-- 
               <template v-if="editing">
                 <a :href="form.imgUrl" target="_blank">Current Photo</a>
               </template> -->
-          <!--<v-file-input
+              <!--<v-file-input
                 ref="img"
                 accept="image/*"
                 label="Image"
                 :rules="[rules.imgRequired]"
                 v-model="form.image"
               ></v-file-input>-->
-          <!-- <v-file-input
+              <!-- <v-file-input
                 ref="img"
                 accept="image/*"
                 label="Image"
                 v-model="form.image"
               ></v-file-input> -->
 
-          <v-switch
-            class="mt-5"
-            color="primary"
-            v-model="form.isSearchable"
-            @change="isGlobalSwitched"
-            :true-value="true"
-            :false-value="false"
-            label="Searchable"
-          ></v-switch>
-          <v-switch
-            class="mt-5"
-            color="primary"
-            v-model="form.isGlobal"
-            @change="isGlobalSwitched"
-            :true-value="true"
-            :false-value="false"
-            label="Global"
-          ></v-switch>
-          <!-- <v-switch
+              <!-- <v-switch
             class="mt-5"
             color="primary"
             v-model="form.ActiveStatus"
@@ -73,49 +130,31 @@
             :false-value="false"
             label="Active"
           ></v-switch> -->
-
-          <div v-show="!form.isGlobal" class="py-0">
-            <v-autocomplete
-              multiple
-              label="Store"
-              :items="stores"
-              :rules="[rules.conditionallyRequired]"
-              item-text="name"
-              item-value="id"
-              v-model="form.storeId"
-              chips
-            ></v-autocomplete>
-          </div>
-          <v-radio-group
-            v-model="form.isUserOption"
-            dense
-            hide-details
-            class="mb-4 mt-2"
-          >
-            <v-radio :value="1" label="User Selects" color="black"></v-radio>
-            <v-radio
-              :value="2"
-              label="Imperial (feet and Inches)"
-              color="black"
-            ></v-radio>
-            <v-radio
-              :value="3"
-              label="Imperial (total inches)"
-              color="black"
-            ></v-radio>
-            <v-radio :value="4" label="Metric" color="black"></v-radio>
-          </v-radio-group>
+            </v-tab-item>
+            <v-tab-item value="portal" :transition="false">
+              <v-autocomplete
+                label="Portal"
+                :items="portals"
+                item-text="name"
+                item-value="id"
+                v-model="form.portalId"
+                outlined
+                style="max-width: 300px"
+              ></v-autocomplete>
+            </v-tab-item>
+          </v-tabs>
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn depressed @click="resetForm"> Cancel </v-btn>
           <v-btn
             color="primary"
             @click="editing ? saveManufacturer() : createManufacturer()"
             :loading="savingManufacturer"
+            depressed
           >
             Save
           </v-btn>
+          <v-btn depressed @click="resetForm"> Cancel </v-btn>
         </v-card-actions>
       </v-card-text>
     </v-card>
@@ -349,4 +388,14 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-tabs::v-deep .v-slide-group__content {
+  margin-left: 0;
+}
+.theme--light.v-chip:not(.v-chip--active) {
+  background: #f6f6f6;
+}
+.v-window__container {
+  overflow: visible;
+}
+</style>
