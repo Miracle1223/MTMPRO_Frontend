@@ -107,6 +107,7 @@
                     :type="show1 ? 'text' : 'password'"
                     label="Create Password*"
                     @click:append="show1 = !show1"
+                    :rules="[rules.required, rules.minpwd]"
                     hint="Must be at least 6 characters"
                     class="mt-0"
                   ></v-text-field>
@@ -118,6 +119,7 @@
                     :type="show2 ? 'text' : 'password'"
                     label="Confirm Password*"
                     @click:append="show2 = !show2"
+                    :rules="[rules.required, confirmPwd]"
                     class="mt-0"
                   ></v-text-field>
                 </v-col>
@@ -125,7 +127,7 @@
             </v-form>
             <v-btn
               :loading="creating"
-              :disable="creating || !fieldsComplete"
+              :disabled="creating || !fieldsComplete"
               @click="createAccount()"
               tabindex="5"
               class="mt-12 elevation-half"
@@ -156,6 +158,10 @@
         <v-btn text @click="close()" class="d-none">Close</v-btn>
       </template>
     </v-snackbars>
+    <image-cropper-modal
+      ref="imageCropperModal"
+      @save="updUserDetails"
+    ></image-cropper-modal>
   </v-container>
 </template>
 
@@ -163,10 +169,12 @@
 import { formInputRules } from "@/utils/utils";
 import VSnackbars from "v-snackbars";
 import { mapActions } from "vuex";
+import ImageCropperModal from "@/components/ImageCropper.vue";
 
 export default {
   components: {
     VSnackbars,
+    ImageCropperModal,
   },
   data() {
     return {
@@ -205,7 +213,7 @@ export default {
       return (
         this.firstName &&
         this.lastName &&
-        this.checkPassword &&
+        this.password &&
         this.confirmPassword &&
         this.uploadedImg
       );
@@ -237,11 +245,11 @@ export default {
         vm.storeId = resp.data.store.id;
       } catch (error) {
         vm.expired = true;
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.openSnackbar(obj);
+        // const obj = {
+        //   message: `${error.response.statusText}`,
+        //   color: "error",
+        // };
+        // vm.openSnackbar(obj);
       }
     },
     openSnackbar(obj) {
@@ -265,7 +273,7 @@ export default {
     async createAccount() {
       const vm = this;
       try {
-        if (vm.$refs.form.validate()) {
+        if (vm.$refs.form.validate() && vm.imgToUpload) {
           vm.creating = true;
           let picture = "";
           if (vm.imgToUpload) {
@@ -289,10 +297,10 @@ export default {
             color: "info",
           };
           vm.openSnackbar(obj);
-          vm.$router.push("/");
+          vm.logout();
         }
       } catch (error) {
-        vm.expired = true;
+        // vm.expired = true;
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -300,6 +308,15 @@ export default {
         vm.openSnackbar(obj);
       }
       vm.creating = false;
+    },
+    logout() {
+      this.$auth.logout({
+        returnTo: window.location.origin,
+      });
+      localStorage.removeItem("storeIdLocal");
+      localStorage.removeItem("portalIdLocal");
+      localStorage.removeItem("storeName");
+      localStorage.removeItem("orderId");
     },
     onFileChange(fieldName, file) {
       const imageFile = file[0];
@@ -326,6 +343,7 @@ export default {
           formData.append(fieldName, imageFile);
           // this.$emit('input', { formData, imageURL })
         }
+        this.$refs.imageCropperModal.open(imageFile);
       }
     },
     checkPassword() {
@@ -342,6 +360,12 @@ export default {
         this.valid_password = true;
       } else {
         this.valid_password = false;
+      }
+    },
+    async updUserDetails(val, imageFile = null) {
+      if (imageFile) {
+        this.uploadedImg = URL.createObjectURL(imageFile);
+        this.imgToUpload = imageFile;
       }
     },
   },
