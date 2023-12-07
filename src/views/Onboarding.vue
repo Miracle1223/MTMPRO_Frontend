@@ -297,7 +297,7 @@ export default {
             color: "info",
           };
           vm.openSnackbar(obj);
-          vm.$router.push("/");
+          vm.logout();
         }
       } catch (error) {
         // vm.expired = true;
@@ -308,6 +308,15 @@ export default {
         vm.openSnackbar(obj);
       }
       vm.creating = false;
+    },
+    logout() {
+      this.$auth.logout({
+        returnTo: window.location.origin,
+      });
+      localStorage.removeItem("storeIdLocal");
+      localStorage.removeItem("portalIdLocal");
+      localStorage.removeItem("storeName");
+      localStorage.removeItem("orderId");
     },
     onFileChange(fieldName, file) {
       const imageFile = file[0];
