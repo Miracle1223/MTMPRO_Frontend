@@ -6,19 +6,22 @@
         cols="12"
         md="6"
         style="
-          background: url(https://www.shutterstock.com/shutterstock/photos/1959789946/display_1500/stock-photo-close-up-of-custom-made-high-quality-tailored-suit-by-designer-on-tailor-mannequin-in-luxury-1959789946.jpg);
+          background: url(/bg_basted.webp);
           background-size: cover;
           background-position: center center;
         "
       ></v-col>
       <v-col cols="12" md="6" class="d-flex align-center">
         <v-card v-if="!expired" max-width="400" flat style="margin: 0 auto">
-          <v-card-text class="text-center pb-2 grey--text">
+          <v-card-subtitle class="caps text-center pb-0 grey--text">
             {{ storeName }}
-          </v-card-text>
-          <v-card-title class="pt-0 pb-8 d-flex justify-center">
+          </v-card-subtitle>
+          <v-card-title class="pt-0 pb-4 d-flex justify-center">
             Create Your Account
           </v-card-title>
+          <v-card-text class="py-0 pb-6 grey--text text-center caption"
+            >All fields and profile photo are required</v-card-text
+          >
           <v-card-text>
             <v-form autoComplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
@@ -33,7 +36,7 @@
                         size="172"
                         >mdi-account-circle</v-icon
                       >
-                      <v-card
+                      <!-- <v-card
                         height="100%"
                         width="100%"
                         v-show="hover"
@@ -56,7 +59,7 @@
                         "
                         accept="image/x-png,image/jpeg"
                         style="display: none"
-                      />
+                      /> -->
                       <img v-if="uploadedImg" :src="uploadedImg" />
                       <!-- <img v-else-if="!uploadedImg" src="/user_icon.webp" /> -->
                     </v-avatar>
@@ -67,7 +70,7 @@
                       class="primary--text text--darken-2"
                       @click="$refs.file.click()"
                       ><v-icon left>mdi-tray-arrow-up</v-icon>Upload Profile
-                      Photo*</v-btn
+                      Photo</v-btn
                     >
                   </div>
                 </div>
@@ -78,7 +81,7 @@
                     autoComplete="nope"
                     autoCorrect="off"
                     v-model="firstName"
-                    label="First Name*"
+                    label="First Name"
                     class="mb-4"
                     tabindex="1"
                   ></v-text-field>
@@ -90,7 +93,7 @@
                     autoComplete="nope"
                     autoCorrect="off"
                     v-model="lastName"
-                    label="Last Name*"
+                    label="Last Name"
                     tabindex="2"
                   ></v-text-field>
                 </v-col>
@@ -105,7 +108,7 @@
                     v-model="password"
                     :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
                     :type="show1 ? 'text' : 'password'"
-                    label="Create Password*"
+                    label="Create Password"
                     @click:append="show1 = !show1"
                     :rules="[rules.required, rules.minpwd]"
                     hint="Must be at least 6 characters"
@@ -117,7 +120,7 @@
                     v-model="confirmPassword"
                     :append-icon="show2 ? 'mdi-eye' : 'mdi-eye-off'"
                     :type="show2 ? 'text' : 'password'"
-                    label="Confirm Password*"
+                    label="Confirm Password"
                     @click:append="show2 = !show2"
                     :rules="[rules.required, confirmPwd]"
                     class="mt-0"
@@ -130,9 +133,10 @@
               :disabled="creating || !fieldsComplete"
               @click="createAccount()"
               tabindex="5"
-              class="mt-12 elevation-half"
+              class="mt-8"
               color="primary"
               block
+              large
             >
               Create Account
             </v-btn>
