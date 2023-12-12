@@ -36,7 +36,7 @@
                         size="172"
                         >mdi-account-circle</v-icon
                       >
-                      <v-card
+                      <!-- <v-card
                         height="100%"
                         width="100%"
                         v-show="hover"
@@ -59,7 +59,7 @@
                         "
                         accept="image/x-png,image/jpeg"
                         style="display: none"
-                      />
+                      /> -->
                       <img v-if="uploadedImg" :src="uploadedImg" />
                       <!-- <img v-else-if="!uploadedImg" src="/user_icon.webp" /> -->
                     </v-avatar>
