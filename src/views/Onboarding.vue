@@ -5,11 +5,7 @@
         v-if="$vuetify.breakpoint.mdAndUp"
         cols="12"
         md="6"
-        style="
-          background: url(&quot;/bg_basted.webp&quot;);
-          background-size: cover;
-          background-position: center center;
-        "
+        style="background-size: cover; background-position: center center"
       ></v-col>
       <v-col cols="12" md="6" class="d-flex align-center">
         <v-card v-if="!expired" max-width="400" flat style="margin: 0 auto">
