@@ -49,7 +49,7 @@
                         <v-icon left color="white" size="24" class="d-flex"
                           >mdi-pencil</v-icon
                         ></v-card
-                      >
+                      >-->
                       <input
                         type="file"
                         ref="file"
@@ -59,7 +59,7 @@
                         "
                         accept="image/x-png,image/jpeg"
                         style="display: none"
-                      /> -->
+                      />
                       <img v-if="uploadedImg" :src="uploadedImg" />
                       <!-- <img v-else-if="!uploadedImg" src="/user_icon.webp" /> -->
                     </v-avatar>
