@@ -6,7 +6,7 @@
         cols="12"
         md="6"
         style="
-          background: url(/bg_basted.webp);
+          background: url(&quot;/bg_basted.webp&quot;);
           background-size: cover;
           background-position: center center;
         "
