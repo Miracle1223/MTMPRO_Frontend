@@ -1,15 +1,11 @@
 <template>
   <v-container style="width: 100%; height: 100vh" class="pa-0">
     <v-row style="width: 100%; height: 100%" class="ma-0">
-      <v-col v-if="$vuetify.breakpoint.mdAndUp" cols="12" md="6" class="pa-0"
-        ><v-card
-          tile
-          flat
-          img="/bg_basted.webp"
-          height="100%"
-          width="100%"
-          class="bg-image"
-        ></v-card
+      <v-col
+        v-if="$vuetify.breakpoint.mdAndUp"
+        cols="12"
+        md="6"
+        class="onboarding-image"
       ></v-col>
       <v-col cols="12" md="6" class="d-flex align-center">
         <v-card v-if="!expired" max-width="400" flat style="margin: 0 auto">
@@ -404,5 +400,10 @@ export default {
 .container::v-deep {
   max-width: -webkit-fill-available;
   height: -webkit-fill-available;
+}
+.onboarding-image {
+  background-size: cover;
+  background-position: center center;
+  background-image: url("/public/bg_basted.webp");
 }
 </style>
