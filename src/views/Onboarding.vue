@@ -164,7 +164,6 @@
     ></image-cropper-modal>
   </v-container>
 </template>
-
 <script lang="ts">
 import { formInputRules } from "@/utils/utils";
 import VSnackbars from "v-snackbars";
