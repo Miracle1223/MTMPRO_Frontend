@@ -5,7 +5,11 @@
         v-if="$vuetify.breakpoint.mdAndUp"
         cols="12"
         md="6"
-        style="background-size: cover; background-position: center center"
+        style="
+          background: url(&quot;/bg_basted.webp&quot;);
+          background-size: cover;
+          background-position: center center;
+        "
       ></v-col>
       <v-col cols="12" md="6" class="d-flex align-center">
         <v-card v-if="!expired" max-width="400" flat style="margin: 0 auto">
@@ -32,7 +36,7 @@
                         size="172"
                         >mdi-account-circle</v-icon
                       >
-                      <v-card
+                      <!-- <v-card
                         height="100%"
                         width="100%"
                         v-show="hover"
@@ -45,7 +49,7 @@
                         <v-icon left color="white" size="24" class="d-flex"
                           >mdi-pencil</v-icon
                         ></v-card
-                      >
+                      >-->
                       <input
                         type="file"
                         ref="file"
