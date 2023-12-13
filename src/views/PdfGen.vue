@@ -1085,12 +1085,8 @@
             v-for="(n, index) in backBookendDesign"
             :key="index"
           >
-            <div class="photo-container" v-if="n.value">
-              <img
-                :class="{ rotate: n.isRotate }"
-                :src="n.value"
-                class="photo"
-              />
+            <div class="photo-container photo-container-full" v-if="n.value">
+              <img :src="n.value" class="photo photo-full" />
             </div>
           </v-col>
         </div>
@@ -1110,12 +1106,8 @@
             v-for="(n, index) in bookend_measurement_bottom"
             :key="index"
           >
-            <div v-if="n.value" class="photo-container">
-              <img
-                :src="n.value"
-                :class="{ rotate: n.isRotate }"
-                class="photo"
-              />
+            <div v-if="n.value" class="photo-container photo-container-full">
+              <img :src="n.value" class="photo photo-full" />
             </div>
           </v-col>
         </div>
@@ -1929,12 +1921,8 @@
             v-for="(n, index) in backBookendDesign"
             :key="index"
           >
-            <div class="photo-container" v-if="n.value">
-              <img
-                :class="{ rotate: n.isRotate }"
-                :src="n.value"
-                class="photo"
-              />
+            <div class="photo-container photo-container-full" v-if="n.value">
+              <img :src="n.value" class="photo photo-full" />
             </div>
           </v-col>
         </div>
@@ -1946,12 +1934,8 @@
             v-for="(n, index) in bookend_measurement_bottom"
             :key="index"
           >
-            <div v-if="n.value" class="photo-container">
-              <img
-                :src="n.value"
-                :class="{ rotate: n.isRotate }"
-                class="photo"
-              />
+            <div v-if="n.value" class="photo-container photo-container-full">
+              <img :src="n.value" class="photo photo-full" />
             </div>
           </v-col>
         </div>
@@ -1977,8 +1961,8 @@
         v-for="(n, index) in bookend_measurement_bottom"
         :key="index"
       >
-        <div v-if="n.value" class="photo-container">
-          <img :src="n.value" :class="{ rotate: n.isRotate }" class="photo" />
+        <div v-if="n.value" class="photo-container photo-container-full">
+          <img :src="n.value" class="photo photo-full" />
         </div>
       </v-col>
     </div>
@@ -3092,7 +3076,7 @@ export default {
                 if (el.value) {
                   el.value = await this.UpdateURL(el.value);
                   const isDRotate = await this.fitDesignImage(el.value);
-                  el["isRotate"] = isDRotate;
+                  // el["isRotate"] = isDRotate;
                   this.$forceUpdate();
                 }
               })
@@ -3108,7 +3092,7 @@ export default {
                 if (el.value) {
                   el.value = await this.UpdateCustomerURL(el.value);
                   const isMRotate = await this.fitMeasurementImage(el.value);
-                  el["isRotate"] = isMRotate;
+                  // el["isRotate"] = isMRotate;
                   this.$forceUpdate();
                 }
               })
