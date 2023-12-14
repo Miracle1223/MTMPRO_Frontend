@@ -5,20 +5,19 @@
         v-if="$vuetify.breakpoint.mdAndUp"
         cols="12"
         md="6"
-        style="
-          background: url(https://www.shutterstock.com/shutterstock/photos/1959789946/display_1500/stock-photo-close-up-of-custom-made-high-quality-tailored-suit-by-designer-on-tailor-mannequin-in-luxury-1959789946.jpg);
-          background-size: cover;
-          background-position: center center;
-        "
+        class="onboarding-image"
       ></v-col>
       <v-col cols="12" md="6" class="d-flex align-center">
         <v-card v-if="!expired" max-width="400" flat style="margin: 0 auto">
-          <v-card-text class="text-center pb-2 grey--text">
+          <v-card-subtitle class="caps text-center pb-0 grey--text">
             {{ storeName }}
-          </v-card-text>
-          <v-card-title class="pt-0 pb-8 d-flex justify-center">
+          </v-card-subtitle>
+          <v-card-title class="pt-0 pb-4 d-flex justify-center">
             Create Your Account
           </v-card-title>
+          <v-card-text class="py-0 pb-6 grey--text text-center caption"
+            >All fields and profile photo are required</v-card-text
+          >
           <v-card-text>
             <v-form autoComplete="nope" ref="form" v-model="valid">
               <v-row class="pt-4 pb-0">
@@ -33,7 +32,7 @@
                         size="172"
                         >mdi-account-circle</v-icon
                       >
-                      <v-card
+                      <!-- <v-card
                         height="100%"
                         width="100%"
                         v-show="hover"
@@ -46,7 +45,7 @@
                         <v-icon left color="white" size="24" class="d-flex"
                           >mdi-pencil</v-icon
                         ></v-card
-                      >
+                      >-->
                       <input
                         type="file"
                         ref="file"
@@ -54,7 +53,7 @@
                         @change="
                           onFileChange($event.target.name, $event.target.files)
                         "
-                        accept="image/x-png,image/jpeg"
+                        accept=".heic,image/x-png,image/jpeg"
                         style="display: none"
                       />
                       <img v-if="uploadedImg" :src="uploadedImg" />
@@ -67,7 +66,7 @@
                       class="primary--text text--darken-2"
                       @click="$refs.file.click()"
                       ><v-icon left>mdi-tray-arrow-up</v-icon>Upload Profile
-                      Photo*</v-btn
+                      Photo</v-btn
                     >
                   </div>
                 </div>
@@ -78,7 +77,7 @@
                     autoComplete="nope"
                     autoCorrect="off"
                     v-model="firstName"
-                    label="First Name*"
+                    label="First Name"
                     class="mb-4"
                     tabindex="1"
                   ></v-text-field>
@@ -90,7 +89,7 @@
                     autoComplete="nope"
                     autoCorrect="off"
                     v-model="lastName"
-                    label="Last Name*"
+                    label="Last Name"
                     tabindex="2"
                   ></v-text-field>
                 </v-col>
@@ -105,8 +104,9 @@
                     v-model="password"
                     :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
                     :type="show1 ? 'text' : 'password'"
-                    label="Create Password*"
+                    label="Create Password"
                     @click:append="show1 = !show1"
+                    :rules="[rules.required, rules.minpwd]"
                     hint="Must be at least 6 characters"
                     class="mt-0"
                   ></v-text-field>
@@ -116,8 +116,9 @@
                     v-model="confirmPassword"
                     :append-icon="show2 ? 'mdi-eye' : 'mdi-eye-off'"
                     :type="show2 ? 'text' : 'password'"
-                    label="Confirm Password*"
+                    label="Confirm Password"
                     @click:append="show2 = !show2"
+                    :rules="[rules.required, confirmPwd]"
                     class="mt-0"
                   ></v-text-field>
                 </v-col>
@@ -125,12 +126,13 @@
             </v-form>
             <v-btn
               :loading="creating"
-              :disable="creating || !fieldsComplete"
+              :disabled="creating || !fieldsComplete"
               @click="createAccount()"
               tabindex="5"
-              class="mt-12 elevation-half"
+              class="mt-8"
               color="primary"
               block
+              large
             >
               Create Account
             </v-btn>
@@ -156,6 +158,10 @@
         <v-btn text @click="close()" class="d-none">Close</v-btn>
       </template>
     </v-snackbars>
+    <image-cropper-modal
+      ref="imageCropperModal"
+      @save="updUserDetails"
+    ></image-cropper-modal>
   </v-container>
 </template>
 
@@ -163,10 +169,13 @@
 import { formInputRules } from "@/utils/utils";
 import VSnackbars from "v-snackbars";
 import { mapActions } from "vuex";
+import heic2any from "heic2any";
+import ImageCropperModal from "@/components/ImageCropper.vue";
 
 export default {
   components: {
     VSnackbars,
+    ImageCropperModal,
   },
   data() {
     return {
@@ -205,7 +214,7 @@ export default {
       return (
         this.firstName &&
         this.lastName &&
-        this.checkPassword &&
+        this.password &&
         this.confirmPassword &&
         this.uploadedImg
       );
@@ -237,11 +246,11 @@ export default {
         vm.storeId = resp.data.store.id;
       } catch (error) {
         vm.expired = true;
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.openSnackbar(obj);
+        // const obj = {
+        //   message: `${error.response.statusText}`,
+        //   color: "error",
+        // };
+        // vm.openSnackbar(obj);
       }
     },
     openSnackbar(obj) {
@@ -265,7 +274,7 @@ export default {
     async createAccount() {
       const vm = this;
       try {
-        if (vm.$refs.form.validate()) {
+        if (vm.$refs.form.validate() && vm.imgToUpload) {
           vm.creating = true;
           let picture = "";
           if (vm.imgToUpload) {
@@ -289,10 +298,10 @@ export default {
             color: "info",
           };
           vm.openSnackbar(obj);
-          vm.$router.push("/");
+          vm.logout();
         }
       } catch (error) {
-        vm.expired = true;
+        // vm.expired = true;
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -301,12 +310,24 @@ export default {
       }
       vm.creating = false;
     },
+    logout() {
+      this.$auth.logout({
+        returnTo: window.location.origin,
+      });
+      localStorage.removeItem("storeIdLocal");
+      localStorage.removeItem("portalIdLocal");
+      localStorage.removeItem("storeName");
+      localStorage.removeItem("orderId");
+    },
     onFileChange(fieldName, file) {
       const imageFile = file[0];
 
       if (file.length > 0) {
         const size = imageFile.size / this.maxSize / this.maxSize;
-        if (!imageFile.type.match("image.*")) {
+        if (
+          !imageFile.type.match("image.*") &&
+          !imageFile.name.endsWith(".heic")
+        ) {
           const obj = {
             message: "Please select an image file",
             color: "info",
@@ -319,13 +340,30 @@ export default {
           };
           this.$root.openSnackbar(obj);
         } else {
-          const formData = new FormData();
-          const imageURL = URL.createObjectURL(imageFile);
-          this.uploadedImg = imageURL;
-          this.imgToUpload = imageFile;
-          formData.append(fieldName, imageFile);
-          // this.$emit('input', { formData, imageURL })
+          if (imageFile.name.endsWith(".heic")) {
+            const blob = new Blob([imageFile], { type: imageFile.type });
+            heic2any({ blob })
+              .then((result) => {
+                if (Array.isArray(result)) {
+                  this.uploadedImg = URL.createObjectURL(result[0]);
+                  this.imgToUpload = result[0];
+                } else {
+                  this.uploadedImg = URL.createObjectURL(result);
+                  this.imgToUpload = result;
+                }
+                this.$refs.imageCropperModal.open(this.uploadedImg, true);
+              })
+              .catch((e) => {
+                console.log(e);
+              });
+            return;
+          } else {
+            const imageURL = URL.createObjectURL(imageFile);
+            this.uploadedImg = imageURL;
+            this.imgToUpload = imageFile;
+          }
         }
+        this.$refs.imageCropperModal.open(imageFile);
       }
     },
     checkPassword() {
@@ -344,6 +382,12 @@ export default {
         this.valid_password = false;
       }
     },
+    async updUserDetails(val, imageFile = null) {
+      if (imageFile) {
+        this.uploadedImg = URL.createObjectURL(imageFile);
+        this.imgToUpload = imageFile;
+      }
+    },
   },
 };
 </script>
@@ -352,5 +396,10 @@ export default {
 .container::v-deep {
   max-width: -webkit-fill-available;
   height: -webkit-fill-available;
+}
+.onboarding-image {
+  background-size: cover;
+  background-position: center center;
+  background-image: url("/public/bg_basted.webp");
 }
 </style>
