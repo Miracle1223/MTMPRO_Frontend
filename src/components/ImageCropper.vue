@@ -60,10 +60,14 @@ export default {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    open(file) {
+    open(file, isHeic = false) {
       this.resetForm();
       this.dialog = true;
-      this.url = URL.createObjectURL(file);
+      if (isHeic) {
+        this.url = file;
+      } else {
+        this.url = URL.createObjectURL(file);
+      }
     },
     resetForm() {
       this.updatingPhoto = false;

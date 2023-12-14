@@ -58,7 +58,7 @@
                     type="file"
                     class="d-none pb-0"
                     ref="CaptureUploadImg"
-                    accept="image/*"
+                    accept=".heic,image/*"
                     capture="environment"
                     @change="onFilePicked"
                   />
@@ -89,7 +89,7 @@
                     type="file"
                     class="d-none"
                     ref="uploadImg"
-                    accept="image/*"
+                    accept=".heic,image/*"
                     @change="onFilePicked"
                   />
                   <v-icon left>mdi-image</v-icon>Choose File
@@ -178,6 +178,7 @@
 import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
+import heic2any from "heic2any";
 
 export default {
   name: "FabricImageModal",
@@ -264,6 +265,27 @@ export default {
     onFilePicked(e) {
       const files = e.target.files;
       const webcam = false;
+      const vm = this;
+
+      if (files[0].name.endsWith(".heic")) {
+        const blob = new Blob([files[0]], { type: files[0].type });
+        heic2any({ blob })
+          .then((result) => {
+            let url = null;
+            if (Array.isArray(result)) {
+              url = URL.createObjectURL(result[0]);
+            } else {
+              url = URL.createObjectURL(result);
+            }
+
+            vm.processImage(url, webcam, true);
+            vm.imageFile = result;
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+        return;
+      }
       this.processImage(files[0], webcam);
     },
     async setImgUrlndFile(fr, files) {
@@ -289,10 +311,14 @@ export default {
       const webcam = true;
       this.processImage(files, webcam);
     },
-    processImage(files, webcam) {
-      this.url = URL.createObjectURL(files);
+    processImage(files, webcam, isHeic = false) {
+      if (isHeic) {
+        this.url = files;
+      } else {
+        this.url = URL.createObjectURL(files);
+      }
       if (files !== undefined) {
-        this.imageName = files.name;
+        this.imageName = files.name || "";
         if (this.imageName.lastIndexOf(".") <= 0) {
           return;
         }

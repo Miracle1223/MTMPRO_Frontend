@@ -35,7 +35,7 @@
                 ref="file"
                 name="profileImage"
                 @change="onFileChange($event.target.name, $event.target.files)"
-                accept="image/x-png,image/jpeg"
+                accept=".heic,image/x-png,image/jpeg"
                 style="display: none"
               />
               <img v-if="!uploadedImg" :src="$auth.user.picture" />
@@ -240,6 +240,7 @@
 <script lang="ts">
 import { formInputRules } from "@/utils/utils";
 import { mapActions } from "vuex";
+import heic2any from "heic2any";
 import ImageCropperModal from "@/components/ImageCropper.vue";
 
 export default {
@@ -275,7 +276,7 @@ export default {
       rules: formInputRules,
       maxSize: 1024,
       uploadedImg: null,
-      imgToUpload: null,
+      // imgToUpload: null,
       saved: false,
     };
   },
@@ -331,7 +332,10 @@ export default {
 
       if (file.length > 0) {
         const size = imageFile.size / this.maxSize / this.maxSize;
-        if (!imageFile.type.match("image.*")) {
+        if (
+          !imageFile.type.match("image.*") &&
+          !imageFile.name.endsWith(".heic")
+        ) {
           const obj = {
             message: "Please select an image file",
             color: "info",
@@ -344,11 +348,25 @@ export default {
           };
           this.$root.openSnackbar(obj);
         } else {
-          const formData = new FormData();
-          const imageURL = URL.createObjectURL(imageFile);
-          this.uploadedImg = imageURL;
-          this.imgToUpload = imageFile;
-          formData.append(fieldName, imageFile);
+          if (imageFile.name.endsWith(".heic")) {
+            const blob = new Blob([imageFile], { type: imageFile.type });
+            heic2any({ blob })
+              .then((result) => {
+                if (Array.isArray(result)) {
+                  this.uploadedImg = URL.createObjectURL(result[0]);
+                } else {
+                  this.uploadedImg = URL.createObjectURL(result);
+                }
+                this.$refs.imageCropperModal.open(this.uploadedImg, true);
+              })
+              .catch((e) => {
+                console.log(e);
+              });
+            return;
+          } else {
+            const imageURL = URL.createObjectURL(imageFile);
+            this.uploadedImg = imageURL;
+          }
           // this.$emit('input', { formData, imageURL })
         }
         this.$refs.imageCropperModal.open(imageFile);
