@@ -13,7 +13,7 @@
         width="146"
         :permanent="$vuetify.breakpoint.mdAndUp"
         style="z-index: 4"
-        class="secondary"
+        class="secondary menu-min-width custom-scroll"
         dark
       >
         <div v-if="$vuetify.breakpoint.mdAndUp" class="mb-6">
@@ -38,7 +38,7 @@
         <!-- Global Admin Menu -->
         <template v-if="$auth.isGlobalAdmin && !hideGlobalUi">
           <v-card-subtitle
-            class="px-4 pt-0 pb-2 caps grey--text text--lighten-1"
+            class="px-3 pt-0 pb-2 caps grey--text text--lighten-1 mt-n4"
             >Global</v-card-subtitle
           >
           <v-list class="py-0 main-menu-list" dense>
@@ -68,7 +68,7 @@
         >
           <v-card-subtitle
             v-if="$auth.isGlobalAdmin && storeId && !hideGlobalUi"
-            class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
+            class="px-3 pb-2 caps grey--text text--lighten-1"
             >Store</v-card-subtitle
           >
           <v-list class="py-0 main-menu-list" dense>
@@ -1239,6 +1239,9 @@ export default Vue.extend({
 });
 </script>
 <style lang="scss" scoped>
+.menu-min-width {
+  min-width: min-content !important;
+}
 .pin-container {
   .custom-list-container {
     max-height: 300px; /* Adjust the value as needed */

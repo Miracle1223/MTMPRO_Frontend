@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <!-- <v-container class="with-help-bar"> -->
-    <v-card flat class="pt-2">
+    <v-card flat class="mt-2">
       <v-card-text
         class="py-0"
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
@@ -16,35 +16,32 @@
         >
           <template v-if="$vuetify.breakpoint.smAndUp">
             <v-card
-              flat
+              outlined
               :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'"
-              class="mb-10"
+              class="mb-10 py-2"
             >
               <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
                 >Order Management</v-card-text
               >
               <v-tab href="#manufacturers" @click="curManu = null"
-                >Manufacturers & Forms
+                ><v-icon class="tab-icon">mdi-factory</v-icon>Manufacturers &
+                Forms
               </v-tab>
               <v-tab href="#linked_measurements" class="text-left">
+                <v-icon class="tab-icon">mdi-link-variant</v-icon>
                 Connected Measurements
-                <v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isLinkedEnabled"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                >
               </v-tab>
               <v-tab
                 v-if="isMeasurementBoundary"
                 href="#boundaries"
                 class="text-left"
               >
+                <v-icon class="tab-icon">mdi-arrow-expand-horizontal</v-icon>
                 Measurement Boundaries
               </v-tab>
-              <v-tab href="#alterations"
-                >Alterations<v-icon
+              <v-tab href="#alterations">
+                <v-icon class="tab-icon">mdi-scissors-cutting</v-icon>
+                Alterations<v-icon
                   size="19"
                   class="d-flex ml-auto"
                   v-if="!isAltsEnabled"
@@ -362,9 +359,19 @@ export default {
 </script>
 <style scoped lang="scss">
 .v-tabs.v-tabs--vertical .v-tab {
-  padding: 11px 20px 11px 20px;
+  padding: 11px 26px 12px 24px;
+  .tab-icon {
+    color: rgba(0, 0, 0, 0.34) !important;
+    margin-right: 16px;
+  }
+  &.v-tab--active .tab-icon {
+    color: rgba(0, 0, 0, 0.9) !important;
+  }
 }
 .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
   margin-right: 16px;
+}
+::v-deep .v-tabs-slider-wrapper {
+  display: none;
 }
 </style>

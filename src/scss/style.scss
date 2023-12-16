@@ -67,8 +67,8 @@ html {
     bottom: 0;
     position: absolute;
     background: rgb(0 0 0 / 0.3);
-    // backdrop-filter: blur(1px);
-    // -webkit-filter: blur(1px);
+    // backdrop-filter: blur(2px);
+    // -webkit-filter: blur(2px);
   }
 }
 
@@ -569,6 +569,31 @@ $notice-background-red: #f8f2f2;
 
   &::-webkit-scrollbar-thumb:hover {
     background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 22px;
+    border: 6px solid transparent;
+    background-clip: content-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+
+}
+
+.custom-scroll.theme--dark,
+.custom-scroll.theme--dark>.v-navigation-drawer__content,
+.custom-scroll.theme--dark>.v-data-table__wrapper {
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(225, 225, 225, 0.3);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(225, 225, 225, 0.6);
   }
 }
 
@@ -1559,7 +1584,7 @@ tr {
   color: var(--v-primary-darken2) !important;
 
   i {
-    color: var(--v-primary-darken1) !important;
+    color: var(--v-primary-base) !important;
   }
 
   &.v-btn--is-elevated {

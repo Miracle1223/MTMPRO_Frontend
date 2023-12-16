@@ -6,10 +6,12 @@
     </v-card-text>
     <v-card-text class="pt-3">
       <v-btn
-        elevation="1"
         id="new-form"
+        color="primary"
+        dark
         @click="$refs.createModal.open()"
         :block="$vuetify.breakpoint.xs"
+        class="elevation-half"
       >
         <v-icon left size="17" dark>mdi-plus</v-icon>Add Manufacturer
       </v-btn>
@@ -25,18 +27,28 @@
         hide-default-footer
       >
         <template v-slot:[`item.active`]="{ item }">
-          <div class="d-flex align-center">
-            <div v-if="item.active">
-              <v-icon color="success lighten-1" size="8" class="mr-2"
-                >mdi-circle</v-icon
-              >Active
+          <v-chip
+            label
+            x-small
+            :style="
+              item.active
+                ? 'background-color: #f2f9f2'
+                : 'background-color: #f7f7f7'
+            "
+          >
+            <div class="d-flex align-center">
+              <div v-if="item.active" class="success--text text--darken-1">
+                <v-icon color="success lighten-1" size="7" class="mr-2"
+                  >mdi-circle</v-icon
+                >Active
+              </div>
+              <div v-else class="grey--text text--darken-2">
+                <v-icon color="grey lighten-1" size="7" class="mr-2"
+                  >mdi-circle</v-icon
+                >Disabled
+              </div>
             </div>
-            <div v-else>
-              <v-icon color="grey lighten-2" size="8" class="mr-2"
-                >mdi-circle</v-icon
-              >Inactive
-            </div>
-          </div>
+          </v-chip>
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-menu offset-y transition="slide-y-transition" close-delay="200">
