@@ -21,6 +21,7 @@
                   <template v-else>
                     <v-list-item
                       :key="menuItem.title"
+                      :value="menuItem.path"
                       @click="selectItem(menuItem.path)"
                     >
                       <v-list-item-icon
@@ -233,7 +234,7 @@ export default {
         { separator: true, name: "Work Flow" },
         {
           title: "Statuses",
-          path: "statuses",
+          path: "status",
           icon: "mdi-palette-swatch-outline",
         },
         {
@@ -257,6 +258,7 @@ export default {
   mounted() {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
+    this.selectedItem = this.$route.query.tab || "manufacturers";
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;
@@ -299,13 +301,33 @@ export default {
     // },
     // },
   },
-  // watch: {
-  //   tab(v) {
-  //     this.curManu = null;
-  //     this.curSupplier = null;
-  //     this.setCurTab(this.tab);
-  //   },
-  // },
+  watch: {
+    selectedItem(v) {
+      this.curManu = null;
+      this.curSupplier = null;
+      this.setCurTab(this.selectedItem);
+      this.$nextTick(() => {
+        const tab = this.selectedItem;
+        if (tab === "manufacturers" && this.$refs.manufacturer) {
+          this.$refs.manufacturer.getManufacturers();
+        } else if (tab === "email" && this.$refs.orderEmails) {
+          this.$refs.orderEmails.getEmails();
+        } else if (tab === "template" && this.$refs.templates) {
+          this.$refs.templates.fetchForms();
+        } else if (
+          tab === "linked_measurements" &&
+          this.$refs.linkedMeasurements
+        ) {
+          this.$refs.linkedMeasurements.fetchLinkedMeasurements();
+        }
+        if (tab !== this.$route.query.tab) {
+          this.$router.replace({
+            query: { ...this.$route.query, tab },
+          });
+        }
+      });
+    },
+  },
   methods: {
     ...mapActions(["setCurTab"]),
     selectItem(path) {
