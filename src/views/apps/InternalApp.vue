@@ -10,7 +10,7 @@
         :mini-variant="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
         :expand-on-hover="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
         mini-variant-width="36"
-        width="146"
+        width="162"
         :permanent="$vuetify.breakpoint.mdAndUp"
         style="z-index: 4"
         class="secondary menu-min-width custom-scroll"
@@ -41,7 +41,7 @@
             class="px-3 pt-0 pb-2 caps grey--text text--lighten-1 mt-n4"
             >Global</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list" dense>
+          <v-list class="py-0 main-menu-list padded" dense>
             <v-list-item
               v-for="link in globalLinks"
               :key="'global-' + link.title"
@@ -71,7 +71,7 @@
             class="px-3 pb-2 caps grey--text text--lighten-1"
             >Store</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list" dense>
+          <v-list class="py-0 main-menu-list padded" dense>
             <v-list-item
               v-for="link in filteredStoreLinks"
               :key="'store-' + link.title"
@@ -105,7 +105,7 @@
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Manufacturer</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list" dense>
+          <v-list class="py-0 main-menu-list padded" dense>
             <v-list-item
               v-for="link in manufacturerLinks"
               :key="'portal-' + link.title"
@@ -125,7 +125,7 @@
 
         <!-- Bottom Append -->
         <template v-slot:append>
-          <v-list class="py-0 mb-4 main-menu-list" dense>
+          <v-list class="py-0 mb-4 main-menu-list padded" dense>
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
@@ -1307,31 +1307,8 @@ export default Vue.extend({
   transform: rotate(180deg);
 }
 .main-menu-list::v-deep {
-  .theme--dark.v-list-item--active::before {
-    opacity: 0.12;
-  }
-  .v-list-item {
-    height: 38px;
-    min-height: 38px;
-
-    &.v-list-item--active {
-      // set background active color black
-      // background: black;
-      &::before {
-        opacity: 0.08;
-      }
-      .v-icon {
-        color: white !important;
-      }
-    }
-    .v-icon {
-      position: absolute;
-      left: 0;
-      font-size: 17px;
-      position: absolute;
-      left: 0px;
-      margin: 2px 0 0 8px;
-    }
+  .theme--dark.v-list-item {
+    padding: 0 16px 0 12px !important;
   }
 }
 </style>
