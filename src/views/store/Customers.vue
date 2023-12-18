@@ -8,10 +8,10 @@
       >
         <v-btn
           color="primary"
+          dark
           @click="$refs.DialogCustomerInfo.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-3'"
-          class="elevation-half"
           id="add-customer"
         >
           <v-icon dark left size="17">mdi-plus</v-icon>Add Customer

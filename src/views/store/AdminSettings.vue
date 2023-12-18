@@ -38,7 +38,7 @@
           </v-card>
         </template>
         <!-- pages -->
-        <div>
+        <div class="w-100">
           <div v-if="selectedItem == 'manufacturers'" class="mb-10">
             <!-- Order Management -->
             <ManageManufacturerSetting
@@ -280,26 +280,6 @@ export default {
       "isReviewProcess",
       "isMeasurementBoundary",
     ]),
-    // tab: {
-    //   set(tab) {
-    //     if (tab === "manufacturers" && this.$refs.manufacturer) {
-    //       this.$refs.manufacturer.getManufacturers();
-    //     } else if (tab === "email" && this.$refs.orderEmails) {
-    //       this.$refs.orderEmails.getEmails();
-    //     } else if (tab === "template" && this.$refs.templates) {
-    //       this.$refs.templates.fetchForms();
-    //     } else if (
-    //       tab === "linked_measurements" &&
-    //       this.$refs.linkedMeasurements
-    //     ) {
-    //       this.$refs.linkedMeasurements.fetchLinkedMeasurements();
-    //     }
-    //     this.$router.replace({ query: { ...this.$route.query, tab } });
-    //   },
-    // get() {
-    //   return this.$route.query.tab;
-    // },
-    // },
   },
   watch: {
     selectedItem(v) {
@@ -374,12 +354,6 @@ export default {
 <style scoped lang="scss">
 ::v-deep .v-list-item {
   padding-left: 14px;
-}
-.v-list-item__title::v-deep {
-  color: rgba(0, 0, 0, 0.54);
-}
-.menu-icon {
-  color: rgba(0, 0, 0, 0.34) !important;
 }
 
 .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {

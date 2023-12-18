@@ -432,7 +432,6 @@
               <v-btn
                 dark
                 color="primary"
-                class="elevation-half"
                 :class="
                   $vuetify.breakpoint.xs
                     ? 'd-block mb-3 w-100'

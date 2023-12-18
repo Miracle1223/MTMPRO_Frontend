@@ -11,7 +11,6 @@
         dark
         @click="$refs.createModal.open()"
         :block="$vuetify.breakpoint.xs"
-        class="elevation-half"
       >
         <v-icon left size="17" dark>mdi-plus</v-icon>Add Manufacturer
       </v-btn>

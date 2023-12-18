@@ -9,14 +9,14 @@
         app
         :mini-variant="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
         :expand-on-hover="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
-        mini-variant-width="36"
+        mini-variant-width="62"
         width="162"
         :permanent="$vuetify.breakpoint.mdAndUp"
         style="z-index: 4"
         class="secondary menu-min-width custom-scroll"
         dark
       >
-        <div v-if="$vuetify.breakpoint.mdAndUp" class="mb-6">
+        <div v-if="$vuetify.breakpoint.mdAndUp" class="mb-4 mt-2 px-3">
           <v-btn icon @click="togglePinNavDrawer"
             ><v-icon
               size="19"
@@ -41,7 +41,7 @@
             class="px-3 pt-0 pb-2 caps grey--text text--lighten-1 mt-n4"
             >Global</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list padded" dense>
+          <v-list class="py-0 main-menu-list padded" dense dark>
             <v-list-item
               v-for="link in globalLinks"
               :key="'global-' + link.title"
@@ -57,7 +57,7 @@
           </v-list>
         </template>
 
-        <!-- Store Menu -->
+        <!-- Retailer Menu -->
         <template
           v-if="
             ($auth.isGlobalAdmin && storeId) ||
@@ -71,7 +71,7 @@
             class="px-3 pb-2 caps grey--text text--lighten-1"
             >Store</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list padded" dense>
+          <v-list class="py-0 main-menu-list padded" dense dark>
             <v-list-item
               v-for="link in filteredStoreLinks"
               :key="'store-' + link.title"
@@ -79,10 +79,7 @@
               link
               class="px-2"
             >
-              <v-list-item-icon
-                class="mr-1"
-                style="transition: none !important"
-              >
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
@@ -105,7 +102,7 @@
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Manufacturer</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list padded" dense>
+          <v-list class="py-0 main-menu-list padded" dense dark>
             <v-list-item
               v-for="link in manufacturerLinks"
               :key="'portal-' + link.title"
@@ -113,7 +110,7 @@
               link
               class="px-2"
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
@@ -125,7 +122,7 @@
 
         <!-- Bottom Append -->
         <template v-slot:append>
-          <v-list class="py-0 mb-4 main-menu-list padded" dense>
+          <v-list class="py-0 mb-4 main-menu-list padded" dense dark>
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
@@ -136,7 +133,7 @@
               :to="'/help'"
               link
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">mdi-school</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Tutorials</v-list-item-title>
@@ -151,7 +148,7 @@
               :to="'/m/archive'"
               link
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">mdi-archive</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Archive</v-list-item-title>
@@ -180,7 +177,7 @@
               "
               class="px-2"
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">mdi-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
@@ -192,7 +189,7 @@
               to="/account"
               class="px-2"
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
@@ -1239,20 +1236,42 @@ export default Vue.extend({
 });
 </script>
 <style lang="scss" scoped>
-.menu-min-width {
-  min-width: min-content !important;
+// .menu-min-width {
+//   min-width: min-content !important;
+// }
+.v-navigation-drawer::v-deep {
+  .v-list-item__icon i {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+  }
+  .v-list-item__title {
+    padding-left: 14px;
+  }
+
+  * {
+    transition: all 0.3s ease !important;
+  }
+  // give slide right animation on open by reducing right icon margin
+  &.v-navigation-drawer--open-on-hover {
+    &:not(.v-navigation-drawer--is-mouseover) {
+      .v-list-item__icon {
+        margin-right: 8px !important;
+      }
+    }
+  }
 }
+
 .pin-container {
   .custom-list-container {
     max-height: 300px; /* Adjust the value as needed */
     overflow: auto;
   }
-  .v-list-item__title {
-    font-size: 0.82rem !important;
-    &.font-weight-bold {
-      font-weight: 600 !important;
-    }
-  }
+  // .v-list-item__title {
+  //   &.font-weight-bold {
+  //     font-weight: 600 !important;
+  //   }
+  // }
 }
 .img-loader::v-deep {
   .v-image__image {
