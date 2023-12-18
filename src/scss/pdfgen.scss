@@ -297,6 +297,10 @@
   justify-content: center;
   align-items: center;
 
+  &-full {
+    height: 100%;
+  }
+
   &.fabric {
     max-height: 116px; //height of fabric container
     width: 100%;
@@ -315,6 +319,10 @@
       -ms-transform: rotate(-90deg);
       -o-transform: rotate(-90deg);
       transform: rotate(-90deg);
+    }
+
+    &-full {
+      width: 100%;
     }
 
     // &:not(.rotate) {
