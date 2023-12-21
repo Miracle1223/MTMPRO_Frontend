@@ -3,11 +3,10 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    fullscreen
-    content-class="scroll-bar"
-    transition="dialog-bottom-transition"
+    width="1000"
+    content-class="dialog-height"
   >
-    <v-card>
+    <v-card height="600">
       <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
         class="d-flex"
@@ -20,337 +19,270 @@
       >
         <v-icon>mdi-close</v-icon>
       </v-btn>
-      <v-container>
-        <v-card
-          flat
-          class="pr-5 pb-5 px-6"
-          max-width="800"
-          style="margin: 0 auto"
-        >
-          <!-- Begin Mfr Cards -->
-          <!-- <v-row class="mb-8"
-            ><v-col>
-              <v-card
-                ><v-card-text> here is the text </v-card-text></v-card
-              > </v-col
-            ><v-col></v-col><v-col></v-col
-          ></v-row> -->
 
-          <div class="mb-8">
-            <v-slide-y-reverse-transition mode="out-in">
-              <div v-if="!mfrSelected" key="1">
-                <div>
-                  <v-text-field
-                    v-model="searchInput"
-                    prepend-inner-icon="mdi-magnify"
-                    placeholder="Search for any manufacturer"
-                    autofocus
-                    @keydown="handleKeyDown"
-                  >
-                  </v-text-field>
-                  <v-fade-transition leave-absolute>
-                    <div
-                      v-if="loading && searchInput"
-                      class="text-center"
-                      key="1"
-                    >
-                      <v-progress-circular
-                        class="mt-10"
-                        indeterminate
-                        color="grey lighten-2"
-                        size="40"
-                        width="2"
-                      ></v-progress-circular>
-                    </div>
-                    <div v-else-if="!loading && searchInput" key="2">
-                      <v-card-text class="px-0 pb-6">
-                        Showing {{ displayedItemCount }} out of
-                        {{ totalItemCount }} items
-                      </v-card-text>
-                      <v-row>
-                        <v-col
-                          v-for="(manufacturer, index) in sortedArray"
-                          :key="index"
-                          cols="12"
-                          sm="6"
-                          md="6"
-                        >
-                          <v-fade-transition>
-                            <!-- Make v-card disabled if mfr already exists -->
-                            <v-card
-                              @click="selectManufacturer(manufacturer)"
-                              class="hover-card-outline selectable"
-                              :outlined="
-                                existingVerifiedManufacturer.includes(
-                                  manufacturer.name
-                                )
-                              "
-                              :class="{
-                                'elevation-0':
-                                  existingVerifiedManufacturer.includes(
-                                    manufacturer.name
-                                  ),
-                              }"
-                              :disabled="
-                                existingVerifiedManufacturer.includes(
-                                  manufacturer.name
-                                )
-                              "
-                            >
-                              <div class="d-flex flex-row align-center">
-                                <v-card-title>
-                                  {{ manufacturer.name }}
-                                </v-card-title>
-                                <div
-                                  v-if="
-                                    existingVerifiedManufacturer.includes(
-                                      manufacturer.name
-                                    )
-                                  "
-                                  class="ml-auto pr-6"
-                                >
-                                  <v-card-text class="pa-0 font-italic"
-                                    >Added</v-card-text
-                                  >
-                                </div>
-                                <div v-else class="ml-auto pr-6">
-                                  <v-icon
-                                    color="primary"
-                                    size="22"
-                                    class="ml-auto checkmark"
-                                    >mdi-check-circle</v-icon
-                                  >
-                                </div>
-                              </div>
-                              <v-card-text class="mfrCard pb-7">
-                                <!-- <div class="mb-4">
-                                  <v-card-subtitle
-                                    class="caps pa-0"
-                                    style="margin-bottom: -2px"
-                                    >Website<v-icon
-                                      size="13"
-                                      color="grey"
-                                      class="ml-1"
-                                      style="margin-top: -1px"
-                                      >mdi-open-in-new</v-icon
-                                    ></v-card-subtitle
-                                  >
-                                  <div @click.stop @mousedown.stop>
-                                    <a
-                                      href="https://www.google.com"
-                                      target="_blank"
-                                      class="underline"
-                                      >google.com</a
-                                    >
-                                  </div>
-                                </div> -->
-                                <!-- <div class="mb-4">
-                                  <v-card-subtitle
-                                    class="caps pa-0"
-                                    style="margin-bottom: -2px"
-                                    >Order Submission</v-card-subtitle
-                                  >Portal entry required/Emailed/Direct Connect
-                                </div> -->
-                                <div v-if="manufacturer.hasManagedForms">
-                                  <v-card-subtitle
-                                    class="caps pa-0"
-                                    style="margin-bottom: -2px"
-                                    >MTMPRO Order Forms</v-card-subtitle
-                                  >
-                                  Preloaded non-customizable
-                                </div>
-                                <div v-else>
-                                  <v-card-subtitle
-                                    class="caps pa-0"
-                                    style="margin-bottom: -2px"
-                                    >MTMPRO Order Forms</v-card-subtitle
-                                  >
-                                  <div>Customizable</div>
-                                </div>
-                              </v-card-text>
-                            </v-card>
-                          </v-fade-transition>
-                        </v-col>
-                      </v-row>
-                    </div>
-                    <div v-else key="3">
-                      <!-- <v-card-title class="px-0 pb-6"> Popular </v-card-title> -->
-                      <!-- <v-row>
-                        <v-col
-                          v-for="(manufacturer, index) in popularArray"
-                          :key="index"
-                          cols="12"
-                          sm="12"
-                          md="12"
-                        >
-                          <v-fade-transition>
-                            <v-card
-                              @click="selectManufacturer(manufacturer)"
-                              class="hover-card-outline selectable"
-                            >
-                              <v-card-title class="d-flex flex-row"
-                                ><div>
-                                  {{ manufacturer.name }}
-                                </div>
-                                <v-icon
-                                  color="primary"
-                                  size="22"
-                                  class="ml-auto checkmark"
-                                  >mdi-check-circle</v-icon
-                                ></v-card-title
-                              >
-                              <v-card-text class="mfrCard pb-7">
-                                <v-row>
-                                  <v-col md="6">
-                                    <div class="mb-4">
-                                      <v-card-subtitle
-                                        class="caps pa-0"
-                                        style="margin-bottom: -2px"
-                                        >Website<v-icon
-                                          size="13"
-                                          color="grey"
-                                          class="ml-1"
-                                          style="margin-top: -1px"
-                                          >mdi-open-in-new</v-icon
-                                        ></v-card-subtitle
-                                      >
-                                      <div @click.stop @mousedown.stop>
-                                        <a
-                                          href="https://www.google.com"
-                                          target="_blank"
-                                          class="underline"
-                                          >google.com</a
-                                        >
-                                      </div>
-                                    </div>
-                                    <div class="mb-4">
-                                      <v-card-subtitle
-                                        class="caps pa-0"
-                                        style="margin-bottom: -2px"
-                                        >Order Submission</v-card-subtitle
-                                      >Portal entry required
-                                    </div>
-                                    <div v-if="manufacturer.hasManagedForms">
-                                      <v-card-subtitle
-                                        class="caps pa-0"
-                                        style="margin-bottom: -2px"
-                                        >MTMPRO Order Forms</v-card-subtitle
-                                      >
-                                      Preloaded non-customizable
-                                    </div>
-                                    <div v-else>
-                                      <v-card-subtitle
-                                        class="caps pa-0"
-                                        style="margin-bottom: -2px"
-                                        >MTMPRO Order Forms</v-card-subtitle
-                                      >
-                                      <div>Customizable</div>
-                                    </div>
-                                    <div class="mt-4">
-                                      <v-card-subtitle
-                                        class="caps pa-0"
-                                        style="margin-bottom: -2px"
-                                        >2 Piece Suit CMT Price</v-card-subtitle
-                                      >{{ manufacturer.pricePoint }}
-                                    </div>
-                                  </v-col>
-                                  <v-col md="6"
-                                    ><div>
-                                      {{ manufacturer.additionalText }}
-                                    </div>
-                                    <div class="manufacturer-image">
-                                      <img
-                                        :src="manufacturer.imageUrl"
-                                        alt="Manufacturer Image"
-                                      />
-                                    </div>
-                                    <div class="mt-6"></div>
-                                  </v-col>
-                                </v-row>
-                              </v-card-text>
-                            </v-card>
-                          </v-fade-transition>
-                        </v-col>
-                      </v-row> -->
-                    </div>
-                  </v-fade-transition>
-                </div>
-              </div>
-              <div v-else key="2">
-                <v-card-title class="headline px-0">{{
-                  manufacturerName
-                }}</v-card-title>
-                <v-card-text class="pa-0" v-if="!isVerified" id="add-garments">
-                  Which order forms would you like to add and customize for
-                  {{ manufacturerName }}?
-                </v-card-text>
-                <v-card-text class="pt-2 pb-10" v-else id="preloaded">
-                  Good news! MTMPRO will automatically load all of the necessary
-                  forms for this manufacturer. Click "Add Forms" to continue.
-                </v-card-text>
-                <v-row v-if="!isVerified">
-                  <v-col
-                    v-for="(column, columnIndex) in garmentArray"
-                    :key="columnIndex"
-                    class="py-0"
-                  >
-                    <div
-                      v-for="(gt, index) in column"
-                      :key="index"
-                      class="py-0"
-                    >
-                      <div class="garment-item d-inline-block" v-if="gt">
-                        <template v-if="gt.separator">
-                          <v-card-subtitle class="caps px-0 pt-8 pb-2">{{
-                            gt.name
-                          }}</v-card-subtitle>
-                        </template>
-                        <template v-else>
-                          <v-checkbox
-                            v-if="alreadyExist(gt)"
-                            dense
-                            v-model="selected"
-                            :label="gt.name"
-                            :disabled="!manufacturerId || alreadyExist(gt)"
-                            hide-details
-                            color="primary"
-                          ></v-checkbox>
-                          <v-checkbox
-                            v-else
-                            dense
-                            v-model="garmentTypeId"
-                            :value="gt.id"
-                            :label="gt.name"
-                            hide-details
-                            color="primary"
-                          ></v-checkbox>
-                        </template>
+      <v-stepper class="pb-5" v-model="formStep" style="box-shadow: none">
+        <v-stepper-header>
+          <v-stepper-step step="1" :complete="formStep > 1">
+            Manufacturer
+            <v-fade-transition>
+              <v-card-text
+                class="pa-0 mt-1 step-subtitle"
+                v-if="formStep > 1"
+                >{{ manufacturerName }}</v-card-text
+              >
+            </v-fade-transition>
+          </v-stepper-step>
+
+          <v-divider></v-divider>
+
+          <v-stepper-step :complete="formStep > 2" step="2">
+            Order Forms
+          </v-stepper-step>
+
+          <v-divider></v-divider>
+
+          <v-stepper-step :complete="formStep > 3" step="3">
+            Fabric Options </v-stepper-step
+          ><v-divider></v-divider>
+          <v-stepper-step :complete="formStep > 3" step="4">
+            Shipping
+          </v-stepper-step>
+        </v-stepper-header>
+
+        <v-stepper-items>
+          <v-stepper-content step="1">
+            <v-card-text>
+              <!-- Search -->
+              <div class="mb-2">Which manufacturer would you like to add?</div>
+              <div>
+                <v-autocomplete
+                  clearable
+                  style="max-width: 350px"
+                  outlined
+                  hide-details
+                  @blur.prevent
+                  v-model="manufacturerId"
+                  :items="sortedArray"
+                  @change="garmentTypeId = []"
+                  :search-input.sync="searchInput"
+                  prepend-inner-icon="mdi-magnify"
+                  :placeholder="
+                    'Search ' + manufacturers.length + ' manufacturers'
+                  "
+                  :hide-no-data="!searchInput"
+                  no-data-text="Manufacturer not found"
+                  autofocus
+                  item-text="name"
+                  item-value="id"
+                  item-disabled="isDisabled"
+                >
+                  <template v-slot:append>
+                    <v-slide-y-reverse-transition>
+                      <div v-if="searchInput && !manufacturerId">
+                        {{ displayedItemCount }} displayed
                       </div>
-                    </div>
-                  </v-col>
-                </v-row>
-                <div class="mt-12 mb-6">
-                  <v-btn
-                    elevation="0"
-                    color="primary"
-                    @click="createForm"
-                    :loading="creating"
-                    class="mr-2"
-                    :disabled="
-                      !manufacturerId ||
-                      (!isVerified && !garmentTypeId.length) ||
-                      !isMfrLimited
-                    "
-                  >
-                    Add Manufacturer
-                  </v-btn>
-                  <v-btn text @click="mfrSelected = false">Go Back</v-btn>
-                </div>
+                      <!-- <div v-else-if="loading">Loading...</div> -->
+                    </v-slide-y-reverse-transition>
+                  </template>
+                  <template v-slot:no-data>
+                    <v-list dense class="py-0">
+                      <v-list-item>
+                        <v-list-item-content>
+                          <v-list-item-title>
+                            Manufacturer not found
+                          </v-list-item-title>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list>
+                  </template>
+                  <template v-slot:item="data">
+                    <v-list dense class="py-0 w-100">
+                      <v-list-item class="px-0 d-flex align-center">
+                        <v-list-item-content>
+                          <v-list-item-title
+                            class="justify-start d-flex align-center"
+                            >{{ data.item.name }}
+                          </v-list-item-title>
+                        </v-list-item-content>
+                        <div>
+                          <v-chip
+                            x-small
+                            label
+                            class="ml-2"
+                            v-if="
+                              existingVerifiedManufacturer.includes(
+                                data.item.name
+                              )
+                            "
+                            >Already Added</v-chip
+                          >
+                        </div>
+                      </v-list-item>
+                    </v-list>
+                  </template>
+                </v-autocomplete>
               </div>
-            </v-slide-y-reverse-transition>
-          </div>
-        </v-card>
-      </v-container>
+              <!-- Conditional API Validation -->
+              <v-card
+                class="mt-6 mb-3"
+                style="width: fit-content; border: 2px solid seagreen"
+                outlined
+              >
+                <v-card-text class="px-4">
+                  <div class="mb-3">
+                    <div class="font-weight-bold success--text">
+                      <v-icon
+                        color="success"
+                        size="24px"
+                        class="mr-2"
+                        style="margin-top: -3px"
+                        >mdi-account-check-outline</v-icon
+                      >Account validation is required
+                    </div>
+                    <div class="mt-1">
+                      Please enter your portal credentials provided by
+                      {{ manufacturerName }}
+                    </div>
+                  </div>
+                  <div class="d-flex align-center mt-4">
+                    <v-text-field
+                      outlined
+                      style="max-width: 167px"
+                      label="Username"
+                    ></v-text-field>
+                    <v-text-field
+                      class="ml-4"
+                      outlined
+                      style="max-width: 167px"
+                      label="Password"
+                    ></v-text-field>
+                  </div>
+                  <v-btn dark elevation="0" color="success" class="mt-4"
+                    >Validate</v-btn
+                  >
+                </v-card-text>
+              </v-card>
+              <!-- Custom Name -->
+              <div class="mt-12 mb-3">
+                Would you like to give {{ manufacturerName }} a custom name in
+                MTMPRO?
+              </div>
+              <div>
+                <v-text-field
+                  outlined
+                  style="max-width: 350px"
+                  hide-details
+                  placeholder="Custom Name (Optional)"
+                ></v-text-field>
+              </div>
+              <!-- Custom Name -->
+              <div class="mt-12 mb-3">
+                Should we automatically generate an order number for each
+                garment?
+              </div>
+              <div>
+                <v-switch
+                  dense
+                  inset
+                  color="primary darken-1"
+                  label="Use automatic numbering"
+                  :value="true"
+                ></v-switch>
+              </div>
+            </v-card-text>
+          </v-stepper-content>
+
+          <v-stepper-content step="2">
+            <v-card-text class="pa-0" v-if="!isVerified" id="add-garments">
+              Which order forms would you like to add and customize for
+              {{ manufacturerName }}?
+            </v-card-text>
+            <v-card-text class="pt-2 pb-10" v-else id="preloaded">
+              Good news! MTMPRO will automatically load all of the necessary
+              forms for this manufacturer. Click "Add Forms" to continue.
+            </v-card-text>
+            <v-row v-if="!isVerified">
+              <v-col
+                v-for="(column, columnIndex) in garmentArray"
+                :key="columnIndex"
+                class="py-0"
+              >
+                <div v-for="(gt, index) in column" :key="index" class="py-0">
+                  <div class="garment-item d-inline-block" v-if="gt">
+                    <template v-if="gt.separator">
+                      <v-card-subtitle class="caps px-0 pt-8 pb-2">{{
+                        gt.name
+                      }}</v-card-subtitle>
+                    </template>
+                    <template v-else>
+                      <v-checkbox
+                        v-if="alreadyExist(gt)"
+                        dense
+                        v-model="selected"
+                        :label="gt.name"
+                        :disabled="!manufacturerId || alreadyExist(gt)"
+                        hide-details
+                        color="primary"
+                      ></v-checkbox>
+                      <v-checkbox
+                        v-else
+                        dense
+                        v-model="garmentTypeId"
+                        :value="gt.id"
+                        :label="gt.name"
+                        hide-details
+                        color="primary"
+                      ></v-checkbox>
+                    </template>
+                  </div>
+                </div>
+              </v-col>
+            </v-row>
+            <div>
+              <v-btn
+                elevation="0"
+                color="primary"
+                @click="createForm"
+                :loading="creating"
+                class="mr-2"
+                :disabled="
+                  !manufacturerId ||
+                  (!isVerified && !garmentTypeId.length) ||
+                  !isMfrLimited
+                "
+              >
+                Add Manufacturer
+              </v-btn>
+              <v-btn text @click="formStep = 1">Go Back</v-btn>
+            </div>
+          </v-stepper-content>
+        </v-stepper-items>
+      </v-stepper>
+      <v-card-actions>
+        <div class="mt-6">
+          <v-btn
+            color="primary"
+            elevation="0"
+            :disabled="
+              manufacturerId == null || manufacturerId == '' || manfAlreadyExist
+            "
+            @click="formStep = 2"
+            class="mr-2"
+          >
+            <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
+            Next
+          </v-btn>
+          <v-btn
+            text
+            @click="
+              reset();
+              resetManf();
+            "
+          >
+            Cancel
+          </v-btn>
+        </div>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
@@ -368,6 +300,8 @@ export default {
   },
   data() {
     return {
+      formStep: 1,
+      steps: 2,
       mfrSelected: false,
       dialog: false,
       manufacturers: [],
@@ -385,19 +319,6 @@ export default {
       existingVerifiedManufacturer: [],
       manfAlreadyExist: false,
       selectedManufacturer: null,
-      popMfrInfo: {
-        3: {
-          text: "YongZehng, or YZ, is has a reputation as the finest MTM garment made in China today. While billing and customer service practices may sometimes require patience, their production capability, handwork, and basted fitting processes are second to none on the continent.",
-          imageUrl: "https://example.com/image3.jpg",
-          pricePoint: "$645",
-        },
-        4: {
-          text: "Additional information for manufacturer 4.",
-          imageUrl: "https://example.com/image4.jpg",
-          pricePoint: "$445",
-        },
-        // Add more entries as needed
-      },
     };
   },
   mounted() {
@@ -415,15 +336,20 @@ export default {
       let searchResult = [];
       if (this.searchInput) {
         const searchTerm = this.searchInput.toLowerCase();
-        searchResult = this.manufacturers.filter((word) =>
-          word.name.toLowerCase().includes(searchTerm)
+        searchResult = this.manufacturers.filter((manufacturer) =>
+          manufacturer.name.toLowerCase().includes(searchTerm)
         );
       }
 
       return searchResult
         .filter((el) => el.isSearchable)
-        .slice(0, 12)
-        .sort(compare);
+        .sort(compare)
+        .map((manufacturer) => ({
+          ...manufacturer,
+          isDisabled: this.existingVerifiedManufacturer.includes(
+            manufacturer.name
+          ),
+        }));
     },
     popularArray() {
       return this.manufacturers
@@ -642,17 +568,6 @@ export default {
     },
   },
   watch: {
-    searchInput(newVal) {
-      if (!newVal) {
-        this.loading = false; // Hide loading spinner when searchInput is empty
-        return;
-      }
-
-      this.loading = true;
-      setTimeout(() => {
-        this.loading = false;
-      }, 2800); // search delay
-    },
     manufacturerId(value) {
       if (value) {
         const manufacturer = this.manufacturers.filter((el) => el.id === value);
@@ -703,53 +618,8 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.v-dialog__content::v-deep .scroll-bar {
-  overflow-y: scroll !important;
-}
-
-.v-input::v-deep {
-  .v-input__prepend-inner {
-    padding-right: 8px;
-  }
-  input {
-    font-size: 1.2rem !important;
-    padding: 8px 0 14px;
-  }
-  .v-icon {
-    font-size: 23px;
-    margin-bottom: 2px;
-  }
-}
-.mfrCard {
-  min-height: 74px; //134
-}
-.hover-card-outline {
-  .checkmark {
-    opacity: 0;
-    transition: none;
-    margin-top: -4px;
-  }
-  &:hover .checkmark {
-    opacity: 1;
-    // margin-bottom: 0px;
-  }
-}
-.garment-list {
-  -webkit-columns: 4;
-  -moz-columns: 4;
-  columns: 4;
-  -webkit-column-gap: 0;
-  -moz-column-gap: 0;
-  column-gap: 0;
-}
-.garment-item {
-  // &:hover {
-  //   background: rgba(0, 0, 0, 0.05);
-  // }
-  border-radius: $border-radius-root;
-  min-height: 26px;
-  overflow: visible;
-  min-width: -webkit-fill-available;
+::v-deep .v-list-item--disabled {
+  opacity: 0.5;
 }
 .v-input--checkbox::v-deep {
   margin-top: 1px;
@@ -757,5 +627,8 @@ export default {
   .v-input--selection-controls__ripple:before {
     display: none;
   }
+}
+.dialog-height::v-deep {
+  height: 90vh !important;
 }
 </style>
