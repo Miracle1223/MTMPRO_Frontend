@@ -39,7 +39,7 @@
           id="new-form"
           :block="$vuetify.breakpoint.xs"
           :disabled="!hasAvailableSeats"
-          elevation="1"
+          color="primary"
           @click="$refs.inviteUser.open()"
         >
           <v-icon left size="16" dark class="mr-2"

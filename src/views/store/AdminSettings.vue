@@ -184,21 +184,21 @@ export default {
           path: "connectedMeasurements",
           icon: "mdi-link-variant",
         },
-        {
-          title: "Fit Profiles",
-          path: "fitProfiles",
-          icon: "mdi-account-box-multiple-outline",
-        },
+        // {
+        //   title: "Fit Profiles",
+        //   path: "fitProfiles",
+        //   icon: "mdi-account-box-multiple-outline",
+        // },
         {
           title: "Boundaries",
           path: "boundaries",
           icon: "mdi-arrow-expand-horizontal",
         },
-        {
-          title: "Measurement Migration",
-          path: "fabricMigration",
-          icon: "mdi-swap-horizontal",
-        },
+        // {
+        //   title: "Measurement Migration",
+        //   path: "fabricMigration",
+        //   icon: "mdi-swap-horizontal",
+        // },
         { separator: true, name: "Templates" },
         {
           title: "Style Templates",
@@ -213,18 +213,18 @@ export default {
         {
           title: "Try-on Sizes",
           path: "tryOn",
-          icon: "mdi-swap-horizontal",
+          icon: "mdi-hanger",
         },
         { separator: true, name: "CMT Fabric" },
         {
-          title: "Fabric Suppliers",
+          title: "CMT Fabric Suppliers",
           path: "fabrics",
-          icon: "mdi-palette-swatch-outline",
+          icon: "mdi-sheep",
         },
         {
           title: "Purchase Orders",
           path: "fabricPos",
-          icon: "mdi-human-male-height",
+          icon: "mdi-file-document-multiple-outline",
         },
         {
           title: "Fabric Lengths",

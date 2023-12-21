@@ -6,6 +6,7 @@
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-2"
       >
+        {{ item }}
         <v-btn
           color="primary"
           dark
@@ -85,21 +86,41 @@
                 v-model="item.showCustomerPreviewCard"
               >
                 <template v-slot:activator="{ on: onMenu }">
-                  <!-- <v-icon  size="16" color="grey lighten-1" v-on="onMenu" class="mr-2"
-                      >mdi-account-circle</v-icon
-                    > -->
+                  <v-avatar
+                    size="36"
+                    style="filter: saturate(0.75)"
+                    v-if="item.profilePicUrl"
+                    class="mr-3"
+                  >
+                    <img :src="updateAvatarURL(item.profilePicUrl)" />
+                  </v-avatar>
+                  <v-icon
+                    v-else
+                    size="36"
+                    color="grey lighten-3"
+                    v-on="onMenu"
+                    class="mr-3"
+                    >mdi-account-circle</v-icon
+                  >
                   <!-- show preview on hover -->
                   <div
                     v-if="$vuetify.breakpoint.mdAndUp"
                     v-on="onMenu"
                     class="customer-name"
                   >
-                    <router-link
+                    <div
                       class="hover-links"
                       :to="'/customers/' + item.id + '?tab=orders'"
                     >
                       {{ item | name }}
-                    </router-link>
+                    </div>
+                    <div class="grey--text" style="margin-top: -2px">
+                      {{ item.title }}
+                      <span v-if="item.company">
+                        at
+                        {{ item.company }}
+                      </span>
+                    </div>
                   </div>
                   <!-- else smAndDown do not show on hover -->
                   <div v-else class="customer-name">
@@ -142,10 +163,28 @@
             </a>
           </template>
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
-            <span>{{ item.phonePrimary }}</span>
-            <span v-if="item.phonePrimaryType" class="phone-type"
-              >({{ item.phonePrimaryType }})</span
-            >
+            <div>
+              <v-icon
+                v-if="item.phoneSecondary"
+                size="17"
+                class="mr-1"
+                color="grey "
+                >mdi-numeric-1-box</v-icon
+              >
+              <span>{{ item.phonePrimary }}</span>
+              <span v-if="item.phonePrimaryType" class="phone-type"
+                >({{ item.phonePrimaryType }})</span
+              >
+            </div>
+            <div v-if="item.phoneSecondary">
+              <v-icon size="17" class="mr-1" color="grey "
+                >mdi-numeric-2-box</v-icon
+              >
+              <span>{{ item.phoneSecondary }}</span>
+              <span v-if="item.phoneSecondaryType" class="phone-type"
+                >({{ item.phoneSecondaryType }})</span
+              >
+            </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
@@ -204,11 +243,16 @@ export default {
       search: "",
       headers: [
         { text: "Name", value: "userName", sortable: true },
-        // {
-        //   text: "Origin Store",
-        //   value: "originStoreLocationId",
-        //   sortable: true,
-        // },
+        {
+          text: "Location",
+          value: "originStoreLocationId",
+          sortable: true,
+        },
+        {
+          text: "Location",
+          value: "originStoreLocationId",
+          sortable: true,
+        },
         // {
         //   text: "Last Order",
         //   value: "lastOrderDate",
@@ -261,6 +305,17 @@ export default {
       setLoading: "setLoading",
       setAddModal: "customer/setAddModal",
     }),
+    updateAvatarURL(url) {
+      const dynamicWidth =
+        "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
+      const position = url.indexOf("upload/") + 7;
+      const output = [
+        url.slice(0, position),
+        dynamicWidth,
+        url.slice(position),
+      ].join("");
+      return output;
+    },
     manageDefaultTemplate(gt) {
       this.$refs.mt.open(gt);
     },
@@ -351,6 +406,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-data-table::v-deep > .v-data-table__wrapper > table > tbody > tr > td {
+  padding: 12px 16px;
+}
+
 .v-autocomplete.search-tags::v-deep {
   max-width: fit-content;
   min-width: 280px;
@@ -394,7 +453,7 @@ export default {
 }
 .phone-type {
   text-transform: lowercase;
-  margin-left: 6px;
+  margin-left: 4px;
   color: rgba(0, 0, 0, 0.6);
 }
 </style>

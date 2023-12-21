@@ -2,7 +2,7 @@
   <v-card flat>
     <v-card-title class="headline pb-2">Manufacturers</v-card-title>
     <v-card-text>
-      Manage all of your manufacturer settings and order forms.
+      Manage your manufacturer's settings, order forms, and fabric options.
     </v-card-text>
     <v-card-text class="pt-3">
       <v-btn
@@ -11,6 +11,7 @@
         dark
         @click="$refs.createModal.open()"
         :block="$vuetify.breakpoint.xs"
+        class="mb-6"
       >
         <v-icon left size="17" dark>mdi-plus</v-icon>Add Manufacturer
       </v-btn>
@@ -21,7 +22,6 @@
         sort-by="name"
         :loading="manufacturers === null"
         no-data-text="Add an Order Form to view manufacturer options here."
-        class="mt-5"
         :mobile-breakpoint="200"
         hide-default-footer
       >
@@ -29,6 +29,7 @@
           <v-chip
             label
             x-small
+            class="px-2"
             :style="
               item.active
                 ? 'background-color: #f2f9f2'
@@ -106,7 +107,7 @@
             @click="manageManu(item)"
           >
             <v-icon size="13" left>mdi-cog</v-icon>
-            Settings
+            Manage
           </v-btn>
         </template>
       </v-data-table>

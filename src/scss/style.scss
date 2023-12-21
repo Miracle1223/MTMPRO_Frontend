@@ -263,6 +263,10 @@ a.back-link {
   font-weight: 400 !important;
 }
 
+.v-list-item--disabled {
+  opacity: 0.5;
+}
+
 .v-list,
 .v-list--dense {
 
@@ -332,8 +336,6 @@ a.back-link {
   overflow: hidden;
 }
 
-
-
 .v-list.padded {
   margin-left: 10px;
   margin-right: 10px;
@@ -365,6 +367,10 @@ a.back-link {
 
   .v-list-item__icon {
     height: 20px;
+
+    i {
+      font-size: 17px !important;
+    }
   }
 
   // i {
@@ -1185,8 +1191,9 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>thead>tr>th,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
   height: 40px !important; //36px
-  padding: 0 6px 8px 6px !important;
-  vertical-align: bottom;
+  padding: 0 6px !important; //0 6px 8px 6px
+  vertical-align: center;
+  white-space: nowrap;
 }
 
 // cell padding table heading
@@ -1268,8 +1275,9 @@ nav.v-navigation-drawer {
 
 //table sort icon
 .theme--light.v-data-table .v-data-table-header th.sortable .v-data-table-header__icon {
-  color: rgba(0, 0, 0, 0.32) !important;
-  margin-left: 4px;
+  color: rgba(0, 0, 0, 0.6) !important;
+  margin-left: 2px !important;
+  font-size: 14px !important;
 }
 
 //table link
@@ -1443,20 +1451,70 @@ tr {
   }
 }
 
+
 // pointer on dropdown for autocomplete
 .v-autocomplete .v-input__append-inner {
   cursor: pointer !important;
 }
 
 //list items inside standard size autocomplete
-.v-autocomplete__content>.v-list>.v-list-item {
-  min-height: 38px;
-  height: 38px;
+.v-autocomplete__content,
+.v-menu__content {
+  border-radius: $border-radius-root !important;
+  background: #fff;
 
-  .v-list-item__title {
-    font-size: .875rem !important;
+  >.v-list>.v-list-item {
+    min-height: 38px;
+    height: 38px;
+    border-radius: 7px;
+    margin: 0 8px;
+    overflow: hidden;
+
+    .v-list-item__title {
+      font-size: .875rem !important;
+    }
+  }
+
+  &::-webkit-scrollbar,
+  &>.v-navigation-drawer__content::-webkit-scrollbar,
+  &>.v-data-table__wrapper::-webkit-scrollbar {
+    height: 18px; //ajust horizontal height scrollbar to match vertical width
+  }
+
+  &::-webkit-scrollbar {
+    width: 18px;
+    -webkit-appearance: none; //show on MacOS
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 22px;
+    border: 6px solid transparent;
+    background-clip: content-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 22px;
+    border: 6px solid transparent;
+    background-clip: content-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0, 0, 0, 0.6);
   }
 }
+
+
+
 
 //backgroudn color grey on disabled fields
 .v-text-field--outlined.v-text-field--outlined.v-input--is-disabled {
@@ -1483,6 +1541,7 @@ tr {
 
   i {
     margin-top: -4px !important;
+    color: rgba(0, 0, 0, 0.62);
   }
 }
 
@@ -1571,7 +1630,7 @@ tr {
   outline: solid 3px transparent;
 
   fieldset {
-    border-color: rgba(0, 0, 0, .24);
+    border-color: rgba(0, 0, 0, .2);
   }
 
   &.v-input--is-focused {
@@ -1696,7 +1755,6 @@ tr {
 
 //dark depressed button background (for dark toolbar etc)
 .theme--dark.v-btn.v-btn--has-bg:not(.v-btn--disabled) {
-
   background-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -1706,39 +1764,35 @@ tr {
 
 // PRIMARY
 //primary button hover lighten
-.v-btn.primary {
-  // box-shadow: rgba(33, 35, 38, 0.6) 0px 5px 4px -5px !important;
-  // box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px !important;
-  // box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px !important;
-  // box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px  !important;
-  box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px 16px -8px !important;
+.v-btn.primary:not(.v-btn--outlined):not(.v-btn--disabled) {
+  box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px !important;
 
   &:hover::before {
     opacity: 0.1;
   }
-
-  // i.v-icon {
-  //   color: rgba(225, 225, 225, 0.7) !important;
-  // }
 }
 
 
 // SECONDARY
 // colors
 .theme--light.v-btn.v-btn--has-bg:not(.primary):not(.v-btn--disabled),
+
 .theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined):not(.v-btn--disabled) {
-  color: var(--v-primary-darken1) !important;
-  box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px !important;
-  // rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px !important;
+
+  // depressed
+  color: var(--v-primary-base) !important;
 
   i {
     color: var(--v-primary-base) !important;
   }
 
+  // not depressed, no elevation sepcified (white buttons)
+
   &.v-btn--is-elevated {
     background: white !important;
     border: none;
     color: var(--v-primary-base) !important;
+    box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px !important;
 
     i {
       color: var(--v-primary-base) !important;
