@@ -1,12 +1,11 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-8"> Customers </v-card-title>
+      <v-card-title class="headline pt-2"> Customers </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-2"
       >
-        {{ item }}
         <v-btn
           color="primary"
           dark
@@ -21,7 +20,7 @@
           elevation="1"
           @click="$refs.DialogCustomerQuickAdd.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-8' : 'mb-3'"
         >
           <v-icon dark left size="17">mdi-expand-all</v-icon>Add Multiple
         </v-btn>
@@ -67,84 +66,42 @@
           class="action-icon"
           :headers="headers"
           :items="filteredCustomers"
-          :items-per-page="20"
+          :items-per-page="10"
           :loading="false"
           no-data-text="There are currently no customers. Click 'Add Customer' to get started."
         >
-          <!-- :search="search" -->
+          <!-- @click:row="(item) => selectItem(item)" -->
+          <!-- Customer -->
           <template v-slot:[`item.userName`]="{ item }">
             <div class="d-flex align-center">
-              <v-menu
-                right
-                open-on-hover
-                offset-x
-                transition="slide-y-reverse-transition"
-                nudge-top="4"
-                min-width="300"
-                close-on-click
-                :close-on-content-click="false"
-                v-model="item.showCustomerPreviewCard"
+              <v-avatar
+                size="36"
+                style="
+                  filter: saturate(0.75);
+                  box-shadow: rgba(0, 0, 0, 0.16) 0px 2px 3px 1px;
+                "
+                v-if="item.profilePicUrl"
+                class="mr-3 optimize-img"
               >
-                <template v-slot:activator="{ on: onMenu }">
-                  <v-avatar
-                    size="36"
-                    style="filter: saturate(0.75)"
-                    v-if="item.profilePicUrl"
-                    class="mr-3"
-                  >
-                    <img :src="updateAvatarURL(item.profilePicUrl)" />
-                  </v-avatar>
-                  <v-icon
-                    v-else
-                    size="36"
-                    color="grey lighten-3"
-                    v-on="onMenu"
-                    class="mr-3"
-                    >mdi-account-circle</v-icon
-                  >
-                  <!-- show preview on hover -->
-                  <div
-                    v-if="$vuetify.breakpoint.mdAndUp"
-                    v-on="onMenu"
-                    class="customer-name"
-                  >
-                    <div
-                      class="hover-links"
-                      :to="'/customers/' + item.id + '?tab=orders'"
-                    >
-                      {{ item | name }}
-                    </div>
-                    <div class="grey--text" style="margin-top: -2px">
+                <img :src="updateAvatarURL(item.profilePicUrl)" />
+              </v-avatar>
+              <v-icon v-else size="36" color="grey lighten-3" class="mr-3"
+                >mdi-account-circle</v-icon
+              >
+              <div>
+                <router-link :to="'/customers/' + item.id + '?tab=orders'">
+                  {{ item | name }}</router-link
+                >
+
+                <!-- <div class="grey--text" style="margin-top: -2px">
                       {{ item.title }}
                       <span v-if="item.company">
                         at
                         {{ item.company }}
                       </span>
-                    </div>
-                  </div>
-                  <!-- else smAndDown do not show on hover -->
-                  <div v-else class="customer-name">
-                    <router-link
-                      class="hover-links"
-                      :to="'/customers/' + item.id + '?tab=orders'"
-                    >
-                      {{ item | name }}
-                    </router-link>
-                  </div>
-                </template>
-                <customer-preview-card
-                  :customer="item"
-                  :tags="tags"
-                  @close="item.showCustomerPreviewCard = false"
-                />
-              </v-menu>
+                    </div> -->
+              </div>
             </div>
-            <!-- <router-link
-              class="hover-links"
-              :to="'/customers/' + item.id + '?tab=orders'"
-            >
-              {{ item | name }}
-            </router-link> -->
           </template>
           <!-- <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate | twoformatyear1 }}</span>
@@ -162,6 +119,7 @@
               {{ item.email }}
             </a>
           </template>
+
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
             <div>
               <v-icon
@@ -186,6 +144,7 @@
               >
             </div>
           </template>
+
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
@@ -193,8 +152,7 @@
               :to="'/customers/' + item.id + '?tab=orders'"
               class="float-right"
             >
-              <!-- <v-icon size="18" left>mdi-account</v-icon> -->
-              View Customer
+              View
             </v-btn>
           </template>
         </v-data-table>
@@ -216,7 +174,7 @@
 <script>
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import DialogCustomerQuickAdd from "@/components/store/DialogCustomerQuickAdd";
-import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
+//import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
 import { mapGetters, mapActions } from "vuex";
 import { filters } from "@/utils/filters";
 import _ from "lodash";
@@ -225,7 +183,7 @@ export default {
   components: {
     DialogCustomerInfo,
     DialogCustomerQuickAdd,
-    CustomerPreviewCard,
+    // CustomerPreviewCard,
   },
   async created() {
     await this.fetchCustomer();
@@ -249,7 +207,7 @@ export default {
           sortable: true,
         },
         {
-          text: "Location",
+          text: "Assignment",
           value: "originStoreLocationId",
           sortable: true,
         },
@@ -305,6 +263,9 @@ export default {
       setLoading: "setLoading",
       setAddModal: "customer/setAddModal",
     }),
+    selectItem(item) {
+      this.$router.push({ path: `/customers/${item.id}` });
+    },
     updateAvatarURL(url) {
       const dynamicWidth =
         "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
@@ -345,16 +306,15 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+
     async fetchCustomer() {
       const vm = this;
       vm.setLoading(true);
       try {
         const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
-        resp.data.forEach((item) => {
-          item.showCustomerPreviewCard = false;
-        });
         vm.customers = resp.data;
         vm.customers.forEach((el) => {
+          // Existing processing for each customer
           if (el.lastOrderDate && el.lastOrderDate.length > 10) {
             el.lastOrderDate = el.lastOrderDate.substring(0, 10);
           }
@@ -362,8 +322,14 @@ export default {
             el.lastOrderDate = new Date(el.lastOrderDate);
           }
           el.userName = el.firstName + " " + el.lastName;
+
+          // New logic for originStoreLocation
+          // el.originStoreLocationId = el.originStoreLocation
+          //   ? el.originStoreLocation.id
+          //   : null;
         });
 
+        // Existing sorting and localStorage logic
         vm.customers.sort((a, b) => {
           if (!a.lastOrderDate) {
             return 1;
@@ -407,7 +373,8 @@ export default {
 
 <style scoped lang="scss">
 .v-data-table::v-deep > .v-data-table__wrapper > table > tbody > tr > td {
-  padding: 12px 16px;
+  padding: 8px 16px;
+  // cursor: pointer;
 }
 
 .v-autocomplete.search-tags::v-deep {

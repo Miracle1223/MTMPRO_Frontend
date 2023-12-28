@@ -35,11 +35,7 @@ html {
   overflow-y: auto;
 }
 
-.custom-scroll::-webkit-scrollbar,
-.custom-scroll>.v-navigation-drawer__content::-webkit-scrollbar,
-.custom-scroll>.v-data-table__wrapper::-webkit-scrollbar {
-  height: 18px; //ajust horizontal height scrollbar to match vertical width
-}
+
 
 // .container {
 //   padding-top: 20px;
@@ -202,6 +198,10 @@ a.back-link {
   border-radius: 0 !important;
 }
 
+.theme--light.v-sheet--outlined {
+  border: thin solid rgba(0, 0, 0, 0.1);
+}
+
 //card element padding
 .v-card__subtitle,
 .v-card__text,
@@ -260,7 +260,8 @@ a.back-link {
 .v-list-item--dense .v-list-item__subtitle,
 .v-list-item--dense .v-list-item__title {
   font-size: 0.875rem !important;
-  font-weight: 400 !important;
+  // font-weight: 400 !important;
+  letter-spacing: 0.0071428571em;
 }
 
 .v-list-item--disabled {
@@ -271,7 +272,9 @@ a.back-link {
 .v-list--dense {
 
   &.theme--light {
-    .v-list-item__title {
+
+    // for menu item types, lighten color to match v-card-text
+    &.menu-type .v-list-item__title {
       color: rgba(0, 0, 0, 0.6);
     }
 
@@ -385,7 +388,7 @@ a.back-link {
 // List Table
 .v-list.list-table {
   .v-list-item {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: $table-row-bottom-border;
     padding-left: 0;
     padding-right: 0;
     height: 38px;
@@ -499,26 +502,17 @@ a.v-list-item {
 
 //tooltip
 .v-tooltip__content {
-  // background: #fff;
-  // color: #333;
-  // opacity: 1 !important;
   border-radius: 3px; //$card-border-radius;
   font-size: 0.82rem;
   line-height: 1.2rem;
   padding: 4px 6px !important;
   line-height: 1.3rem;
   font-weight: 400;
-  // font-size: 0.875rem;
-  // line-height: 1.375rem;
-  letter-spacing: 0.009em;
 
-  // -webkit-box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 5px 8px 0px rgb(0 0 0 / 14%), 0px 1px 14px 0px rgb(0 0 0 / 12%) !important;
-  // box-shadow: 0px 3px 5px -1px rgb(0 0 0 / 20%), 0px 5px 8px 0px rgb(0 0 0 / 14%), 0px 1px 14px 0px rgb(0 0 0 / 12%) !important;
+  letter-spacing: 0.009em;
 }
 
-
-//notice
-
+// NOTICES
 // notice background colors
 $notice-background-blue: #f2f8fe;
 $notice-background-red: #f8f2f2;
@@ -642,11 +636,22 @@ $notice-background-red: #f8f2f2;
 }
 
 // custom scrollbar
+// universal variables for scrollbar also in forms for selector menus
+$custom-scrollbar-color: rgba(0, 0, 0, 0.3);
+$custom-scrollbar-hover-color: rgba(0, 0, 0, 0.5);
+$custom-scrollbar-width: 19px;
+
+// .custom-scroll::-webkit-scrollbar,
+// .custom-scroll>.v-navigation-drawer__content::-webkit-scrollbar,
+// .custom-scroll>.v-data-table__wrapper::-webkit-scrollbar {
+//   height: 18px; //ajust horizontal height scrollbar to match vertical width
+// }
+
 .custom-scroll,
 .custom-scroll>.v-navigation-drawer__content,
 .custom-scroll>.v-data-table__wrapper {
   &::-webkit-scrollbar {
-    width: 17px;
+    width: $custom-scrollbar-width;
     -webkit-appearance: none; //show on MacOS
   }
 
@@ -655,27 +660,15 @@ $notice-background-red: #f8f2f2;
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: $custom-scrollbar-color;
     border-radius: 22px;
     border: 6px solid transparent;
     background-clip: content-box;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: $custom-scrollbar-hover-color;
   }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.3);
-    border-radius: 22px;
-    border: 6px solid transparent;
-    background-clip: content-box;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(0, 0, 0, 0.6);
-  }
-
 
 }
 
@@ -928,10 +921,16 @@ nav.v-navigation-drawer {
 // Stepper
 .v-stepper__step--inactive,
 .v-stepper__label {
-  color: rgba(0, 0, 0, 0.45) !important;
+  color: rgba(0, 0, 0, 0.26) !important;
+  // font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
   text-shadow: none !important;
-  font-size: 1.2rem;
-  font-weight: 400;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.0071428571em;
+}
+
+.theme--light.v-stepper .v-stepper__step--active .v-stepper__label {
+  color: var(--v-primary-base) !important;
 }
 
 .v-stepper__content {
@@ -939,7 +938,6 @@ nav.v-navigation-drawer {
 }
 
 .step-subtitle {
-  font-family: "Lato";
   color: rgba(0, 0, 0, 0.44) !important;
   position: absolute;
 }
@@ -948,21 +946,16 @@ nav.v-navigation-drawer {
   place-items: flex-start;
 }
 
-.theme--light.v-stepper .v-stepper__step--active .v-stepper__label {
-  color: black !important;
-}
-
+// circle color not active
 .theme--light.v-stepper .v-stepper__step:not(.v-stepper__step--active):not(.v-stepper__step--complete):not(.v-stepper__step--error) .v-stepper__step__step {
-  background: rgba(0, 0, 0, 0.24);
+  background: rgba(0, 0, 0, 0.18) !important;
 }
 
 .v-stepper__step__step .v-icon.v-icon {
-  font-size: 1rem;
+  font-size: 1rem !important;
 }
 
-.v-stepper__label {
-  font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
-}
+
 
 // Datepicker
 .v-date-picker-table .v-btn:not(.v-btn--text):not(.v-btn--outlined).v-btn--active:before {
@@ -1126,7 +1119,7 @@ nav.v-navigation-drawer {
 
   &:not(.tiptap-focus) {
     .v-card {
-      outline: thin solid rgba(0, 0, 0, 0.12);
+      outline: thin solid rgba(0, 0, 0, 0.1);
     }
   }
 
@@ -1167,6 +1160,7 @@ nav.v-navigation-drawer {
 }
 
 // TABLES
+
 .v-data-table-header,
 .v-data-table--fixed-header thead th,
 .gradient-table-header {
@@ -1264,9 +1258,9 @@ nav.v-navigation-drawer {
 // background: #fafafa;
 // }
 //table header text
-.v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
-.v-data-table>.v-data-table__wrapper>table>thead>tr>th,
-.v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
+.theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
+.theme--light.v-data-table>.v-data-table__wrapper>table>thead>tr>th,
+.theme--light.v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
   font-size: 0.78rem;
   color: rgba(0, 0, 0, 0.8) !important;
   // text-transform: uppercase;
@@ -1292,7 +1286,7 @@ nav.v-navigation-drawer {
 // Non-mobile row divider color
 .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:not(:last-child)>td:not(.v-data-table__mobile-row),
 .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:not(:last-child)>th:not(.v-data-table__mobile-row) {
-  border-bottom: thin solid rgba(0, 0, 0, 0.058) !important;
+  border-bottom: $table-row-bottom-border !important;
 }
 
 
@@ -1453,8 +1447,17 @@ tr {
 
 
 // pointer on dropdown for autocomplete
-.v-autocomplete .v-input__append-inner {
-  cursor: pointer !important;
+.v-autocomplete {
+  .v-input__append-inner {
+    cursor: pointer !important;
+  }
+
+  &:not(.v-input--dense) .v-input__append-inner {
+    >div:not(.v-input__icon) {
+      padding-top: 4px !important;
+    }
+
+  }
 }
 
 //list items inside standard size autocomplete
@@ -1475,14 +1478,8 @@ tr {
     }
   }
 
-  &::-webkit-scrollbar,
-  &>.v-navigation-drawer__content::-webkit-scrollbar,
-  &>.v-data-table__wrapper::-webkit-scrollbar {
-    height: 18px; //ajust horizontal height scrollbar to match vertical width
-  }
-
   &::-webkit-scrollbar {
-    width: 18px;
+    width: $custom-scrollbar-width;
     -webkit-appearance: none; //show on MacOS
   }
 
@@ -1491,26 +1488,16 @@ tr {
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: $custom-scrollbar-color;
     border-radius: 22px;
     border: 6px solid transparent;
     background-clip: content-box;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: $custom-scrollbar-hover-color;
   }
 
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.3);
-    border-radius: 22px;
-    border: 6px solid transparent;
-    background-clip: content-box;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(0, 0, 0, 0.6);
-  }
 }
 
 
@@ -1711,7 +1698,7 @@ tr {
 .v-btn {
   font-family: $body-font-family;
   font-size: 0.8rem !important;
-  letter-spacing: 0.01em !important;
+  letter-spacing: 0.02em !important;
   // letter-spacing: 0.0071428571em !important;
 }
 
@@ -1776,8 +1763,8 @@ tr {
 // SECONDARY
 // colors
 .theme--light.v-btn.v-btn--has-bg:not(.primary):not(.v-btn--disabled),
-
 .theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined):not(.v-btn--disabled) {
+  background: rgba(0, 0, 0, .018) !important;
 
   // depressed
   color: var(--v-primary-base) !important;
@@ -1792,7 +1779,9 @@ tr {
     background: white !important;
     border: none;
     color: var(--v-primary-base) !important;
-    box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px !important;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
+      rgba(0, 0, 0, .5) 0px 1px 3px -2px !important;
+    // rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px !important;
 
     i {
       color: var(--v-primary-base) !important;
@@ -1800,6 +1789,14 @@ tr {
   }
 }
 
+// TEXT
+.v-btn.v-btn--text {
+  color: var(--v-primary-base) !important;
+
+  i {
+    color: var(--v-primary-base) !important;
+  }
+}
 
 // OUTLINED
 .v-btn.v-btn--outlined:after {
@@ -1859,6 +1856,8 @@ tr {
 
 
 // MOBILE STYLES
+
+
 @media only screen and (max-width: 600px) {
   .mobile-hide {
     display: none !important;

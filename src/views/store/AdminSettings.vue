@@ -8,8 +8,8 @@
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
       >
         <template v-if="$vuetify.breakpoint.smAndUp">
-          <v-card outlined class="mb-10">
-            <v-list dense class="padded py-0">
+          <v-card outlined class="mb-10 pb-6" style="height: fit-content">
+            <v-list dense class="padded py-0 menu-type">
               <v-list-item-group v-model="selectedItem">
                 <div v-for="menuItem in menuItems" :key="menuItem.name">
                   <template v-if="menuItem.separator">
@@ -32,8 +32,8 @@
                       }}</v-list-item-title></v-list-item
                     >
                   </template>
-                </div></v-list-item-group
-              ></v-list
+                </div>
+              </v-list-item-group></v-list
             >
           </v-card>
         </template>
@@ -117,7 +117,9 @@
           <div v-if="selectedItem == 'tags'" class="mb-10">
             <Tags ref="tags"></Tags>
           </div>
-          <div v-if="selectedItem == 'adminDash'" class="mb-10">hello!</div>
+          <div v-if="selectedItem == null" class="mb-10">
+            <admin-settings-dash ref="adminDash"></admin-settings-dash>
+          </div>
         </div>
       </v-card-text>
     </v-card>
@@ -126,6 +128,7 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex";
+import AdminSettingsDash from "@/components/store/admin-settings/AdminSettingsDash.vue";
 import LinkedMeasurements from "@/components/store/admin-settings/linked-measurements/LinkedMeasurements";
 import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
 import ManageManufacturerSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerSetting";
@@ -141,8 +144,6 @@ import ManageSupplierSetting from "@/components/store/admin-settings/fabric-supp
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import ManageMeasurementBoundaries from "@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries";
-
-// import ManageNotifications from "@/components/store/admin-settings/notifications/ManageNotifications.vue";
 
 export default {
   name: "AdminSettings",
@@ -162,6 +163,7 @@ export default {
     Alterations,
     ManageReview,
     ManageMeasurementBoundaries,
+    AdminSettingsDash,
     // ManageNotifications,
   },
   data() {
@@ -170,7 +172,7 @@ export default {
       curManu: null,
       curSupplier: null,
       missingFabricPosInfo: false,
-      selectedItem: "adminDash",
+      selectedItem: null,
       menuItems: [
         { separator: true, name: "Manufacturers" },
         {
@@ -224,23 +226,23 @@ export default {
         {
           title: "Purchase Orders",
           path: "fabricPos",
-          icon: "mdi-file-document-multiple-outline",
+          icon: "mdi-text-box-outline",
         },
         {
           title: "Fabric Lengths",
           path: "fabricQuantities",
-          icon: "mdi-swap-horizontal",
+          icon: "mdi-tape-measure",
         },
         { separator: true, name: "Work Flow" },
         {
           title: "Statuses",
           path: "status",
-          icon: "mdi-palette-swatch-outline",
+          icon: "mdi-timeline-check-outline",
         },
         {
           title: "Review Process",
           path: "reviewProcess",
-          icon: "mdi-human-male-height",
+          icon: "mdi-clipboard-check-outline",
         },
         {
           title: "Alterations",
@@ -250,7 +252,7 @@ export default {
         {
           title: "Tags",
           path: "tags",
-          icon: "mdi-swap-horizontal",
+          icon: "mdi-tag-outline",
         },
       ],
     };
@@ -258,7 +260,7 @@ export default {
   mounted() {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
-    this.selectedItem = this.$route.query.tab || "manufacturers";
+    // this.selectedItem = this.$route.query.tab || "manufacturers";
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;

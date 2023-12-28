@@ -123,6 +123,13 @@
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list padded" dense dark>
+            <v-list-item style="border: 1px grey solid" class="mb-2">
+              <v-list-item-content>
+                <v-list-item-title class="px-0"
+                  ><span class="explainer">Give 100 Get 100</span>
+                </v-list-item-title></v-list-item-content
+              >
+            </v-list-item>
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
@@ -285,7 +292,7 @@
               </v-btn>
             </div>
           </template>
-          <v-list dense class="py-1">
+          <v-list dense>
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
               <v-list-item-title
                 >Customer

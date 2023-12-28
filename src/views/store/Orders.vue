@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pb-8"> Orders </v-card-title>
+      <v-card-title class="headline pt-2"> Orders </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pb-2"
@@ -11,7 +11,7 @@
           dark
           @click="$refs.DialogAddOrder.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-8' : 'mb-3'"
         >
           <v-icon dark left size="17">mdi-plus</v-icon>Add Order
         </v-btn>
@@ -32,7 +32,7 @@
           :fields="'Date'"
           :headers="headers"
           :items="items"
-          :items-per-page="20"
+          :items-per-page="14"
           :search="search"
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
@@ -46,7 +46,7 @@
             {{ item.created }}
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
-            <v-tooltip bottom>
+            <!-- <v-tooltip bottom>
               <template v-slot:activator="{ on }">
                 <v-avatar size="24" class="mr-2" v-on="on">
                   <img
@@ -56,11 +56,10 @@
                   />
                 </v-avatar>
               </template>
-              <span
-                >{{ item.createdByFirstName }}
-                {{ item.createdByLastName }}</span
-              >
-            </v-tooltip>
+             
+            </v-tooltip> -->
+            {{ item.createdByFirstName }}
+            <!-- {{ item.createdByLastName }} -->
           </template>
           <template v-slot:[`item.notes`]="{ item }">
             <v-menu
@@ -255,6 +254,7 @@ tbody tr {
     opacity: 0;
     margin-top: 4px;
   }
+
   &:hover .hover-icon {
     opacity: 1;
   }

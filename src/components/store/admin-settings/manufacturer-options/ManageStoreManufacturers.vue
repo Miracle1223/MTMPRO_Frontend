@@ -26,29 +26,7 @@
         hide-default-footer
       >
         <template v-slot:[`item.active`]="{ item }">
-          <v-chip
-            label
-            x-small
-            class="px-2"
-            :style="
-              item.active
-                ? 'background-color: #f2f9f2'
-                : 'background-color: #f7f7f7'
-            "
-          >
-            <div class="d-flex align-center">
-              <div v-if="item.active" class="success--text text--darken-1">
-                <v-icon color="success lighten-1" size="7" class="mr-2"
-                  >mdi-circle</v-icon
-                >Active
-              </div>
-              <div v-else class="grey--text text--darken-2">
-                <v-icon color="grey lighten-1" size="7" class="mr-2"
-                  >mdi-circle</v-icon
-                >Disabled
-              </div>
-            </div>
-          </v-chip>
+          <active-chip :active="item.active"></active-chip>
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-menu offset-y transition="slide-y-transition" close-delay="200">
@@ -60,10 +38,10 @@
                 text
                 id="edit-forms"
                 v-if="!item.hasManagedForms && $vuetify.breakpoint.mdAndUp"
-                class="mr-2"
+                class="mr-2 primary--text"
                 @click="searchGarmentType = ''"
               >
-                <v-icon size="17" left>mdi-menu-down</v-icon>
+                <v-icon size="17" left color="primary">mdi-menu-down</v-icon>
                 Edit Forms
               </v-btn>
             </template>
@@ -128,13 +106,15 @@
 </template>
 
 <script lang="ts">
-import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal.vue";
+import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue";
 import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
+import ActiveChip from "@/components/ActiveChip.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
     CreateFormModal,
     FormBuilder,
+    ActiveChip,
   },
   data() {
     return {

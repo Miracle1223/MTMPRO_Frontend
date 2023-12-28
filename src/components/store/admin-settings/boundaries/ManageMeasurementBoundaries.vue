@@ -144,6 +144,7 @@ export default {
 <style lang="scss" scoped>
 .v-data-table::v-deep {
   background: transparent;
+
   th {
     visibility: hidden;
   }

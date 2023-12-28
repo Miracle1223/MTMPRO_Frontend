@@ -129,8 +129,8 @@
                   :key="fab.id"
                   class="pl-0"
                 >
-                  <v-list-item-content class="d-flex flex-row py-0"
-                    ><div style="max-width: fit-content">
+                  <v-list-item-content class="d-flex flex-row py-0">
+                    <div style="max-width: fit-content">
                       {{ fab.fabricSource.name }}
                     </div>
                     <div class="ml-auto" style="max-width: fit-content">
@@ -228,7 +228,8 @@
                           hide-details
                           disabled
                           color="grey"
-                        ></v-checkbox></div></template
+                        ></v-checkbox>
+                      </div> </template
                     ><span>Supplier field cannot be changed</span></v-tooltip
                   >
                 </v-list-item-content>
@@ -285,7 +286,8 @@
                           hide-details
                           disabled
                           color="grey"
-                        ></v-checkbox></div></template
+                        ></v-checkbox>
+                      </div> </template
                     ><span>Fabric # field cannot be changed</span></v-tooltip
                   >
                 </v-list-item-content>
@@ -400,8 +402,9 @@
                           color="error"
                         >
                         </v-radio>
-                      </v-radio-group></div
-                  ></v-slide-y-transition>
+                      </v-radio-group>
+                    </div>
+                  </v-slide-y-transition>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -424,7 +427,7 @@
 <script lang="ts">
 // import AddManufacturerFabricModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabricModal.vue";
 import { mapGetters } from "vuex";
-import { openSupportSite } from "@/utils/supportSite.js";
+// import { openSupportSite } from "@/utils/supportSite.js";
 export default {
   // components: {
   //   AddManufacturerFabricModal,
@@ -532,7 +535,6 @@ export default {
     },
   },
   methods: {
-    openSupportSite,
     async saveSettings() {
       const vm = this;
       try {
@@ -666,13 +668,16 @@ export default {
 .overflow-card * {
   overflow: visible;
 }
+
 .v-list-item::v-deep {
   min-height: 40px;
+
   .v-list-item__content {
     padding-top: 4px;
     padding-bottom: 4px;
   }
 }
+
 .disable-tooltip-wrapper {
   max-width: fit-content;
 }

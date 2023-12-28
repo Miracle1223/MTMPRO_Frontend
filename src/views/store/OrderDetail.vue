@@ -103,45 +103,49 @@
                 </v-list-item>
                 <!-- Order # -->
                 <v-list-item>
-                  <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      Order #
-                      <v-tooltip bottom max-width="200">
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-icon
-                            class="ml-2"
-                            size="15"
-                            color="grey lighten-1"
-                            v-on="on"
-                            v-bind="attrs"
-                            >mdi-information-outline</v-icon
-                          > </template
-                        >For internal reference only. This number not submitted
-                        to any manufacturers.</v-tooltip
-                      >
-                    </div></v-list-item-content
+                  <v-list-item-content>
+                    <v-list-item-title class="font-weight-bold">
+                      <div class="d-flex flex-row align-center">
+                        Order #
+                        <v-tooltip bottom max-width="200">
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-icon
+                              class="ml-2"
+                              size="15"
+                              color="grey lighten-1"
+                              v-on="on"
+                              v-bind="attrs"
+                              >mdi-information-outline</v-icon
+                            > </template
+                          >For internal reference only. This number not
+                          submitted to any manufacturers.</v-tooltip
+                        >
+                      </div>
+                    </v-list-item-title></v-list-item-content
                   >
                   <v-list-item-content>
-                    <div class="d-flex flex-row align-center">
-                      <div>{{ `${storeId}${order.aliasId}` }}</div>
-                      <v-tooltip bottom max-width="200">
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-btn
-                            icon
-                            small
-                            class="ml-3"
-                            @click="copyLink"
-                            v-on="on"
-                            v-bind="attrs"
-                          >
-                            <v-icon size="18" class="" color="grey"
-                              >mdi-link</v-icon
+                    <v-list-item-title>
+                      <div class="d-flex flex-row align-center">
+                        <div>{{ `${storeId}${order.aliasId}` }}</div>
+                        <v-tooltip bottom max-width="200">
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-btn
+                              icon
+                              small
+                              class="ml-3"
+                              @click="copyLink"
+                              v-on="on"
+                              v-bind="attrs"
                             >
-                          </v-btn></template
-                        >
-                        <span>Copy order link</span>
-                      </v-tooltip>
-                    </div>
+                              <v-icon size="18" class="" color="grey"
+                                >mdi-link</v-icon
+                              >
+                            </v-btn></template
+                          >
+                          <span>Copy order link</span>
+                        </v-tooltip>
+                      </div>
+                    </v-list-item-title>
                   </v-list-item-content>
                 </v-list-item>
 
@@ -150,48 +154,52 @@
                   v-if="isMultiStoreEnabled && $vuetify.breakpoint.smAndDown"
                 >
                   <v-list-item-content class="font-weight-bold">
-                    <div class="d-flex flex-row align-center">
-                      Origin Store<v-tooltip bottom max-width="200">
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-icon
-                            class="ml-2"
-                            size="15"
-                            color="grey lighten-1"
-                            v-on="on"
-                            v-bind="attrs"
-                            >mdi-information-outline</v-icon
-                          > </template
-                        >For internal reference only. This is the store location
-                        where the order was created.</v-tooltip
-                      >
-                    </div></v-list-item-content
+                    <v-list-item-title>
+                      <div class="d-flex flex-row align-center">
+                        Origin Store<v-tooltip bottom max-width="200">
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-icon
+                              class="ml-2"
+                              size="15"
+                              color="grey lighten-1"
+                              v-on="on"
+                              v-bind="attrs"
+                              >mdi-information-outline</v-icon
+                            > </template
+                          >For internal reference only. This is the store
+                          location where the order was created.</v-tooltip
+                        >
+                      </div>
+                    </v-list-item-title></v-list-item-content
                   >
                   <v-list-item-content>
-                    <div
-                      v-if="$auth.isStoreUser"
-                      v-html="originalStoreLocationName"
-                    ></div>
-                    <div v-else>
-                      <v-select
-                        v-model="originStoreLocationId"
-                        @change="changeOriginLocation"
-                        :items="locations"
-                        item-text="location"
-                        item-value="id"
-                        dense
-                        solo
-                        flat
-                        color="grey darken-4"
-                        :menu-props="{
-                          offsetY: true,
-                          transition: 'slide-y-transition',
-                          nudgeBottom: 2,
-                        }"
-                        class="inline-select"
-                        hide-details
-                      >
-                      </v-select>
-                    </div>
+                    <v-list-item-title>
+                      <div
+                        v-if="$auth.isStoreUser"
+                        v-html="originalStoreLocationName"
+                      ></div>
+                      <div v-else>
+                        <v-select
+                          v-model="originStoreLocationId"
+                          @change="changeOriginLocation"
+                          :items="locations"
+                          item-text="location"
+                          item-value="id"
+                          dense
+                          solo
+                          flat
+                          color="grey darken-4"
+                          :menu-props="{
+                            offsetY: true,
+                            transition: 'slide-y-transition',
+                            nudgeBottom: 2,
+                          }"
+                          class="inline-select"
+                          hide-details
+                        >
+                        </v-select>
+                      </div>
+                    </v-list-item-title>
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item
