@@ -250,7 +250,7 @@ a.back-link {
   color: rgba(0, 0, 0, 0.72);
 }
 
-// LIST
+// LISTS
 // make all v-list item fonts the same - dense is same as default
 .v-list .v-list-item .v-list-item__subtitle,
 .v-list .v-list-item .v-list-item__title,
@@ -372,7 +372,7 @@ a.back-link {
     height: 20px;
 
     i {
-      font-size: 17px !important;
+      font-size: 17px;
     }
   }
 
@@ -639,13 +639,13 @@ $notice-background-red: #f8f2f2;
 // universal variables for scrollbar also in forms for selector menus
 $custom-scrollbar-color: rgba(0, 0, 0, 0.3);
 $custom-scrollbar-hover-color: rgba(0, 0, 0, 0.5);
-$custom-scrollbar-width: 19px;
+$custom-scrollbar-width: 17px;
 
-// .custom-scroll::-webkit-scrollbar,
-// .custom-scroll>.v-navigation-drawer__content::-webkit-scrollbar,
-// .custom-scroll>.v-data-table__wrapper::-webkit-scrollbar {
-//   height: 18px; //ajust horizontal height scrollbar to match vertical width
-// }
+.custom-scroll::-webkit-scrollbar,
+.custom-scroll>.v-navigation-drawer__content::-webkit-scrollbar,
+.custom-scroll>.v-data-table__wrapper::-webkit-scrollbar {
+  height: 17px; //ajust horizontal height scrollbar to match vertical width
+}
 
 .custom-scroll,
 .custom-scroll>.v-navigation-drawer__content,
@@ -662,7 +662,7 @@ $custom-scrollbar-width: 19px;
   &::-webkit-scrollbar-thumb {
     background-color: $custom-scrollbar-color;
     border-radius: 22px;
-    border: 6px solid transparent;
+    border: 4px solid transparent;
     background-clip: content-box;
   }
 
@@ -781,16 +781,17 @@ nav.v-navigation-drawer {
 // Tabs
 .v-tabs {
 
-  // .v-tabs-slider {
-  // 	border-radius: 1.5px;
-  // }
   .v-tab {
-    letter-spacing: 0.015rem;
-    font-size: 0.9rem;
+    letter-spacing: 0.0071428571em;
+    font-size: 0.875rem;
     text-transform: none;
     font-weight: 400;
     margin-top: 0px;
     transition: all 0.3s ease;
+
+    &:hover::before {
+      opacity: 0.04 !important;
+    }
 
     i {
       //adjust all icons
@@ -804,9 +805,6 @@ nav.v-navigation-drawer {
     .v-tabs-slider-wrapper {
       transition: none;
 
-      .v-tabs-slider {
-        background-color: #444 !important;
-      }
     }
 
     // &.v-tab--active {
@@ -824,9 +822,9 @@ nav.v-navigation-drawer {
         // color: #333 !important;
       }
 
-      &:before {
-        opacity: .03 !important;
-      }
+      // &:before {
+      //   opacity: .03 !important;
+      // }
     }
 
     &:not(.v-tabs--icons-and-text) .v-tab>.theme--light.v-icon {
@@ -835,20 +833,15 @@ nav.v-navigation-drawer {
   }
 
   //horizontal tabs
-  $tab-border-radius: 5px;
-  $tab-height: 46px;
+  $tab-height: 48px;
 
 
   &:not(.v-tabs--vertical) {
-    &::before {
-      border-top-left-radius: $tab-border-radius;
-      border-top-right-radius: $tab-border-radius;
-    }
 
     .v-tabs-bar {
       height: $tab-height !important;
       border-bottom: 1px solid rgba(0, 0, 0, 0.068);
-      margin-bottom: 32px;
+      margin-bottom: 24px;
 
       .v-tabs-bar__content {
         margin-top: 0px !important;
@@ -856,15 +849,19 @@ nav.v-navigation-drawer {
     }
 
     .v-tab {
-      border-top-left-radius: $tab-border-radius;
-      border-top-right-radius: $tab-border-radius;
+      border-top-left-radius: $border-radius-root;
+      border-top-right-radius: $border-radius-root;
+      border-bottom-right-radius: 0 !important;
+      border-bottom-left-radius: 0 !important;
       height: $tab-height !important;
-      padding: 0 24px !important;
-      padding-bottom: 3px !important;
+      padding: 0 20px !important;
+      padding-bottom: 2px !important;
 
       &::before {
-        border-top-left-radius: 5px;
-        border-top-right-radius: 5px;
+        border-top-left-radius: $border-radius-root;
+        border-top-right-radius: $border-radius-root;
+        border-bottom-right-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
         padding-bottom: 0px;
       }
     }
@@ -874,13 +871,14 @@ nav.v-navigation-drawer {
 
 
       .v-tabs-slider {
-        background-color: #444 !important;
+        background-color: var(--v-primary-darken1) !important;
         // border-radius: 3px;
       }
     }
 
     .v-slide-group__content {
-      margin-left: 24px;
+      margin-left: 0;
+      margin-right: 0;
     }
 
     .v-slide-group__prev.v-slide-group__prev--disabled {
@@ -904,15 +902,15 @@ nav.v-navigation-drawer {
       padding: 12px 20px 12px 20px;
       justify-content: left;
       // min-width: 250px;
-      border-bottom-right-radius: $tab-border-radius;
-      border-top-right-radius: $tab-border-radius;
+      border-bottom-right-radius: $border-radius-root;
+      border-top-right-radius: $border-radius-root;
 
       // &::before {
       // border-bottom-right-radius: 5px;
       // border-top-right-radius: 5px;
       // }
       &:before {
-        border-radius: $tab-border-radius;
+        border-radius: $border-radius-root;
       }
     }
   }
@@ -1767,10 +1765,10 @@ tr {
   background: rgba(0, 0, 0, .018) !important;
 
   // depressed
-  color: var(--v-primary-base) !important;
+  color: var(--v-primary-base);
 
   i {
-    color: var(--v-primary-base) !important;
+    color: var(--v-primary-base);
   }
 
   // not depressed, no elevation sepcified (white buttons)
@@ -1781,7 +1779,6 @@ tr {
     color: var(--v-primary-base) !important;
     box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
       rgba(0, 0, 0, .5) 0px 1px 3px -2px !important;
-    // rgba(0, 0, 0, 0.12) 0px 1px 3px, rgba(0, 0, 0, 0.24) 0px 1px 2px !important;
 
     i {
       color: var(--v-primary-base) !important;
@@ -1791,10 +1788,10 @@ tr {
 
 // TEXT
 .v-btn.v-btn--text {
-  color: var(--v-primary-base) !important;
+  color: var(--v-primary-base);
 
   i {
-    color: var(--v-primary-base) !important;
+    color: var(--v-primary-base);
   }
 }
 

@@ -72,36 +72,25 @@
         >
           <!-- @click:row="(item) => selectItem(item)" -->
           <!-- Customer -->
-          <template v-slot:[`item.userName`]="{ item }">
-            <div class="d-flex align-center">
+          <template v-slot:[`item.userAvatar`]="{ item }">
+            <div class="text-center">
               <v-avatar
-                size="36"
-                style="
-                  filter: saturate(0.75);
-                  box-shadow: rgba(0, 0, 0, 0.16) 0px 2px 3px 1px;
-                "
+                size="34"
+                style="filter: saturate(0.75)"
                 v-if="item.profilePicUrl"
-                class="mr-3 optimize-img"
+                class="optimize-img"
               >
                 <img :src="updateAvatarURL(item.profilePicUrl)" />
               </v-avatar>
-              <v-icon v-else size="36" color="grey lighten-3" class="mr-3"
+              <v-icon v-else size="42" color="grey lighten-3"
                 >mdi-account-circle</v-icon
               >
-              <div>
-                <router-link :to="'/customers/' + item.id + '?tab=orders'">
-                  {{ item | name }}</router-link
-                >
-
-                <!-- <div class="grey--text" style="margin-top: -2px">
-                      {{ item.title }}
-                      <span v-if="item.company">
-                        at
-                        {{ item.company }}
-                      </span>
-                    </div> -->
-              </div>
             </div>
+          </template>
+          <template v-slot:[`item.userName`]="{ item }">
+            <router-link :to="'/customers/' + item.id + '?tab=orders'">
+              {{ item | name }}</router-link
+            >
           </template>
           <!-- <template v-slot:[`item.lastOrderDate`]="{ item }">
             <span>{{ item.lastOrderDate | twoformatyear1 }}</span>
@@ -200,6 +189,13 @@ export default {
       customers: [],
       search: "",
       headers: [
+        {
+          text: "",
+          value: "userAvatar",
+          sortable: true,
+          width: "1%",
+        },
+
         { text: "Name", value: "userName", sortable: true },
         {
           text: "Location",
@@ -373,17 +369,19 @@ export default {
 
 <style scoped lang="scss">
 .v-data-table::v-deep > .v-data-table__wrapper > table > tbody > tr > td {
-  padding: 8px 16px;
+  padding: 6px 16px;
   // cursor: pointer;
 }
 
 .v-autocomplete.search-tags::v-deep {
   max-width: fit-content;
   min-width: 280px;
+
   input {
     padding: 18px 0 18px 4px !important;
     margin-top: -2px;
   }
+
   .v-chip {
     position: relative;
     display: inline-block;
@@ -394,30 +392,37 @@ export default {
     background: #504156 !important;
     color: #fff !important;
     height: 24px !important;
+
     .v-icon {
       color: rgba(255, 255, 255, 0.9);
     }
   }
 }
+
 .v-list::v-deep {
   .v-list-item {
     min-height: 38px;
+
     .v-list-item__action {
       margin: 6px 16px 6px 0;
     }
+
     .v-list-item__title {
       padding: 0;
       font-size: 0.875rem;
       font-weight: 400;
     }
+
     i.mdi-checkbox-marked {
       color: #504156 !important;
     }
+
     &.v-list-item--active .v-list-item__title {
       color: #504156 !important;
     }
   }
 }
+
 .phone-type {
   text-transform: lowercase;
   margin-left: 4px;
