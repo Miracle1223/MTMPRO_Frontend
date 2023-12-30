@@ -57,15 +57,15 @@
             <v-chip
               x-small
               label
-              color="grey darken-1"
+              color="yellow darken-4"
               dark
               class="px-2"
               style="
-                letter-spacing: 0.05rem;
+                letter-spacing: 0.02rem;
                 height: 20px !important;
                 margin-bottom: 4px;
               "
-              >Manufacturer Order</v-chip
+              >Please Order Fabric</v-chip
             >
           </div>
           <div>{{ item | emptify }}</div>
