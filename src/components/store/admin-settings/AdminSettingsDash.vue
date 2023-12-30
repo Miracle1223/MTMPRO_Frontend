@@ -1,18 +1,52 @@
 <template>
   <div>
     <v-row>
-      <v-col class="col-md-6">
-        <v-card class="light-shadow">
-          <v-card-title>Checklist</v-card-title>
-          <v-card-text>
-            <ul>
-              <li>Add a manufacturer</li>
-              <li>Add measurement connection</li>
-              <li>Add a style template</li>
-              <li></li>
-              <li></li>
-            </ul>
-          </v-card-text>
+      <v-col class="col-md-12">
+        <v-card flat>
+          <v-row>
+            <v-col>
+              <v-card-text
+                ><img src="/setup.webp" style="width: 300px; height: auto"
+              /></v-card-text>
+            </v-col>
+            <v-col>
+              <v-card-text>
+                <div class="pl-4">Let's get started!</div>
+                <v-list dense class="padded">
+                  <!-- <v-hover v-slot="{ hover }"> -->
+                  <v-list-item
+                    selectable
+                    v-for="(item, index) in checklist"
+                    :key="index"
+                    @click="handleItemClick(item)"
+                  >
+                    <v-list-item-icon>
+                      <v-icon v-if="hover" color="success" size="22"
+                        >mdi-check-circle-outline</v-icon
+                      >
+                      <v-icon v-else color="grey lighten-2" size="22"
+                        >mdi-check-circle</v-icon
+                      >
+                    </v-list-item-icon>
+                    <v-list-item-content
+                      ><v-list-item-title>{{
+                        item.name
+                      }}</v-list-item-title></v-list-item-content
+                    >
+                  </v-list-item>
+                  <!-- </v-hover> -->
+                </v-list>
+                <!-- <v-switch
+                  label="Show demo data"
+                  :value="true"
+                  inset
+                  color="success"
+                  dense
+                  class="ml-3"
+                ></v-switch>  -->
+              </v-card-text></v-col
+            >
+          </v-row>
         </v-card>
       </v-col>
       <v-col class="col-md-6"
@@ -42,28 +76,8 @@
           </v-card-text>
         </v-card></v-col
       >
-      <v-col class="col-md-6">
-        <v-card class="light-shadow">
-          <v-card-title>
-            <!-- <v-icon color="grey lighten-1"
-                                size="28"
-                                class="mr-2">mdi-sheep</v-icon> -->
-            CMT Fabric Suppliers
-          </v-card-title>
-          <v-card-text>
-            <div>
-              <div class="counter">0</div>
-              Active Fabric Suppliers
-            </div>
-            <div class="mt-4">
-              <v-btn depressed class="mr-2"
-                ><v-icon size="16" left>mdi-plus</v-icon>Add Supplier</v-btn
-              >
-              <v-btn text>Manage</v-btn>
-            </div>
-          </v-card-text>
-        </v-card></v-col
-      >
+
+      <!-- Connected Measurements -->
       <v-col class="col-md-6"
         ><v-card class="light-shadow">
           <v-card-title>
@@ -86,6 +100,7 @@
           </v-card-text>
         </v-card></v-col
       >
+      <!-- Style Templates -->
       <v-col class="col-md-6"
         ><v-card class="light-shadow">
           <v-card-title>
@@ -104,12 +119,30 @@
               <v-btn depressed class="mr-2"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Template</v-btn
               >
-              <v-btn text
-                >Manage
-                <!-- <v-icon class="ml-1"
-                                        right
-                                        size="16">mdi-chevron-right</v-icon> -->
-              </v-btn>
+              <v-btn text>Manage </v-btn>
+            </div>
+          </v-card-text>
+        </v-card></v-col
+      >
+      <!-- CMT Suppliers -->
+      <v-col class="col-md-6">
+        <v-card class="light-shadow">
+          <v-card-title>
+            <!-- <v-icon color="grey lighten-1"
+                                size="28"
+                                class="mr-2">mdi-sheep</v-icon> -->
+            CMT Fabric Suppliers
+          </v-card-title>
+          <v-card-text>
+            <div>
+              <div class="counter">0</div>
+              Active Fabric Suppliers
+            </div>
+            <div class="mt-4">
+              <v-btn depressed class="mr-2"
+                ><v-icon size="16" left>mdi-plus</v-icon>Add Supplier</v-btn
+              >
+              <v-btn text>Manage</v-btn>
             </div>
           </v-card-text>
         </v-card></v-col
@@ -119,7 +152,25 @@
 </template>
 
 <script>
-export default {};
+export default {
+  data() {
+    return {
+      checklist: [
+        { name: "Add a manufacturer" },
+        { name: "Add connected measurements" },
+        { name: "Add a style template" },
+        { name: "Add a status timer" },
+      ],
+    };
+  },
+  methods: {
+    handleItemClick(item) {
+      // Perform actions based on the clicked item
+      console.log("Clicked item:", item);
+      // For example, you might toggle a "selected" state or navigate to another page
+    },
+  },
+};
 </script>
 
 <style>
