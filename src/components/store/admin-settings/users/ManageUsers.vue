@@ -23,18 +23,20 @@
       Your account is permitted {{ permittedUsers }}
       {{ permittedUsers === 1 ? "user" : "users" }}.
 
-      <span v-if="permittedUsers > 1"
-        >&nbsp;<router-link class="underline" to="account?tab=billing"
-          >Update your subscription</router-link
-        >&nbsp;to change the number of permitted users.
-        <span v-if="remainUsers >= 1">
-          &nbsp;Click 'Invite User' below to invite a team member to join your
-          account.</span
-        ></span
+      <router-link to="account?tab=billing" class="underline"
+        >Update your subscription</router-link
+      >
+      <span v-if="permittedUsers === 1"
+        >&nbsp;to add more users to your account.</span
+      ><v-else>&nbsp;to change the number of permitted users.</v-else>
+
+      <span v-if="remainUsers >= 1">
+        Click 'Invite User' below to invite a team member to join your
+        account.</span
       >
     </v-card-text>
     <v-card-text class="pt-3">
-      <div class="d-flex align-center mb-5">
+      <div class="d-flex align-center mb-6">
         <v-btn
           id="new-form"
           :block="$vuetify.breakpoint.xs"
@@ -53,7 +55,10 @@
           remaining
         </div>
       </div>
-
+      <v-tabs>
+        <v-tab>Active Users</v-tab>
+        <v-tab>Disabled Users</v-tab>
+      </v-tabs>
       <v-data-table
         :headers="headers"
         :items="users"
