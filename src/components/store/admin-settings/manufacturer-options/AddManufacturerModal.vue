@@ -288,7 +288,7 @@
                     <div
                       class="font-weight-bold grey--text text--darken-2 mb-1"
                     >
-                      {{ manufacturerName }} provides their own fabrics
+                      {{ manufacturerName }} provides their own fabrics to me
                     </div>
                     <div>
                       {{ manufacturerName }} provides fabrics to choose from.
@@ -308,7 +308,7 @@
                       >
                       <div>
                         MTMPRO will let {{ manufacturerName }} know that they
-                        are the supplier of the fabric.
+                        supply the fabric.
                       </div>
                     </div>
                   </div>
@@ -331,7 +331,8 @@
                           !hasManufacturerOrderedFabrics
                       "
                     >
-                      {{ manufacturerName }} orders fabrics for me
+                      {{ manufacturerName }} orders fabrics for me from
+                      third-party suppliers
                     </div>
                     <div
                       @click="
