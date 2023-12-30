@@ -639,12 +639,12 @@ $notice-background-red: #f8f2f2;
 // universal variables for scrollbar also in forms for selector menus
 $custom-scrollbar-color: rgba(0, 0, 0, 0.3);
 $custom-scrollbar-hover-color: rgba(0, 0, 0, 0.5);
-$custom-scrollbar-width: 17px;
+$custom-scrollbar-width: 16px;
 
 .custom-scroll::-webkit-scrollbar,
 .custom-scroll>.v-navigation-drawer__content::-webkit-scrollbar,
 .custom-scroll>.v-data-table__wrapper::-webkit-scrollbar {
-  height: 17px; //ajust horizontal height scrollbar to match vertical width
+  height: 16px; //ajust horizontal height scrollbar to match vertical width
 }
 
 .custom-scroll,
@@ -662,7 +662,7 @@ $custom-scrollbar-width: 17px;
   &::-webkit-scrollbar-thumb {
     background-color: $custom-scrollbar-color;
     border-radius: 22px;
-    border: 4px solid transparent;
+    border: 5px solid transparent;
     background-clip: content-box;
   }
 
@@ -1631,7 +1631,7 @@ tr {
 
 // make dense switch smaller
 .v-input--switch.v-input--dense .v-input--selection-controls__input {
-  transform: scale(0.70);
+  transform: scale(0.74);
 }
 
 //adjust for cleaner text-field underline

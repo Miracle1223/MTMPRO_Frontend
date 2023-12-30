@@ -4,37 +4,41 @@
       <v-col class="col-md-12">
         <v-card flat>
           <v-row>
-            <v-col>
-              <v-card-text
+            <v-col class="pa-0 col-md-5">
+              <v-card-text class="text-right"
                 ><img src="/setup.webp" style="width: 300px; height: auto"
               /></v-card-text>
             </v-col>
-            <v-col>
+            <v-col class="pa-0">
               <v-card-text>
-                <div class="pl-4">Let's get started!</div>
-                <v-list dense class="padded">
-                  <!-- <v-hover v-slot="{ hover }"> -->
+                <div class="pl-6">Let's get started!</div>
+                <v-list dense class="padded" style="max-width: min-content">
                   <v-list-item
                     selectable
                     v-for="(item, index) in checklist"
                     :key="index"
                     @click="handleItemClick(item)"
                   >
-                    <v-list-item-icon>
-                      <v-icon v-if="hover" color="success" size="22"
-                        >mdi-check-circle-outline</v-icon
-                      >
-                      <v-icon v-else color="grey lighten-2" size="22"
-                        >mdi-check-circle</v-icon
-                      >
-                    </v-list-item-icon>
-                    <v-list-item-content
-                      ><v-list-item-title>{{
-                        item.name
-                      }}</v-list-item-title></v-list-item-content
-                    >
+                    <v-hover v-slot="{ hover }">
+                      <div class="d-flex w-100">
+                        <v-list-item-icon>
+                          <v-icon v-if="hover" color="success" size="22"
+                            >mdi-check-circle</v-icon
+                          >
+                          <v-icon v-else color="grey lighten-2" size="22"
+                            >mdi-check-circle</v-icon
+                          >
+                        </v-list-item-icon>
+                        <v-list-item-content
+                          ><v-list-item-title
+                            ><span class="underline">
+                              {{ item.name }}
+                            </span></v-list-item-title
+                          ></v-list-item-content
+                        >
+                      </div>
+                    </v-hover>
                   </v-list-item>
-                  <!-- </v-hover> -->
                 </v-list>
                 <!-- <v-switch
                   label="Show demo data"
@@ -184,5 +188,9 @@ export default {
   font-size: 3rem;
   height: fit-content;
   padding: 12px 0 16px 0;
+}
+.underline {
+  border-bottom: 1px dotted;
+  border-color: inherit;
 }
 </style>

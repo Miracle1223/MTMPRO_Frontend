@@ -134,9 +134,9 @@
                     </div>
                   </v-col>
                   <v-slide-y-reverse-transition>
-                    <v-col v-if="manufacturerName"
+                    <v-col v-if="manufacturerName" class="relative"
                       ><!-- Conditional API Validation -->
-                      <v-card class="auth-card absolute mt-2" outlined>
+                      <!-- <v-card class="auth-card absolute mt-2" outlined>
                         <v-card-text class="px-4">
                           <div class="mb-3">
                             <div class="font-weight-bold success--text">
@@ -170,8 +170,31 @@
                             >Validate</v-btn
                           >
                         </v-card-text>
-                      </v-card></v-col
-                    ></v-slide-y-reverse-transition
+                      </v-card> -->
+                      <v-card class="auth-card absolute mt-2" outlined>
+                        <v-card-text>
+                          <div class="mb-3">
+                            <div class="font-weight-bold success--text">
+                              <v-icon
+                                color="success"
+                                size="20"
+                                class="mr-2"
+                                style="margin-top: -3px"
+                                >mdi-connection</v-icon
+                              >API Connection
+                            </div>
+                            <div class="mt-1">
+                              {{ manufacturerName }} is connected to MTMPRO
+                              using an API connection. Additional information
+                              may be required from the manufacturer to finalize
+                              this process. Please continue adding the
+                              manufacturer, and contact support for final
+                              verification.
+                            </div>
+                          </div>
+                        </v-card-text>
+                      </v-card>
+                    </v-col></v-slide-y-reverse-transition
                   >
                 </v-row>
                 <!-- Custom Name -->
@@ -199,7 +222,7 @@
                     inset
                     color="primary"
                     label="Use automatic numbering"
-                    :value="true"
+                    v-model="automaticNumbering"
                   ></v-switch>
                 </div>
               </v-card-text>
@@ -534,6 +557,7 @@ export default {
       hasCMTFabrics: false,
       hasManufacturerFabrics: false,
       hasManufacturerOrderedFabrics: false,
+      automaticNumbering: true,
     };
   },
   mounted() {
@@ -677,11 +701,11 @@ export default {
       }
 
       // Focus the next field after the DOM updates
-      // this.$nextTick(() => {
-      //   if (this.$refs.customName) {
-      //     this.$refs.customName.focus();
-      //   }
-      // });
+      setTimeout(() => {
+        if (this.$refs.customName) {
+          this.$refs.customName.focus();
+        }
+      }, 1000);
     },
     shouldShow(manufacturer) {
       return !this.loading && this.matchesSearch(manufacturer);
@@ -867,16 +891,20 @@ export default {
 }
 
 .auth-card::v-deep {
-  width: fit-content;
-  border: 2px solid var(--v-success-base);
+  // width: fit-content;
+  // border: 2px solid var(--v-success-base);
+  position: absolute;
+  width: 100%;
+  left: 0;
+  right: 0;
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, 1) 20%,
     rgb(244, 254, 251) 80%d
   );
 
-  .v-input__slot {
-    background: white;
-  }
+  // .v-input__slot {
+  //   background: white;
+  // }
 }
 </style>

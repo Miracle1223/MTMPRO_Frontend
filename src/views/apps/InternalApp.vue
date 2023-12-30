@@ -123,13 +123,13 @@
         <!-- Bottom Append -->
         <template v-slot:append>
           <v-list class="py-0 mb-4 main-menu-list padded" dense dark>
-            <v-list-item style="border: 1px grey solid" class="mb-2">
+            <!-- <v-list-item style="border: 1px grey solid" class="mb-2">
               <v-list-item-content>
                 <v-list-item-title class="px-0"
                   ><span class="explainer">Give 100 Get 100</span>
                 </v-list-item-title></v-list-item-content
               >
-            </v-list-item>
+            </v-list-item> -->
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
@@ -274,6 +274,33 @@
         </div>
 
         <v-spacer></v-spacer>
+        <!-- Trial Period -->
+        <!-- <v-card v-if="daysLeft" flat class="ml-auto">
+          <v-card-text class="pa-0">
+            <v-progress-circular
+              :color="progressColor"
+              size="58"
+              width="7"
+              :value="progressPercentage"
+              :rotate="rotateValue"
+              ><span class="font-weight-bold">{{
+                daysLeft
+              }}</span></v-progress-circular
+            >
+            <span class="ml-2">days remaining in your trial period</span>
+          </v-card-text>
+        </v-card> -->
+
+        <v-card-text
+          class="pa-0 mr-5"
+          style="max-width: fit-content; text-wrap: nowrap"
+        >
+          <v-progress-circular :color="progressColor" size="36" width="5"
+            ><span class="font-weight-bold">30</span></v-progress-circular
+          >
+          <span class="ml-2">days remaining</span>
+        </v-card-text>
+
         <!-- Add New Button -->
         <v-menu
           right
