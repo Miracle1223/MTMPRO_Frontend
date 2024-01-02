@@ -18,6 +18,10 @@
                     v-for="(item, index) in checklist"
                     :key="index"
                     @click="handleItemClick(item)"
+                    :disabled="
+                      (index === 3 && !isLinkedEnabled) ||
+                      (index === 2 && !isStatusEnabled)
+                    "
                   >
                     <v-hover v-slot="{ hover }">
                       <div class="d-flex w-100">
@@ -156,16 +160,28 @@
 </template>
 
 <script>
+import { mapGetters } from "vuex";
 export default {
   data() {
     return {
       checklist: [
         { name: "Add a manufacturer" },
-        { name: "Add connected measurements" },
         { name: "Add a style template" },
         { name: "Add a status timer" },
+        { name: "Add connected measurements" },
       ],
     };
+  },
+  computed: {
+    ...mapGetters([
+      "storeId",
+      "isLinkedEnabled",
+      "isAltsEnabled",
+      "isPOEnabled",
+      "isMultiStoreEnabled",
+      "isReviewProcess",
+      "isMeasurementBoundary",
+    ]),
   },
   methods: {
     handleItemClick(item) {
@@ -179,9 +195,10 @@ export default {
 
 <style>
 .light-shadow {
-  box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 5px !important;
+  /* box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 5px !important; */
   /* box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px !important; */
   box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 2px 0px !important;
+  /* box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px; */
 }
 
 .counter {

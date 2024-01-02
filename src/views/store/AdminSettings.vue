@@ -20,6 +20,16 @@
                   </template>
                   <template v-else>
                     <v-list-item
+                      v-if="
+                        !(
+                          menuItem.title === 'Boundaries' &&
+                          !isMeasurementBoundary
+                        ) ||
+                        !(
+                          menuItem.title === 'Review Process' &&
+                          !isReviewProcess
+                        )
+                      "
                       :key="menuItem.title"
                       :value="menuItem.path"
                       @click="selectItem(menuItem.path)"
