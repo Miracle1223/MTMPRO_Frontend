@@ -3461,14 +3461,14 @@ export default {
 // }
 .v-card > *:first-child:not(.v-btn):not(.v-chip):not(.v-avatar),
 .v-card > .v-card__progress + *:not(.v-btn):not(.v-chip):not(.v-avatar) {
-  border-top-left-radius: 8px !important;
-  border-top-right-radius: 8px !important;
+  border-top-left-radius: $card-border-radius !important;
+  border-top-right-radius: $card-border-radius !important;
 }
 .v-card .left-image {
-  border-top-left-radius: 8px !important;
+  border-top-left-radius: $card-border-radius !important;
 }
 .v-card .right-image {
-  border-top-right-radius: 8px !important;
+  border-top-right-radius: $card-border-radius !important;
 }
 .status-dropdown {
   height: -webkit-fill-available;

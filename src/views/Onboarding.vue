@@ -393,6 +393,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.bg-image {
+  background-size: cover;
+  background-position: center center;
+}
 .container::v-deep {
   max-width: -webkit-fill-available;
   height: -webkit-fill-available;

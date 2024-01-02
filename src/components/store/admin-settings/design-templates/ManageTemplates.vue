@@ -14,7 +14,8 @@
           @click="$refs.addTemplateModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
-          elevation="1"
+          dark
+          color="primary"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Style Template
         </v-btn>
@@ -71,18 +72,15 @@
             <v-btn
               small
               elevation="1"
-              class="mr-2"
               id="manage-Template-Name"
               @click="RenameTemplate(item)"
+              class="mr-2"
             >
-              <v-icon size="14" left color="primary" style="margin-right: 2px"
-                >mdi-cursor-text</v-icon
+              <v-icon size="13" left color="primary">mdi-cursor-text</v-icon
               >Rename
             </v-btn>
-            <v-btn small elevation="1" class="mr-2" @click="copyTemplate(item)">
-              <!-- <v-icon size="15" class="mr-2" color="primary"
-                >mdi-content-copy</v-icon
-              > -->
+            <v-btn small elevation="1" @click="copyTemplate(item)">
+              <v-icon size="13" color="primary" left>mdi-content-copy</v-icon>
               Clone
             </v-btn>
             <v-btn

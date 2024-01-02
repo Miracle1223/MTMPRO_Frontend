@@ -1,0 +1,910 @@
+<template>
+  <v-dialog
+    v-model="dialog"
+    persistent
+    :activator="activator"
+    fullscreen
+    content-class="dialog-height"
+  >
+    <!-- width="1200" -->
+    <v-card>
+      <!-- height="640" -->
+      <v-btn
+        style="position: absolute; z-index: 1; top: 12px; right: 12px"
+        class="d-flex"
+        icon
+        small
+        @click="
+          reset();
+          resetManf();
+        "
+      >
+        <v-icon>mdi-close</v-icon>
+      </v-btn>
+
+      <v-stepper class="pb-5" v-model="formStep" style="box-shadow: none">
+        <v-stepper-header>
+          <v-stepper-step step="1" :complete="formStep > 1">
+            Manufacturer
+            <v-fade-transition>
+              <v-card-text
+                class="pa-0 mt-1 step-subtitle"
+                v-if="formStep > 1"
+                >{{ manufacturerName }}</v-card-text
+              >
+            </v-fade-transition>
+          </v-stepper-step>
+
+          <v-divider></v-divider>
+
+          <v-stepper-step :complete="formStep > 2" step="2">
+            Order Forms
+          </v-stepper-step>
+
+          <v-divider></v-divider>
+
+          <v-stepper-step :complete="formStep > 3" step="3">
+            Fabric Options </v-stepper-step
+          ><v-divider></v-divider>
+
+          <v-divider></v-divider>
+          <v-stepper-step :complete="formStep > 4" step="4">
+            Order Submission
+          </v-stepper-step>
+        </v-stepper-header>
+
+        <div
+          class="scrollable custom-scroll"
+          style="height: calc(100vh - 150px)"
+        >
+          <v-stepper-items>
+            <v-stepper-content step="1">
+              <v-card-text class="scrollable custom-scroll">
+                <!-- Search and sign in -->
+                <v-row style="column-gap: 36px">
+                  <v-col>
+                    <div class="mb-2">
+                      Which manufacturer would you like to add?
+                    </div>
+                    <div>
+                      <v-autocomplete
+                        :clearable="manufacturerName"
+                        style="max-width: 350px"
+                        outlined
+                        hide-details
+                        @blur.prevent
+                        v-model="manufacturerId"
+                        :items="sortedArray"
+                        @change="onManufacturerSelect"
+                        :search-input.sync="searchInput"
+                        prepend-inner-icon="mdi-magnify"
+                        :placeholder="
+                          'Search ' + manufacturers.length + ' manufacturers'
+                        "
+                        :hide-no-data="!searchInput"
+                        no-data-text="Manufacturer not found"
+                        autofocus
+                        item-text="name"
+                        item-value="id"
+                        item-disabled="isDisabled"
+                        ref="selectMfr"
+                        append-inner-icon=""
+                      >
+                        <template v-slot:append>
+                          <div v-if="searchInput && !manufacturerName">
+                            {{ displayedItemCount }} displayed
+                          </div>
+                          <!-- <div v-else-if="loading">Loading...</div> -->
+                        </template>
+                        <template v-slot:no-data>
+                          <v-list dense class="py-0">
+                            <v-list-item>
+                              <v-list-item-content>
+                                <v-list-item-title>
+                                  Manufacturer not found
+                                </v-list-item-title>
+                              </v-list-item-content>
+                            </v-list-item>
+                          </v-list>
+                        </template>
+                        <template v-slot:item="data">
+                          <v-list dense class="py-0 w-100">
+                            <v-list-item class="px-0 d-flex align-center">
+                              <v-list-item-content>
+                                <v-list-item-title
+                                  class="justify-space-between d-flex align-center"
+                                  >{{ data.item.name }}
+                                </v-list-item-title>
+                              </v-list-item-content>
+                              <v-chip
+                                x-small
+                                label
+                                class="mr-n1"
+                                v-if="
+                                  existingVerifiedManufacturer.includes(
+                                    data.item.name
+                                  )
+                                "
+                                >Already Added</v-chip
+                              >
+                            </v-list-item>
+                          </v-list>
+                        </template>
+                      </v-autocomplete>
+                    </div>
+                  </v-col>
+                  <v-slide-y-reverse-transition>
+                    <v-col v-if="manufacturerName" class="relative"
+                      ><!-- Conditional API Validation -->
+                      <!-- <v-card class="auth-card absolute mt-2" outlined>
+                        <v-card-text class="px-4">
+                          <div class="mb-3">
+                            <div class="font-weight-bold success--text">
+                              <v-icon
+                                color="success"
+                                size="20"
+                                class="mr-2"
+                                style="margin-top: -3px"
+                                >mdi-lock</v-icon
+                              >Account Validation Required
+                            </div>
+                            <div class="mt-1">
+                              Please enter your portal credentials provided by
+                              {{ manufacturerName }}
+                            </div>
+                          </div>
+                          <div class="d-flex align-center mt-4">
+                            <v-text-field
+                              outlined
+                              style="max-width: 167px"
+                              label="Username"
+                            ></v-text-field>
+                            <v-text-field
+                              class="ml-4"
+                              outlined
+                              style="max-width: 167px"
+                              label="Password"
+                            ></v-text-field>
+                          </div>
+                          <v-btn dark elevation="0" color="success" class="mt-4"
+                            >Validate</v-btn
+                          >
+                        </v-card-text>
+                      </v-card> -->
+                      <v-card class="auth-card absolute mt-2" outlined>
+                        <v-card-text>
+                          <div class="mb-3">
+                            <div class="font-weight-bold success--text">
+                              <v-icon
+                                color="success"
+                                size="20"
+                                class="mr-2"
+                                style="margin-top: -3px"
+                                >mdi-connection</v-icon
+                              >API Connection
+                            </div>
+                            <div class="mt-1">
+                              {{ manufacturerName }} is connected to MTMPRO
+                              using an API connection. Additional information
+                              may be required from the manufacturer to finalize
+                              this process. Please continue adding the
+                              manufacturer, and contact support for final
+                              verification.
+                            </div>
+                          </div>
+                        </v-card-text>
+                      </v-card>
+                    </v-col></v-slide-y-reverse-transition
+                  >
+                </v-row>
+                <!-- Custom Name -->
+                <div class="mt-12 mb-3">
+                  Would you like to give {{ manufacturerName }} a custom name in
+                  MTMPRO?
+                </div>
+                <div>
+                  <v-text-field
+                    outlined
+                    style="max-width: 350px"
+                    hide-details
+                    placeholder="Custom Name (Optional)"
+                    ref="customName"
+                  ></v-text-field>
+                </div>
+                <!-- Custom Name -->
+                <div class="mt-12 mb-3">
+                  Should we automatically generate an order number for each
+                  garment?
+                </div>
+                <div>
+                  <v-switch
+                    dense
+                    inset
+                    color="primary"
+                    label="Use automatic numbering"
+                    v-model="automaticNumbering"
+                  ></v-switch>
+                </div>
+              </v-card-text>
+            </v-stepper-content>
+            <v-stepper-content step="2">
+              <v-card-text v-if="!isVerified" id="add-garments">
+                Which order forms would you like to add and customize for
+                {{ manufacturerName }}?
+              </v-card-text>
+              <v-card-text class="pt-2 pb-10" v-else id="preloaded">
+                Let us save you some time... MTMPRO will automatically load all
+                of the necessary order forms for this manufacturer. Click 'Next'
+                to continue.
+                <div>
+                  <img
+                    src="/timer.webp"
+                    class="mt-8"
+                    style="height: 250px; width: auto"
+                  />
+                </div>
+              </v-card-text>
+              <v-card-text>
+                <v-row v-if="!isVerified" class="ml-n6">
+                  <v-col
+                    v-for="(column, columnIndex) in garmentArray"
+                    :key="columnIndex"
+                    class="py-0 col-break"
+                  >
+                    <div class="mt-n8">
+                      <div
+                        v-for="(gt, index) in column"
+                        :key="index"
+                        class="py-0"
+                      >
+                        <div class="garment-item d-inline-block" v-if="gt">
+                          <template v-if="gt.separator">
+                            <v-card-subtitle class="caps px-0 pt-8 pb-2">{{
+                              gt.name
+                            }}</v-card-subtitle>
+                          </template>
+                          <template v-else>
+                            <v-checkbox
+                              v-if="alreadyExist(gt)"
+                              dense
+                              v-model="selected"
+                              :label="gt.name"
+                              :disabled="!manufacturerId || alreadyExist(gt)"
+                              hide-details
+                              color="primary"
+                            ></v-checkbox>
+                            <v-checkbox
+                              v-else
+                              dense
+                              v-model="garmentTypeId"
+                              :value="gt.id"
+                              :label="gt.name"
+                              hide-details
+                              color="primary"
+                            ></v-checkbox>
+                          </template>
+                        </div>
+                      </div>
+                    </div>
+                  </v-col>
+                </v-row>
+              </v-card-text>
+            </v-stepper-content>
+            <v-stepper-content step="3">
+              <v-card-text>
+                <div class="mb-4">
+                  Where do you order fabric for {{ manufacturerName }}?
+                </div>
+                <div class="d-flex flex-row mb-8">
+                  <v-switch
+                    v-model="hasManufacturerFabrics"
+                    inset
+                    dense
+                    hide-details
+                    class="mt-1 pt-0"
+                    color="primary "
+                  ></v-switch>
+                  <div
+                    class="d-flex flex-column cursor-pointer"
+                    @click="hasManufacturerFabrics = !hasManufacturerFabrics"
+                  >
+                    <div
+                      class="font-weight-bold grey--text text--darken-2 mb-1"
+                    >
+                      {{ manufacturerName }} provides their own fabrics to me
+                    </div>
+                    <div>
+                      {{ manufacturerName }} provides fabrics to choose from.
+                      This is common with many shirt makers and large
+                      manufacturers.
+                    </div>
+                    <div
+                      class="d-flex align-start py-2 px-3 mt-2"
+                      style="background: #f7f7f7; border-radius: 7px"
+                    >
+                      <v-icon
+                        size="17"
+                        class="mr-2"
+                        color="grey darken-1"
+                        style="margin-top: 4px"
+                        >mdi-information-outline</v-icon
+                      >
+                      <div>
+                        MTMPRO will let {{ manufacturerName }} know that they
+                        supply the fabric.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Mfr Ordered -->
+                <div class="d-flex flex-row mb-8">
+                  <v-switch
+                    v-model="hasManufacturerOrderedFabrics"
+                    inset
+                    dense
+                    hide-details
+                    class="mt-1 pt-0"
+                    color="primary"
+                  ></v-switch>
+                  <div class="d-flex flex-column">
+                    <div
+                      class="font-weight-bold grey--text text--darken-2 mb-1 cursor-pointer"
+                      @click="
+                        hasManufacturerOrderedFabrics =
+                          !hasManufacturerOrderedFabrics
+                      "
+                    >
+                      {{ manufacturerName }} orders fabrics for me from
+                      third-party suppliers
+                    </div>
+                    <div
+                      @click="
+                        hasManufacturerOrderedFabrics =
+                          !hasManufacturerOrderedFabrics
+                      "
+                      class="cursor-pointer"
+                    >
+                      {{ manufacturerName }} will order fabrics from fabric
+                      suppliers on your behalf.
+                    </div>
+                    <div
+                      class="d-flex align-start py-2 px-3 mt-2"
+                      style="background: #f7f7f7; border-radius: 7px"
+                    >
+                      <v-icon
+                        size="17"
+                        class="mr-2"
+                        color="grey darken-1"
+                        style="margin-top: 4px"
+                        >mdi-information-outline</v-icon
+                      >
+                      <div>
+                        MTMPRO will instruct {{ manufacturerName }} to order the
+                        fabric for you.
+                      </div>
+                    </div>
+                    <v-slide-y-reverse-transition>
+                      <div v-if="hasManufacturerOrderedFabrics" class="mt-6">
+                        Which fabric suppliers does {{ manufacturerName }} order
+                        for you?
+                        <!-- replace with ManageManufacturerFabrics.vue line 134 -->
+                        <div class="mt-3" style="max-width: 220px">
+                          <v-form ref="form" autocomplete="off" lazy-validation>
+                            <v-text-field
+                              outlined
+                              placeholder="Add Fabric Supplier"
+                              prepend-inner-icon="mdi-plus"
+                              hide-details
+                            ></v-text-field
+                          ></v-form>
+                        </div>
+                      </div>
+                    </v-slide-y-reverse-transition>
+                  </div>
+                </div>
+
+                <!-- CMT Switch -->
+                <div class="d-flex flex-row">
+                  <v-switch
+                    v-model="hasCMTFabrics"
+                    inset
+                    dense
+                    hide-details
+                    class="mt-1 pt-0"
+                    color="primary "
+                  >
+                  </v-switch>
+                  <div
+                    class="d-flex flex-column cursor-pointer"
+                    @click="hasCMTFabrics = !hasCMTFabrics"
+                  >
+                    <div
+                      class="font-weight-bold grey--text text--darken-2 mb-1"
+                    >
+                      I order fabric directly from my fabric suppliers
+                    </div>
+                    <div class="explainer-text">
+                      You send purchase orders directly to your fabric suppliers
+                      to have the fabric shipped to the manufacturer for CMT
+                      production.
+                    </div>
+                    <div
+                      class="d-flex align-start py-2 px-3 mt-2"
+                      style="background: #f7f7f7; border-radius: 7px"
+                    >
+                      <v-icon
+                        size="17"
+                        class="mr-2"
+                        color="grey darken-1"
+                        style="margin-top: 4px"
+                        >mdi-information-outline</v-icon
+                      >
+                      <div>
+                        MTMPRO will display a list of CMT fabric providers to
+                        choose from, and can order the fabric for you.
+                      </div>
+                    </div>
+                    <v-slide-y-reverse-transition>
+                      <div v-if="hasCMTFabrics" class="mt-6 mb-8">
+                        Where should fabrics for {{ manufacturerName }} be
+                        shipped? This is typically the manufacturer address.
+                        <!-- replace with ManageManufacturerFabrics.vue line 134 -->
+                        <div class="mt-3" style="max-width: 400px">
+                          <v-form ref="form" autocomplete="off" lazy-validation>
+                            <v-textarea
+                              outlined
+                              placeholder="Shipping address"
+                              hide-details
+                          /></v-form>
+                        </div>
+                      </div>
+                    </v-slide-y-reverse-transition>
+                  </div>
+                </div>
+              </v-card-text>
+            </v-stepper-content>
+          </v-stepper-items>
+        </div>
+      </v-stepper>
+      <v-card-actions class="absolute pb-6" style="bottom: 0">
+        <div v-if="formStep === 1">
+          <v-btn
+            color="primary"
+            elevation="0"
+            :disabled="
+              manufacturerId == null || manufacturerId == '' || manfAlreadyExist
+            "
+            @click="formStep = 2"
+            class="mr-2"
+          >
+            <!-- :disabled="garmentTypes.length && !loading && (manufacturerId != null)" -->
+            Next
+          </v-btn>
+          <v-btn
+            text
+            @click="
+              reset();
+              resetManf();
+            "
+          >
+            Cancel
+          </v-btn>
+        </div>
+        <div v-else-if="formStep === 2">
+          <v-btn
+            elevation="0"
+            color="primary"
+            @click="formStep = 3"
+            class="mr-2"
+            :disabled="
+              !manufacturerId ||
+              (!isVerified && !garmentTypeId.length) ||
+              !isMfrLimited
+            "
+          >
+            Next
+          </v-btn>
+          <v-btn text @click="formStep = 1">Go Back</v-btn>
+        </div>
+        <div v-else-if="formStep === 3">
+          <v-btn
+            elevation="0"
+            color="primary"
+            @click="formStep = 4"
+            class="mr-2"
+          >
+            Next
+          </v-btn>
+          <v-btn text @click="formStep = 2">Go Back</v-btn>
+        </div>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts">
+import { mapGetters } from "vuex";
+import Axios from "axios";
+import { formInputRules } from "@/utils/utils.js";
+export default {
+  props: {
+    activator: String,
+    existingforms: {
+      type: Array,
+    },
+  },
+  data() {
+    return {
+      formStep: 1,
+      steps: 2,
+      mfrSelected: false,
+      dialog: false,
+      manufacturers: [],
+      garmentTypes: [],
+      manufacturerId: null,
+      manufacturerName: null,
+      garmentTypeId: [],
+      creating: false,
+      rules: formInputRules,
+      loading: false,
+      selected: true,
+      searchInput: "",
+      isGlobalAdmin: false,
+      isVerified: false,
+      existingVerifiedManufacturer: [],
+      manfAlreadyExist: false,
+      selectedManufacturer: null,
+      hasCMTFabrics: false,
+      hasManufacturerFabrics: false,
+      hasManufacturerOrderedFabrics: false,
+      automaticNumbering: true,
+    };
+  },
+  mounted() {
+    // Set initial loading state to false when the component is created
+    this.loading = false;
+  },
+  computed: {
+    ...mapGetters(["storeId", "isMfrLimited"]),
+    //manufacturer list array
+    sortedArray() {
+      function compare(a, b) {
+        return a.name.localeCompare(b.name);
+      }
+
+      let searchResult = [];
+      if (this.searchInput) {
+        const searchTerm = this.searchInput.toLowerCase();
+        searchResult = this.manufacturers.filter((manufacturer) =>
+          manufacturer.name.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      return searchResult
+        .filter((el) => el.isSearchable)
+        .sort(compare)
+        .map((manufacturer) => ({
+          ...manufacturer,
+          isDisabled: this.existingVerifiedManufacturer.includes(
+            manufacturer.name
+          ),
+        }));
+    },
+    popularArray() {
+      return this.manufacturers
+        .filter(
+          (manufacturer) => manufacturer.id === 3 || manufacturer.id === 4
+        )
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((manufacturer) => {
+          const popMfrInfo = this.popMfrInfo[manufacturer.id];
+          return {
+            ...manufacturer,
+            additionalText: popMfrInfo.text,
+            imageUrl: popMfrInfo.imageUrl,
+            pricePoint: popMfrInfo.pricePoint,
+          };
+        });
+    },
+    displayedItemCount() {
+      return this.sortedArray.filter((manufacturer) =>
+        this.shouldShow(manufacturer)
+      ).length;
+    },
+    totalItemCount() {
+      return this.manufacturers.length;
+    },
+
+    garmentArray() {
+      const gta = this.garmentTypes;
+      if (!gta.length) {
+        return [];
+      }
+
+      return [
+        [
+          // Suits
+          { separator: true, name: "Mens Suits" },
+          gta[0], // Jacket
+          gta[1], // Vest
+          gta[2], // Pants
+
+          // Shirts
+          { separator: true, name: "Men Shirts" },
+          gta[3], // Shirt
+          gta[4], // Shirt Jacket
+
+          //Outerwear
+
+          { separator: true, name: "Outerwear" },
+          gta[5], // Overcoat
+          gta[42], // Topcoat
+          gta[7], // Leather Jacket
+          gta[41], // Raincoat
+          gta[6], // Outerwear
+        ],
+        [
+          //Womens Suits
+          { separator: true, name: "Womens Suits" },
+          gta[13], //Womens Jacket
+          gta[14], //Womens Vest
+          gta[15], //Womens Pants
+          gta[16], //Womens Skirt
+
+          //Womens Shirts
+          { separator: true, name: "Womens Shirts" },
+          gta[18], // Womens Shirt
+          gta[19], // Womens Blouse
+        ],
+        [
+          //Womens Outerwear
+          { separator: true, name: "Womens Outerwear" },
+          gta[20], // Womens Overcoat
+          gta[21], // Womens Outerwear
+
+          //Womens Specialty
+          { separator: true, name: "Womens Specialty" },
+          gta[17], // Womens Dress
+          gta[22], // Womens Custom
+        ],
+        [
+          //Casualwear
+          { separator: true, name: "Casualwear" },
+          gta[24], // Polo
+          gta[43], // T-Shirt
+          gta[8], // Knitwear
+          gta[9], // Jeans
+          gta[29], // Chinos
+          gta[25], // Casual Pants
+          gta[30], // Shorts
+
+          //Accessories
+          { separator: true, name: "Accessories" },
+          gta[23], // Neckwear
+          gta[35], // Pocket Square
+          gta[11], // Gloves
+          gta[12], // Hat
+          gta[10], // Shoes
+          gta[34], // Accessory
+        ],
+      ];
+    },
+  },
+  methods: {
+    onManufacturerSelect() {
+      // Clear garmentTypeId
+      this.garmentTypeId = [];
+
+      // Unfocus the v-autocomplete field
+      if (this.$refs.selectMfr) {
+        this.$refs.selectMfr.blur();
+      }
+
+      // Focus the next field after the DOM updates
+      setTimeout(() => {
+        if (this.$refs.customName) {
+          this.$refs.customName.focus();
+        }
+      }, 1000);
+    },
+    shouldShow(manufacturer) {
+      return !this.loading && this.matchesSearch(manufacturer);
+    },
+    matchesSearch(manufacturer) {
+      return manufacturer.name
+        .toLowerCase()
+        .includes(this.searchInput.toLowerCase());
+    },
+    handleKeyDown(event) {
+      // Prevent space as the first character
+      if (event.key === " " && !this.searchInput) {
+        event.preventDefault();
+      }
+    },
+    selectManufacturer(manufacturer) {
+      this.selectedManufacturer = manufacturer;
+      this.manufacturerId = manufacturer.id;
+      this.mfrSelected = true;
+    },
+    open() {
+      this.dialog = true;
+      this.existingforms.forEach((element) => {
+        if (
+          // element.manufacturer.hasManagedForms &&
+          !this.existingVerifiedManufacturer.includes(element.manufacturer.name)
+        ) {
+          this.existingVerifiedManufacturer.push(element.manufacturer.name);
+        }
+      });
+    },
+    resetManf() {
+      this.manufacturerId = null;
+      this.manufacturerName = null;
+      this.isVerified = false;
+    },
+    reset() {
+      this.manufacturers = [];
+      this.garmentTypes = [];
+      this.dialog = false;
+      this.manufacturerId = null;
+      this.garmentTypeId = [];
+      this.manufacturerName = null;
+      this.isVerified = false;
+      this.mfrSelected = false;
+      this.searchInput = null;
+    },
+    async createForm() {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      };
+      let data;
+      if (this.$auth.isGlobalAdmin) {
+        this.isGlobalAdmin = true;
+      }
+
+      if (this.isVerified) {
+        data = {
+          hasManagedForms: this.isVerified,
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId,
+        };
+      } else {
+        data = {
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId,
+          garmentTypeId: vm.garmentTypeId,
+        };
+      }
+
+      // const resp = await vm.$http.post("/forms", data, options);
+      vm.creating = true;
+      try {
+        const resp = await vm.$http.post("/forms", data);
+        const obj = {
+          message: this.manufacturerName + " order forms added",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$emit("newForm", resp.data);
+        vm.creating = false;
+        vm.reset();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.reset();
+        vm.creating = false;
+      }
+    },
+    alreadyExist(gt) {
+      const vm = this;
+      const foundGarment = vm.existingforms.find((el) => {
+        if (
+          el.garmentType.id === gt.id &&
+          el.manufacturer.id === vm.manufacturerId
+        ) {
+          return el;
+        }
+      });
+      if (
+        foundGarment &&
+        foundGarment.manufacturer &&
+        vm.manufacturerId === foundGarment.manufacturer.id
+      ) {
+        return true;
+      } else {
+        return false;
+      }
+    },
+  },
+  watch: {
+    manufacturerId(value) {
+      if (value) {
+        const manufacturer = this.manufacturers.filter((el) => el.id === value);
+        this.manufacturerName = manufacturer[0].name;
+        this.isVerified = manufacturer[0].hasManagedForms;
+        this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
+          this.manufacturerName
+        );
+      } else {
+        this.manufacturerName = null;
+        this.isVerified = false;
+      }
+    },
+    dialog: {
+      async handler(open) {
+        const vm = this;
+        if (open) {
+          vm.loading = true;
+          const gtReq = vm.$http.get(`/garment-types`);
+          const manuReq = vm.$http.get(
+            `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
+          );
+          Axios.all([gtReq, manuReq])
+            .then(
+              Axios.spread((gtResp, manuResp) => {
+                vm.manufacturers = manuResp.data;
+                vm.garmentTypes = gtResp.data.filter(
+                  (el) => !el.garmentTypeData
+                );
+              })
+            )
+            .catch((errors) => {
+              for (let err of errors) {
+                const obj = {
+                  message: err,
+                  color: "error",
+                };
+                vm.$root.openSnackbar(obj);
+              }
+            })
+            .finally(() => {
+              vm.loading = false;
+            });
+        }
+      },
+    },
+  },
+};
+</script>
+<style lang="scss" scoped>
+.v-input--checkbox::v-deep {
+  margin-top: 1px;
+  padding-top: 0;
+
+  .v-input--selection-controls__ripple:before {
+    display: none;
+  }
+}
+
+.col-break {
+  padding-left: 24px;
+
+  &:not(:last-of-type) {
+    border-right: $table-col-right-border;
+  }
+}
+
+.auth-card::v-deep {
+  // width: fit-content;
+  // border: 2px solid var(--v-success-base);
+  position: absolute;
+  width: 100%;
+  left: 0;
+  right: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 1) 20%,
+    rgb(244, 254, 251) 80%d
+  );
+
+  // .v-input__slot {
+  //   background: white;
+  // }
+}
+</style>

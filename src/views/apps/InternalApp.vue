@@ -9,14 +9,14 @@
         app
         :mini-variant="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
         :expand-on-hover="!pinNavDrawer && $vuetify.breakpoint.mdAndUp"
-        mini-variant-width="36"
-        width="146"
+        mini-variant-width="62"
+        width="162"
         :permanent="$vuetify.breakpoint.mdAndUp"
         style="z-index: 4"
-        class="secondary"
+        class="secondary menu-min-width custom-scroll"
         dark
       >
-        <div v-if="$vuetify.breakpoint.mdAndUp" class="mb-6">
+        <div v-if="$vuetify.breakpoint.mdAndUp" class="mb-4 mt-2 px-3">
           <v-btn icon @click="togglePinNavDrawer"
             ><v-icon
               size="19"
@@ -38,10 +38,10 @@
         <!-- Global Admin Menu -->
         <template v-if="$auth.isGlobalAdmin && !hideGlobalUi">
           <v-card-subtitle
-            class="px-4 pt-0 pb-2 caps grey--text text--lighten-1"
+            class="px-3 pt-0 pb-2 caps grey--text text--lighten-1 mt-n4"
             >Global</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list" dense>
+          <v-list class="py-0 main-menu-list padded" dense dark>
             <v-list-item
               v-for="link in globalLinks"
               :key="'global-' + link.title"
@@ -57,7 +57,7 @@
           </v-list>
         </template>
 
-        <!-- Store Menu -->
+        <!-- Retailer Menu -->
         <template
           v-if="
             ($auth.isGlobalAdmin && storeId) ||
@@ -68,10 +68,10 @@
         >
           <v-card-subtitle
             v-if="$auth.isGlobalAdmin && storeId && !hideGlobalUi"
-            class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
+            class="px-3 pb-2 caps grey--text text--lighten-1"
             >Store</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list" dense>
+          <v-list class="py-0 main-menu-list padded" dense dark>
             <v-list-item
               v-for="link in filteredStoreLinks"
               :key="'store-' + link.title"
@@ -79,10 +79,7 @@
               link
               class="px-2"
             >
-              <v-list-item-icon
-                class="mr-1"
-                style="transition: none !important"
-              >
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
@@ -105,7 +102,7 @@
             class="px-4 pb-2 pt-8 caps grey--text text--lighten-1"
             >Manufacturer</v-card-subtitle
           >
-          <v-list class="py-0 main-menu-list" dense>
+          <v-list class="py-0 main-menu-list padded" dense dark>
             <v-list-item
               v-for="link in manufacturerLinks"
               :key="'portal-' + link.title"
@@ -113,7 +110,7 @@
               link
               class="px-2"
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">{{ link.icon }}</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
@@ -125,7 +122,14 @@
 
         <!-- Bottom Append -->
         <template v-slot:append>
-          <v-list class="py-0 mb-4 main-menu-list" dense>
+          <v-list class="py-0 mb-4 main-menu-list padded" dense dark>
+            <!-- <v-list-item style="border: 1px grey solid" class="mb-2">
+              <v-list-item-content>
+                <v-list-item-title class="px-0"
+                  ><span class="explainer">Give 100 Get 100</span>
+                </v-list-item-title></v-list-item-content
+              >
+            </v-list-item> -->
             <v-list-item
               v-if="
                 $auth.isStoreAdmin ||
@@ -136,7 +140,7 @@
               :to="'/help'"
               link
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">mdi-school</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Tutorials</v-list-item-title>
@@ -151,7 +155,7 @@
               :to="'/m/archive'"
               link
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">mdi-archive</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Archive</v-list-item-title>
@@ -180,7 +184,7 @@
               "
               class="px-2"
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">mdi-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-content>
@@ -192,7 +196,7 @@
               to="/account"
               class="px-2"
             >
-              <v-list-item-icon class="mr-1">
+              <v-list-item-icon>
                 <v-icon size="17" color="grey">mdi-store-cog</v-icon>
               </v-list-item-icon>
               <v-list-item-title>Account</v-list-item-title>
@@ -270,6 +274,33 @@
         </div>
 
         <v-spacer></v-spacer>
+        <!-- Trial Period -->
+        <!-- <v-card v-if="daysLeft" flat class="ml-auto">
+          <v-card-text class="pa-0">
+            <v-progress-circular
+              :color="progressColor"
+              size="58"
+              width="7"
+              :value="progressPercentage"
+              :rotate="rotateValue"
+              ><span class="font-weight-bold">{{
+                daysLeft
+              }}</span></v-progress-circular
+            >
+            <span class="ml-2">days remaining in your trial period</span>
+          </v-card-text>
+        </v-card> -->
+
+        <v-card-text
+          class="pa-0 mr-5"
+          style="max-width: fit-content; text-wrap: nowrap"
+        >
+          <v-progress-circular :color="progressColor" size="36" width="5"
+            ><span class="font-weight-bold">30</span></v-progress-circular
+          >
+          <span class="ml-2">days remaining</span>
+        </v-card-text>
+
         <!-- Add New Button -->
         <v-menu
           right
@@ -288,7 +319,7 @@
               </v-btn>
             </div>
           </template>
-          <v-list dense class="py-1">
+          <v-list dense>
             <v-list-item selectable @click="$refs.DialogCustomerInfo.open()">
               <v-list-item-title
                 >Customer
@@ -1239,17 +1270,42 @@ export default Vue.extend({
 });
 </script>
 <style lang="scss" scoped>
+// .menu-min-width {
+//   min-width: min-content !important;
+// }
+.v-navigation-drawer::v-deep {
+  .v-list-item__icon i {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+  }
+  .v-list-item__title {
+    padding-left: 14px;
+  }
+
+  * {
+    transition: all 0.3s ease !important;
+  }
+  // give slide right animation on open by reducing right icon margin
+  &.v-navigation-drawer--open-on-hover {
+    &:not(.v-navigation-drawer--is-mouseover) {
+      .v-list-item__icon {
+        margin-right: 8px !important;
+      }
+    }
+  }
+}
+
 .pin-container {
   .custom-list-container {
     max-height: 300px; /* Adjust the value as needed */
     overflow: auto;
   }
-  .v-list-item__title {
-    font-size: 0.82rem !important;
-    &.font-weight-bold {
-      font-weight: 600 !important;
-    }
-  }
+  // .v-list-item__title {
+  //   &.font-weight-bold {
+  //     font-weight: 600 !important;
+  //   }
+  // }
 }
 .img-loader::v-deep {
   .v-image__image {
@@ -1304,31 +1360,8 @@ export default Vue.extend({
   transform: rotate(180deg);
 }
 .main-menu-list::v-deep {
-  .theme--dark.v-list-item--active::before {
-    opacity: 0.12;
-  }
-  .v-list-item {
-    height: 38px;
-    min-height: 38px;
-
-    &.v-list-item--active {
-      // set background active color black
-      // background: black;
-      &::before {
-        opacity: 0.08;
-      }
-      .v-icon {
-        color: white !important;
-      }
-    }
-    .v-icon {
-      position: absolute;
-      left: 0;
-      font-size: 17px;
-      position: absolute;
-      left: 0px;
-      margin: 2px 0 0 8px;
-    }
+  .theme--dark.v-list-item {
+    padding: 0 16px 0 12px !important;
   }
 }
 </style>

@@ -532,42 +532,46 @@ export default {
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
     daysLeft() {
-      let diffDays = 0;
-
       if (
-        this.expectedData &&
-        this.expectedData.storeData &&
-        this.expectedData.storeData.expirationDate !== "not available"
+        !this.expectedData ||
+        !this.expectedData.storeData ||
+        this.expectedData.storeData.expirationDate === "not available"
       ) {
-        const expirationDate = new Date(
-          this.expectedData.storeData.expirationDate
-        );
-        const today = new Date();
-
-        if (expirationDate.getTime() <= today.getTime()) {
-          return diffDays;
-        }
-
-        const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
-        diffDays = Math.round(Math.abs((today - expirationDate) / oneDay));
+        return 0; // Handle missing or invalid data gracefully
       }
+
+      const expirationDate = new Date(
+        this.expectedData.storeData.expirationDate
+      );
+      const today = new Date();
+
+      if (expirationDate.getTime() <= today.getTime()) {
+        return 0; // Already expired
+      }
+
+      // Explicitly convert Date objects to numbers for arithmetic operations
+      const diffInMilliseconds = today.getTime() - expirationDate.getTime();
+      const diffDays = Math.round(
+        Math.abs(diffInMilliseconds / (24 * 60 * 60 * 1000))
+      );
 
       return diffDays;
     },
-
     progressPercentage() {
       return (this.daysLeft / this.maxDays) * 100;
     },
+
     rotateValue() {
       return 270 - (this.daysLeft / this.maxDays) * 360;
     },
+
     progressColor() {
       if (this.daysLeft > this.warningDays) {
-        return "success lighten-1"; // Green color when there are more than 10 days left
+        return "success lighten-1";
       } else if (this.daysLeft > this.minDays) {
-        return "yellow darken-2"; // Yellow color when there are 10 to 3 days left
+        return "yellow darken-2";
       } else {
-        return "error lighten-1"; // Red color when there are 3 or fewer days left
+        return "error lighten-1";
       }
     },
     recentOrders() {

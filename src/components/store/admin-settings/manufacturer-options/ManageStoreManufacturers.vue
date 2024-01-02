@@ -2,14 +2,16 @@
   <v-card flat>
     <v-card-title class="headline pb-2">Manufacturers</v-card-title>
     <v-card-text>
-      Manage all of your manufacturer settings and order forms.
+      Manage your manufacturer's settings, order forms, and fabric options.
     </v-card-text>
     <v-card-text class="pt-3">
       <v-btn
-        elevation="1"
         id="new-form"
+        color="primary"
+        dark
         @click="$refs.createModal.open()"
         :block="$vuetify.breakpoint.xs"
+        class="mb-6"
       >
         <v-icon left size="17" dark>mdi-plus</v-icon>Add Manufacturer
       </v-btn>
@@ -20,23 +22,11 @@
         sort-by="name"
         :loading="manufacturers === null"
         no-data-text="Add an Order Form to view manufacturer options here."
-        class="mt-5"
         :mobile-breakpoint="200"
         hide-default-footer
       >
         <template v-slot:[`item.active`]="{ item }">
-          <div class="d-flex align-center">
-            <div v-if="item.active">
-              <v-icon color="success lighten-1" size="8" class="mr-2"
-                >mdi-circle</v-icon
-              >Active
-            </div>
-            <div v-else>
-              <v-icon color="grey lighten-2" size="8" class="mr-2"
-                >mdi-circle</v-icon
-              >Inactive
-            </div>
-          </div>
+          <active-chip :active="item.active"></active-chip>
         </template>
         <template v-slot:[`item.action`]="{ item }">
           <v-menu offset-y transition="slide-y-transition" close-delay="200">
@@ -48,10 +38,10 @@
                 text
                 id="edit-forms"
                 v-if="!item.hasManagedForms && $vuetify.breakpoint.mdAndUp"
-                class="mr-2"
+                class="mr-2 primary--text"
                 @click="searchGarmentType = ''"
               >
-                <v-icon size="17" left>mdi-menu-down</v-icon>
+                <v-icon size="17" left color="primary">mdi-menu-down</v-icon>
                 Edit Forms
               </v-btn>
             </template>
@@ -95,7 +85,7 @@
             @click="manageManu(item)"
           >
             <v-icon size="13" left>mdi-cog</v-icon>
-            Settings
+            Manage
           </v-btn>
         </template>
       </v-data-table>
@@ -116,13 +106,15 @@
 </template>
 
 <script lang="ts">
-import CreateFormModal from "@/components/store/admin-settings/AddOrderFormModal.vue";
+import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue";
 import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
+import ActiveChip from "@/components/ActiveChip.vue";
 import { mapGetters } from "vuex";
 export default {
   components: {
     CreateFormModal,
     FormBuilder,
+    ActiveChip,
   },
   data() {
     return {
