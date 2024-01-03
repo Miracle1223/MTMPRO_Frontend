@@ -292,11 +292,19 @@
         </v-card> -->
 
         <v-card-text
+          v-if="storeId && daysLeft"
           class="pa-0 mr-5"
           style="max-width: fit-content; text-wrap: nowrap"
         >
-          <v-progress-circular :color="progressColor" size="36" width="5"
-            ><span class="font-weight-bold">30</span></v-progress-circular
+          <v-progress-circular
+            :color="progressColor"
+            size="36"
+            width="5"
+            :value="progressPercentage"
+            :rotate="rotateValue"
+            ><span class="font-weight-bold">{{
+              daysLeft
+            }}</span></v-progress-circular
           >
           <span class="ml-2">days remaining</span>
         </v-card-text>
@@ -857,6 +865,10 @@ export default Vue.extend({
     objects: [],
     showPinMenu: false,
     hideGlobalUi: false,
+    expectedData: null,
+    maxDays: 30,
+    minDays: 3,
+    warningDays: 10,
   }),
   created() {
     this.resetSnackbar();
@@ -875,6 +887,7 @@ export default Vue.extend({
       await this.fetchStore();
       await this.getStoreNotifications();
       await this.getPinnedOrders(this.$auth.user.sub);
+      await this.fetchExpectedGarments();
       if (this.isReviewProcess && this.isUseReviewProcess) {
         this.createSocket();
       }
@@ -1196,6 +1209,19 @@ export default Vue.extend({
         this.openSnackbar(obj);
       }
     },
+    async fetchExpectedGarments() {
+      const vm = this;
+      try {
+        const respStore = await this.$http.get(`/garment/rush/${vm.storeId}`);
+        vm.expectedData = respStore.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
   computed: {
     ...mapGetters([
@@ -1244,6 +1270,48 @@ export default Vue.extend({
       vm.drawer = true;
       return "";
     },
+    daysLeft() {
+      if (
+        !this.expectedData ||
+        !this.expectedData.storeData ||
+        this.expectedData.storeData.expirationDate === "not available"
+      ) {
+        return 0; // Handle missing or invalid data gracefully
+      }
+
+      const expirationDate = new Date(
+        this.expectedData.storeData.expirationDate
+      );
+      const today = new Date();
+
+      if (expirationDate.getTime() <= today.getTime()) {
+        return 0; // Already expired
+      }
+
+      // Explicitly convert Date objects to numbers for arithmetic operations
+      const diffInMilliseconds = today.getTime() - expirationDate.getTime();
+      const diffDays = Math.round(
+        Math.abs(diffInMilliseconds / (24 * 60 * 60 * 1000))
+      );
+
+      return diffDays;
+    },
+    progressPercentage() {
+      return (this.daysLeft / this.maxDays) * 100;
+    },
+
+    rotateValue() {
+      return 270 - (this.daysLeft / this.maxDays) * 360;
+    },
+    progressColor() {
+      if (this.daysLeft > this.warningDays) {
+        return "success lighten-1";
+      } else if (this.daysLeft > this.minDays) {
+        return "yellow darken-2";
+      } else {
+        return "error lighten-1";
+      }
+    },
   },
   watch: {
     async storeId(v) {
@@ -1254,6 +1322,7 @@ export default Vue.extend({
         await this.fetchStore();
         this.getStoreNotifications();
         this.getPinnedOrders(this.$auth.user.sub);
+        this.fetchExpectedGarments();
         if (this.isReviewProcess && this.isUseReviewProcess) {
           this.createSocket();
         }
