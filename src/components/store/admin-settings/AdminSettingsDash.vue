@@ -19,17 +19,23 @@
                     :key="index"
                     @click="handleItemClick(item)"
                     :disabled="
-                      (index === 3 && !isLinkedEnabled) ||
-                      (index === 2 && !isStatusEnabled)
+                      (index === 2 && !isCalendarEnabled) ||
+                      (index === 3 && !isLinkedEnabled)
                     "
                   >
                     <v-hover v-slot="{ hover }">
                       <div class="d-flex w-100">
                         <v-list-item-icon>
-                          <v-icon v-if="hover" color="success" size="22"
+                          <v-icon
+                            v-if="!getNumberOfItem(item)"
+                            color="grey lighten-2"
+                            size="22"
                             >mdi-check-circle</v-icon
                           >
-                          <v-icon v-else color="grey lighten-2" size="22"
+                          <v-icon v-else-if="hover" color="success" size="22"
+                            >mdi-check-circle-outline</v-icon
+                          >
+                          <v-icon v-else color="success" size="22"
                             >mdi-check-circle</v-icon
                           >
                         </v-list-item-icon>
@@ -67,14 +73,14 @@
           </v-card-title>
           <v-card-text>
             <div>
-              <div class="counter">2</div>
+              <div class="counter">{{ storeInfo.numberOfManufacturers }}</div>
               Active Manufacturers
             </div>
             <div class="mt-4">
               <v-btn depressed class="mr-2"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Manufacturer</v-btn
               >
-              <v-btn text
+              <v-btn text @click="handleManageManufacturers"
                 >Manage
                 <!-- <v-icon class="ml-1"
                                         right
@@ -96,14 +102,18 @@
           >
           <v-card-text>
             <div>
-              <div class="counter">12</div>
+              <div class="counter">
+                {{ storeInfo.numberOfConnectedMeasurements }}
+              </div>
               Connections
             </div>
             <div class="mt-4">
               <v-btn depressed class="mr-2"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Connection</v-btn
               >
-              <v-btn text>Manage</v-btn>
+              <v-btn text @click="handleManageConnectedMeasurements">
+                Manage
+              </v-btn>
             </div>
           </v-card-text>
         </v-card></v-col
@@ -120,14 +130,14 @@
           </v-card-title>
           <v-card-text>
             <div>
-              <div class="counter">2</div>
+              <div class="counter">{{ storeInfo.numberOfStyleTemplates }}</div>
               Templates
             </div>
             <div class="mt-4">
               <v-btn depressed class="mr-2"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Template</v-btn
               >
-              <v-btn text>Manage </v-btn>
+              <v-btn text @click="handleManageStyleTemplates">Manage</v-btn>
             </div>
           </v-card-text>
         </v-card></v-col
@@ -143,14 +153,14 @@
           </v-card-title>
           <v-card-text>
             <div>
-              <div class="counter">0</div>
+              <div class="counter">{{ storeInfo.numberOfFabricSuppliers }}</div>
               Active Fabric Suppliers
             </div>
             <div class="mt-4">
               <v-btn depressed class="mr-2"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Supplier</v-btn
               >
-              <v-btn text>Manage</v-btn>
+              <v-btn text @click="handleManageFabricSuppliers">Manage</v-btn>
             </div>
           </v-card-text>
         </v-card></v-col
@@ -160,34 +170,127 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 export default {
   data() {
     return {
       checklist: [
-        { name: "Add a manufacturer" },
-        { name: "Add a style template" },
-        { name: "Add a status timer" },
-        { name: "Add connected measurements" },
+        { key: "manufacturer", name: "Add a manufacturer" },
+        { key: "style-template", name: "Add a style template" },
+        { key: "status", name: "Add a status timer" },
+        {
+          key: "connectedMeasurements",
+          name: "Add connected measurements",
+        },
       ],
+      storeInfo: {
+        numberOfManufacturers: 0,
+        numberOfStyleTemplates: 0,
+        numberOfStatusTimers: 0,
+        numberOfConnectedMeasurements: 0,
+        numberOfFabricSuppliers: 0,
+      },
     };
   },
   computed: {
-    ...mapGetters([
-      "storeId",
-      "isLinkedEnabled",
-      "isAltsEnabled",
-      "isPOEnabled",
-      "isMultiStoreEnabled",
-      "isReviewProcess",
-      "isMeasurementBoundary",
-    ]),
+    ...mapGetters(["storeId", "isLinkedEnabled", "isCalendarEnabled"]),
+  },
+  mounted() {
+    this.getStoreInfo();
   },
   methods: {
+    ...mapActions(["setOpenModalInSettings"]),
     handleItemClick(item) {
       // Perform actions based on the clicked item
       console.log("Clicked item:", item);
       // For example, you might toggle a "selected" state or navigate to another page
+      if (item.key === "manufacturer") {
+        this.handleAddManufacturer();
+      } else if (item.key === "style-template") {
+        this.handleAddStyleTemplate();
+      } else if (item.key === "status") {
+        this.handleAddStatus();
+      } else if (item.key === "connectedMeasurements") {
+        this.handleAddConnectedMeasurements();
+      }
+    },
+    handleAddManufacturer() {
+      this.setOpenModalInSettings(true);
+      this.$router.replace({
+        query: { ...this.$route.query, tab: "manufacturers" },
+      });
+      this.$emit("change", { tab: "manufacturers" });
+    },
+    handleAddStyleTemplate() {
+      this.setOpenModalInSettings(true);
+      this.$router.replace({
+        query: { ...this.$route.query, tab: "templates" },
+      });
+      this.$emit("change", { tab: "templates" });
+    },
+    handleAddStatus() {
+      this.$router.replace({
+        query: { ...this.$route.query, tab: "status" },
+      });
+      this.$emit("change", { tab: "status" });
+    },
+    handleAddConnectedMeasurements() {
+      this.setOpenModalInSettings(true);
+      this.$router.replace({
+        query: { ...this.$route.query, tab: "connectedMeasurements" },
+      });
+      this.$emit("change", { tab: "connectedMeasurements" });
+    },
+    handleManageManufacturers() {
+      this.$router.replace({
+        query: { ...this.$route.query, tab: "manufacturers" },
+      });
+      this.$emit("change", { tab: "manufacturers" });
+    },
+    handleManageConnectedMeasurements() {
+      this.$router.replace({
+        query: { ...this.$route.query, tab: "connectedMeasurements" },
+      });
+      this.$emit("change", { tab: "connectedMeasurements" });
+    },
+    handleManageStyleTemplates() {
+      this.$router.replace({
+        query: { ...this.$route.query, tab: "templates" },
+      });
+      this.$emit("change", { tab: "templates" });
+    },
+    handleManageFabricSuppliers() {
+      this.$router.replace({
+        query: { ...this.$route.query, tab: "fabrics" },
+      });
+      this.$emit("change", { tab: "fabrics" });
+    },
+    async getStoreInfo() {
+      const vm = this;
+
+      try {
+        const resp = await this.$http.get(`/stores/store-info/${vm.storeId}`);
+        vm.storeInfo = resp.data;
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    getNumberOfItem(item) {
+      if (item.key === "manufacturer") {
+        return this.storeInfo.numberOfManufacturers;
+      } else if (item.key === "style-template") {
+        return this.storeInfo.numberOfStyleTemplates;
+      } else if (item.key === "status") {
+        return this.storeInfo.numberOfStatusTimers;
+      } else if (item.key === "connectedMeasurements") {
+        return this.storeInfo.numberOfConnectedMeasurements;
+      }
+      return 0;
     },
   },
 };

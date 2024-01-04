@@ -128,7 +128,10 @@
             <Tags ref="tags"></Tags>
           </div>
           <div v-if="selectedItem == null" class="mb-10">
-            <admin-settings-dash ref="adminDash"></admin-settings-dash>
+            <admin-settings-dash
+              ref="adminDash"
+              @change="handleChangeTab"
+            ></admin-settings-dash>
           </div>
         </div>
       </v-card-text>
@@ -270,7 +273,7 @@ export default {
   mounted() {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
-    // this.selectedItem = this.$route.query.tab || "manufacturers";
+    this.selectedItem = this.$route.query.tab || "manufacturers";
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;
@@ -324,7 +327,6 @@ export default {
     ...mapActions(["setCurTab"]),
     selectItem(path) {
       this.selectedItem = path;
-      console.log(this.selectedItem);
     },
     showManuDetailSetting(manu) {
       this.curManu = manu;
@@ -359,6 +361,9 @@ export default {
         this.$root.openSnackbar(obj);
       }
       return [];
+    },
+    handleChangeTab({ tab }) {
+      this.selectedItem = tab;
     },
   },
 };
