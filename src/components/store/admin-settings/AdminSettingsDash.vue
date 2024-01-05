@@ -77,7 +77,7 @@
               Active Manufacturers
             </div>
             <div class="mt-4">
-              <v-btn depressed class="mr-2"
+              <v-btn depressed class="mr-2" @click="$refs.createModal.open()"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Manufacturer</v-btn
               >
               <v-btn text @click="handleManageManufacturers"
@@ -108,7 +108,10 @@
               Connections
             </div>
             <div class="mt-4">
-              <v-btn depressed class="mr-2"
+              <v-btn
+                depressed
+                class="mr-2"
+                @click="$refs.addLinkedMeasurementsModal.open()"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Connection</v-btn
               >
               <v-btn text @click="handleManageConnectedMeasurements">
@@ -134,7 +137,10 @@
               Templates
             </div>
             <div class="mt-4">
-              <v-btn depressed class="mr-2"
+              <v-btn
+                depressed
+                class="mr-2"
+                @click="$refs.addTemplateModal.open()"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Template</v-btn
               >
               <v-btn text @click="handleManageStyleTemplates">Manage</v-btn>
@@ -157,7 +163,7 @@
               Active Fabric Suppliers
             </div>
             <div class="mt-4">
-              <v-btn depressed class="mr-2"
+              <v-btn depressed class="mr-2" @click="$refs.chooseModal.open()"
                 ><v-icon size="16" left>mdi-plus</v-icon>Add Supplier</v-btn
               >
               <v-btn text @click="handleManageFabricSuppliers">Manage</v-btn>
@@ -166,12 +172,39 @@
         </v-card></v-col
       >
     </v-row>
+
+    <create-form-modal
+      @newForm="getStoreInfo"
+      ref="createModal"
+      :existingforms="forms"
+    ></create-form-modal>
+    <add-template-modal
+      @continue="getStoreInfo"
+      :itemsforTemplate="itemsforTemplate"
+      ref="addTemplateModal"
+    />
+    <add-linked-measurement-modal
+      ref="addLinkedMeasurementsModal"
+      :items="linkedMeasurements"
+      @added="getStoreInfo"
+    />
+    <select-fabric-source-modal ref="chooseModal" @selected="getStoreInfo" />
   </div>
 </template>
 
 <script>
 import { mapGetters, mapActions } from "vuex";
+import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue";
+import AddTemplateModal from "@/components/store/admin-settings/design-templates/AddTemplateModal.vue";
+import AddLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue";
+import SelectFabricSourceModal from "@/components/store/admin-settings/fabric-suppliers/SelectFabricSourceModal.vue";
 export default {
+  components: {
+    SelectFabricSourceModal,
+    AddLinkedMeasurementModal,
+    AddTemplateModal,
+    CreateFormModal,
+  },
   data() {
     return {
       checklist: [
@@ -190,13 +223,23 @@ export default {
         numberOfConnectedMeasurements: 0,
         numberOfFabricSuppliers: 0,
       },
+      forms: [],
+      linkedMeasurements: [],
     };
   },
   computed: {
     ...mapGetters(["storeId", "isLinkedEnabled", "isCalendarEnabled"]),
+    itemsforTemplate() {
+      this.forms.forEach((el) => {
+        el.garmentName = el.garmentType.name;
+      });
+      return this.forms;
+    },
   },
   mounted() {
     this.getStoreInfo();
+    this.fetchForms();
+    this.fetchLinkedMeasurements();
   },
   methods: {
     ...mapActions(["setOpenModalInSettings"]),
@@ -291,6 +334,34 @@ export default {
         return this.storeInfo.numberOfConnectedMeasurements;
       }
       return 0;
+    },
+    async fetchForms() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        vm.forms = resp.data.filter((el) => el.garmentType);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchLinkedMeasurements() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/linked-measurement?storeId=${vm.storeId}`
+        );
+        vm.linkedMeasurements = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
