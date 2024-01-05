@@ -11,6 +11,9 @@
             </v-col>
             <v-col class="pa-0">
               <v-card-text>
+                <div class="pl-6" v-if="isPOEnabled && missingFabricPosInfo">
+                  placeholder
+                </div>
                 <div class="pl-6">Let's get started!</div>
                 <v-list dense class="padded" style="max-width: min-content">
                   <v-list-item
@@ -205,6 +208,12 @@ export default {
     AddTemplateModal,
     CreateFormModal,
   },
+  props: {
+    missingFabricPosInfo: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       checklist: [
@@ -228,7 +237,12 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isLinkedEnabled", "isCalendarEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "isLinkedEnabled",
+      "isCalendarEnabled",
+      "isPOEnabled",
+    ]),
     itemsforTemplate() {
       this.forms.forEach((el) => {
         el.garmentName = el.garmentType.name;

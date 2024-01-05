@@ -105,8 +105,7 @@
             ></manage-fabric-quantities>
           </div>
           <div
-            v-if="isPOEnabled && selectedItem == 'fabricPos'"
-            eager
+            v-show="isPOEnabled && selectedItem == 'fabricPos'"
             class="mb-10"
           >
             <manage-fabric-pos
@@ -130,6 +129,7 @@
           <div v-if="selectedItem == null" class="mb-10">
             <admin-settings-dash
               ref="adminDash"
+              :missingFabricPosInfo="missingFabricPosInfo"
               @change="handleChangeTab"
             ></admin-settings-dash>
           </div>
