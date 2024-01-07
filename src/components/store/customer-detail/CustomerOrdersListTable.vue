@@ -1,11 +1,11 @@
 <template>
-  <div class="pt-2">
+  <div class="pt-1">
     <v-btn
       color="primary"
       :loading="isloadingCO"
       id="add-orders-button"
       @click="createOrder()"
-      class="btn-xs-100 mb-6"
+      class="btn-xs-100 mb-9 elevation-0"
     >
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Order
@@ -41,7 +41,7 @@
         {{ `${storeId}${item.aliasId}` }}
       </template>
       <template v-slot:[`item.notes`]="{ item }">
-        <v-menu
+        <!-- <v-menu
           transition="slide-y-reverse-transition"
           offset-x
           max-width="380px"
@@ -61,12 +61,17 @@
               >
               View Notes
             </v-btn>
-          </template>
-          <v-card
+          </template> -->
+        <!-- <v-card
             ><v-card-text class="notes-text pa-3"
               ><span v-html="item.notes"></span></v-card-text
           ></v-card>
-        </v-menu>
+        </v-menu> -->
+        <div
+          v-html="item.notes"
+          class="explainer custom-scroll"
+          style="max-height: 50px; overflow: hidden"
+        ></div>
       </template>
       <template v-slot:[`item.action`]="{ item }">
         <v-btn
@@ -75,7 +80,7 @@
           @click="navToOrderDetail(item)"
           class="primary--text float-right"
         >
-          View Order
+          View
           <!-- <v-icon right size="16">mdi-arrow-right-thin</v-icon> -->
         </v-btn>
       </template>
@@ -103,11 +108,11 @@ export default {
       hasNotes: true, //placeholder for item.notes condition
       stores: null,
       headers: [
-        { text: "Date", value: "createdDate" },
+        { text: "Date", value: "createdDate", width: "15%" },
         { text: "Order #", value: "orderNo" },
-        { text: "Rep", value: "createdBy" },
-        { text: "Garments", value: "garments" },
-        { text: "Notes", value: "notes" },
+        { text: "Created", value: "createdBy" },
+        { text: "Items", value: "garments" },
+        { text: "Notes", value: "notes", width: "35%" },
         { value: "action", sortable: false },
       ],
       isloadingCO: false,
@@ -126,7 +131,7 @@ export default {
           let obj = {};
           obj.createdDate = new Date(item.createdDate);
           (obj.id = item.id),
-            (obj.created = filters.filteredDate(item.createdDate)),
+            (obj.created = filters.filteredDate1(item.createdDate)),
             (obj.normalcreated = filters.normalDate(obj.created)),
             // obj.createdBy =
             //   item.storeUserFirstName + " " + item.storeUserLastName,

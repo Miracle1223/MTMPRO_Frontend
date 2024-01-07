@@ -397,10 +397,15 @@
                       <div v-else>
                         <div
                           :class="!hover ? 'grey--text text--lighten-1' : ''"
+                          style="transition: all 0.3s ease"
                         >
                           Add Internal Note
                         </div>
-                        <div v-if="hover" class="grey--text text--lighten-1">
+                        <div
+                          v-if="hover"
+                          class="grey--text text--lighten-1"
+                          style="transition: all 0.3s ease"
+                        >
                           Only you and your team can see this.
                         </div>
                       </div>

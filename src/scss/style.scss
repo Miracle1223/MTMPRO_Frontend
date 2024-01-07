@@ -214,7 +214,7 @@ a.back-link {
   //overwrite y-padding on dark card titles
   color: rgba(0, 0, 0, 0.9);
   word-break: break-word;
-  font-size: 1.2rem !important;
+  font-size: 1.14rem !important;
   letter-spacing: 0;
   font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
   font-weight: 400;
@@ -834,7 +834,7 @@ nav.v-navigation-drawer {
   }
 
   //horizontal tabs
-  $tab-height: 48px;
+  $tab-height: 45px;
 
 
   &:not(.v-tabs--vertical) {
@@ -856,7 +856,7 @@ nav.v-navigation-drawer {
       border-bottom-left-radius: 0 !important;
       height: $tab-height !important;
       padding: 0 20px !important;
-      padding-bottom: 2px !important;
+      padding-bottom: 3px !important;
 
       &::before {
         border-top-left-radius: $border-radius-root;
@@ -1161,10 +1161,10 @@ nav.v-navigation-drawer {
 // TABLES
 
 .v-data-table-header,
-.v-data-table--fixed-header thead th,
-.gradient-table-header {
-  background: #fafafa !important;
-  // linear-gradient(0deg, rgb(250, 250, 250) 0%, rgba(255, 255, 255, 1) 100%)
+.v-data-table--fixed-header thead th {
+  background: #fbfbfb !important;
+  border-bottom: $table-row-bottom-border !important;
+  // background: linear-gradient(0deg, rgb(240, 240, 240) 0%, rgba(255, 255, 255, 1) 100%);
 }
 
 //loader refinement
@@ -1183,10 +1183,11 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
 .v-data-table>.v-data-table__wrapper>table>thead>tr>th,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
-  height: 40px !important; //36px
+  height: 43px !important; //36px
   padding: 0 6px !important; //0 6px 8px 6px
-  vertical-align: center;
+  vertical-align: middle;
   white-space: nowrap;
+  color: rgba(0, 0, 0, .7) !important;
 }
 
 // cell padding table heading
@@ -1194,6 +1195,7 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>thead>tr>th {
   padding-left: 6px;
   padding-right: 6px;
+  border-bottom: $table-row-bottom-border !important;
 }
 
 // cell padding table body
@@ -1207,7 +1209,8 @@ nav.v-navigation-drawer {
 
 // table row hover color
 .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper):not(.v-row-group__header) {
-  background: $hover-row-background-color;
+  // background: $hover-row-background-color;
+  background: #fbfbf8;
 }
 
 // row highlight color
@@ -1230,6 +1233,11 @@ nav.v-navigation-drawer {
   height: 3px !important;
 }
 
+//footer
+.theme--light.v-data-table .v-data-footer {
+  border-top: $table-row-bottom-border !important;
+}
+
 //pagination icon size
 // .v-data-footer__icons-before .v-data-footer,
 // .v-data-footer__icons-after .v-data-footer {
@@ -1243,7 +1251,7 @@ nav.v-navigation-drawer {
 .v-data-table>.v-data-table__wrapper>table>thead>tr>td,
 .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td {
   font-size: 0.82rem !important;
-  height: 40px !important; //36
+  height: 43px !important; //36
 }
 
 //empty table text
@@ -1252,16 +1260,12 @@ nav.v-navigation-drawer {
   color: #919191 !important;
 }
 
-//table header
-// .v-data-table-header {
-// background: #fafafa;
-// }
 //table header text
 .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
 .theme--light.v-data-table>.v-data-table__wrapper>table>thead>tr>th,
 .theme--light.v-data-table>.v-data-table__wrapper>table>tfoot>tr>th {
   font-size: 0.78rem;
-  color: rgba(0, 0, 0, 0.8) !important;
+  color: rgba(0, 0, 0, 0.7) !important;
   // text-transform: uppercase;
   letter-spacing: .008rem;
 }
@@ -1726,10 +1730,10 @@ tr {
   letter-spacing: 0.02rem;
 }
 
-// rounded
+// standard button size
 .v-btn:not(.v-btn--round).v-size--default {
-  padding: 0 14px;
-  height: 32px;
+  padding: 0 12px;
+  height: 31px;
 }
 
 // BASIC BUTTON

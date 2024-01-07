@@ -1,9 +1,10 @@
 <template>
-  <div class="mt-2">
+  <div class="pt-1">
     <v-btn
       color="primary"
       @click="$refs.addOrderMeasurements.open(true)"
-      class="btn-xs-100 mb-6"
+      class="btn-xs-100 mb-9"
+      style="z-index: 2"
     >
       <v-icon size="17" dark left>mdi-plus</v-icon>
       Add Measurements
@@ -11,7 +12,7 @@
     <v-card flat width="550">
       <v-data-table
         data-tour-step="8"
-        class="action-icon"
+        class="action-icon mt-n8"
         :headers="headers"
         :items="items"
         item-key="name+showName"
@@ -26,9 +27,9 @@
       >
         <template v-slot:[`group.header`]="{ group }">
           <td>
-            <div class="pt-6 font-weight-bold grey--text text--darken-2">
+            <v-card-title class="pt-8 pl-0 pr-0 pb-2">
               {{ group }}
-            </div>
+            </v-card-title>
           </td>
           <td></td>
           <td></td>
