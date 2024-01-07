@@ -109,7 +109,7 @@
 import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/AddManufacturerModal.vue";
 import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
 import ActiveChip from "@/components/ActiveChip.vue";
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 export default {
   components: {
     CreateFormModal,
@@ -140,8 +140,13 @@ export default {
   async mounted() {
     await this.fetchForms();
     await this.getManufacturers();
+    if (this.isOpenModalInSettings) {
+      this.$refs.createModal.open();
+      this.setOpenModalInSettings(false);
+    }
   },
   methods: {
+    ...mapActions(["setOpenModalInSettings"]),
     newManufacturerCreated(manu) {
       this.manufacturers.push(manu);
     },
@@ -355,7 +360,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" }),
+    ...mapGetters(["storeId", "isOpenModalInSettings"]),
   },
 };
 </script>

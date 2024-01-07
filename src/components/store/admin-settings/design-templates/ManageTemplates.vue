@@ -196,7 +196,7 @@ import AddTemplateModal from "@/components/store/admin-settings/design-templates
 import EditTemplateName from "@/components/store/admin-settings/design-templates/EditTemplateNameModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import DialogEditDesign from "@/components/store/edit-form/DialogEditDesign.vue";
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import mixin from "@/utils/mixin";
 
 export default {
@@ -237,8 +237,14 @@ export default {
     this.fetchForms();
     this.fetchTemplates();
   },
+  mounted() {
+    if (this.isOpenModalInSettings) {
+      this.$refs.addTemplateModal.open();
+      this.setOpenModalInSettings(false);
+    }
+  },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(["storeId", "isOpenModalInSettings"]),
     itemsforTemplate() {
       this.forms.forEach((el) => {
         el.garmentName = el.garmentType.name;
@@ -253,6 +259,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions(["setOpenModalInSettings"]),
     AddTemplate(val) {
       let newTemplate;
       val.response.forEach((el) => {

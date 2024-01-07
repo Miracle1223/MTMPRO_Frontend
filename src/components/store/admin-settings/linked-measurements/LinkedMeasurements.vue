@@ -126,7 +126,7 @@
 import AddLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue";
 import EditLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/EditLinkedMeasurementModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import UpgradeModal from "@/components/store/UpgradeModal";
 
@@ -154,10 +154,17 @@ export default {
   created() {
     this.fetchLinkedMeasurements();
   },
+  mounted() {
+    if (this.isOpenModalInSettings) {
+      this.$refs.addLinkedMeasurementsModal.open();
+      this.setOpenModalInSettings(false);
+    }
+  },
   computed: {
-    ...mapGetters(["storeId", "isLinkedEnabled"]),
+    ...mapGetters(["storeId", "isLinkedEnabled", "isOpenModalInSettings"]),
   },
   methods: {
+    ...mapActions(["setOpenModalInSettings"]),
     deleteLinkedMeasurement(param) {
       this.curItem = {};
       this.curItem = param;

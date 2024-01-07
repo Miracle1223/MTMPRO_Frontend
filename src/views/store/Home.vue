@@ -46,22 +46,6 @@
             this.$auth.user["https://api.mtmpro.com/firstName"]
           }}</v-card-title
         >
-        <!-- Trial Expiration-->
-        <v-card v-if="daysLeft" flat class="ml-auto">
-          <v-card-text class="pa-0">
-            <v-progress-circular
-              :color="progressColor"
-              size="58"
-              width="7"
-              :value="progressPercentage"
-              :rotate="rotateValue"
-              ><span class="font-weight-bold">{{
-                daysLeft
-              }}</span></v-progress-circular
-            >
-            <span class="ml-2">days remaining in your trial period</span>
-          </v-card-text>
-        </v-card>
       </div>
 
       <v-row class="mt-3">
@@ -364,7 +348,6 @@ export default {
   },
   mixins: [checkApp],
   async created() {
-    this.startCountdown();
     this.setLoading(true);
     try {
       const reqStore = this.$http.get(`/garment/rush/${this.storeId}`);
@@ -507,10 +490,6 @@ export default {
       },
       unSubmittedTotal: 0,
       issuedGarments: [],
-      maxDays: 30,
-      minDays: 3,
-      warningDays: 10,
-
       // rushArrivals: [],
     };
   },
@@ -531,49 +510,6 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer"]),
-    daysLeft() {
-      if (
-        !this.expectedData ||
-        !this.expectedData.storeData ||
-        this.expectedData.storeData.expirationDate === "not available"
-      ) {
-        return 0; // Handle missing or invalid data gracefully
-      }
-
-      const expirationDate = new Date(
-        this.expectedData.storeData.expirationDate
-      );
-      const today = new Date();
-
-      if (expirationDate.getTime() <= today.getTime()) {
-        return 0; // Already expired
-      }
-
-      // Explicitly convert Date objects to numbers for arithmetic operations
-      const diffInMilliseconds = today.getTime() - expirationDate.getTime();
-      const diffDays = Math.round(
-        Math.abs(diffInMilliseconds / (24 * 60 * 60 * 1000))
-      );
-
-      return diffDays;
-    },
-    progressPercentage() {
-      return (this.daysLeft / this.maxDays) * 100;
-    },
-
-    rotateValue() {
-      return 270 - (this.daysLeft / this.maxDays) * 360;
-    },
-
-    progressColor() {
-      if (this.daysLeft > this.warningDays) {
-        return "success lighten-1";
-      } else if (this.daysLeft > this.minDays) {
-        return "yellow darken-2";
-      } else {
-        return "error lighten-1";
-      }
-    },
     recentOrders() {
       let items = [];
       if (this.orders && this.orders.length) {
@@ -618,18 +554,6 @@ export default {
       setLoading: "setLoading",
       fetchCustomer: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
     }),
-    startCountdown() {
-      // Update the value of daysLeft every second (1000 milliseconds)
-      this.countdownInterval = setInterval(() => {
-        if (this.daysLeft > 0) {
-          this.daysLeft--;
-        } else {
-          // Optionally, you can handle what happens when daysLeft reaches zero
-          clearInterval(this.countdownInterval);
-          // For example, you can trigger an event or show a message
-        }
-      }, 1000);
-    },
     diffDate(arg0) {
       if (!arg0) {
         return 0;
