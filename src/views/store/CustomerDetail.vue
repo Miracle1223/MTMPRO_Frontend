@@ -12,7 +12,7 @@
             >
           </div>
           <v-row>
-            <v-col class="col-md-4">
+            <v-col class="col-md-4 pr-4">
               <!-- style="border-right: 1px solid rgba(0, 0, 0, 0.1)" -->
               <v-card flat class="panel-shadow">
                 <div class="pt-6 px-6 text-center">
@@ -83,11 +83,7 @@
                           class="assign-input px-0"
                           solo
                           flat
-                          :prepend-inner-icon="
-                            $vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'
-                          "
                           hide-details
-                          append-icon=""
                         >
                           <!-- append-icon="" -->
                           <template v-slot:selection="{ item, index }">
