@@ -10,18 +10,59 @@
     <v-sheet v-if="data" class="pa-2 scrollable custom-scroll">
       <v-card-title>Manage User</v-card-title>
       <v-card-text>
-        <v-avatar size="68" color="grey" class="mb-6"></v-avatar>
+        <div class="d-flex flex-column align-center mb-6">
+          <v-hover v-slot:default="{ hover }">
+            <v-avatar size="120" class="elevation-5">
+              <v-card
+                height="100%"
+                width="100%"
+                v-show="hover"
+                style="position: absolute; background-color: rgba(0, 0, 0, 0.3)"
+                @click="$refs.file.click()"
+              >
+                <v-icon left color="white" size="24" class="d-flex"
+                  >mdi-pencil</v-icon
+                ></v-card
+              >
+              <input
+                type="file"
+                ref="file"
+                name="profileImage"
+                @change="onFileChange($event.target.name, $event.target.files)"
+                accept=".heic,image/x-png,image/jpeg"
+                style="display: none"
+              />
+              <img v-if="!uploadedImg" :src="avatar" />
+              <img v-else :src="uploadedImg" />
+            </v-avatar>
+          </v-hover>
+          <div v-if="!uploadedImg" class="mt-2 mb-4">
+            <v-btn text class="primary--text" @click="$refs.file.click()"
+              ><v-icon left>mdi-tray-arrow-up</v-icon>Upload Profile
+              Photo</v-btn
+            >
+          </div>
+        </div>
         <div class="d-flex mb-6">
           <v-text-field
+            v-model="firstName"
             outlined
             label="First Name"
             class="mr-4"
             hide-details
           ></v-text-field>
-          <v-text-field outlined label="Last Name" hide-details></v-text-field>
+          <v-text-field
+            v-model="lastName"
+            outlined
+            label="Last Name"
+            hide-details
+          ></v-text-field>
         </div>
         <div class="mb-2">
           <v-text-field
+            v-model="email"
+            readonly
+            disabled
             outlined
             label="Email"
             persistent-hint
@@ -30,7 +71,8 @@
         </div>
         <div>
           <v-autocomplete
-            items="permissionTypes"
+            v-model="permissionType"
+            :items="permissionTypes"
             outlined
             label="Permission"
             hide-details
@@ -103,9 +145,18 @@
       ref="confirmModal"
       @deactivate="deactivateUser"
     ></deactivate-user-confirm-modal>
+    <image-cropper-modal
+      ref="imageCropperModal"
+      @save="updateAvatar"
+    ></image-cropper-modal>
     <template v-slot:append>
       <v-card-actions class="pb-5 pl-6">
-        <v-btn color="primary" elevation="0" @click="togglePermission">
+        <v-btn
+          :loading="updating"
+          color="primary"
+          elevation="0"
+          @click="updateUser"
+        >
           Update User
         </v-btn>
         <v-btn text @click="close()"> Cancel </v-btn>
@@ -116,9 +167,13 @@
 
 <script>
 import DeactivateUserConfirmModal from "@/components/store/admin-settings/users/DeactivateUserConfirmModal";
+import heic2any from "heic2any";
+import ImageCropperModal from "@/components/ImageCropper.vue";
+import { mapActions } from "vuex";
 
 export default {
   components: {
+    ImageCropperModal,
     DeactivateUserConfirmModal,
   },
   computed: {
@@ -148,9 +203,20 @@ export default {
       value: false,
       isOrderSubmission: false,
       userTypeAdmin: true,
+      avatar: "",
+      firstName: "",
+      lastName: "",
+      email: "",
+      permissionType: "",
+      permissionTypes: ["Admin", "Owner", "Associate"],
+      uploadedImg: null,
+      updating: false,
     };
   },
   methods: {
+    ...mapActions({
+      handleImgUpload: "measurement/handleImgUpload",
+    }),
     open(param) {
       this.isOpen = true;
       this.data = param;
@@ -165,25 +231,31 @@ export default {
         this.value = false;
       }
       this.isOrderSubmission = param.isOrderSubmission;
+      this.avatar = this.data.avatar;
+      this.uploadedImg = null;
+      this.firstName = this.data.firstName;
+      this.lastName = this.data.lastName;
+      this.email = this.data.email;
+      this.permissionType = this.data.type;
     },
     close() {
       this.data = null;
       this.isOpen = false;
     },
-    async togglePermission() {
+    async updateUser() {
       const vm = this;
-      const payload = {
-        status: vm.value,
-        isOrderSubmission: vm.isOrderSubmission,
-      };
       try {
-        const resp = await vm.$http.post(
-          `/customers/user/${vm.data.id}`,
-          payload
-        );
+        vm.updating = true;
+        await vm.$http.put("stores/user-update-permission", {
+          firstName: vm.firstName,
+          lastName: vm.lastName,
+          userId: vm.data.id,
+          profileImage: vm.avatar,
+          permissionType: vm.permissionType,
+        });
         const obj = {
-          message: `${resp.data}`,
-          color: "error",
+          message: "User updated",
+          color: "success",
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
@@ -193,8 +265,11 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
-      vm.close();
-      vm.$emit("updateData");
+      setTimeout(() => {
+        vm.updating = false;
+        vm.close();
+        vm.$emit("updateData");
+      }, 5000);
     },
     async deactivateUser() {
       const vm = this;
@@ -215,6 +290,59 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
+      }
+    },
+    onFileChange(fieldName, file) {
+      const imageFile = file[0];
+
+      if (file.length > 0) {
+        const size = imageFile.size / this.maxSize / this.maxSize;
+        if (
+          !imageFile.type.match("image.*") &&
+          !imageFile.name.endsWith(".heic")
+        ) {
+          const obj = {
+            message: "Please select an image file",
+            color: "info",
+          };
+          this.$root.openSnackbar(obj);
+        } else if (size > 1) {
+          const obj = {
+            message: "Your file is too big! Please select an image under 1MB",
+            color: "info",
+          };
+          this.$root.openSnackbar(obj);
+        } else {
+          if (imageFile.name.endsWith(".heic")) {
+            const blob = new Blob([imageFile], { type: imageFile.type });
+            heic2any({ blob })
+              .then((result) => {
+                if (Array.isArray(result)) {
+                  this.uploadedImg = URL.createObjectURL(result[0]);
+                } else {
+                  this.uploadedImg = URL.createObjectURL(result);
+                }
+                this.$refs.imageCropperModal.open(this.uploadedImg, true);
+              })
+              .catch((e) => {
+                console.log(e);
+              });
+            return;
+          } else {
+            this.uploadedImg = URL.createObjectURL(imageFile);
+          }
+          // this.$emit('input', { formData, imageURL })
+        }
+        this.$refs.imageCropperModal.open(imageFile);
+      }
+    },
+    async updateAvatar(val, imageFile = null) {
+      const vm = this;
+      if (val === "save-img") {
+        vm.loadingSaveImg = true;
+        const img = await vm.handleImgUpload(imageFile);
+        vm.uploadedImg = URL.createObjectURL(imageFile);
+        vm.avatar = img.imgUrl;
       }
     },
   },

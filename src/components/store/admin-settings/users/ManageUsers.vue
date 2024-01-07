@@ -190,6 +190,8 @@ export default {
           let obj = {};
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["firstName"] = el.user_metadata.firstName;
+          obj["lastName"] = el.user_metadata.lastName;
           obj["email"] = el.email;
           obj["id"] = el.user_id;
           obj["avatar"] = el.picture;
