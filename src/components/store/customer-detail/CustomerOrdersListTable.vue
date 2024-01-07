@@ -1,96 +1,85 @@
 <template>
-  <div>
-    <v-card flat>
-      <v-card-text class="pt-7">
-        <v-btn
-          color="primary"
-          :loading="isloadingCO"
-          id="add-orders-button"
-          @click="createOrder()"
-          class="btn-xs-100 elevation-0"
+  <div class="pt-2">
+    <v-btn
+      color="primary"
+      :loading="isloadingCO"
+      id="add-orders-button"
+      @click="createOrder()"
+      class="btn-xs-100 mb-6"
+    >
+      <v-icon size="16" dark left>mdi-plus</v-icon>
+      Add Order
+    </v-btn>
+
+    <v-data-table
+      class="action-icon"
+      :loading="loadingCOLT"
+      loading-text="Loading... please wait"
+      :headers="headers"
+      :items="items"
+      :items-per-page="10"
+      sort-by="createdDate"
+      :sort-desc="true"
+      no-data-text="This customer has no orders. Click 'Add Order' to get started."
+    >
+      <template v-slot:[`item.createdBy`]="{ item }">
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on }">
+            <v-avatar size="24" class="mr-2" v-on="on">
+              <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
+            </v-avatar>
+          </template>
+          <span
+            >{{ item.createdByFirstName }} {{ item.createdByLastName }}</span
+          >
+        </v-tooltip>
+      </template>
+      <template v-slot:[`item.createdDate`]="{ item }">
+        {{ item.created }}
+      </template>
+      <template v-slot:[`item.orderNo`]="{ item }">
+        {{ `${storeId}${item.aliasId}` }}
+      </template>
+      <template v-slot:[`item.notes`]="{ item }">
+        <v-menu
+          transition="slide-y-reverse-transition"
+          offset-x
+          max-width="380px"
+          open-on-hover
+          left
         >
-          <v-icon size="17" dark left>mdi-plus</v-icon>
-          Add Order
-        </v-btn>
-      </v-card-text>
-      <v-card-text class="pt-0">
-        <v-data-table
-          class="action-icon"
-          :loading="loadingCOLT"
-          loading-text="Loading... please wait"
-          :headers="headers"
-          :items="items"
-          :items-per-page="-1"
-          sort-by="createdDate"
-          :sort-desc="true"
-          no-data-text="This customer has no orders. Click 'Add New Order' to create one."
-          hide-default-footer
-        >
-          <template v-slot:[`item.createdBy`]="{ item }">
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on }">
-                <v-avatar size="24" class="mr-2" v-on="on">
-                  <img
-                    alt="Avatar"
-                    :src="item.createdBy"
-                    class="img-optimize"
-                  />
-                </v-avatar>
-              </template>
-              <span
-                >{{ item.createdByFirstName }}
-                {{ item.createdByLastName }}</span
-              >
-            </v-tooltip>
-          </template>
-          <template v-slot:[`item.createdDate`]="{ item }">
-            {{ item.created }}
-          </template>
-          <template v-slot:[`item.orderNo`]="{ item }">
-            {{ `${storeId}${item.aliasId}` }}
-          </template>
-          <template v-slot:[`item.notes`]="{ item }">
-            <v-menu
-              transition="slide-y-reverse-transition"
-              offset-x
-              max-width="380px"
-              open-on-hover
-              left
-            >
-              <template v-slot:activator="{ on }">
-                <v-btn
-                  small
-                  text
-                  v-on="on"
-                  v-if="item.notes"
-                  style="cursor: default"
-                >
-                  <v-icon left size="17" color="grey darken-1" class="mr-1"
-                    >mdi-text-long</v-icon
-                  >
-                  View Notes
-                </v-btn>
-              </template>
-              <v-card
-                ><v-card-text class="notes-text pa-3"
-                  ><span v-html="item.notes"></span></v-card-text
-              ></v-card>
-            </v-menu>
-          </template>
-          <template v-slot:[`item.action`]="{ item }">
+          <template v-slot:activator="{ on }">
             <v-btn
               small
-              elevation="1"
-              @click="navToOrderDetail(item)"
-              class="primary--text float-right"
+              text
+              v-on="on"
+              v-if="item.notes"
+              style="cursor: default"
             >
-              View Order
-              <!-- <v-icon right size="16">mdi-arrow-right-thin</v-icon> -->
+              <v-icon left size="17" color="grey darken-1" class="mr-1"
+                >mdi-text-long</v-icon
+              >
+              View Notes
             </v-btn>
           </template>
-        </v-data-table>
-      </v-card-text>
-    </v-card>
+          <v-card
+            ><v-card-text class="notes-text pa-3"
+              ><span v-html="item.notes"></span></v-card-text
+          ></v-card>
+        </v-menu>
+      </template>
+      <template v-slot:[`item.action`]="{ item }">
+        <v-btn
+          small
+          elevation="1"
+          @click="navToOrderDetail(item)"
+          class="primary--text float-right"
+        >
+          View Order
+          <!-- <v-icon right size="16">mdi-arrow-right-thin</v-icon> -->
+        </v-btn>
+      </template>
+    </v-data-table>
   </div>
 </template>
 
