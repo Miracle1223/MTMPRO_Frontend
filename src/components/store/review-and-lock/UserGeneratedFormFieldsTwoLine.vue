@@ -637,24 +637,26 @@ export default {
             field.selectedItem && field.selectedItem.split
               ? field.selectedItem.split("->")
               : "";
-          if (field.type == "MEASUREMENT") {
-            // const letterNumber = /^[0-9]+$/;
-            // if (selectedVal[0].match(letterNumber)) {
-            //   field.selectedItem = {
-            //     value:
-            //       selectedVal[0] || selectedVal[0] === 0
-            //         ? field.options[selectedVal[0]]
-            //           ? field.options[selectedVal[0]].value
-            //           : ""
-            //         : "",
-            //     mfCode: selectedVal[1] ? selectedVal[1] : "",
-            //   };
-            // } else {
-            field.selectedItem = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-            // }
+          if (field.type === "MEASUREMENT") {
+            const letterNumber = /^[0-9]+$/;
+            const hasOptionValue = field.options.find(
+              (el) => el.value === selectedVal[0]
+            );
+            if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
+              field.selectedItem = {
+                value: selectedVal[0]
+                  ? field.options[selectedVal[0]]
+                    ? field.options[selectedVal[0]].value
+                    : ""
+                  : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            } else {
+              field.selectedItem = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            }
           } else {
             field.selectedItem = {
               value: selectedVal[0],
@@ -668,11 +670,25 @@ export default {
         ) {
           if (typeof field.selectedItem === "string") {
             const selectedVal = field.selectedItem.split("->");
-            let obj = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-            field.selectedItem = obj;
+            const letterNumber = /^[0-9]+$/;
+            const hasOptionValue = field.field.options.find(
+              (el) => el.value === selectedVal[0]
+            );
+            if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
+              field.selectedItem = {
+                value: selectedVal[0]
+                  ? field.field.options[selectedVal[0]]
+                    ? field.field.options[selectedVal[0]].value
+                    : ""
+                  : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            } else {
+              field.selectedItem = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            }
           }
         }
       });

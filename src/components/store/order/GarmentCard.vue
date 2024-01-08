@@ -1609,8 +1609,9 @@ export default {
     },
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Hickey Freeman" ||
-        this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
+        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ==
+          "Rochester Tailored Clothing (Preloaded)"
       );
     },
     isDisplayPostureField() {
