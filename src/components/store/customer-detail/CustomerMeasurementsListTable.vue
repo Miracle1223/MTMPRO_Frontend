@@ -4,6 +4,7 @@
       color="primary"
       @click="$refs.addOrderMeasurements.open(true)"
       class="btn-xs-100"
+      style="z-index: 2"
     >
       <v-icon size="17" dark left>mdi-plus</v-icon>
       Add Measurements
