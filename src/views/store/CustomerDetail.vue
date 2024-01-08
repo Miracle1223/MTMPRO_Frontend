@@ -60,10 +60,14 @@
                 </v-card-title>
                 <v-card-text class="pb-6">
                   <v-list dense class="list-table mb-2">
-                    <v-list-item v-if="!$auth.isStoreUser">
+                    <!-- Assigned Users -->
+                    <v-list-item
+                      v-if="!$auth.isStoreUser"
+                      :style="selectedAssignee.length > 1 ? 'height: auto' : ''"
+                    >
                       <v-list-item-content class="font-weight-bold">
                         <div class="d-flex flex-row align-center">
-                          Assigned User
+                          Assigned Users
                           <v-tooltip bottom max-width="200">
                             <template v-slot:activator="{ on, attrs }">
                               <v-icon
@@ -93,14 +97,14 @@
                             nudgeBottom: 2,
                           }"
                           multiple
-                          class="assign-input px-0"
+                          class="assign-input inline-select px-0"
                           solo
                           flat
                           hide-details
                         >
                           <!-- append-icon="" -->
                           <template v-slot:selection="{ item, index }">
-                            <div style="display: block">
+                            <div style="display: block; width: 100%">
                               <!-- v-if="index === 0"  -->
                               {{ item.name }}
                               <!-- <span v-if="index === 1">
@@ -160,7 +164,7 @@
                               transition: 'slide-y-transition',
                               nudgeBottom: 2,
                             }"
-                            class="assign-input px-0"
+                            class="inline-select px-0"
                             solo
                             flat
                             :append-icon="
@@ -188,8 +192,8 @@
                         <div>CEO at mtmSpot</div>
                       </v-list-item-content>
                     </v-list-item>
-                    <!-- Date -->
-                    <v-list-item>
+                    <!-- Email -->
+                    <v-list-item v-if="customer.email">
                       <v-list-item-content class="font-weight-bold"
                         >Email</v-list-item-content
                       >
@@ -205,7 +209,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Phone 1 -->
-                    <v-list-item>
+                    <v-list-item v-if="customer.phonePrimary">
                       <v-list-item-content class="font-weight-bold"
                         >Phone</v-list-item-content
                       >
@@ -213,6 +217,7 @@
                         <v-list-title class="d-flex align-center">
                           {{ customer.phonePrimary }}
                           <v-chip
+                            v-if="customer.phonePrimaryType"
                             color="grey lighten-4"
                             label
                             x-small
@@ -228,7 +233,7 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Phone 2 -->
-                    <v-list-item>
+                    <v-list-item v-if="customer.phoneSecondary">
                       <v-list-item-content class="font-weight-bold"
                         >Phone 2</v-list-item-content
                       >
@@ -236,6 +241,7 @@
                         <v-list-title class="d-flex align-center">
                           {{ customer.phoneSecondary }}
                           <v-chip
+                            v-if="customer.phoneSecondaryType"
                             color="grey lighten-4"
                             label
                             x-small
@@ -267,6 +273,9 @@
                 <v-tab href="#measurements" :ripple="false">
                   Measurements
                 </v-tab>
+                <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
+                  Fabric
+                </v-tab> -->
                 <v-tab href="#alterations" v-if="isAltsEnabled" :ripple="false">
                   Alterations
                 </v-tab>
@@ -647,7 +656,7 @@ export default {
     },
     UpdateAvatarURL(url) {
       const dynamicWidth =
-        "c_thumb,g_face,h_175,w_175,e_fill_light,e_auto_color/";
+        "c_thumb,g_face,z_0.8,h_175,w_175,e_fill_light,e_auto_color/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
@@ -1151,9 +1160,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
-// .v-input.assign-input::v-deep .v-select__selections {
-//   flex-direction: column;
-// }
+.v-input.assign-input::v-deep .v-select__selections {
+  input {
+    display: none;
+  }
+}
 .tags-input-root::v-deep {
   .tags-input-wrapper-default {
     background: none;

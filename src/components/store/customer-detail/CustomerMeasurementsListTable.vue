@@ -4,11 +4,21 @@
       color="primary"
       @click="$refs.addOrderMeasurements.open(true)"
       class="btn-xs-100"
-      style="z-index: 2"
     >
       <v-icon size="17" dark left>mdi-plus</v-icon>
       Add Measurements
     </v-btn>
+    <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
+      <v-card
+        v-for="(photo, i) in photos"
+        :key="i"
+        color="grey"
+        height="80px"
+        width="50px"
+        class="mr-2 img-card"
+        :img="src"
+      ></v-card>
+    </div>
     <v-card flat width="550">
       <v-data-table
         data-tour-step="8"
@@ -126,6 +136,7 @@ export default {
       measurementTemplates: [],
       curSel: [],
       isDisplayPostureField: true,
+      photos: [1, 2, 3],
     };
   },
   mounted() {
@@ -874,4 +885,8 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.img-card {
+  border-radius: $border-radius-root;
+}
+</style>
