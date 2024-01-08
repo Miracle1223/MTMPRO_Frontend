@@ -67,11 +67,13 @@
               ><span v-html="item.notes"></span></v-card-text
           ></v-card>
         </v-menu> -->
-        <div
-          v-html="item.notes"
-          class="explainer custom-scroll"
-          style="max-height: 50px; overflow: hidden"
-        ></div>
+        <v-card flat>
+          <v-card-text
+            v-html="item.notes"
+            class="explainer notes custom-scroll pa-0"
+            style="max-height: 50px; overflow: hidden"
+          ></v-card-text>
+        </v-card>
       </template>
       <template v-slot:[`item.action`]="{ item }">
         <v-btn
@@ -209,6 +211,11 @@ export default {
   td:last-of-type,
   th:last-of-type {
     width: 148px;
+  }
+  .notes {
+    p {
+      margin-bottom: 0px;
+    }
   }
 }
 </style>

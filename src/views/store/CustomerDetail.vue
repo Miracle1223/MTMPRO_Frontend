@@ -15,6 +15,18 @@
             <v-col class="col-md-4 pr-4">
               <!-- style="border-right: 1px solid rgba(0, 0, 0, 0.1)" -->
               <v-card flat class="panel-shadow">
+                <div>
+                  <v-btn
+                    depressed
+                    icon
+                    small
+                    class="absolute"
+                    style="top: 12px; right: 8px"
+                    @click="$refs.DialogCustomerInfo.open(customer)"
+                  >
+                    <v-icon size="16" color="grey lighten-1">mdi-pencil</v-icon>
+                  </v-btn>
+                </div>
                 <div class="pt-6 px-6 text-center">
                   <v-avatar
                     size="76"
@@ -34,16 +46,17 @@
                   </v-icon>
                 </div>
                 <v-card-title class="headline justify-center">
-                  {{ customer | name }}
-
-                  <v-icon
-                    size="16"
-                    color="grey"
-                    @click="$refs.DialogCustomerInfo.open(customer)"
-                    class="ml-2 align-self-end"
-                    style="margin-bottom: 4px"
-                    >mdi-pencil</v-icon
-                  >
+                  <div class="relative">
+                    {{ customer | name }}
+                    <!-- <v-icon
+                      size="15"
+                      color="grey lighten-1"
+                      @click="$refs.DialogCustomerInfo.open(customer)"
+                      class="absolute"
+                      style="top: 16px; right: -40px"
+                      >mdi-pencil</v-icon
+                    > -->
+                  </div>
                 </v-card-title>
                 <v-card-text class="pb-6">
                   <v-list dense class="list-table mb-2">
@@ -54,8 +67,8 @@
                           <v-tooltip bottom max-width="200">
                             <template v-slot:activator="{ on, attrs }">
                               <v-icon
-                                class="ml-2"
-                                size="15"
+                                class="ml-1"
+                                size="14"
                                 color="grey lighten-1"
                                 v-on="on"
                                 v-bind="attrs"
@@ -119,8 +132,8 @@
                             <v-tooltip bottom max-width="200">
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
-                                  class="ml-2"
-                                  size="15"
+                                  class="ml-1"
+                                  size="14"
                                   color="grey lighten-1"
                                   v-on="on"
                                   v-bind="attrs"
@@ -197,11 +210,20 @@
                         >Phone</v-list-item-content
                       >
                       <v-list-item-content>
-                        <v-list-title>
+                        <v-list-title class="d-flex align-center">
                           {{ customer.phonePrimary }}
-                          <span style="text-transform: lowercase"
-                            >({{ customer.phonePrimaryType }})</span
+                          <v-chip
+                            color="grey lighten-4"
+                            label
+                            x-small
+                            class="ml-1 phone-chip ml-auto"
                           >
+                            <span
+                              style="text-transform: lowercase"
+                              class="grey--text text--darken-1"
+                              >{{ customer.phonePrimaryType }}</span
+                            >
+                          </v-chip>
                         </v-list-title>
                       </v-list-item-content>
                     </v-list-item>
@@ -211,11 +233,20 @@
                         >Phone 2</v-list-item-content
                       >
                       <v-list-item-content>
-                        <v-list-title>
-                          {{ customer.phonePrimary }}
-                          <span style="text-transform: lowercase"
-                            >({{ customer.phonePrimaryType }})</span
+                        <v-list-title class="d-flex align-center">
+                          {{ customer.phoneSecondary }}
+                          <v-chip
+                            color="grey lighten-4"
+                            label
+                            x-small
+                            class="ml-1 phone-chip ml-auto"
                           >
+                            <span
+                              style="text-transform: lowercase"
+                              class="grey--text text--darken-1"
+                              >{{ customer.phoneSecondaryType }}</span
+                            >
+                          </v-chip>
                         </v-list-title>
                       </v-list-item-content>
                     </v-list-item>
@@ -1185,6 +1216,11 @@ export default {
 }
 .v-chip::v-deep.v-size--default {
   height: 30px;
+}
+.v-chip.phone-chip::v-deep {
+  float: right;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 .top-sep {
   border-color: rgba(0, 0, 0, 0.06);

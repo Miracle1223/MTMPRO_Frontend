@@ -3368,7 +3368,7 @@ export default {
 }
 .v-card.garment-card::v-deep {
   transition: 0.1s outline ease;
-  outline: thin solid rgba(0, 0, 0, 0.058);
+  // outline: thin solid rgba(0, 0, 0, 0.058);
   box-shadow: //default shadow for card
     rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
     rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
