@@ -1,5 +1,5 @@
 <template>
-  <div class="pt-1">
+  <div>
     <v-btn
       color="primary"
       :loading="isloadingCO"

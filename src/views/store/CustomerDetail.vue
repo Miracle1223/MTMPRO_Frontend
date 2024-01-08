@@ -18,7 +18,7 @@
                 <div class="pt-6 px-6 text-center">
                   <v-avatar
                     size="76"
-                    style="filter: saturate(0.5)"
+                    style="filter: saturate(0.7)"
                     v-if="customer.profilePicUrl"
                   >
                     <img :src="UpdateAvatarURL(customer.profilePicUrl)" />

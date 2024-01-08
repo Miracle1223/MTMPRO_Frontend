@@ -1,9 +1,9 @@
 <template>
-  <div class="pt-1">
+  <div>
     <v-btn
       color="primary"
       @click="$refs.addOrderMeasurements.open(true)"
-      class="btn-xs-100 mb-9"
+      class="btn-xs-100"
       style="z-index: 2"
     >
       <v-icon size="17" dark left>mdi-plus</v-icon>
@@ -12,7 +12,7 @@
     <v-card flat width="550">
       <v-data-table
         data-tour-step="8"
-        class="action-icon mt-n8"
+        class="action-icon"
         :headers="headers"
         :items="items"
         item-key="name+showName"

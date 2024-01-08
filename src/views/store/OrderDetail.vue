@@ -2,7 +2,7 @@
   <div>
     <v-container>
       <v-card flat>
-        <div class="px-6 d-flex flex-row align-center pb-2 pt-3">
+        <div class="px-6 d-flex flex-row align-center pt-2">
           <v-card-title class="pa-0 headline">
             <span v-if="!hideDetails">Order</span
             ><span v-else>{{ customer | name }}</span>
@@ -12,7 +12,7 @@
               ><v-icon left>{{
                 !hideDetails ? "mdi-chevron-up" : "mdi-chevron-down"
               }}</v-icon
-              >Hide Details</v-btn
+              >{{ !hideDetails ? "Hide" : "Show" }} Details</v-btn
             >
             <v-btn
               :text="!isPinnedOrder"
@@ -30,16 +30,14 @@
             </v-btn>
           </div>
         </div>
-        <v-card-text v-if="!hideDetails" class="pb-8">
+        <v-card-text v-if="!hideDetails">
           <v-row class="mx-n6">
-            <v-col
-              class="col-12 col-xs-12 col-sm-6 px-6"
-              :class="
+            <v-col class="col-12 col-xs-12 col-sm-6 col-md-4 px-6">
+              <!-- :class="
                 isMultiStoreEnabled && $vuetify.breakpoint.mdAndUp
                   ? 'col-md-4'
                   : 'col-md-5'
-              "
-            >
+              " -->
               <v-list dense class="list-table py-0">
                 <v-list-item>
                   <v-list-item-content class="font-weight-bold"
@@ -587,7 +585,7 @@
             >
               <v-col
                 class="col-md-4 col-sm-6 col-xs-12"
-                style="padding: 25px"
+                style="padding: 22px"
                 v-for="garment in garmentCards"
                 :key="garment.id"
               >
