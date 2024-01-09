@@ -61,8 +61,6 @@
         <div class="mb-2">
           <v-text-field
             v-model="email"
-            readonly
-            disabled
             outlined
             label="Email"
             persistent-hint
@@ -247,6 +245,7 @@ export default {
       try {
         vm.updating = true;
         await vm.$http.put("stores/user-update-permission", {
+          email: vm.email,
           firstName: vm.firstName,
           lastName: vm.lastName,
           userId: vm.data.id,
