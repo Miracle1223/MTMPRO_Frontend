@@ -244,6 +244,43 @@
                     </v-select>
                   </v-list-item-content>
                 </v-list-item>
+                <v-list-item v-if="$vuetify.breakpoint.smAndDown">
+                  <v-list-item-content class="font-weight-bold">
+                    <div class="d-flex flex-row align-center">
+                      Sale Type<v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                            class="ml-2"
+                            size="15"
+                            color="grey lighten-1"
+                            v-on="on"
+                            v-bind="attrs"
+                            >mdi-information-outline</v-icon
+                          > </template
+                        >Sale Type.
+                      </v-tooltip>
+                    </div></v-list-item-content
+                  >
+                  <v-list-item-content class="cursor-pointer">
+                    <v-select
+                      v-model="saleType"
+                      @change="changeSaleType"
+                      :items="saleTypes"
+                      dense
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="inline-select"
+                      solo
+                      flat
+                      hide-details
+                    >
+                    </v-select>
+                  </v-list-item-content>
+                </v-list-item>
 
                 <!-- <v-list-item>
                   <v-list-item-content class="font-weight-bold">Order Type</v-list-item-content>
@@ -341,6 +378,44 @@
                       :items="locations"
                       item-text="location"
                       item-value="id"
+                      dense
+                      color="grey darken-4"
+                      :menu-props="{
+                        offsetY: true,
+                        transition: 'slide-y-transition',
+                        nudgeBottom: 2,
+                      }"
+                      class="inline-select"
+                      solo
+                      flat
+                      hide-details
+                    >
+                      <!-- append-icon="" -->
+                    </v-select>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-content class="font-weight-bold">
+                    <div class="d-flex flex-row align-center">
+                      Sale Type<v-tooltip bottom max-width="200">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                            class="ml-2"
+                            size="15"
+                            color="grey lighten-1"
+                            v-on="on"
+                            v-bind="attrs"
+                            >mdi-information-outline</v-icon
+                          > </template
+                        >Sale Type.
+                      </v-tooltip>
+                    </div></v-list-item-content
+                  >
+                  <v-list-item-content>
+                    <v-select
+                      v-model="saleType"
+                      @change="changeSaleType"
+                      :items="saleTypes"
                       dense
                       color="grey darken-4"
                       :menu-props="{
@@ -774,6 +849,8 @@ export default {
       importantStatuses,
       garmentStatuses,
       modalType: 0,
+      saleType: "",
+      saleTypes: ["Standard", "Trunk Show", "Employee Order"],
     };
   },
   created() {
@@ -993,6 +1070,7 @@ export default {
         }
         vm.orderId = vm.order.id;
         vm.notes = vm.order.note;
+        vm.saleType = vm.order.saleType || "Standard";
         vm.loadCards = false;
         return true;
       } catch (error) {
@@ -2109,6 +2187,27 @@ export default {
         isPinned: !this.isPinnedOrder,
       });
       await this.getPinnedOrders(this.$auth.user.sub);
+    },
+    async changeSaleType() {
+      const vm = this;
+      const payload = {
+        saleType: vm.saleType,
+      };
+      try {
+        await vm.$http.put(`/orders/sale-type/${vm.orderId}`, payload);
+
+        const obj = {
+          message: "Sale type updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
   filters,
