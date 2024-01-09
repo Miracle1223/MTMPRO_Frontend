@@ -110,11 +110,11 @@ export default {
       hasNotes: true, //placeholder for item.notes condition
       stores: null,
       headers: [
-        { text: "Date", value: "createdDate", width: "14%" },
-        { text: "Order #", value: "orderNo" },
-        { text: "Rep", value: "createdBy" },
-        { text: "Items", value: "garments" },
-        { text: "Notes", value: "notes", width: "35%" },
+        { text: "Date", value: "createdDate", width: "15%" },
+        { text: "Order #", value: "orderNo", width: "13%" },
+        { text: "Rep", value: "createdBy", width: "13%" },
+        { text: "Items", value: "garments", width: "14%" },
+        { text: "Notes", value: "notes", width: "55%" },
         { value: "action", sortable: false },
       ],
       isloadingCO: false,
