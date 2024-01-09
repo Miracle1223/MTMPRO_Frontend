@@ -105,26 +105,10 @@
                           <!-- append-icon="" -->
                           <template v-slot:selection="{ item, index }">
                             <div style="display: block; width: 100%">
-                              <!-- v-if="index === 0"  -->
                               {{ item.name }}
-                              <!-- <span v-if="index === 1">
-                              <span>
-                                +{{ selectedAssignee.length - 1 }}
-                                <span v-if="selectedAssignee.length === 2"
-                                  >other</span
-                                ><span v-else>others</span>
-                              </span>
-                            </span> -->
                             </div>
                           </template></v-select
                         >
-                        <!-- <div class="d-flex flex-row align-center">
-                        <v-icon size="20" class="mr-2">mdi-menu-down</v-icon>
-                        <div class="ml-2">
-                          items
-                           {{ order.storeUserLastName }}
-                        </div>
-                      </div> -->
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Order # -->
@@ -262,13 +246,10 @@
             </v-col>
 
             <v-col cols="12" class="col-md-8 pl-10">
-              <!-- <div class="mb-2">
-                <v-btn text><v-icon size="15">mdi-plus</v-icon>New Order</v-btn>
-                <v-btn text class="ml-4"
-                  ><v-icon size="15">mdi-plus</v-icon>Add Measurement</v-btn
-                >
-              </div> -->
               <v-tabs ref="tabs" v-model="tab">
+                <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
+                  Activity
+                </v-tab> -->
                 <v-tab href="#orders" :ripple="false"> Orders </v-tab>
                 <v-tab href="#measurements" :ripple="false">
                   Measurements
@@ -277,13 +258,8 @@
                   Fabric
                 </v-tab> -->
                 <v-tab href="#alterations" :ripple="false"> Alterations </v-tab>
-                <v-tab href="#wardrobe" :ripple="false">
-                  <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
-            >mdi-select-inverse</v-icon
-          > -->
-                  Wardrobe
-                </v-tab>
-                <v-tab href="#details"> Contact Details </v-tab>
+                <v-tab href="#wardrobe" :ripple="false"> Wardrobe </v-tab>
+                <v-tab href="#details"> Details </v-tab>
 
                 <v-tabs-items :value="tab">
                   <!--Orders-->

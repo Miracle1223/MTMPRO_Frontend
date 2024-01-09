@@ -1487,6 +1487,12 @@ tr {
 // .v-input--checkbox .v-icon {
 //   color: rgba(0, 0, 0, .5) !important;
 // }
+// v-select checkbox margin
+.v-application--is-ltr .v-list-item__action:first-child {
+  margin-right: 8px;
+  margin-left: -4px;
+}
+
 // inset v-switch
 .v-input--switch.v-input--dense.v-input--switch--inset .v-input--switch__track {
   box-shadow: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px inset;

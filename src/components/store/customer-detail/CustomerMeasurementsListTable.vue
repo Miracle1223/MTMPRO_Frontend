@@ -9,6 +9,7 @@
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Measurements
     </v-btn>
+    <!-- Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
       <v-card
         v-for="(photo, i) in photos"
@@ -18,6 +19,7 @@
         width="50px"
         class="mr-2 img-card"
         :img="src"
+        @click="$refs.measurementPhotosModal.open()"
       ></v-card>
     </div>
     <v-card flat width="550">
@@ -82,12 +84,15 @@
       @linked-applied="updateChildFields"
       ref="addMeasurementsModal"
     />
+    <customer-measurement-photos-modal ref="measurementPhotosModal" />
   </div>
 </template>
 
 <script>
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
+import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/CustomerMeasurementPhotosModal";
+
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import { convertMeasurementTemplates } from "@/utils/utils";
@@ -109,6 +114,7 @@ export default {
   components: {
     AddOrderMeasurementsModal,
     EditMeasurementModal,
+    CustomerMeasurementPhotosModal,
   },
   props: {
     garmentTypes: {
