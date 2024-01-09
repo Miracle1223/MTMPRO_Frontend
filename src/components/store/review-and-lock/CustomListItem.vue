@@ -231,12 +231,8 @@ export default {
       }
       let items = [...this.items];
       items.push({
-        name: "Order Type",
-        selectedItem: this.garment.orderType,
-      });
-      items.push({
         name: "Sale Type",
-        selectedItem: this.garment.saleType,
+        selectedItem: this.garment.order.saleType,
       });
       return items;
     },
