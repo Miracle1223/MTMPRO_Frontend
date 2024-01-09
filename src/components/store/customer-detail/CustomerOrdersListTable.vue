@@ -5,7 +5,7 @@
       :loading="isloadingCO"
       id="add-orders-button"
       @click="createOrder()"
-      class="btn-xs-100 mb-9 elevation-0"
+      class="btn-xs-100 mb-9"
     >
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Order
@@ -13,7 +13,6 @@
 
     <v-data-table
       class="action-icon"
-      :loading="loadingCOLT"
       loading-text="Loading... please wait"
       :headers="headers"
       :items="items"
@@ -21,7 +20,9 @@
       sort-by="createdDate"
       :sort-desc="true"
       no-data-text="This customer has no orders. Click 'Add Order' to get started."
+      :loading="loadingCOLT"
     >
+      <!-- -->
       <template v-slot:[`item.createdBy`]="{ item }">
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">

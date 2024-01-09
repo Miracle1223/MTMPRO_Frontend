@@ -276,9 +276,7 @@
                 <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
                   Fabric
                 </v-tab> -->
-                <v-tab href="#alterations" v-if="isAltsEnabled" :ripple="false">
-                  Alterations
-                </v-tab>
+                <v-tab href="#alterations" :ripple="false"> Alterations </v-tab>
                 <v-tab href="#wardrobe" :ripple="false">
                   <!-- <v-icon v-if="$vuetify.breakpoint.smAndUp" left class="pr-1" size="23"
             >mdi-select-inverse</v-icon
@@ -289,7 +287,7 @@
 
                 <v-tabs-items :value="tab">
                   <!--Orders-->
-                  <v-tab-item value="orders" :transition="false">
+                  <v-tab-item value="orders">
                     <CustomerOrdersListTable
                       :customer="customerOrder"
                       :loadingCOLT="loadingCOLT"
@@ -297,7 +295,7 @@
                   </v-tab-item>
 
                   <!--Measurements-->
-                  <v-tab-item value="measurements" :transition="false">
+                  <v-tab-item value="measurements">
                     <CustomerMeasurementsListTable
                       @updateOngoingCustomer="getCustomer()"
                       :garmentTypes="garmentTypes"
@@ -307,11 +305,7 @@
                   </v-tab-item>
 
                   <!--Alterations-->
-                  <v-tab-item
-                    value="alterations"
-                    :transition="false"
-                    v-if="isAltsEnabled"
-                  >
+                  <v-tab-item value="alterations" v-if="isAltsEnabled">
                     <CustomerAlterations
                       :customer="customer"
                       :garments="garments"
@@ -321,12 +315,12 @@
                   </v-tab-item>
 
                   <!--Wardrobe-->
-                  <v-tab-item value="wardrobe" :transition="false">
+                  <v-tab-item value="wardrobe">
                     <CustomerWardrobe :customerWardobe="customerWardobe" />
                   </v-tab-item>
 
                   <!--Details-->
-                  <v-tab-item value="details" :transition="false">
+                  <v-tab-item value="details">
                     <v-card flat>
                       <v-card-title class="pt-6">
                         <v-row class="align-center">
@@ -1160,6 +1154,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-tabs-items::v-deep {
+  overflow: visible;
+}
 .v-input.assign-input::v-deep .v-select__selections {
   input {
     display: none;
@@ -1224,9 +1221,6 @@ export default {
     //   }
     // }
   }
-}
-.v-chip::v-deep.v-size--default {
-  height: 30px;
 }
 .v-chip.phone-chip::v-deep {
   float: right;

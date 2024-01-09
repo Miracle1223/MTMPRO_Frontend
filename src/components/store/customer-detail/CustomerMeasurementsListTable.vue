@@ -6,7 +6,7 @@
       class="btn-xs-100"
       style="z-index: 2"
     >
-      <v-icon size="17" dark left>mdi-plus</v-icon>
+      <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Measurements
     </v-btn>
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
