@@ -1,82 +1,98 @@
 <template>
   <div>
-    <v-card flat>
-      <v-card-text class="pt-7">
-        <!-- <v-col class="col-12 col-sm-4 col-md-6 mr-auto mobile-pad-title">
-            Orders
-          </v-col> -->
-        <v-btn
-          color="primary"
-          id="add-orders-button"
-          @click="$refs.addOrderMeasurements.open(true)"
-          class="btn-xs-100 elevation-0"
-          data-tour-step="4"
-        >
-          <v-icon size="17" dark left>mdi-plus</v-icon>
-          Add Measurements
-        </v-btn>
-      </v-card-text>
-
-      <v-card flat max-width="600">
-        <v-card-text>
-          <v-data-table
-            data-tour-step="8"
-            class="action-icon"
-            :headers="headers"
-            :items="items"
-            item-key="name+showName"
-            :sort-by="['name', 'showName']"
-            :sort-desc="[false, false]"
-            :loading="false"
-            no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
-            :items-per-page="-1"
-            hide-default-footer
+    <v-btn
+      color="primary"
+      @click="$refs.addOrderMeasurements.open(true)"
+      class="btn-xs-100"
+      style="z-index: 2"
+    >
+      <v-icon size="16" dark left>mdi-plus</v-icon>
+      Add Measurements
+    </v-btn>
+    <!-- Customer Photos -->
+    <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
+      <v-card
+        v-for="(photo, i) in photos"
+        :key="i"
+        color="grey"
+        height="80px"
+        width="50px"
+        class="mr-2 img-card"
+        :img="src"
+        @click="$refs.measurementPhotosModal.open()"
+      ></v-card>
+    </div>
+    <v-card flat width="550">
+      <v-data-table
+        data-tour-step="8"
+        class="action-icon"
+        :headers="headers"
+        :items="items"
+        item-key="name+showName"
+        :sort-by="['name', 'manufacturer.showName']"
+        :sort-desc="[false, false]"
+        :loading="false"
+        no-data-text="No measurements available. Add a new order or click 'Add Measurements' to get started."
+        :items-per-page="-1"
+        hide-default-footer
+        group-by="manufacturer.showName"
+        hide-default-header
+      >
+        <template v-slot:[`group.header`]="{ group }">
+          <td>
+            <v-card-title class="pt-8 pl-0 pr-0 pb-2">
+              {{ group }}
+            </v-card-title>
+          </td>
+          <td></td>
+          <td></td>
+        </template>
+        <template v-slot:[`item.showName`]="{ item }">
+          {{ item.manufacturer.showName }}
+        </template>
+        <template v-slot:[`item.action`]="{ item }">
+          <v-btn
+            small
+            elevation="1"
+            :loading="item.isLoading"
+            @click="openEMModal([item], 'item')"
+            class="float-right"
           >
-            <template v-slot:[`item.showName`]="{ item }">
-              {{ item.manufacturer.showName }}
-            </template>
-            <template v-slot:[`item.action`]="{ item }">
-              <v-btn
-                small
-                elevation="1"
-                :loading="item.isLoading"
-                @click="openEMModal([item], 'item')"
-                class="float-right"
-              >
-                <v-icon size="14" left>mdi-pencil</v-icon>
-                Edit
-              </v-btn>
-            </template>
-          </v-data-table>
-          <!-- dialogue / modal for selecting garment-type -->
-          <AddOrderMeasurementsModal
-            @continue="openEMModal"
-            :loadingEMModalForAdd="loadingEMModalForAdd"
-            :itemsForMeasurements="itemsForMeasurements"
-            ref="addOrderMeasurements"
-          />
-          <!-- full screen dialog for editing Master Measurements -->
-          <edit-measurement-modal
-            :customerName="customerFullName"
-            :loading="loadingEMModal"
-            :garment="childFields"
-            @done="addMasterMeasurements"
-            @beforeExit="saveIndividual"
-            :linearLoading="linearLoading"
-            :templates="measurementTemplates"
-            :isDisplayPostureField="isDisplayPostureField"
-            @linked-applied="updateChildFields"
-            ref="addMeasurementsModal"
-          />
-        </v-card-text>
-      </v-card>
-    </v-card>
+            <v-icon size="14" left>mdi-pencil</v-icon>
+            Edit
+          </v-btn>
+        </template>
+      </v-data-table></v-card
+    >
+    <!-- dialogue / modal for selecting garment-type -->
+    <AddOrderMeasurementsModal
+      @continue="openEMModal"
+      :loadingEMModalForAdd="loadingEMModalForAdd"
+      :itemsForMeasurements="itemsForMeasurements"
+      ref="addOrderMeasurements"
+    />
+    <!-- full screen dialog for editing Master Measurements -->
+    <edit-measurement-modal
+      :customerName="customerFullName"
+      :loading="loadingEMModal"
+      :garment="childFields"
+      @done="addMasterMeasurements"
+      @beforeExit="saveIndividual"
+      :linearLoading="linearLoading"
+      :templates="measurementTemplates"
+      :isDisplayPostureField="isDisplayPostureField"
+      @linked-applied="updateChildFields"
+      ref="addMeasurementsModal"
+    />
+    <customer-measurement-photos-modal ref="measurementPhotosModal" />
   </div>
 </template>
 
 <script>
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
+import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/CustomerMeasurementPhotosModal";
+
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import { convertMeasurementTemplates } from "@/utils/utils";
@@ -98,6 +114,7 @@ export default {
   components: {
     AddOrderMeasurementsModal,
     EditMeasurementModal,
+    CustomerMeasurementPhotosModal,
   },
   props: {
     garmentTypes: {
@@ -115,7 +132,8 @@ export default {
       stores: null,
       headers: [
         { text: "Garment Type", value: "name" },
-        { text: "Manufacturer", value: "showName" },
+        { text: "Manufacturer", value: "manufacturer.showName" },
+        { text: "Fit Profile", value: "showName" },
         { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],
@@ -125,6 +143,7 @@ export default {
       measurementTemplates: [],
       curSel: [],
       isDisplayPostureField: true,
+      photos: [1, 2, 3],
     };
   },
   mounted() {
@@ -873,4 +892,8 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.img-card {
+  border-radius: $border-radius-root;
+}
+</style>

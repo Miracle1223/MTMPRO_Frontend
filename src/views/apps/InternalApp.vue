@@ -294,12 +294,13 @@
         <v-card-text
           v-if="storeId && daysLeft"
           class="pa-0 mr-5"
-          style="max-width: fit-content; text-wrap: nowrap"
+          style="max-width: fit-content; text-wrap: nowrap; font-size: 0.875rem"
         >
           <v-progress-circular
             :color="progressColor"
             size="36"
             width="5"
+            class="trial-timer"
             :value="progressPercentage"
             :rotate="rotateValue"
             ><span class="font-weight-bold">{{
@@ -1363,6 +1364,9 @@ export default Vue.extend({
       }
     }
   }
+}
+.trial-timer::v-deep .v-progress-circular__underlay {
+  stroke: rgba(158, 158, 158, 0.2);
 }
 
 .pin-container {

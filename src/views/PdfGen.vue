@@ -2610,10 +2610,25 @@ export default {
             this.garment.garmentStatus !== "locked"
           ) {
             const selectedVal = el.value.split("->");
-            el.value = {
-              value: selectedVal[0] ? selectedVal[0] : "",
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
+            const letterNumber = /^[0-9]+$/;
+            const hasOptionValue = el.options.find(
+              (el) => el.value === selectedVal[0]
+            );
+            if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
+              el.value = {
+                value: selectedVal[0]
+                  ? el.options[selectedVal[0]]
+                    ? el.options[selectedVal[0]].value
+                    : ""
+                  : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            } else {
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            }
           } else if (
             el.inputType === "SINGLE_SELECT" &&
             el.value &&
@@ -2622,11 +2637,25 @@ export default {
           ) {
             // el.value = getParsedJson(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
-            let obj = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-            el.value = obj;
+            const letterNumber = /^[0-9]+$/;
+            const hasOptionValue = el.field.options.find(
+              (el) => el.value === selectedVal[0]
+            );
+            if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
+              el.value = {
+                value: selectedVal[0]
+                  ? el.field.options[selectedVal[0]]
+                    ? el.field.options[selectedVal[0]].value
+                    : ""
+                  : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            } else {
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            }
           }
         });
         let columns = [];
@@ -2710,10 +2739,25 @@ export default {
             this.garment.garmentStatus !== "locked"
           ) {
             const selectedVal = el.value.split("->");
-            el.value = {
-              value: selectedVal[0] ? selectedVal[0] : "",
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
+            const letterNumber = /^[0-9]+$/;
+            const hasOptionValue = el.options.find(
+              (el) => el.value === selectedVal[0]
+            );
+            if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
+              el.value = {
+                value: selectedVal[0]
+                  ? el.options[selectedVal[0]]
+                    ? el.options[selectedVal[0]].value
+                    : ""
+                  : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            } else {
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            }
           } else if (
             el.inputType === "SINGLE_SELECT" &&
             el.value &&
@@ -2722,11 +2766,25 @@ export default {
           ) {
             // el.value = getParsedJson(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
-            let obj = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-            el.value = obj;
+            const letterNumber = /^[0-9]+$/;
+            const hasOptionValue = el.field.options.find(
+              (el) => el.value === selectedVal[0]
+            );
+            if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
+              el.value = {
+                value: selectedVal[0]
+                  ? el.field.options[selectedVal[0]]
+                    ? el.field.options[selectedVal[0]].value
+                    : ""
+                  : "",
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            } else {
+              el.value = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : "",
+              };
+            }
           }
         });
         let garmentType = [];
@@ -2833,8 +2891,9 @@ export default {
     },
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Hickey Freeman" ||
-        this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
+        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ==
+          "Rochester Tailored Clothing (Preloaded)"
       );
     },
     filteredDesignTopItems() {
@@ -2846,12 +2905,8 @@ export default {
       }
       const items = [...this.bookend_design_top];
       items.push({
-        name: "Order Type",
-        value: this.garment.orderType,
-      });
-      items.push({
         name: "Sale Type",
-        value: this.garment.saleType,
+        value: this.garment.order.saleType,
       });
       return items;
     },

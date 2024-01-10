@@ -1,9 +1,6 @@
 <template>
-  <v-card
-    :id="garment.id"
-    class="mx-auto mx-2 hover-card-outline garment-card"
-    style="margin: -1px -1px !important"
-  >
+  <v-card :id="garment.id" class="mx-auto mx-2 garment-card">
+    <!-- hover-card-outline garment-card -->
     <v-img
       height="72px"
       :src="Image"
@@ -321,7 +318,7 @@
     <v-card-text class="py-0 d-flex justify-end">
       <div
         class="d-flex"
-        style="padding-top: 8px; margin-right: -6px; padding-bottom: 2px"
+        style="padding-top: 8px; margin-right: -6px"
         id="icon-bar"
       >
         <!-- Garment Logistics Menu -->
@@ -356,28 +353,6 @@
             <div id="updateGarmentInfo" ref="updateGarmentDiv">
               <v-card-text class="pb-1 pt-3">
                 <form autocomplete="off">
-                  <!-- HF Order Type -->
-                  <v-select
-                    hide-details
-                    class="mb-1"
-                    label="Order Type"
-                    :items="orderTypes"
-                    tabindex="2"
-                    v-model="garment.orderType"
-                    :menu-props="{ offsetY: true }"
-                    v-if="hasSaleType"
-                  ></v-select>
-                  <!-- HF Sale Type -->
-                  <v-select
-                    hide-details
-                    class="mb-1"
-                    label="Sale Type"
-                    :items="saleTypes"
-                    tabindex="2"
-                    v-model="garment.saleType"
-                    :menu-props="{ offsetY: true }"
-                    v-if="hasSaleType"
-                  ></v-select>
                   <v-text-field
                     v-model="garmentNumber"
                     :disabled="isPortalLockedGarment"
@@ -962,9 +937,7 @@
     </v-card-text>
     <!-- CARD HEADER -->
     <!--Garment Type-->
-    <v-card-title
-      style="line-height: 1.3; padding-bottom: 2px; padding-top: 6px"
-    >
+    <v-card-title style="line-height: 1.3; padding-bottom: 2px" class="pt-0">
       <span v-if="garment.form && garment.form.garmentType">
         {{ garment.form.garmentType.name }}
       </span>
@@ -1392,8 +1365,6 @@ export default {
         fabric_target_unit: 0,
         isStockFabric: false,
       },
-      orderTypes: ["Custom", "Stock Single"],
-      saleTypes: ["Standard", "Winter Sale", "Trunk Show", "Employee Order"],
       curStatusRef: null,
     };
   },
@@ -1609,8 +1580,9 @@ export default {
     },
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Hickey Freeman" ||
-        this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
+        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ==
+          "Rochester Tailored Clothing (Preloaded)"
       );
     },
     isDisplayPostureField() {
@@ -3371,19 +3343,19 @@ export default {
     align-content: center;
   }
 }
-.v-card::v-deep {
+.v-card.garment-card::v-deep {
   transition: 0.1s outline ease;
-  outline: thin solid rgba(0, 0, 0, 0.058);
-  box-shadow:
+  // outline: thin solid rgba(0, 0, 0, 0.058);
+  box-shadow: //default shadow for card
     rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
     rgba(0, 0, 0, 0.3) 0px 1px 3px -1px !important;
 
-  &.hover-card:hover {
+  &:hover {
     outline: thin solid rgba(0, 0, 0, 0.3);
   }
-  // > .v-card__text.mfr-number {
-  //   color: rgba(0, 0, 0, 0.46) !important;
-  // }
+  > .v-card__text.mfr-number {
+    color: rgba(0, 0, 0, 0.46) !important;
+  }
 }
 
 .fabric-gradient {
