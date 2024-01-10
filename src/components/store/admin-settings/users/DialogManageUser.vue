@@ -125,7 +125,7 @@
         <div class="mb-2 grey--text text--darken-2 font-weight-bold">
           Actions
         </div>
-        <v-btn class="mr-4" depressed
+        <v-btn class="mr-4" depressed @click="resetPassword"
           ><v-icon left class="mr-2">mdi-form-textbox-password</v-icon>Reset
           Password</v-btn
         >
@@ -342,6 +342,28 @@ export default {
         const img = await vm.handleImgUpload(imageFile);
         vm.uploadedImg = URL.createObjectURL(imageFile);
         vm.avatar = img.imgUrl;
+      }
+    },
+    async resetPassword() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/users/reset-password/${vm.data.id}`, {
+          storeId: vm.storeId,
+          email: vm.data.email,
+          first: vm.data.firstName,
+          lastName: vm.data.lastName,
+        });
+        const obj = {
+          message: `Email for reset password has been sent.`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
   },
