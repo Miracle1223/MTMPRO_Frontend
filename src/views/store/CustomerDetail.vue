@@ -53,10 +53,8 @@
                     mdi-account-circle
                   </v-icon>
                 </div>
-                <v-card-title class="headline justify-center">
-                  <div class="relative">
-                    {{ customer | name }}
-                  </div>
+                <v-card-title class="headline justify-center text-center">
+                  {{ customer | name }}
                 </v-card-title>
                 <v-card-text class="pb-6">
                   <v-list dense class="list-table mb-2">

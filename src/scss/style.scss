@@ -831,11 +831,92 @@ nav.v-navigation-drawer {
     &:not(.v-tabs--icons-and-text) .v-tab>.theme--light.v-icon {
       margin-bottom: -2px;
     }
+
+
+  }
+
+  // custom animation
+  >.v-tabs-items {
+    >.v-window__container>.v-window-item {
+
+      &.v-window-x-transition-enter-active,
+      &.v-window-x-reverse-transition-enter-active,
+      &.v-window-x-reverse-transition-leave-active,
+      &.v-window-x-transition-leave-active {
+        animation-duration: 0.36s;
+        animation-timing-function: cubic-bezier(0.25, 0.8, 0.5, 1);
+        animation-fill-mode: forwards;
+      }
+
+      &.v-window-x-transition-enter-active {
+        animation-name: slideInL;
+      }
+
+      &.v-window-x-reverse-transition-enter-active {
+        animation-name: slideInR;
+      }
+
+      &.v-window-x-reverse-transition-leave-active {
+        animation-name: slideOutR;
+      }
+
+      &.v-window-x-transition-leave-active {
+        animation-name: slideOutL;
+
+      }
+
+      @keyframes slideInL {
+        from {
+          transform: translateX(70px);
+          opacity: 0;
+        }
+
+        to {
+          transform: translateX(0px);
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideInR {
+        from {
+          transform: translateX(-70px);
+          opacity: 0;
+        }
+
+        to {
+          transform: translateX(0px);
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideOutL {
+        from {
+          transform: translateX(0px);
+          opacity: 1;
+        }
+
+        to {
+          transform: translateX(-50px);
+          opacity: 0;
+        }
+      }
+
+      @keyframes slideOutR {
+        from {
+          transform: translateX(0px);
+          opacity: 1;
+        }
+
+        to {
+          transform: translateX(50px);
+          opacity: 0;
+        }
+      }
+    }
   }
 
   //horizontal tabs
   $tab-height: 45px;
-
 
   &:not(.v-tabs--vertical) {
 
@@ -916,89 +997,7 @@ nav.v-navigation-drawer {
     }
   }
 
-  // custom animation
-  .v-window-item {
-    transform: translateX(0px);
-    position: relative;
 
-    &.v-window-x-transition-enter-active,
-    &.v-window-x-reverse-transition-enter-active,
-    &.v-window-x-reverse-transition-leave-active,
-    &.v-window-x-transition-leave-active {
-      animation-duration: 0.36s;
-      animation-timing-function: cubic-bezier(0.25, 0.8, 0.5, 1);
-      animation-fill-mode: forwards;
-      // position: absolute;
-      // width: 100%;
-      // left: 0;
-      // right: 0;
-    }
-
-    &.v-window-x-transition-enter-active {
-      animation-name: slideInL;
-    }
-
-    &.v-window-x-reverse-transition-enter-active {
-      animation-name: slideInR;
-    }
-
-    &.v-window-x-reverse-transition-leave-active {
-      animation-name: slideOutR;
-    }
-
-    &.v-window-x-transition-leave-active {
-      animation-name: slideOutL;
-      z-index: 2; // Set a different z-index for the leaving animation if needed
-    }
-
-    @keyframes slideInL {
-      from {
-        transform: translateX(70px);
-        opacity: 0;
-      }
-
-      to {
-        transform: translateX(0px);
-        opacity: 1;
-      }
-    }
-
-    @keyframes slideInR {
-      from {
-        transform: translateX(-70px);
-        opacity: 0;
-      }
-
-      to {
-        transform: translateX(0px);
-        opacity: 1;
-      }
-    }
-
-    @keyframes slideOutL {
-      from {
-        transform: translateX(0px);
-        opacity: 1;
-      }
-
-      to {
-        transform: translateX(-50px);
-        opacity: 0;
-      }
-    }
-
-    @keyframes slideOutR {
-      from {
-        transform: translateX(0px);
-        opacity: 1;
-      }
-
-      to {
-        transform: translateX(50px);
-        opacity: 0;
-      }
-    }
-  }
 }
 
 // Stepper
