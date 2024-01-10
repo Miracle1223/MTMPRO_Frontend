@@ -88,7 +88,7 @@
                         item-value="id"
                         item-disabled="isDisabled"
                         ref="selectMfr"
-                        append-inner-icon=""
+                        append-icon=""
                       >
                         <template v-slot:append>
                           <div v-if="searchInput && !manufacturerName">
@@ -318,7 +318,7 @@
                       This is common with many shirt makers and large
                       manufacturers.
                     </div>
-                    <div
+                    <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
                       style="background: #f7f7f7; border-radius: 7px"
                     >
@@ -333,7 +333,7 @@
                         MTMPRO will let {{ manufacturerName }} know that they
                         supply the fabric.
                       </div>
-                    </div>
+                    </div> -->
                   </div>
                 </div>
                 <!-- Mfr Ordered -->
@@ -367,7 +367,7 @@
                       {{ manufacturerName }} will order fabrics from fabric
                       suppliers on your behalf.
                     </div>
-                    <div
+                    <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
                       style="background: #f7f7f7; border-radius: 7px"
                     >
@@ -382,7 +382,7 @@
                         MTMPRO will instruct {{ manufacturerName }} to order the
                         fabric for you.
                       </div>
-                    </div>
+                    </div> -->
                     <v-slide-y-reverse-transition>
                       <div v-if="hasManufacturerOrderedFabrics" class="mt-6">
                         Which fabric suppliers does {{ manufacturerName }} order
@@ -428,7 +428,7 @@
                       to have the fabric shipped to the manufacturer for CMT
                       production.
                     </div>
-                    <div
+                    <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
                       style="background: #f7f7f7; border-radius: 7px"
                     >
@@ -443,7 +443,7 @@
                         MTMPRO will display a list of CMT fabric providers to
                         choose from, and can order the fabric for you.
                       </div>
-                    </div>
+                    </div> -->
                     <v-slide-y-reverse-transition>
                       <div v-if="hasCMTFabrics" class="mt-6 mb-8">
                         Where should fabrics for {{ manufacturerName }} be
@@ -497,11 +497,11 @@
             @click="formStep = 3"
             class="mr-2"
             :disabled="
-              !manufacturerId ||
-              (!isVerified && !garmentTypeId.length) ||
-              !isMfrLimited
+              !manufacturerId || (!isVerified && !garmentTypeId.length)
             "
           >
+            <!--  ||
+              !isMfrLimited -->
             Next
           </v-btn>
           <v-btn text @click="formStep = 1">Go Back</v-btn>
