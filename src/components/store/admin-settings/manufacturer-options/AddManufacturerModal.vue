@@ -68,7 +68,7 @@
                 </div>
                 <div>
                   <v-autocomplete
-                    :clearable="manufacturerName"
+                    clearable
                     style="max-width: 350px"
                     outlined
                     hide-details
@@ -207,6 +207,7 @@
                 </div>
                 <div>
                   <v-text-field
+                    v-model="customName"
                     outlined
                     style="max-width: 350px"
                     hide-details
@@ -227,6 +228,16 @@
                     label="Use automatic numbering"
                     v-model="automaticNumbering"
                   ></v-switch>
+                </div>
+                <div v-if="automaticNumbering">
+                  <v-text-field
+                    outlined
+                    v-model="prefix"
+                    style="max-width: 350px"
+                    hide-details
+                    placeholder="Prefix"
+                    ref="prefix"
+                  ></v-text-field>
                 </div>
               </v-card-text>
             </v-stepper-content>
@@ -568,6 +579,8 @@ export default {
       hasManufacturerFabrics: false,
       hasManufacturerOrderedFabrics: false,
       automaticNumbering: true,
+      customName: "",
+      prefix: "",
     };
   },
   mounted() {
@@ -851,6 +864,7 @@ export default {
         const vm = this;
         if (open) {
           vm.loading = true;
+          vm.mfrLoading = true;
           const gtReq = vm.$http.get(`/garment-types`);
           const manuReq = vm.$http.get(
             `/manufacturers/new-form-manufacturers?storeId=${vm.storeId}`
@@ -875,6 +889,7 @@ export default {
             })
             .finally(() => {
               vm.loading = false;
+              vm.mfrLoading = false;
             });
         }
       },

@@ -18,7 +18,7 @@
         height="80px"
         width="50px"
         class="mr-2 img-card"
-        :img="src"
+        :img="''"
         @click="$refs.measurementPhotosModal.open()"
       ></v-card>
     </div>
