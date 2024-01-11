@@ -22,6 +22,9 @@
 
 <script>
 export default {
+  props: {
+    activator: String,
+  },
   data() {
     return {
       dialog: false,
