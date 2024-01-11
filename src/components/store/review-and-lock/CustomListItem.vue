@@ -139,8 +139,9 @@ export default {
     ...mapGetters(["isPOEnabled"]),
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Hickey Freeman" ||
-        this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
+        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ==
+          "Rochester Tailored Clothing (Preloaded)"
       );
     },
     filteredItems() {
@@ -230,12 +231,8 @@ export default {
       }
       let items = [...this.items];
       items.push({
-        name: "Order Type",
-        selectedItem: this.garment.orderType,
-      });
-      items.push({
         name: "Sale Type",
-        selectedItem: this.garment.saleType,
+        selectedItem: this.garment.order.saleType,
       });
       return items;
     },

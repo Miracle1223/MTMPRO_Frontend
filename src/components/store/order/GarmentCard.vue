@@ -356,28 +356,6 @@
             <div id="updateGarmentInfo" ref="updateGarmentDiv">
               <v-card-text class="pb-1 pt-3">
                 <form autocomplete="off">
-                  <!-- HF Order Type -->
-                  <v-select
-                    hide-details
-                    class="mb-1"
-                    label="Order Type"
-                    :items="orderTypes"
-                    tabindex="2"
-                    v-model="garment.orderType"
-                    :menu-props="{ offsetY: true }"
-                    v-if="hasSaleType"
-                  ></v-select>
-                  <!-- HF Sale Type -->
-                  <v-select
-                    hide-details
-                    class="mb-1"
-                    label="Sale Type"
-                    :items="saleTypes"
-                    tabindex="2"
-                    v-model="garment.saleType"
-                    :menu-props="{ offsetY: true }"
-                    v-if="hasSaleType"
-                  ></v-select>
                   <v-text-field
                     v-model="garmentNumber"
                     :disabled="isPortalLockedGarment"
@@ -1392,8 +1370,6 @@ export default {
         fabric_target_unit: 0,
         isStockFabric: false,
       },
-      orderTypes: ["Custom", "Stock Single"],
-      saleTypes: ["Standard", "Winter Sale", "Trunk Show", "Employee Order"],
       curStatusRef: null,
     };
   },
@@ -1609,8 +1585,9 @@ export default {
     },
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Hickey Freeman" ||
-        this.garment.form.manufacturer.name == "Hickey Freeman (Preloaded)"
+        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ==
+          "Rochester Tailored Clothing (Preloaded)"
       );
     },
     isDisplayPostureField() {
