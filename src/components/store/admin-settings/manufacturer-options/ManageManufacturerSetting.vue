@@ -1,7 +1,7 @@
 <template>
   <v-card flat>
     <v-card-text class="pt-4 pb-0"
-      ><router-link to="/settings" class="back-link"
+      ><router-link to="/settings?tab=manufacturers" class="back-link"
         ><v-icon>mdi-chevron-left</v-icon
         ><span>Manufacturers</span></router-link
       ></v-card-text

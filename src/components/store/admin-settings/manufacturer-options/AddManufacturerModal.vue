@@ -61,82 +61,85 @@
             <v-stepper-content step="1">
               <v-card-text class="scrollable custom-scroll">
                 <!-- Search and sign in -->
-                <v-row style="column-gap: 36px">
-                  <v-col>
-                    <div class="mb-2">
-                      Which manufacturer would you like to add?
-                    </div>
-                    <div>
-                      <v-autocomplete
-                        :clearable="manufacturerName"
-                        style="max-width: 350px"
-                        outlined
-                        hide-details
-                        @blur.prevent
-                        v-model="manufacturerId"
-                        :items="sortedArray"
-                        @change="onManufacturerSelect"
-                        :search-input.sync="searchInput"
-                        prepend-inner-icon="mdi-magnify"
-                        :placeholder="
-                          'Search ' + manufacturers.length + ' manufacturers'
-                        "
-                        :hide-no-data="!searchInput"
-                        no-data-text="Manufacturer not found"
-                        autofocus
-                        item-text="name"
-                        item-value="id"
-                        item-disabled="isDisabled"
-                        ref="selectMfr"
-                        append-icon=""
-                      >
-                        <template v-slot:append>
-                          <div v-if="searchInput && !manufacturerName">
-                            {{ displayedItemCount }} displayed
-                          </div>
-                          <!-- <div v-else-if="loading">Loading...</div> -->
-                        </template>
-                        <template v-slot:no-data>
-                          <v-list dense class="py-0">
-                            <v-list-item>
-                              <v-list-item-content>
-                                <v-list-item-title>
-                                  Manufacturer not found
-                                </v-list-item-title>
-                              </v-list-item-content>
-                            </v-list-item>
-                          </v-list>
-                        </template>
-                        <template v-slot:item="data">
-                          <v-list dense class="py-0 w-100">
-                            <v-list-item class="px-0 d-flex align-center">
-                              <v-list-item-content>
-                                <v-list-item-title
-                                  class="justify-space-between d-flex align-center"
-                                  >{{ data.item.name }}
-                                </v-list-item-title>
-                              </v-list-item-content>
-                              <v-chip
-                                x-small
-                                label
-                                class="mr-n1"
-                                v-if="
-                                  existingVerifiedManufacturer.includes(
-                                    data.item.name
-                                  )
-                                "
-                                >Already Added</v-chip
-                              >
-                            </v-list-item>
-                          </v-list>
-                        </template>
-                      </v-autocomplete>
-                    </div>
-                  </v-col>
-                  <v-slide-y-reverse-transition>
+                <!-- <v-row style="column-gap: 36px">
+                  <v-col> -->
+                <div class="mb-2">
+                  Which manufacturer would you like to add?
+                </div>
+                <div>
+                  <v-autocomplete
+                    :clearable="manufacturerName"
+                    style="max-width: 350px"
+                    outlined
+                    hide-details
+                    @blur.prevent
+                    v-model="manufacturerId"
+                    :items="sortedArray"
+                    @change="onManufacturerSelect"
+                    :search-input.sync="searchInput"
+                    prepend-inner-icon="mdi-magnify"
+                    :placeholder="
+                      mfrLoading
+                        ? 'Loading manufacturer list...'
+                        : 'Search ' + manufacturers.length + ' manufacturers'
+                    "
+                    :hide-no-data="!searchInput"
+                    no-data-text="Manufacturer not found"
+                    autofocus
+                    item-text="name"
+                    item-value="id"
+                    item-disabled="isDisabled"
+                    ref="selectMfr"
+                    append-icon=""
+                  >
+                    <template v-slot:append>
+                      <div v-if="searchInput && !manufacturerName">
+                        {{ displayedItemCount }} displayed
+                      </div>
+                      <!-- <div v-else-if="loading">Loading...</div> -->
+                    </template>
+                    <template v-slot:no-data>
+                      <v-list dense class="py-0">
+                        <v-list-item>
+                          <v-list-item-content>
+                            <v-list-item-title>
+                              Manufacturer not found
+                            </v-list-item-title>
+                          </v-list-item-content>
+                        </v-list-item>
+                      </v-list>
+                    </template>
+                    <template v-slot:item="data">
+                      <v-list dense class="py-0 w-100">
+                        <v-list-item class="px-0 d-flex align-center">
+                          <v-list-item-content>
+                            <v-list-item-title
+                              class="justify-space-between d-flex align-center"
+                              >{{ data.item.name }}
+                            </v-list-item-title>
+                          </v-list-item-content>
+                          <v-chip
+                            x-small
+                            label
+                            class="mr-n1"
+                            v-if="
+                              existingVerifiedManufacturer.includes(
+                                data.item.name
+                              )
+                            "
+                            >Already Added</v-chip
+                          >
+                        </v-list-item>
+                      </v-list>
+                    </template>
+                  </v-autocomplete>
+                </div>
+                <!-- </v-col> -->
+                <!-- <v-slide-y-reverse-transition>
                     <v-col v-if="manufacturerName" class="relative"
-                      ><!-- Conditional API Validation -->
-                      <!-- <v-card class="auth-card absolute mt-2" outlined>
+                      > -->
+                <!-- Conditional API Validation -->
+                <!-- <v-card class="auth-card absolute mt-2" outlined>
                         <v-card-text class="px-4">
                           <div class="mb-3">
                             <div class="font-weight-bold success--text">
@@ -171,7 +174,7 @@
                           >
                         </v-card-text>
                       </v-card> -->
-                      <v-card class="auth-card absolute mt-2" outlined>
+                <!-- <v-card class="auth-card absolute mt-2" outlined>
                         <v-card-text>
                           <div class="mb-3">
                             <div class="font-weight-bold success--text">
@@ -195,8 +198,8 @@
                         </v-card-text>
                       </v-card>
                     </v-col></v-slide-y-reverse-transition
-                  >
-                </v-row>
+                  > -->
+                <!-- </v-row> -->
                 <!-- Custom Name -->
                 <div class="mt-12 mb-3">
                   Would you like to give {{ manufacturerName }} a custom name in
@@ -314,9 +317,9 @@
                       {{ manufacturerName }} provides their own fabrics to me
                     </div>
                     <div>
-                      {{ manufacturerName }} provides fabrics to choose from.
-                      This is common with many shirt makers and large
-                      manufacturers.
+                      {{ manufacturerName }} provides fabrics books or swatch
+                      cards for me to choose from. This is common with many
+                      shirt makers and large manufacturers.
                     </div>
                     <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
@@ -517,6 +520,12 @@
           </v-btn>
           <v-btn text @click="formStep = 2">Go Back</v-btn>
         </div>
+        <div v-else-if="formStep === 4">
+          <v-btn elevation="0" color="primary" class="mr-2">
+            Add Manufacturer
+          </v-btn>
+          <v-btn text @click="formStep = 3">Go Back</v-btn>
+        </div>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -535,6 +544,7 @@ export default {
   },
   data() {
     return {
+      mfrLoading: false,
       formStep: 1,
       steps: 2,
       mfrSelected: false,
