@@ -151,10 +151,10 @@
                 <v-list-item
                   v-if="isMultiStoreEnabled && $vuetify.breakpoint.smAndDown"
                 >
-                  <v-list-item-content class="font-weight-bold">
-                    <v-list-item-title>
+                  <v-list-item-content>
+                    <v-list-item-title class="font-weight-bold">
                       <div class="d-flex flex-row align-center">
-                        Origin Store<v-tooltip bottom max-width="200">
+                        Origin Location<v-tooltip bottom max-width="200">
                           <template v-slot:activator="{ on, attrs }">
                             <v-icon
                               class="ml-2"
@@ -164,8 +164,8 @@
                               v-bind="attrs"
                               >mdi-information-outline</v-icon
                             > </template
-                          >For internal reference only. This is the store
-                          location where the order was created.</v-tooltip
+                          >For internal reference only. This is the location
+                          where the order was created.</v-tooltip
                         >
                       </div>
                     </v-list-item-title></v-list-item-content
@@ -215,10 +215,9 @@
                             v-bind="attrs"
                             >mdi-information-outline</v-icon
                           > </template
-                        >This is the store location that the garment will be
-                        shipped to. This information is sent to the
-                        manufacturer, and is included on each garment PDF in
-                        this order.
+                        >This is the location that the garment will be shipped
+                        to. This information is sent to the manufacturer, and is
+                        included on each garment PDF in this order.
                       </v-tooltip>
                     </div></v-list-item-content
                   >
@@ -247,17 +246,18 @@
                 <v-list-item v-if="$vuetify.breakpoint.smAndDown">
                   <v-list-item-content class="font-weight-bold">
                     <div class="d-flex flex-row align-center">
-                      Sale Type<v-tooltip bottom max-width="200">
+                      RTC Sale Type<v-tooltip bottom max-width="200">
                         <template v-slot:activator="{ on, attrs }">
                           <v-icon
-                            class="ml-2"
-                            size="15"
+                            class="ml-1"
+                            size="14"
                             color="grey lighten-1"
                             v-on="on"
                             v-bind="attrs"
                             >mdi-information-outline</v-icon
                           > </template
-                        >Sale Type.
+                        >Applies to all Rochester Tailoring Company garments on
+                        this order.
                       </v-tooltip>
                     </div></v-list-item-content
                   >
@@ -308,18 +308,18 @@
                 <v-list-item>
                   <v-list-item-content class="font-weight-bold">
                     <div class="d-flex flex-row align-center">
-                      Origin Store<v-tooltip bottom max-width="200">
+                      Origin Location<v-tooltip bottom max-width="200">
                         <template v-slot:activator="{ on, attrs }">
                           <v-icon
-                            class="ml-2"
-                            size="15"
+                            class="ml-1"
+                            size="14"
                             color="grey lighten-1"
                             v-on="on"
                             v-bind="attrs"
                             >mdi-information-outline</v-icon
                           > </template
-                        >For internal reference only. This is the store location
-                        where the order was created.</v-tooltip
+                        >For internal reference only. This is the location where
+                        the order was created.</v-tooltip
                       >
                     </div></v-list-item-content
                   >
@@ -357,17 +357,16 @@
                       Ship To<v-tooltip bottom max-width="200">
                         <template v-slot:activator="{ on, attrs }">
                           <v-icon
-                            class="ml-2"
-                            size="15"
+                            class="ml-1"
+                            size="14"
                             color="grey lighten-1"
                             v-on="on"
                             v-bind="attrs"
                             >mdi-information-outline</v-icon
                           > </template
-                        >This is the store location that the garment will be
-                        shipped to. This information is sent to the
-                        manufacturer, and is included on each garment PDF in
-                        this order.
+                        >This is the location that the garment will be shipped
+                        to. This information is sent to the manufacturer, and is
+                        included on each garment PDF in this order.
                       </v-tooltip>
                     </div></v-list-item-content
                   >
@@ -394,20 +393,22 @@
                     </v-select>
                   </v-list-item-content>
                 </v-list-item>
-                <v-list-item>
+                <!-- RTC Sale Type -->
+                <v-list-item style="margin-top: 38px">
                   <v-list-item-content class="font-weight-bold">
                     <div class="d-flex flex-row align-center">
-                      Sale Type<v-tooltip bottom max-width="200">
+                      RTC Sale Type<v-tooltip bottom max-width="200">
                         <template v-slot:activator="{ on, attrs }">
                           <v-icon
-                            class="ml-2"
-                            size="15"
+                            class="ml-1"
+                            size="14"
                             color="grey lighten-1"
                             v-on="on"
                             v-bind="attrs"
                             >mdi-information-outline</v-icon
                           > </template
-                        >Sale Type.
+                        >Applies to all Rochester Tailoring Company garments on
+                        this order.
                       </v-tooltip>
                     </div></v-list-item-content
                   >

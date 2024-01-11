@@ -111,22 +111,22 @@
 
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
             <div>
-              <v-icon
+              <!-- <v-icon
                 v-if="item.phoneSecondary"
                 size="17"
                 class="mr-1"
                 color="grey "
                 >mdi-numeric-1-box</v-icon
-              >
+              > -->
               <span>{{ item.phonePrimary }}</span>
               <span v-if="item.phonePrimaryType" class="phone-type"
                 >({{ item.phonePrimaryType }})</span
               >
             </div>
             <div v-if="item.phoneSecondary">
-              <v-icon size="17" class="mr-1" color="grey "
+              <!-- <v-icon size="17" class="mr-1" color="grey "
                 >mdi-numeric-2-box</v-icon
-              >
+              > -->
               <span>{{ item.phoneSecondary }}</span>
               <span v-if="item.phoneSecondaryType" class="phone-type"
                 >({{ item.phoneSecondaryType }})</span

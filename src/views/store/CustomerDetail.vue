@@ -12,21 +12,29 @@
             >
           </div>
           <v-row>
-            <v-col class="col-md-4 pr-4">
-              <!-- style="border-right: 1px solid rgba(0, 0, 0, 0.1)" -->
+            <v-col
+              class="col-md-4"
+              :class="
+                $vuetify.breakpoint.lgAndUp
+                  ? 'pr-4'
+                  : $vuetify.breakpoint.mdOnly
+                  ? 'pr-0'
+                  : ''
+              "
+            >
               <v-card flat class="panel-shadow">
-                <div>
-                  <v-btn
-                    depressed
-                    icon
-                    small
-                    class="absolute"
-                    style="top: 12px; right: 8px"
-                    @click="$refs.DialogCustomerInfo.open(customer)"
-                  >
-                    <v-icon size="16" color="grey lighten-1">mdi-pencil</v-icon>
-                  </v-btn>
-                </div>
+                <!-- Edit Button -->
+                <v-btn
+                  depressed
+                  icon
+                  small
+                  class="absolute"
+                  style="top: 12px; right: 8px"
+                  @click="$refs.DialogCustomerInfo.open(customer)"
+                >
+                  <v-icon size="16" color="grey lighten-1">mdi-pencil</v-icon>
+                </v-btn>
+                <!-- Avatar -->
                 <div class="pt-6 px-6 text-center">
                   <v-avatar
                     size="76"
