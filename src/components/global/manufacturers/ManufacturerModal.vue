@@ -14,7 +14,8 @@
                 outlined
                 hide-details
                 class="mt-2"
-                persistent-hint="Name as it is displayed in MTMPRO"
+                persistent-hint
+                hint="Name as it is displayed in MTMPRO"
               ></v-text-field
             ></v-col>
             <v-col
@@ -59,7 +60,7 @@
           </v-row>
           <v-tabs>
             <v-tab href="#orders">Orders</v-tab>
-            <v-tab>Shipping Address</v-tab>
+            <v-tab href="#shipping">Shipping Address</v-tab>
             <v-tab href="#portal">Portal</v-tab>
             <v-tab href="#marketing">Marketing</v-tab>
             <v-tab-item value="orders" :transition="false">
@@ -142,6 +143,14 @@
                 style="max-width: 300px"
               ></v-autocomplete>
             </v-tab-item>
+            <v-tab-item value="shipping" :transition="false">
+              <v-textarea
+                v-model="form.shippingAddress"
+                outlined
+                placeholder="Shipping address"
+                hide-details
+              />
+            </v-tab-item>
           </v-tabs>
         </v-form>
         <v-card-actions>
@@ -168,6 +177,7 @@ const defaultForm = Object.freeze({
   image: null,
   isSearchable: true,
   isGlobal: true,
+  shippingAddress: "",
   storeId: [],
   isUserOption: 1,
   portalId: null,
@@ -350,6 +360,7 @@ export default {
           }
           formData["isUserOption"] = this.form.isUserOption;
           formData["isSearchable"] = this.form.isSearchable;
+          formData["shippingAddress"] = this.form.shippingAddress;
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();

@@ -458,23 +458,28 @@
                         choose from, and can order the fabric for you.
                       </div>
                     </div> -->
-                    <v-slide-y-reverse-transition>
-                      <div v-if="hasCMTFabrics" class="mt-6 mb-8">
-                        Where should fabrics for {{ manufacturerName }} be
-                        shipped? This is typically the manufacturer address.
-                        <!-- replace with ManageManufacturerFabrics.vue line 134 -->
-                        <div class="mt-3" style="max-width: 400px">
-                          <v-form ref="form" autocomplete="off" lazy-validation>
-                            <v-textarea
-                              outlined
-                              placeholder="Shipping address"
-                              hide-details
-                          /></v-form>
-                        </div>
-                      </div>
-                    </v-slide-y-reverse-transition>
                   </div>
                 </div>
+                <v-slide-y-reverse-transition>
+                  <div
+                    v-if="hasCMTFabrics && isPOEnabled"
+                    class="mt-6 mb-8 ml-12"
+                  >
+                    Where should fabrics for {{ manufacturerName }} be shipped?
+                    This is typically the manufacturer address.
+                    <!-- replace with ManageManufacturerFabrics.vue line 134 -->
+                    <div class="mt-3" style="max-width: 400px">
+                      <v-form ref="form" autocomplete="off" lazy-validation>
+                        <v-textarea
+                          v-model="shippingAddress"
+                          outlined
+                          placeholder="Shipping address"
+                          hide-details
+                        />
+                      </v-form>
+                    </div>
+                  </div>
+                </v-slide-y-reverse-transition>
               </v-card-text>
             </v-stepper-content>
           </v-stepper-items>
@@ -522,6 +527,7 @@
         </div>
         <div v-else-if="formStep === 3">
           <v-btn
+            :disabled="!hasFabricOptionAvailable"
             elevation="0"
             color="primary"
             @click="formStep = 4"
@@ -581,6 +587,7 @@ export default {
       automaticNumbering: true,
       customName: "",
       prefix: "",
+      shippingAddress: "",
     };
   },
   mounted() {
@@ -588,7 +595,7 @@ export default {
     this.loading = false;
   },
   computed: {
-    ...mapGetters(["storeId", "isMfrLimited"]),
+    ...mapGetters(["storeId", "isMfrLimited", "isPOEnabled"]),
     //manufacturer list array
     sortedArray() {
       function compare(a, b) {
@@ -711,6 +718,13 @@ export default {
           gta[34], // Accessory
         ],
       ];
+    },
+    hasFabricOptionAvailable() {
+      return (
+        this.hasManufacturerFabrics ||
+        this.hasManufacturerOrderedFabrics ||
+        this.hasCMTFabrics
+      );
     },
   },
   methods: {
@@ -851,6 +865,7 @@ export default {
         const manufacturer = this.manufacturers.filter((el) => el.id === value);
         this.manufacturerName = manufacturer[0].name;
         this.isVerified = manufacturer[0].hasManagedForms;
+        this.shippingAddress = manufacturer[0].shippingAddress;
         this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
           this.manufacturerName
         );
