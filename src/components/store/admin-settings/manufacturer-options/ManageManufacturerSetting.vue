@@ -1,11 +1,15 @@
 <template>
   <v-card flat>
-    <v-card-text class="pt-4 pb-0"
-      ><router-link to="/settings?tab=manufacturers" class="back-link"
-        ><v-icon>mdi-chevron-left</v-icon
-        ><span>Manufacturers</span></router-link
-      ></v-card-text
-    >
+    <v-card-text class="pt-4 pb-0">
+      <router-link
+        to="/settings?tab=manufacturers"
+        @click.native="$emit('back')"
+        class="back-link"
+      >
+        <v-icon>mdi-chevron-left</v-icon>
+        <span>Manufacturers</span>
+      </router-link>
+    </v-card-text>
     <v-card-title class="headline pb-8">{{ manu.name }}</v-card-title>
 
     <v-tabs ref="tabs2" v-model="tab2">

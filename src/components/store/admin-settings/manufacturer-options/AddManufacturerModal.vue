@@ -402,15 +402,88 @@
                         Which fabric suppliers does {{ manufacturerName }} order
                         for you?
                         <!-- replace with ManageManufacturerFabrics.vue line 134 -->
+                        <v-list
+                          v-if="manuFabrics.length"
+                          class="pt-4 pb-2"
+                          max-width="250"
+                          dense
+                        >
+                          <v-list-item
+                            v-for="(fab, i) in manuFabrics"
+                            :key="fab.id"
+                            class="pl-0"
+                          >
+                            <v-list-item-content class="d-flex flex-row py-0">
+                              <div style="max-width: fit-content">
+                                {{ fab.name }}
+                              </div>
+                              <div
+                                class="ml-auto"
+                                style="max-width: fit-content"
+                              >
+                                <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
+                                  <v-icon size="15">mdi-pencil-outline</v-icon>
+                                </v-btn> -->
+                                <v-btn
+                                  icon
+                                  color="error"
+                                  @click="removeFabricSource(i)"
+                                >
+                                  <v-icon size="15">
+                                    mdi-trash-can-outline
+                                  </v-icon>
+                                </v-btn>
+                              </div>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </v-list>
                         <div class="mt-3" style="max-width: 220px">
-                          <v-form ref="form" autocomplete="off" lazy-validation>
-                            <v-text-field
-                              outlined
+                          <v-form
+                            ref="form"
+                            autocomplete="off"
+                            v-model="valid"
+                            lazy-validation
+                          >
+                            <v-autocomplete
+                              :items="sortedFabrics"
+                              item-text="name"
+                              item-value="id"
                               placeholder="Add Fabric Supplier"
+                              v-model="fabricSourceId"
+                              outlined
+                              @keydown.enter.prevent="handleEnter"
+                              @change="selectFabricSource"
+                              :search-input.sync="searchInput1"
                               prepend-inner-icon="mdi-plus"
-                              hide-details
-                            ></v-text-field
-                          ></v-form>
+                              :hide-no-data="!searchInput1"
+                              tabindex="1"
+                              append-icon=""
+                              ref="fabricSourceInput"
+                              :rules="[
+                                () =>
+                                  !fabricSourceAlreadyExisting ||
+                                  'This fabric supplier has already been added',
+                              ]"
+                            >
+                              <template v-slot:no-data>
+                                <v-list dense class="py-0">
+                                  <v-list-item>
+                                    <v-list-item-content>
+                                      <v-list-item-title
+                                        style="
+                                          display: flex;
+                                          align-items: center;
+                                          gap: 16px;
+                                        "
+                                      >
+                                        <div>Fabric supplier not found.</div>
+                                      </v-list-item-title>
+                                    </v-list-item-content>
+                                  </v-list-item>
+                                </v-list>
+                              </template>
+                            </v-autocomplete>
+                          </v-form>
                         </div>
                       </div>
                     </v-slide-y-reverse-transition>
@@ -458,24 +531,171 @@
                         choose from, and can order the fabric for you.
                       </div>
                     </div> -->
-                    <v-slide-y-reverse-transition>
-                      <div v-if="hasCMTFabrics" class="mt-6 mb-8">
-                        Where should fabrics for {{ manufacturerName }} be
-                        shipped? This is typically the manufacturer address.
-                        <!-- replace with ManageManufacturerFabrics.vue line 134 -->
-                        <div class="mt-3" style="max-width: 400px">
-                          <v-form ref="form" autocomplete="off" lazy-validation>
-                            <v-textarea
-                              outlined
-                              placeholder="Shipping address"
-                              hide-details
-                          /></v-form>
-                        </div>
-                      </div>
-                    </v-slide-y-reverse-transition>
                   </div>
                 </div>
+                <v-slide-y-reverse-transition>
+                  <div
+                    v-if="hasCMTFabrics && isPOEnabled"
+                    class="mt-6 mb-8 ml-12"
+                  >
+                    Where should fabrics for {{ manufacturerName }} be shipped?
+                    This is typically the manufacturer address.
+                    <!-- replace with ManageManufacturerFabrics.vue line 134 -->
+                    <div class="mt-3" style="max-width: 400px">
+                      <v-form ref="form" autocomplete="off" lazy-validation>
+                        <v-textarea
+                          v-model="shippingAddress"
+                          outlined
+                          placeholder="Shipping address"
+                          hide-details
+                        />
+                      </v-form>
+                    </div>
+                  </div>
+                </v-slide-y-reverse-transition>
               </v-card-text>
+            </v-stepper-content>
+            <v-stepper-content step="4" v-if="manufacturer">
+              <v-row>
+                <v-col class="col-md-12">
+                  <v-card flat v-if="isConnectedToPortal" class="mt-2 mx-6">
+                    <v-card-text
+                      class="pl-5 notice-info notice-info-text d-flex flex-row"
+                    >
+                      <div>
+                        <v-icon size="42" class="mt-1 mr-4">
+                          mdi-lan-pending
+                        </v-icon>
+                      </div>
+                      <div>
+                        <div class="font-weight-bold">
+                          Direct Manufacturer Integration
+                        </div>
+                        <div>
+                          All garments for {{ manufacturerName }} will be sent
+                          directly to the manufacturer when they are submitted
+                          through MTMPRO. Sending orders by email is not
+                          preferred by {{ manufacturerName }}. Email recipients
+                          within your company may still be added for receipt of
+                          submission.
+                        </div>
+                      </div></v-card-text
+                    >
+                  </v-card>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col class="col-md-5">
+                  <v-card-title class="pt-6 pb-2">
+                    Email Recipients
+                  </v-card-title>
+                  <v-card-text class="pt-0 pb-10">
+                    Enter the email address(es) of all recipients who will
+                    receive orders for {{ manufacturerName }} sent through
+                    MTMPRO.
+                  </v-card-text>
+                </v-col>
+                <v-col class="col-md-7">
+                  <v-card-text class="pt-8 pb-10" style="margin-top: 2px">
+                    <form autocomplete="off">
+                      <v-text-field
+                        outlined
+                        :disabled="manufacturer.isSetByGlobalAdmin"
+                        :readonly="manufacturer.isSetByGlobalAdmin"
+                        v-model="manufacturer.fixedMail"
+                        placeholder="Recipient Email"
+                        v-on:keydown.enter.prevent
+                        :rules="[rules.email]"
+                        style="width: 250px"
+                      >
+                        <template v-slot:append>
+                          <v-tooltip bottom max-width="200">
+                            <template
+                              v-slot:activator="{ on }"
+                              v-if="manufacturer.isSetByGlobalAdmin"
+                            >
+                              <v-icon
+                                v-on="on"
+                                size="18"
+                                color="grey"
+                                style="margin-top: 1px; cursor: pointer"
+                              >
+                                mdi-info-circle-outline
+                              </v-icon>
+                            </template>
+                            <span>
+                              This is the default email address for
+                              {{ manufacturerName }}
+                              and cannot be changed
+                            </span>
+                          </v-tooltip>
+                        </template>
+                      </v-text-field>
+                      <div
+                        v-for="(email, indexE) in manufacturer.emails"
+                        :key="email + indexE"
+                        class="d-flex align-start"
+                      >
+                        <v-text-field
+                          :autofocus="
+                            indexE === manufacturer.emails.length - 1 &&
+                            addNewEmail
+                          "
+                          outlined
+                          v-on:keydown.enter.prevent
+                          v-model="email.email"
+                          class="mt-n1 primary--text"
+                          placeholder="Recipient Email"
+                          :rules="[rules.email]"
+                          style="max-width: 250px"
+                        >
+                        </v-text-field
+                        ><v-btn
+                          class="mt-1 ml-2"
+                          icon
+                          small
+                          color="error"
+                          @click="deleteEmailField(indexE)"
+                        >
+                          <v-icon size="15">mdi-trash-can-outline</v-icon>
+                        </v-btn>
+                      </div>
+                    </form>
+                    <v-btn elevation="1" @click="addEmailField()" class="mt-n2">
+                      <v-icon size="18" left class="mr-2"
+                        >mdi-account-plus-outline</v-icon
+                      >
+                      CC Additional Recipient
+                    </v-btn>
+                  </v-card-text>
+                </v-col>
+              </v-row>
+              <v-divider class="ml-6"></v-divider>
+              <v-row class="pt-5 pb-7">
+                <v-col class="col-md-5">
+                  <v-card-title class="pt-6 pb-2">Reply Email</v-card-title>
+                  <v-card-text class="pt-0 pb-10">
+                    Enter a reply-to email address on all outgoing emails. to.
+                    This email address will be the same for all orders sent
+                    through MTMPRO.
+                  </v-card-text>
+                </v-col>
+                <v-col class="col-md-7">
+                  <v-card-text class="pt-8 pb-10">
+                    <form autocomplete="v-input--selection-controls__inputoff">
+                      <v-text-field
+                        v-model="replyEmail"
+                        style="width: 250px !important"
+                        outlined
+                        name="name"
+                        placeholder="reply@mycompany.com"
+                        :rules="[rules.email]"
+                        v-on:keydown.enter.prevent
+                      ></v-text-field>
+                    </form>
+                  </v-card-text>
+                </v-col>
+              </v-row>
             </v-stepper-content>
           </v-stepper-items>
         </div>
@@ -522,6 +742,7 @@
         </div>
         <div v-else-if="formStep === 3">
           <v-btn
+            :disabled="!hasFabricOptionAvailable"
             elevation="0"
             color="primary"
             @click="formStep = 4"
@@ -532,7 +753,13 @@
           <v-btn text @click="formStep = 2">Go Back</v-btn>
         </div>
         <div v-else-if="formStep === 4">
-          <v-btn elevation="0" color="primary" class="mr-2">
+          <v-btn
+            :disabled="!canAddManufacturer"
+            elevation="0"
+            color="primary"
+            class="mr-2"
+            @click="handleAddManufacturer"
+          >
             Add Manufacturer
           </v-btn>
           <v-btn text @click="formStep = 3">Go Back</v-btn>
@@ -570,6 +797,7 @@ export default {
       loading: false,
       selected: true,
       searchInput: "",
+      searchInput1: "",
       isGlobalAdmin: false,
       isVerified: false,
       existingVerifiedManufacturer: [],
@@ -581,6 +809,14 @@ export default {
       automaticNumbering: true,
       customName: "",
       prefix: "",
+      shippingAddress: "",
+      replyEmail: "",
+      manufacturer: null,
+      addNewEmail: false,
+      valid: false,
+      fabricSourceId: null,
+      fabricSources: [],
+      manuFabrics: [],
     };
   },
   mounted() {
@@ -588,7 +824,7 @@ export default {
     this.loading = false;
   },
   computed: {
-    ...mapGetters(["storeId", "isMfrLimited"]),
+    ...mapGetters(["storeId", "isMfrLimited", "isPOEnabled"]),
     //manufacturer list array
     sortedArray() {
       function compare(a, b) {
@@ -712,8 +948,69 @@ export default {
         ],
       ];
     },
+    hasFabricOptionAvailable() {
+      return (
+        this.hasManufacturerFabrics ||
+        this.hasManufacturerOrderedFabrics ||
+        this.hasCMTFabrics
+      );
+    },
+    isConnectedToPortal() {
+      if (this.manufacturer && this.manufacturer.portal) {
+        return true;
+      }
+      return false;
+    },
+    canAddManufacturer() {
+      if (this.isConnectedToPortal) {
+        return true;
+      }
+      if (this.replyEmail && this.manufacturer && this.manufacturer.fixedMail) {
+        return true;
+      }
+      return false;
+    },
+    fabricSourceAlreadyExisting() {
+      return (
+        this.fabricSourceId &&
+        this.manuFabrics.some((el) => el.id == this.fabricSourceId)
+      );
+    },
+    sortedFabrics() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      let searchResult = [];
+      if (this.searchInput1) {
+        searchResult = this.fabricSources.filter((f) =>
+          f.name.toLowerCase().includes(this.searchInput1.toLowerCase())
+        );
+      }
+      return searchResult.slice(0, 4).sort(compare);
+    },
   },
   methods: {
+    handleEnter() {},
+    addEmailField() {
+      this.manufacturer.emails.push({ id: null, email: "" });
+      this.addNewEmail = true;
+    },
+    deleteEmailField(indexE) {
+      this.manufacturer.emails.splice(indexE, 1);
+    },
+    removeFabricSource(index) {
+      this.manuFabrics.splice(index, 1);
+    },
+    selectFabricSource(fabricSourceId) {
+      const fs = this.fabricSources.find((el) => el.id === fabricSourceId);
+      if (fs) {
+        this.fabricSourceId = null;
+        this.searchInput1 = "";
+        this.manuFabrics.push(fs);
+      }
+    },
     onManufacturerSelect() {
       // Clear garmentTypeId
       this.garmentTypeId = [];
@@ -738,19 +1035,26 @@ export default {
         .toLowerCase()
         .includes(this.searchInput.toLowerCase());
     },
-    handleKeyDown(event) {
-      // Prevent space as the first character
-      if (event.key === " " && !this.searchInput) {
-        event.preventDefault();
-      }
-    },
-    selectManufacturer(manufacturer) {
-      this.selectedManufacturer = manufacturer;
-      this.manufacturerId = manufacturer.id;
-      this.mfrSelected = true;
+    init() {
+      this.formStep = 1;
+      this.manufacturerId = null;
+      this.manufacturerName = "";
+      this.customName = "";
+      this.prefix = "";
+      this.searchInput = "";
+      this.searchInput1 = "";
+      this.hasManufacturerFabrics = false;
+      this.hasManufacturerOrderedFabrics = false;
+      this.hasCMTFabrics = false;
+      this.addNewEmail = false;
+      this.fabricSources = [];
+      this.manufacturers = [];
+      this.fabricSourceId = null;
+      this.manuFabrics = [];
     },
     open() {
       this.dialog = true;
+      this.init();
       this.existingforms.forEach((element) => {
         if (
           // element.manufacturer.hasManagedForms &&
@@ -759,6 +1063,8 @@ export default {
           this.existingVerifiedManufacturer.push(element.manufacturer.name);
         }
       });
+      this.getEmails();
+      this.fetchFabricSources();
     },
     resetManf() {
       this.manufacturerId = null;
@@ -766,9 +1072,10 @@ export default {
       this.isVerified = false;
     },
     reset() {
+      this.dialog = false;
+      this.manufacturer = null;
       this.manufacturers = [];
       this.garmentTypes = [];
-      this.dialog = false;
       this.manufacturerId = null;
       this.garmentTypeId = [];
       this.manufacturerName = null;
@@ -844,17 +1151,131 @@ export default {
         return false;
       }
     },
+    async getEmails() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/email/${vm.storeId}`);
+        if (resp.data[0] && resp.data[0].email) {
+          vm.replyEmail = resp.data[0].email;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getAllEmails(param) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/manufacturers/email/${vm.storeId}/${param}`
+        );
+        return resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturerInfo(manufacturer) {
+      // get all manufacturers
+      const vm = this;
+      const manu = { ...manufacturer };
+      try {
+        const emails = await vm.getAllEmails(manu.id);
+        manu.emails = [];
+        manu.carbonType = `cc`;
+        for (const [i, v] of emails.entries()) {
+          if (i === 0) {
+            manu["fixedMail"] = v.email;
+            manu["fixedMailId"] = v.id;
+            manu["isSetByGlobalAdmin"] = v.isPrimary;
+            manu["carbonType"] = v.carbonType;
+          } else {
+            manu.emails.push({ email: v.email, id: v.id });
+          }
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      return manu;
+    },
+    async handleAddManufacturer() {
+      const vm = this;
+      const emails = [...vm.manufacturer.emails.map((el) => el.email)];
+      if (!vm.manufacturer.isSetByGlobalAdmin) {
+        emails.unshift(vm.manufacturer.fixedMail);
+      }
+      const payload = {
+        manufacturerId: vm.manufacturerId,
+        customName: vm.customName,
+        automaticNumbering: vm.automaticNumbering,
+        prefix: vm.prefix,
+        formIds: vm.garmentTypeId,
+        hasManufacturerFabrics: vm.hasManufacturerFabrics,
+        hasManufacturerOrderedFabrics: vm.hasManufacturerOrderedFabrics,
+        hasCMTFabrics: vm.hasCMTFabrics,
+        emails: emails,
+        replyEmail: vm.replyEmail,
+        shippingAddress: vm.shippingAddress,
+        fabricSourceIds: vm.manuFabrics.map((el) => el.id),
+        hasManagedForms: vm.isVerified,
+      };
+      try {
+        await vm.$http.post(`/stores/add-form/${vm.storeId}`, payload);
+        vm.reset();
+        vm.$emit("added", payload.manufacturerId);
+      } catch (error) {
+        const obj = {
+          message: `${error}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchFabricSources() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/fabric-sources/store/${vm.storeId}`);
+        resp.data.sort((fs1, fs2) => {
+          if (fs1.name < fs2.name) {
+            return -1;
+          } else if (fs1.name > fs2.name) {
+            return 1;
+          }
+          return 0;
+        });
+        vm.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
   watch: {
-    manufacturerId(value) {
+    async manufacturerId(value) {
       if (value) {
         const manufacturer = this.manufacturers.filter((el) => el.id === value);
+        this.manufacturer = await this.getManufacturerInfo(manufacturer[0]);
         this.manufacturerName = manufacturer[0].name;
         this.isVerified = manufacturer[0].hasManagedForms;
+        this.shippingAddress = manufacturer[0].shippingAddress;
         this.manfAlreadyExist = this.existingVerifiedManufacturer.includes(
           this.manufacturerName
         );
       } else {
+        this.manufacturer = null;
         this.manufacturerName = null;
         this.isVerified = false;
       }
