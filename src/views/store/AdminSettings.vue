@@ -53,6 +53,7 @@
             <!-- Order Management -->
             <ManageManufacturerSetting
               ref="storeManufacturers"
+              @back="curManu = null"
               v-if="curManu"
               :manu="curManu"
             ></ManageManufacturerSetting>
@@ -136,6 +137,21 @@
         </div>
       </v-card-text>
     </v-card>
+    <v-dialog v-model="dialog" max-width="290">
+      <v-card>
+        <v-card-title>Manufacturer Added</v-card-title>
+        <v-card-text>
+          The manufacturer has been added to your account. Please review all
+          settings carefully to ensure accuracy.
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="primary" class="px-12" @click="dialog = false">
+            Ok
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -182,6 +198,7 @@ export default {
   data() {
     return {
       loading: false,
+      dialog: false,
       curManu: null,
       curSupplier: null,
       missingFabricPosInfo: false,
@@ -330,6 +347,9 @@ export default {
     },
     showManuDetailSetting(manu) {
       this.curManu = manu;
+      if (manu.created) {
+        this.dialog = true;
+      }
     },
     showSupplierSetting(supplier) {
       this.curSupplier = supplier;

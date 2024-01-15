@@ -402,15 +402,88 @@
                         Which fabric suppliers does {{ manufacturerName }} order
                         for you?
                         <!-- replace with ManageManufacturerFabrics.vue line 134 -->
+                        <v-list
+                          v-if="manuFabrics.length"
+                          class="pt-4 pb-2"
+                          max-width="250"
+                          dense
+                        >
+                          <v-list-item
+                            v-for="(fab, i) in manuFabrics"
+                            :key="fab.id"
+                            class="pl-0"
+                          >
+                            <v-list-item-content class="d-flex flex-row py-0">
+                              <div style="max-width: fit-content">
+                                {{ fab.name }}
+                              </div>
+                              <div
+                                class="ml-auto"
+                                style="max-width: fit-content"
+                              >
+                                <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
+                                  <v-icon size="15">mdi-pencil-outline</v-icon>
+                                </v-btn> -->
+                                <v-btn
+                                  icon
+                                  color="error"
+                                  @click="removeFabricSource(i)"
+                                >
+                                  <v-icon size="15">
+                                    mdi-trash-can-outline
+                                  </v-icon>
+                                </v-btn>
+                              </div>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </v-list>
                         <div class="mt-3" style="max-width: 220px">
-                          <v-form ref="form" autocomplete="off" lazy-validation>
-                            <v-text-field
-                              outlined
+                          <v-form
+                            ref="form"
+                            autocomplete="off"
+                            v-model="valid"
+                            lazy-validation
+                          >
+                            <v-autocomplete
+                              :items="sortedFabrics"
+                              item-text="name"
+                              item-value="id"
                               placeholder="Add Fabric Supplier"
+                              v-model="fabricSourceId"
+                              outlined
+                              @keydown.enter.prevent="handleEnter"
+                              @change="selectFabricSource"
+                              :search-input.sync="searchInput1"
                               prepend-inner-icon="mdi-plus"
-                              hide-details
-                            ></v-text-field
-                          ></v-form>
+                              :hide-no-data="!searchInput1"
+                              tabindex="1"
+                              append-icon=""
+                              ref="fabricSourceInput"
+                              :rules="[
+                                () =>
+                                  !fabricSourceAlreadyExisting ||
+                                  'This fabric supplier has already been added',
+                              ]"
+                            >
+                              <template v-slot:no-data>
+                                <v-list dense class="py-0">
+                                  <v-list-item>
+                                    <v-list-item-content>
+                                      <v-list-item-title
+                                        style="
+                                          display: flex;
+                                          align-items: center;
+                                          gap: 16px;
+                                        "
+                                      >
+                                        <div>Fabric supplier not found.</div>
+                                      </v-list-item-title>
+                                    </v-list-item-content>
+                                  </v-list-item>
+                                </v-list>
+                              </template>
+                            </v-autocomplete>
+                          </v-form>
                         </div>
                       </div>
                     </v-slide-y-reverse-transition>
@@ -724,6 +797,7 @@ export default {
       loading: false,
       selected: true,
       searchInput: "",
+      searchInput1: "",
       isGlobalAdmin: false,
       isVerified: false,
       existingVerifiedManufacturer: [],
@@ -739,6 +813,10 @@ export default {
       replyEmail: "",
       manufacturer: null,
       addNewEmail: false,
+      valid: false,
+      fabricSourceId: null,
+      fabricSources: [],
+      manuFabrics: [],
     };
   },
   mounted() {
@@ -887,19 +965,51 @@ export default {
       if (this.isConnectedToPortal) {
         return true;
       }
-      if (this.replyEmail && this.manufacturer.fixedMail) {
+      if (this.replyEmail && this.manufacturer && this.manufacturer.fixedMail) {
         return true;
       }
       return false;
     },
+    fabricSourceAlreadyExisting() {
+      return (
+        this.fabricSourceId &&
+        this.manuFabrics.some((el) => el.id == this.fabricSourceId)
+      );
+    },
+    sortedFabrics() {
+      function compare(a, b) {
+        if (a.name < b.name) return -1;
+        if (a.name > b.name) return 1;
+        return 0;
+      }
+      let searchResult = [];
+      if (this.searchInput1) {
+        searchResult = this.fabricSources.filter((f) =>
+          f.name.toLowerCase().includes(this.searchInput1.toLowerCase())
+        );
+      }
+      return searchResult.slice(0, 4).sort(compare);
+    },
   },
   methods: {
+    handleEnter() {},
     addEmailField() {
       this.manufacturer.emails.push({ id: null, email: "" });
       this.addNewEmail = true;
     },
     deleteEmailField(indexE) {
       this.manufacturer.emails.splice(indexE, 1);
+    },
+    removeFabricSource(index) {
+      this.manuFabrics.splice(index, 1);
+    },
+    selectFabricSource(fabricSourceId) {
+      const fs = this.fabricSources.find((el) => el.id === fabricSourceId);
+      if (fs) {
+        this.fabricSourceId = null;
+        this.searchInput1 = "";
+        this.manuFabrics.push(fs);
+      }
     },
     onManufacturerSelect() {
       // Clear garmentTypeId
@@ -931,10 +1041,16 @@ export default {
       this.manufacturerName = "";
       this.customName = "";
       this.prefix = "";
+      this.searchInput = "";
+      this.searchInput1 = "";
       this.hasManufacturerFabrics = false;
       this.hasManufacturerOrderedFabrics = false;
       this.hasCMTFabrics = false;
       this.addNewEmail = false;
+      this.fabricSources = [];
+      this.manufacturers = [];
+      this.fabricSourceId = null;
+      this.manuFabrics = [];
     },
     open() {
       this.dialog = true;
@@ -948,6 +1064,7 @@ export default {
         }
       });
       this.getEmails();
+      this.fetchFabricSources();
     },
     resetManf() {
       this.manufacturerId = null;
@@ -955,9 +1072,10 @@ export default {
       this.isVerified = false;
     },
     reset() {
+      this.dialog = false;
+      this.manufacturer = null;
       this.manufacturers = [];
       this.garmentTypes = [];
-      this.dialog = false;
       this.manufacturerId = null;
       this.garmentTypeId = [];
       this.manufacturerName = null;
@@ -1092,18 +1210,53 @@ export default {
     },
     async handleAddManufacturer() {
       const vm = this;
+      const emails = [...vm.manufacturer.emails.map((el) => el.email)];
+      if (!vm.manufacturer.isSetByGlobalAdmin) {
+        emails.unshift(vm.manufacturer.fixedMail);
+      }
       const payload = {
-        manufacturerId: vm.manufacturerID,
-        customerName: vm.customName,
+        manufacturerId: vm.manufacturerId,
+        customName: vm.customName,
         automaticNumbering: vm.automaticNumbering,
         prefix: vm.prefix,
+        formIds: vm.garmentTypeId,
+        hasManufacturerFabrics: vm.hasManufacturerFabrics,
+        hasManufacturerOrderedFabrics: vm.hasManufacturerOrderedFabrics,
+        hasCMTFabrics: vm.hasCMTFabrics,
+        emails: emails,
+        replyEmail: vm.replyEmail,
+        shippingAddress: vm.shippingAddress,
+        fabricSourceIds: vm.manuFabrics.map((el) => el.id),
+        hasManagedForms: vm.isVerified,
       };
       try {
-        await vm.$http.get(`/manufacturers/email/${vm.storeId}`);
-        vm.close();
+        await vm.$http.post(`/stores/add-form/${vm.storeId}`, payload);
+        vm.reset();
+        vm.$emit("added", payload.manufacturerId);
       } catch (error) {
         const obj = {
           message: `${error}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchFabricSources() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/fabric-sources/store/${vm.storeId}`);
+        resp.data.sort((fs1, fs2) => {
+          if (fs1.name < fs2.name) {
+            return -1;
+          } else if (fs1.name > fs2.name) {
+            return 1;
+          }
+          return 0;
+        });
+        vm.fabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
           color: "error",
         };
         vm.$root.openSnackbar(obj);

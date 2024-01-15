@@ -92,6 +92,7 @@
     </v-card-text>
     <create-form-modal
       @newForm="addNewForm"
+      @added="handleUpdate"
       ref="createModal"
       :existingforms="forms"
     ></create-form-modal>
@@ -271,7 +272,7 @@ export default {
       }
       return [];
     },
-    async manageManu(item) {
+    async manageManu(item, created = false) {
       let {
         prefix,
         isAutomatic,
@@ -301,6 +302,7 @@ export default {
       item.fabricFieldOption = fabricFieldOption;
       item.manufacturerFabrics = manufacturerFabrics;
       item.portal = item.portal;
+      item.created = created;
       this.$emit("manage-manu", item);
     },
     update() {
@@ -357,6 +359,15 @@ export default {
       await this.fetchForms();
       await this.getManufacturers();
       this.$router.push("/settings?tab=manufacturers");
+    },
+    async handleUpdate(manuId) {
+      console.log(manuId);
+      await this.fetchForms();
+      await this.getManufacturers();
+      const manu = this.manufacturers.find((el) => el.id === manuId);
+      if (manu) {
+        this.manageManu(manu, true);
+      }
     },
   },
   computed: {

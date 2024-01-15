@@ -225,21 +225,31 @@ export default {
   },
   methods: {
     open(editingManu: any) {
-      this.editing = true;
       this.dialog = true;
-      if (this.emails && this.emails.length) {
-        this.fixedMail = this.emails[0].email;
-      }
-      this.form = editingManu;
-      if (this.selectedStores.length) {
-        let ids = [];
-        this.selectedStores.forEach((el: { store: { id: any } }) => {
-          ids.push(el.store.id);
+      if (editingManu) {
+        this.editing = true;
+        if (this.emails && this.emails.length) {
+          this.fixedMail = this.emails[0].email;
+        }
+        this.form = editingManu;
+        if (this.selectedStores.length) {
+          let ids = [];
+          this.selectedStores.forEach((el: { store: { id: any } }) => {
+            ids.push(el.store.id);
+          });
+          this.form.storeId = ids;
+        }
+        this.manufName = this.form.name;
+        this.getPortals();
+      } else {
+        this.savingManufacturer = false;
+        this.editing = false;
+        this.fixedMail = "";
+        this.emailArray = [];
+        this.$nextTick(() => {
+          this.form = Object.assign({}, defaultForm);
         });
-        this.form.storeId = ids;
       }
-      this.manufName = this.form.name;
-      this.getPortals();
     },
     async getPortals() {
       const vm = this;

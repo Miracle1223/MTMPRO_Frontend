@@ -211,7 +211,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/AddManufacturerModal";
+import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerAddOrderFormModal";
 import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
 import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
 export default {
