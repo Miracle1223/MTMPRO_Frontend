@@ -224,13 +224,13 @@ export default {
     }
   },
   methods: {
-    open(edittingManu: any) {
+    open(editingManu: any) {
       this.editing = true;
       this.dialog = true;
       if (this.emails && this.emails.length) {
         this.fixedMail = this.emails[0].email;
       }
-      this.form = edittingManu;
+      this.form = editingManu;
       if (this.selectedStores.length) {
         let ids = [];
         this.selectedStores.forEach((el: { store: { id: any } }) => {

@@ -149,6 +149,7 @@ export default {
       this.getData();
     },
     async editManu(manu) {
+      console.log(manu);
       const storeId = manu.store ? manu.store.id : null;
       this.editedIndex = this.manufacturers.indexOf(manu);
       const editingManu = Object.assign({}, manu);
@@ -169,10 +170,6 @@ export default {
       }
     },
     async getEmails(storeId, param) {
-      if (!storeId) {
-        this.emails = [];
-        return;
-      }
       try {
         const resp = await this.$http.get(
           `/manufacturers/email/${storeId}/${param}`
