@@ -23,23 +23,25 @@
       Your account is permitted {{ permittedUsers }}
       {{ permittedUsers === 1 ? "user" : "users" }}.
 
-      <span v-if="permittedUsers > 1"
-        >&nbsp;<router-link class="underline" to="account?tab=billing"
-          >Update your subscription</router-link
-        >&nbsp;to change the number of permitted users.
-        <span v-if="remainUsers >= 1">
-          &nbsp;Click 'Invite User' below to invite a team member to join your
-          account.</span
-        ></span
+      <router-link to="account?tab=billing" class="underline"
+        >Update your subscription</router-link
+      >
+      <span v-if="permittedUsers === 1"
+        >&nbsp;to add more users to your account.</span
+      ><span v-else>&nbsp;to change the number of permitted users.</span>
+
+      <span v-if="remainUsers >= 1">
+        Click 'Invite User' below to invite a team member to join your
+        account.</span
       >
     </v-card-text>
     <v-card-text class="pt-3">
-      <div class="d-flex align-center mb-5">
+      <div class="d-flex align-center mb-6">
         <v-btn
           id="new-form"
           :block="$vuetify.breakpoint.xs"
           :disabled="!hasAvailableSeats"
-          elevation="1"
+          color="primary"
           @click="$refs.inviteUser.open()"
         >
           <v-icon left size="16" dark class="mr-2"
@@ -53,10 +55,13 @@
           remaining
         </div>
       </div>
-
+      <v-tabs v-model="tabIndex">
+        <v-tab :value="0">Active Users</v-tab>
+        <v-tab :value="1">Disabled Users</v-tab>
+      </v-tabs>
       <v-data-table
         :headers="headers"
-        :items="users"
+        :items="currentUsers"
         :items-per-page="-1"
         :sort-by="['type', 'name']"
         :sort-desc="[false, false]"
@@ -88,9 +93,25 @@
           <span v-else>Full</span>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-btn small elevation="1" @click="$refs.userModal.open(item)">
+          <v-btn
+            v-if="tabIndex === 0"
+            small
+            elevation="1"
+            :disabled="item.id === $auth.user.sub"
+            @click="$refs.userModal.open(item)"
+          >
             <v-icon left size="13">mdi-cog</v-icon>
             Manage
+          </v-btn>
+          <v-btn
+            v-else
+            small
+            elevation="1"
+            :disabled="!hasAvailableSeats"
+            @click="handleActivate(item)"
+          >
+            <v-icon left size="13">mdi-cog</v-icon>
+            Activate
           </v-btn>
         </template>
       </v-data-table>
@@ -147,9 +168,11 @@ export default {
         { value: "action", align: "right", sortable: false },
       ],
       users: [],
+      diabledUsers: [],
       invitations: [],
       access: null,
       curItem: null,
+      tabIndex: 0,
     };
   },
   mounted() {
@@ -167,6 +190,8 @@ export default {
           let obj = {};
           obj["name"] =
             el.user_metadata.firstName + " " + el.user_metadata.lastName;
+          obj["firstName"] = el.user_metadata.firstName;
+          obj["lastName"] = el.user_metadata.lastName;
           obj["email"] = el.email;
           obj["id"] = el.user_id;
           obj["avatar"] = el.picture;
@@ -201,6 +226,7 @@ export default {
         });
 
         vm.users = filteredData.filter((el) => !el.blocked);
+        vm.diabledUsers = filteredData.filter((el) => el.blocked);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -246,9 +272,34 @@ export default {
     updateData() {
       this.getStoreUsers();
     },
+    async handleActivate(user) {
+      const vm = this;
+      try {
+        await vm.$http.put(`/stores/users/activate/${user.id}`);
+        const obj = {
+          message: `The user has activated.`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        location.reload();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
   computed: {
     ...mapGetters(["storeId", "store"]),
+    currentUsers() {
+      if (this.tabIndex === 0) {
+        return this.users;
+      } else {
+        return this.diabledUsers;
+      }
+    },
     permittedUsers() {
       return this.store && this.store.permittedUsers;
     },

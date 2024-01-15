@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="isOpen" persistent max-width="600">
+  <v-dialog v-model="isOpen" persistent max-width="500">
     <v-card class="pa-2">
       <v-card-title>Invite User</v-card-title>
       <v-card-text>
@@ -10,6 +10,8 @@
                 label="First Name"
                 hide-details
                 v-model="userFirstName"
+                outlined
+                class="mb-4"
               ></v-text-field>
             </form>
           </v-col>
@@ -18,6 +20,8 @@
               label="Last Name"
               hide-details
               v-model="userLastName"
+              outlined
+              class="mb-4"
             ></v-text-field>
           </v-col>
           <v-col class="col-12 py-0">
@@ -26,6 +30,8 @@
               v-model="userEmail"
               class="mb-4"
               hide-details
+              outlined
+              prepend-inner-icon="mdi-email"
             ></v-text-field>
           </v-col>
           <v-col v-if="isMultiStoreEnabled" class="col-12 py-0 mb-4">
@@ -35,9 +41,10 @@
               item-text="location"
               item-value="id"
               v-model="locationId"
-              dense
               hide-details
               persistent-hint
+              outlined
+              :menu-props="{ offsetY: true }"
             ></v-select>
           </v-col>
           <v-col class="col-12">

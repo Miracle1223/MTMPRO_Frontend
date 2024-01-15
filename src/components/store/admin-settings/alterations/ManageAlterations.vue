@@ -40,33 +40,31 @@
 
       <v-card flat :disabled="!isAltsEnabled">
         <v-card-text class="pt-2">
-          <v-card outlined class="pa-5" width="600">
-            <v-data-table
-              :headers="headers"
-              hide-default-header
-              :items="garmentTypes ? garmentTypes : []"
-              :items-per-page="-1"
-              sort-by="name"
-              :loading="garmentTypes === null"
-              no-data-text="Add an Order Form to view garment types here."
-              :mobile-breakpoint="200"
-              hide-default-footer
-            >
-              <template v-slot:[`item.action`]="{ item }">
-                <v-btn
-                  small
-                  elevation="1"
-                  id="manage-manufacturer-displayName"
-                  @click="editAlteration(item)"
-                  class="float-right"
-                >
-                  <v-icon size="14" left>mdi-tools</v-icon>
-                  <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
-                  Customize
-                </v-btn>
-              </template>
-            </v-data-table>
-          </v-card>
+          <v-data-table
+            :headers="headers"
+            hide-default-header
+            :items="garmentTypes ? garmentTypes : []"
+            :items-per-page="-1"
+            sort-by="name"
+            :loading="garmentTypes === null"
+            no-data-text="Add an Order Form to view garment types here."
+            :mobile-breakpoint="200"
+            hide-default-footer
+          >
+            <template v-slot:[`item.action`]="{ item }">
+              <v-btn
+                small
+                elevation="1"
+                id="manage-manufacturer-displayName"
+                @click="editAlteration(item)"
+                class="float-right"
+              >
+                <v-icon size="14" left>mdi-tools</v-icon>
+                <!-- <v-icon size="23" v-else>mdi-file-multiple</v-icon> -->
+                Customize
+              </v-btn>
+            </template>
+          </v-data-table>
         </v-card-text>
       </v-card>
     </v-card>

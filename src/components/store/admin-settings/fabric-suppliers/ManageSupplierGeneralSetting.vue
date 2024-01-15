@@ -3,11 +3,21 @@
     <v-card flat>
       <v-card-title class="headline pb-2">CMT Fabric Suppliers</v-card-title>
       <v-card-text>
-        Add your preferred mills or distributors to be selected when creating
-        new garments. Fabrics can be ordered using
-        <router-link to="?tab=fabric_pos" class="underline"
-          >Purchase Orders</router-link
-        >.
+        <p>
+          Add your preferred fabric suppliers to be selected when creating new
+          CMT garments. Fabrics can be ordered using
+          <router-link to="?tab=fabric_pos" class="underline"
+            >Purchase Orders</router-link
+          >. Use this setting if you order fabrics directly from your own fabric
+          suppliers.
+        </p>
+        <p>
+          If your manufacturer orders fabrics for you, you can set up which
+          fabrics they can order in the
+          <router-link to="?tab=manufacturers" class="underline"
+            >Manufacturer Settings</router-link
+          >.
+        </p>
       </v-card-text>
       <v-card-text class="pt-3">
         <v-btn
@@ -15,8 +25,9 @@
           @click="$refs.chooseModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-2' : ''"
-          elevation="1"
-          class="mb-5"
+          color="primary"
+          dark
+          class="mb-6"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Supplier
         </v-btn>
@@ -63,18 +74,7 @@
             <!-- {{ getUnitString(item) }} -->
           </template>
           <template v-slot:[`item.status`]="{ item }">
-            <div class="d-flex align-center">
-              <div v-if="item.status">
-                <v-icon color="success lighten-1" size="8" class="mr-2"
-                  >mdi-circle</v-icon
-                >Active
-              </div>
-              <div v-else>
-                <v-icon color="grey lighten-2" size="8" class="mr-2"
-                  >mdi-circle</v-icon
-                >Inactive
-              </div>
-            </div>
+            <active-chip :active="item.status"></active-chip>
           </template>
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
@@ -118,11 +118,13 @@
 import { mapActions, mapGetters } from "vuex";
 import SelectFabricSourceModal from "@/components/store/admin-settings/fabric-suppliers/SelectFabricSourceModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+import ActiveChip from "@/components/ActiveChip.vue";
 
 export default {
   components: {
     SelectFabricSourceModal,
     DialogDeleteItem,
+    ActiveChip,
   },
   async created() {
     await this.fetchSelectedFabricSourcesForUnit();
@@ -225,6 +227,7 @@ export default {
     > td:last-child {
     display: none;
   }
+
   .v-data-table::v-deep
     > .v-data-table__wrapper
     .v-data-table__mobile-row:last-child {

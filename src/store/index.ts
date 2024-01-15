@@ -32,6 +32,7 @@ export default new Vuex.Store({
     isReloadRequired: localStorage.getItem("isReloadRequired") === "true",
     pinNavDrawer: false,
     isOpenMeasurement: false,
+    isOpenModalInSettings: false,
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -145,6 +146,9 @@ export default new Vuex.Store({
     },
     setOpenMeasurement(state, isOpenMeasurement) {
       state.isOpenMeasurement = isOpenMeasurement;
+    },
+    setOpenModalInSettings(state, isOpenModalInSettings) {
+      state.isOpenModalInSettings = isOpenModalInSettings;
     },
   },
   actions: {
@@ -385,6 +389,9 @@ export default new Vuex.Store({
         return error;
       }
     },
+    setOpenModalInSettings(context, isOpenModalInSettings) {
+      context.commit("setOpenModalInSettings", isOpenModalInSettings);
+    },
   },
   getters: {
     isLoading: (state) => state.loading,
@@ -437,6 +444,8 @@ export default new Vuex.Store({
     isMeasurementBoundary: (state) =>
       state.store && state.store.isMeasurementBoundary,
     hasAllStatuses: (state) => state.store && state.store.hasAllStatuses,
+
+    isOpenModalInSettings: (state) => state.isOpenModalInSettings,
   },
   modules: {
     customer,

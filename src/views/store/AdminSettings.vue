@@ -1,224 +1,163 @@
 <template>
   <v-container>
     <!-- <v-container class="with-help-bar"> -->
-    <v-card flat class="pt-2">
+    <v-card flat class="mt-2">
       <v-card-text
-        class="py-0"
+        class="py-0 d-flex"
+        style="column-gap: 42px"
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
       >
-        <v-tabs
-          v-model="tab"
-          ref="tabs"
-          :vertical="$vuetify.breakpoint.smAndUp"
-          :class="$vuetify.breakpoint.mdAndUp ? 'gap' : ''"
-          color="#444"
-          :slider-size="$vuetify.breakpoint.mdAndUp ? 3 : 2"
-        >
-          <template v-if="$vuetify.breakpoint.smAndUp">
-            <v-card
-              flat
-              :class="$vuetify.breakpoint.smOnly ? 'mr-0' : 'mr-6'"
-              class="mb-10"
+        <template v-if="$vuetify.breakpoint.smAndUp">
+          <v-card outlined class="mb-10 pb-6" style="height: fit-content">
+            <v-list dense class="padded py-0 menu-type">
+              <v-list-item-group v-model="selectedItem">
+                <div v-for="menuItem in menuItems" :key="menuItem.name">
+                  <template v-if="menuItem.separator">
+                    <v-card-text
+                      class="pb-2 pt-6 px-4 font-weight-bold black--text"
+                      >{{ menuItem.name }}</v-card-text
+                    >
+                  </template>
+                  <template v-else>
+                    <v-list-item
+                      v-if="
+                        !(
+                          menuItem.title === 'Boundaries' &&
+                          !isMeasurementBoundary
+                        ) ||
+                        !(
+                          menuItem.title === 'Review Process' &&
+                          !isReviewProcess
+                        )
+                      "
+                      :key="menuItem.title"
+                      :value="menuItem.path"
+                      @click="selectItem(menuItem.path)"
+                    >
+                      <v-list-item-icon
+                        ><v-icon>{{ menuItem.icon }}</v-icon></v-list-item-icon
+                      >
+                      <v-list-item-title>{{
+                        menuItem.title
+                      }}</v-list-item-title></v-list-item
+                    >
+                  </template>
+                </div>
+              </v-list-item-group></v-list
             >
-              <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
-                >Order Management</v-card-text
-              >
-              <v-tab href="#manufacturers" @click="curManu = null"
-                >Manufacturers & Forms
-              </v-tab>
-              <v-tab href="#linked_measurements" class="text-left">
-                Connected Measurements
-                <v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isLinkedEnabled"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                >
-              </v-tab>
-              <v-tab
-                v-if="isMeasurementBoundary"
-                href="#boundaries"
-                class="text-left"
-              >
-                Measurement Boundaries
-              </v-tab>
-              <v-tab href="#alterations"
-                >Alterations<v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isAltsEnabled"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                ></v-tab
-              >
-
-              <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
-                >Templates</v-card-text
-              >
-              <v-tab href="#template">Style Templates</v-tab>
-              <v-tab href="#measurement_template">Measurement Templates</v-tab>
-              <v-tab href="#tryon_template">Try-on Sizes</v-tab>
-
-              <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
-                >CMT Fabrics</v-card-text
-              >
-              <v-tab href="#fabrics" @click="curSupplier = null">
-                Fabric Suppliers
-                <v-icon
-                  size="19"
-                  class="d-flex ml-auto"
-                  v-if="!isPOEnabled"
-                  color="upgrade"
-                  >mdi-arrow-up-bold-circle</v-icon
-                >
-              </v-tab>
-              <v-tab v-if="isPOEnabled" href="#fabric_pos">
-                Purchase Orders
-                <v-icon
-                  class="d-flex ml-auto"
-                  v-if="isPOEnabled && missingFabricPosInfo"
-                  color="error lighten-1"
-                  >mdi-alert-circle-outline</v-icon
-                >
-              </v-tab>
-              <v-tab href="#fabric_quantities">Default Lengths </v-tab>
-              <v-card-text class="pb-2 pt-7 pl-5 font-weight-bold black--text"
-                >Workflow</v-card-text
-              >
-              <v-tab href="#status">Statuses</v-tab>
-              <!-- <v-tab href="#notification">Notifications</v-tab> -->
-              <v-tab v-if="isReviewProcess" href="#review">
-                Review Process
-              </v-tab>
-              <v-tab href="#tags">Customer Tags</v-tab>
-            </v-card>
-          </template>
-          <template v-else>
-            <v-tab href="#manufacturers" @click="curManu = null"
-              >Manufacturers & Forms
-            </v-tab>
-            <v-tab href="#linked_measurements">Connected Measurements</v-tab>
-            <v-tab v-if="isMeasurementBoundary" href="#boundaries">
-              Measurement Boundaries
-            </v-tab>
-            <v-tab href="#alterations">Alterations</v-tab>
-            <v-tab href="#template">Style Templates</v-tab>
-            <v-tab href="#measurement_template">Measurement Templates</v-tab>
-            <v-tab href="#tryon_template">Try-on Sizes</v-tab>
-            <v-tab href="#fabrics">CMT Fabric Suppliers </v-tab>
-            <v-tab v-if="isPOEnabled" href="#fabric_pos">Purchase Orders</v-tab>
-            <v-tab href="#fabric_quantities">Fabric Lengths</v-tab>
-            <v-tab href="#status">Garment Status</v-tab>
-            <v-tab v-if="isReviewProcess" href="#review">Review Process</v-tab>
-            <v-tab href="#tags">Tags</v-tab>
-          </template>
-          <v-tabs-items :value="tab" class="pt-1">
-            <v-tab-item value="manufacturers" class="mb-10" :transition="false">
-              <!-- Order Management -->
-              <ManageManufacturerSetting
-                ref="storeManufacturers"
-                v-if="curManu"
-                :manu="curManu"
-              ></ManageManufacturerSetting>
-              <ManageStoreManufacturers
-                ref="storeManufacturers"
-                @manage-manu="showManuDetailSetting"
-                v-else
-              ></ManageStoreManufacturers>
-            </v-tab-item>
-            <v-tab-item
-              value="linked_measurements"
-              class="mb-10"
-              :transition="false"
-            >
-              <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
-            </v-tab-item>
-            <!-- Measurement Boundaries -->
-            <v-tab-item value="boundaries" class="mb-10" :transition="false">
-              <ManageMeasurementBoundaries
-                ref="boundaries"
-              ></ManageMeasurementBoundaries>
-            </v-tab-item>
-            <v-tab-item value="alterations" class="mb-10" :transition="false">
-              <Alterations ref="alterations"></Alterations>
-            </v-tab-item>
-            <!-- Templates -->
-            <v-tab-item value="template" class="mb-10" :transition="false">
-              <ManageTemplates ref="templates"></ManageTemplates>
-            </v-tab-item>
-            <v-tab-item
-              value="measurement_template"
-              class="mb-10"
-              :transition="false"
-            >
-              <manage-measurement-templates
-                ref="measurementTemplates"
-              ></manage-measurement-templates>
-            </v-tab-item>
-            <v-tab-item
-              value="tryon_template"
-              class="mb-10"
-              :transition="false"
-            >
-              <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
-            </v-tab-item>
-            <!-- Fabrics -->
-            <v-tab-item value="fabrics" class="mb-10" :transition="false">
-              <manage-supplier-setting
-                v-if="curSupplier"
-                :supplier="curSupplier"
-                @back="curSupplier = null"
-              ></manage-supplier-setting>
-              <manage-supplier-general-setting
-                v-else
-                ref="manageFabrics"
-                @manage-supplier="showSupplierSetting"
-              ></manage-supplier-general-setting>
-            </v-tab-item>
-            <v-tab-item
-              value="fabric_quantities"
-              class="mb-10"
-              :transition="false"
-            >
-              <manage-fabric-quantities
-                ref="fabricQuantities"
-              ></manage-fabric-quantities>
-            </v-tab-item>
-            <v-tab-item
-              v-if="isPOEnabled"
-              eager
-              value="fabric_pos"
-              class="mb-10"
-              :transition="false"
-            >
-              <manage-fabric-pos
-                ref="fabricPos"
-                @missing-fabric-pos-info="handleMissingFabricPosInfo"
-              ></manage-fabric-pos>
-            </v-tab-item>
-            <!-- Workflow -->
-            <v-tab-item value="status" class="mb-10" :transition="false">
-              <Status ref="status"></Status>
-            </v-tab-item>
-            <!-- <v-tab-item value="notifications" class="mb-10" :transition="false">
+          </v-card>
+        </template>
+        <!-- pages -->
+        <div class="w-100">
+          <div v-if="selectedItem == 'manufacturers'" class="mb-10">
+            <!-- Order Management -->
+            <ManageManufacturerSetting
+              ref="storeManufacturers"
+              @back="curManu = null"
+              v-if="curManu"
+              :manu="curManu"
+            ></ManageManufacturerSetting>
+            <ManageStoreManufacturers
+              ref="storeManufacturers"
+              @manage-manu="showManuDetailSetting"
+              v-else
+            ></ManageStoreManufacturers>
+          </div>
+          <div v-if="selectedItem == 'connectedMeasurements'" class="mb-10">
+            <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
+          </div>
+          <!-- Measurement Boundaries -->
+          <div v-if="selectedItem == 'boundaries'" class="mb-10">
+            <ManageMeasurementBoundaries
+              ref="boundaries"
+            ></ManageMeasurementBoundaries>
+          </div>
+          <div v-if="selectedItem == 'alterations'" class="mb-10">
+            <Alterations ref="alterations"></Alterations>
+          </div>
+          <!-- Templates -->
+          <div v-if="selectedItem == 'templates'" class="mb-10">
+            <ManageTemplates ref="templates"></ManageTemplates>
+          </div>
+          <div v-if="selectedItem == 'measurementTemplate'" class="mb-10">
+            <manage-measurement-templates
+              ref="measurementTemplates"
+            ></manage-measurement-templates>
+          </div>
+          <div v-if="selectedItem == 'tryOn'" class="mb-10">
+            <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
+          </div>
+          <!-- Fabrics -->
+          <div v-if="selectedItem == 'fabrics'" class="mb-10">
+            <manage-supplier-setting
+              v-if="curSupplier"
+              :supplier="curSupplier"
+              @back="curSupplier = null"
+            ></manage-supplier-setting>
+            <manage-supplier-general-setting
+              v-else
+              ref="manageFabrics"
+              @manage-supplier="showSupplierSetting"
+            ></manage-supplier-general-setting>
+          </div>
+          <div v-if="selectedItem == 'fabricQuantities'" class="mb-10">
+            <manage-fabric-quantities
+              ref="fabricQuantities"
+            ></manage-fabric-quantities>
+          </div>
+          <div
+            v-show="isPOEnabled && selectedItem == 'fabricPos'"
+            class="mb-10"
+          >
+            <manage-fabric-pos
+              ref="fabricPos"
+              @missing-fabric-pos-info="handleMissingFabricPosInfo"
+            ></manage-fabric-pos>
+          </div>
+          <!-- Workflow -->
+          <div v-if="selectedItem == 'status'" class="mb-10">
+            <Status ref="status"></Status>
+          </div>
+          <!-- <v-tab-item value="notifications" class="mb-10" :transition="false">
               <ManageNotifications ref="nofitications"></ManageNotifications>
             </v-tab-item> -->
-            <v-tab-item value="review" class="mb-10" :transition="false">
-              <ManageReview ref="review"></ManageReview>
-            </v-tab-item>
-            <v-tab-item value="tags" class="mb-10" :transition="false">
-              <Tags ref="tags"></Tags>
-            </v-tab-item>
-          </v-tabs-items>
-        </v-tabs>
+          <div v-if="selectedItem == 'reviewProcess'" class="mb-10">
+            <ManageReview ref="review"></ManageReview>
+          </div>
+          <div v-if="selectedItem == 'tags'" class="mb-10">
+            <Tags ref="tags"></Tags>
+          </div>
+          <div v-if="selectedItem == null" class="mb-10">
+            <admin-settings-dash
+              ref="adminDash"
+              :missingFabricPosInfo="missingFabricPosInfo"
+              @change="handleChangeTab"
+            ></admin-settings-dash>
+          </div>
+        </div>
       </v-card-text>
     </v-card>
+    <v-dialog v-model="dialog" max-width="290">
+      <v-card>
+        <v-card-title>Manufacturer Added</v-card-title>
+        <v-card-text>
+          The manufacturer has been added to your account. Please review all
+          settings carefully to ensure accuracy.
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="primary" class="px-12" @click="dialog = false">
+            Ok
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
 <script>
 import { mapGetters, mapActions } from "vuex";
+import AdminSettingsDash from "@/components/store/admin-settings/AdminSettingsDash.vue";
 import LinkedMeasurements from "@/components/store/admin-settings/linked-measurements/LinkedMeasurements";
 import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
 import ManageManufacturerSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerSetting";
@@ -234,8 +173,6 @@ import ManageSupplierSetting from "@/components/store/admin-settings/fabric-supp
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import ManageMeasurementBoundaries from "@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries";
-
-// import ManageNotifications from "@/components/store/admin-settings/notifications/ManageNotifications.vue";
 
 export default {
   name: "AdminSettings",
@@ -255,23 +192,105 @@ export default {
     Alterations,
     ManageReview,
     ManageMeasurementBoundaries,
+    AdminSettingsDash,
     // ManageNotifications,
   },
   data() {
     return {
       loading: false,
+      dialog: false,
       curManu: null,
       curSupplier: null,
       missingFabricPosInfo: false,
+      selectedItem: null,
+      menuItems: [
+        { separator: true, name: "Manufacturers" },
+        {
+          title: "Manage Manufacturers",
+          path: "manufacturers",
+          icon: "mdi-factory",
+        },
+        { separator: true, name: "Measurements" },
+        {
+          title: "Connected Measurements",
+          path: "connectedMeasurements",
+          icon: "mdi-link-variant",
+        },
+        // {
+        //   title: "Fit Profiles",
+        //   path: "fitProfiles",
+        //   icon: "mdi-account-box-multiple-outline",
+        // },
+        {
+          title: "Boundaries",
+          path: "boundaries",
+          icon: "mdi-arrow-expand-horizontal",
+        },
+        // {
+        //   title: "Measurement Migration",
+        //   path: "fabricMigration",
+        //   icon: "mdi-swap-horizontal",
+        // },
+        { separator: true, name: "Templates" },
+        {
+          title: "Style Templates",
+          path: "templates",
+          icon: "mdi-palette-swatch-outline",
+        },
+        {
+          title: "Measurement Templates",
+          path: "measurementTemplate",
+          icon: "mdi-human-male-height",
+        },
+        {
+          title: "Try-on Sizes",
+          path: "tryOn",
+          icon: "mdi-hanger",
+        },
+        { separator: true, name: "CMT Fabric" },
+        {
+          title: "CMT Fabric Suppliers",
+          path: "fabrics",
+          icon: "mdi-sheep",
+        },
+        {
+          title: "Purchase Orders",
+          path: "fabricPos",
+          icon: "mdi-text-box-outline",
+        },
+        {
+          title: "Fabric Lengths",
+          path: "fabricQuantities",
+          icon: "mdi-tape-measure",
+        },
+        { separator: true, name: "Work Flow" },
+        {
+          title: "Statuses",
+          path: "status",
+          icon: "mdi-timeline-check-outline",
+        },
+        {
+          title: "Review Process",
+          path: "reviewProcess",
+          icon: "mdi-clipboard-check-outline",
+        },
+        {
+          title: "Alterations",
+          path: "alterations",
+          icon: "mdi-scissors-cutting",
+        },
+        {
+          title: "Tags",
+          path: "tags",
+          icon: "mdi-tag-outline",
+        },
+      ],
     };
   },
   mounted() {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
-
-    // setTimeout(() => {
-    //   this.$refs.tabs.callSlider();
-    // }, 1000);
+    this.selectedItem = this.$route.query.tab || "manufacturers";
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;
@@ -293,8 +312,14 @@ export default {
       "isReviewProcess",
       "isMeasurementBoundary",
     ]),
-    tab: {
-      set(tab) {
+  },
+  watch: {
+    selectedItem(v) {
+      this.curManu = null;
+      this.curSupplier = null;
+      this.setCurTab(this.selectedItem);
+      this.$nextTick(() => {
+        const tab = this.selectedItem;
         if (tab === "manufacturers" && this.$refs.manufacturer) {
           this.$refs.manufacturer.getManufacturers();
         } else if (tab === "email" && this.$refs.orderEmails) {
@@ -307,24 +332,24 @@ export default {
         ) {
           this.$refs.linkedMeasurements.fetchLinkedMeasurements();
         }
-        this.$router.replace({ query: { ...this.$route.query, tab } });
-      },
-      get() {
-        return this.$route.query.tab;
-      },
-    },
-  },
-  watch: {
-    tab(v) {
-      this.curManu = null;
-      this.curSupplier = null;
-      this.setCurTab(this.tab);
+        if (tab !== this.$route.query.tab) {
+          this.$router.replace({
+            query: { ...this.$route.query, tab },
+          });
+        }
+      });
     },
   },
   methods: {
     ...mapActions(["setCurTab"]),
+    selectItem(path) {
+      this.selectedItem = path;
+    },
     showManuDetailSetting(manu) {
       this.curManu = manu;
+      if (manu.created) {
+        this.dialog = true;
+      }
     },
     showSupplierSetting(supplier) {
       this.curSupplier = supplier;
@@ -357,13 +382,17 @@ export default {
       }
       return [];
     },
+    handleChangeTab({ tab }) {
+      this.selectedItem = tab;
+    },
   },
 };
 </script>
 <style scoped lang="scss">
-.v-tabs.v-tabs--vertical .v-tab {
-  padding: 11px 20px 11px 20px;
+::v-deep .v-list-item {
+  padding-left: 14px;
 }
+
 .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
   margin-right: 16px;
 }
