@@ -6,13 +6,13 @@
         Create try-on sizes to apply preselected measurements on any garment.
         For sizes that do not meet the standard size and length format (such as
         Small, Medium, Large), please use
-        <router-link to="?tab=measurement_template" class="hover-link"
+        <router-link to="?tab=measurement_template" class="underline"
           >Measurement Templates</router-link
         >
         <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
       </v-card-text>
       <v-card-text
-        class="pb-5 pt-3"
+        class="pt-3"
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
         <v-btn
@@ -20,9 +20,9 @@
           @click="$refs.addTemplateModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
-          elevation="1"
+          color="primary"
         >
-          <v-icon left size="17">mdi-plus</v-icon>Add Try-On Size
+          <v-icon left size="16">mdi-plus</v-icon>Add Try-On Size
         </v-btn>
         <v-text-field
           placeholder="Search Try-on Sizes"
@@ -47,10 +47,12 @@
           :group-desc="false"
           :sort-by="['garmentName', 'name']"
           :sort-desc="[false, false]"
+          hide-default-header
+          class="mt-n4"
         >
           <template v-slot:[`group.header`]="{ group }">
             <td>
-              <v-card-title class="pt-4 pl-0 pr-0 pb-2">{{
+              <v-card-title class="pt-7 pl-0 pr-0 pb-2">{{
                 group
               }}</v-card-title>
             </td>
