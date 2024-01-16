@@ -12,14 +12,14 @@
     <!-- Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
       <v-card
-        v-for="(photo, i) in photos"
+        v-for="(image, i) in measurementImages"
         :key="i"
         color="grey"
         height="80px"
         width="50px"
         class="mr-2 img-card"
-        :img="''"
-        @click="$refs.measurementPhotosModal.open()"
+        :img="image"
+        @click="$refs.measurementPhotosModal.open(i)"
       ></v-card>
     </div>
     <v-card flat width="550">
@@ -84,7 +84,10 @@
       @linked-applied="updateChildFields"
       ref="addMeasurementsModal"
     />
-    <customer-measurement-photos-modal ref="measurementPhotosModal" />
+    <customer-measurement-photos-modal
+      ref="measurementPhotosModal"
+      :measurementImages="measurementImages"
+    />
   </div>
 </template>
 
@@ -122,6 +125,10 @@ export default {
       default: () => [],
     },
     tblData: {
+      type: Array,
+      default: () => [],
+    },
+    measurementImages: {
       type: Array,
       default: () => [],
     },
