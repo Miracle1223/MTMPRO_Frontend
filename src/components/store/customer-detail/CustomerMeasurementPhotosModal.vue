@@ -9,13 +9,14 @@
     <v-card color="secondary">
       <v-toolbar color="secondary"
         ><div style="margin: 0 auto">
-          <v-btn class="mr-2">Prev</v-btn><v-btn>Next</v-btn>
+          <v-btn class="mr-2" @click="handlePrev">Prev</v-btn>
+          <v-btn @click="handleNext">Next</v-btn>
         </div>
         <v-btn icon dark small @click="dialog = false"
           ><v-icon>mdi-close</v-icon></v-btn
         ></v-toolbar
       >
-      <div><img src="#" /></div>
+      <div class="text-center"><img :src="measurementImages[index]" /></div>
     </v-card>
   </v-dialog>
 </template>
@@ -24,21 +25,37 @@
 export default {
   props: {
     activator: String,
+    measurementImages: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
       dialog: false,
+      index: 0,
     };
   },
   computed: {
     // ...mapGetters(["storeId"]),
   },
   methods: {
-    open() {
+    open(index) {
       this.dialog = true;
+      this.index = index;
     },
     close() {
       this.dialog = false;
+    },
+    handlePrev() {
+      this.index =
+        (this.index + this.measurementImages.length - 1) %
+        this.measurementImages.length;
+    },
+    handleNext() {
+      this.index =
+        (this.index + this.measurementImages.length + 1) %
+        this.measurementImages.length;
     },
   },
 };

@@ -317,8 +317,12 @@
                   <!--Measurements-->
                   <v-tab-item value="measurements">
                     <CustomerMeasurementsListTable
-                      @updateOngoingCustomer="getCustomer()"
+                      @updateOngoingCustomer="
+                        getCustomer();
+                        fetchMeasurementImages();
+                      "
                       :garmentTypes="garmentTypes"
+                      :measurementImages="measurementImages"
                       :tblData="cmlt"
                     />
                     <v-spacer class="mb-12"></v-spacer>
@@ -482,6 +486,7 @@ export default {
       locations: [],
       loadingCustomer: false,
       originStoreLocationId: null,
+      measurementImages: [],
     };
   },
   mounted() {
@@ -499,6 +504,7 @@ export default {
           this.getCustomerOrder();
           this.fetchGarmentType();
           this.setCMLT();
+          this.fetchMeasurementImages();
         } else if (tab == "alterations") {
           this.getAlterationData();
         } else if (tab === "wardrobe") {
@@ -550,6 +556,7 @@ export default {
       } else if (this.tab == "measurements") {
         await this.getCustomer();
         await this.fetchGarmentType();
+        await this.fetchMeasurementImages();
         this.getCustomerOrder();
         this.setCMLT();
       } else if (this.tab == "alterations") {
@@ -1029,6 +1036,21 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         await vm.fetchCustomer({ customerId: vm.id });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchMeasurementImages() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/customers/images/${vm.id}`);
+
+        vm.measurementImages = resp.data.map((el) => el.gtfs.value);
+        console.log(vm.measurementImages);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
