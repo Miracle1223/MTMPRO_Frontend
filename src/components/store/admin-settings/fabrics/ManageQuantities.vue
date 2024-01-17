@@ -8,12 +8,12 @@
       </v-card-text>
       <v-card-text class="pt-3">
         <v-btn
-          elevation="1"
+          color="primary"
           :block="$vuetify.breakpoint.xs"
           @click="$refs.defaultQuantityModal.open()"
-          class="mb-5"
+          class="mb-6"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>
+          <v-icon left size="16" dark>mdi-plus</v-icon>
           Add Default Length
         </v-btn>
 

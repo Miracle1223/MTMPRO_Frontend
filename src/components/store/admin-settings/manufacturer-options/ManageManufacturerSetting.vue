@@ -1,11 +1,15 @@
 <template>
   <v-card flat>
-    <v-card-text class="pt-4 pb-0"
-      ><router-link to="/settings" class="back-link"
-        ><v-icon>mdi-chevron-left</v-icon
-        ><span>Manufacturers</span></router-link
-      ></v-card-text
-    >
+    <v-card-text class="pt-4 pb-0">
+      <router-link
+        to="/settings?tab=manufacturers"
+        @click.native="$emit('back')"
+        class="back-link"
+      >
+        <v-icon>mdi-chevron-left</v-icon>
+        <span>Manufacturers</span>
+      </router-link>
+    </v-card-text>
     <v-card-title class="headline pb-8">{{ manu.name }}</v-card-title>
 
     <v-tabs ref="tabs2" v-model="tab2">
@@ -67,6 +71,10 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+::v-deep .v-tabs-bar {
+  margin-left: 24px;
+  margin-right: 24px;
+}
 .theme--light.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-icon {
   fill: rgba(0, 0, 0, 0.54);
 }

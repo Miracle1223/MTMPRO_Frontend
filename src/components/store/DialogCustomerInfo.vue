@@ -704,12 +704,12 @@ export default {
     },
     open(cust = null) {
       const vm = this;
+      this.form.notes = "";
       if (cust) {
         vm.editing = true;
         vm.form = _.cloneDeep(cust);
       }
       this.isOpen = true;
-      this.form.notes = "";
       this.originalForm = { ...this.form };
     },
     cancel() {

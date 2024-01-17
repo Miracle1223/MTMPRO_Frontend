@@ -5,7 +5,7 @@
         <v-col> Manufacturers </v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
-          <v-btn id="create-manufacturer-button" color="primary"
+          <v-btn @click="$refs.modal.open(null)" color="primary"
             >Add Manufacturer</v-btn
           >
         </v-col>
@@ -76,7 +76,6 @@
       </v-data-table>
 
       <manufacturer-modal
-        activator="#create-manufacturer-button"
         :editingManu="editingManu"
         :emails="emails"
         :selectedStores="allStores"
@@ -149,6 +148,7 @@ export default {
       this.getData();
     },
     async editManu(manu) {
+      console.log(manu);
       const storeId = manu.store ? manu.store.id : null;
       this.editedIndex = this.manufacturers.indexOf(manu);
       const editingManu = Object.assign({}, manu);
@@ -169,10 +169,6 @@ export default {
       }
     },
     async getEmails(storeId, param) {
-      if (!storeId) {
-        this.emails = [];
-        return;
-      }
       try {
         const resp = await this.$http.get(
           `/manufacturers/email/${storeId}/${param}`
