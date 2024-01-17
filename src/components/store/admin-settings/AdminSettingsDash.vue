@@ -128,9 +128,9 @@
       <v-col class="col-md-6"
         ><v-card class="light-shadow">
           <v-card-title>
-            <v-icon color="grey lighten-1" size="28" class="mr-2"
+            <!-- <v-icon color="grey lighten-1" size="28" class="mr-2"
               >mdi-palette-swatch-outline</v-icon
-            >
+            > -->
 
             Style Templates
           </v-card-title>

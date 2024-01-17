@@ -110,8 +110,8 @@
             :disabled="!hasAvailableSeats"
             @click="handleActivate(item)"
           >
-            <v-icon left size="13">mdi-cog</v-icon>
-            Activate
+            <v-icon left size="16">mdi-account-reactivate</v-icon>
+            Reactivate
           </v-btn>
         </template>
       </v-data-table>

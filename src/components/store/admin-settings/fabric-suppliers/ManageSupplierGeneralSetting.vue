@@ -5,19 +5,26 @@
       <v-card-text>
         <p>
           Add your preferred fabric suppliers to be selected when creating new
-          CMT garments. Fabrics can be ordered using
+          CMT garments. Use this setting if you order fabrics directly from your
+          own fabric suppliers. Suppliers entered here can be ordered from using
+          the
           <router-link to="?tab=fabric_pos" class="underline"
             >Purchase Orders</router-link
-          >. Use this setting if you order fabrics directly from your own fabric
-          suppliers.
+          >
+          feature.
         </p>
-        <p>
-          If your manufacturer orders fabrics for you, you can set up which
-          fabrics they can order in the
-          <router-link to="?tab=manufacturers" class="underline"
-            >Manufacturer Settings</router-link
-          >.
-        </p>
+        <v-card-text class="notice-info notice-info-text d-flex align-center">
+          <v-icon color="notice" size="16" class="mr-2" style="margin-top: -1px"
+            >mdi-lightbulb-on</v-icon
+          >
+          <div>
+            If your manufacturer orders fabrics for you, you can set up which
+            suppliers they order from in the
+            <router-link to="?tab=manufacturers" class="underline"
+              >Manufacturer Settings</router-link
+            >.
+          </div>
+        </v-card-text>
       </v-card-text>
       <v-card-text class="pt-3">
         <v-btn
@@ -29,7 +36,7 @@
           dark
           class="mb-6"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Supplier
+          <v-icon left size="16" dark>mdi-plus</v-icon>Add Supplier
         </v-btn>
         <v-data-table
           :headers="headers"

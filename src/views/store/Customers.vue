@@ -111,26 +111,38 @@
 
           <template v-slot:[`item.userPhone`]="{ item }" data-private>
             <div>
-              <!-- <v-icon
-                v-if="item.phoneSecondary"
-                size="17"
-                class="mr-1"
-                color="grey "
-                >mdi-numeric-1-box</v-icon
-              > -->
-              <span>{{ item.phonePrimary }}</span>
-              <span v-if="item.phonePrimaryType" class="phone-type"
-                >({{ item.phonePrimaryType }})</span
-              >
-            </div>
-            <div v-if="item.phoneSecondary">
-              <!-- <v-icon size="17" class="mr-1" color="grey "
-                >mdi-numeric-2-box</v-icon
-              > -->
-              <span>{{ item.phoneSecondary }}</span>
-              <span v-if="item.phoneSecondaryType" class="phone-type"
-                >({{ item.phoneSecondaryType }})</span
-              >
+              <div class="d-flex align-center justify-start">
+                <div style="width: 112px">{{ item.phonePrimary }}</div>
+                <v-chip
+                  v-if="item.phonePrimaryType"
+                  color="grey lighten-4"
+                  label
+                  x-small
+                  class="ml-2 phone-chip"
+                >
+                  <span
+                    style="text-transform: lowercase"
+                    class="grey--text text--darken-1"
+                    >{{ item.phonePrimaryType }}</span
+                  >
+                </v-chip>
+              </div>
+              <div v-if="item.phoneSecondary" class="d-flex align-center">
+                <div style="width: 112px">{{ item.phoneSecondary }}</div>
+                <v-chip
+                  v-if="item.phoneSecondaryType"
+                  color="grey lighten-4"
+                  label
+                  x-small
+                  class="ml-2 phone-chip"
+                >
+                  <span
+                    style="text-transform: lowercase"
+                    class="grey--text text--darken-1"
+                    >{{ item.phoneSecondaryType }}</span
+                  >
+                </v-chip>
+              </div>
             </div>
           </template>
 
@@ -368,6 +380,13 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-chip.phone-chip::v-deep {
+  // margin-left: 16px;
+  margin-top: -1px;
+  padding-left: 6px;
+  padding-right: 6px;
+  height: 18px !important;
+}
 .v-data-table::v-deep > .v-data-table__wrapper > table > tbody > tr > td {
   padding: 6px 16px;
   // cursor: pointer;
