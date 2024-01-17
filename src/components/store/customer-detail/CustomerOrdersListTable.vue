@@ -42,38 +42,36 @@
         {{ `${storeId}${item.aliasId}` }}
       </template>
       <template v-slot:[`item.notes`]="{ item }">
-        <!-- <v-menu
-          transition="slide-y-reverse-transition"
-          offset-x
-          max-width="380px"
-          open-on-hover
-          left
-        >
-          <template v-slot:activator="{ on }">
-            <v-btn
-              small
-              text
-              v-on="on"
-              v-if="item.notes"
-              style="cursor: default"
-            >
-              <v-icon left size="17" color="grey darken-1" class="mr-1"
-                >mdi-text-long</v-icon
-              >
-              View Notes
-            </v-btn>
-          </template> -->
-        <!-- <v-card
-            ><v-card-text class="notes-text pa-3"
-              ><span v-html="item.notes"></span></v-card-text
-          ></v-card>
-        </v-menu> -->
         <v-card flat style="background: transparent">
           <v-card-text
             v-html="item.notes"
             class="explainer notes custom-scroll pa-0"
-            style="max-height: 50px; overflow: hidden; background: transparent"
+            style="max-height: 38px; overflow: hidden; background: transparent"
           ></v-card-text>
+          <v-menu
+            max-width="380px"
+            right
+            bottom
+            nudge-top="55px"
+            nudge-left="16px"
+          >
+            <template v-slot:activator="{ on }">
+              <v-btn
+                x-small
+                plain
+                v-on="on"
+                v-if="item.notes"
+                style="cursor: default"
+                class="ml-n2"
+              >
+                <v-icon left size="15">mdi-text</v-icon>View More
+              </v-btn>
+            </template>
+            <v-card
+              ><v-card-text class="notes-text explainer"
+                ><span v-html="item.notes"></span></v-card-text
+            ></v-card>
+          </v-menu>
         </v-card>
       </template>
       <template v-slot:[`item.action`]="{ item }">
@@ -119,6 +117,7 @@ export default {
         { value: "action", sortable: false },
       ],
       isloadingCO: false,
+      expandNotes: false,
     };
   },
   computed: {
