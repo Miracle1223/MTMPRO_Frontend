@@ -235,7 +235,7 @@
                     v-model="prefix"
                     style="max-width: 350px"
                     hide-details
-                    placeholder="Prefix"
+                    placeholder="Order Number Prefix (Optional)"
                     ref="prefix"
                   ></v-text-field>
                 </div>
@@ -306,9 +306,11 @@
             </v-stepper-content>
             <v-stepper-content step="3">
               <v-card-text>
-                <div class="mb-4">
-                  Where do you order fabric for {{ manufacturerName }}?
+                <div class="mb-6">
+                  How are fabrics ordered for {{ manufacturerName }}? Multiple
+                  options can be true.
                 </div>
+                <!-- Mfr Provided -->
                 <div class="d-flex flex-row mb-8">
                   <v-switch
                     v-model="hasManufacturerFabrics"
@@ -325,12 +327,13 @@
                     <div
                       class="font-weight-bold grey--text text--darken-2 mb-1"
                     >
-                      {{ manufacturerName }} provides their own fabrics to me
+                      {{ manufacturerName }} provides their own proprietary
+                      fabric collections
                     </div>
                     <div>
                       {{ manufacturerName }} provides fabrics books or swatch
-                      cards for me to choose from. This is common with many
-                      shirt makers and large manufacturers.
+                      cards to choose from. This is common with many shirt
+                      makers and large manufacturers.
                     </div>
                     <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
@@ -368,8 +371,7 @@
                           !hasManufacturerOrderedFabrics
                       "
                     >
-                      {{ manufacturerName }} orders fabrics for me from
-                      third-party suppliers
+                      {{ manufacturerName }} orders the fabric for you
                     </div>
                     <div
                       @click="
@@ -378,8 +380,9 @@
                       "
                       class="cursor-pointer"
                     >
-                      {{ manufacturerName }} will order fabrics from fabric
-                      suppliers on your behalf.
+                      {{ manufacturerName }} orders fabrics from specific
+                      third-party mills and fabric distributors on your behalf
+                      without the need for fabric purchase orders.
                     </div>
                     <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"
@@ -508,12 +511,13 @@
                     <div
                       class="font-weight-bold grey--text text--darken-2 mb-1"
                     >
-                      I order fabric directly from my fabric suppliers
+                      You order fabric directly from fabric suppliers using
+                      purchase orders
                     </div>
                     <div class="explainer-text">
-                      You send purchase orders directly to your fabric suppliers
-                      to have the fabric shipped to the manufacturer for CMT
-                      production.
+                      You send purchase orders to your mills and fabric
+                      distributors to be shipped to {{ manufacturerName }} for
+                      CMT production.
                     </div>
                     <!-- <div
                       class="d-flex align-start py-2 px-3 mt-2"

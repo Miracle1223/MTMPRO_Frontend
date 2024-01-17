@@ -3,9 +3,9 @@
     <v-card flat>
       <v-card-title class="headline pb-2">Tags</v-card-title>
       <v-card-text>
-        Add tags in the settings below or in any client profile to quickly
+        Add tags in the settings below or in any customer profile to quickly
         categorize, search, and sort groups of customers. Ideal for wedding
-        parties, events, sports teams, and more.
+        parties, events, on-site office visits, etc.
       </v-card-text>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
@@ -15,8 +15,8 @@
           id="new-template"
           @click="$refs.addTagModal.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-5' : 'mb-3'"
-          elevation="1"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-5' : 'mb-6'"
+          color="primary"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Tag
         </v-btn>

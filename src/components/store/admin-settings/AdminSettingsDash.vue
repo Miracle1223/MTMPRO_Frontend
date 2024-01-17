@@ -11,9 +11,6 @@
             </v-col>
             <v-col class="pa-0">
               <v-card-text>
-                <div class="pl-6" v-if="isPOEnabled && missingFabricPosInfo">
-                  placeholder
-                </div>
                 <div class="pl-6">Let's get started!</div>
                 <v-list dense class="padded" style="max-width: min-content">
                   <v-list-item
@@ -65,6 +62,14 @@
             >
           </v-row>
         </v-card>
+      </v-col>
+      <v-col class="col-md-12">
+        <div class="pl-6" v-if="isPOEnabled && missingFabricPosInfo">
+          <v-card-text class="notice-error error--text"
+            >There is missing information in the CMT Purchase Order
+            settings.</v-card-text
+          >
+        </div>
       </v-col>
       <v-col class="col-md-6"
         ><v-card class="light-shadow">
