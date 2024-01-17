@@ -1,16 +1,11 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-2">
-        <!-- <v-icon size="28" style="margin-right: 6px"
-          >mdi-link-box-variant-outline</v-icon
-        > -->
-        Connected Measurements</v-card-title
-      >
-      <v-card-text v-if="isLinkedEnabled">
+      <v-card-title class="headline pb-2"> Connected Measurements</v-card-title>
+      <v-card-text>
         Automatically copy measurements across different garments and
-        manufacturers. This allows the user to enter a measurement once, and
-        have it automatically appear on different garments.
+        manufacturers.
+        <router-link to="/help/248" class="underline">Learn more</router-link>.
       </v-card-text>
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
@@ -53,8 +48,8 @@
             id="new-form"
             @click="$refs.addLinkedMeasurementsModal.open()"
             :block="$vuetify.breakpoint.xs"
-            elevation="1"
-            class="mb-5"
+            color="primary"
+            class="mb-6"
           >
             <v-icon left size="17" dark>mdi-plus</v-icon>Add Connection
           </v-btn>
@@ -131,7 +126,7 @@
 import AddLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/AddLinkedMeasurementModal.vue";
 import EditLinkedMeasurementModal from "@/components/store/admin-settings/linked-measurements/EditLinkedMeasurementModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import UpgradeModal from "@/components/store/UpgradeModal";
 
@@ -159,10 +154,17 @@ export default {
   created() {
     this.fetchLinkedMeasurements();
   },
+  mounted() {
+    if (this.isOpenModalInSettings) {
+      this.$refs.addLinkedMeasurementsModal.open();
+      this.setOpenModalInSettings(false);
+    }
+  },
   computed: {
-    ...mapGetters(["storeId", "isLinkedEnabled"]),
+    ...mapGetters(["storeId", "isLinkedEnabled", "isOpenModalInSettings"]),
   },
   methods: {
+    ...mapActions(["setOpenModalInSettings"]),
     deleteLinkedMeasurement(param) {
       this.curItem = {};
       this.curItem = param;

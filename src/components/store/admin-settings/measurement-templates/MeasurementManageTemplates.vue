@@ -15,9 +15,9 @@
           @click="$refs.addTemplateModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
-          elevation="1"
+          color="primary"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Measurement Template
+          <v-icon left size="16" dark>mdi-plus</v-icon>Add Measurement Template
         </v-btn>
         <v-text-field
           placeholder="Search Templates"
@@ -31,7 +31,8 @@
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
-          class="mt-n14"
+          hide-default-header
+          class="mt-n4"
           :headers="headers"
           :items="dataforTable"
           :loading="false"
@@ -503,8 +504,4 @@ export default {
   },
 };
 </script>
-<style lang="scss" scoped>
-.v-data-table::v-deep th {
-  visibility: hidden;
-}
-</style>
+<style lang="scss" scoped></style>

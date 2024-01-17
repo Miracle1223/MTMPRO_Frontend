@@ -7,9 +7,8 @@
         the boundaries will notify the user in real-time of the ...
       </v-card-text>
       <v-card-text class="pt-0">
-        <v-card outlined class="pa-5 mt-2" width="600">
+        <v-card flat width="600">
           <v-data-table
-            class="mt-n14"
             :headers="headers"
             :items="filteredForms"
             :loading="false"
@@ -21,6 +20,7 @@
             :group-desc="false"
             :sort-by="['garmentName', 'name']"
             :sort-desc="[false, false]"
+            hide-default-header
           >
             <template v-slot:[`group.header`]="{ group }">
               <td>
@@ -144,6 +144,7 @@ export default {
 <style lang="scss" scoped>
 .v-data-table::v-deep {
   background: transparent;
+
   th {
     visibility: hidden;
   }

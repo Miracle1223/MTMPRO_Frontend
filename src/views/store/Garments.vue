@@ -33,7 +33,8 @@
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
-                  color="primary elevation-half"
+                  color="primary"
+                  dark
                   :disabled="!selectedGarments.length"
                 >
                   <v-icon size="16" class="ml-n1 pr-1">mdi-menu-down</v-icon>
@@ -872,7 +873,7 @@
             <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
               <template v-if="isTimerStatus(item)">
-                <div v-if="item.isExpired" class="expired-day elevation-half">
+                <div v-if="item.isExpired" class="expired-day">
                   {{ diffDate(item.status_date) }}
                 </div>
                 <div v-else>{{ diffDate(item.status_date) }}</div>

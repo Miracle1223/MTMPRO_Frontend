@@ -1,7 +1,8 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-10">Purchase Orders</v-card-title>
+      <v-card-title class="headline">Purchase Orders</v-card-title>
+      <!-- promotional text -->
       <v-card-text
         class="pa-3 mx-6 mt-3 mb-8"
         style="background: #eff9ff; border-bottom: #4b9ed6 2px solid"
@@ -44,6 +45,7 @@
           </div> -->
         </div>
       </v-card-text>
+
       <v-card flat :disabled="!isPOEnabled">
         <v-tabs ref="tabs"
           ><v-tab href="#shipping_info">
@@ -67,19 +69,18 @@
             >
           </v-tab>
           <v-tab href="#auto_sending" id="auto_sending">
-            <v-icon class="mr-2">mdi-clock-star-four-points-outline</v-icon
-            >Automatic Scheduling
+            <v-icon class="mr-2">mdi-clock-check-outline</v-icon>Automatic
+            Scheduling
           </v-tab>
 
           <!-- Shipping Info Table -->
           <v-tab-item value="shipping_info" class="mb-10" :transition="false">
             <v-card flat>
-              <div class="mt-2 mb-4 mx-6">
-                <v-card-text
-                  v-if="isAddressMissingValue"
-                  class="notice-error error--text"
-                  >Please ensure that all shipping information is
-                  complete.</v-card-text
+              <div class="mt-2 mb-4 px-6" v-if="isAddressMissingValue">
+                <v-card-text class="notice-error error--text"
+                  >There is missing shipment information for one or more
+                  manufacuturers. Shipping information must be complete to
+                  submit purchase orders through MTMPRO.</v-card-text
                 >
               </div>
               <v-card-title class="pb-2"
@@ -213,10 +214,8 @@
           <!--  Emails -->
           <v-tab-item value="supplier_emails" class="mb-10" :transition="false">
             <v-card flat>
-              <div class="mt-2 mb-4 mx-6">
-                <v-card-text
-                  v-if="isEmailMissingValue"
-                  class="notice-error error--text"
+              <div class="mt-2 mb-4 mx-6" v-if="isEmailMissingValue">
+                <v-card-text class="notice-error error--text"
                   >Please ensure that each supplier has at least one email
                   recipient.</v-card-text
                 >
@@ -992,6 +991,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+::v-deep .v-tabs-bar {
+  margin-left: 24px;
+  margin-right: 24px;
+}
 .v-tab::v-deep i {
   margin-bottom: -2px;
 }

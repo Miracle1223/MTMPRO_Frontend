@@ -8,7 +8,71 @@
         class="onboarding-image"
       ></v-col>
       <v-col cols="12" md="6" class="d-flex align-center">
-        <v-card v-if="!expired" max-width="400" flat style="margin: 0 auto">
+        <v-card
+          v-if="resetPassword"
+          max-width="400"
+          flat
+          style="margin: 0 auto"
+        >
+          <v-card-subtitle class="caps text-center pb-0 grey--text">
+            {{ resetData.storeName }}
+          </v-card-subtitle>
+          <v-card-title class="pt-0 pb-4 d-flex justify-center">
+            Reset your password
+          </v-card-title>
+          <v-card-text>
+            <v-form autoComplete="nope" ref="form" v-model="valid">
+              <v-row class="pt-4 pb-0">
+                <v-col class="col-md-12 py-0">
+                  <!--New Password-->
+                  <!-- :rules="[rules.required, rules.minpwd]" -->
+                  <v-text-field
+                    @input="checkPassword"
+                    data-private
+                    tabindex="3"
+                    v-model="password"
+                    :append-icon="show1 ? 'mdi-eye' : 'mdi-eye-off'"
+                    :type="show1 ? 'text' : 'password'"
+                    label="Create Password"
+                    @click:append="show1 = !show1"
+                    :rules="[rules.required, rules.minpwd]"
+                    hint="Must be at least 6 characters"
+                    class="mt-0"
+                  ></v-text-field>
+
+                  <v-text-field
+                    tabindex="4"
+                    v-model="confirmPassword"
+                    :append-icon="show2 ? 'mdi-eye' : 'mdi-eye-off'"
+                    :type="show2 ? 'text' : 'password'"
+                    label="Confirm Password"
+                    @click:append="show2 = !show2"
+                    :rules="[rules.required, confirmPwd]"
+                    class="mt-0"
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+            </v-form>
+            <v-btn
+              :loading="updating"
+              :disabled="updating || !passwordFieldsComplete"
+              @click="handleResetPassword()"
+              tabindex="5"
+              class="mt-8"
+              color="primary"
+              block
+              large
+            >
+              Reset Password
+            </v-btn>
+          </v-card-text>
+        </v-card>
+        <v-card
+          v-else-if="!expired"
+          max-width="400"
+          flat
+          style="margin: 0 auto"
+        >
           <v-card-subtitle class="caps text-center pb-0 grey--text">
             {{ storeName }}
           </v-card-subtitle>
@@ -207,6 +271,9 @@ export default {
       contains_lowercase: false,
       valid_password: false,
       creating: false,
+      resetPassword: false,
+      resetData: null,
+      updating: false,
     };
   },
   computed: {
@@ -218,6 +285,9 @@ export default {
         this.confirmPassword &&
         this.uploadedImg
       );
+    },
+    passwordFieldsComplete() {
+      return this.password && this.confirmPassword;
     },
     confirmPwd() {
       return () =>
@@ -238,6 +308,11 @@ export default {
         const resp = await vm.$http.get(
           `stores/user/get-onboarding-data?token=${vm.$route.query.token}`
         );
+        if (resp.data.resetPassword) {
+          vm.resetData = resp.data;
+          vm.resetPassword = true;
+          return;
+        }
         vm.firstName = resp.data.firstName;
         vm.lastName = resp.data.lastName;
         vm.email = resp.data.email;
@@ -388,11 +463,41 @@ export default {
         this.imgToUpload = imageFile;
       }
     },
+    async handleResetPassword() {
+      const vm = this;
+      try {
+        vm.updating = true;
+        await vm.$http.post(
+          `stores/user/reset-password?token=${vm.$route.query.token}`,
+          {
+            id: vm.resetData.userId,
+            password: vm.password,
+          }
+        );
+        const obj = {
+          message: "Reset password successfully",
+          color: "info",
+        };
+        vm.openSnackbar(obj);
+      } catch (error) {
+        // vm.expired = true;
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.openSnackbar(obj);
+      }
+      vm.updating = false;
+    },
   },
 };
 </script>
 
 <style scoped lang="scss">
+.bg-image {
+  background-size: cover;
+  background-position: center center;
+}
 .container::v-deep {
   max-width: -webkit-fill-available;
   height: -webkit-fill-available;

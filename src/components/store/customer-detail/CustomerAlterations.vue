@@ -1,171 +1,158 @@
 <template>
   <div>
-    <v-card flat>
-      <v-card-text class="pt-7">
-        <!-- <div
-          v-if="!isAltsEnabled"
-          class="mb-5 pa-3"
-          style="background: #eff9ff"
-        >
-          <div>
-            <v-btn
-              dark
-              color="#4b9ed6"
-              depressed
-              class="mb-1"
-              @click="$refs.upgradeModal.open()"
-            >
-              <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon
-              >Upgrade</v-btn
-            >
-          </div>
-          <div>
-            Upgrade to create, track, and manage alterations and printable
-            alteration tickets.
-             <router-link :to="'/help/3'">Learn more</router-link>
-          </div>
-        </div> -->
+    <!-- v-if="!isAltsEnabled" -->
+    <!-- <div class="mb-5 pa-3" style="background: #eff9ff">
+      
+      <div>
         <v-btn
-          color="primary"
-          id="add-orders-button"
-          @click="$refs.createModal.open()"
-          class="btn-xs-100 elevation-0"
+          dark
+          color="#4b9ed6"
+          depressed
+          class="mb-1"
+          @click="$refs.upgradeModal.open()"
         >
-          <v-icon size="17" dark left>mdi-plus</v-icon>
-          Add Ticket
-        </v-btn>
-      </v-card-text>
-      <v-card-text class="pt-0">
-        <v-data-table
-          class="custom-action-icon elevation-0"
-          :loading="isLoadingAlterationTickets"
-          loading-text="Loading... please wait"
-          :headers="headers"
-          :items="alterationTickets"
-          :items-per-page="-1"
-          no-data-text="This customer has no alterations. Click 'Add Ticket' to create one."
-          hide-default-footer
+          <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>Upgrade</v-btn
         >
-          <template v-slot:[`item.created`]="{ item }">
-            <span>{{ item.createdDate | twoformatyear1 }}</span>
+      </div>
+      <div>
+        Upgrade to create, track, and manage alterations and printable
+        alteration tickets.
+        <router-link :to="'/help/3'">Learn more</router-link>
+      </div>
+    </div> -->
+    <v-btn
+      color="primary"
+      id="add-orders-button"
+      @click="$refs.createModal.open()"
+      class="btn-xs-100 mb-9"
+    >
+      <v-icon size="16" dark left>mdi-plus</v-icon>
+      Add Ticket
+    </v-btn>
+
+    <v-data-table
+      class="custom-action-icon elevation-0"
+      :loading="isLoadingAlterationTickets"
+      loading-text="Loading... please wait"
+      :headers="headers"
+      :items="alterationTickets"
+      :items-per-page="-1"
+      no-data-text="This customer has no alterations. Click 'Add Ticket' to create one."
+      hide-default-footer
+    >
+      <template v-slot:[`item.created`]="{ item }">
+        <span>{{ item.createdDate | twoformatyear1 }}</span>
+      </template>
+      <template v-slot:[`item.dueDate`]="{ item }">
+        <span>{{ item.dueDate | normalDate1 }}</span>
+      </template>
+      <template v-slot:[`item.garmentType`]="{ item }">
+        <span>{{ item.garmentObj.garmentType }}</span>
+      </template>
+      <template v-slot:[`item.garmentNumber`]="{ item }">
+        <span>{{ item.garmentObj.garmentNumber }}</span>
+      </template>
+      <template v-slot:[`item.createdBy`]="{ item }">
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on }">
+            <v-avatar size="25" class="mr-2" v-on="on">
+              <img
+                alt="Avatar"
+                :src="item.garmentObj.createdBy"
+                class="img-optimize"
+              />
+            </v-avatar>
           </template>
-          <template v-slot:[`item.dueDate`]="{ item }">
-            <span>{{ item.dueDate | normalDate1 }}</span>
-          </template>
-          <template v-slot:[`item.garmentType`]="{ item }">
-            <span>{{ item.garmentObj.garmentType }}</span>
-          </template>
-          <template v-slot:[`item.garmentNumber`]="{ item }">
-            <span>{{ item.garmentObj.garmentNumber }}</span>
-          </template>
-          <template v-slot:[`item.createdBy`]="{ item }">
-            <v-tooltip bottom>
-              <template v-slot:activator="{ on }">
-                <v-avatar size="25" class="mr-2" v-on="on">
-                  <img
-                    alt="Avatar"
-                    :src="item.garmentObj.createdBy"
-                    class="img-optimize"
-                  />
-                </v-avatar>
-              </template>
-              <span>{{ item.garmentObj.createdByName }}</span>
-            </v-tooltip>
-          </template>
-          <template v-slot:[`item.images`]="{ item }">
-            <div class="d-flex items-center justify-center">
-              <v-avatar
-                v-if="item.img1"
-                tile
-                size="28"
-                class="mr-2"
-                color="grey lighten-2"
-              >
-                <img alt="Image 1" :src="item.img1" class="img-optimize" />
-              </v-avatar>
-              <v-avatar
-                v-if="item.img2"
-                tile
-                size="28"
-                class="mr-2"
-                color="grey lighten-2"
-              >
-                <img alt="Image 2" :src="item.img2" class="img-optimize" />
-              </v-avatar>
-              <v-avatar
-                v-if="item.img3"
-                tile
-                size="28"
-                class="mr-2"
-                color="grey lighten-2"
-              >
-                <img alt="Image 3" :src="item.img3" class="img-optimize" />
-              </v-avatar>
-            </div>
-          </template>
-          <template v-slot:[`item.action`]="{ item }">
-            <v-menu
-              offset-x
-              left
-              transition="slide-x-reverse-transition"
-              nudge-top="4"
+          <span>{{ item.garmentObj.createdByName }}</span>
+        </v-tooltip>
+      </template>
+      <template v-slot:[`item.images`]="{ item }">
+        <div class="d-flex items-center justify-center">
+          <v-avatar
+            v-if="item.img1"
+            tile
+            size="28"
+            class="mr-2"
+            color="grey lighten-2"
+          >
+            <img alt="Image 1" :src="item.img1" class="img-optimize" />
+          </v-avatar>
+          <v-avatar
+            v-if="item.img2"
+            tile
+            size="28"
+            class="mr-2"
+            color="grey lighten-2"
+          >
+            <img alt="Image 2" :src="item.img2" class="img-optimize" />
+          </v-avatar>
+          <v-avatar
+            v-if="item.img3"
+            tile
+            size="28"
+            class="mr-2"
+            color="grey lighten-2"
+          >
+            <img alt="Image 3" :src="item.img3" class="img-optimize" />
+          </v-avatar>
+        </div>
+      </template>
+      <template v-slot:[`item.action`]="{ item }">
+        <v-menu
+          offset-x
+          left
+          transition="slide-x-reverse-transition"
+          nudge-top="4"
+        >
+          <template v-slot:activator="{ on: onMenu }">
+            <v-btn
+              icon
+              :small="$vuetify.breakpoint.smAndUp"
+              class="float-right"
+              v-on="onMenu"
             >
-              <template v-slot:activator="{ on: onMenu }">
-                <v-btn
-                  icon
-                  :small="$vuetify.breakpoint.smAndUp"
-                  class="float-right"
-                  v-on="onMenu"
-                >
-                  <v-icon size="20">mdi-dots-vertical</v-icon>
-                </v-btn>
-              </template>
-              <v-card>
-                <v-list dense class="py-0">
-                  <v-list-item class="pl-4 pr-10" @click="editTicket(item)">
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="18">mdi-pencil</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>Edit Ticket</v-list-item-title>
-                  </v-list-item>
-
-                  <v-list-item class="pl-4 pr-10" @click="reviewTicket(item)">
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-file-document-outline</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>Preview Ticket</v-list-item-title>
-                  </v-list-item>
-
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    @click="downloadTicketPDF(item)"
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="19">mdi-tray-arrow-down</v-icon>
-                    </v-list-item-icon>
-                    <v-list-item-title>Download PDF</v-list-item-title>
-                  </v-list-item>
-
-                  <v-list-item
-                    class="pl-4 pr-10"
-                    @click="showRemoveTicketModal(item)"
-                  >
-                    <v-list-item-icon class="mr-3">
-                      <v-icon size="18" color="error"
-                        >mdi-trash-can-outline</v-icon
-                      >
-                    </v-list-item-icon>
-                    <v-list-item-title class="error--text"
-                      >Delete</v-list-item-title
-                    >
-                  </v-list-item>
-                </v-list>
-              </v-card>
-            </v-menu>
+              <v-icon size="20">mdi-dots-vertical</v-icon>
+            </v-btn>
           </template>
-        </v-data-table>
-      </v-card-text>
-    </v-card>
+          <v-card>
+            <v-list dense class="py-0">
+              <v-list-item class="pl-4 pr-10" @click="editTicket(item)">
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="18">mdi-pencil</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Edit Ticket</v-list-item-title>
+              </v-list-item>
+
+              <v-list-item class="pl-4 pr-10" @click="reviewTicket(item)">
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="19">mdi-file-document-outline</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Preview Ticket</v-list-item-title>
+              </v-list-item>
+
+              <v-list-item class="pl-4 pr-10" @click="downloadTicketPDF(item)">
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="19">mdi-tray-arrow-down</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title>Download PDF</v-list-item-title>
+              </v-list-item>
+
+              <v-list-item
+                class="pl-4 pr-10"
+                @click="showRemoveTicketModal(item)"
+              >
+                <v-list-item-icon class="mr-3">
+                  <v-icon size="18" color="error">mdi-trash-can-outline</v-icon>
+                </v-list-item-icon>
+                <v-list-item-title class="error--text"
+                  >Delete</v-list-item-title
+                >
+              </v-list-item>
+            </v-list>
+          </v-card>
+        </v-menu>
+      </template>
+    </v-data-table>
 
     <add-ticket-modal
       ref="createModal"
