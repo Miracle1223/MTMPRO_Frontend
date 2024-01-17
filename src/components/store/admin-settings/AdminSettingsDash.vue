@@ -66,7 +66,10 @@
       <v-col class="col-md-12">
         <div class="pl-6" v-if="isPOEnabled && missingFabricPosInfo">
           <v-card-text class="notice-error error--text"
-            >There is missing information in the CMT Purchase Order
+            >There is missing information in the
+            <router-link to="?tab=fabricPos" class="underline"
+              >Purchase Orders</router-link
+            >
             settings.</v-card-text
           >
         </div>
