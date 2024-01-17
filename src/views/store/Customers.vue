@@ -209,16 +209,16 @@ export default {
         },
 
         { text: "Name", value: "userName", sortable: true },
-        {
-          text: "Location",
-          value: "originStoreLocationId",
-          sortable: true,
-        },
-        {
-          text: "Assignment",
-          value: "originStoreLocationId",
-          sortable: true,
-        },
+        // {
+        //   text: "Location",
+        //   value: "originStoreLocationId",
+        //   sortable: true,
+        // },
+        // {
+        //   text: "Assignment",
+        //   value: "originStoreLocationId",
+        //   sortable: true,
+        // },
         // {
         //   text: "Last Order",
         //   value: "lastOrderDate",
