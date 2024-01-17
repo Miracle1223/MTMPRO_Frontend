@@ -1,40 +1,31 @@
 <template>
   <div>
     <template v-if="customerWardobe.length">
-      <v-card-text>
-        <v-row v-for="(wardobeData, index) in customerWardobe" :key="index">
-          <v-col sm="12" md="12" lg="12" class="pb-0">
-            <v-card-title
-              class="pa-0"
-              v-if="wardobeData && wardobeData.garmentTypeName"
-              >{{ wardobeData.garmentTypeName }}</v-card-title
-            >
-          </v-col>
-          <!-- Wardrobe Card -->
-          <v-col
-            lg="3"
-            md="4"
-            sm="6"
-            xs="12"
-            v-for="(garment, index) in wardobeData.garments"
-            :key="index"
+      <v-row v-for="(wardobeData, index) in customerWardobe" :key="index">
+        <v-col sm="12" md="12" lg="12" class="pb-0">
+          <v-card-title
+            class="pa-0"
+            v-if="wardobeData && wardobeData.garmentTypeName"
+            >{{ wardobeData.garmentTypeName }}</v-card-title
           >
-            <v-hover v-slot:default="{ hover }">
-              <v-card
-                class="mx-auto"
-                max-width="400"
-                outlined
-                :style="
-                  hover
-                    ? 'border: thin solid rgba(0,0,0,.8)'
-                    : 'border: thin solid rgba(0,0,0,.12)'
-                "
+        </v-col>
+        <!-- Wardrobe Card -->
+        <v-col
+          lg="3"
+          md="4"
+          sm="4"
+          xs="12"
+          v-for="(garment, index) in wardobeData.garments"
+          :key="index"
+        >
+          <v-hover v-slot:default="{ hover }">
+            <v-card class="garment-card" flat>
+              <v-img
+                height="200"
+                :src="Image(garment.garmentImage)"
+                class="white--text align-end d-flex"
               >
-                <v-img
-                  height="200"
-                  :src="Image(garment.garmentImage)"
-                  class="white--text align-end d-flex"
-                >
+                <v-fade-transition>
                   <v-btn
                     v-if="hover"
                     elevation="1"
@@ -43,59 +34,59 @@
                     @click="routeToOrderPage(garment)"
                     >Go to order</v-btn
                   >
-                  <!-- No image -->
-                  <div
-                    v-if="!garment.garmentImage"
-                    class="w-100 text-center cancel"
+                </v-fade-transition>
+                <!-- No image -->
+                <div
+                  v-if="!garment.garmentImage"
+                  class="w-100 text-center cancel"
+                >
+                  <v-icon size="36" class="cancel-icon"
+                    >mdi-image-remove</v-icon
                   >
-                    <v-icon size="36" class="cancel-icon"
-                      >mdi-image-remove</v-icon
+                  <!-- <div class="cancel-text">No Image</div> -->
+                </div>
+                <!-- Fabric Info -->
+                <div class="fabric-gradient d-flex align-self-end">
+                  <v-card-text class="fabric-text px-4 py-0">
+                    <span v-if="garment.fabric_source || garment.fabric_number"
+                      >{{ garment.fabric_source }}
+                      {{ garment.fabric_number }}</span
                     >
-                    <!-- <div class="cancel-text">No Image</div> -->
-                  </div>
-                  <!-- Fabric Info -->
-                  <div class="fabric-gradient d-flex align-self-end">
-                    <v-card-text class="fabric-text px-4 py-0">
-                      <span
-                        v-if="garment.fabric_source || garment.fabric_number"
-                        >{{ garment.fabric_source }}
-                        {{ garment.fabric_number }}</span
-                      >
-                      <span v-else style="color: rgba(0, 0, 0, 0.3)"
-                        >No fabric info</span
-                      >
-                    </v-card-text>
-                  </div>
-                  <v-card class="pa-0" tile flat>
-                    <v-card-subtitle class="pb-0 pt-2 px-4">
-                      {{ garment.createdDate | filteredDate }}
-                    </v-card-subtitle>
-                    <v-card-text class="pb-2 px-4">
-                      <div v-if="garment.form">
-                        {{ garment.form.manufacturer.name
-                        }}<span v-if="garment.garmentNumber">&nbsp;#</span
-                        >{{
-                          garment.garmentNumber
-                            ? garment.garmentNumber.trim()
-                            : ""
-                        }}
-                      </div>
-                      <div v-else-if="!garment.form">
-                        {{
-                          garment.manufacturerDisplayName
-                            ? garment.manufacturerDisplayName
-                            : garment.manufacturerName
-                        }}<span v-if="garment.garmentNumber" class="text-sep"
-                          >·</span
-                        >{{
-                          garment.garmentNumber
-                            ? garment.garmentNumber.trim()
-                            : ""
-                        }}
-                      </div>
-                    </v-card-text>
-                  </v-card>
-                  <!-- <v-expand-transition>
+                    <span v-else style="color: rgba(0, 0, 0, 0.3)"
+                      >No fabric info</span
+                    >
+                  </v-card-text>
+                </div>
+                <v-card class="pa-0" tile flat>
+                  <v-card-subtitle class="pb-0 pt-2 px-4">
+                    {{ garment.createdDate | filteredDate }}
+                  </v-card-subtitle>
+                  <v-card-text class="pb-2 px-4">
+                    <div v-if="garment.form">
+                      {{ garment.form.manufacturer.name
+                      }}<span v-if="garment.garmentNumber">&nbsp;#</span
+                      >{{
+                        garment.garmentNumber
+                          ? garment.garmentNumber.trim()
+                          : ""
+                      }}
+                    </div>
+                    <div v-else-if="!garment.form">
+                      {{
+                        garment.manufacturerDisplayName
+                          ? garment.manufacturerDisplayName
+                          : garment.manufacturerName
+                      }}<span v-if="garment.garmentNumber" class="text-sep"
+                        >·</span
+                      >{{
+                        garment.garmentNumber
+                          ? garment.garmentNumber.trim()
+                          : ""
+                      }}
+                    </div>
+                  </v-card-text>
+                </v-card>
+                <!-- <v-expand-transition>
                 <div v-if="hover" class="transition-fast-in-fast-out">
                   <v-card-text class="white pt-0 pb-3 px-4">
                     <v-chip small color="success">
@@ -104,17 +95,16 @@
                   </v-card-text>
                 </div>
               </v-expand-transition> -->
-                </v-img>
-              </v-card>
-            </v-hover>
-          </v-col>
-        </v-row>
-      </v-card-text>
+              </v-img>
+            </v-card>
+          </v-hover>
+        </v-col>
+      </v-row>
     </template>
     <template v-else>
-      <v-card-text class="pt-1 grey--text">
+      <v-card-text class="pa-0">
         This customer has no orders. Add a new order to view all of the
-        customer's fabric swatches here.
+        customer's garments and fabric images here.
       </v-card-text>
     </template>
   </div>
@@ -173,6 +163,17 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.v-card.garment-card::v-deep {
+  // transition: 0.1s outline ease;
+  // outline: thin solid rgba(0, 0, 0, 0.058);
+  box-shadow: //default shadow for card
+    rgba(50, 50, 93, 0.15) 0px 2px 5px -1px,
+    rgba(0, 0, 0, 0.2) 0px 1px 3px -1px !important;
+
+  // &:hover {
+  //   outline: thin solid rgba(0, 0, 0, 0.3);
+  // }
+}
 .cancel {
   position: absolute;
   top: 44px;

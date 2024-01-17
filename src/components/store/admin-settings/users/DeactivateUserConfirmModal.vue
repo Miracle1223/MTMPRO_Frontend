@@ -1,19 +1,26 @@
 <template>
   <v-dialog v-model="dialog" max-width="430">
-    <v-card>
-      <v-card-title class="headline"
-        >Deactivate User {{ fullName }}?</v-card-title
-      >
-      <v-card-text
-        >Deactivating this user will prevent them from accessing MTMPRO, and
-        remove them from your account. The user name may still be visible on
-        their previous orders and garment histories.</v-card-text
+    <v-card class="pa-1">
+      <v-card-title>Disable User Account</v-card-title>
+      <v-card-text class="pt-0">
+        <div class="font-weight-bold grey--text text--darken-2 mb-4">
+          {{ fullName }}
+        </div>
+        <p>
+          This action will prevent {{ fullName }} from accessing MTMPRO. Their
+          name may still be visible on previous orders and garment histories.
+        </p>
+        <p>
+          The user can be reactivated at any time if there are available user
+          seats available on your account.
+        </p></v-card-text
       >
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn depressed color="error" @click="deactivate()"
+        <v-btn text @click="close()">Go Back</v-btn>
+        <v-btn color="error" dark depressed @click="deactivate()"
           >Confirm Deactivation</v-btn
-        ><v-btn text @click="close()">Go Back</v-btn>
+        >
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -21,16 +28,6 @@
 
 <script>
 export default {
-  props: {
-    title: {
-      type: String,
-      default: "Woah!",
-    },
-    message: {
-      type: String,
-      default: "—check it out!",
-    },
-  },
   data() {
     return {
       dialog: false,

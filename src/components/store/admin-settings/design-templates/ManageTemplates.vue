@@ -17,7 +17,7 @@
           dark
           color="primary"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Style Template
+          <v-icon left size="16" dark>mdi-plus</v-icon>Add Style Template
         </v-btn>
         <v-text-field
           placeholder="Search Templates"

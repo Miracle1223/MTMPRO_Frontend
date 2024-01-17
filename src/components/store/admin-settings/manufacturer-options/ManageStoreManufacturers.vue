@@ -13,7 +13,7 @@
         :block="$vuetify.breakpoint.xs"
         class="mb-6"
       >
-        <v-icon left size="17" dark>mdi-plus</v-icon>Add Manufacturer
+        <v-icon left size="16" dark>mdi-plus</v-icon>Add Manufacturer
       </v-btn>
       <v-data-table
         :headers="headers"
