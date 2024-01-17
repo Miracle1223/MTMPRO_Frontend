@@ -8,7 +8,7 @@
           CMT garments. Use this setting if you order fabrics directly from your
           own fabric suppliers. Suppliers entered here can be ordered from using
           the
-          <router-link to="?tab=fabric_pos" class="underline"
+          <router-link to="?tab=fabricPos" class="underline"
             >Purchase Orders</router-link
           >
           feature.

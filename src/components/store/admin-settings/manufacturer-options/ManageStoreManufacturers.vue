@@ -361,7 +361,6 @@ export default {
       this.$router.push("/settings?tab=manufacturers");
     },
     async handleUpdate(manuId) {
-      console.log(manuId);
       await this.fetchForms();
       await this.getManufacturers();
       const manu = this.manufacturers.find((el) => el.id === manuId);

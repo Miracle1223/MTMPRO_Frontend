@@ -6,7 +6,7 @@
         Create try-on sizes to apply preselected measurements on any garment.
         For sizes that do not meet the standard size and length format (such as
         Small, Medium, Large), please use
-        <router-link to="?tab=measurement_template" class="underline"
+        <router-link to="?tab=measurementTemplate" class="hover-link"
           >Measurement Templates</router-link
         >
         <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
