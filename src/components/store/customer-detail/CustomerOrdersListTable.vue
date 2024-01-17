@@ -68,11 +68,11 @@
               ><span v-html="item.notes"></span></v-card-text
           ></v-card>
         </v-menu> -->
-        <v-card flat>
+        <v-card flat style="background: transparent">
           <v-card-text
             v-html="item.notes"
             class="explainer notes custom-scroll pa-0"
-            style="max-height: 50px; overflow: hidden"
+            style="max-height: 50px; overflow: hidden; background: transparent"
           ></v-card-text>
         </v-card>
       </template>
