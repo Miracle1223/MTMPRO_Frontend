@@ -190,8 +190,8 @@
                         >
                       </v-list-item-content>
                     </v-list-item>
-                    <!-- Order # -->
-                    <v-list-item>
+                    <!-- Lcocation -->
+                    <v-list-item v-if="isMultiStoreEnabled">
                       <v-list-item-content>
                         <v-list-item-title class="font-weight-bold">
                           <div class="d-flex flex-row align-center">
