@@ -245,14 +245,24 @@
                   </v-list>
 
                   <v-list dense class="list-table">
-                    <v-list-item>
+                    <v-list-item v-if="customer.company || customer.title">
                       <v-list-item-content
                         ><v-list-item-title class="font-weight-bold"
                           >Title</v-list-item-title
                         ></v-list-item-content
                       >
                       <v-list-item-content>
-                        <div>CEO at mtmSpot</div>
+                        <div>
+                          <span>{{ customer.title }}</span>
+                          <span
+                            v-if="customer.company"
+                            style="line-height: 1.7rem"
+                          >
+                            <span v-if="customer.title && customer.company"
+                              >&nbsp;at&nbsp;</span
+                            >{{ customer.company }}</span
+                          >
+                        </div>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Email -->
