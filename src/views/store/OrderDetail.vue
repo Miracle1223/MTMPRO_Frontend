@@ -243,7 +243,9 @@
                     </v-select>
                   </v-list-item-content>
                 </v-list-item>
-                <v-list-item v-if="$vuetify.breakpoint.smAndDown">
+                <v-list-item
+                  v-if="$vuetify.breakpoint.smAndDown && hasRTCGarments"
+                >
                   <v-list-item-content class="font-weight-bold">
                     <div class="d-flex flex-row align-center">
                       RTC Sale Type<v-tooltip bottom max-width="200">
@@ -394,7 +396,7 @@
                   </v-list-item-content>
                 </v-list-item>
                 <!-- RTC Sale Type -->
-                <v-list-item style="margin-top: 38px">
+                <v-list-item v-if="hasRTCGarments" style="margin-top: 38px">
                   <v-list-item-content class="font-weight-bold">
                     <div class="d-flex flex-row align-center">
                       RTC Sale Type<v-tooltip bottom max-width="200">
@@ -937,6 +939,14 @@ export default {
         }
         return true;
       });
+    },
+    hasRTCGarments() {
+      return this.garmentCards.some(
+        (el) =>
+          el.form.manufacturer.name === "Rochester Tailored Clothing" ||
+          el.form.manufacturer.name ===
+            "Rochester Tailored Clothing (Preloaded)"
+      );
     },
   },
   methods: {
