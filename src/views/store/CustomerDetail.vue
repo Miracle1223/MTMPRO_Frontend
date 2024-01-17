@@ -82,7 +82,7 @@
                         :placeholder="
                           !selectedTags.length
                             ? 'type to search or create a tag'
-                            : 'add another tag'
+                            : 'add tag'
                         "
                       >
                       </tags-input>
