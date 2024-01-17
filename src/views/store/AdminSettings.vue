@@ -139,10 +139,10 @@
     </v-card>
     <v-dialog v-model="dialog" max-width="290">
       <v-card>
-        <v-card-title>Manufacturer Added</v-card-title>
+        <!--<v-card-title>Manufacturer Added</v-card-title>-->
         <v-card-text>
-          The manufacturer has been added to your account. Please review all
-          settings carefully to ensure accuracy.
+          {{ manufacturerName }} has been added to your account. Please review
+          all settings carefully to ensure accuracy.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -203,6 +203,7 @@ export default {
       curSupplier: null,
       missingFabricPosInfo: false,
       selectedItem: null,
+      manufacturerName: "",
       menuItems: [
         { separator: true, name: "Manufacturers" },
         {
@@ -312,8 +313,16 @@ export default {
       "isReviewProcess",
       "isMeasurementBoundary",
     ]),
+    tab() {
+      return this.$route.query.tab;
+    },
   },
   watch: {
+    tab(v) {
+      if (this.tab) {
+        this.selectedItem = this.tab;
+      }
+    },
     selectedItem(v) {
       this.curManu = null;
       this.curSupplier = null;
@@ -348,6 +357,7 @@ export default {
     showManuDetailSetting(manu) {
       this.curManu = manu;
       if (manu.created) {
+        this.manufacturerName = manu.name;
         this.dialog = true;
       }
     },

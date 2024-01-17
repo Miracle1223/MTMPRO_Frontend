@@ -6,7 +6,7 @@
         <p>
           Add your preferred fabric suppliers to be selected when creating new
           CMT garments. Fabrics can be ordered using
-          <router-link to="?tab=fabric_pos" class="underline"
+          <router-link to="?tab=fabricPos" class="underline"
             >Purchase Orders</router-link
           >. Use this setting if you order fabrics directly from your own fabric
           suppliers.
