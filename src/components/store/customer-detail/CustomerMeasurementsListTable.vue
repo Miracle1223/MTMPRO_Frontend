@@ -17,8 +17,9 @@
         color="grey"
         height="80px"
         width="50px"
-        class="mr-2 img-card"
+        class="mr-4 img-card hover-card-outline"
         :img="image"
+        style="background-size: 100% 100%"
         @click="$refs.measurementPhotosModal.open(i)"
       ></v-card>
     </div>
@@ -44,7 +45,6 @@
               {{ group }}
             </v-card-title>
           </td>
-          <td></td>
           <td></td>
         </template>
         <template v-slot:[`item.showName`]="{ item }">
@@ -140,7 +140,7 @@ export default {
       headers: [
         { text: "Garment Type", value: "name" },
         { text: "Manufacturer", value: "manufacturer.showName" },
-        { text: "Fit Profile", value: "showName" },
+        // { text: "Fit Profile", value: "showName" },
         { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],

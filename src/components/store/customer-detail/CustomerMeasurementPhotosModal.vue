@@ -16,7 +16,9 @@
           ><v-icon>mdi-close</v-icon></v-btn
         ></v-toolbar
       >
-      <div class="text-center"><img :src="measurementImages[index]" /></div>
+      <div class="text-center image-container">
+        <img :src="measurementImages[index]" class="image" />
+      </div>
     </v-card>
   </v-dialog>
 </template>
@@ -60,4 +62,12 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.image-container {
+  height: calc(100vh - 90px);
+
+  .image {
+    height: 100%;
+  }
+}
+</style>

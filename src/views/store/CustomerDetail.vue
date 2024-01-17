@@ -59,16 +59,43 @@
                 <v-card-text class="pb-6">
                   <!-- Tagging -->
                   <div class="mx-auto mb-6">
-                    <div class="d-flex justify-center">
-                      <v-icon
-                        color="grey lighten-1"
-                        size="18"
-                        style="margin-top: 0.2em"
-                        v-if="!selectedTags.length"
-                        >mdi-tag-outline</v-icon
-                      >
+                    <div v-if="tagsActive" class="d-flex justify-center">
                       <tags-input
                         class="pt-0"
+                        :class="
+                          !selectedTags.length
+                            ? 'tag-input-active-type'
+                            : 'tag-input-active-add'
+                        "
+                        element-id="tags"
+                        v-model="selectedTags"
+                        :existing-tags="tags"
+                        :typeahead="true"
+                        id-field="id"
+                        text-field="tag_name"
+                        @tag-added="onTagAdded"
+                        @tag-removed="onTagRemoved"
+                        typeahead-hide-discard
+                        :delete-on-backspace="false"
+                        @keyup="lowercase"
+                        ref="tagsInput"
+                        :placeholder="
+                          !selectedTags.length
+                            ? 'type to search or create a tag'
+                            : 'add another tag'
+                        "
+                      >
+                      </tags-input>
+                      <v-icon
+                        @click="tagsActive = false"
+                        size="16"
+                        style="margin-top: 4px"
+                        >mdi-close</v-icon
+                      >
+                    </div>
+                    <div v-else class="d-flex justify-center">
+                      <tags-input
+                        class="pt-0 tag-input-inactive"
                         element-id="tags"
                         v-model="selectedTags"
                         :existing-tags="tags"
@@ -82,10 +109,32 @@
                         @keyup="lowercase"
                         ref="tagsInput"
                       >
-                        <template v-slot:placeholder>
-                          <div>Hiiii</div>
-                        </template>
                       </tags-input>
+
+                      <v-btn
+                        v-if="!selectedTags.length"
+                        @click="tagsActive = true"
+                        plain
+                        x-small
+                        class="ml-1 mt-1"
+                      >
+                        <v-icon color="grey" size="19" left
+                          >mdi-tag-plus-outline</v-icon
+                        >
+                        add tag
+                      </v-btn>
+                      <v-btn
+                        v-else
+                        @click="tagsActive = true"
+                        icon
+                        plain
+                        x-small
+                        class="ml-1 mt-1"
+                      >
+                        <v-icon color="grey lighten-1 " size="19"
+                          >mdi-tag-plus-outline</v-icon
+                        >
+                      </v-btn>
                     </div>
                   </div>
                   <!-- Data List -->
@@ -228,14 +277,18 @@
                         >Phone</v-list-item-content
                       >
                       <v-list-item-content>
-                        <v-list-title class="d-flex align-center">
-                          {{ customer.phonePrimary }}
+                        <v-list-title
+                          class="d-flex align-center flex-wrap justify-space-between"
+                        >
+                          <div style="white-space: nowrap">
+                            {{ customer.phonePrimary }}
+                          </div>
                           <v-chip
                             v-if="customer.phonePrimaryType"
                             color="grey lighten-4"
                             label
                             x-small
-                            class="ml-1 phone-chip ml-auto"
+                            class="phone-chip"
                           >
                             <span
                               style="text-transform: lowercase"
@@ -252,14 +305,18 @@
                         >Phone 2</v-list-item-content
                       >
                       <v-list-item-content>
-                        <v-list-title class="d-flex align-center">
-                          {{ customer.phoneSecondary }}
+                        <v-list-title
+                          class="d-flex align-center flex-wrap justify-space-between"
+                        >
+                          <div style="white-space: nowrap">
+                            {{ customer.phoneSecondary }}
+                          </div>
                           <v-chip
                             v-if="customer.phoneSecondaryType"
                             color="grey lighten-4"
                             label
                             x-small
-                            class="ml-1 phone-chip ml-auto"
+                            class="phone-chip"
                           >
                             <span
                               style="text-transform: lowercase"
@@ -271,7 +328,10 @@
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Notes -->
-                    <v-list-item style="min-height: 32px; height: auto">
+                    <v-list-item
+                      style="min-height: 32px; height: auto"
+                      v-if="customer.notes"
+                    >
                       <div class="d-flex flex-column">
                         <div class="d-flex flex-row">
                           <div
@@ -281,7 +341,10 @@
                             Notes
                           </div>
                         </div>
-                        <div v-html="customer.notes" class="mt-2"></div>
+                        <div
+                          v-html="customer.notes"
+                          class="mt-2 formatted-notes"
+                        ></div>
                       </div>
                     </v-list-item>
                   </v-list>
@@ -487,6 +550,7 @@ export default {
       loadingCustomer: false,
       originStoreLocationId: null,
       measurementImages: [],
+      tagsActive: false,
     };
   },
   mounted() {
@@ -1087,6 +1151,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.formatted-notes::v-deep p {
+  margin-top: 2px !important;
+  margin-bottom: 2px !important;
+}
 .v-tabs-items::v-deep {
   overflow: visible;
 }
@@ -1115,31 +1183,44 @@ export default {
   .tags-input-badge {
     position: relative;
     display: inline-block;
-    padding: 6px 16px 6px 8px !important;
+    padding: 6px 8px 6px 10px !important;
     font-size: 0.82rem;
     font-weight: 400;
     border-radius: 16px;
     margin-bottom: 4px;
+    height: 24px !important;
   }
-  .tags-input-badge-selected-default {
-    padding: 4px 20px 5px 8px;
-  }
+
   .tags-input-badge-selected-default,
   .tags-input-typeahead-item-highlighted-default {
-    background: #e5e8f1 !important; //purple 504156
+    background: #f2f2f9 !important; //purple 504156
     color: #2d4274 !important;
     a {
       border-bottom: none;
     }
   }
+  .tags-input-typeahead-item-default {
+    color: #2d4274;
+    background-color: #fff;
+  }
+  a.tags-input-remove {
+    margin-left: 4px;
+    margin-top: -4px;
+    margin-right: -4px;
+    margin-bottom: 1px;
+    position: relative;
+    border-bottom: none !important;
+  }
   .tags-input-remove:before,
   .tags-input-remove:after {
-    width: 10px;
     background: #2d4274;
-    opacity: 0.6;
-    margin-top: 2px;
+    opacity: 0.5;
     height: 1px !important;
-    margin-right: 4px;
+  }
+  .tags-input-remove:hover::before,
+  .tags-input-remove:hover::after {
+    text-decoration: none !important;
+    opacity: 0.8;
   }
   input[type="text"] {
     font-size: 0.875rem;
@@ -1155,13 +1236,19 @@ export default {
     // }
   }
 }
+.tag-input-inactive::v-deep input {
+  display: none;
+}
+.tag-input-active-type::v-deep input {
+  width: 190px;
+}
+.tag-input-active-add::v-deep input {
+  max-width: 120px;
+}
 .v-chip.phone-chip::v-deep {
   float: right;
   padding-left: 8px;
   padding-right: 8px;
-}
-.top-sep {
-  border-color: rgba(0, 0, 0, 0.06);
 }
 .v-tabs-items {
   min-height: 580px;
@@ -1169,7 +1256,6 @@ export default {
 .contact-card-height {
   min-height: 300px;
 }
-
 .panel-shadow::v-deep {
   // box-shadow:
   //   rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
@@ -1177,5 +1263,8 @@ export default {
   box-shadow:
     rgba(0, 0, 0, 0.1) 0px 10px 15px -3px,
     rgba(0, 0, 0, 0.05) 0px 4px 6px -2px !important;
+}
+.list-table::v-deep .v-list-item:last-of-type {
+  border-bottom: none;
 }
 </style>

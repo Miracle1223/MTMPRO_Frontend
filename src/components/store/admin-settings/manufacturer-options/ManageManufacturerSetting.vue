@@ -71,6 +71,10 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+::v-deep .v-tabs-bar {
+  margin-left: 24px;
+  margin-right: 24px;
+}
 .theme--light.v-tabs > .v-tabs-bar .v-tab:not(.v-tab--active) > .v-icon {
   fill: rgba(0, 0, 0, 0.54);
 }
