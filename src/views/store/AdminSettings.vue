@@ -24,7 +24,7 @@
                         !(
                           menuItem.title === 'Boundaries' &&
                           !isMeasurementBoundary
-                        ) ||
+                        ) &&
                         !(
                           menuItem.title === 'Review Process' &&
                           !isReviewProcess
