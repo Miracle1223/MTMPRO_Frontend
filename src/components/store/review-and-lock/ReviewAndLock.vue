@@ -794,9 +794,9 @@ export default {
       }
     },
     async open() {
-      const vm = this;
       this.fabricRotate = null;
       this.fabricRotate2 = null;
+      this.storeName = this.garment.order.store.name;
 
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.secondFabricObj.form.splice(4, 1);
