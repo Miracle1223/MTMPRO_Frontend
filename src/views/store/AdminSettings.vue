@@ -137,18 +137,18 @@
         </div>
       </v-card-text>
     </v-card>
-    <v-dialog v-model="dialog" max-width="290">
-      <v-card>
-        <!--<v-card-title>Manufacturer Added</v-card-title>-->
-        <v-card-text>
-          {{ manufacturerName }} has been added to your account. Please review
-          all settings carefully to ensure accuracy.
+    <v-dialog v-model="dialog" max-width="350">
+      <v-card class="pa-1">
+        <v-card-title>
+          {{ manufacturerName }} has been added to your account!
+        </v-card-title>
+        <v-card-text class="pt-0">
+          Please review your settings to view additional options and ensure
+          accuracy
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="primary" class="px-12" @click="dialog = false">
-            Ok
-          </v-btn>
+          <v-btn @click="dialog = false"> Got it </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
