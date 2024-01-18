@@ -19,7 +19,6 @@
         width="50px"
         class="mr-4 img-card hover-card-outline"
         :img="image"
-        style="background-size: 100% 100%"
         @click="$refs.measurementPhotosModal.open(i)"
       ></v-card>
     </div>
@@ -902,5 +901,6 @@ export default {
 <style lang="scss" scoped>
 .img-card {
   border-radius: $border-radius-root;
+  background-size: 100% 100% !important;
 }
 </style>
