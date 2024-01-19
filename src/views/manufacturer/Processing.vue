@@ -1432,6 +1432,7 @@ export default {
       } else {
         obj.created = null;
       }
+      obj.createdDate = item.createdDate;
       obj.created_org = item.createdDate;
       obj.garmentId = item.id;
       obj.submittedUser = item.submittedUser;
