@@ -299,7 +299,7 @@
             <v-col
               v-if="$vuetify.breakpoint.mdAndUp"
               class="col-12 col-xs-12 px-6"
-              :class="!isMultiStoreEnabled ? 'col-md-2' : 'col-md-4 col-sm-4'"
+              :class="!isMultiStoreEnabled ? 'col-md-3' : 'col-md-4 col-sm-4'"
             >
               <!-- Location -->
               <v-list

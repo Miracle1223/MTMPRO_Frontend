@@ -119,7 +119,9 @@
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>
                     <!-- Store -->
-                    <v-list-item v-if="isMultiStoreEnabled">
+                    <v-list-item
+                      v-if="isMultiStoreEnabled || isMultiStoreEnabledForPortal"
+                    >
                       <v-list-item-content class="field-name">
                         Ship To</v-list-item-content
                       >
@@ -571,6 +573,7 @@ export default {
       lastLockedMeasurementFields: [],
       isShowConversions: false,
       manufacturerData: null,
+      isMultiStoreEnabledForPortal: false,
     };
   },
   mounted() {
@@ -793,7 +796,7 @@ export default {
         });
       }
     },
-    async open() {
+    async open(isRetailer = true) {
       this.fabricRotate = null;
       this.fabricRotate2 = null;
       this.storeName = this.garment.order.store.name;
@@ -803,6 +806,11 @@ export default {
       this.lastLockedMeasurementFields = [];
       this.manufacturerData = null;
 
+      if (!isRetailer) {
+        this.isMultiStoreEnabledForPortal =
+          this.garment.order.store.isMultiStoreEnabled;
+      }
+
       // if (this.$refs.fabricInfo) {
       //   this.$refs.fabricInfo.updateFabricInfo();
       // } else if (this.$refs.fabricInfo1) {
@@ -811,7 +819,7 @@ export default {
       // }
       await this.getUserOption();
       this.fetchLastMeasurement();
-      if (this.storeId && this.garment.form && this.garment.form.manufacturer) {
+      if (this.garment.form && this.garment.form.manufacturer) {
         await this.getManufacturerData(this.garment.form.manufacturer.id);
       }
       await this.fetchTryonFields();
@@ -2098,8 +2106,9 @@ export default {
     async getManufacturerData(manuId) {
       const vm = this;
       try {
+        const storeId = vm.storeId || vm.garment.order.store.id;
         const resp = await vm.$http.get(
-          `garment/get-show-manu-code/${vm.storeId}/${manuId}`
+          `garment/get-show-manu-code/${storeId}/${manuId}`
         );
         if (resp.data) {
           vm.manufacturerData = resp.data;
