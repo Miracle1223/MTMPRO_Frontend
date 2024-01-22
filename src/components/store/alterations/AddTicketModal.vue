@@ -240,10 +240,9 @@
                               class="ml-5"
                               :disabled="isEmpty(action)"
                             >
-                              <v-list-item-icon class="mr-5">
+                              <v-list-item-icon>
                                 <v-icon
                                   :size="action.iconSize"
-                                  style="position: absolute"
                                   :style="action.style"
                                   >{{ action.icon }}</v-icon
                                 >
