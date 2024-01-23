@@ -271,14 +271,14 @@
                         >Email</v-list-item-content
                       >
                       <v-list-item-content>
-                        <v-list-title>
+                        <v-list-item-title>
                           <a
                             :href="'mailto:' + customer.email"
                             class="underline"
                           >
                             {{ customer.email }}</a
                           >
-                        </v-list-title>
+                        </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Phone 1 -->
@@ -287,7 +287,7 @@
                         >Phone</v-list-item-content
                       >
                       <v-list-item-content>
-                        <v-list-title
+                        <v-list-item-title
                           class="d-flex align-center flex-wrap justify-space-between"
                         >
                           <div style="white-space: nowrap">
@@ -306,7 +306,7 @@
                               >{{ customer.phonePrimaryType }}</span
                             >
                           </v-chip>
-                        </v-list-title>
+                        </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Phone 2 -->
@@ -315,7 +315,7 @@
                         >Phone 2</v-list-item-content
                       >
                       <v-list-item-content>
-                        <v-list-title
+                        <v-list-item-title
                           class="d-flex align-center flex-wrap justify-space-between"
                         >
                           <div style="white-space: nowrap">
@@ -334,7 +334,7 @@
                               >{{ customer.phoneSecondaryType }}</span
                             >
                           </v-chip>
-                        </v-list-title>
+                        </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Notes -->
@@ -611,7 +611,7 @@ export default {
     },
   },
   async created() {
-    await this.init();
+    await this.init(true);
     this.$root.$on("fetch-order", () => {
       this.getCustomerOrder();
     });
@@ -619,7 +619,10 @@ export default {
 
   methods: {
     openSupportSite,
-    async init() {
+    async init(loading = false) {
+      if (loading) {
+        this.setLoading(true);
+      }
       await this.fetchStoreTags();
       if (this.tab === "orders") {
         this.getCustomerOrder();
@@ -638,6 +641,9 @@ export default {
         await this.getAlterationData();
       } else {
         this.getCustomer();
+      }
+      if (loading) {
+        this.setLoading(false);
       }
     },
     UpdateAvatarURL(url) {
