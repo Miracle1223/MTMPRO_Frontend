@@ -72,7 +72,7 @@
                         depressed
                         small
                         color="primary"
-                        @click="getDateRange(dates)"
+                        @click="getDateRange()"
                         >OK</v-btn
                       >
                       <v-btn
@@ -215,7 +215,7 @@
                         depressed
                         small
                         color="primary"
-                        @click="getDateRange2(dates2)"
+                        @click="getDateRange2()"
                         >OK</v-btn
                       >
                       <v-btn
@@ -253,14 +253,12 @@
 export default {
   data() {
     return {
-      fabricSources: null,
       headers: [
         { text: "Name", value: "name" },
         { text: "", value: "action", align: "right" },
       ],
       search: "",
       editedIndex: -1,
-      allStores: null,
       cmtHeaders: [
         // { text: "Date", value: "created" },
         { text: "Fabric Supplier", value: "fabricSourceName" },
@@ -499,59 +497,11 @@ export default {
     };
   },
   mounted() {
-    // this.getCMTFabricInfo();
     this.getCMTFabricInfoForChart();
-    // this.getMfrOrderedFabricInfo();
     this.getMfrOrderedFabricInfoForChart();
     this.getSubmittedGarmentInfoForChart();
   },
   methods: {
-    async getData() {
-      this.fabricSources = null;
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/fabric-sources?fromGlobal=1");
-        this.fabricSources = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    newFabricSourceCreated(fabricSource) {
-      this.fabricSources.push(fabricSource);
-    },
-    fabricSourceUpdated(fabricSource) {
-      const fabricSourceObj = {
-        id: fabricSource.id,
-        name: fabricSource.name,
-        isGlobal: fabricSource.isGlobal,
-      };
-      Object.assign(this.fabricSources[this.editedIndex], fabricSourceObj);
-      this.getData();
-    },
-    async editFabricSource(fabricSource) {
-      this.editedIndex = this.fabricSources.indexOf(fabricSource);
-      const editingFabricSource = Object.assign({}, fabricSource);
-      await this.getAllStores(fabricSource.id);
-      this.$refs.modal.open(editingFabricSource);
-    },
-    async getAllStores(fabricSourceId) {
-      try {
-        const resp = await this.$http.get(
-          `fabric-sources/stores/${fabricSourceId}`
-        );
-        this.allStores = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
     handleChangeCondition1() {
       if (this.condition1 !== "custom") {
         this.getCMTFabricInfoForChart();
@@ -565,30 +515,6 @@ export default {
         this.getSubmittedGarmentInfoForChart();
       }
     },
-    // async getCMTFabricInfo() {
-    //   const vm = this;
-    //   try {
-    //     if (vm.condition1 === "custom") {
-    //       const from = vm.dates[0] ? vm.dates[0] : "";
-    //       const to = vm.dates[1] ? vm.dates[1] : "";
-    //       const resp = await vm.$http.get(
-    //         `/fabric-sources/total/cmt?condition=${vm.condition1}&from=${from}&to=${to}`
-    //       );
-    //       vm.cmtFabricOrders = resp.data;
-    //     } else {
-    //       const resp = await vm.$http.get(
-    //         `/fabric-sources/total/cmt?condition=${vm.condition1}`
-    //       );
-    //       vm.cmtFabricOrders = resp.data;
-    //     }
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   }
-    // },
     async getCMTFabricInfoForChart() {
       const vm = this;
       try {
@@ -640,21 +566,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    // async getMfrOrderedFabricInfo() {
-    //   const vm = this;
-    //   try {
-    //     const resp = await vm.$http.get(
-    //       `/fabric-sources/total/ordered?condition=${vm.condition2}`
-    //     );
-    //     vm.mfrFabricOrders = resp.data;
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   }
-    // },
     async getMfrOrderedFabricInfoForChart() {
       const vm = this;
       try {
@@ -697,29 +608,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    //   const vm = this;
-    //   try {
-    //     if (vm.condition1 === "custom") {
-    //       const from = vm.dates[0] ? vm.dates[0] : "";
-    //       const to = vm.dates[1] ? vm.dates[1] : "";
-    //       const resp = await vm.$http.get(
-    //         `/fabric-sources/total/cmt?condition=${vm.condition1}&from=${from}&to=${to}`
-    //       );
-    //       vm.cmtFabricOrders = resp.data;
-    //     } else {
-    //       const resp = await vm.$http.get(
-    //         `/fabric-sources/total/cmt?condition=${vm.condition1}`
-    //       );
-    //       vm.cmtFabricOrders = resp.data;
-    //     }
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   }
-    // },
     async getSubmittedGarmentInfoForChart() {
       const vm = this;
       try {
@@ -768,17 +656,16 @@ export default {
             name: storeMap[storeId],
             data: [],
           };
-          const arr = result.map((el) => {
+          row.data = result.map((el) => {
             const data = vm.submittedGarmentsForChart.find(
               (item) =>
                 item.storeId === storeId && item.manufacturerId === el.manuId
             );
             if (data) {
-              return Number(data.count);
+              return +data.count;
             }
             return 0;
           });
-          row.data = arr;
           return row;
         });
         vm.$refs.chart2.refresh();
