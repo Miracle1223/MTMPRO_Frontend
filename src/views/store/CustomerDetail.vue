@@ -630,13 +630,13 @@ export default {
       } else if (this.tab === "wardrobe") {
         await this.getCustomer();
         this.getCustomerWardobe();
-      } else if (this.tab == "measurements") {
+      } else if (this.tab === "measurements") {
         await this.getCustomer();
         await this.fetchGarmentType();
         await this.fetchMeasurementImages();
         this.getCustomerOrder();
         this.setCMLT();
-      } else if (this.tab == "alterations") {
+      } else if (this.tab === "alterations") {
         await this.getCustomer();
         await this.getAlterationData();
       } else {
