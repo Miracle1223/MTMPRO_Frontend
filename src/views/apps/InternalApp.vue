@@ -1291,7 +1291,7 @@ export default Vue.extend({
 
       // Explicitly convert Date objects to numbers for arithmetic operations
       const diffInMilliseconds = today.getTime() - expirationDate.getTime();
-      const diffDays = Math.round(
+      const diffDays = Math.floor(
         Math.abs(diffInMilliseconds / (24 * 60 * 60 * 1000))
       );
 
