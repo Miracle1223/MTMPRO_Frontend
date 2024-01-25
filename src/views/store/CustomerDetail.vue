@@ -625,10 +625,10 @@ export default {
       }
       await this.fetchStoreTags();
       if (this.tab === "orders") {
-        this.getCustomerOrder();
-        this.getCustomer();
+        await this.getCustomerOrder();
+        await this.getCustomer();
       } else if (this.tab === "wardrobe") {
-        this.getCustomer();
+        await this.getCustomer();
         this.getCustomerWardobe();
       } else if (this.tab == "measurements") {
         await this.getCustomer();
@@ -640,7 +640,7 @@ export default {
         await this.getCustomer();
         await this.getAlterationData();
       } else {
-        this.getCustomer();
+        await this.getCustomer();
       }
       if (loading) {
         this.setLoading(false);
