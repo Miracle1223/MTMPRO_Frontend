@@ -479,6 +479,9 @@ export default {
           color: "info",
         };
         vm.openSnackbar(obj);
+        setTimeout(() => {
+          vm.logout();
+        }, 3000);
       } catch (error) {
         // vm.expired = true;
         const obj = {
