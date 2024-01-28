@@ -3,6 +3,68 @@
     <v-card ref="options" flat>
       <v-row>
         <v-col class="col-md-5">
+          <v-card-title class="pt-6 pb-2">Number of Fabrics</v-card-title>
+          <v-card-text class="pt-0 pb-10">
+            <p>
+              Choose if garments from {{ manu.name }} display or hide the option
+              to add fabric. Choose how many fabrics (up to 3) can be added.
+              <a href="http://my.mtmpro.com/help/161" class="underline"
+                >Learn more</a
+              >
+            </p>
+          </v-card-text>
+        </v-col>
+        <v-col class="col-md-7">
+          <v-card-text class="pt-7 pb-10">
+            <v-radio-group dense hide-details class="pt-0 mt-2">
+              <v-radio
+                :value="true"
+                label="Allow fabrics for this manufacturer"
+                color="primary"
+              >
+              </v-radio>
+              <div class="ml-8">
+                <v-card-text class="pa-0">
+                  Max number of fabrics that can be added to garments from
+                  {{ manu.name }}.
+                </v-card-text>
+                <div class="d-flex flex-row align-center mt-2">
+                  <v-text-field
+                    type="number"
+                    readonly
+                    outlined
+                    style="max-width: 50px"
+                    value="2"
+                    hide-details
+                  ></v-text-field>
+                  <div class="d-flex flex-column ml-2">
+                    <v-btn x-small icon depressed class="mb-1" tabindex="8">
+                      <v-icon>mdi-plus</v-icon>
+                    </v-btn>
+                    <v-btn x-small icon depressed tabindex="7">
+                      <v-icon>mdi-minus</v-icon>
+                    </v-btn>
+                  </div>
+                </div>
+              </div>
+              <v-radio
+                :value="false"
+                label="Do not allow fabrics for this manufacturer"
+                color="primary"
+                class="mt-6"
+              >
+              </v-radio>
+            </v-radio-group>
+
+            <div class="mt-10">
+              <v-btn depressed>Save</v-btn>
+            </div>
+          </v-card-text>
+        </v-col>
+      </v-row>
+      <v-divider class="ml-6"></v-divider>
+      <v-row>
+        <v-col class="col-md-5">
           <v-card-title class="pt-6 pb-2">Fabric Ordering</v-card-title>
           <v-card-text class="pt-0 pb-10">
             <p>
