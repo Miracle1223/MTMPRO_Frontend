@@ -278,6 +278,7 @@ export default {
         isAutomatic,
         showManuCode,
         // showHighlight,
+        isRequiredFieldEnabled,
         unit,
         targetUnit,
         heightUnit,
@@ -291,6 +292,7 @@ export default {
       item.prefix = prefix;
       item.isAutomatic = isAutomatic;
       item.showManuCode = showManuCode;
+      item.isRequiredFieldEnabled1 = isRequiredFieldEnabled;
       // item.showHighlight = showHighlight;
       item.unit = unit;
       item.targetUnit = targetUnit;

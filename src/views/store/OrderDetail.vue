@@ -1930,7 +1930,7 @@ export default {
       vm.submitOrderData = [];
       try {
         const resp = await vm.$http.get(
-          `/garment/details/${this.storeId}/${vm.order.id}`
+          `/garment/details/${vm.storeId}/${vm.order.id}`
         );
         resp.data.forEach((el) => {
           let obj = {};
@@ -1970,6 +1970,11 @@ export default {
           obj["action"] = false;
           obj["action_po"] = false;
           obj["submittedDate"] = el.submittedDate;
+          obj["isRequiredFieldEnabled"] =
+            el.form &&
+            el.form.manufacturer &&
+            el.form.manufacturer.isRequiredFieldEnabled;
+          obj["isRequiredFieldEnabled1"] = el.isRequiredFieldEnabled1;
 
           // obj["is_stock_1"] = this.fabricSources.some(
           //   (fs) => fs.isStockFabric && fs.id == el.fabric_source_id
@@ -1979,6 +1984,8 @@ export default {
           // );
           obj["is_stock_1"] = el.isStockFabric;
           obj["is_stock_2"] = el.isStockFabric2;
+          obj["statusDesign"] = el.statusDesign;
+          obj["statusMeasurement"] = el.statusMeasurement;
           this.submitOrderData.push(obj);
         });
         this.submitOrderData.forEach((el) => {
