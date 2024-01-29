@@ -111,7 +111,45 @@
       </v-card-text>
       <v-divider class="ml-6"></v-divider>
       <!-- ShowManuCode Option -->
-
+      <v-row class="pt-5 pb-1">
+        <v-col class="col-md-5">
+          <v-card-title class="pb-2">Required Fields</v-card-title>
+          <v-card-text v-if="manu.isRequiredFieldEnabled" class="pt-0">
+            <v-chip label class="notice-info notice-info-text">
+              <v-icon size="15" class="mr-2" style="margin-top: -1px">
+                mdi-factory
+              </v-icon>
+              Manufacturer Controlled
+            </v-chip>
+          </v-card-text>
+        </v-col>
+        <v-col class="col-md-7">
+          <v-card-text class="pt-1">
+            <v-switch
+              v-if="manu.isRequiredFieldEnabled"
+              inset
+              color="primary darken-1"
+              dense
+              readonly
+              :value="true"
+              :true-value="true"
+              :false-value="false"
+              label="Users can not submit garment is required fields are empty"
+            ></v-switch>
+            <v-switch
+              v-else
+              inset
+              color="primary darken-1"
+              dense
+              v-model="isRequiredFieldEnabled"
+              :true-value="true"
+              :false-value="false"
+              label="Users can not submit garment is required fields are empty"
+              @click="updateManufacturer('requiredField')"
+            ></v-switch>
+          </v-card-text>
+        </v-col>
+      </v-row>
       <v-row class="pt-5 pb-7">
         <v-col class="col-md-5">
           <v-card-title class="pb-2">Display Manufacturer Codes</v-card-title>
@@ -228,6 +266,7 @@ export default {
   },
   async created() {
     this.showManuCode = this.manu.showManuCode;
+    this.isRequiredFieldEnabled = this.manu.isRequiredFieldEnabled1;
     // this.showHighlight = this.manu.showHighlight;
     await this.fetchForms();
     if (this.$route.path != "/settings") {
@@ -254,6 +293,7 @@ export default {
       manufacturer: null,
       garmentType: null,
       showManuCode: true,
+      isRequiredFieldEnabled: false,
       // showHighlight: true,
     };
   },
@@ -383,23 +423,33 @@ export default {
     update() {
       this.$forceUpdate();
     },
-    async updateManufacturer() {
+    async updateManufacturer(field = "manuCode") {
       const vm = this;
       try {
         const payload = {
           showManuCode: vm.showManuCode,
-          // showHighlight: vm.showHighlight,
+          isRequiredFieldEnabled: vm.isRequiredFieldEnabled,
           storeId: vm.storeId,
         };
         vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
 
-        const obj = {
-          message: vm.showManuCode
-            ? "Manufacturer code activated"
-            : "Manufacturer code deactivated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (field === "manuCode") {
+          const obj = {
+            message: vm.showManuCode
+              ? "Manufacturer code activated"
+              : "Manufacturer code deactivated",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        } else if (field === "requiredField") {
+          const obj = {
+            message: vm.isRequiredFieldEnabled
+              ? "Enabled required field"
+              : "Disabled required field",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

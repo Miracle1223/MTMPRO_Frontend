@@ -261,7 +261,9 @@
                       :on-icon="'mdi-checkbox-multiple-marked'"
                       :off-icon="'mdi-checkbox-multiple-blank-outline'"
                       :disabled="
-                        !companyMails || !availableManufMails.includes(group)
+                        !companyMails ||
+                        !availableManufMails.includes(group) ||
+                        items.every((item) => checkRequiredField(item))
                       "
                       @click="handleCheckbox"
                     ></v-checkbox>
@@ -335,7 +337,8 @@
                 <div
                   v-if="
                     !companyMails ||
-                    !availableManufMails.includes(item.manufacturer.name)
+                    !availableManufMails.includes(item.manufacturer.name) ||
+                    checkRequiredField(item)
                   "
                   @click.stop
                   @mousedown.prevent
@@ -352,7 +355,10 @@
                         >mdi-cog-box</v-icon
                       >
                     </template>
-                    <span v-if="!companyMails"
+                    <span v-if="checkRequiredField(item)">
+                      Required fields missing
+                    </span>
+                    <span v-else-if="!companyMails"
                       >The reply email for order sending is missing in the
                       settings.</span
                     >
@@ -1470,6 +1476,15 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    checkRequiredField(item) {
+      if (!item.isRequiredFieldEnabled && !item.isRequiredFieldEnabled1) {
+        return false;
+      }
+      return (
+        item.statusDesign === "REQUIRED" ||
+        item.statusMeasurement === "REQUIRED"
+      );
     },
   },
   watch: {
