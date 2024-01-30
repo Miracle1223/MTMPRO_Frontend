@@ -490,6 +490,7 @@
         </v-menu>
         <!-- Fabric Supplier Menu  -->
         <v-menu
+          v-if="garment.isAllowFabric"
           v-model="fabricInfoMenu"
           :close-on-content-click="false"
           :close-on-click="false"
