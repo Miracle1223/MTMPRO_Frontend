@@ -347,6 +347,16 @@
                   <v-tooltip bottom max-width="150">
                     <template v-slot:activator="{ on: onTooltip }">
                       <v-icon
+                        v-if="checkRequiredField(item)"
+                        size="20"
+                        v-on="{ ...onTooltip }"
+                        color="error lighten-1"
+                        class="cursor-default"
+                        style="margin-left: 2px"
+                        >mdi-alert</v-icon
+                      >
+                      <v-icon
+                        v-else
                         size="20"
                         v-on="{ ...onTooltip }"
                         color="error lighten-1"

@@ -16,7 +16,13 @@
         </v-col>
         <v-col class="col-md-7">
           <v-card-text class="pt-7 pb-10">
-            <v-radio-group dense hide-details class="pt-0 mt-2">
+            <v-radio-group
+              v-model="isAllowFabric"
+              @change="handleAllowFabricChange"
+              dense
+              hide-details
+              class="pt-0 mt-2"
+            >
               <v-radio
                 :value="true"
                 label="Allow fabrics for this manufacturer"
@@ -30,18 +36,34 @@
                 </v-card-text>
                 <div class="d-flex flex-row align-center mt-2">
                   <v-text-field
+                    v-model="fabricCount"
                     type="number"
                     readonly
+                    :disabled="!isAllowFabric"
                     outlined
                     style="max-width: 50px"
-                    value="2"
                     hide-details
                   ></v-text-field>
                   <div class="d-flex flex-column ml-2">
-                    <v-btn x-small icon depressed class="mb-1" tabindex="8">
+                    <v-btn
+                      @click="handlePlus"
+                      :disabled="!isAllowFabric"
+                      x-small
+                      icon
+                      depressed
+                      class="mb-1"
+                      tabindex="8"
+                    >
                       <v-icon>mdi-plus</v-icon>
                     </v-btn>
-                    <v-btn x-small icon depressed tabindex="7">
+                    <v-btn
+                      @click="handleMinus"
+                      :disabled="!isAllowFabric"
+                      x-small
+                      icon
+                      depressed
+                      tabindex="7"
+                    >
                       <v-icon>mdi-minus</v-icon>
                     </v-btn>
                   </div>
@@ -57,7 +79,7 @@
             </v-radio-group>
 
             <div class="mt-10">
-              <v-btn depressed>Save</v-btn>
+              <v-btn depressed @click="saveSettings()">Save</v-btn>
             </div>
           </v-card-text>
         </v-col>
@@ -526,6 +548,8 @@ export default {
       searchInput: "",
       fabricSourceId: null,
       fabricSources: [],
+      isAllowFabric: true,
+      fabricCount: 2,
     };
   },
   mounted() {
@@ -534,6 +558,9 @@ export default {
     this.hasManufacturerOrderedFabrics =
       this.manu.hasManufacturerOrderedFabrics;
     this.showFabricSourceList = this.hasManufacturerOrderedFabrics;
+    this.isAllowFabric = this.manu.isAllowFabric;
+    this.fabricCount = this.manu.fabricCount;
+
     try {
       const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
       this.fabSupplier = fabricFieldOption.fabSupplier;
@@ -620,6 +647,8 @@ export default {
             fabLengthRequired: vm.fabLengthRequired,
             fabLengthRequiredType: vm.fabLengthRequiredType,
           }),
+          isAllowFabric: vm.isAllowFabric,
+          fabricCount: vm.fabricCount,
         };
         await vm.$http.put(
           "/manufacturers/fabric-option/" + vm.manu.id,
@@ -720,6 +749,25 @@ export default {
         }
 
         vm.savingFabricSource = false;
+      }
+    },
+    handlePlus() {
+      if (this.fabricCount == 3) {
+        return;
+      }
+      this.fabricCount++;
+    },
+    handleMinus() {
+      if (this.fabricCount == 1) {
+        return;
+      }
+      this.fabricCount--;
+    },
+    handleAllowFabricChange() {
+      if (this.isAllowFabric) {
+        this.fabricCount = 2;
+      } else {
+        this.fabricCount = 0;
       }
     },
   },

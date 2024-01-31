@@ -132,7 +132,10 @@
         </v-row>
       </v-col>
 
-      <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
+      <v-col
+        v-if="garment.isAllowFabric"
+        class="col-md-6 col-sm-6 col-xs-12 pb-1"
+      >
         <!-- FABRIC CARD -->
 
         <template v-if="!garment.fabric_source2">

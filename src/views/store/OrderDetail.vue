@@ -1117,7 +1117,7 @@ export default {
       try {
         await vm.fetchMeasurementSavedData();
         const resp = await vm.$http.get(
-          `/garment/details/${this.storeId}/${vm.order.id}`
+          `/garment/details/${vm.storeId}/${vm.order.id}`
         );
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach((el) => {
