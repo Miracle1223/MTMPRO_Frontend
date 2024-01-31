@@ -129,6 +129,7 @@
               v-if="manu.isRequiredFieldEnabled"
               inset
               color="primary darken-1"
+              v-model="manu.isRequiredFieldEnabled"
               dense
               readonly
               :value="true"

@@ -198,7 +198,9 @@
                   </v-list>
                 </v-col> </v-row
             ></v-col>
-            <v-col class="col-md-6 col-sm-12 col-xs-12"
+            <v-col
+              v-if="garment.isAllowFabric"
+              class="col-md-6 col-sm-12 col-xs-12"
               ><!-- FABRIC CARD - SINGLE FABRIC -->
               <template v-if="!garment.fabric_source2">
                 <v-card-title class="px-0 pt-0 pb-3"
