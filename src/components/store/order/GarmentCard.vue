@@ -9,7 +9,7 @@
       :class="{ 'default-image': !hasImage }"
       @mouseover="hoverFabric = true"
       @mouseleave="hoverFabric = false"
-      v-if="!garment.fabric_source2"
+      v-if="!garment.fabric_source2 && !garment.fabric_source3"
     >
       <div class="gradient-layer"></div>
       <!-- Drag Handle -->
@@ -105,7 +105,7 @@
         </div>
       </v-slide-y-reverse-transition>
     </v-img>
-    <div class="d-flex" v-else>
+    <div v-else-if="!garment.fabric_source3" class="d-flex">
       <v-img
         height="72px"
         :src="Image"
@@ -307,6 +307,317 @@
               <span v-if="garment.fabric_source2 || garment.fabric_number2">
                 {{ garment.fabric_source2 }}
                 {{ garment.fabric_number2 }}</span
+              >
+              <span v-else>No fabric info</span>
+            </v-card-text>
+          </div>
+        </v-slide-y-reverse-transition>
+      </v-img>
+    </div>
+    <div v-else class="d-flex">
+      <v-img
+        height="72px"
+        :src="Image"
+        class="d-flex left-image"
+        style="background: #f5f5f5; width: 33.333333%"
+        :class="{ 'default-image': !hasImage }"
+        @mouseover="hoverFabric = true"
+        @mouseleave="hoverFabric = false"
+      >
+        <!-- Drag Handle -->
+        <span class="handle"
+          ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
+        >
+        <!-- Fabric Info (First) -->
+        <v-slide-y-reverse-transition>
+          <div
+            v-if="garment.fabric_source || garment.fabric_number"
+            class="fabric-gradient d-flex align-self-end"
+          >
+            <v-card-text class="fabric-text py-0">
+              <template v-if="garment.firstFabricStatus && isPOEnabled">
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.firstFabricStatus == 'Pending'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="17"
+                      color="orange"
+                      style="margin: 0 4px 4px 0"
+                    >
+                      mdi-clock
+                    </v-icon>
+                  </template>
+                  Purchase Order Pending
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.firstFabricStatus == 'Sent'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.firstFabricStatus == 'Hold'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="17"
+                      color="grey darken-1"
+                      style="margin: 0 4px 4px 0"
+                    >
+                      mdi-pause-circle
+                    </v-icon>
+                  </template>
+                  On Hold
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.firstFabricStatus == 'Confirmed'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check-all
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                  (Confirmed)
+                </v-tooltip>
+              </template>
+              <span
+                v-if="!garment.firstFabricStatus"
+                class="fabric-status-pad"
+              ></span>
+              <span v-if="garment.fabric_source || garment.fabric_number"
+                >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
+              >
+              <span v-else>No fabric info</span>
+            </v-card-text>
+          </div>
+        </v-slide-y-reverse-transition>
+      </v-img>
+      <v-img
+        height="72px"
+        :src="Image2"
+        class="d-flex"
+        style="background: #f5f5f5; width: 33.333333%"
+        :class="{ 'default-image': !hasImage2 }"
+        @mouseover="hoverFabric = true"
+        @mouseleave="hoverFabric = false"
+      >
+        <!-- Fabric Info (second)-->
+        <v-slide-y-reverse-transition>
+          <div
+            v-if="garment.fabric_source2 || garment.fabric_number2"
+            class="fabric-gradient d-flex align-self-end"
+          >
+            <v-card-text class="fabric-text py-0">
+              <template v-if="garment.secondFabricStatus && isPOEnabled">
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.secondFabricStatus == 'Pending'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="orange"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-clock
+                    </v-icon>
+                  </template>
+                  Order Pending
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.secondFabricStatus == 'Sent'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.secondFabricSendDate) | twoformatyear1 }}
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.secondFabricStatus == 'Hold'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="grey darken-1"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-pause-circle-outline
+                    </v-icon>
+                  </template>
+                  On Hold
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.secondFabricStatus == 'Confirmed'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check-all
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.secondFabricSendDate) | twoformatyear1 }}
+                  (Confirmed)
+                </v-tooltip>
+              </template>
+              <span
+                v-if="!garment.secondFabricStatus"
+                class="fabric-status-pad"
+              ></span>
+              <span v-if="garment.fabric_source2 || garment.fabric_number2">
+                {{ garment.fabric_source2 }}
+                {{ garment.fabric_number2 }}</span
+              >
+              <span v-else>No fabric info</span>
+            </v-card-text>
+          </div>
+        </v-slide-y-reverse-transition>
+      </v-img>
+      <v-img
+        height="72px"
+        :src="Image3"
+        class="d-flex right-image"
+        style="background: #f5f5f5; width: 33.333333%"
+        :class="{ 'default-image': !hasImage3 }"
+        @mouseover="hoverFabric = true"
+        @mouseleave="hoverFabric = false"
+      >
+        <!-- Fabric Info (second)-->
+        <v-slide-y-reverse-transition>
+          <div
+            v-if="garment.fabric_source3 || garment.fabric_number3"
+            class="fabric-gradient d-flex align-self-end"
+          >
+            <v-card-text class="fabric-text py-0">
+              <template v-if="garment.thirdFabricStatus && isPOEnabled">
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.thirdFabricStatus == 'Pending'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="orange"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-clock
+                    </v-icon>
+                  </template>
+                  Order Pending
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.thirdFabricStatus == 'Sent'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.thirdFabricSendDate) | twoformatyear1 }}
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.thirdFabricStatus === 'Hold'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="grey darken-1"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-pause-circle-outline
+                    </v-icon>
+                  </template>
+                  On Hold
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.thirdFabricStatus === 'Confirmed'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check-all
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.thirdFabricSendDate) | twoformatyear1 }}
+                  (Confirmed)
+                </v-tooltip>
+              </template>
+              <span
+                v-if="!garment.thirdFabricStatus"
+                class="fabric-status-pad"
+              ></span>
+              <span v-if="garment.fabric_source3 || garment.fabric_number3">
+                {{ garment.fabric_source3 }}
+                {{ garment.fabric_number3 }}</span
               >
               <span v-else>No fabric info</span>
             </v-card-text>
@@ -1348,6 +1659,7 @@
       :viewReport="viewReport"
       :fabric="fabric"
       :fabric2="fabric2"
+      :fabric3="fabric3"
       @done="handleReviewAndLock"
       @closeDownloadModal="closeDownloadModal"
       ref="reviewAndLock"
@@ -1402,6 +1714,7 @@ import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import RetailerStatusChip from "@/components/store/RetailerStatusChip";
+import img from "@/assets/imgs/fabric_bg.png";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -1667,6 +1980,15 @@ export default {
       }
       return img;
     },
+    Image3() {
+      let img = require("../../../assets/imgs/fabric_bg.png");
+      if (this.garment && Object.keys(this.garment).length) {
+        img = this.garment.fabric_image3
+          ? this.updateFabricURL(this.garment.fabric_image3)
+          : img;
+      }
+      return img;
+    },
     hasImage() {
       if (this.garment && this.garment.garmentImage) {
         return true;
@@ -1675,6 +1997,9 @@ export default {
     },
     hasImage2() {
       return Boolean(this.fabric2.fabric_image);
+    },
+    hasImage3() {
+      return Boolean(this.fabric3.fabric_image);
     },
     /**
      * Checks if master measurement is available for the garment.
@@ -1891,7 +2216,7 @@ export default {
         this.garment.hasCMTFabrics &&
         (this.garment.hasManufacturerFabrics ||
           this.garment.hasManufacturerOrderedFabrics) &&
-        fabLengthRequiredType == 0
+        fabLengthRequiredType === 0
       ) {
         const fs = this.fabricSourcesForGarment.find(
           (el) => el.id === this.fabric.fabric_source

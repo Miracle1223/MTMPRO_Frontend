@@ -202,7 +202,9 @@
               v-if="garment.isAllowFabric"
               class="col-md-6 col-sm-12 col-xs-12"
               ><!-- FABRIC CARD - SINGLE FABRIC -->
-              <template v-if="!garment.fabric_source2">
+              <template
+                v-if="!garment.fabric_source2 && !garment.fabric_source3"
+              >
                 <v-card-title class="px-0 pt-0 pb-3"
                   >Fabric
                   <v-divider class="ml-3 grey"></v-divider>
@@ -218,6 +220,7 @@
                         :isFabricFields="true"
                         :fabric="fabric"
                         :fabric2="fabric2"
+                        :fabric3="fabric3"
                         ref="fabricInfo"
                       />
                     </v-list>
@@ -265,6 +268,7 @@
                             :isFabricFields="true"
                             :fabric="fabric"
                             :fabric2="fabric2"
+                            :fabric3="fabric3"
                             ref="fabricInfo1"
                           />
                         </v-list>
@@ -301,7 +305,10 @@
                       </v-col>
                     </v-row>
                   </v-col>
-                  <v-col class="col-md-6 col-sm-6 col-xs-12">
+                  <v-col
+                    v-if="garment.fabric_source2"
+                    class="col-md-6 col-sm-6 col-xs-12"
+                  >
                     <v-card-title class="px-0 pt-0 pb-3"
                       >Fabric 2
                       <v-divider class="ml-3 grey"></v-divider>
@@ -318,6 +325,7 @@
                             :isSecond="true"
                             :fabric="fabric"
                             :fabric2="fabric2"
+                            :fabric3="fabric3"
                             ref="fabricInfo2"
                           />
                         </v-list>
@@ -330,6 +338,52 @@
                           <img
                             :class="{ rotate: fabricRotate2 }"
                             :src="UpdateFabricURL(garment.fabric_image2)"
+                            class="photo img-optimize rlfabric"
+                          />
+                        </div>
+                        <!-- <div
+                          v-else
+                          style="font-size: 0.9rem"
+                          class="grey--text"
+                        >
+                          No fabric image available
+                        </div> -->
+                      </v-col>
+                    </v-row>
+                  </v-col>
+                  <v-col
+                    v-if="garment.fabric_source3"
+                    class="col-md-6 col-sm-6 col-xs-12"
+                  >
+                    <v-card-title class="px-0 pt-0 pb-3"
+                      >Fabric 3
+                      <v-divider class="ml-3 grey"></v-divider>
+                    </v-card-title>
+                    <v-row>
+                      <!-- THIRD FABRIC INFO -->
+                      <v-col class="col-md-12">
+                        <v-list class="py-0">
+                          <custom-list-item
+                            :items="thirdFabricObj.form"
+                            :garmentId="garment.id"
+                            :garment="garment"
+                            isFabricFields
+                            isThird
+                            :fabric="fabric"
+                            :fabric2="fabric2"
+                            :fabric3="fabric3"
+                            ref="fabricInfo3"
+                          />
+                        </v-list>
+                      </v-col>
+                      <!-- THIRD FABRIC PHOTO -->
+                      <v-col class="col-md-12" v-if="garment.fabric_image3">
+                        <div
+                          class="photo-container fabric d-flex justify-center align-center"
+                        >
+                          <img
+                            :class="{ rotate: fabricRotate3 }"
+                            :src="UpdateFabricURL(garment.fabric_image3)"
                             class="photo img-optimize rlfabric"
                           />
                         </div>
@@ -496,7 +550,7 @@ import UserGeneratedFormFieldsTwoLine from "@/components/store/review-and-lock/U
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
-import { SECOND_FABRIC } from "@/utils/utils";
+import { SECOND_FABRIC, THIRD_FABRIC } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import _ from "lodash";
 
@@ -540,6 +594,10 @@ export default {
       type: Object,
       default: () => {},
     },
+    fabric3: {
+      type: Object,
+      default: () => {},
+    },
   },
   filters,
   components: {
@@ -570,8 +628,10 @@ export default {
       tryonSizeFields: [],
       fabricRotate: null,
       fabricRotate2: null,
+      fabricRotate3: null,
       disableLock: false,
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
+      thirdFabricObj: _.cloneDeep(THIRD_FABRIC),
       lastLockedMeasurementFields: [],
       isShowConversions: false,
       manufacturerData: null,
@@ -580,6 +640,7 @@ export default {
   },
   mounted() {
     this.secondFabricObj.form.splice(4, 1);
+    this.thirdFabricObj.form.splice(4, 1);
   },
   computed: {
     //computed property to construct new structure UI for composite garments merging 2 arrays
@@ -801,10 +862,14 @@ export default {
     async open(isRetailer = true) {
       this.fabricRotate = null;
       this.fabricRotate2 = null;
+      this.fabricRotate3 = null;
       this.storeName = this.garment.order.store.name;
 
       this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
       this.secondFabricObj.form.splice(4, 1);
+      this.thirdFabricObj = _.cloneDeep(THIRD_FABRIC);
+      this.thirdFabricObj.form.splice(4, 1);
+
       this.lastLockedMeasurementFields = [];
       this.manufacturerData = null;
 

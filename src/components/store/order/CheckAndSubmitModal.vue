@@ -656,6 +656,14 @@
                 class="my-2 swatch rounded"
               >
                 <img :src="Image(item.fabric_image2)" />
+              </v-avatar>
+              <v-avatar
+                v-if="item.fabric_image3"
+                tile
+                size="33"
+                class="my-2 swatch rounded"
+              >
+                <img :src="Image(item.fabric_image3)" />
               </v-avatar></div
           ></template>
           <!-- Fabrics Info -->
@@ -675,6 +683,12 @@
                   item.fabric_number2
                 }}</span>
               </div>
+              <div class="w-100">
+                <span> {{ item.fabric_source3 }}</span>
+                <span v-if="item.fabric_number3" class="ml-1">{{
+                  item.fabric_number3
+                }}</span>
+              </div>
             </div>
             <!-- Show No Fabric Supplier -->
             <div
@@ -682,6 +696,7 @@
                 !item.fabric_source &&
                 !item.fabric_number &&
                 !item.fabric_source2 &&
+                !item.fabric_source3 &&
                 !item.fabric_number2
               "
             >
@@ -1341,6 +1356,11 @@ export default {
           sourceEmail.fs2storeSelected.fabricSource.id == item.fabric_source_id2
         );
       });
+      let hasEmail3 = this.fabricSourceEmails.some((sourceEmail) => {
+        return (
+          sourceEmail.fs2storeSelected.fabricSource.id == item.fabric_source_id3
+        );
+      });
 
       // in case of one fabric
       if (!item.fabric_source_id2) {
@@ -1350,13 +1370,30 @@ export default {
         return hasEmail1;
       }
 
-      if (item.is_stock_1 && item.is_stock_2) {
+      // in case of two fabrics
+      if (!item.fabric_source_id3) {
+        if (item.is_stock_1 && item.is_stock_2) {
+          return false;
+        }
+        if (!item.is_stock_1 && !hasEmail1) {
+          return false;
+        }
+        if (!item.is_stock_2 && !hasEmail2) {
+          return false;
+        }
+      }
+
+      // in case of three fabrics
+      if (item.is_stock_1 && item.is_stock_2 && item.is_stock_3) {
         return false;
       }
       if (!item.is_stock_1 && !hasEmail1) {
         return false;
       }
       if (!item.is_stock_2 && !hasEmail2) {
+        return false;
+      }
+      if (!item.is_stock_3 && !hasEmail3) {
         return false;
       }
       return true;
@@ -1396,7 +1433,13 @@ export default {
         isNotNullish(item.fabric_source_id2) &&
         !!item.fabric_number2 &&
         (item.fabric_length2 || item.is_stock_2);
-      if (item.fabric_source_id2) {
+      let thirdFabric =
+        isNotNullish(item.fabric_source_id3) &&
+        !!item.fabric_number3 &&
+        (item.fabric_length3 || item.is_stock_3);
+      if (item.fabric_source_id3) {
+        return firstFabric && secondFabric && thirdFabric;
+      } else if (item.fabric_source_id2) {
         return firstFabric && secondFabric;
       } else {
         return firstFabric;
@@ -1454,7 +1497,10 @@ export default {
       if (!item.fabric_source2) {
         return item.is_stock_1;
       }
-      return item.is_stock_1 && item.is_stock_2;
+      if (!item.fabric_source3) {
+        return item.is_stock_1 && item.is_stock_2;
+      }
+      return item.is_stock_1 && item.is_stock_2 && item.is_stock_3;
     },
     handleClickGroup(group) {
       if (this.$refs[`checkbox${group}1`]) {
@@ -1490,6 +1536,12 @@ export default {
     checkRequiredField(item) {
       if (!item.isRequiredFieldEnabled && !item.isRequiredFieldEnabled1) {
         return false;
+      }
+      if (
+        (item.statusDesign === "NEW" || item.statusDesign === "NONE") &&
+        (item.statusMeasurement === "NEW" || item.statusMeasurement === "NONE")
+      ) {
+        return true;
       }
       return (
         item.statusDesign === "REQUIRED" ||
