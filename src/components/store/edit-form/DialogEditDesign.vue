@@ -296,7 +296,8 @@
                     !previewMode &&
                     !searchFields &&
                     !thirdFabric &&
-                    !checkForm
+                    !checkForm &&
+                    garment.fabricCount === 3
                   "
                   @click="thirdFabric = !thirdFabric"
                   small

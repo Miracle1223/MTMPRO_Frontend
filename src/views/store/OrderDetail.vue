@@ -1963,6 +1963,12 @@ export default {
           obj["fabric_length2"] = el.fabric_length2;
           obj["fabric_image2"] = el.fabric_image2;
 
+          obj["fabric_source3"] = el.fabric_source3;
+          obj["fabric_source_id3"] = el.fabric_source_id3;
+          obj["fabric_number3"] = el.fabric_number3;
+          obj["fabric_length3"] = el.fabric_length3;
+          obj["fabric_image3"] = el.fabric_image3;
+
           obj["garmentImage"] = el.garmentImage;
           obj["garmentStatus"] = el.garmentStatus;
           obj["needBy"] = el.expected_by;
@@ -1984,6 +1990,7 @@ export default {
           // );
           obj["is_stock_1"] = el.isStockFabric;
           obj["is_stock_2"] = el.isStockFabric2;
+          obj["is_stock_3"] = el.isStockFabric3;
           obj["statusDesign"] = el.statusDesign;
           obj["statusMeasurement"] = el.statusMeasurement;
           this.submitOrderData.push(obj);
