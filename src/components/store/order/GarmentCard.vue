@@ -801,7 +801,6 @@
         </v-menu>
         <!-- Fabric Supplier Menu  -->
         <v-menu
-          v-if="garment.isAllowFabric"
           v-model="fabricInfoMenu"
           :close-on-content-click="false"
           :close-on-click="false"
@@ -818,7 +817,9 @@
                   v-on="{ ...onFabricMenu, ...onTooltip }"
                   icon
                   class="fabric-icon mr-1"
-                  :disabled="garment.garmentStatus == 'locked'"
+                  :disabled="
+                    garment.garmentStatus == 'locked' || !garment.isAllowFabric
+                  "
                 >
                   <v-icon size="17">$fabricIcon</v-icon>
                 </v-btn> </template
