@@ -1147,11 +1147,17 @@ export default {
           vm.fields.garmentType)
       ) {
         let singleGarmentFields = [...vm.fields.garmentType.childFields];
-        if (vm.secondFabric) {
-          singleGarmentFields.push(...secondFabricForm);
-        }
-        if (vm.thirdFabric) {
-          singleGarmentFields.push(...thirdFabricForm);
+        if (vm.garment.isAllowFabric) {
+          if (vm.secondFabric) {
+            singleGarmentFields.push(...secondFabricForm);
+          }
+          if (vm.thirdFabric) {
+            singleGarmentFields.push(...thirdFabricForm);
+          }
+        } else {
+          singleGarmentFields = singleGarmentFields.filter(
+            (el) => el.header !== "fabric"
+          );
         }
         // in case of manufacturer supplier only
         if (
@@ -1162,7 +1168,7 @@ export default {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "source" &&
+              el.name === "source" &&
               el.header.includes("fabric")
             );
           });
@@ -1171,7 +1177,7 @@ export default {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "collection" &&
+              el.name === "collection" &&
               el.header.includes("fabric")
             );
           });
@@ -1180,7 +1186,7 @@ export default {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "description" &&
+              el.name === "description" &&
               el.header.includes("fabric")
             );
           });
@@ -1189,7 +1195,7 @@ export default {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "composition" &&
+              el.name === "composition" &&
               el.header.includes("fabric")
             );
           });
@@ -1198,7 +1204,7 @@ export default {
           singleGarmentFields = singleGarmentFields.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "fabric length" &&
+              el.name === "fabric length" &&
               el.header.includes("fabric")
             );
           });
@@ -1209,7 +1215,7 @@ export default {
           singleGarmentFields.forEach((field) => {
             field.toShow =
               field.name.toLowerCase().includes(lowerSearch) ||
-              field.inputType == "SECTION";
+              field.inputType === "SECTION";
           });
         } else {
           singleGarmentFields.forEach((field) => {
@@ -1224,7 +1230,7 @@ export default {
             return;
           }
           field.toShow =
-            field.inputType != "FIXED_VALUE" || !isHideFixed(field);
+            field.inputType !== "FIXED_VALUE" || !isHideFixed(field);
         });
         if (vm.checkForm) {
           singleGarmentFields.forEach((field) => {
@@ -1236,10 +1242,10 @@ export default {
                 field.selected !== "0" &&
                 field.selected !== 0) ||
               (field.selected && field.selected.length === 0) ||
-              ((field.inputType == "NUMERIC_ALLOWANCE" ||
-                field.inputType == "TRY_ON_ADJUSTMENT" ||
-                field.inputType == "ALTERATION_TYPE") &&
-                field.selected == "#")
+              ((field.inputType === "NUMERIC_ALLOWANCE" ||
+                field.inputType === "TRY_ON_ADJUSTMENT" ||
+                field.inputType === "ALTERATION_TYPE") &&
+                field.selected === "#")
             ) {
               field.toShow = true;
             } else {
@@ -1253,10 +1259,10 @@ export default {
         const filteredBT = singleGarmentFields.filter(
           (el) =>
             el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name != "garment number" &&
-            el.name != "expected by" &&
-            el.name != "priority" &&
-            el.name != "last order"
+            el.name !== "garment number" &&
+            el.name !== "expected by" &&
+            el.name !== "priority" &&
+            el.name !== "last order"
         );
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex((t) => t.header == curr.header);
@@ -1280,7 +1286,7 @@ export default {
                 mapel.isReadonlyField = tempsel.isReadonlyField;
                 if (
                   !this.isClearAll &&
-                  (!tempsel.value || tempsel.value == "#")
+                  (!tempsel.value || tempsel.value === "#")
                 ) {
                   return;
                 }
@@ -1308,7 +1314,7 @@ export default {
                     }
                   });
                   mapel.selected = selectedArray[0];
-                } else if (mapel.inputType == "NUMERIC_ALLOWANCE") {
+                } else if (mapel.inputType === "NUMERIC_ALLOWANCE") {
                   const arr = getAllowance(tempsel.value);
                   const org = getAllowance(mapel.selected);
                   if (arr[0] || this.isClearAll) {
@@ -1355,8 +1361,8 @@ export default {
         aoutput.forEach((el) => {
           el.form.map((el) => {
             if (
-              el.inputType == "SECTION" ||
-              el.inputType == "FIXED_VALUE" ||
+              el.inputType === "SECTION" ||
+              el.inputType === "FIXED_VALUE" ||
               el.isReadonlyField
             ) {
               el["tid"] = -1;
@@ -1406,11 +1412,15 @@ export default {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
         let filteredBT = [...garmentTypeData[0].childFields];
-        if (vm.secondFabric) {
-          filteredBT.push(...secondFabricForm);
-        }
-        if (vm.thirdFabric) {
-          filteredBT.push(...thirdFabricForm);
+        if (vm.garment.isAllowFabric) {
+          if (vm.secondFabric) {
+            filteredBT.push(...secondFabricForm);
+          }
+          if (vm.thirdFabric) {
+            filteredBT.push(...thirdFabricForm);
+          }
+        } else {
+          filteredBT = filteredBT.filter((el) => el.header !== "fabric");
         }
         // in case of manufacturer supplier only
         if (
@@ -1421,7 +1431,7 @@ export default {
           filteredBT = filteredBT.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "source" &&
+              el.name === "source" &&
               el.header.includes("fabric")
             );
           });
@@ -1430,7 +1440,7 @@ export default {
           filteredBT = filteredBT.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "collection" &&
+              el.name === "collection" &&
               el.header.includes("fabric")
             );
           });
@@ -1439,7 +1449,7 @@ export default {
           filteredBT = filteredBT.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "description" &&
+              el.name === "description" &&
               el.header.includes("fabric")
             );
           });
@@ -1448,7 +1458,7 @@ export default {
           filteredBT = filteredBT.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "composition" &&
+              el.name === "composition" &&
               el.header.includes("fabric")
             );
           });
@@ -1457,7 +1467,7 @@ export default {
           filteredBT = filteredBT.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "fabric length" &&
+              el.name === "fabric length" &&
               el.header.includes("fabric")
             );
           });
@@ -1466,17 +1476,17 @@ export default {
         filteredBT = filteredBT.filter(
           (el) =>
             el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name != "garment number" &&
-            el.name != "expected by" &&
-            el.name != "priority" &&
-            el.name != "last order"
+            el.name !== "garment number" &&
+            el.name !== "expected by" &&
+            el.name !== "priority" &&
+            el.name !== "last order"
         );
         if (vm.searchFields) {
           const lowerSearch = vm.searchFields.toLowerCase();
           filteredBT.forEach((el) => {
             el.toShow =
               el.name.toLowerCase().includes(lowerSearch) ||
-              el.inputType == "SECTION";
+              el.inputType === "SECTION";
           });
         } else {
           filteredBT.forEach((el) => {
@@ -1495,10 +1505,10 @@ export default {
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
-              ((field.inputType == "NUMERIC_ALLOWANCE" ||
-                field.inputType == "TRY_ON_ADJUSTMENT" ||
-                field.inputType == "ALTERATION_TYPE") &&
-                field.selected == "#")
+              ((field.inputType === "NUMERIC_ALLOWANCE" ||
+                field.inputType === "TRY_ON_ADJUSTMENT" ||
+                field.inputType === "ALTERATION_TYPE") &&
+                field.selected === "#")
             ) {
               field.toShow = true;
             } else {
@@ -1513,7 +1523,7 @@ export default {
             return;
           }
           field.toShow =
-            field.inputType != "FIXED_VALUE" || !isHideFixed(field);
+            field.inputType !== "FIXED_VALUE" || !isHideFixed(field);
         });
         const actualBT = filteredBT.reduce((acc, curr) => {
           let te = acc.findIndex((t) => t.header == curr.header);
@@ -1537,7 +1547,7 @@ export default {
             val.forEach((fel) => {
               fel.toShow =
                 fel.name.toLowerCase().includes(lowerSearch) ||
-                fel.inputType == "SECTION";
+                fel.inputType === "SECTION";
             });
           } else {
             val.forEach((fel) => {
@@ -1557,10 +1567,10 @@ export default {
                   field.selected !== "0" &&
                   field.selected !== 0) ||
                 (field.selected && field.selected.length === 0) ||
-                ((field.inputType == "NUMERIC_ALLOWANCE" ||
-                  field.inputType == "TRY_ON_ADJUSTMENT" ||
-                  field.inputType == "ALTERATION_TYPE") &&
-                  field.selected == "#")
+                ((field.inputType === "NUMERIC_ALLOWANCE" ||
+                  field.inputType === "TRY_ON_ADJUSTMENT" ||
+                  field.inputType === "ALTERATION_TYPE") &&
+                  field.selected === "#")
               ) {
                 field.toShow = true;
               } else {
@@ -1583,7 +1593,7 @@ export default {
                     mapel.isReadonlyField = tempsel.isReadonlyField;
                     if (
                       !this.isClearAll &&
-                      (!tempsel.value || tempsel.value == "#")
+                      (!tempsel.value || tempsel.value === "#")
                     ) {
                       return;
                     }
@@ -1611,7 +1621,7 @@ export default {
                         }
                       });
                       mapel.selected = selectedArray[0];
-                    } else if (mapel.inputType == "NUMERIC_ALLOWANCE") {
+                    } else if (mapel.inputType === "NUMERIC_ALLOWANCE") {
                       const arr = getAllowance(tempsel.value);
                       const org = getAllowance(mapel.selected);
                       if (arr[0] || this.isClearAll) {
@@ -1659,10 +1669,10 @@ export default {
               (!field.selected &&
                 field.selected !== "0" &&
                 field.selected !== 0) ||
-              ((field.inputType == "NUMERIC_ALLOWANCE" ||
-                field.inputType == "TRY_ON_ADJUSTMENT" ||
-                field.inputType == "ALTERATION_TYPE") &&
-                field.selected == "#")
+              ((field.inputType === "NUMERIC_ALLOWANCE" ||
+                field.inputType === "TRY_ON_ADJUSTMENT" ||
+                field.inputType === "ALTERATION_TYPE") &&
+                field.selected === "#")
             ) {
               field.toShow = true;
             } else {
@@ -1694,8 +1704,8 @@ export default {
         aoutput.forEach((el) => {
           el.form.map((el) => {
             if (
-              el.inputType == "SECTION" ||
-              el.inputType == "FIXED_VALUE" ||
+              el.inputType === "SECTION" ||
+              el.inputType === "FIXED_VALUE" ||
               el.isReadonlyField
             ) {
               el["tid"] = -1;
@@ -2693,7 +2703,7 @@ export default {
             }
           }
         }
-        if (!bTemplate) {
+        if (!bTemplate && vm.garment.isAllowFabric) {
           await this.saveSecondFabricSourceInfo(payload);
         }
         vm.gtfsData = await vm.getGTFS();
@@ -2900,7 +2910,7 @@ export default {
 
           if (vm.fields.garmentType) {
             vm.fields.garmentType.childFields.forEach((field) => {
-              if (field.name == "source") {
+              if (field.name === "source") {
                 if (first.isStockFabric) {
                   field.selected = first.id + "#stock";
                 } else {
@@ -2920,7 +2930,7 @@ export default {
           ) {
             vm.fields.compositeGarmentType.garmentTypeData[0].childFields.some(
               (field) => {
-                if (field.name == "source") {
+                if (field.name === "source") {
                   if (first.isStockFabric) {
                     field.selected = first.id + "#stock";
                   } else {
@@ -3141,7 +3151,7 @@ export default {
     // },
     isFabricFields(index) {
       return (
-        index === 0 ||
+        (index === 0 && this.childFields[0].header === "fabric") ||
         (index === 1 && this.childFields[1].header === "fabric 2") ||
         (index === 2 && this.childFields[2].header === "fabric 3")
       );
