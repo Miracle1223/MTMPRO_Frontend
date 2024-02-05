@@ -1991,10 +1991,7 @@ export default {
       return img;
     },
     hasImage() {
-      if (this.garment && this.garment.garmentImage) {
-        return true;
-      }
-      return false;
+      return this.garment && this.garment.garmentImage;
     },
     hasImage2() {
       return Boolean(this.fabric2.fabric_image);
@@ -2065,7 +2062,6 @@ export default {
 
       return status;
     },
-
     isReadyForLock() {
       let isready = false;
       if (
@@ -2079,8 +2075,8 @@ export default {
     },
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
-        this.garment.form.manufacturer.name ==
+        this.garment.form.manufacturer.name === "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ===
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
@@ -2150,6 +2146,16 @@ export default {
         return true;
       }
       return fabricFieldOption && fabricFieldOption.fabLength;
+    },
+    hasLengthField1() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!this.hasLengthField || !fabricFieldOption) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        // return ;
+      }
+      return false;
     },
     hasFabSupplierRequired() {
       const fabricFieldOption = this.garment.fabricFieldOption;
@@ -2262,13 +2268,9 @@ export default {
       return `Length ${this.hasFabLengthRequired2 ? "*" : ""}`;
     },
     hasSupplier() {
-      if (
-        this.garment.hasCMTFabrics ||
-        this.garment.hasManufacturerOrderedFabrics
-      ) {
-        return true;
-      }
-      return false;
+      return (
+        this.garment.hasCMTFabrics || this.garment.hasManufacturerOrderedFabrics
+      );
     },
     stockFabricSources() {
       return this.fabricSourcesForGarment.filter(
