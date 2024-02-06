@@ -114,13 +114,26 @@
       <v-row class="pt-5 pb-1">
         <v-col class="col-md-5">
           <v-card-title class="pb-2">Required Fields</v-card-title>
-          <v-card-text v-if="manu.isRequiredFieldEnabled" class="pt-0">
-            <v-chip label class="notice-info notice-info-text">
-              <v-icon size="15" class="mr-2" style="margin-top: -1px">
-                mdi-factory
-              </v-icon>
-              Manufacturer Controlled
-            </v-chip>
+
+          <div v-if="manu.isRequiredFieldEnabled" class="mt-n1 mb-4 ml-6">
+            <v-tooltip bottom max-width="250">
+              <template v-slot:activator="{ on }">
+                <v-chip v-on="on" label class="notice-info notice-info-text"
+                  ><v-icon size="15" class="mr-2" style="margin-top: -1px"
+                    >mdi-factory</v-icon
+                  >Manufacturer Controlled</v-chip
+                ></template
+              >
+              <span
+                >{{ manu.name }} has control of this setting. Controlled
+                settings are disabled (grey).</span
+              >
+            </v-tooltip>
+          </div>
+          <v-card-text class="pt-0 pb-8"
+            >Enabling this feature will prevent users from submitting garment
+            orders for {{ manu.name }} if any required fields on the order form
+            are empty.
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
@@ -131,11 +144,11 @@
               color="primary darken-1"
               v-model="manu.isRequiredFieldEnabled"
               dense
-              readonly
+              disabled
               :value="true"
               :true-value="true"
               :false-value="false"
-              label="Users can not submit garment is required fields are empty"
+              label="Users can not submit garment if required fields are empty"
             ></v-switch>
             <v-switch
               v-else
@@ -151,7 +164,9 @@
           </v-card-text>
         </v-col>
       </v-row>
-      <v-row class="pt-5 pb-7">
+      <v-divider class="ml-6"></v-divider>
+      <!-- Required Fields -->
+      <v-row class="pt-5 pb-1">
         <v-col class="col-md-5">
           <v-card-title class="pb-2">Display Manufacturer Codes</v-card-title>
           <v-card-text class="pt-0">
