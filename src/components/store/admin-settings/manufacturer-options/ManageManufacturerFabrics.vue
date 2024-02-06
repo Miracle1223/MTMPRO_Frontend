@@ -8,9 +8,9 @@
             <p>
               Choose if garments from {{ manu.name }} display or hide the option
               to add fabric. Choose how many fabrics (up to 3) can be added.
-              <a href="http://my.mtmpro.com/help/161" class="underline"
+              <!-- <a href="http://my.mtmpro.com/help/161" class="underline"
                 >Learn more</a
-              >
+              > -->
             </p>
           </v-card-text>
         </v-col>
@@ -92,7 +92,7 @@
             <v-card-text class="pt-0 pb-10">
               <p>
                 Select how fabrics are ordered when creating garments for
-                {{ manu.name }}.
+                {{ manu.name }}. Multiple options can be true.
                 <a href="http://my.mtmpro.com/help/161" class="underline"
                   >Learn more</a
                 >
