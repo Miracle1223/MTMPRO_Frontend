@@ -265,7 +265,7 @@
                 "
               >
                 {{ cf.header === "design photos" ? "style photos" : cf.header }}
-                {{ cf.header == "fabric" && secondFabric ? "1" : "" }}
+                {{ cf.header === "fabric" && secondFabric ? "1" : "" }}
 
                 <v-spacer></v-spacer>
 
@@ -1051,6 +1051,42 @@ export default {
       fabricDataChanged: false,
       manufacturerData: null,
       firstFabric: null,
+      fabric: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_collection: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_composition: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
+      fabric2: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_collection: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_composition: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
+      fabric3: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_collection: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_composition: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
     };
   },
   watch: {
@@ -1088,13 +1124,13 @@ export default {
         return false;
       }
       if (
-        field.inputType != "SINGLE_SELECT" &&
-        field.inputType != "MULTI_SELECT"
+        field.inputType !== "SINGLE_SELECT" &&
+        field.inputType !== "MULTI_SELECT"
       ) {
         return false;
       }
       const arr = (field.extra || "").split(",");
-      return arr[0] == "gallery";
+      return arr[0] === "gallery";
     },
     checkFormRequired() {
       this.refreshRequired;
@@ -1157,6 +1193,31 @@ export default {
         } else {
           singleGarmentFields = singleGarmentFields.filter(
             (el) => el.header !== "fabric"
+          );
+        }
+
+        const fs1 = singleGarmentFields.find(
+          (el) => el.header === "fabric" && el.name === "source"
+        );
+        const fs2 = singleGarmentFields.find(
+          (el) => el.header === "fabric 2" && el.name === "source"
+        );
+        const fs3 = singleGarmentFields.find(
+          (el) => el.header === "fabric 3" && el.name === "source"
+        );
+        if (fs1 && !this.checkLengthField(fs1)) {
+          singleGarmentFields = singleGarmentFields.filter(
+            (el) => !(el.header === "fabric" && el.name === "fabric length")
+          );
+        }
+        if (fs2 && !this.checkLengthField(fs2)) {
+          singleGarmentFields = singleGarmentFields.filter(
+            (el) => !(el.header === "fabric 2" && el.name === "fabric length")
+          );
+        }
+        if (fs3 && !this.checkLengthField(fs3)) {
+          singleGarmentFields = singleGarmentFields.filter(
+            (el) => !(el.header === "fabric 3" && el.name === "fabric length")
           );
         }
         // in case of manufacturer supplier only
@@ -1392,7 +1453,7 @@ export default {
         });
 
         // aoutput.forEach((item) => {
-        //   if (item.header == "fabric" || item.header == "fabric 2") {
+        //   if (item.header === "fabric" || item.header === "fabric 2") {
         //     this.swapOrder(item.form);
         //   }
         // });
@@ -1735,7 +1796,7 @@ export default {
         });
 
         // aoutput.forEach((item) => {
-        //   if (item.header == "fabric" || item.header == "fabric 2") {
+        //   if (item.header === "fabric" || item.header === "fabric 2") {
         //     this.swapOrder(item.form);
         //   }
         // });
@@ -1752,10 +1813,10 @@ export default {
     //     return false;
     //   }
     //   if (
-    //     this.selectedChildElement.inputType == "TEXT" ||
-    //     (this.selectedChildElement.inputType == "ALPHA_NUM" &&
-    //       this.selectedChildElement.name != "source") ||
-    //     this.selectedChildElement.inputType == "NUMERIC"
+    //     this.selectedChildElement.inputType === "TEXT" ||
+    //     (this.selectedChildElement.inputType === "ALPHA_NUM" &&
+    //       this.selectedChildElement.name !== "source") ||
+    //     this.selectedChildElement.inputType === "NUMERIC"
     //   ) {
     //     return true;
     //   }
@@ -1908,13 +1969,13 @@ export default {
           vm.nextItem();
         } else if (event.keyCode == 38 && !vm.istaf) {
           vm.previousItem();
-        } else if (event.key == "Enter" && !vm.istaf) {
+        } else if (event.key === "Enter" && !vm.istaf) {
           vm.nextItem();
           return;
-        } else if (event.key == "Tab" && !vm.istaf) {
+        } else if (event.key === "Tab" && !vm.istaf) {
           if (this.isOpen == true) {
             event.preventDefault();
-          } else if (event.key == "Tab") {
+          } else if (event.key === "Tab") {
             return true;
           }
           if (event.shiftKey) {
@@ -1924,7 +1985,7 @@ export default {
           }
         }
       }
-      if (event.key == "Enter") {
+      if (event.key === "Enter") {
         event.preventDefault();
       }
     },
@@ -1982,7 +2043,7 @@ export default {
     },
     nextItem() {
       if (
-        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        this.isComponent === "EditDesignSelectNumericAllowance" &&
         this.$refs.curComponent &&
         this.$refs.curComponent.next &&
         !this.$refs.curComponent.next()
@@ -2005,7 +2066,7 @@ export default {
     },
     previousItem() {
       if (
-        this.isComponent == "EditDesignSelectNumericAllowance" &&
+        this.isComponent === "EditDesignSelectNumericAllowance" &&
         this.$refs.curComponent &&
         this.$refs.curComponent.prev &&
         !this.$refs.curComponent.prev()
@@ -2047,9 +2108,9 @@ export default {
     setComponent() {
       this.showComponent = false;
       this.search = "";
-      if (this.selectedChildElement.name == "source") {
+      if (this.selectedChildElement.name === "source") {
         this.isComponent = "EditDesignFabricSourceInput";
-      } else if (this.selectedChildElement.name == "fabric length") {
+      } else if (this.selectedChildElement.name === "fabric length") {
         this.isComponent = "EditDesignSingleLineTextFieldUnit";
       } else {
         switch (this.selectedChildElement.inputType) {
@@ -2097,7 +2158,7 @@ export default {
     },
     updateItem(val, fromGallery = false) {
       if (val && val.fabricSource) {
-        if (this.selectedChildElement.header == "fabric") {
+        if (this.selectedChildElement.header === "fabric") {
           this.fabric_unit = val.unit;
         } else {
           this.fabric_unit2 = val.unit;
@@ -2106,19 +2167,19 @@ export default {
 
       if (
         fromGallery &&
-        (this.selectedChildElement.inputType == "SINGLE_SELECT" ||
-          this.selectedChildElement.inputType == "MULTI_SELECT")
+        (this.selectedChildElement.inputType === "SINGLE_SELECT" ||
+          this.selectedChildElement.inputType === "MULTI_SELECT")
       ) {
         this.$refs.curComponent.setValue(this.selectedChildElement.selected);
       }
 
       if (val.fabricSource !== undefined) {
         this.childFields[0].form.forEach((el) => {
-          if (el.name == "fabric length") {
+          if (el.name === "fabric length") {
             if (
               val.fabricSource &&
-              this.garment.form.default_quantity != "-1" &&
-              (el.selected == "" || isNullish(el.selected)) &&
+              this.garment.form.default_quantity !== "-1" &&
+              (el.selected === "" || isNullish(el.selected)) &&
               !val.isStockFabric
             ) {
               el.selected = this.garment.form.default_quantity;
@@ -2350,7 +2411,7 @@ export default {
           }
           // for NUMBERS with index 0
           if (
-            typeOF == "number" &&
+            typeOF === "number" &&
             vm.garment.status !== "DRAFT" &&
             (element.type === "DESIGN_OPTION" ||
               element.type === "BOOKEND_DESIGN_TOP" ||
@@ -2919,7 +2980,7 @@ export default {
                 field.selected_name = first.name;
                 return;
               }
-              // if (field.name == "fabric length") {
+              // if (field.name === "fabric length") {
               //   field.fabric_unit = this.fabric_unit;
               //   return;
               // }
@@ -3127,10 +3188,10 @@ export default {
     },
     // swapOrder(fields) {
     //   let fabricImageFieldIndex = fields.findIndex(
-    //     (f) => f.name == "fabric image"
+    //     (f) => f.name === "fabric image"
     //   );
     //   let quantityFieldIndex = fields.findIndex(
-    //     (f) => f.name == "fabric length"
+    //     (f) => f.name === "fabric length"
     //   );
 
     //   if (fabricImageFieldIndex == -1 || quantityFieldIndex == -1) {
@@ -3183,11 +3244,11 @@ export default {
     },
     isDisplaySearch(field) {
       const arr = (field.extra || "").split(",");
-      return arr[2] == "display";
+      return arr[2] === "display";
     },
     isShowHint(field) {
       const arr = (field.extra || "").split(",");
-      return arr[3] == "display";
+      return arr[3] === "display";
     },
     openGallery() {
       this.$refs.dialoggallery.open(this.selectedChildElement);
@@ -3232,7 +3293,7 @@ export default {
           .filter((el) => {
             return (
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "source" &&
+              el.name === "source" &&
               el.header.includes("fabric")
             );
           })
@@ -3245,7 +3306,7 @@ export default {
           .filter((el) => {
             return (
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "collection" &&
+              el.name === "collection" &&
               el.header.includes("fabric")
             );
           })
@@ -3258,7 +3319,7 @@ export default {
           .filter((el) => {
             return (
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "fabric number" &&
+              el.name === "fabric number" &&
               el.header.includes("fabric")
             );
           })
@@ -3271,7 +3332,7 @@ export default {
           .filter((el) => {
             return (
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "description" &&
+              el.name === "description" &&
               el.header.includes("fabric")
             );
           })
@@ -3284,7 +3345,7 @@ export default {
           .filter((el) => {
             return (
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "composition" &&
+              el.name === "composition" &&
               el.header.includes("fabric")
             );
           })
@@ -3300,13 +3361,13 @@ export default {
           .filter((el) => {
             return (
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "fabric length" &&
+              el.name === "fabric length" &&
               el.header.includes("fabric")
             );
           })
           .forEach((el) => {
             const fabricSourceField = arr.find(
-              (item) => item.header == el.header && item.name == "source"
+              (item) => item.header === el.header && item.name === "source"
             );
             if (fabricSourceField && !fabricSourceField.selected) {
               el.required = false;
@@ -3317,7 +3378,7 @@ export default {
               this.garment.hasCMTFabrics &&
               (this.garment.hasManufacturerFabrics ||
                 this.garment.hasManufacturerOrderedFabrics) &&
-              fabLengthRequiredType == 0
+              fabLengthRequiredType === 0
             ) {
               if (fabricSourceField && fabricSourceField.selected) {
                 const fs = this.fabricSources.find(
@@ -3332,6 +3393,16 @@ export default {
             el.required = true;
           });
       }
+    },
+    checkLengthField(field) {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!this.hasLengthField || !fabricFieldOption || !field.selected) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return typeof field.selected === "number";
+      }
+      return true;
     },
   },
   filters,
