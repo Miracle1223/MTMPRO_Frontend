@@ -464,7 +464,7 @@
                           </v-radio>
                           <v-radio
                             :value="1"
-                            label="Manufacturer Supplied and CMT Fabrics"
+                            label="Manufacturer Ordered and CMT Fabrics"
                             color="error"
                           >
                           </v-radio>
@@ -506,7 +506,7 @@
                           </v-radio>
                           <v-radio
                             :value="1"
-                            label="Manufacturer Supplied and CMT Fabrics"
+                            label="Manufacturer Ordered and CMT Fabrics"
                             color="error"
                           >
                           </v-radio>
