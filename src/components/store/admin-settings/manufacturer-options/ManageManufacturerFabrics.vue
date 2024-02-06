@@ -447,9 +447,32 @@
                       label="Length"
                       class="mt-0"
                       hide-details
-                    ></v-checkbox
-                  ></v-list-item-content>
-                  <v-list-item-content>
+                    ></v-checkbox>
+                    <v-slide-x-transition>
+                      <div v-if="fabLength">
+                        <v-radio-group
+                          dense
+                          hide-details
+                          class="pt-0 mt-2"
+                          v-model="fabLengthDisplayType"
+                        >
+                          <v-radio
+                            :value="0"
+                            label="CMT Fabrics Only"
+                            color="error"
+                          >
+                          </v-radio>
+                          <v-radio
+                            :value="1"
+                            label="Manufacturer Supplied and CMT Fabrics"
+                            color="error"
+                          >
+                          </v-radio>
+                        </v-radio-group>
+                      </div>
+                    </v-slide-x-transition>
+                  </v-list-item-content>
+                  <v-list-item-content class="d-flex align-self-start">
                     <v-slide-x-transition>
                       <v-checkbox
                         v-if="fabLength"
@@ -462,6 +485,7 @@
                     ><v-slide-y-transition>
                       <div
                         v-if="
+                          fabLengthDisplayType &&
                           fabLengthRequired &&
                           hasCMTFabrics &&
                           (hasManufacturerFabrics ||
@@ -543,6 +567,7 @@ export default {
       fabLength: true,
       fabLengthRequired: false,
       fabLengthRequiredType: 0,
+      fabLengthDisplayType: 0,
       show: false,
       show1: false,
       curFabricSource: null,
@@ -579,6 +604,7 @@ export default {
       this.fabLength = fabricFieldOption.fabLength;
       this.fabLengthRequired = fabricFieldOption.fabLengthRequired;
       this.fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+      this.fabLengthDisplayType = fabricFieldOption.fabLengthDisplayType || 0;
     } catch (error) {
       console.log("Failed to parse fabric option", error);
     }
@@ -590,10 +616,7 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     hasSupplier() {
-      if (this.hasCMTFabrics || this.hasManufacturerOrderedFabrics) {
-        return true;
-      }
-      return false;
+      return this.hasCMTFabrics || this.hasManufacturerOrderedFabrics;
     },
     hasError() {
       return !this.fabricSourceId;
@@ -649,6 +672,7 @@ export default {
             fabLength: vm.fabLength,
             fabLengthRequired: vm.fabLengthRequired,
             fabLengthRequiredType: vm.fabLengthRequiredType,
+            fabLengthDisplayType: vm.fabLengthDisplayType,
           }),
           isAllowFabric: vm.isAllowFabric,
           fabricCount: vm.fabricCount,

@@ -841,7 +841,7 @@
                       <v-btn
                         v-if="garment.garmentStatus !== 'locked'"
                         :outlined="!hasImage"
-                        :depressed="hasImage"
+                        :depressed="!!hasImage"
                         block
                         class="primary--text mb-2"
                         @click="openFabricImage()"
@@ -932,7 +932,10 @@
                         tabindex="5"
                         v-model="fabric.fabric_composition"
                       ></v-text-field>
-                      <div v-if="hasLengthField" class="d-flex align-end">
+                      <div
+                        v-if="hasLengthField && hasLengthField1"
+                        class="d-flex align-end"
+                      >
                         <v-text-field
                           :label="fabLengthLabel1"
                           hide-details
@@ -1008,7 +1011,7 @@
                       <v-btn
                         v-if="garment.garmentStatus !== 'locked'"
                         :outlined="!hasImage2"
-                        :depressed="hasImage2"
+                        :depressed="!!hasImage2"
                         block
                         class="primary--text mb-2"
                         @click="openFabricImage1()"
@@ -1097,7 +1100,10 @@
                         tabindex="14"
                         v-model="fabric2.fabric_composition"
                       ></v-text-field>
-                      <div v-if="hasLengthField" class="d-flex align-end">
+                      <div
+                        v-if="hasLengthField && hasLengthField2"
+                        class="d-flex align-end"
+                      >
                         <v-text-field
                           :label="fabLengthLabel2"
                           hide-details
@@ -1167,7 +1173,7 @@
                       <v-btn
                         v-if="garment.garmentStatus !== 'locked'"
                         :outlined="!hasImage2"
-                        :depressed="hasImage2"
+                        :depressed="!!hasImage2"
                         block
                         class="primary--text mb-2"
                         @click="openFabricImage1()"
@@ -1256,9 +1262,12 @@
                         tabindex="14"
                         v-model="fabric3.fabric_composition"
                       ></v-text-field>
-                      <div v-if="hasLengthField" class="d-flex align-end">
+                      <div
+                        v-if="hasLengthField && hasLengthField3"
+                        class="d-flex align-end"
+                      >
                         <v-text-field
-                          :label="fabLengthLabel2"
+                          :label="fabLengthLabel3"
                           hide-details
                           tabindex="15"
                           v-model="fabric3.fabric_length"
@@ -1857,10 +1866,10 @@ export default {
   },
   mounted() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+      if (status === "Fabric Ordered" && !this.isPOEnabled) {
         return false;
       }
-      if (status == "Alterations" && !this.isAltsEnabled) {
+      if (status === "Alterations" && !this.isAltsEnabled) {
         return false;
       }
       return true;
@@ -1991,10 +2000,7 @@ export default {
       return img;
     },
     hasImage() {
-      if (this.garment && this.garment.garmentImage) {
-        return true;
-      }
-      return false;
+      return this.garment && this.garment.garmentImage;
     },
     hasImage2() {
       return Boolean(this.fabric2.fabric_image);
@@ -2065,7 +2071,6 @@ export default {
 
       return status;
     },
-
     isReadyForLock() {
       let isready = false;
       if (
@@ -2079,8 +2084,8 @@ export default {
     },
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
-        this.garment.form.manufacturer.name ==
+        this.garment.form.manufacturer.name === "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ===
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
@@ -2151,6 +2156,48 @@ export default {
       }
       return fabricFieldOption && fabricFieldOption.fabLength;
     },
+    hasLengthField1() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric.fabric_source
+      ) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !this.fabric.isStockFabric;
+      }
+      return true;
+    },
+    hasLengthField2() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric2.fabric_source
+      ) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !this.fabric2.isStockFabric;
+      }
+      return true;
+    },
+    hasLengthField3() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric3.fabric_source
+      ) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !this.fabric3.isStockFabric;
+      }
+      return true;
+    },
     hasFabSupplierRequired() {
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
@@ -2199,7 +2246,7 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabCompositionRequired;
     },
     fabCompositionLabel() {
-      return `Composition ${this.hasCompositionField ? "*" : ""}`;
+      return `Composition ${this.hasFabCompositionRequired ? "*" : ""}`;
     },
     hasFabLengthRequired1() {
       const fabricFieldOption = this.garment.fabricFieldOption;
@@ -2261,14 +2308,40 @@ export default {
     fabLengthLabel2() {
       return `Length ${this.hasFabLengthRequired2 ? "*" : ""}`;
     },
-    hasSupplier() {
-      if (
-        this.garment.hasCMTFabrics ||
-        this.garment.hasManufacturerOrderedFabrics
-      ) {
-        return true;
+    hasFabLengthRequired3() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
       }
-      return false;
+      if (!this.fabric3.fabric_source) {
+        return false;
+      }
+      if (!fabricFieldOption.fabLengthRequired) {
+        return false;
+      }
+      const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+      if (
+        this.garment.hasCMTFabrics &&
+        (this.garment.hasManufacturerFabrics ||
+          this.garment.hasManufacturerOrderedFabrics) &&
+        fabLengthRequiredType == 0
+      ) {
+        const fs = this.fabricSourcesForGarment.find(
+          (el) => el.id === this.fabric3.fabric_source
+        );
+        if (fs && fs.isStockFabric) {
+          return false;
+        }
+      }
+      return true;
+    },
+    fabLengthLabel3() {
+      return `Length ${this.hasFabLengthRequired3 ? "*" : ""}`;
+    },
+    hasSupplier() {
+      return (
+        this.garment.hasCMTFabrics || this.garment.hasManufacturerOrderedFabrics
+      );
     },
     stockFabricSources() {
       return this.fabricSourcesForGarment.filter(

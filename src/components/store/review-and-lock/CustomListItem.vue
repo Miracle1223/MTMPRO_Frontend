@@ -205,6 +205,10 @@ export default {
         ) {
           sourceField.selectedItem = "Manufacturer";
         }
+        if (sourceField && !this.checkLengthField(sourceField)) {
+          console.log("--------->");
+          items = items.filter((el) => el.name !== "fabric length");
+        }
         if (!this.hasCollectionField) {
           items = items.filter((el) => {
             return !(
@@ -283,6 +287,30 @@ export default {
     },
   },
   methods: {
+    checkLengthField() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      const isStockFabric = this.isSecond
+        ? this.fabric2.isStockFabric
+        : this.isThird
+        ? this.fabric3.isStockFabric
+        : this.fabric.isStockFabric;
+      if (!this.hasLengthField || !fabricFieldOption) {
+        return false;
+      }
+      if (!this.isSecond && !this.isThird && !this.garment.fabric_source) {
+        return false;
+      }
+      if (this.isSecond && !this.garment.fabric_source2) {
+        return false;
+      }
+      if (this.isThird && !this.garment.fabric_source3) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !isStockFabric;
+      }
+      return true;
+    },
     updateFabricInfo() {
       if (this.garment) {
         if (this.isSecond) {
