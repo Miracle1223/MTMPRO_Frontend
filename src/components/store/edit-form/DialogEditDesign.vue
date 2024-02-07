@@ -3399,10 +3399,14 @@ export default {
       if (!this.hasLengthField || !fabricFieldOption || !field.selected) {
         return false;
       }
-      if (fabricFieldOption.fabLengthDisplayType === 0) {
-        return typeof field.selected === "number";
+      const fs = this.fabricSources.find((el) => el.id === field.selected);
+      if (!fs) {
+        return false;
       }
-      return true;
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !fs.isStockFabric;
+      }
+      return fs.isStockFabric !== true;
     },
   },
   filters,

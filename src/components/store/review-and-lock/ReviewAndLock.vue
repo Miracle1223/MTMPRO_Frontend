@@ -217,10 +217,11 @@
                         :items="fabricAndButton.childField"
                         :garmentId="garment.id"
                         :garment="garment"
-                        :isFabricFields="true"
+                        isFabricFields
                         :fabric="fabric"
                         :fabric2="fabric2"
                         :fabric3="fabric3"
+                        :fabricSources="fabricSources"
                         ref="fabricInfo"
                       />
                     </v-list>
@@ -265,10 +266,11 @@
                             :items="fabricAndButton.childField"
                             :garmentId="garment.id"
                             :garment="garment"
-                            :isFabricFields="true"
+                            isFabricFields
                             :fabric="fabric"
                             :fabric2="fabric2"
                             :fabric3="fabric3"
+                            :fabricSources="fabricSources"
                             ref="fabricInfo1"
                           />
                         </v-list>
@@ -321,11 +323,12 @@
                             :items="secondFabricObj.form"
                             :garmentId="garment.id"
                             :garment="garment"
-                            :isFabricFields="true"
-                            :isSecond="true"
+                            isFabricFields
+                            isSecond
                             :fabric="fabric"
                             :fabric2="fabric2"
                             :fabric3="fabric3"
+                            :fabricSources="fabricSources"
                             ref="fabricInfo2"
                           />
                         </v-list>
@@ -372,6 +375,7 @@
                             :fabric="fabric"
                             :fabric2="fabric2"
                             :fabric3="fabric3"
+                            :fabricSources="fabricSources"
                             ref="fabricInfo3"
                           />
                         </v-list>
@@ -565,6 +569,10 @@ export default {
     fields: {
       type: Object,
       default: () => {},
+    },
+    fabricSources: {
+      type: Array,
+      default: () => [],
     },
     order: {
       type: Object,

@@ -2143,6 +2143,7 @@ export default {
       },
       isPOEnabled: false,
       manufacturerData: null,
+      fabricSources: [],
     };
   },
   created() {
@@ -3156,10 +3157,16 @@ export default {
       ) {
         return false;
       }
+      const fs = this.fabricSources.find(
+        (el) => el.id === this.fabric.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
       if (fabricFieldOption.fabLengthDisplayType === 0) {
         return !this.fabric.isStockFabric;
       }
-      return true;
+      return !fs.isStockFabric;
     },
     hasLengthField2() {
       const fabricFieldOption = this.garment.fabricFieldOption;
@@ -3170,10 +3177,16 @@ export default {
       ) {
         return false;
       }
+      const fs = this.fabricSources.find(
+        (el) => el.id === this.fabric2.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
       if (fabricFieldOption.fabLengthDisplayType === 0) {
         return !this.fabric2.isStockFabric;
       }
-      return true;
+      return !fs.isStockFabric;
     },
     hasLengthField3() {
       const fabricFieldOption = this.garment.fabricFieldOption;
@@ -3184,10 +3197,16 @@ export default {
       ) {
         return false;
       }
+      const fs = this.fabricSources.find(
+        (el) => el.id === this.fabric3.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
       if (fabricFieldOption.fabLengthDisplayType === 0) {
         return !this.fabric3.isStockFabric;
       }
-      return true;
+      return !fs.isStockFabric;
     },
   },
   methods: {
@@ -3210,6 +3229,7 @@ export default {
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
         this.manufacturerData = resp.data.manufacturerData;
+        this.fabricSources = resp.data.fabricSources;
         this.lockedData.forEach((el) => {
           if (el.field) {
             el["logic"] = el.field.logic;

@@ -89,6 +89,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    fabricSources: {
+      type: Array,
+      default: () => [],
+    },
     edit: {
       type: Boolean,
       default: true,
@@ -206,7 +210,6 @@ export default {
           sourceField.selectedItem = "Manufacturer";
         }
         if (sourceField && !this.checkLengthField(sourceField)) {
-          console.log("--------->");
           items = items.filter((el) => el.name !== "fabric length");
         }
         if (!this.hasCollectionField) {
@@ -306,10 +309,16 @@ export default {
       if (this.isThird && !this.garment.fabric_source3) {
         return false;
       }
+      const fsId = this.isSecond
+        ? this.fabric2.fabric_source
+        : this.isThird
+        ? this.fabric3.fabric_source
+        : this.fabric.fabric_source;
+      const fs = this.fabricSources.find((el) => el.id === fsId);
       if (fabricFieldOption.fabLengthDisplayType === 0) {
-        return !isStockFabric;
+        return !fs.isStockFabric;
       }
-      return true;
+      return fs.isStockFabric !== true;
     },
     updateFabricInfo() {
       if (this.garment) {
