@@ -1670,6 +1670,7 @@
       :fabric="fabric"
       :fabric2="fabric2"
       :fabric3="fabric3"
+      :fabricSources="fabricSourcesForGarment"
       @done="handleReviewAndLock"
       @closeDownloadModal="closeDownloadModal"
       ref="reviewAndLock"
@@ -2165,10 +2166,16 @@ export default {
       ) {
         return false;
       }
-      if (fabricFieldOption.fabLengthDisplayType === 0) {
-        return !this.fabric.isStockFabric;
+      const fs = this.fabricSourcesForGarment.find(
+        (el) => el.id === this.fabric.fabric_source
+      );
+      if (!fs) {
+        return false;
       }
-      return true;
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !fs.isStockFabric;
+      }
+      return fs.isStockFabric !== true;
     },
     hasLengthField2() {
       const fabricFieldOption = this.garment.fabricFieldOption;
@@ -2179,10 +2186,16 @@ export default {
       ) {
         return false;
       }
-      if (fabricFieldOption.fabLengthDisplayType === 0) {
-        return !this.fabric2.isStockFabric;
+      const fs = this.fabricSourcesForGarment.find(
+        (el) => el.id === this.fabric2.fabric_source
+      );
+      if (!fs) {
+        return false;
       }
-      return true;
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !fs.isStockFabric;
+      }
+      return fs.isStockFabric !== true;
     },
     hasLengthField3() {
       const fabricFieldOption = this.garment.fabricFieldOption;
@@ -2193,10 +2206,16 @@ export default {
       ) {
         return false;
       }
-      if (fabricFieldOption.fabLengthDisplayType === 0) {
-        return !this.fabric3.isStockFabric;
+      const fs = this.fabricSourcesForGarment.find(
+        (el) => el.id === this.fabric3.fabric_source
+      );
+      if (!fs) {
+        return false;
       }
-      return true;
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !fs.isStockFabric;
+      }
+      return fs.isStockFabric !== true;
     },
     hasFabSupplierRequired() {
       const fabricFieldOption = this.garment.fabricFieldOption;
@@ -2357,7 +2376,6 @@ export default {
       return this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
     },
     fabricSourceMenuItems() {
-      const items = [...this.fabricSourcesForGarment];
       const stockFs = [...this.stockFabricSources];
       const manuFs = [...this.manuFabricSources];
       const nonStockFs = [...this.nonStockFabricSources];
