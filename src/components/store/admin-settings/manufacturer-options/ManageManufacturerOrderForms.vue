@@ -113,7 +113,7 @@
       <!-- ShowManuCode Option -->
       <v-row class="pt-5 pb-1">
         <v-col class="col-md-5">
-          <v-card-title class="pb-2">Required Fields</v-card-title>
+          <v-card-title class="pb-2">Require Fields to Submit</v-card-title>
 
           <div v-if="manu.isRequiredFieldEnabled" class="mt-n1 mb-4 ml-6">
             <v-tooltip bottom max-width="250">

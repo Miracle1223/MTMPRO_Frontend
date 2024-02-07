@@ -100,7 +100,7 @@
             </v-card-text>
           </v-col>
           <v-col class="col-md-7">
-            <v-card-text class="pt-7 pb-10">
+            <v-card-text class="pt-8 pb-10">
               <div class="d-flex flex-row mb-6">
                 <v-switch
                   v-model="hasManufacturerFabrics"
@@ -114,13 +114,22 @@
                   class="d-flex flex-column cursor-pointer"
                   @click="hasManufacturerFabrics = !hasManufacturerFabrics"
                 >
+                  <v-chip
+                    label
+                    small
+                    style="max-width: fit-content"
+                    dark
+                    class="grey darken-2 mb-2 mt-1 pointer"
+                    >Manufacturer Supplied</v-chip
+                  >
                   <div class="font-weight-bold grey--text text--darken-2 mb-1">
-                    {{ manu.name }} supplies their own fabrics
+                    {{ manu.name }} provides their own proprietary fabric
+                    collections
                   </div>
                   <div>
-                    {{ manu.name }} provides the fabrics and fabric numbers that
-                    you choose from. This is common with large manufacturers and
-                    shirt makers.
+                    {{ manu.name }} provides fabrics books or swatch cards to
+                    choose from. This is common with many shirt makers and large
+                    manufacturers.
                   </div>
                 </div>
               </div>
@@ -141,17 +150,118 @@
                       !hasManufacturerOrderedFabrics
                   "
                 >
+                  <v-chip
+                    label
+                    small
+                    style="max-width: fit-content"
+                    dark
+                    class="grey darken-2 mb-2 mt-1 pointer"
+                    >Manufacturer Ordered</v-chip
+                  >
                   <div class="font-weight-bold grey--text text--darken-2 mb-1">
-                    {{ manu.name }} orders fabrics for me
+                    {{ manu.name }} orders fabric for you
                   </div>
                   <div>
-                    {{ manu.name }} will order fabrics from other fabric
-                    suppliers on your behalf. If this option is saved, a special
-                    section will appear below where you can add the specific
-                    fabric suppliers that {{ manu.name }} will order from.
+                    {{ manu.name }} orders fabrics from specific third-party
+                    mills and fabric distributors on your behalf without the
+                    need for fabric purchase orders.
                   </div>
                 </div>
               </div>
+              <!-- List Providers -->
+              <v-slide-y-reverse-transition>
+                <v-card
+                  outlined
+                  v-if="hasManufacturerOrderedFabrics"
+                  class="ml-14 mb-6"
+                >
+                  <v-card-text>
+                    <div class="mb-4">
+                      Which suppliers does {{ manu.name }} order for you?
+                    </div>
+                    <v-list
+                      v-if="manu.manufacturerFabrics.length"
+                      class="pt-0 pb-4"
+                      max-width="250"
+                      dense
+                    >
+                      <v-list-item
+                        v-for="fab in manu.manufacturerFabrics"
+                        :key="fab.id"
+                        class="pl-0"
+                      >
+                        <v-list-item-content class="d-flex flex-row py-0">
+                          <div style="max-width: fit-content">
+                            {{ fab.fabricSource.name }}
+                          </div>
+                          <div class="ml-auto" style="max-width: fit-content">
+                            <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
+                          <v-icon size="15">mdi-pencil-outline</v-icon>
+                        </v-btn> -->
+                            <v-btn
+                              icon
+                              color="error"
+                              @click="removeFabricSource(fab)"
+                            >
+                              <v-icon size="15">mdi-trash-can-outline</v-icon>
+                            </v-btn>
+                          </div>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list>
+                    <div class="mt-1 mb-2" style="max-width: 240px">
+                      <v-form
+                        ref="form"
+                        autocomplete="off"
+                        v-model="valid"
+                        lazy-validation
+                      >
+                        <v-autocomplete
+                          :items="sortedArray"
+                          item-text="name"
+                          item-value="id"
+                          placeholder="Add Fabric Supplier"
+                          v-model="fabricSourceId"
+                          outlined
+                          dense
+                          @keydown.enter.prevent="handleEnter"
+                          @change="selectFabricSource"
+                          :search-input.sync="searchInput"
+                          prepend-inner-icon="mdi-plus"
+                          :hide-no-data="!searchInput"
+                          tabindex="1"
+                          append-icon=""
+                          ref="fabricSourceInput"
+                          hide-details
+                          :rules="[
+                            () =>
+                              !fabricSourceAlreadyExisting ||
+                              'This fabric supplier has already been added',
+                          ]"
+                        >
+                          <template v-slot:no-data>
+                            <v-list dense class="py-0">
+                              <v-list-item>
+                                <v-list-item-content>
+                                  <v-list-item-title
+                                    style="
+                                      display: flex;
+                                      align-items: center;
+                                      gap: 16px;
+                                    "
+                                  >
+                                    <div>Fabric supplier not found.</div>
+                                  </v-list-item-title>
+                                </v-list-item-content>
+                              </v-list-item>
+                            </v-list>
+                          </template>
+                        </v-autocomplete>
+                      </v-form>
+                    </div></v-card-text
+                  >
+                </v-card></v-slide-y-reverse-transition
+              >
               <!-- CMT Switch -->
               <div class="d-flex flex-row">
                 <v-switch
@@ -167,13 +277,28 @@
                   class="d-flex flex-column cursor-pointer"
                   @click="hasCMTFabrics = !hasCMTFabrics"
                 >
+                  <v-chip
+                    label
+                    small
+                    style="max-width: fit-content"
+                    dark
+                    class="grey darken-2 mb-2 mt-1 pointer"
+                    >Purchase Order Required</v-chip
+                  >
                   <div class="font-weight-bold grey--text text--darken-2 mb-1">
-                    I send fabric purchase orders to my suppliers for CMT
+                    You order fabric directly from fabric suppliers using
+                    purchase orders
                   </div>
                   <div class="explainer-text">
-                    You are required to send a fabric purchase orders directly
-                    to your mills and distributors to have the fabric shipped to
-                    the manufacturer.
+                    You send purchase orders to your mills and fabric
+                    distributors to be shipped to {{ manu.name }} for CMT
+                    production.
+                    <div class="mt-3">
+                      <router-link class="underline" to="/settings?tab=fabrics"
+                        >CMT fabrics are managed in the CMT Fabric Supplier
+                        settings</router-link
+                      >.
+                    </div>
                   </div>
                 </div>
               </div>
@@ -183,108 +308,7 @@
             </v-card-text>
           </v-col>
         </v-row>
-        <template v-if="showFabricSourceList">
-          <v-divider class="ml-6"></v-divider>
-          <v-row class="pt-5 pb-7">
-            <v-col class="col-md-5">
-              <v-card-title class="pb-2">Fabrics Suppliers</v-card-title>
-              <v-card-text class="pt-0">
-                <p>
-                  Add the fabric suppliers that {{ manu.name }} can order from
-                  on your behalf.
-                </p>
-                <p>
-                  These are not CMT fabrics,
-                  <router-link class="underline" to="/settings?tab=fabrics"
-                    >which can be managed here</router-link
-                  >.
-                </p>
-              </v-card-text>
-            </v-col>
-            <v-col class="col-md-7">
-              <v-card-text>
-                <v-list
-                  v-if="manu.manufacturerFabrics.length"
-                  class="pt-0 pb-4"
-                  max-width="250"
-                  dense
-                >
-                  <v-list-item
-                    v-for="fab in manu.manufacturerFabrics"
-                    :key="fab.id"
-                    class="pl-0"
-                  >
-                    <v-list-item-content class="d-flex flex-row py-0">
-                      <div style="max-width: fit-content">
-                        {{ fab.fabricSource.name }}
-                      </div>
-                      <div class="ml-auto" style="max-width: fit-content">
-                        <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
-                          <v-icon size="15">mdi-pencil-outline</v-icon>
-                        </v-btn> -->
-                        <v-btn
-                          icon
-                          color="error"
-                          @click="removeFabricSource(fab)"
-                        >
-                          <v-icon size="15">mdi-trash-can-outline</v-icon>
-                        </v-btn>
-                      </div>
-                    </v-list-item-content>
-                  </v-list-item>
-                </v-list>
-                <div class="mt-3" style="max-width: 220px">
-                  <v-form
-                    ref="form"
-                    autocomplete="off"
-                    v-model="valid"
-                    lazy-validation
-                  >
-                    <v-autocomplete
-                      :items="sortedArray"
-                      item-text="name"
-                      item-value="id"
-                      placeholder="Add Fabric Supplier"
-                      v-model="fabricSourceId"
-                      outlined
-                      @keydown.enter.prevent="handleEnter"
-                      @change="selectFabricSource"
-                      :search-input.sync="searchInput"
-                      prepend-inner-icon="mdi-plus"
-                      :hide-no-data="!searchInput"
-                      tabindex="1"
-                      append-icon=""
-                      ref="fabricSourceInput"
-                      :rules="[
-                        () =>
-                          !fabricSourceAlreadyExisting ||
-                          'This fabric supplier has already been added',
-                      ]"
-                    >
-                      <template v-slot:no-data>
-                        <v-list dense class="py-0">
-                          <v-list-item>
-                            <v-list-item-content>
-                              <v-list-item-title
-                                style="
-                                  display: flex;
-                                  align-items: center;
-                                  gap: 16px;
-                                "
-                              >
-                                <div>Fabric supplier not found.</div>
-                              </v-list-item-title>
-                            </v-list-item-content>
-                          </v-list-item>
-                        </v-list>
-                      </template>
-                    </v-autocomplete>
-                  </v-form>
-                </div>
-              </v-card-text>
-            </v-col>
-          </v-row>
-        </template>
+
         <v-divider class="ml-6"></v-divider>
         <v-row class="pt-5 pb-7">
           <v-col class="col-md-5">
