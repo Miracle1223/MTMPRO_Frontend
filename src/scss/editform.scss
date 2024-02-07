@@ -148,28 +148,31 @@ $divider: #f1f1f1;
     &.start-top-field {
       border-top-left-radius: 6px;
       border-top-right-radius: 6px;
-      border-top: 2px solid lightgrey;
-      border-left: 2px solid lightgrey;
-      border-right: 2px solid lightgrey;
+      border-top: 1px solid #b2b2b2;
+      border-left: 1px solid #b2b2b2;
+      border-right: 1px solid #b2b2b2;
+      margin-left: 4px;
     }
 
     &.middle-top-field {
-      border-left: 2px solid lightgrey;
-      border-right: 2px solid lightgrey;
+      border-left: 1px solid #b2b2b2;
+      border-right: 1px solid #b2b2b2;
+      margin-left: 4px;
     }
 
     &.end-top-field {
-      border-bottom: 2px solid lightgrey;
-      border-left: 2px solid lightgrey;
-      border-right: 2px solid lightgrey;
+      border-bottom: 1px solid #b2b2b2;
+      border-left: 1px solid #b2b2b2;
+      border-right: 1px solid #b2b2b2;
       border-bottom-left-radius: 6px;
       border-bottom-right-radius: 6px;
       margin-bottom: 24px;
+      margin-left: 4px;
 
     }
 
     &.one-top-field {
-      border: 2px solid lightgrey;
+      border: 2px solid #b2b2b2;
     }
 
     // active list item color
