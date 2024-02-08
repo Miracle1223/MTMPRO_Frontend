@@ -854,6 +854,8 @@ export default {
       modalType: 0,
       saleType: "",
       saleTypes: ["Standard", "Trunk Show", "Employee Order"],
+      mBookendTop: _.cloneDeep(mBookendTop),
+      mBookendBottom: _.cloneDeep(mBookendBottom),
     };
   },
   created() {
@@ -1450,7 +1452,7 @@ export default {
               });
           });
           vm.childFields = item.filter((el) => el); // removes any empty value
-          mBookendTop.forEach((el) => {
+          vm.mBookendTop.forEach((el) => {
             el.form.map((mapel) => {
               const { type, inputType, name } = mapel;
               const item = mastermeasurement.find(
@@ -1470,7 +1472,7 @@ export default {
               return mapel;
             });
           });
-          mBookendBottom.forEach((el) => {
+          vm.mBookendBottom.forEach((el) => {
             el.form.map((mapel) => {
               const { type, inputType, name } = mapel;
               const item = mastermeasurement.find(
@@ -1490,7 +1492,10 @@ export default {
               return mapel;
             });
           });
-          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          vm.childFields = vm.mBookendTop.concat(
+            vm.childFields,
+            vm.mBookendBottom
+          );
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           if (!bLinked) {
