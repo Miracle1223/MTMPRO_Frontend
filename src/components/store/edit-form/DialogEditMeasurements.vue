@@ -380,7 +380,7 @@
                           There are no templates available for this garment.
                           <div class="mt-2">
                             <router-link
-                              :to="'/settings?tab=measurement_template'"
+                              :to="'/settings?tab=measurementTemplate'"
                               target="_blank"
                               class="underlined"
                               >Click here to create a template</router-link
@@ -530,7 +530,7 @@
                           There are no templates available for this garment.
                           <div class="mt-2">
                             <router-link
-                              :to="'/settings?tab=measurement_template'"
+                              :to="'/settings?tab=measurementTemplate'"
                               target="_blank"
                               >Click here to create a template</router-link
                             >
