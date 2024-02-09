@@ -576,6 +576,7 @@ export default {
     };
   },
   mounted() {
+    console.log("mounted");
     if (!this.$auth.isStoreUser) {
       this.getStoreUsers();
     }
@@ -1142,7 +1143,6 @@ export default {
         const resp = await vm.$http.get(`/customers/images/${vm.id}`);
 
         vm.measurementImages = resp.data.map((el) => el.gtfs.value);
-        console.log(vm.measurementImages);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
