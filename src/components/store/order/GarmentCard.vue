@@ -1863,6 +1863,8 @@ export default {
         isStockFabric: false,
       },
       curStatusRef: null,
+      mBookendTop: _.cloneDeep(mBookendTop),
+      mBookendBottom: _.cloneDeep(mBookendBottom),
     };
   },
   mounted() {
@@ -3392,7 +3394,7 @@ export default {
           cfArray.push(obj);
           vm.childFields = cfArray;
           if (emFor === "master-set") {
-            mBookendTop.forEach((el) => {
+            vm.mBookendTop.forEach((el) => {
               el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
@@ -3410,7 +3412,7 @@ export default {
                 return mapel;
               });
             });
-            mBookendBottom.forEach((el) => {
+            vm.mBookendBottom.forEach((el) => {
               el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
@@ -3428,7 +3430,10 @@ export default {
                 return mapel;
               });
             });
-            vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+            vm.childFields = vm.mBookendTop.concat(
+              vm.childFields,
+              vm.mBookendBottom
+            );
           }
 
           if (!bLinked) {
@@ -3494,7 +3499,7 @@ export default {
           });
           vm.childFields = cfArray;
           if (emFor === "master-set") {
-            mBookendTop.forEach((el) => {
+            vm.mBookendTop.forEach((el) => {
               el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
@@ -3512,7 +3517,7 @@ export default {
                 return mapel;
               });
             });
-            mBookendBottom.forEach((el) => {
+            vm.mBookendBottom.forEach((el) => {
               el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
@@ -3530,7 +3535,10 @@ export default {
                 return mapel;
               });
             });
-            vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+            vm.childFields = vm.mBookendTop.concat(
+              vm.childFields,
+              vm.mBookendBottom
+            );
           }
 
           if (!bLinked) {

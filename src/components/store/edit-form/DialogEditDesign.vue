@@ -434,7 +434,7 @@
                       </div>
                       <div class="mt-2 mb-2" v-if="!$auth.isStoreUser">
                         <router-link
-                          :to="'/settings?tab=template'"
+                          :to="'/settings?tab=templates'"
                           target="_blank"
                           class="underline"
                           >Click here to create a template</router-link
