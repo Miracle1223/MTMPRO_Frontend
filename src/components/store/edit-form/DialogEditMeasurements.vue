@@ -54,19 +54,7 @@
           <v-list class="py-1">
             <v-list-item
               ><v-switch
-                class="ma-0 pa-0"
-                color="primary"
-                dense
-                inset
-                label="Hide height and weight"
-                v-model="bAutoLink"
-                @change="saveAutoLink"
-                hide-details
-              ></v-switch
-            ></v-list-item>
-            <v-list-item
-              ><v-switch
-                color="primary"
+                color="primary darken-1"
                 class="ma-0 pa-0"
                 dense
                 inset
@@ -79,7 +67,7 @@
             <v-list-item v-if="isLinkedEnabled"
               ><v-switch
                 class="ma-0 pa-0"
-                color="primary"
+                color="primary darken-1"
                 dense
                 inset
                 label="Auto apply connections"
@@ -149,7 +137,6 @@
         <v-col class="col-12 col-sm-5 col-md-5 container-left measurements">
           <!-- Search Bar -->
           <div
-            style="border-bottom: 1px solid #f0eeee"
             class="search-wrapper d-flex align-center flex-row"
             :class="[
               $vuetify.breakpoint.xsOnly && !isIos
@@ -224,7 +211,11 @@
                   <div class="d-flex align-center justify-center mr-2">
                     <v-icon
                       size="16"
-                      :color="!checkFormRequired ? 'success' : 'error'"
+                      :color="
+                        !checkFormRequired
+                          ? 'success lighten-1'
+                          : 'error lighten-1'
+                      "
                       style="z-index: 2"
                     >
                       {{
@@ -245,7 +236,7 @@
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <div>
               <v-list
-                class="pt-0 pb-8"
+                class="pt-0 pb-7"
                 flat
                 v-for="(cf, index) in childFields"
                 :key="'form' + index"
@@ -253,15 +244,15 @@
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
                 <template v-if="cf.sectionContainsRequiredFields">
                   <!--sticky header-->
-                  <div
-                    class="stickyHeader d-flex flex-column"
+                  <v-card-title
+                    class="stickyHeader"
                     :class="
                       $vuetify.breakpoint.xsOnly && !isIos
-                        ? 'pl-6 pr-2'
+                        ? 'pl-6 pr-3'
                         : $vuetify.breakpoint.xsOnly && isIos
                         ? 'px-6'
                         : $vuetify.breakpoint.smOnly && !isIos
-                        ? 'pl-4 pr-2'
+                        ? 'pl-4 pr-3'
                         : $vuetify.breakpoint.smOnly && isIos
                         ? 'px-4'
                         : $vuetify.breakpoint.mdAndUp && !isIos
@@ -271,291 +262,291 @@
                         : 'pl-6 pr-5'
                     "
                   >
-                    <div class="d-flex flex-row justify-space-between">
-                      <!-- Garment Type -->
+                    {{ cf.name }}
 
-                      <div class="d-flex flex-column">
-                        <v-card-title
-                          class="pa-0"
-                          style="line-height: 1.3rem"
-                          >{{ cf.name }}</v-card-title
-                        >
-                        <!-- Manufacturer Name -->
-                        <v-card-text
-                          class="pa-0 manf-name"
-                          v-if="cf.manufacturer"
-                          >{{ cf.manufacturer.showName }}</v-card-text
-                        >
-                      </div>
-                      <!-- Buttons -->
-                      <div>
-                        <!-- measurement template -->
-                        <v-menu
-                          left
-                          offset-y
-                          transition="slide-y-transition"
-                          max-width="300px"
-                          v-if="
-                            cf.name !== 'body profile' &&
-                            cf.name !== 'fabric' &&
-                            cf.name !== 'customer photos' &&
-                            !templateMode &&
-                            !previewMode &&
-                            !searchFields &&
-                            !checkForm &&
-                            cf.manufacturer &&
-                            cf.garmentType &&
-                            getMeasurementTemplates(
-                              cf.manufacturer.id,
-                              cf.garmentType.id
-                            ).length
-                          "
-                        >
-                          <template v-slot:activator="{ on, attrs }">
-                            <v-btn
-                              v-bind="attrs"
-                              v-on="on"
-                              :class="
-                                getTryonSizeTemplates(
-                                  cf.manufacturer.id,
-                                  cf.garmentType.id
-                                ).length
-                                  ? 'mr-2'
-                                  : ''
-                              "
-                            >
-                              <v-icon left color="grey darken-1">
-                                mdi-menu-down
-                              </v-icon>
-                              Templates
-                            </v-btn>
-                          </template>
-                          <v-sheet
-                            v-if="
-                              cf.manufacturer &&
-                              cf.garmentType &&
-                              getMeasurementTemplates(
-                                cf.manufacturer.id,
-                                cf.garmentType.id
-                              ).length
-                            "
-                          >
-                            <div>
-                              <form autocomplete="off">
-                                <v-text-field
-                                  v-model="searchTemplates[index]"
-                                  autofocus
-                                  clearable
-                                  hide-details
-                                  solo
-                                  flat
-                                  prepend-inner-icon="mdi-magnify"
-                                  placeholder="Search"
-                                  autoComplete="off"
-                                  autoCorrect="off"
-                                ></v-text-field>
-                              </form>
-                            </div>
-                            <v-list
-                              dense
-                              class="scrollable custom-scroll pt-0 pb-1"
-                              style="max-height: 298px"
-                            >
-                              <v-list-item
-                                class="pl-4 pr-10"
-                                v-for="(
-                                  template, index1
-                                ) in getMeasurementTemplateForManu(cf, index)"
-                                :key="'template' + index1"
-                                @click="selectedTemplate(template, index)"
-                              >
-                                <v-list-item-title>{{
-                                  template.name
-                                }}</v-list-item-title>
-                              </v-list-item>
-                            </v-list>
-                          </v-sheet>
-                          <v-sheet v-else class="py-1">
-                            <v-card-text v-if="!$auth.isStoreUser">
-                              There are no templates available for this garment.
-                              <div class="mt-2">
-                                <router-link
-                                  :to="'/settings?tab=measurement_template'"
-                                  target="_blank"
-                                  class="underlined"
-                                  >Click here to create a template</router-link
-                                >
-                                <v-icon size="16" color="grey" class="ml-1"
-                                  >mdi-open-in-new</v-icon
-                                >
-                              </div>
-                            </v-card-text>
-                            <v-card-text v-else-if="$auth.isStoreUser">
-                              No template available. Please ask your
-                              Administrator to create a template for this
-                              garment.
-                            </v-card-text>
-                          </v-sheet>
-                        </v-menu>
-                        <!-- try-on size -->
-                        <v-menu
-                          left
-                          offset-y
-                          transition="slide-y-transition"
-                          max-width="300px"
-                          :close-on-content-click="false"
-                          v-if="
-                            cf.name !== 'body profile' &&
-                            cf.name !== 'fabric' &&
-                            cf.name !== 'customer photos' &&
-                            !previewMode &&
-                            !searchFields &&
-                            cf.manufacturer &&
-                            cf.garmentType &&
+                    <!-- Manufacturer Name -->
+                    <v-card-text
+                      class="pa-0 ml-4 manf-name"
+                      v-if="cf.manufacturer"
+                      >{{ cf.manufacturer.showName }}</v-card-text
+                    >
+                    <!--                       :style="
+                        $vuetify.breakpoint.smAndDown &&
+                        cf.name !== 'body profile' &&
+                        cf.name !== 'fabric' &&
+                        cf.name !== 'customer photos' &&
+                        !templateMode &&
+                        !previewMode &&
+                        !searchFields &&
+                        templates &&
+                        templates.length
+                          ? 'width: 96px'
+                          : ''
+                      " -->
+
+                    <v-spacer></v-spacer>
+
+                    <!-- measurement template -->
+                    <v-menu
+                      left
+                      offset-y
+                      transition="slide-y-transition"
+                      max-width="300px"
+                      v-if="
+                        cf.name !== 'body profile' &&
+                        cf.name !== 'fabric' &&
+                        cf.name !== 'customer photos' &&
+                        !templateMode &&
+                        !previewMode &&
+                        !searchFields &&
+                        !checkForm &&
+                        cf.manufacturer &&
+                        cf.garmentType &&
+                        getMeasurementTemplates(
+                          cf.manufacturer.id,
+                          cf.garmentType.id
+                        ).length
+                      "
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                          v-bind="attrs"
+                          v-on="on"
+                          small
+                          elevation="1"
+                          :class="
                             getTryonSizeTemplates(
                               cf.manufacturer.id,
                               cf.garmentType.id
                             ).length
+                              ? 'mr-2'
+                              : ''
                           "
-                          v-model="showTryonSize[index]"
+                          style="margin-top: -7px"
                         >
-                          <template v-slot:activator="{ on, attrs }">
-                            <v-btn v-bind="attrs" v-on="on">
-                              <v-icon left color="grey darken-1">
-                                mdi-menu-down
-                              </v-icon>
-                              Try-on Sizes
-                            </v-btn>
-                          </template>
-                          <v-sheet
-                            v-if="
-                              cf.manufacturer &&
-                              cf.garmentType &&
-                              getTryonSizeTemplates(
-                                cf.manufacturer.id,
-                                cf.garmentType.id
-                              ).length
+                          <v-icon left color="grey darken-1">
+                            mdi-menu-down
+                          </v-icon>
+                          Templates
+                        </v-btn>
+                      </template>
+                      <v-sheet
+                        v-if="
+                          cf.manufacturer &&
+                          cf.garmentType &&
+                          getMeasurementTemplates(
+                            cf.manufacturer.id,
+                            cf.garmentType.id
+                          ).length
+                        "
+                      >
+                        <div>
+                          <form autocomplete="off">
+                            <v-text-field
+                              v-model="searchTemplates[index]"
+                              autofocus
+                              clearable
+                              hide-details
+                              solo
+                              flat
+                              prepend-inner-icon="mdi-magnify"
+                              placeholder="Search"
+                              autoComplete="off"
+                              autoCorrect="off"
+                            ></v-text-field>
+                          </form>
+                        </div>
+                        <v-list
+                          dense
+                          class="scrollable custom-scroll pt-0 pb-1"
+                          style="max-height: 298px"
+                        >
+                          <v-list-item
+                            class="pl-4 pr-10"
+                            v-for="(
+                              template, index1
+                            ) in getMeasurementTemplateForManu(cf, index)"
+                            :key="'template' + index1"
+                            @click="selectedTemplate(template, index)"
+                          >
+                            <v-list-item-title>{{
+                              template.name
+                            }}</v-list-item-title>
+                          </v-list-item>
+                        </v-list>
+                      </v-sheet>
+                      <v-sheet v-else class="py-1">
+                        <v-card-text v-if="!$auth.isStoreUser">
+                          There are no templates available for this garment.
+                          <div class="mt-2">
+                            <router-link
+                              :to="'/settings?tab=measurementTemplate'"
+                              target="_blank"
+                              class="underlined"
+                              >Click here to create a template</router-link
+                            >
+                            <v-icon size="16" color="grey" class="ml-1"
+                              >mdi-open-in-new</v-icon
+                            >
+                          </div>
+                        </v-card-text>
+                        <v-card-text v-else-if="$auth.isStoreUser">
+                          No template available. Please ask your Administrator
+                          to create a template for this garment.
+                        </v-card-text>
+                      </v-sheet>
+                    </v-menu>
+
+                    <!-- try-on size -->
+                    <v-menu
+                      left
+                      offset-y
+                      transition="slide-y-transition"
+                      max-width="300px"
+                      :close-on-content-click="false"
+                      :close-on-click="false"
+                      v-if="
+                        cf.name !== 'body profile' &&
+                        cf.name !== 'fabric' &&
+                        cf.name !== 'customer photos' &&
+                        !previewMode &&
+                        !searchFields &&
+                        cf.manufacturer &&
+                        cf.garmentType &&
+                        getTryonSizeTemplates(
+                          cf.manufacturer.id,
+                          cf.garmentType.id
+                        ).length
+                      "
+                      v-model="showTryonSize[index]"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-btn
+                          v-bind="attrs"
+                          v-on="on"
+                          small
+                          elevation="1"
+                          style="margin-top: -7px"
+                        >
+                          <v-icon left color="grey darken-1">
+                            mdi-menu-down
+                          </v-icon>
+                          Try-on Sizes
+                        </v-btn>
+                      </template>
+                      <v-sheet
+                        v-if="
+                          cf.manufacturer &&
+                          cf.garmentType &&
+                          getTryonSizeTemplates(
+                            cf.manufacturer.id,
+                            cf.garmentType.id
+                          ).length
+                        "
+                      >
+                        <div class="py-2 px-2">
+                          <form autocomplete="off">
+                            <v-text-field
+                              v-model="searchSize[index]"
+                              autofocus
+                              dense
+                              clearable
+                              hide-details
+                              outlined
+                              prepend-inner-icon="mdi-magnify"
+                              placeholder="Search Sizes"
+                            ></v-text-field>
+                          </form>
+                          <!-- only show btn below if try-on size is applied -->
+                          <v-btn
+                            text
+                            block
+                            small
+                            class="mt-2 error--text justify-center"
+                            v-if="cf.form.some((el) => el.tryonSizeField)"
+                            @click="removeTryonSize(cf, index)"
+                            >Remove Try-on Size</v-btn
+                          >
+                        </div>
+                        <v-divider></v-divider>
+                        <div class="d-flex flex-row">
+                          <div
+                            class="d-flex"
+                            style="
+                              width: 50%;
+                              border-right: 1px solid lightgray;
                             "
                           >
-                            <div class="py-2 px-2">
-                              <form autocomplete="off">
-                                <v-text-field
-                                  v-model="searchSize[index]"
-                                  autofocus
-                                  dense
-                                  clearable
-                                  hide-details
-                                  outlined
-                                  prepend-inner-icon="mdi-magnify"
-                                  placeholder="Search Sizes"
-                                ></v-text-field>
-                              </form>
-                              <!-- only show btn below if try-on size is applied -->
-                              <v-btn
-                                text
-                                block
-                                small
-                                class="mt-2 error--text justify-center"
-                                v-if="cf.form.some((el) => el.tryonSizeField)"
-                                @click="removeTryonSize(cf, index)"
-                                >Remove Try-on Size</v-btn
-                              >
-                            </div>
-                            <v-divider></v-divider>
-                            <div class="d-flex flex-row">
-                              <div
-                                class="d-flex"
-                                style="
-                                  width: 50%;
-                                  border-right: 1px solid lightgray;
-                                "
-                              >
-                                <v-list
-                                  dense
-                                  class="py-0 scrollable custom-scroll select-list"
-                                  style="max-height: 298px; width: 100%"
+                            <v-list
+                              dense
+                              class="py-0 scrollable custom-scroll select-list"
+                              style="max-height: 298px; width: 100%"
+                            >
+                              <v-list-item-group v-model="sizeIndex">
+                                <v-list-item
+                                  active-class="selected"
+                                  class="pl-4 pr-10"
+                                  v-for="(
+                                    size, index1
+                                  ) in getTryonSizeTemplateForManu(cf, index)"
+                                  :key="'tryon' + index1"
+                                  @click="selectSize(size, cf.garmentType.id)"
+                                  style="border-radius: 0"
                                 >
-                                  <v-list-item-group v-model="sizeIndex">
-                                    <v-list-item
-                                      active-class="selected"
-                                      class="pl-4 pr-10"
-                                      v-for="(
-                                        size, index1
-                                      ) in getTryonSizeTemplateForManu(
-                                        cf,
-                                        index
-                                      )"
-                                      :key="'tryon' + index1"
-                                      @click="
-                                        selectSize(size, cf.garmentType.id)
-                                      "
-                                      style="border-radius: 0"
-                                    >
-                                      <v-list-item-title>{{
-                                        size
-                                      }}</v-list-item-title>
-                                    </v-list-item>
-                                  </v-list-item-group>
-                                </v-list>
-                              </div>
-                              <div class="d-flex" style="width: 50%">
-                                <v-list
-                                  dense
-                                  class="py-0 scrollable custom-scroll select-list"
-                                  style="max-height: 298px; width: 100%"
+                                  <v-list-item-title>{{
+                                    size
+                                  }}</v-list-item-title>
+                                </v-list-item>
+                              </v-list-item-group>
+                            </v-list>
+                          </div>
+                          <div class="d-flex" style="width: 50%">
+                            <v-list
+                              dense
+                              class="py-0 scrollable custom-scroll select-list"
+                              style="max-height: 298px; width: 100%"
+                            >
+                              <v-list-item-group v-model="lengthIndex">
+                                <v-list-item
+                                  style="border-radius: 0"
+                                  class="pl-4 pr-10"
+                                  v-for="obj in filteredLengths"
+                                  :key="'length' + obj.text"
+                                  @click="selectLength(obj.text, index)"
+                                  active-class="selected"
+                                  :disabled="obj.disabled"
                                 >
-                                  <v-list-item-group v-model="lengthIndex">
-                                    <v-list-item
-                                      style="border-radius: 0"
-                                      class="pl-4 pr-10"
-                                      v-for="obj in filteredLengths"
-                                      :key="'length' + obj.text"
-                                      @click="selectLength(obj.text, index)"
-                                      active-class="selected"
-                                      :disabled="obj.disabled"
-                                    >
-                                      <v-list-item-title>{{
-                                        obj.text
-                                      }}</v-list-item-title>
-                                    </v-list-item>
-                                  </v-list-item-group>
-                                </v-list>
-                              </div>
-                            </div>
-                          </v-sheet>
-                          <v-sheet v-else class="py-1">
-                            <v-card-text v-if="!$auth.isStoreUser">
-                              There are no templates available for this garment.
-                              <div class="mt-2">
-                                <router-link
-                                  :to="'/settings?tab=measurement_template'"
-                                  target="_blank"
-                                  >Click here to create a template</router-link
-                                >
-                                <v-icon size="16" color="grey" class="ml-1"
-                                  >mdi-open-in-new</v-icon
-                                >
-                              </div>
-                            </v-card-text>
-                            <v-card-text v-else-if="$auth.isStoreUser">
-                              No template available. Please ask your
-                              Administrator to create a template to
-                              automatically fill measurements for this garment.
-                            </v-card-text>
-                          </v-sheet>
-                        </v-menu>
-                      </div>
-                    </div>
-                    <!-- Fit Profile -->
-                    <div class="mt-3">
-                      <v-btn depressed small class="profile-button">
-                        <v-icon left color="grey darken-1">
-                          mdi-menu-down
-                        </v-icon>
-                        Default Profile</v-btn
-                      >
-                    </div>
-                  </div>
+                                  <v-list-item-title>{{
+                                    obj.text
+                                  }}</v-list-item-title>
+                                </v-list-item>
+                              </v-list-item-group>
+                            </v-list>
+                          </div>
+                        </div>
+                      </v-sheet>
+                      <v-sheet v-else class="py-1">
+                        <v-card-text v-if="!$auth.isStoreUser">
+                          There are no templates available for this garment.
+                          <div class="mt-2">
+                            <router-link
+                              :to="'/settings?tab=measurementTemplate'"
+                              target="_blank"
+                              >Click here to create a template</router-link
+                            >
+                            <v-icon size="16" color="grey" class="ml-1"
+                              >mdi-open-in-new</v-icon
+                            >
+                          </div>
+                        </v-card-text>
+                        <v-card-text v-else-if="$auth.isStoreUser">
+                          No template available. Please ask your Administrator
+                          to create a template to automatically fill
+                          measurements for this garment.
+                        </v-card-text>
+                      </v-sheet>
+                    </v-menu>
+                  </v-card-title>
 
                   <!-- LIST ITEM -->
                   <transition-group name="field" tag="div">
@@ -620,7 +611,7 @@
                           :ripple="false"
                         >
                           <div
-                            class="scroll-target-measurements"
+                            class="scroll-target"
                             :ref="'scroll-to-' + cfsubitem.tid"
                           ></div>
 
@@ -2497,16 +2488,10 @@ export default {
 <style lang="scss" scoped>
 .manf-name {
   width: fit-content;
+  margin-bottom: -7px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.profile-button {
-  max-width: fit-content;
-  background: rgba(88, 146, 150, 0.04) !important;
-  border: 1px solid rgba(88, 146, 150, 0.28);
-  border-radius: 7px;
-  color: #6a8b8d !important;
 }
 .v-text-field--solo-flat.v-input--dense::v-deep i {
   margin-top: 0;
