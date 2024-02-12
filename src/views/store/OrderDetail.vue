@@ -854,6 +854,8 @@ export default {
       modalType: 0,
       saleType: "",
       saleTypes: ["Standard", "Trunk Show", "Employee Order"],
+      mBookendTop: _.cloneDeep(mBookendTop),
+      mBookendBottom: _.cloneDeep(mBookendBottom),
     };
   },
   created() {
@@ -1117,7 +1119,7 @@ export default {
       try {
         await vm.fetchMeasurementSavedData();
         const resp = await vm.$http.get(
-          `/garment/details/${this.storeId}/${vm.order.id}`
+          `/garment/details/${vm.storeId}/${vm.order.id}`
         );
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach((el) => {
@@ -1450,7 +1452,7 @@ export default {
               });
           });
           vm.childFields = item.filter((el) => el); // removes any empty value
-          mBookendTop.forEach((el) => {
+          vm.mBookendTop.forEach((el) => {
             el.form.map((mapel) => {
               const { type, inputType, name } = mapel;
               const item = mastermeasurement.find(
@@ -1470,7 +1472,7 @@ export default {
               return mapel;
             });
           });
-          mBookendBottom.forEach((el) => {
+          vm.mBookendBottom.forEach((el) => {
             el.form.map((mapel) => {
               const { type, inputType, name } = mapel;
               const item = mastermeasurement.find(
@@ -1490,7 +1492,10 @@ export default {
               return mapel;
             });
           });
-          vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+          vm.childFields = vm.mBookendTop.concat(
+            vm.childFields,
+            vm.mBookendBottom
+          );
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           if (!bLinked) {
@@ -1930,7 +1935,7 @@ export default {
       vm.submitOrderData = [];
       try {
         const resp = await vm.$http.get(
-          `/garment/details/${this.storeId}/${vm.order.id}`
+          `/garment/details/${vm.storeId}/${vm.order.id}`
         );
         resp.data.forEach((el) => {
           let obj = {};
@@ -1963,6 +1968,12 @@ export default {
           obj["fabric_length2"] = el.fabric_length2;
           obj["fabric_image2"] = el.fabric_image2;
 
+          obj["fabric_source3"] = el.fabric_source3;
+          obj["fabric_source_id3"] = el.fabric_source_id3;
+          obj["fabric_number3"] = el.fabric_number3;
+          obj["fabric_length3"] = el.fabric_length3;
+          obj["fabric_image3"] = el.fabric_image3;
+
           obj["garmentImage"] = el.garmentImage;
           obj["garmentStatus"] = el.garmentStatus;
           obj["needBy"] = el.expected_by;
@@ -1970,6 +1981,11 @@ export default {
           obj["action"] = false;
           obj["action_po"] = false;
           obj["submittedDate"] = el.submittedDate;
+          obj["isRequiredFieldEnabled"] =
+            el.form &&
+            el.form.manufacturer &&
+            el.form.manufacturer.isRequiredFieldEnabled;
+          obj["isRequiredFieldEnabled1"] = el.isRequiredFieldEnabled1;
 
           // obj["is_stock_1"] = this.fabricSources.some(
           //   (fs) => fs.isStockFabric && fs.id == el.fabric_source_id
@@ -1979,6 +1995,9 @@ export default {
           // );
           obj["is_stock_1"] = el.isStockFabric;
           obj["is_stock_2"] = el.isStockFabric2;
+          obj["is_stock_3"] = el.isStockFabric3;
+          obj["statusDesign"] = el.statusDesign;
+          obj["statusMeasurement"] = el.statusMeasurement;
           this.submitOrderData.push(obj);
         });
         this.submitOrderData.forEach((el) => {

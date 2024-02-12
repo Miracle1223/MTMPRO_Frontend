@@ -3,94 +3,80 @@
     <v-card ref="options" flat>
       <v-row>
         <v-col class="col-md-5">
-          <v-card-title class="pt-6 pb-2">Fabric Ordering</v-card-title>
+          <v-card-title class="pt-6 pb-2">Number of Fabrics</v-card-title>
           <v-card-text class="pt-0 pb-10">
             <p>
-              Select how fabrics are ordered when creating garments for
-              {{ manu.name }}.
-              <a href="http://my.mtmpro.com/help/161" class="underline"
+              Choose if garments from {{ manu.name }} display or hide the option
+              to add fabric. Choose how many fabrics (up to 3) can be added.
+              <!-- <a href="http://my.mtmpro.com/help/161" class="underline"
                 >Learn more</a
-              >
+              > -->
             </p>
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
           <v-card-text class="pt-7 pb-10">
-            <div class="d-flex flex-row mb-6">
-              <v-switch
-                v-model="hasManufacturerFabrics"
-                inset
-                dense
-                hide-details
-                class="mt-1 pt-0"
-                color="primary darken-1"
-              ></v-switch>
-              <div
-                class="d-flex flex-column cursor-pointer"
-                @click="hasManufacturerFabrics = !hasManufacturerFabrics"
+            <v-radio-group
+              v-model="isAllowFabric"
+              @change="handleAllowFabricChange"
+              dense
+              hide-details
+              class="pt-0 mt-2"
+            >
+              <v-radio
+                :value="true"
+                label="Allow fabrics for this manufacturer"
+                color="primary"
               >
-                <div class="font-weight-bold grey--text text--darken-2 mb-1">
-                  {{ manu.name }} supplies their own fabrics
-                </div>
-                <div>
-                  {{ manu.name }} provides the fabrics and fabric numbers that
-                  you choose from. This is common with large manufacturers and
-                  shirt makers.
+              </v-radio>
+              <div class="ml-8">
+                <v-card-text class="pa-0">
+                  Max number of fabrics that can be added to garments from
+                  {{ manu.name }}.
+                </v-card-text>
+                <div class="d-flex flex-row align-center mt-2">
+                  <v-text-field
+                    v-model="fabricCount"
+                    type="number"
+                    readonly
+                    :disabled="!isAllowFabric"
+                    outlined
+                    style="max-width: 50px"
+                    hide-details
+                  ></v-text-field>
+                  <div class="d-flex flex-column ml-2">
+                    <v-btn
+                      @click="handlePlus"
+                      :disabled="!isAllowFabric"
+                      x-small
+                      icon
+                      depressed
+                      class="mb-1"
+                      tabindex="8"
+                    >
+                      <v-icon>mdi-plus</v-icon>
+                    </v-btn>
+                    <v-btn
+                      @click="handleMinus"
+                      :disabled="!isAllowFabric"
+                      x-small
+                      icon
+                      depressed
+                      tabindex="7"
+                    >
+                      <v-icon>mdi-minus</v-icon>
+                    </v-btn>
+                  </div>
                 </div>
               </div>
-            </div>
-            <!-- Mfr Ordered -->
-            <div class="d-flex flex-row mb-6">
-              <v-switch
-                v-model="hasManufacturerOrderedFabrics"
-                inset
-                dense
-                hide-details
-                class="mt-1 pt-0"
-                color="primary darken-1"
-              ></v-switch>
-              <div
-                class="d-flex flex-column cursor-pointer"
-                @click="
-                  hasManufacturerOrderedFabrics = !hasManufacturerOrderedFabrics
-                "
+              <v-radio
+                :value="false"
+                label="Do not allow fabrics for this manufacturer"
+                color="primary"
+                class="mt-6"
               >
-                <div class="font-weight-bold grey--text text--darken-2 mb-1">
-                  {{ manu.name }} orders fabrics for me
-                </div>
-                <div>
-                  {{ manu.name }} will order fabrics from other fabric suppliers
-                  on your behalf. If this option is saved, a special section
-                  will appear below where you can add the specific fabric
-                  suppliers that {{ manu.name }} will order from.
-                </div>
-              </div>
-            </div>
-            <!-- CMT Switch -->
-            <div class="d-flex flex-row">
-              <v-switch
-                v-model="hasCMTFabrics"
-                inset
-                dense
-                hide-details
-                class="mt-1 pt-0"
-                color="primary darken-1"
-              >
-              </v-switch>
-              <div
-                class="d-flex flex-column cursor-pointer"
-                @click="hasCMTFabrics = !hasCMTFabrics"
-              >
-                <div class="font-weight-bold grey--text text--darken-2 mb-1">
-                  I send fabric purchase orders to my suppliers for CMT
-                </div>
-                <div class="explainer-text">
-                  You are required to send a fabric purchase orders directly to
-                  your mills and distributors to have the fabric shipped to the
-                  manufacturer.
-                </div>
-              </div>
-            </div>
+              </v-radio>
+            </v-radio-group>
 
             <div class="mt-10">
               <v-btn depressed @click="saveSettings()">Save</v-btn>
@@ -98,322 +84,469 @@
           </v-card-text>
         </v-col>
       </v-row>
-      <template v-if="showFabricSourceList">
+      <template v-if="showFabricSection">
         <v-divider class="ml-6"></v-divider>
-        <v-row class="pt-5 pb-7">
+        <v-row>
           <v-col class="col-md-5">
-            <v-card-title class="pb-2">Fabrics Suppliers</v-card-title>
-            <v-card-text class="pt-0">
+            <v-card-title class="pt-6 pb-2">Fabric Ordering</v-card-title>
+            <v-card-text class="pt-0 pb-10">
               <p>
-                Add the fabric suppliers that {{ manu.name }} can order from on
-                your behalf.
-              </p>
-              <p>
-                These are not CMT fabrics,
-                <router-link class="underline" to="/settings?tab=fabrics"
-                  >which can be managed here</router-link
-                >.
+                Select how fabrics are ordered when creating garments for
+                {{ manu.name }}. Multiple options can be true.
+                <a href="http://my.mtmpro.com/help/161" class="underline"
+                  >Learn more</a
+                >
               </p>
             </v-card-text>
           </v-col>
           <v-col class="col-md-7">
-            <v-card-text>
-              <v-list
-                v-if="manu.manufacturerFabrics.length"
-                class="pt-0 pb-4"
-                max-width="250"
-                dense
-              >
-                <v-list-item
-                  v-for="fab in manu.manufacturerFabrics"
-                  :key="fab.id"
-                  class="pl-0"
+            <v-card-text class="pt-8 pb-10">
+              <div class="d-flex flex-row mb-6">
+                <v-switch
+                  v-model="hasManufacturerFabrics"
+                  inset
+                  dense
+                  hide-details
+                  class="mt-1 pt-0"
+                  color="primary darken-1"
+                ></v-switch>
+                <div
+                  class="d-flex flex-column cursor-pointer"
+                  @click="hasManufacturerFabrics = !hasManufacturerFabrics"
                 >
-                  <v-list-item-content class="d-flex flex-row py-0">
-                    <div style="max-width: fit-content">
-                      {{ fab.fabricSource.name }}
+                  <v-chip
+                    label
+                    small
+                    style="max-width: fit-content"
+                    dark
+                    class="grey darken-2 mb-2 mt-1 pointer"
+                    >Manufacturer Supplied</v-chip
+                  >
+                  <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                    {{ manu.name }} provides their own proprietary fabric
+                    collections
+                  </div>
+                  <div>
+                    {{ manu.name }} provides fabrics books or swatch cards to
+                    choose from. This is common with many shirt makers and large
+                    manufacturers.
+                  </div>
+                </div>
+              </div>
+              <!-- Mfr Ordered -->
+              <div class="d-flex flex-row mb-6">
+                <v-switch
+                  v-model="hasManufacturerOrderedFabrics"
+                  inset
+                  dense
+                  hide-details
+                  class="mt-1 pt-0"
+                  color="primary darken-1"
+                ></v-switch>
+                <div
+                  class="d-flex flex-column cursor-pointer"
+                  @click="
+                    hasManufacturerOrderedFabrics =
+                      !hasManufacturerOrderedFabrics
+                  "
+                >
+                  <v-chip
+                    label
+                    small
+                    style="max-width: fit-content"
+                    dark
+                    class="grey darken-2 mb-2 mt-1 pointer"
+                    >Manufacturer Ordered</v-chip
+                  >
+                  <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                    {{ manu.name }} orders fabric for you
+                  </div>
+                  <div>
+                    {{ manu.name }} orders fabrics from specific third-party
+                    mills and fabric distributors on your behalf without the
+                    need for fabric purchase orders.
+                  </div>
+                </div>
+              </div>
+              <!-- List Providers -->
+              <v-slide-y-reverse-transition>
+                <v-card
+                  outlined
+                  v-if="hasManufacturerOrderedFabrics"
+                  class="ml-14 mb-6"
+                >
+                  <v-card-text>
+                    <div class="mb-4">
+                      Which suppliers does {{ manu.name }} order for you?
                     </div>
-                    <div class="ml-auto" style="max-width: fit-content">
-                      <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
-                        <v-icon size="15">mdi-pencil-outline</v-icon>
-                      </v-btn> -->
-                      <v-btn
-                        icon
-                        color="error"
-                        @click="removeFabricSource(fab)"
+                    <v-list
+                      v-if="manu.manufacturerFabrics.length"
+                      class="pt-0 pb-4"
+                      max-width="250"
+                      dense
+                    >
+                      <v-list-item
+                        v-for="fab in manu.manufacturerFabrics"
+                        :key="fab.id"
+                        class="pl-0"
                       >
-                        <v-icon size="15">mdi-trash-can-outline</v-icon>
-                      </v-btn>
+                        <v-list-item-content class="d-flex flex-row py-0">
+                          <div style="max-width: fit-content">
+                            {{ fab.fabricSource.name }}
+                          </div>
+                          <div class="ml-auto" style="max-width: fit-content">
+                            <!-- <v-btn icon color="primary" @click="handleClickEdit(fab)">
+                          <v-icon size="15">mdi-pencil-outline</v-icon>
+                        </v-btn> -->
+                            <v-btn
+                              icon
+                              color="error"
+                              @click="removeFabricSource(fab)"
+                            >
+                              <v-icon size="15">mdi-trash-can-outline</v-icon>
+                            </v-btn>
+                          </div>
+                        </v-list-item-content>
+                      </v-list-item>
+                    </v-list>
+                    <div class="mt-1 mb-2" style="max-width: 240px">
+                      <v-form
+                        ref="form"
+                        autocomplete="off"
+                        v-model="valid"
+                        lazy-validation
+                      >
+                        <v-autocomplete
+                          :items="sortedArray"
+                          item-text="name"
+                          item-value="id"
+                          placeholder="Add Fabric Supplier"
+                          v-model="fabricSourceId"
+                          outlined
+                          dense
+                          @keydown.enter.prevent="handleEnter"
+                          @change="selectFabricSource"
+                          :search-input.sync="searchInput"
+                          prepend-inner-icon="mdi-plus"
+                          :hide-no-data="!searchInput"
+                          tabindex="1"
+                          append-icon=""
+                          ref="fabricSourceInput"
+                          hide-details
+                          :rules="[
+                            () =>
+                              !fabricSourceAlreadyExisting ||
+                              'This fabric supplier has already been added',
+                          ]"
+                        >
+                          <template v-slot:no-data>
+                            <v-list dense class="py-0">
+                              <v-list-item>
+                                <v-list-item-content>
+                                  <v-list-item-title
+                                    style="
+                                      display: flex;
+                                      align-items: center;
+                                      gap: 16px;
+                                    "
+                                  >
+                                    <div>Fabric supplier not found.</div>
+                                  </v-list-item-title>
+                                </v-list-item-content>
+                              </v-list-item>
+                            </v-list>
+                          </template>
+                        </v-autocomplete>
+                      </v-form>
+                    </div></v-card-text
+                  >
+                </v-card></v-slide-y-reverse-transition
+              >
+              <!-- CMT Switch -->
+              <div class="d-flex flex-row">
+                <v-switch
+                  v-model="hasCMTFabrics"
+                  inset
+                  dense
+                  hide-details
+                  class="mt-1 pt-0"
+                  color="primary darken-1"
+                >
+                </v-switch>
+                <div
+                  class="d-flex flex-column cursor-pointer"
+                  @click="hasCMTFabrics = !hasCMTFabrics"
+                >
+                  <v-chip
+                    label
+                    small
+                    style="max-width: fit-content"
+                    dark
+                    class="grey darken-2 mb-2 mt-1 pointer"
+                    >Purchase Order Required</v-chip
+                  >
+                  <div class="font-weight-bold grey--text text--darken-2 mb-1">
+                    You order fabric directly from fabric suppliers using
+                    purchase orders
+                  </div>
+                  <div class="explainer-text">
+                    You send purchase orders to your mills and fabric
+                    distributors to be shipped to {{ manu.name }} for CMT
+                    production.
+                    <div class="mt-3">
+                      <router-link class="underline" to="/settings?tab=fabrics"
+                        >CMT fabrics are managed in the CMT Fabric Supplier
+                        settings</router-link
+                      >.
                     </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-10">
+                <v-btn depressed @click="saveSettings()">Save</v-btn>
+              </div>
+            </v-card-text>
+          </v-col>
+        </v-row>
+
+        <v-divider class="ml-6"></v-divider>
+        <v-row class="pt-5 pb-7">
+          <v-col class="col-md-5">
+            <v-card-title class="pb-2">Fabric Fields</v-card-title>
+            <v-card-text class="pt-0">
+              Select which fabric fields are displayed, and which fields are
+              required.
+            </v-card-text>
+          </v-col>
+          <v-col class="col-md-7">
+            <v-card-text class="pb-10 overflow-card">
+              <v-list class="py-0">
+                <v-list-item class="px-0 list-item-border-bottom">
+                  <v-list-item-content>
+                    <v-tooltip v-model="show" bottom nudge-top="14">
+                      <template v-slot:activator="{ on, attrs }">
+                        <div
+                          v-on="on"
+                          v-bind="attrs"
+                          class="disable-tooltip-wrapper"
+                        >
+                          <v-checkbox
+                            v-model="fabSupplier"
+                            label="Supplier"
+                            class="mt-0 pt-0 disable-tooltip-wrapper"
+                            hide-details
+                            disabled
+                            color="grey"
+                          ></v-checkbox>
+                        </div> </template
+                      ><span>Supplier field cannot be changed</span></v-tooltip
+                    >
+                  </v-list-item-content>
+                  <v-list-item-content>
+                    <v-slide-x-transition>
+                      <v-checkbox
+                        v-if="fabSupplier"
+                        v-model="fabSupplierRequired"
+                        label="Required"
+                        class="mt-0 pt-0"
+                        hide-details
+                        color="error"
+                      ></v-checkbox> </v-slide-x-transition
+                  ></v-list-item-content>
+                </v-list-item>
+                <v-list-item
+                  class="px-0 list-item-border-bottom"
+                  :class="{ 'disable-row': !fabCollection }"
+                >
+                  <v-list-item-content>
+                    <v-checkbox
+                      v-model="fabCollection"
+                      label="Collection"
+                      class="mt-0 pt-0"
+                      hide-details
+                    ></v-checkbox
+                  ></v-list-item-content>
+                  <v-list-item-content>
+                    <v-slide-x-transition>
+                      <v-checkbox
+                        v-if="fabCollection"
+                        v-model="fabCollectionRequired"
+                        label="Required"
+                        class="mt-0 pt-0"
+                        hide-details
+                        color="error"
+                      ></v-checkbox>
+                    </v-slide-x-transition>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item class="px-0 list-item-border-bottom">
+                  <v-list-item-content>
+                    <v-tooltip v-model="show1" bottom nudge-top="14">
+                      <template v-slot:activator="{ on, attrs }">
+                        <div
+                          v-on="on"
+                          v-bind="attrs"
+                          class="disable-tooltip-wrapper"
+                        >
+                          <v-checkbox
+                            v-model="fabNumber"
+                            label="Fabric #"
+                            class="mt-0 pt-0 disable-tooltip-wrapper"
+                            hide-details
+                            disabled
+                            color="grey"
+                          ></v-checkbox>
+                        </div> </template
+                      ><span>Fabric # field cannot be changed</span></v-tooltip
+                    >
+                  </v-list-item-content>
+                  <v-list-item-content
+                    ><v-slide-x-transition>
+                      <v-checkbox
+                        v-model="fabNumberRequired"
+                        label="Required"
+                        class="mt-0 pt-0"
+                        hide-details
+                        color="error"
+                      ></v-checkbox></v-slide-x-transition
+                  ></v-list-item-content>
+                </v-list-item>
+                <v-list-item
+                  class="px-0 list-item-border-bottom"
+                  :class="{ 'disable-row': !fabDesc }"
+                >
+                  <v-list-item-content>
+                    <v-checkbox
+                      v-model="fabDesc"
+                      label="Description"
+                      class="mt-0 pt-0"
+                      hide-details
+                    ></v-checkbox
+                  ></v-list-item-content>
+                  <v-list-item-content
+                    ><v-slide-x-transition>
+                      <v-checkbox
+                        v-if="fabDesc"
+                        v-model="fabDescRequired"
+                        label="Required"
+                        class="mt-0 pt-0"
+                        hide-details
+                        color="error"
+                      ></v-checkbox> </v-slide-x-transition
+                  ></v-list-item-content>
+                </v-list-item>
+
+                <v-list-item
+                  class="px-0 list-item-border-bottom"
+                  :class="{ 'disable-row': !fabComposition }"
+                >
+                  <v-list-item-content>
+                    <v-checkbox
+                      v-model="fabComposition"
+                      label="Composition"
+                      class="mt-0 pt-0"
+                      hide-details
+                    ></v-checkbox>
+                  </v-list-item-content>
+                  <v-list-item-content
+                    ><v-slide-x-transition>
+                      <v-checkbox
+                        v-if="fabComposition"
+                        v-model="fabCompositionRequired"
+                        label="Required"
+                        class="mt-0 pt-0"
+                        hide-details
+                        color="error"
+                      ></v-checkbox> </v-slide-x-transition
+                  ></v-list-item-content>
+                </v-list-item>
+
+                <v-list-item
+                  class="px-0 align-start d-flex flex-row"
+                  :class="{ 'disable-row': !fabLength }"
+                >
+                  <v-list-item-content class="d-flex align-self-start">
+                    <v-checkbox
+                      v-model="fabLength"
+                      label="Length"
+                      class="mt-0"
+                      hide-details
+                    ></v-checkbox>
+                    <v-slide-x-transition>
+                      <div v-if="fabLength">
+                        <v-radio-group
+                          dense
+                          hide-details
+                          class="pt-0 mt-2"
+                          v-model="fabLengthDisplayType"
+                        >
+                          <v-radio
+                            :value="0"
+                            label="CMT Fabrics Only"
+                            color="error"
+                          >
+                          </v-radio>
+                          <v-radio
+                            :value="1"
+                            label="Manufacturer Ordered and CMT Fabrics"
+                            color="error"
+                          >
+                          </v-radio>
+                        </v-radio-group>
+                      </div>
+                    </v-slide-x-transition>
+                  </v-list-item-content>
+                  <v-list-item-content class="d-flex align-self-start">
+                    <v-slide-x-transition>
+                      <v-checkbox
+                        v-if="fabLength"
+                        v-model="fabLengthRequired"
+                        label="Required"
+                        class="mt-0"
+                        hide-details
+                        color="error"
+                      ></v-checkbox> </v-slide-x-transition
+                    ><v-slide-y-transition>
+                      <div
+                        v-if="
+                          fabLengthDisplayType &&
+                          fabLengthRequired &&
+                          hasCMTFabrics &&
+                          (hasManufacturerFabrics ||
+                            hasManufacturerOrderedFabrics)
+                        "
+                      >
+                        <v-radio-group
+                          dense
+                          hide-details
+                          class="pt-0 mt-2"
+                          v-model="fabLengthRequiredType"
+                        >
+                          <v-radio
+                            :value="0"
+                            label="CMT Fabrics Only"
+                            color="error"
+                          >
+                          </v-radio>
+                          <v-radio
+                            :value="1"
+                            label="Manufacturer Ordered and CMT Fabrics"
+                            color="error"
+                          >
+                          </v-radio>
+                        </v-radio-group>
+                      </div>
+                    </v-slide-y-transition>
                   </v-list-item-content>
                 </v-list-item>
               </v-list>
-              <div class="mt-3" style="max-width: 220px">
-                <v-form
-                  ref="form"
-                  autocomplete="off"
-                  v-model="valid"
-                  lazy-validation
-                >
-                  <v-autocomplete
-                    :items="sortedArray"
-                    item-text="name"
-                    item-value="id"
-                    placeholder="Add Fabric Supplier"
-                    v-model="fabricSourceId"
-                    outlined
-                    @keydown.enter.prevent="handleEnter"
-                    @change="selectFabricSource"
-                    :search-input.sync="searchInput"
-                    prepend-inner-icon="mdi-plus"
-                    :hide-no-data="!searchInput"
-                    tabindex="1"
-                    append-icon=""
-                    ref="fabricSourceInput"
-                    :rules="[
-                      () =>
-                        !fabricSourceAlreadyExisting ||
-                        'This fabric supplier has already been added',
-                    ]"
-                  >
-                    <template v-slot:no-data>
-                      <v-list dense class="py-0">
-                        <v-list-item>
-                          <v-list-item-content>
-                            <v-list-item-title
-                              style="
-                                display: flex;
-                                align-items: center;
-                                gap: 16px;
-                              "
-                            >
-                              <div>Fabric supplier not found.</div>
-                            </v-list-item-title>
-                          </v-list-item-content>
-                        </v-list-item>
-                      </v-list>
-                    </template>
-                  </v-autocomplete>
-                </v-form>
+              <div class="mt-8">
+                <v-btn depressed @click="saveSettings()"> Save </v-btn>
               </div>
             </v-card-text>
           </v-col>
         </v-row>
       </template>
-      <v-divider class="ml-6"></v-divider>
-      <v-row class="pt-5 pb-7">
-        <v-col class="col-md-5">
-          <v-card-title class="pb-2">Fabric Fields</v-card-title>
-          <v-card-text class="pt-0">
-            Select which fabric fields are displayed, and which fields are
-            required.
-          </v-card-text>
-        </v-col>
-        <v-col class="col-md-7">
-          <v-card-text class="pb-10 overflow-card">
-            <v-list class="py-0">
-              <v-list-item class="px-0 list-item-border-bottom">
-                <v-list-item-content>
-                  <v-tooltip v-model="show" bottom nudge-top="14">
-                    <template v-slot:activator="{ on, attrs }">
-                      <div
-                        v-on="on"
-                        v-bind="attrs"
-                        class="disable-tooltip-wrapper"
-                      >
-                        <v-checkbox
-                          v-model="fabSupplier"
-                          label="Supplier"
-                          class="mt-0 pt-0 disable-tooltip-wrapper"
-                          hide-details
-                          disabled
-                          color="grey"
-                        ></v-checkbox>
-                      </div> </template
-                    ><span>Supplier field cannot be changed</span></v-tooltip
-                  >
-                </v-list-item-content>
-                <v-list-item-content>
-                  <v-slide-x-transition>
-                    <v-checkbox
-                      v-if="fabSupplier"
-                      v-model="fabSupplierRequired"
-                      label="Required"
-                      class="mt-0 pt-0"
-                      hide-details
-                      color="error"
-                    ></v-checkbox> </v-slide-x-transition
-                ></v-list-item-content>
-              </v-list-item>
-              <v-list-item
-                class="px-0 list-item-border-bottom"
-                :class="{ 'disable-row': !fabCollection }"
-              >
-                <v-list-item-content>
-                  <v-checkbox
-                    v-model="fabCollection"
-                    label="Collection"
-                    class="mt-0 pt-0"
-                    hide-details
-                  ></v-checkbox
-                ></v-list-item-content>
-                <v-list-item-content>
-                  <v-slide-x-transition>
-                    <v-checkbox
-                      v-if="fabCollection"
-                      v-model="fabCollectionRequired"
-                      label="Required"
-                      class="mt-0 pt-0"
-                      hide-details
-                      color="error"
-                    ></v-checkbox>
-                  </v-slide-x-transition>
-                </v-list-item-content>
-              </v-list-item>
-              <v-list-item class="px-0 list-item-border-bottom">
-                <v-list-item-content>
-                  <v-tooltip v-model="show1" bottom nudge-top="14">
-                    <template v-slot:activator="{ on, attrs }">
-                      <div
-                        v-on="on"
-                        v-bind="attrs"
-                        class="disable-tooltip-wrapper"
-                      >
-                        <v-checkbox
-                          v-model="fabNumber"
-                          label="Fabric #"
-                          class="mt-0 pt-0 disable-tooltip-wrapper"
-                          hide-details
-                          disabled
-                          color="grey"
-                        ></v-checkbox>
-                      </div> </template
-                    ><span>Fabric # field cannot be changed</span></v-tooltip
-                  >
-                </v-list-item-content>
-                <v-list-item-content
-                  ><v-slide-x-transition>
-                    <v-checkbox
-                      v-model="fabNumberRequired"
-                      label="Required"
-                      class="mt-0 pt-0"
-                      hide-details
-                      color="error"
-                    ></v-checkbox></v-slide-x-transition
-                ></v-list-item-content>
-              </v-list-item>
-
-              <v-list-item
-                class="px-0 list-item-border-bottom"
-                :class="{ 'disable-row': !fabDesc }"
-              >
-                <v-list-item-content>
-                  <v-checkbox
-                    v-model="fabDesc"
-                    label="Description"
-                    class="mt-0 pt-0"
-                    hide-details
-                  ></v-checkbox
-                ></v-list-item-content>
-                <v-list-item-content
-                  ><v-slide-x-transition>
-                    <v-checkbox
-                      v-if="fabDesc"
-                      v-model="fabDescRequired"
-                      label="Required"
-                      class="mt-0 pt-0"
-                      hide-details
-                      color="error"
-                    ></v-checkbox> </v-slide-x-transition
-                ></v-list-item-content>
-              </v-list-item>
-
-              <v-list-item
-                class="px-0 list-item-border-bottom"
-                :class="{ 'disable-row': !fabComposition }"
-              >
-                <v-list-item-content>
-                  <v-checkbox
-                    v-model="fabComposition"
-                    label="Composition"
-                    class="mt-0 pt-0"
-                    hide-details
-                  ></v-checkbox>
-                </v-list-item-content>
-                <v-list-item-content
-                  ><v-slide-x-transition>
-                    <v-checkbox
-                      v-if="fabComposition"
-                      v-model="fabCompositionRequired"
-                      label="Required"
-                      class="mt-0 pt-0"
-                      hide-details
-                      color="error"
-                    ></v-checkbox> </v-slide-x-transition
-                ></v-list-item-content>
-              </v-list-item>
-
-              <v-list-item
-                class="px-0 align-start d-flex flex-row"
-                :class="{ 'disable-row': !fabLength }"
-              >
-                <v-list-item-content class="d-flex align-self-start">
-                  <v-checkbox
-                    v-model="fabLength"
-                    label="Length"
-                    class="mt-0"
-                    hide-details
-                  ></v-checkbox
-                ></v-list-item-content>
-                <v-list-item-content>
-                  <v-slide-x-transition>
-                    <v-checkbox
-                      v-if="fabLength"
-                      v-model="fabLengthRequired"
-                      label="Required"
-                      class="mt-0"
-                      hide-details
-                      color="error"
-                    ></v-checkbox> </v-slide-x-transition
-                  ><v-slide-y-transition>
-                    <div
-                      v-if="
-                        fabLengthRequired &&
-                        hasCMTFabrics &&
-                        (hasManufacturerFabrics ||
-                          hasManufacturerOrderedFabrics)
-                      "
-                    >
-                      <v-radio-group
-                        dense
-                        hide-details
-                        class="pt-0 mt-2"
-                        v-model="fabLengthRequiredType"
-                      >
-                        <v-radio
-                          :value="0"
-                          label="CMT Fabrics Only"
-                          color="error"
-                        >
-                        </v-radio>
-                        <v-radio
-                          :value="1"
-                          label="Manufacturer Supplied and CMT Fabrics"
-                          color="error"
-                        >
-                        </v-radio>
-                      </v-radio-group>
-                    </div>
-                  </v-slide-y-transition>
-                </v-list-item-content>
-              </v-list-item>
-            </v-list>
-            <div class="mt-8">
-              <v-btn depressed @click="saveSettings()"> Save </v-btn>
-            </div>
-          </v-card-text>
-        </v-col>
-      </v-row>
     </v-card>
     <!-- <AddManufacturerFabricModal
       ref="fabricModal"
@@ -444,6 +577,7 @@ export default {
       hasManufacturerFabrics: true,
       hasManufacturerOrderedFabrics: true,
       showFabricSourceList: false,
+      showFabricSection: false,
       fabSupplier: true,
       fabSupplierRequired: false,
       fabCollection: false,
@@ -457,6 +591,7 @@ export default {
       fabLength: true,
       fabLengthRequired: false,
       fabLengthRequiredType: 0,
+      fabLengthDisplayType: 0,
       show: false,
       show1: false,
       curFabricSource: null,
@@ -464,6 +599,8 @@ export default {
       searchInput: "",
       fabricSourceId: null,
       fabricSources: [],
+      isAllowFabric: true,
+      fabricCount: 2,
     };
   },
   mounted() {
@@ -472,6 +609,10 @@ export default {
     this.hasManufacturerOrderedFabrics =
       this.manu.hasManufacturerOrderedFabrics;
     this.showFabricSourceList = this.hasManufacturerOrderedFabrics;
+    this.showFabricSection = this.manu.isAllowFabric;
+    this.isAllowFabric = this.manu.isAllowFabric;
+    this.fabricCount = this.manu.fabricCount;
+
     try {
       const fabricFieldOption = JSON.parse(this.manu.fabricFieldOption);
       this.fabSupplier = fabricFieldOption.fabSupplier;
@@ -487,6 +628,7 @@ export default {
       this.fabLength = fabricFieldOption.fabLength;
       this.fabLengthRequired = fabricFieldOption.fabLengthRequired;
       this.fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+      this.fabLengthDisplayType = fabricFieldOption.fabLengthDisplayType || 0;
     } catch (error) {
       console.log("Failed to parse fabric option", error);
     }
@@ -498,10 +640,7 @@ export default {
   computed: {
     ...mapGetters(["storeId"]),
     hasSupplier() {
-      if (this.hasCMTFabrics || this.hasManufacturerOrderedFabrics) {
-        return true;
-      }
-      return false;
+      return this.hasCMTFabrics || this.hasManufacturerOrderedFabrics;
     },
     hasError() {
       return !this.fabricSourceId;
@@ -557,13 +696,17 @@ export default {
             fabLength: vm.fabLength,
             fabLengthRequired: vm.fabLengthRequired,
             fabLengthRequiredType: vm.fabLengthRequiredType,
+            fabLengthDisplayType: vm.fabLengthDisplayType,
           }),
+          isAllowFabric: vm.isAllowFabric,
+          fabricCount: vm.fabricCount,
         };
         await vm.$http.put(
           "/manufacturers/fabric-option/" + vm.manu.id,
           payload
         );
         vm.showFabricSourceList = vm.hasManufacturerOrderedFabrics;
+        vm.showFabricSection = vm.isAllowFabric;
 
         const obj = {
           message: "Fabric option updated",
@@ -658,6 +801,25 @@ export default {
         }
 
         vm.savingFabricSource = false;
+      }
+    },
+    handlePlus() {
+      if (this.fabricCount == 3) {
+        return;
+      }
+      this.fabricCount++;
+    },
+    handleMinus() {
+      if (this.fabricCount == 1) {
+        return;
+      }
+      this.fabricCount--;
+    },
+    handleAllowFabricChange() {
+      if (this.isAllowFabric) {
+        this.fabricCount = 2;
+      } else {
+        this.fabricCount = 0;
       }
     },
   },

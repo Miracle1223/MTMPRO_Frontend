@@ -371,7 +371,7 @@
                           !hasManufacturerOrderedFabrics
                       "
                     >
-                      {{ manufacturerName }} orders the fabric for you
+                      {{ manufacturerName }} orders fabric for you
                     </div>
                     <div
                       @click="
