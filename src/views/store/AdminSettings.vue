@@ -49,7 +49,7 @@
         </template>
         <!-- pages -->
         <div class="w-100">
-          <div v-if="selectedItem == 'manufacturers'" class="mb-10">
+          <div v-if="selectedItem === 'manufacturers'" class="mb-10">
             <!-- Order Management -->
             <ManageManufacturerSetting
               ref="storeManufacturers"
@@ -63,32 +63,32 @@
               v-else
             ></ManageStoreManufacturers>
           </div>
-          <div v-if="selectedItem == 'connectedMeasurements'" class="mb-10">
+          <div v-if="selectedItem === 'connectedMeasurements'" class="mb-10">
             <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
           </div>
           <!-- Measurement Boundaries -->
-          <div v-if="selectedItem == 'boundaries'" class="mb-10">
+          <div v-if="selectedItem === 'boundaries'" class="mb-10">
             <ManageMeasurementBoundaries
               ref="boundaries"
             ></ManageMeasurementBoundaries>
           </div>
-          <div v-if="selectedItem == 'alterations'" class="mb-10">
+          <div v-if="selectedItem === 'alterations'" class="mb-10">
             <Alterations ref="alterations"></Alterations>
           </div>
           <!-- Templates -->
-          <div v-if="selectedItem == 'templates'" class="mb-10">
+          <div v-if="selectedItem === 'templates'" class="mb-10">
             <ManageTemplates ref="templates"></ManageTemplates>
           </div>
-          <div v-if="selectedItem == 'measurementTemplate'" class="mb-10">
+          <div v-if="selectedItem === 'measurementTemplate'" class="mb-10">
             <manage-measurement-templates
               ref="measurementTemplates"
             ></manage-measurement-templates>
           </div>
-          <div v-if="selectedItem == 'tryOn'" class="mb-10">
+          <div v-if="selectedItem === 'tryOn'" class="mb-10">
             <manage-tryon-sizes ref="tryonTemplates"></manage-tryon-sizes>
           </div>
           <!-- Fabrics -->
-          <div v-if="selectedItem == 'fabrics'" class="mb-10">
+          <div v-if="selectedItem === 'fabrics'" class="mb-10">
             <manage-supplier-setting
               v-if="curSupplier"
               :supplier="curSupplier"
@@ -100,13 +100,13 @@
               @manage-supplier="showSupplierSetting"
             ></manage-supplier-general-setting>
           </div>
-          <div v-if="selectedItem == 'fabricQuantities'" class="mb-10">
+          <div v-if="selectedItem === 'fabricQuantities'" class="mb-10">
             <manage-fabric-quantities
               ref="fabricQuantities"
             ></manage-fabric-quantities>
           </div>
           <div
-            v-show="isPOEnabled && selectedItem == 'fabricPos'"
+            v-show="isPOEnabled && selectedItem === 'fabricPos'"
             class="mb-10"
           >
             <manage-fabric-pos
@@ -115,16 +115,16 @@
             ></manage-fabric-pos>
           </div>
           <!-- Workflow -->
-          <div v-if="selectedItem == 'status'" class="mb-10">
+          <div v-if="selectedItem === 'status'" class="mb-10">
             <Status ref="status"></Status>
           </div>
           <!-- <v-tab-item value="notifications" class="mb-10" :transition="false">
               <ManageNotifications ref="nofitications"></ManageNotifications>
             </v-tab-item> -->
-          <div v-if="selectedItem == 'reviewProcess'" class="mb-10">
+          <div v-if="selectedItem === 'reviewProcess'" class="mb-10">
             <ManageReview ref="review"></ManageReview>
           </div>
-          <div v-if="selectedItem == 'tags'" class="mb-10">
+          <div v-if="selectedItem === 'tags'" class="mb-10">
             <Tags ref="tags"></Tags>
           </div>
           <div v-if="selectedItem == null" class="mb-10">
@@ -156,7 +156,7 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import AdminSettingsDash from "@/components/store/admin-settings/AdminSettingsDash.vue";
 import LinkedMeasurements from "@/components/store/admin-settings/linked-measurements/LinkedMeasurements";
 import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
@@ -291,15 +291,14 @@ export default {
   mounted() {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
-    // this.selectedItem = this.$route.query.tab || "manufacturers";
+    this.selectedItem = this.$route.query.tab || "manufacturers";
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;
       }
-      const manufacturerFabrics = await this.getManufacturerFabrics(
+      this.curManu.manufacturerFabrics = await this.getManufacturerFabrics(
         this.curManu.id
       );
-      this.curManu.manufacturerFabrics = manufacturerFabrics;
       this.$root.$emit("update-fabrics");
     });
   },
@@ -324,6 +323,7 @@ export default {
       }
     },
     selectedItem(v) {
+      console.log("=========>", this.selectedItem);
       this.curManu = null;
       this.curSupplier = null;
       this.setCurTab(this.selectedItem);

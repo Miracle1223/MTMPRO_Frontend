@@ -564,6 +564,7 @@ export default {
     };
   },
   mounted() {
+    console.log("mounted");
     if (!this.$auth.isStoreUser) {
       this.getStoreUsers();
     }
@@ -630,13 +631,13 @@ export default {
       } else if (this.tab === "wardrobe") {
         await this.getCustomer();
         this.getCustomerWardobe();
-      } else if (this.tab == "measurements") {
+      } else if (this.tab === "measurements") {
         await this.getCustomer();
         await this.fetchGarmentType();
         await this.fetchMeasurementImages();
         this.getCustomerOrder();
         this.setCMLT();
-      } else if (this.tab == "alterations") {
+      } else if (this.tab === "alterations") {
         await this.getCustomer();
         await this.getAlterationData();
       } else {
@@ -1130,7 +1131,6 @@ export default {
         const resp = await vm.$http.get(`/customers/images/${vm.id}`);
 
         vm.measurementImages = resp.data.map((el) => el.gtfs.value);
-        console.log(vm.measurementImages);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

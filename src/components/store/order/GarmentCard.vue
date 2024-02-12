@@ -9,7 +9,7 @@
       :class="{ 'default-image': !hasImage }"
       @mouseover="hoverFabric = true"
       @mouseleave="hoverFabric = false"
-      v-if="!garment.fabric_source2"
+      v-if="!garment.fabric_source2 && !garment.fabric_source3"
     >
       <div class="gradient-layer"></div>
       <!-- Drag Handle -->
@@ -105,7 +105,7 @@
         </div>
       </v-slide-y-reverse-transition>
     </v-img>
-    <div class="d-flex" v-else>
+    <div v-else-if="!garment.fabric_source3" class="d-flex">
       <v-img
         height="72px"
         :src="Image"
@@ -314,6 +314,317 @@
         </v-slide-y-reverse-transition>
       </v-img>
     </div>
+    <div v-else class="d-flex">
+      <v-img
+        height="72px"
+        :src="Image"
+        class="d-flex left-image"
+        style="background: #f5f5f5; width: 33.333333%"
+        :class="{ 'default-image': !hasImage }"
+        @mouseover="hoverFabric = true"
+        @mouseleave="hoverFabric = false"
+      >
+        <!-- Drag Handle -->
+        <span class="handle"
+          ><v-icon size="22" dark class="pl-2 pt-2">mdi-drag</v-icon></span
+        >
+        <!-- Fabric Info (First) -->
+        <v-slide-y-reverse-transition>
+          <div
+            v-if="garment.fabric_source || garment.fabric_number"
+            class="fabric-gradient d-flex align-self-end"
+          >
+            <v-card-text class="fabric-text py-0">
+              <template v-if="garment.firstFabricStatus && isPOEnabled">
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.firstFabricStatus == 'Pending'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="17"
+                      color="orange"
+                      style="margin: 0 4px 4px 0"
+                    >
+                      mdi-clock
+                    </v-icon>
+                  </template>
+                  Purchase Order Pending
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.firstFabricStatus == 'Sent'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.firstFabricStatus == 'Hold'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="17"
+                      color="grey darken-1"
+                      style="margin: 0 4px 4px 0"
+                    >
+                      mdi-pause-circle
+                    </v-icon>
+                  </template>
+                  On Hold
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.firstFabricStatus == 'Confirmed'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check-all
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                  (Confirmed)
+                </v-tooltip>
+              </template>
+              <span
+                v-if="!garment.firstFabricStatus"
+                class="fabric-status-pad"
+              ></span>
+              <span v-if="garment.fabric_source || garment.fabric_number"
+                >{{ garment.fabric_source }} {{ garment.fabric_number }}</span
+              >
+              <span v-else>No fabric info</span>
+            </v-card-text>
+          </div>
+        </v-slide-y-reverse-transition>
+      </v-img>
+      <v-img
+        height="72px"
+        :src="Image2"
+        class="d-flex"
+        style="background: #f5f5f5; width: 33.333333%"
+        :class="{ 'default-image': !hasImage2 }"
+        @mouseover="hoverFabric = true"
+        @mouseleave="hoverFabric = false"
+      >
+        <!-- Fabric Info (second)-->
+        <v-slide-y-reverse-transition>
+          <div
+            v-if="garment.fabric_source2 || garment.fabric_number2"
+            class="fabric-gradient d-flex align-self-end"
+          >
+            <v-card-text class="fabric-text py-0">
+              <template v-if="garment.secondFabricStatus && isPOEnabled">
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.secondFabricStatus == 'Pending'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="orange"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-clock
+                    </v-icon>
+                  </template>
+                  Order Pending
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.secondFabricStatus == 'Sent'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.secondFabricSendDate) | twoformatyear1 }}
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.secondFabricStatus == 'Hold'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="grey darken-1"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-pause-circle-outline
+                    </v-icon>
+                  </template>
+                  On Hold
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.secondFabricStatus == 'Confirmed'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check-all
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.secondFabricSendDate) | twoformatyear1 }}
+                  (Confirmed)
+                </v-tooltip>
+              </template>
+              <span
+                v-if="!garment.secondFabricStatus"
+                class="fabric-status-pad"
+              ></span>
+              <span v-if="garment.fabric_source2 || garment.fabric_number2">
+                {{ garment.fabric_source2 }}
+                {{ garment.fabric_number2 }}</span
+              >
+              <span v-else>No fabric info</span>
+            </v-card-text>
+          </div>
+        </v-slide-y-reverse-transition>
+      </v-img>
+      <v-img
+        height="72px"
+        :src="Image3"
+        class="d-flex right-image"
+        style="background: #f5f5f5; width: 33.333333%"
+        :class="{ 'default-image': !hasImage3 }"
+        @mouseover="hoverFabric = true"
+        @mouseleave="hoverFabric = false"
+      >
+        <!-- Fabric Info (second)-->
+        <v-slide-y-reverse-transition>
+          <div
+            v-if="garment.fabric_source3 || garment.fabric_number3"
+            class="fabric-gradient d-flex align-self-end"
+          >
+            <v-card-text class="fabric-text py-0">
+              <template v-if="garment.thirdFabricStatus && isPOEnabled">
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.thirdFabricStatus == 'Pending'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="orange"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-clock
+                    </v-icon>
+                  </template>
+                  Order Pending
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.thirdFabricStatus == 'Sent'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.thirdFabricSendDate) | twoformatyear1 }}
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.thirdFabricStatus === 'Hold'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="grey darken-1"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-pause-circle-outline
+                    </v-icon>
+                  </template>
+                  On Hold
+                </v-tooltip>
+                <v-tooltip
+                  bottom
+                  nudge-top="5"
+                  v-if="garment.thirdFabricStatus === 'Confirmed'"
+                >
+                  <template v-slot:activator="{ on: onTooltip }">
+                    <v-icon
+                      v-on="{ ...onTooltip }"
+                      size="18"
+                      color="green"
+                      style="margin: 0 2px 4px 0"
+                    >
+                      mdi-check-all
+                    </v-icon>
+                  </template>
+                  Sent
+                  {{ new Date(garment.thirdFabricSendDate) | twoformatyear1 }}
+                  (Confirmed)
+                </v-tooltip>
+              </template>
+              <span
+                v-if="!garment.thirdFabricStatus"
+                class="fabric-status-pad"
+              ></span>
+              <span v-if="garment.fabric_source3 || garment.fabric_number3">
+                {{ garment.fabric_source3 }}
+                {{ garment.fabric_number3 }}</span
+              >
+              <span v-else>No fabric info</span>
+            </v-card-text>
+          </div>
+        </v-slide-y-reverse-transition>
+      </v-img>
+    </div>
     <!-- Toolbar Icon Menu -->
     <v-card-text class="py-0 d-flex justify-end">
       <div
@@ -506,7 +817,9 @@
                   v-on="{ ...onFabricMenu, ...onTooltip }"
                   icon
                   class="fabric-icon mr-1"
-                  :disabled="garment.garmentStatus == 'locked'"
+                  :disabled="
+                    garment.garmentStatus == 'locked' || !garment.isAllowFabric
+                  "
                 >
                   <v-icon size="17">$fabricIcon</v-icon>
                 </v-btn> </template
@@ -528,7 +841,7 @@
                       <v-btn
                         v-if="garment.garmentStatus !== 'locked'"
                         :outlined="!hasImage"
-                        :depressed="hasImage"
+                        :depressed="!!hasImage"
                         block
                         class="primary--text mb-2"
                         @click="openFabricImage()"
@@ -619,7 +932,10 @@
                         tabindex="5"
                         v-model="fabric.fabric_composition"
                       ></v-text-field>
-                      <div v-if="hasLengthField" class="d-flex align-end">
+                      <div
+                        v-if="hasLengthField && hasLengthField1"
+                        class="d-flex align-end"
+                      >
                         <v-text-field
                           :label="fabLengthLabel1"
                           hide-details
@@ -676,7 +992,7 @@
                     </v-btn>
                     <v-spacer></v-spacer>
                     <v-btn
-                      v-if="!secondFabric"
+                      v-if="!secondFabric && garment.fabricCount >= 2"
                       @click="secondFabric = !secondFabric"
                       outlined
                       color="primary"
@@ -689,13 +1005,13 @@
                   </v-card-actions>
                 </v-col>
                 <v-divider vertical v-if="secondFabric"></v-divider>
-                <v-col v-if="secondFabric">
+                <v-col v-if="secondFabric && garment.fabricCount >= 2">
                   <v-card-text>
                     <form autocomplete="off">
                       <v-btn
                         v-if="garment.garmentStatus !== 'locked'"
                         :outlined="!hasImage2"
-                        :depressed="hasImage2"
+                        :depressed="!!hasImage2"
                         block
                         class="primary--text mb-2"
                         @click="openFabricImage1()"
@@ -784,7 +1100,10 @@
                         tabindex="14"
                         v-model="fabric2.fabric_composition"
                       ></v-text-field>
-                      <div v-if="hasLengthField" class="d-flex align-end">
+                      <div
+                        v-if="hasLengthField && hasLengthField2"
+                        class="d-flex align-end"
+                      >
                         <v-text-field
                           :label="fabLengthLabel2"
                           hide-details
@@ -824,8 +1143,170 @@
                   </v-card-text>
                   <v-card-actions class="pt-3 px-6 pb-4">
                     <v-btn
+                      v-show="!thirdFabric"
                       text
                       @click="secondFabric = !secondFabric"
+                      class="error--text"
+                    >
+                      <v-icon color="error" size="15" class="mr-1"
+                        >mdi-trash-can-outline</v-icon
+                      >Remove</v-btn
+                    >
+                    <v-spacer></v-spacer>
+                    <v-btn
+                      v-if="!thirdFabric && garment.fabricCount === 3"
+                      @click="thirdFabric = !thirdFabric"
+                      outlined
+                      color="primary"
+                      class="primary--text pl-2"
+                      tabindex="9"
+                    >
+                      <v-icon size="16" class="mr-1">mdi-plus</v-icon
+                      >Fabric</v-btn
+                    >
+                  </v-card-actions>
+                </v-col>
+                <v-divider vertical v-if="thirdFabric"></v-divider>
+                <v-col v-if="thirdFabric && garment.fabricCount === 3">
+                  <v-card-text>
+                    <form autocomplete="off">
+                      <v-btn
+                        v-if="garment.garmentStatus !== 'locked'"
+                        :outlined="!hasImage2"
+                        :depressed="!!hasImage2"
+                        block
+                        class="primary--text mb-2"
+                        @click="openFabricImage1()"
+                      >
+                        <span v-if="!hasImage2">
+                          <v-icon size="16">mdi-plus</v-icon> Photo
+                        </span>
+                        <span v-else>Update Photo</span>
+                      </v-btn>
+                      <!-- in case of manufacturer supplier only -->
+                      <v-autocomplete
+                        v-if="hasSupplier"
+                        :label="supplierLabel"
+                        :items="fabricSourceMenuItems"
+                        item-text="name"
+                        item-value="id"
+                        v-model="fabric3.fabric_source"
+                        hide-details
+                        ref="fabricSourceInput3"
+                        @change="handleFabricSourceChange3"
+                        tabindex="10"
+                      >
+                        <template v-slot:no-data>
+                          <v-list-item>
+                            <v-list-item-title
+                              >Supplier not found</v-list-item-title
+                            >
+                          </v-list-item>
+                        </template>
+                        <template v-slot:item="{ item, on, attrs }">
+                          <v-list-item class="flex-wrap" v-if="item.id < 0">
+                            <v-list-item-title
+                              class="grey--text text--lighten-1"
+                            >
+                              {{ item.name }}
+                            </v-list-item-title>
+                          </v-list-item>
+                          <v-list-item
+                            v-bind="attrs"
+                            v-on="on"
+                            class="flex-wrap"
+                            style="display: block; padding: 0"
+                            v-else-if="endOfManufacturerFabric(item)"
+                          >
+                            <v-list-item-title style="padding: 10px 16px">{{
+                              item.name
+                            }}</v-list-item-title>
+                            <v-divider />
+                          </v-list-item>
+                          <v-list-item
+                            v-bind="attrs"
+                            v-on="on"
+                            class="flex-wrap"
+                            v-else
+                          >
+                            <v-list-item-title>{{
+                              item.name
+                            }}</v-list-item-title>
+                          </v-list-item>
+                        </template>
+                      </v-autocomplete>
+                      <v-text-field
+                        v-if="hasCollectionField"
+                        :label="collectionLabel"
+                        hide-details
+                        tabindex="11"
+                        v-model="fabric3.fabric_collection"
+                      ></v-text-field>
+                      <v-text-field
+                        :label="fabNumberLabel"
+                        hide-details
+                        tabindex="12"
+                        v-model="fabric3.fabric_number"
+                      ></v-text-field>
+                      <v-text-field
+                        v-if="hasDescriptionField"
+                        :label="fabDescLabel"
+                        hide-details
+                        tabindex="13"
+                        v-model="fabric3.fabric_description"
+                      ></v-text-field>
+                      <v-text-field
+                        v-if="hasCompositionField"
+                        :label="fabCompositionLabel"
+                        hide-details
+                        tabindex="14"
+                        v-model="fabric3.fabric_composition"
+                      ></v-text-field>
+                      <div
+                        v-if="hasLengthField && hasLengthField3"
+                        class="d-flex align-end"
+                      >
+                        <v-text-field
+                          :label="fabLengthLabel3"
+                          hide-details
+                          tabindex="15"
+                          v-model="fabric3.fabric_length"
+                          v-on:keypress="isNumber($event)"
+                          inputmode="decimal"
+                          pattern="[0-9]*"
+                          :suffix="fabric3.fabric_unit ? 'meters' : 'yards'"
+                          style="max-width: 138px"
+                        >
+                        </v-text-field>
+                        <v-btn
+                          x-small
+                          icon
+                          depressed
+                          outlined
+                          class="ml-4 my-1"
+                          @click="handleClickMinus3"
+                          tabindex="16"
+                        >
+                          <v-icon>mdi-minus</v-icon>
+                        </v-btn>
+                        <v-btn
+                          x-small
+                          icon
+                          depressed
+                          outlined
+                          class="ml-2 my-1"
+                          @click="handleClickPlus3"
+                          tabindex="17"
+                        >
+                          <v-icon>mdi-plus</v-icon>
+                        </v-btn>
+                      </div>
+                    </form>
+                  </v-card-text>
+                  <v-card-actions class="pt-3 px-6 pb-4">
+                    <v-btn
+                      text
+                      @click="thirdFabric = !thirdFabric"
                       class="error--text"
                     >
                       <v-icon color="error" size="15" class="mr-1"
@@ -1188,6 +1669,8 @@
       :viewReport="viewReport"
       :fabric="fabric"
       :fabric2="fabric2"
+      :fabric3="fabric3"
+      :fabricSources="fabricSourcesForGarment"
       @done="handleReviewAndLock"
       @closeDownloadModal="closeDownloadModal"
       ref="reviewAndLock"
@@ -1242,6 +1725,7 @@ import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import RetailerStatusChip from "@/components/store/RetailerStatusChip";
+import img from "@/assets/imgs/fabric_bg.png";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -1305,6 +1789,7 @@ export default {
       styleLoading: false,
       measureLoading: false,
       secondFabric: false,
+      thirdFabric: false,
       form: Object.assign({}, defaultForm),
       loading: false,
       loadingEMModal: false,
@@ -1365,15 +1850,29 @@ export default {
         fabric_target_unit: 0,
         isStockFabric: false,
       },
+      fabric3: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_collection: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_composition: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
       curStatusRef: null,
+      mBookendTop: _.cloneDeep(mBookendTop),
+      mBookendBottom: _.cloneDeep(mBookendBottom),
     };
   },
   mounted() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+      if (status === "Fabric Ordered" && !this.isPOEnabled) {
         return false;
       }
-      if (status == "Alterations" && !this.isAltsEnabled) {
+      if (status === "Alterations" && !this.isAltsEnabled) {
         return false;
       }
       return true;
@@ -1494,14 +1993,23 @@ export default {
       }
       return img;
     },
-    hasImage() {
-      if (this.garment && this.garment.garmentImage) {
-        return true;
+    Image3() {
+      let img = require("../../../assets/imgs/fabric_bg.png");
+      if (this.garment && Object.keys(this.garment).length) {
+        img = this.garment.fabric_image3
+          ? this.updateFabricURL(this.garment.fabric_image3)
+          : img;
       }
-      return false;
+      return img;
+    },
+    hasImage() {
+      return this.garment && this.garment.garmentImage;
     },
     hasImage2() {
       return Boolean(this.fabric2.fabric_image);
+    },
+    hasImage3() {
+      return Boolean(this.fabric3.fabric_image);
     },
     /**
      * Checks if master measurement is available for the garment.
@@ -1566,7 +2074,6 @@ export default {
 
       return status;
     },
-
     isReadyForLock() {
       let isready = false;
       if (
@@ -1580,8 +2087,8 @@ export default {
     },
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
-        this.garment.form.manufacturer.name ==
+        this.garment.form.manufacturer.name === "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ===
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
@@ -1652,6 +2159,66 @@ export default {
       }
       return fabricFieldOption && fabricFieldOption.fabLength;
     },
+    hasLengthField1() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric.fabric_source
+      ) {
+        return false;
+      }
+      const fs = this.fabricSourcesForGarment.find(
+        (el) => el.id === this.fabric.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !fs.isStockFabric;
+      }
+      return fs.isStockFabric !== true;
+    },
+    hasLengthField2() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric2.fabric_source
+      ) {
+        return false;
+      }
+      const fs = this.fabricSourcesForGarment.find(
+        (el) => el.id === this.fabric2.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !fs.isStockFabric;
+      }
+      return fs.isStockFabric !== true;
+    },
+    hasLengthField3() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric3.fabric_source
+      ) {
+        return false;
+      }
+      const fs = this.fabricSourcesForGarment.find(
+        (el) => el.id === this.fabric3.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !fs.isStockFabric;
+      }
+      return fs.isStockFabric !== true;
+    },
     hasFabSupplierRequired() {
       const fabricFieldOption = this.garment.fabricFieldOption;
       if (!fabricFieldOption) {
@@ -1700,7 +2267,7 @@ export default {
       return fabricFieldOption && fabricFieldOption.fabCompositionRequired;
     },
     fabCompositionLabel() {
-      return `Composition ${this.hasCompositionField ? "*" : ""}`;
+      return `Composition ${this.hasFabCompositionRequired ? "*" : ""}`;
     },
     hasFabLengthRequired1() {
       const fabricFieldOption = this.garment.fabricFieldOption;
@@ -1718,7 +2285,7 @@ export default {
         this.garment.hasCMTFabrics &&
         (this.garment.hasManufacturerFabrics ||
           this.garment.hasManufacturerOrderedFabrics) &&
-        fabLengthRequiredType == 0
+        fabLengthRequiredType === 0
       ) {
         const fs = this.fabricSourcesForGarment.find(
           (el) => el.id === this.fabric.fabric_source
@@ -1762,14 +2329,40 @@ export default {
     fabLengthLabel2() {
       return `Length ${this.hasFabLengthRequired2 ? "*" : ""}`;
     },
-    hasSupplier() {
-      if (
-        this.garment.hasCMTFabrics ||
-        this.garment.hasManufacturerOrderedFabrics
-      ) {
-        return true;
+    hasFabLengthRequired3() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (!fabricFieldOption) {
+        return false;
       }
-      return false;
+      if (!this.fabric3.fabric_source) {
+        return false;
+      }
+      if (!fabricFieldOption.fabLengthRequired) {
+        return false;
+      }
+      const fabLengthRequiredType = fabricFieldOption.fabLengthRequiredType;
+      if (
+        this.garment.hasCMTFabrics &&
+        (this.garment.hasManufacturerFabrics ||
+          this.garment.hasManufacturerOrderedFabrics) &&
+        fabLengthRequiredType == 0
+      ) {
+        const fs = this.fabricSourcesForGarment.find(
+          (el) => el.id === this.fabric3.fabric_source
+        );
+        if (fs && fs.isStockFabric) {
+          return false;
+        }
+      }
+      return true;
+    },
+    fabLengthLabel3() {
+      return `Length ${this.hasFabLengthRequired3 ? "*" : ""}`;
+    },
+    hasSupplier() {
+      return (
+        this.garment.hasCMTFabrics || this.garment.hasManufacturerOrderedFabrics
+      );
     },
     stockFabricSources() {
       return this.fabricSourcesForGarment.filter(
@@ -1785,7 +2378,6 @@ export default {
       return this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
     },
     fabricSourceMenuItems() {
-      const items = [...this.fabricSourcesForGarment];
       const stockFs = [...this.stockFabricSources];
       const manuFs = [...this.manuFabricSources];
       const nonStockFs = [...this.nonStockFabricSources];
@@ -2020,6 +2612,7 @@ export default {
           ],
         },
         second: null,
+        third: null,
       };
 
       if (this.secondFabric && this.fabric2.fabric_source) {
@@ -2034,6 +2627,20 @@ export default {
           }
         } else {
           payload.second.isStockFabric = false;
+        }
+      }
+      if (this.thirdFabric && this.fabric3.fabric_source) {
+        payload.third = { ...this.fabric3 };
+        if (typeof this.fabric3.fabric_source === "string") {
+          payload.third.isStockFabric = (
+            this.fabric3.fabric_source || ""
+          ).includes("#stock");
+          if (payload.third.isStockFabric) {
+            payload.third.fabric_source =
+              +this.fabric3.fabric_source.split("#")[0];
+          }
+        } else {
+          payload.third.isStockFabric = false;
         }
       }
       try {
@@ -2787,7 +3394,7 @@ export default {
           cfArray.push(obj);
           vm.childFields = cfArray;
           if (emFor === "master-set") {
-            mBookendTop.forEach((el) => {
+            vm.mBookendTop.forEach((el) => {
               el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
@@ -2805,7 +3412,7 @@ export default {
                 return mapel;
               });
             });
-            mBookendBottom.forEach((el) => {
+            vm.mBookendBottom.forEach((el) => {
               el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
@@ -2823,7 +3430,10 @@ export default {
                 return mapel;
               });
             });
-            vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+            vm.childFields = vm.mBookendTop.concat(
+              vm.childFields,
+              vm.mBookendBottom
+            );
           }
 
           if (!bLinked) {
@@ -2889,7 +3499,7 @@ export default {
           });
           vm.childFields = cfArray;
           if (emFor === "master-set") {
-            mBookendTop.forEach((el) => {
+            vm.mBookendTop.forEach((el) => {
               el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
@@ -2907,7 +3517,7 @@ export default {
                 return mapel;
               });
             });
-            mBookendBottom.forEach((el) => {
+            vm.mBookendBottom.forEach((el) => {
               el.form.map((mapel) => {
                 const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
@@ -2925,7 +3535,10 @@ export default {
                 return mapel;
               });
             });
-            vm.childFields = mBookendTop.concat(vm.childFields, mBookendBottom);
+            vm.childFields = vm.mBookendTop.concat(
+              vm.childFields,
+              vm.mBookendBottom
+            );
           }
 
           if (!bLinked) {
@@ -3133,10 +3746,10 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(
-          `/garment/fabric-source/${this.garment.id}`
+          `/garment/fabric-source/${vm.garment.id}`
         );
 
-        const { first, second } = resp.data;
+        const { first, second, third } = resp.data;
 
         if (first) {
           if (first.isStockFabric) {
@@ -3181,6 +3794,36 @@ export default {
           this.fabric2.isStockFabric = false;
           this.secondFabric = false;
         }
+
+        if (third) {
+          if (third.isStockFabric) {
+            this.fabric3.fabric_source = third.id + "#stock";
+          } else {
+            this.fabric3.fabric_source = third.id;
+          }
+          this.fabric3.fabric_unit = third.fabric_unit;
+          this.fabric3.fabric_image = third.fabric_image;
+          this.fabric3.fabric_collection = third.fabric_collection;
+          this.fabric3.fabric_number = third.fabric_number;
+          this.fabric3.fabric_description = third.fabric_description;
+          this.fabric3.fabric_composition = third.fabric_composition;
+          this.fabric3.fabric_length = third.fabric_length;
+          this.fabric3.fabric_target_unit = third.fabric_target_unit;
+          this.fabric3.isStockFabric = third.isStockFabric;
+          this.thirdFabric = true;
+        } else {
+          this.fabric3.fabric_source = 0;
+          this.fabric3.fabric_unit = 0;
+          this.fabric3.fabric_target_unit = 0;
+          this.fabric3.fabric_image = "";
+          this.fabric3.fabric_collection = "";
+          this.fabric3.fabric_number = "";
+          this.fabric3.fabric_description = "";
+          this.fabric3.fabric_composition = "";
+          this.fabric3.fabric_length = "";
+          this.fabric3.isStockFabric = false;
+          this.thirdFabric = false;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -3218,6 +3861,19 @@ export default {
         this.fabric2.fabric_length = "";
       }
     },
+    handleFabricSourceChange3() {
+      let fabricSource = this.fabricSourcesForGarment.find(
+        (fs) => fs.id == this.fabric3.fabric_source
+      );
+      if (fabricSource) {
+        this.fabric3.fabric_unit = fabricSource.unit;
+        // if (this.garment.form.default_quantity != "-1") {
+        //   this.fabric2.fabric_length = this.garment.form.default_quantity;
+        // }
+      } else {
+        this.fabric3.fabric_length = "";
+      }
+    },
     handleClickPlus() {
       this.fabric.fabric_length = formatFabricLength(
         this.fabric.fabric_length,
@@ -3243,6 +3899,20 @@ export default {
       this.fabric2.fabric_length = formatFabricLength(
         this.fabric2.fabric_length,
         this.fabric2.fabric_unit,
+        true
+      );
+    },
+    handleClickPlus3() {
+      this.fabric3.fabric_length = formatFabricLength(
+        this.fabric3.fabric_length,
+        this.fabric3.fabric_unit,
+        false
+      );
+    },
+    handleClickMinus3() {
+      this.fabric3.fabric_length = formatFabricLength(
+        this.fabric3.fabric_length,
+        this.fabric3.fabric_unit,
         true
       );
     },

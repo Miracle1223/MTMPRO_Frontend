@@ -108,6 +108,8 @@
                   hide-details
                   tabindex="2"
                   required
+                  autoComplete="nope"
+                  autoCorrect="off"
                 ></v-text-field>
               </form>
             </v-col>
@@ -121,6 +123,8 @@
                   color="primary"
                   hide-details
                   tabindex="3"
+                  autoComplete="nope"
+                  autoCorrect="off"
                 >
                   <v-tooltip slot="append" left max-width="200">
                     <template v-slot:activator="{ on }">
@@ -250,6 +254,7 @@
                 field.inputType != 'SECTION' &&
                 field.inputType != 'FIXED_VALUE'
               "
+              autoComplete="nope"
             ></v-text-field>
           </v-slide-y-transition>
           <!-- Add Search Bar -->
@@ -528,6 +533,8 @@
                         hide-details
                         tabindex="2"
                         required
+                        autoComplete="nope"
+                        autoCorrect="off"
                       ></v-text-field></form
                   ></v-col>
 
@@ -541,6 +548,8 @@
                             label="Manufacturer Code"
                             v-model="field.extraMfCode"
                             hide-details
+                            autoComplete="nope"
+                            autoCorrect="off"
                           >
                             <v-icon
                               v-on="on"
@@ -691,6 +700,8 @@
                           v-model="option.name"
                           hide-details
                           ref="optionName"
+                          autoComplete="nope"
+                          autoCorrect="off"
                         ></v-text-field>
                       </form>
                     </v-col>
@@ -705,6 +716,8 @@
                               label="Manufacturer Code"
                               v-model="option.mfCode"
                               hide-details
+                              autoComplete="nope"
+                              autoCorrect="off"
                             >
                               <v-icon
                                 v-on="on"

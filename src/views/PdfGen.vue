@@ -132,10 +132,13 @@
         </v-row>
       </v-col>
 
-      <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1">
+      <v-col
+        v-if="garment.isAllowFabric"
+        class="col-md-6 col-sm-6 col-xs-12 pb-1"
+      >
         <!-- FABRIC CARD -->
 
-        <template v-if="!garment.fabric_source2">
+        <template v-if="!garment.fabric_source2 && !garment.fabric_source3">
           <v-card-title class="px-0 pt-0 pb-3">
             Fabric
 
@@ -151,7 +154,10 @@
                 <v-divider class="ml-3 grey"></v-divider>
               </v-card-title>
             </v-col>
-            <v-col class="col-md-6 col-sm-6 col-xs-12 pb-0">
+            <v-col
+              v-if="garment.fabric_source2"
+              class="col-md-6 col-sm-6 col-xs-12 pb-0"
+            >
               <v-card-title class="px-0 pt-0 pb-3">
                 Fabric 2
                 <v-divider class="ml-3 grey"></v-divider>
@@ -229,7 +235,7 @@
                   class="field-name"
                   style="text-transform: capitalize"
                 >
-                  {{ f.name }}
+                  {{ f.name | updateFabricName }}
                 </v-list-item-content>
 
                 <!--Field Value-->
@@ -266,8 +272,10 @@
               </v-list-item>
             </v-list>
           </v-col>
-          <!-- FABRIC PHOTO -->
+        </v-row>
 
+        <!-- FABRIC PHOTO FOR TWO FABRICS -->
+        <v-row>
           <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
             <div class="d-none">
               {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
@@ -304,6 +312,98 @@
               <img
                 :class="{ rotate: fabricRotate2 }"
                 :src="garment.fabric_image2"
+                class="photo img-optimize fabric pdffabric"
+              />
+            </div>
+
+            <!-- <div
+              v-else
+              class="photo-container fabric d-flex justify-center align-center"
+            >
+              <div style="font-size: 0.94rem; color: #999">No fabric image</div>
+            </div> -->
+          </v-col>
+        </v-row>
+        <!-- THIRD FABRIC -->
+        <v-row>
+          <v-col
+            v-if="garment.fabric_source3"
+            class="col-md-6 col-sm-6 col-xs-12 pb-0"
+          >
+            <v-card-title class="px-0 pt-0 pb-3">
+              Fabric 3
+              <v-divider class="ml-3 grey"></v-divider>
+            </v-card-title>
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col
+            class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0"
+            v-if="garment.fabric_source3"
+          >
+            <v-list class="py-0">
+              <v-list-item v-for="(f, index) in thirdFabricFields" :key="index">
+                <!--Field Name-->
+
+                <v-list-item-content
+                  class="field-name"
+                  style="text-transform: capitalize"
+                >
+                  {{ f.name | updateFabricName }}
+                </v-list-item-content>
+
+                <!--Field Value-->
+
+                <v-list-item-content
+                  v-if="
+                    f.name === 'source' &&
+                    f.value &&
+                    garment.isStockFabric3 &&
+                    garment.hasManufacturerOrderedFabrics
+                  "
+                  class="field-value"
+                >
+                  <div>
+                    <v-chip
+                      x-small
+                      label
+                      color="grey darken-1"
+                      dark
+                      class="px-2"
+                      style="
+                        letter-spacing: 0.05rem;
+                        height: 20px !important;
+                        margin-bottom: 4px;
+                      "
+                      >Manufacturer Order</v-chip
+                    >
+                  </div>
+                  <div>{{ f.value }}</div>
+                </v-list-item-content>
+                <v-list-item-content v-else class="field-value">
+                  {{ f.value }}
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-col>
+        </v-row>
+        <!-- FABRIC PHOTO FOR THIRD FABRICS -->
+        <v-row>
+          <v-col
+            class="col-md-6 col-sm-6 col-xs-12"
+            v-if="garment.fabric_image3"
+          >
+            <div class="d-none">
+              {{ fitFabricImage3(garment.fabric_image3) }} {{ fabricRotate3 }}
+            </div>
+
+            <div
+              v-if="garment.fabric_image3"
+              class="photo-container fabric d-flex justify-center align-center"
+            >
+              <img
+                :class="{ rotate: fabricRotate3 }"
+                :src="garment.fabric_image3"
                 class="photo img-optimize fabric pdffabric"
               />
             </div>
@@ -1981,7 +2081,7 @@ import {
   getAlterationConv,
 } from "@/utils/pdfUtils";
 import { isVisibleField, checkVisibleFields } from "@/utils/logicUtils";
-import { SECOND_FABRIC } from "@/utils/utils";
+import { SECOND_FABRIC, THIRD_FABRIC } from "@/utils/utils";
 import _ from "lodash";
 
 export default {
@@ -1998,8 +2098,10 @@ export default {
       mCols: 2,
       fabricRotate: null,
       fabricRotate2: null,
+      fabricRotate3: null,
       fabricSourceName: "",
       secondFabricObj: _.cloneDeep(SECOND_FABRIC),
+      thirdFabricObj: _.cloneDeep(THIRD_FABRIC),
       lockedFields: [],
       tryonSizeFields: [],
       hasTopFields: null,
@@ -2027,12 +2129,26 @@ export default {
         fabric_target_unit: 0,
         isStockFabric: false,
       },
+      fabric3: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_collection: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_composition: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
       isPOEnabled: false,
       manufacturerData: null,
+      fabricSources: [],
     };
   },
   created() {
     this.secondFabricObj.form.splice(4, 1);
+    this.thirdFabricObj.form.splice(4, 1);
     this.fetchGarmentCards();
   },
   filters,
@@ -2185,7 +2301,7 @@ export default {
           newData = newData.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "source" &&
+              el.name === "source" &&
               el.header.includes("fabric")
             );
           });
@@ -2194,7 +2310,7 @@ export default {
         const sourceField = newData.find(
           (el) =>
             el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name == "source" &&
+            el.name === "source" &&
             el.header.includes("fabric")
         );
         if (
@@ -2202,7 +2318,8 @@ export default {
           (sourceField.value === "In-Stock" ||
             sourceField.selectedItem === "In-Stock") &&
           ((this.garment.isStockFabric && this.garment.fabric_source_id) ||
-            (this.garment.isStockFabric2 && this.garment.fabric_source_id2))
+            (this.garment.isStockFabric2 && this.garment.fabric_source_id2) ||
+            (this.garment.isStockFabric3 && this.garment.fabric_source_id3))
         ) {
           sourceField.selectedItem = "Manufacturer";
           sourceField.value = "Manufacturer";
@@ -2211,7 +2328,7 @@ export default {
           newData = newData.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "collection" &&
+              el.name === "collection" &&
               el.header.includes("fabric")
             );
           });
@@ -2220,7 +2337,7 @@ export default {
           newData = newData.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "description" &&
+              el.name === "description" &&
               el.header.includes("fabric")
             );
           });
@@ -2229,16 +2346,16 @@ export default {
           newData = newData.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "composition" &&
+              el.name === "composition" &&
               el.header.includes("fabric")
             );
           });
         }
-        if (!this.hasLengthField) {
+        if (!this.hasLengthField || !this.hasLengthField1) {
           newData = newData.filter((el) => {
             return !(
               el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "fabric length" &&
+              el.name === "fabric length" &&
               el.header.includes("fabric")
             );
           });
@@ -2891,8 +3008,8 @@ export default {
     },
     hasSaleType() {
       return (
-        this.garment.form.manufacturer.name == "Rochester Tailored Clothing" ||
-        this.garment.form.manufacturer.name ==
+        this.garment.form.manufacturer.name === "Rochester Tailored Clothing" ||
+        this.garment.form.manufacturer.name ===
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
@@ -2953,22 +3070,11 @@ export default {
     },
     secondFabricFields() {
       let items = [...this.secondFabricObj.form];
-      // if (this.garment.option == 1) {
-      //   const sourceField = items.find(
-      //     (el) =>
-      //       el.type === "BOOKEND_DESIGN_TOP" &&
-      //       el.name == "source" &&
-      //       el.header.includes("fabric")
-      //   );
-      //   if (sourceField) {
-      //     sourceField.value = "Manufacturer";
-      //   }
-      // }
       if (!this.hasCollectionField) {
         items = items.filter((el) => {
           return !(
             el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name == "collection" &&
+            el.name === "collection" &&
             el.header.includes("fabric")
           );
         });
@@ -2977,7 +3083,7 @@ export default {
         items = items.filter((el) => {
           return !(
             el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name == "description" &&
+            el.name === "description" &&
             el.header.includes("fabric")
           );
         });
@@ -2986,21 +3092,121 @@ export default {
         items = items.filter((el) => {
           return !(
             el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name == "composition" &&
+            el.name === "composition" &&
             el.header.includes("fabric")
           );
         });
       }
-      if (!this.hasLengthField) {
+      if (!this.hasLengthField || !this.hasLengthField2) {
         items = items.filter((el) => {
           return !(
             el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name == "fabric length" &&
+            el.name === "fabric length" &&
             el.header.includes("fabric")
           );
         });
       }
       return items;
+    },
+    thirdFabricFields() {
+      let items = [...this.thirdFabricObj.form];
+      if (!this.hasCollectionField) {
+        items = items.filter((el) => {
+          return !(
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name === "collection" &&
+            el.header.includes("fabric")
+          );
+        });
+      }
+      if (!this.hasDescriptionField) {
+        items = items.filter((el) => {
+          return !(
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name === "description" &&
+            el.header.includes("fabric")
+          );
+        });
+      }
+      if (!this.hasCompositionField) {
+        items = items.filter((el) => {
+          return !(
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name === "composition" &&
+            el.header.includes("fabric")
+          );
+        });
+      }
+      if (!this.hasLengthField || !this.hasLengthField3) {
+        items = items.filter((el) => {
+          return !(
+            el.type === "BOOKEND_DESIGN_TOP" &&
+            el.name === "fabric length" &&
+            el.header.includes("fabric")
+          );
+        });
+      }
+      return items;
+    },
+    hasLengthField1() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric.fabric_source
+      ) {
+        return false;
+      }
+      const fs = this.fabricSources.find(
+        (el) => el.id === this.fabric.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !this.fabric.isStockFabric;
+      }
+      return !fs.isStockFabric;
+    },
+    hasLengthField2() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric2.fabric_source
+      ) {
+        return false;
+      }
+      const fs = this.fabricSources.find(
+        (el) => el.id === this.fabric2.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !this.fabric2.isStockFabric;
+      }
+      return !fs.isStockFabric;
+    },
+    hasLengthField3() {
+      const fabricFieldOption = this.garment.fabricFieldOption;
+      if (
+        !this.hasLengthField ||
+        !fabricFieldOption ||
+        !this.fabric3.fabric_source
+      ) {
+        return false;
+      }
+      const fs = this.fabricSources.find(
+        (el) => el.id === this.fabric3.fabric_source
+      );
+      if (!fs) {
+        return false;
+      }
+      if (fabricFieldOption.fabLengthDisplayType === 0) {
+        return !this.fabric3.isStockFabric;
+      }
+      return !fs.isStockFabric;
     },
   },
   methods: {
@@ -3011,6 +3217,7 @@ export default {
     async fetchGarmentCards() {
       this.fabricRotate = null;
       this.fabricRotate2 = null;
+      this.fabricRotate3 = null;
       const vm = this;
       vm.loading = true;
       try {
@@ -3022,6 +3229,7 @@ export default {
         this.store = resp.data.store;
         this.lockedData = resp.data.lockedData;
         this.manufacturerData = resp.data.manufacturerData;
+        this.fabricSources = resp.data.fabricSources;
         this.lockedData.forEach((el) => {
           if (el.field) {
             el["logic"] = el.field.logic;
@@ -3040,8 +3248,29 @@ export default {
         this.secondFabricObj.form[3].value = this.garment.fabric_description2;
         this.secondFabricObj.form[4].value = this.garment.fabric_composition2;
         this.secondFabricObj.form[5].value = this.garment.fabric_length2;
+        if (
+          this.garment.hasManufacturerFabrics &&
+          !this.garment.hasManufacturerOrderedFabrics &&
+          this.garment.fabric_source2 === "In-Stock"
+        ) {
+          this.secondFabricObj.form[0].value = "Manufacturer";
+        }
 
-        const { first, second } = resp.data;
+        this.thirdFabricObj.form[0].value = this.garment.fabric_source3;
+        this.thirdFabricObj.form[1].value = this.garment.fabric_collection3;
+        this.thirdFabricObj.form[2].value = this.garment.fabric_number3;
+        this.thirdFabricObj.form[3].value = this.garment.fabric_description3;
+        this.thirdFabricObj.form[4].value = this.garment.fabric_composition3;
+        this.thirdFabricObj.form[5].value = this.garment.fabric_length3;
+        if (
+          this.garment.hasManufacturerFabrics &&
+          !this.garment.hasManufacturerOrderedFabrics &&
+          this.garment.fabric_source3 === "In-Stock"
+        ) {
+          this.thirdFabricObj.form[0].value = "Manufacturer";
+        }
+
+        const { first, second, third } = resp.data;
         if (first) {
           this.fabric.fabric_source = first.id;
           this.fabric.fabric_unit = first.fabric_unit;
@@ -3078,6 +3307,33 @@ export default {
           this.secondFabric = false;
         }
 
+        if (third) {
+          this.fabric3.fabric_source = third.id;
+          this.fabric3.fabric_unit = third.fabric_unit;
+          this.fabric3.fabric_image = third.fabric_image;
+          this.fabric3.fabric_collection = third.fabric_collection;
+          this.fabric3.fabric_number = third.fabric_number;
+          this.fabric3.fabric_composition = third.fabric_composition;
+          this.fabric3.fabric_description = third.fabric_description;
+          this.fabric3.fabric_length = third.fabric_length;
+          this.fabric3.fabric_target_unit = third.fabric_target_unit;
+          this.fabric3.isStockFabric = third.isStockFabric;
+          this.thirdFabric = true;
+        } else {
+          this.fabric3.fabric_source = 0;
+          this.fabric3.fabric_unit = 0;
+          this.fabric3.fabric_target_unit = 0;
+          this.fabric3.fabric_image = "";
+          this.fabric3.fabric_collection = "";
+          this.fabric3.fabric_number = "";
+          this.fabric3.fabric_description = "";
+          this.fabric3.fabric_composition = "";
+          this.fabric3.fabric_length = "";
+          this.fabric3.isStockFabric = false;
+          this.thirdFabric = false;
+        }
+
+        // for second fabric
         if (this.isPOEnabled) {
           const item = this.secondFabricObj.form.find(
             (el) => el.name === "fabric length"
@@ -3114,9 +3370,46 @@ export default {
           }
         }
 
+        // for third fabric
+        if (this.isPOEnabled) {
+          const item = this.thirdFabricObj.form.find(
+            (el) => el.name === "fabric length"
+          );
+          if (
+            item &&
+            !this.fabric3.isStockFabric &&
+            this.fabric3.fabric_unit != this.fabric3.fabric_target_unit
+          ) {
+            if (!this.fabric3.fabric_unit) {
+              item.value = item.value * 0.9144;
+            } else {
+              item.value = item.value * 1.09361;
+            }
+          }
+          if (item) {
+            item.value = +item.value;
+            if (isNaN(item.value)) {
+              item.value = 0;
+            }
+            if (this.fabric3.isStockFabric) {
+              if (this.fabric3.fabric_unit) {
+                item.value = `${item.value.toFixed(1)} m`;
+              } else {
+                item.value = `${item.value.toFixed(2)} y`;
+              }
+            } else {
+              if (this.fabric3.fabric_target_unit) {
+                item.value = `${item.value.toFixed(1)} m`;
+              } else {
+                item.value = `${item.value.toFixed(2)} y`;
+              }
+            }
+          }
+        }
+
         if (this.lockedData && this.lockedData.length) {
           this.lockedData.some((data) => {
-            if (data.name == "source") {
+            if (data.name === "source") {
               data.value = this.fabricSourceName;
               return true;
             }
@@ -3218,6 +3511,19 @@ export default {
           this.fabricRotate2 = true;
         } else {
           this.fabricRotate2 = false;
+        }
+      }
+    },
+    async fitFabricImage3(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getFabricMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.fabricRotate3 = true;
+        } else {
+          this.fabricRotate3 = false;
         }
       }
     },

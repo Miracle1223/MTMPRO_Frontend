@@ -111,8 +111,62 @@
       </v-card-text>
       <v-divider class="ml-6"></v-divider>
       <!-- ShowManuCode Option -->
+      <v-row class="pt-5 pb-1">
+        <v-col class="col-md-5">
+          <v-card-title class="pb-2">Require Fields to Submit</v-card-title>
 
-      <v-row class="pt-5 pb-7">
+          <div v-if="manu.isRequiredFieldEnabled" class="mt-n1 mb-4 ml-6">
+            <v-tooltip bottom max-width="250">
+              <template v-slot:activator="{ on }">
+                <v-chip v-on="on" label class="notice-info notice-info-text"
+                  ><v-icon size="15" class="mr-2" style="margin-top: -1px"
+                    >mdi-factory</v-icon
+                  >Manufacturer Controlled</v-chip
+                ></template
+              >
+              <span
+                >{{ manu.name }} has control of this setting. Controlled
+                settings are disabled (grey).</span
+              >
+            </v-tooltip>
+          </div>
+          <v-card-text class="pt-0 pb-8"
+            >Enabling this feature will prevent users from submitting garment
+            orders for {{ manu.name }} if any required fields on the order form
+            are empty.
+          </v-card-text>
+        </v-col>
+        <v-col class="col-md-7">
+          <v-card-text class="pt-1">
+            <v-switch
+              v-if="manu.isRequiredFieldEnabled"
+              inset
+              color="primary darken-1"
+              v-model="manu.isRequiredFieldEnabled"
+              dense
+              disabled
+              :value="true"
+              :true-value="true"
+              :false-value="false"
+              label="Users can not submit garment if required fields are empty"
+            ></v-switch>
+            <v-switch
+              v-else
+              inset
+              color="primary darken-1"
+              dense
+              v-model="isRequiredFieldEnabled"
+              :true-value="true"
+              :false-value="false"
+              label="Users can not submit garment is required fields are empty"
+              @click="updateManufacturer('requiredField')"
+            ></v-switch>
+          </v-card-text>
+        </v-col>
+      </v-row>
+      <v-divider class="ml-6"></v-divider>
+      <!-- Required Fields -->
+      <v-row class="pt-5 pb-1">
         <v-col class="col-md-5">
           <v-card-title class="pb-2">Display Manufacturer Codes</v-card-title>
           <v-card-text class="pt-0">
@@ -228,6 +282,7 @@ export default {
   },
   async created() {
     this.showManuCode = this.manu.showManuCode;
+    this.isRequiredFieldEnabled = this.manu.isRequiredFieldEnabled1;
     // this.showHighlight = this.manu.showHighlight;
     await this.fetchForms();
     if (this.$route.path != "/settings") {
@@ -254,6 +309,7 @@ export default {
       manufacturer: null,
       garmentType: null,
       showManuCode: true,
+      isRequiredFieldEnabled: false,
       // showHighlight: true,
     };
   },
@@ -383,23 +439,33 @@ export default {
     update() {
       this.$forceUpdate();
     },
-    async updateManufacturer() {
+    async updateManufacturer(field = "manuCode") {
       const vm = this;
       try {
         const payload = {
           showManuCode: vm.showManuCode,
-          // showHighlight: vm.showHighlight,
+          isRequiredFieldEnabled: vm.isRequiredFieldEnabled,
           storeId: vm.storeId,
         };
         vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
 
-        const obj = {
-          message: vm.showManuCode
-            ? "Manufacturer code activated"
-            : "Manufacturer code deactivated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (field === "manuCode") {
+          const obj = {
+            message: vm.showManuCode
+              ? "Manufacturer code activated"
+              : "Manufacturer code deactivated",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        } else if (field === "requiredField") {
+          const obj = {
+            message: vm.isRequiredFieldEnabled
+              ? "Enabled required field"
+              : "Disabled required field",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

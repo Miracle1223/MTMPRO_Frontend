@@ -75,6 +75,18 @@
                 hide-details
                 style="max-width: 300px"
               ></v-text-field>
+              <v-switch
+                inset
+                dense
+                color="primary"
+                v-model="form.isRequiredFieldEnabled"
+                @change="isGlobalSwitched"
+                :true-value="true"
+                :false-value="false"
+                label="Users can not submit garment is required fields are empty"
+                hide-details
+                class="mt-0 ml-n1"
+              ></v-switch>
               <v-card-subtitle class="caps px-0 pb-0"
                 >Conversion</v-card-subtitle
               >
@@ -177,6 +189,7 @@ const defaultForm = Object.freeze({
   image: null,
   isSearchable: true,
   isGlobal: true,
+  isRequiredFieldEnabled: false,
   shippingAddress: "",
   storeId: [],
   isUserOption: 1,
@@ -299,6 +312,7 @@ export default {
           isSearchable: vm.form.isSearchable,
           isGlobal: vm.form.isGlobal,
           isUserOption: vm.form.isUserOption,
+          isRequiredFieldEnabled: vm.form.isRequiredFieldEnabled,
         };
         if (this.fixedMail) {
           formData["email"] = this.fixedMail;
@@ -371,6 +385,7 @@ export default {
           formData["isUserOption"] = this.form.isUserOption;
           formData["isSearchable"] = this.form.isSearchable;
           formData["shippingAddress"] = this.form.shippingAddress;
+          formData["isRequiredFieldEnabled"] = this.form.isRequiredFieldEnabled;
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
 
           vm.$refs.form.resetValidation();
