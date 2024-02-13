@@ -14,12 +14,14 @@
         <v-card-text class="pt-7 pb-10">
           <v-card-text class="pt-1">
             <v-checkbox
+              v-model="showHeight"
               label="Height"
               class="mt-0 pt-0"
               hide-details
               color="primary"
             ></v-checkbox>
             <v-checkbox
+              v-model="showWeight"
               label="Weight"
               class="mt-4 pt-0"
               hide-details
@@ -28,7 +30,7 @@
           </v-card-text>
 
           <div class="mt-10">
-            <v-btn depressed>Save</v-btn>
+            <v-btn depressed @click="handleSaveHeightWeightSetting">Save</v-btn>
           </div>
         </v-card-text>
       </v-col>
@@ -47,13 +49,46 @@ export default {
     },
   },
   data() {
-    return {};
+    return {
+      showHeight: true,
+      showWeight: true,
+    };
   },
-  async mounted() {},
+  async mounted() {
+    this.showHeight = this.manu.showHeight;
+    this.showWeight = this.manu.showWeight;
+  },
   computed: {
     ...mapGetters(["storeId"]),
   },
-  methods: {},
+  methods: {
+    updateInfo() {
+      this.$root.$emit("update-manu");
+    },
+    async handleSaveHeightWeightSetting() {
+      const vm = this;
+      try {
+        await vm.$http.put(`/manufacturers/height-weight/${vm.manu.id}`, {
+          storeId: vm.storeId,
+          showHeight: vm.showHeight,
+          showWeight: vm.showWeight,
+        });
+
+        const obj = {
+          message: "Height and weight option updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.updateInfo();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">

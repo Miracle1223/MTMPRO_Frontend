@@ -1223,6 +1223,8 @@ export default {
       handleDoneLoading: false,
       dataChanged: false,
       isLoadedManuInfo: false,
+      showHeight: true,
+      showWeight: true,
     };
   },
   watch: {
@@ -1314,13 +1316,13 @@ export default {
         return false;
       }
       if (
-        field.inputType != "SINGLE_SELECT" &&
-        field.inputType != "MULTI_SELECT"
+        field.inputType !== "SINGLE_SELECT" &&
+        field.inputType !== "MULTI_SELECT"
       ) {
         return false;
       }
       const arr = (field.extra || "").split(",");
-      return arr[0] == "gallery";
+      return arr[0] === "gallery";
     },
     checkFormRequired() {
       this.refreshRequired;
@@ -1409,19 +1411,19 @@ export default {
             form: arr,
           });
         });
-        if (measurementData[0] && measurementData[0].name == "body profile") {
+        if (measurementData[0] && measurementData[0].name === "body profile") {
           for (let i = 1; i < measurementData.length; i++) {
             const data = measurementData[i];
             const topFields = data.form.filter((el) => el.isTopField);
 
-            if (topFields.length == 1) {
+            if (topFields.length === 1) {
               topFields[0].topIndex = "one";
             } else {
               topFields.forEach((field, index) => {
                 field.topIndex = null;
-                if (index == 0) {
+                if (index === 0) {
                   field.topIndex = "start";
-                } else if (index == topFields.length - 1) {
+                } else if (index === topFields.length - 1) {
                   field.topIndex = "end";
                 } else {
                   field.topIndex = "middle";
@@ -1434,6 +1436,17 @@ export default {
             } else {
               data.form = [...nonTopFields];
             }
+          }
+
+          const data = measurementData[0];
+          if (!vm.showHeight) {
+            data.form = data.form.filter((el) => el.name !== "Height");
+          }
+          if (!vm.showWeight) {
+            data.form = data.form.filter((el) => el.name !== "Weight");
+          }
+          if (!data.form.length) {
+            measurementData = measurementData.slice(1);
           }
         }
         const lowerSearch = vm.searchFields
@@ -1463,24 +1476,24 @@ export default {
               field.isReadonlyField = curField.isReadonlyField;
               if (
                 !this.isClearAll &&
-                (!curField.value || curField.value == "#")
+                (!curField.value || curField.value === "#")
               ) {
                 return;
               }
 
-              if (field.inputType == "SINGLE_SELECT") {
+              if (field.inputType === "SINGLE_SELECT") {
                 field.selected = field.options.findIndex(
                   (op) => op.value == curField.value
                 );
-                if (field.selected == -1) {
+                if (field.selected === -1) {
                   field.selected = null;
                 }
-              } else if (field.inputType == "MULTI_SELECT") {
+              } else if (field.inputType === "MULTI_SELECT") {
                 let values = (curField.value || "").split(",");
                 field.selected = values.map((v) => {
                   return field.options.findIndex((op) => op.value == v);
                 });
-              } else if (field.inputType == "NUMERIC_ALLOWANCE") {
+              } else if (field.inputType === "NUMERIC_ALLOWANCE") {
                 const arr = getAllowance(curField.value);
                 const org = getAllowance(field.selected);
                 if (arr[0] || this.isClearAll) {
@@ -1511,9 +1524,9 @@ export default {
               if (
                 vm.checkForm &&
                 (field.selected || field.selected === 0) &&
-                ((field.inputType != "NUMERIC_ALLOWANCE" &&
-                  field.inputType != "TRY_ON_ADJUSTMENT" &&
-                  field.inputType != "ALTERATION_TYPE") ||
+                ((field.inputType !== "NUMERIC_ALLOWANCE" &&
+                  field.inputType !== "TRY_ON_ADJUSTMENT" &&
+                  field.inputType !== "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
                 field.toShow = false;
@@ -1524,9 +1537,9 @@ export default {
               //   tcounter += 1;
               // }
               if (
-                field.inputType == "SECTION" ||
-                field.inputType == "TRY_ON_SIZE" ||
-                field.inputType == "FIXED_VALUE" ||
+                field.inputType === "SECTION" ||
+                field.inputType === "TRY_ON_SIZE" ||
+                field.inputType === "FIXED_VALUE" ||
                 field.isReadonlyField
               ) {
                 field.toShow = true;
@@ -1551,9 +1564,9 @@ export default {
               } else if (
                 vm.checkForm &&
                 (field.selected || field.selected === 0) &&
-                ((field.inputType != "NUMERIC_ALLOWANCE" &&
-                  field.inputType != "TRY_ON_ADJUSTMENT" &&
-                  field.inputType != "ALTERATION_TYPE") ||
+                ((field.inputType !== "NUMERIC_ALLOWANCE" &&
+                  field.inputType !== "TRY_ON_ADJUSTMENT" &&
+                  field.inputType !== "ALTERATION_TYPE") ||
                   field.selected !== "#")
               ) {
                 if (vm.checkFormChanged) {
@@ -1566,9 +1579,9 @@ export default {
               //   tcounter += 1;
               // }
               if (
-                field.inputType == "SECTION" ||
-                field.inputType == "TRY_ON_SIZE" ||
-                field.inputType == "FIXED_VALUE" ||
+                field.inputType === "SECTION" ||
+                field.inputType === "TRY_ON_SIZE" ||
+                field.inputType === "FIXED_VALUE" ||
                 field.isReadonlyField
               ) {
                 field.toShow = true;
@@ -1581,7 +1594,7 @@ export default {
             });
           }
           el.form.forEach((field) => {
-            if (field.inputType == "FIXED_VALUE" && isHideFixed(field)) {
+            if (field.inputType === "FIXED_VALUE" && isHideFixed(field)) {
               field.toShow = false;
             }
           });
@@ -1657,17 +1670,17 @@ export default {
     keyNav(event) {
       const vm = this;
       // if (!this.$refs.dialogapplytemplate.isOpen) {
-      if (event.keyCode == 40 && !vm.istaf) {
+      if (event.keyCode === 40 && !vm.istaf) {
         vm.nextItem();
-      } else if (event.keyCode == 38 && !vm.istaf) {
+      } else if (event.keyCode === 38 && !vm.istaf) {
         vm.previousItem();
-      } else if (event.key == "Enter" && !vm.istaf) {
+      } else if (event.key === "Enter" && !vm.istaf) {
         vm.nextItem();
         return;
-      } else if (event.key == "Tab" && !vm.istaf) {
+      } else if (event.key === "Tab" && !vm.istaf) {
         if (this.isOpen == true) {
           event.preventDefault();
-        } else if (event.key == "Tab") {
+        } else if (event.key === "Tab") {
           return true;
         }
         if (event.shiftKey) {
@@ -1676,7 +1689,7 @@ export default {
           vm.nextItem();
         }
       }
-      if (event.key == "Enter") {
+      if (event.key === "Enter") {
         event.preventDefault();
       }
       // }
@@ -1870,8 +1883,8 @@ export default {
     },
     nextItem() {
       if (
-        (this.isComponent == "EditDesignSelectNumericAllowance" ||
-          this.isComponent == "EditDesignHeightField") &&
+        (this.isComponent === "EditDesignSelectNumericAllowance" ||
+          this.isComponent === "EditDesignHeightField") &&
         this.$refs.curComponent &&
         this.$refs.curComponent.next &&
         !this.$refs.curComponent.next()
@@ -1894,8 +1907,8 @@ export default {
     },
     previousItem() {
       if (
-        (this.isComponent == "EditDesignSelectNumericAllowance" ||
-          this.isComponent == "EditDesignHeightField") &&
+        (this.isComponent === "EditDesignSelectNumericAllowance" ||
+          this.isComponent === "EditDesignHeightField") &&
         this.$refs.curComponent &&
         this.$refs.curComponent.prev &&
         !this.$refs.curComponent.prev()
@@ -2016,8 +2029,8 @@ export default {
       });
       if (
         fromGallery &&
-        (this.selectedChildElement.inputType == "SINGLE_SELECT" ||
-          this.selectedChildElement.inputType == "MULTI_SELECT")
+        (this.selectedChildElement.inputType === "SINGLE_SELECT" ||
+          this.selectedChildElement.inputType === "MULTI_SELECT")
       ) {
         this.$refs.curComponent.setValue(this.selectedChildElement.selected);
       }
@@ -2077,7 +2090,10 @@ export default {
       }
     },
     isTemplateField(field) {
-      if (field.inputType != "NUMERIC" && field.inputType != "SINGLE_SELECT") {
+      if (
+        field.inputType !== "NUMERIC" &&
+        field.inputType !== "SINGLE_SELECT"
+      ) {
         return false;
       }
 
@@ -2090,7 +2106,7 @@ export default {
         return false;
       }
 
-      if (fieldData.value == "") {
+      if (fieldData.value === "") {
         return false;
       }
 
@@ -2105,7 +2121,7 @@ export default {
         return { text: "", class: "" };
       }
 
-      if (field.inputType == "SINGLE_SELECT") {
+      if (field.inputType === "SINGLE_SELECT") {
         let v = field.options[field.selected];
         let value = null;
         if (v) {
@@ -2118,7 +2134,7 @@ export default {
         }
       }
 
-      if (field.inputType == "NUMERIC") {
+      if (field.inputType === "NUMERIC") {
         const value = field.selected;
         if (value == fieldData.value) {
           return { text: "", class: "" };
@@ -2157,6 +2173,8 @@ export default {
         if (resp.data) {
           vm.manufacturerData = resp.data;
           vm.showManuCode = resp.data[0].showManuCode;
+          vm.showHeight = resp.data.some((el) => el.showHeight);
+          vm.showWeight = resp.data.some((el) => el.showWeight);
         }
         if (vm.manuId && vm.childFields.length) {
           vm.childFields[0].form.forEach((item) => {
@@ -2173,7 +2191,7 @@ export default {
     },
     isDisplaySearch(field) {
       const arr = (field.extra || "").split(",");
-      return arr[2] == "display";
+      return arr[2] === "display";
     },
     getMeasurementTemplateForManu(cf, index) {
       const lowerSearchString = this.searchTemplates[index].toLowerCase();
