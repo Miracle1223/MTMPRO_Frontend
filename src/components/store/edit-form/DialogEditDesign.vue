@@ -1183,7 +1183,7 @@ export default {
           vm.fields.garmentType)
       ) {
         let singleGarmentFields = [...vm.fields.garmentType.childFields];
-        if (vm.garment.isAllowFabric) {
+        if (vm.garment && vm.garment.isAllowFabric) {
           if (vm.secondFabric) {
             singleGarmentFields.push(...secondFabricForm);
           }
@@ -1473,7 +1473,7 @@ export default {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
         let filteredBT = [...garmentTypeData[0].childFields];
-        if (vm.garment.isAllowFabric) {
+        if (vm.garment && vm.garment.isAllowFabric) {
           if (vm.secondFabric) {
             filteredBT.push(...secondFabricForm);
           }
@@ -2764,7 +2764,7 @@ export default {
             }
           }
         }
-        if (!bTemplate && vm.garment.isAllowFabric) {
+        if (!bTemplate && vm.garment && vm.garment.isAllowFabric) {
           await this.saveSecondFabricSourceInfo(payload);
         }
         vm.gtfsData = await vm.getGTFS();
