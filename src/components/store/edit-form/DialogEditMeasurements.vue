@@ -250,8 +250,18 @@
                 v-for="(cf, index) in childFields"
                 :key="'form' + index"
               >
+                <template
+                  v-if="
+                    cf.name === 'body profile' && checkHeightWeightCompleted
+                  "
+                >
+                  <div class="completed-field-section">
+                    <v-icon size="30">mdi-eye-off-outline</v-icon>
+                    <p>Completed fields hidden</p>
+                  </div>
+                </template>
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
-                <template v-if="cf.sectionContainsRequiredFields">
+                <template v-else-if="cf.sectionContainsRequiredFields">
                   <!--sticky header-->
                   <div
                     class="stickyHeader d-flex flex-column"
@@ -1179,6 +1189,8 @@ import {
   isHideFixed,
   getAllowance,
   filterSectionFields,
+  isHeightEmpty,
+  isWeightEmpty,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
@@ -1716,6 +1728,11 @@ export default {
       } else {
         return [];
       }
+    },
+    checkHeightWeightCompleted() {
+      const h = 1,
+        w = 1;
+      return !isHeightEmpty(w) && !isWeightEmpty(h);
     },
   },
   methods: {
