@@ -548,12 +548,75 @@
                     </div>
                     <!-- Fit Profile -->
                     <div class="mt-3">
-                      <v-btn depressed small class="profile-button">
-                        <v-icon left color="grey darken-1">
-                          mdi-menu-down
-                        </v-icon>
-                        Default Profile</v-btn
+                      <v-menu
+                        left
+                        offset-y
+                        nudge-left="24"
+                        transition="slide-y-transition"
+                        max-width="300px"
+                        :close-on-content-click="false"
                       >
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-btn
+                            depressed
+                            small
+                            class="profile-button"
+                            v-bind="attrs"
+                            v-on="on"
+                          >
+                            <v-icon left color="grey darken-1">
+                              mdi-menu-down
+                            </v-icon>
+                            Default Profile</v-btn
+                          ></template
+                        >
+                        <v-card flat>
+                          <v-list dense class="padded">
+                            <v-list-item selectable class="px-2">
+                              <v-list-item-icon>
+                                <v-icon>mdi-check</v-icon>
+                              </v-list-item-icon>
+                              <v-list-item-content>
+                                <v-list-item-title
+                                  >Default Profile</v-list-item-title
+                                >
+                              </v-list-item-content>
+                            </v-list-item>
+                            <v-list-item selectable class="px-2">
+                              <v-list-item-icon> </v-list-item-icon>
+                              <v-list-item-content>
+                                <v-list-item-title
+                                  >Default Profile</v-list-item-title
+                                >
+                              </v-list-item-content>
+                            </v-list-item>
+                          </v-list>
+                          <v-divider></v-divider>
+
+                          <v-list class="padded" dense>
+                            <v-list-item selectable disabled class="px-2">
+                              <!-- <v-list-item-icon>
+                                <v-icon>mdi-plus</v-icon>
+                              </v-list-item-icon> -->
+                              <v-list-item-content>
+                                <v-list-item-title
+                                  >Add New Profile</v-list-item-title
+                                >
+                              </v-list-item-content>
+                            </v-list-item>
+                            <v-list-item selectable class="px-2">
+                              <!-- <v-list-item-icon>
+                                <v-icon>mdi-form-textbox</v-icon>
+                              </v-list-item-icon> -->
+                              <v-list-item-content>
+                                <v-list-item-title
+                                  >Rename Default Profile</v-list-item-title
+                                >
+                              </v-list-item-content>
+                            </v-list-item>
+                          </v-list>
+                        </v-card>
+                      </v-menu>
                     </div>
                   </div>
 
@@ -561,6 +624,13 @@
                   <transition-group name="field" tag="div">
                     <template v-for="cfsubitem in cf.form">
                       <!-- property added in childFields to determine if field matches search condition -->
+                      <div
+                        style="background: rgba(0, 0, 0, 0.06)"
+                        :key="cfsubitem.id + cfsubitem.name"
+                        v-if="cfsubitem.topIndex == 'start'"
+                      >
+                        Here is the thing
+                      </div>
                       <template v-if="cfsubitem.toShow">
                         <v-list-item
                           class="d-block"
