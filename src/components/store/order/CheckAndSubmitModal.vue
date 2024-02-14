@@ -1381,6 +1381,7 @@ export default {
         if (!item.is_stock_2 && !hasEmail2) {
           return false;
         }
+        return true;
       }
 
       // in case of three fabrics
