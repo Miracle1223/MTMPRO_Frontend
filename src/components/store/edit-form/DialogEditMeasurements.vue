@@ -252,12 +252,21 @@
               >
                 <template
                   v-if="
-                    cf.name === 'body profile' && checkHeightWeightCompleted
+                    cf.name === 'body profile' &&
+                    checkHeightWeightCompleted &&
+                    hasHeightWeightField &&
+                    bHideHeightWeight &&
+                    heightWeightFieldStatus
                   "
                 >
-                  <div class="completed-field-section">
-                    <v-icon size="30">mdi-eye-off-outline</v-icon>
+                  <div class="completed-field-section grey--text">
+                    <v-icon color="grey" size="30">mdi-eye-off-outline</v-icon>
                     <p>Completed fields hidden</p>
+                    <v-progress-linear
+                      v-if="isCompleting"
+                      class="progress-bar"
+                      :value="timer"
+                    />
                   </div>
                 </template>
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
@@ -1296,6 +1305,7 @@ export default {
       useTemplate: false,
       templateGarmentName: null,
       refreshRequired: false,
+      refreshRequired1: false,
       enableDeviation: false,
       hasFocus: false,
       showManuCode: true,
@@ -1317,6 +1327,9 @@ export default {
       isLoadedManuInfo: false,
       showHeight: true,
       showWeight: true,
+      heightWeightFieldStatus: false,
+      isCompleting: false,
+      timer: 0,
     };
   },
   watch: {
@@ -1372,6 +1385,18 @@ export default {
       "isGalleryEnabled",
       "isMeasurementBoundary",
     ]),
+    hasHeightWeightField() {
+      return this.showHeight || this.showWeight;
+    },
+    hasCompletedField() {
+      return (
+        this.childFields.length &&
+        this.childFields[0].name === "body profile" &&
+        this.hasHeightWeightField &&
+        this.checkHeightWeightCompleted &&
+        this.bHideHeightWeight
+      );
+    },
     filteredLengths() {
       // const searchLength = this.searchLength.toLowerCase();
       // const lengths = this.lengths.filter((length) => {
@@ -1381,7 +1406,7 @@ export default {
       if (
         !this.curTryonSize ||
         this.sizeIndex == null ||
-        this.sizeIndex == -1
+        this.sizeIndex === -1
       ) {
         return [];
       }
@@ -1739,9 +1764,24 @@ export default {
       }
     },
     checkHeightWeightCompleted() {
-      const h = 1,
-        w = 1;
-      return !isHeightEmpty(w) && !isWeightEmpty(h);
+      this.refreshRequired1;
+      if (
+        this.childFields &&
+        this.childFields.length &&
+        this.childFields[0].name === "body profile"
+      ) {
+        const form = this.childFields[0].form;
+        const heightField = form.find((el) => el.name === "Height");
+        const weightField = form.find((el) => el.name === "Weight");
+
+        if (heightField && weightField) {
+          return (
+            !isHeightEmpty(heightField.selected) &&
+            !isWeightEmpty(weightField.selected)
+          );
+        }
+      }
+      return false;
     },
   },
   methods: {
@@ -1824,7 +1864,10 @@ export default {
         });
         this.setComponent();
         if (index < this.tcounter - 1) {
-          if (this.$refs[`scroll-to-${index}`]) {
+          if (
+            this.$refs[`scroll-to-${index}`] &&
+            this.$refs[`scroll-to-${index}`].length
+          ) {
             this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
               // container: ".scrollbox",
               container: this.$refs.scrollbox,
@@ -1923,7 +1966,6 @@ export default {
       this.isOpen = true;
       this.dataChanged = false;
       this.enableDeviation = false;
-      this.setDefault();
       this.templateData = [];
       this.templateGarmentName = null;
       this.showManuCode = showManuCode;
@@ -1943,6 +1985,8 @@ export default {
       // this.showMeasurement.fill(false);
       this.showTryonSize.fill(false);
       this.isLoadedManuInfo = false;
+      this.isCompleting = false;
+      this.timer = 0;
 
       if (manuId && this.storeId) {
         const manuIds = [];
@@ -1953,6 +1997,8 @@ export default {
         }
         await this.getShowManuCode(manuIds);
       }
+      this.setDefault();
+      this.heightWeightFieldStatus = this.hasCompletedField;
       this.isLoadedManuInfo = true;
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
@@ -1980,6 +2026,9 @@ export default {
       this.clickedSelected = true;
     },
     nextItem() {
+      if (this.isCompleting) {
+        return;
+      }
       if (
         (this.isComponent === "EditDesignSelectNumericAllowance" ||
           this.isComponent === "EditDesignHeightField") &&
@@ -1989,21 +2038,64 @@ export default {
       ) {
         return;
       }
-      let index = this.item;
-      while (index < this.tcounter - 1) {
-        index++;
-        if (this.hasItem(index)) {
-          this.item = index;
-          break;
+
+      this.refreshRequired1 = !this.refreshRequired1;
+
+      this.$nextTick(() => {
+        // in case of completed
+        if (this.hasCompletedField && !this.heightWeightFieldStatus) {
+          this.isCompleting = true;
+          this.heightWeightFieldStatus = true;
+          this.timer = 0;
+          const tHandle = setInterval(() => {
+            this.timer += 3;
+            if (this.timer > 100) {
+              clearInterval(tHandle);
+            }
+          }, 100);
+          setTimeout(() => {
+            let index = this.item;
+            while (index < this.tcounter - 1) {
+              index++;
+              if (this.hasItem(index) && this.findItemIndex(index) > 0) {
+                this.item = index;
+                break;
+              }
+            }
+            this.isCompleting = false;
+          }, 3000);
+          return;
         }
-      }
+
+        let index = this.item;
+        while (index < this.tcounter - 1) {
+          index++;
+          if (this.hasItem(index)) {
+            this.item = index;
+            break;
+          }
+        }
+      });
     },
     hasItem(index) {
       return this.childFields.some((element) => {
         return element.form.some((el) => el.toShow && el.tid === index);
       });
     },
+    findItem(index) {
+      return this.childFields.find((element) => {
+        return element.form.some((el) => el.toShow && el.tid === index);
+      });
+    },
+    findItemIndex(index) {
+      return this.childFields.findIndex((element) => {
+        return element.form.some((el) => el.toShow && el.tid === index);
+      });
+    },
     previousItem() {
+      if (this.isCompleting) {
+        return;
+      }
       if (
         (this.isComponent === "EditDesignSelectNumericAllowance" ||
           this.isComponent === "EditDesignHeightField") &&
@@ -2017,6 +2109,10 @@ export default {
       while (index > 0) {
         index--;
         if (this.hasItem(index)) {
+          const selForm = this.findItem(index);
+          if (selForm.name === "body profile" && this.hasCompletedField) {
+            break;
+          }
           this.item = index;
           break;
         }
@@ -2028,7 +2124,15 @@ export default {
         return;
       }
       if (this.childFields && this.childFields.length) {
-        this.selectedChildElement = this.childFields[0].form[0];
+        if (this.hasCompletedField) {
+          if (this.childFields.length > 1 && this.childFields[1].form.length) {
+            this.selectedChildElement = this.childFields[1].form[0];
+            this.item = this.selectedChildElement.tid;
+          }
+        } else {
+          this.selectedChildElement = this.childFields[0].form[0];
+          this.item = 0;
+        }
         this.setComponent();
       }
     },

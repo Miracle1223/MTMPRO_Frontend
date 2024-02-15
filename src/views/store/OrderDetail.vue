@@ -472,18 +472,17 @@
                       <div v-if="notes" v-html="notes"></div>
                       <div v-else>
                         <div
-                          :class="!hover ? 'grey--text text--lighten-1' : ''"
+                          class="grey--text"
+                          :class="!hover ? 'text--lighten-1' : 'text--darken-2'"
                           style="transition: all 0.3s ease"
                         >
                           Add Internal Note
                         </div>
-                        <div
-                          v-if="hover"
-                          class="grey--text text--lighten-1"
-                          style="transition: all 0.3s ease"
-                        >
-                          Only you and your team can see this.
-                        </div>
+                        <v-fade-transition>
+                          <div v-if="hover" class="grey--text text--lighten-1">
+                            Only you and your team can see this.
+                          </div>
+                        </v-fade-transition>
                       </div>
                     </v-card-text>
                   </div>
