@@ -52,15 +52,15 @@
             >
           </template>
           <v-list class="py-1">
-            <v-list-item
+            <v-list-item v-if="showHeight || showWeight"
               ><v-switch
                 class="ma-0 pa-0"
                 color="primary"
                 dense
                 inset
                 label="Hide height and weight"
-                v-model="bAutoLink"
-                @change="saveAutoLink"
+                v-model="bHideHeightWeight"
+                @change="saveHideHeightWeight"
                 hide-details
               ></v-switch
             ></v-list-item>
@@ -250,8 +250,18 @@
                 v-for="(cf, index) in childFields"
                 :key="'form' + index"
               >
+                <template
+                  v-if="
+                    cf.name === 'body profile' && checkHeightWeightCompleted
+                  "
+                >
+                  <div class="completed-field-section">
+                    <v-icon size="30">mdi-eye-off-outline</v-icon>
+                    <p>Completed fields hidden</p>
+                  </div>
+                </template>
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
-                <template v-if="cf.sectionContainsRequiredFields">
+                <template v-else-if="cf.sectionContainsRequiredFields">
                   <!--sticky header-->
                   <div
                     class="stickyHeader d-flex flex-column"
@@ -625,8 +635,8 @@
                       <!-- property added in childFields to determine if field matches search condition -->
                       <div
                         style="background: rgba(0, 0, 0, 0.068)"
-                        :key="cfsubitem.id + cfsubitem.name"
-                        v-if="cfsubitem.topIndex == 'start'"
+                        :key="'item' + cfsubitem.id + cfsubitem.name"
+                        v-if="cfsubitem.topIndex === 'start'"
                       >
                         <v-card-text
                           class="grey--text d-flex flex-row explainer align-start pb-3"
@@ -645,9 +655,9 @@
                           class="d-block"
                           :class="[
                             cfsubitem.tid === item &&
-                            cfsubitem.inputType != 'SECTION' &&
-                            cfsubitem.inputType != 'TRY_ON_SIZE' &&
-                            cfsubitem.inputType != 'FIXED_VALUE'
+                            cfsubitem.inputType !== 'SECTION' &&
+                            cfsubitem.inputType !== 'TRY_ON_SIZE' &&
+                            cfsubitem.inputType !== 'FIXED_VALUE'
                               ? 'active-form-item'
                               : '',
                             (!cfsubitem.selected ||
@@ -655,7 +665,7 @@
                                 !cfsubitem.selected.length)) &&
                             cfsubitem.required &&
                             cfsubitem.selected !== 0 &&
-                            checkForm == true
+                            checkForm === true
                               ? 'missing-field-background'
                               : '',
                             $vuetify.breakpoint.xsOnly && !isIos
@@ -672,13 +682,13 @@
                               ? 'px-6'
                               : 'pl-6 pr-5',
                             cfsubitem.isTopField
-                              ? cfsubitem.topIndex == 'start'
+                              ? cfsubitem.topIndex === 'start'
                                 ? 'start-top-field'
-                                : cfsubitem.topIndex == 'end'
+                                : cfsubitem.topIndex === 'end'
                                 ? 'end-top-field'
-                                : cfsubitem.topIndex == 'one'
+                                : cfsubitem.topIndex === 'one'
                                 ? 'one-top-field'
-                                : cfsubitem.topIndex == 'middle'
+                                : cfsubitem.topIndex === 'middle'
                                 ? 'middle-top-field'
                                 : ''
                               : '',
@@ -686,13 +696,13 @@
                           @click="selectedItem(cfsubitem)"
                           :key="cfsubitem.id + cfsubitem.name"
                           :disabled="
-                            cfsubitem.inputType == 'SECTION' ||
-                            cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                            cfsubitem.inputType == 'FIXED_VALUE' ||
+                            cfsubitem.inputType === 'SECTION' ||
+                            cfsubitem.inputType === 'TRY_ON_SIZE' ||
+                            cfsubitem.inputType === 'FIXED_VALUE' ||
                             cfsubitem.isReadonlyField
                           "
                           :style="
-                            cfsubitem.inputType == 'SECTION'
+                            cfsubitem.inputType === 'SECTION'
                               ? 'background: #f9f9f9'
                               : ''
                           "
@@ -714,7 +724,7 @@
                                       !cfsubitem.selected.length)) &&
                                   cfsubitem.required &&
                                   cfsubitem.selected !== 0 &&
-                                  checkForm == true
+                                  checkForm === true
                                 "
                                 class="check-error-block"
                               ></div>
@@ -737,10 +747,10 @@
                               <div
                                 class="text-capitalize label"
                                 :class="
-                                  cfsubitem.inputType == 'SECTION'
+                                  cfsubitem.inputType === 'SECTION'
                                     ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
-                                    : cfsubitem.inputType == 'TRY_ON_SIZE' ||
-                                      cfsubitem.inputType == 'FIXED_VALUE' ||
+                                    : cfsubitem.inputType === 'TRY_ON_SIZE' ||
+                                      cfsubitem.inputType === 'FIXED_VALUE' ||
                                       cfsubitem.isReadonlyField
                                     ? 'grey--text'
                                     : (!cfsubitem.selected ||
@@ -748,18 +758,18 @@
                                           !cfsubitem.selected.length)) &&
                                       cfsubitem.required &&
                                       cfsubitem.selected !== 0 &&
-                                      checkForm == true
+                                      checkForm === true
                                     ? 'error--text text--lighten-1'
                                     : ''
                                 "
                               >
                                 <v-icon
-                                  v-if="cfsubitem.inputType == 'TRY_ON_SIZE'"
+                                  v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
                                   style="position: absolute; margin-top: -1px"
                                   color="grey"
                                   >mdi-hanger</v-icon
                                 ><span
-                                  v-if="cfsubitem.inputType == 'TRY_ON_SIZE'"
+                                  v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
                                   class="mr-6"
                                 ></span
                                 >{{ cfsubitem.name
@@ -814,7 +824,7 @@
                               ></span>
                               <span
                                 class="form-value"
-                                v-else-if="cfsubitem.inputType != 'TEXT'"
+                                v-else-if="cfsubitem.inputType !== 'TEXT'"
                               >
                                 {{ cfsubitem | isSelected }}
                               </span>
@@ -840,7 +850,7 @@
                             >
                               <span
                                 v-html="cfsubitem.hint"
-                                v-if="cfsubitem.inputType == 'FIXED_VALUE'"
+                                v-if="cfsubitem.inputType === 'FIXED_VALUE'"
                                 class="form-value"
                               ></span>
                               <span
@@ -1033,7 +1043,7 @@
                           $vuetify.breakpoint.xsOnly
                             ? 'pt-4 pb-0'
                             : $vuetify.breakpoint.smAndUp &&
-                              selectedChildElement.mfCode != ''
+                              selectedChildElement.mfCode !== ''
                             ? 'justify-end'
                             : 'justify-end'
                         "
@@ -1188,6 +1198,8 @@ import {
   isHideFixed,
   getAllowance,
   filterSectionFields,
+  isHeightEmpty,
+  isWeightEmpty,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
@@ -1290,6 +1302,7 @@ export default {
       bDisableSetDefault: false,
       search: "",
       linkedMeasurements: [],
+      bHideHeightWeight: true,
       bAutoLink: false,
       bAutoNextMeasurement: true,
       lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
@@ -1725,6 +1738,11 @@ export default {
         return [];
       }
     },
+    checkHeightWeightCompleted() {
+      const h = 1,
+        w = 1;
+      return !isHeightEmpty(w) && !isWeightEmpty(h);
+    },
   },
   methods: {
     openGallery() {
@@ -1911,6 +1929,7 @@ export default {
       this.showManuCode = showManuCode;
       this.bDisableSetDefault = false;
       this.bAutoLink = false;
+      this.bHideHeightWeight = true;
       this.curTryonSize = null;
       this.curTryonLength = null;
       this.curGarmentTypeId = null;
@@ -2335,6 +2354,7 @@ export default {
         const resp = await vm.$http.get(
           `/stores/auto-link/${vm.$auth.user.sub}`
         );
+        vm.bHideHeightWeight = resp.data.bHideHeightWeight;
         vm.bAutoLink = resp.data.bAutoLink;
         vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
       } catch (error) {
@@ -2372,6 +2392,25 @@ export default {
       try {
         await vm.$http.post(`/stores/auto-link/${vm.$auth.user.sub}`, {
           value: vm.bAutoLink,
+        });
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveHideHeightWeight() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/hide-height-weight/${vm.$auth.user.sub}`, {
+          value: vm.bHideHeightWeight,
         });
         const obj = {
           message: "Setting updated",
