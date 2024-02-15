@@ -1534,7 +1534,7 @@
                       "
                       :key="2"
                       size="19"
-                      color="error lighten-1"
+                      color="error"
                       style="z-index: 1"
                       >mdi-alert</v-icon
                     >
@@ -1544,7 +1544,7 @@
                       v-else
                       :key="3"
                       size="18"
-                      color="success lighten-1"
+                      color="success"
                       style="z-index: 1"
                       >mdi-check-circle</v-icon
                     >
@@ -1598,7 +1598,7 @@
                         isMasterMeasurementAvailable.toLowerCase() ===
                         'required'
                       "
-                      color="error lighten-1"
+                      color="error"
                       style="z-index: 1"
                       >mdi-alert</v-icon
                     >
@@ -1607,7 +1607,7 @@
                       :key="3"
                       size="18"
                       v-else
-                      color="success lighten-1"
+                      color="success"
                       style="z-index: 1"
                       >mdi-check-circle
                     </v-icon></v-scroll-y-reverse-transition
