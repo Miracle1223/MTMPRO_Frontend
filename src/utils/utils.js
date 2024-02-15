@@ -2,22 +2,6 @@ const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
 
-const isHeightEmpty = (v) => {
-  if (!v || v === "0") {
-    return true;
-  }
-  const data = v.split(SEP_HEIGHT)[1];
-  return !data || +data === 0;
-};
-
-const isWeightEmpty = (v) => {
-  if (!v || v === "0") {
-    return true;
-  }
-  const data = v.split(SEP_WEIGHT)[1];
-  return !data || +data === 0;
-};
-
 const isNotNullish = function (v) {
   return v !== null && v !== undefined;
 };
@@ -731,8 +715,6 @@ export {
   convertMeasurementTemplates,
   isNotNullish,
   isNullish,
-  isHeightEmpty,
-  isWeightEmpty,
   getParsedJson,
   getAllowance,
   isHideFixed,

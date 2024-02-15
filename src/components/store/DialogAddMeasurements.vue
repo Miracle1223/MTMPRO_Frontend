@@ -63,7 +63,7 @@
                     <transition-group name="field" tag="div">
                       <v-list-item
                         v-for="selectedItem in selectedItems"
-                        :key="selectedItem.tid"
+                        :key="selectedItem.id"
                         class="pl-4 pr-4"
                       >
                         <v-list-item-content

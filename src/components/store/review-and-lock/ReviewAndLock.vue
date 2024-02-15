@@ -423,7 +423,6 @@
               <v-col class="col-12 col-sm-5 col-md-5">
                 <!--MEASUREMENTS-->
                 <user-generated-form-fields-two-line
-                  :garment="garment"
                   :childField="userGeneratedFormFieldsMeasurement"
                   :garmentType="garment.form.garmentType.name"
                   :status="garment.garmentStatus"
@@ -462,7 +461,6 @@
                 <!--MEASUREMENTS-->
                 <template v-if="garment.form && !garment.form.garmentType">
                   <user-generated-form-fields-two-line
-                    :garment="garment"
                     v-for="(n, i) in parentArray.measurement"
                     :key="'b' + i"
                     :childField="n.form"

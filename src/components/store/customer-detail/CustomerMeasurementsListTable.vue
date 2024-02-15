@@ -21,8 +21,6 @@
         :img="image"
         @click="$refs.measurementPhotosModal.open(i)"
       ></v-card>
-      <!-- Customer Photos Component -->
-      <customer-photos ref="CustomerPhotos" />
     </div>
     <v-card flat width="550">
       <v-data-table
@@ -96,7 +94,6 @@
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/CustomerMeasurementPhotosModal";
-import CustomerPhotos from "@/components/store/CustomerPhotos";
 
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
@@ -120,7 +117,6 @@ export default {
     AddOrderMeasurementsModal,
     EditMeasurementModal,
     CustomerMeasurementPhotosModal,
-    CustomerPhotos,
   },
   props: {
     garmentTypes: {
@@ -908,4 +904,9 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.img-card {
+  border-radius: $border-radius-root;
+  background-size: 100% 100% !important;
+}
+</style>
