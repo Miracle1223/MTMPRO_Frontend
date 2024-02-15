@@ -289,8 +289,6 @@ export default {
         fabricFieldOption,
         isAllowFabric,
         fabricCount,
-        showHeight,
-        showWeight,
       } = await this.getManufacturerPrefix(item.id);
       const manufacturerFabrics = await this.getManufacturerFabrics(item.id);
       item.prefix = prefix;
@@ -309,9 +307,7 @@ export default {
       item.manufacturerFabrics = manufacturerFabrics;
       item.isAllowFabric = isAllowFabric;
       item.fabricCount = fabricCount;
-      item.showHeight = showHeight;
-      item.showWeight = showWeight;
-      // item.portal = item.portal;
+      item.portal = item.portal;
       item.created = created;
       this.$emit("manage-manu", item);
     },
