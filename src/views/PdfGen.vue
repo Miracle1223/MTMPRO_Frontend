@@ -678,13 +678,17 @@
               </v-card-title>
             </v-col>
 
-            <v-col class="col-12 col-sm-12 col-md-12">
+            <v-col
+              v-if="showHeightWeightField"
+              class="col-12 col-sm-12 col-md-12"
+            >
               <v-row>
                 <!-- Height and weight -->
 
                 <v-col
                   class="col-12 col-sm-3 col-md-3 py-0"
                   v-for="(i, index) in bookend_measurement_top"
+                  v-show="checkShowField(i)"
                   :key="index"
                 >
                   <v-list class="py-0 measurements-list">
@@ -1486,12 +1490,13 @@
 
               <!-- Height and Weight -->
 
-              <template v-if="indx < 1">
+              <template v-if="indx < 1 && showHeightWeightField">
                 <v-col class="col-12 col-sm-12 col-md-12 pb-0">
                   <v-row>
                     <v-col
                       class="col-12 col-sm-3 col-md-3 py-0"
                       v-for="(i, index) in bookend_measurement_top"
+                      v-show="checkShowField(i)"
                       :key="index"
                     >
                       <v-list class="py-0 measurements-list">
@@ -3208,12 +3213,30 @@ export default {
       }
       return !fs.isStockFabric;
     },
+    showHeight() {
+      return this.garment.showHeight;
+    },
+    showWeight() {
+      return this.garment.showWeight;
+    },
+    showHeightWeightField() {
+      return this.showHeight || this.showWeight;
+    },
   },
   methods: {
     getNumericConv,
     getNumericAllowanceConv,
     getTryonSizeConv,
     getAlterationConv,
+    checkShowField(item) {
+      if (item.name === "Height") {
+        return this.showHeight;
+      } else if (item.name === "Weight") {
+        return this.showWeight;
+      } else {
+        return true;
+      }
+    },
     async fetchGarmentCards() {
       this.fabricRotate = null;
       this.fabricRotate2 = null;

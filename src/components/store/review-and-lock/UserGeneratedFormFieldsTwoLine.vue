@@ -8,13 +8,14 @@
     <v-row class="mb-1">
       <v-col
         class="col-12 col-sm-12 col-md-12"
-        v-if="section == 'Measurements'"
+        v-if="section === 'Measurements' && showHeightWeightField"
       >
         <v-row>
           <!-- Height and weight -->
           <v-col
             class="col-12 col-sm-3 col-md-3 pb-0"
             v-for="(i, index) in bookend_measurement_top"
+            v-show="checkShowField(i)"
             :key="index"
             :class="{ highlighter: !i.value }"
           >
@@ -546,6 +547,10 @@ export default {
   },
   name: "",
   props: {
+    garment: {
+      type: Object,
+      default: () => {},
+    },
     section: {
       type: String,
       default: "",
@@ -756,6 +761,15 @@ export default {
         return [];
       }
     },
+    showHeight() {
+      return this.garment.showHeight;
+    },
+    showWeight() {
+      return this.garment.showWeight;
+    },
+    showHeightWeightField() {
+      return this.showHeight || this.showWeight;
+    },
   },
   filters,
   methods: {
@@ -763,6 +777,15 @@ export default {
     getNumericAllowanceConv,
     getTryonSizeConv,
     getAlterationConv,
+    checkShowField(item) {
+      if (item.name === "Height") {
+        return this.showHeight;
+      } else if (item.name === "Weight") {
+        return this.showWeight;
+      } else {
+        return true;
+      }
+    },
     selectText(element) {
       var range;
       if (document.selection) {
