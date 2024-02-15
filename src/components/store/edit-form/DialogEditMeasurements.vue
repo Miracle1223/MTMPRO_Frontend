@@ -549,9 +549,8 @@
                     <!-- Fit Profile -->
                     <div class="mt-3">
                       <v-menu
-                        left
+                        right
                         offset-y
-                        nudge-left="24"
                         transition="slide-y-transition"
                         max-width="300px"
                         :close-on-content-click="false"
@@ -625,11 +624,21 @@
                     <template v-for="cfsubitem in cf.form">
                       <!-- property added in childFields to determine if field matches search condition -->
                       <div
-                        style="background: rgba(0, 0, 0, 0.06)"
+                        style="background: rgba(0, 0, 0, 0.068)"
                         :key="cfsubitem.id + cfsubitem.name"
                         v-if="cfsubitem.topIndex == 'start'"
                       >
-                        Here is the thing
+                        <v-card-text
+                          class="grey--text d-flex flex-row explainer align-start pb-3"
+                          ><v-icon color="grey" class="mr-2 mt-1"
+                            >mdi-information-outline</v-icon
+                          >
+                          <div>
+                            A custom fit profile is applied to this garment.
+                            Please note that the posture section of this form
+                            applies to all fit profiles for this customer.
+                          </div>
+                        </v-card-text>
                       </div>
                       <template v-if="cfsubitem.toShow">
                         <v-list-item
