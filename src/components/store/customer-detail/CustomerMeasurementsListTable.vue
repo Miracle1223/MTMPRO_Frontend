@@ -9,7 +9,7 @@
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Measurements
     </v-btn>
-    <!-- Customer Photos -->
+    <!-- Current Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
       <v-card
         v-for="(image, i) in measurementImages"
@@ -153,7 +153,7 @@ export default {
       measurementTemplates: [],
       curSel: [],
       isDisplayPostureField: true,
-      photos: [1, 2, 3],
+      photos: [1, 2, 3], //?? Remove
       mBookendTop: _.cloneDeep(mBookendTop),
       mBookendBottom: _.cloneDeep(mBookendBottom),
     };
