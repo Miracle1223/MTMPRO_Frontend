@@ -506,10 +506,13 @@
                 </v-card></v-hover
               >
             </v-col>
-          </v-row></v-card-text
-        >
-      </v-card></v-container
-    >
+          </v-row>
+          <!-- Customer Photos Component -->
+          <div class="mt-8">
+            <customer-photos ref="CustomerPhotos" />
+          </div>
+        </v-card-text> </v-card
+    ></v-container>
 
     <div style="position: sticky; top: 0; z-index: 2" class="white">
       <v-container class="py-0">
@@ -767,6 +770,7 @@ import mixin from "@/utils/mixin";
 import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
+import CustomerPhotos from "@/components/store/CustomerPhotos";
 import checkApp from "@/utils/checkApp";
 
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
@@ -802,6 +806,7 @@ export default {
     SubmitOrderModal,
     TiptapVuetify,
     AlertIncompleteOrdersModal,
+    CustomerPhotos,
     // StoreLocationModal,
   },
   data() {

@@ -653,9 +653,10 @@
                             >mdi-information-outline</v-icon
                           >
                           <div>
-                            A custom fit profile is applied to this garment.
-                            Please note that the posture section of this form
-                            applies to all fit profiles for this customer.
+                            A custom fit profile is applied. Please note that
+                            changes to the posture section below will apply to
+                            all fit profiles for
+                            {{ customerName }}.
                           </div>
                         </v-card-text>
                       </div>

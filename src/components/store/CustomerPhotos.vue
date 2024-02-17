@@ -6,7 +6,7 @@
         color="grey"
         height="80px"
         width="50px"
-        class="mr-4 img-card hover-card-outline"
+        class="mr-3 img-card hover-card-outline"
         :img="image"
       ></v-card>
       <!-- Empty Card -->
@@ -15,7 +15,7 @@
           height="80px"
           width="50px"
           outlined
-          class="mr-4 img-card-empty hover-card-outline d-flex align-center justify-center"
+          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
         >
           <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
         </v-card>
@@ -25,7 +25,7 @@
           height="80px"
           width="50px"
           outlined
-          class="mr-4 img-card-empty hover-card-outline d-flex align-center justify-center"
+          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
         >
           <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
         </v-card>
@@ -35,7 +35,7 @@
           height="80px"
           width="50px"
           outlined
-          class="mr-4 img-card-empty hover-card-outline d-flex align-center justify-center"
+          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
         >
           <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
         </v-card>
@@ -45,7 +45,7 @@
           height="80px"
           width="50px"
           outlined
-          class="mr-4 img-card-empty hover-card-outline d-flex align-center justify-center"
+          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
         >
           <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
         </v-card>
@@ -55,7 +55,7 @@
           height="80px"
           width="50px"
           outlined
-          class="mr-4 img-card-empty hover-card-outline d-flex align-center justify-center"
+          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
         >
           <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
         </v-card>
@@ -65,14 +65,14 @@
           height="80px"
           width="50px"
           outlined
-          class="mr-4 img-card-empty hover-card-outline d-flex align-center justify-center"
+          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
         >
           <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
         </v-card>
       </v-hover>
     </div>
 
-    <div class="mt-3">
+    <div class="mt-1">
       <v-menu
         right
         transition="slide-y-transition"
@@ -101,9 +101,9 @@
         </v-card>
       </v-menu>
     </div>
-    <div class="caption error--text text--lighten-1 mt-1 ml-1">
+    <!-- <div class="caption error--text text--lighten-1 mt-1 ml-1">
       Please select an input before adding a photo
-    </div>
+    </div> -->
   </div>
 </template>
 
