@@ -221,6 +221,7 @@ export default {
           obj["isActive"] =
             obj.type !== "Associate" ? true : el.isActive ? true : false;
           obj.isOrderSubmission = el.isOrderSubmission;
+          obj.hasFullAccess = el.hasFullAccess;
           obj.blocked = el.blocked ? true : false;
           filteredData.push(obj);
         });
