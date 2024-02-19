@@ -223,8 +223,21 @@ const parseLogicString = function (str) {
   }
   res.fieldId = obj[3] || 0;
 
-  if (res.isChosen == 3) {
-    res.optionName = obj[4] || [];
+  if (res.isChosen === 3) {
+    let data = [];
+    if (Array.isArray(obj[4])) {
+      data = obj[4];
+    } else {
+      try {
+        data = JSON.parse(obj[4]);
+        if (!Array.isArray(data)) {
+          data = [];
+        }
+      } catch (err) {
+        data = [];
+      }
+    }
+    res.optionName = data;
   } else {
     res.optionName = obj[4] || "";
   }
