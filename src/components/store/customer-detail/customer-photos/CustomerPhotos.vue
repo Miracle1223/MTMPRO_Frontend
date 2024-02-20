@@ -87,12 +87,22 @@
         >
         <v-card flat>
           <v-list class="py-1 padded" dense>
-            <v-list-item selectable class="px-2">
+            <v-list-item
+              selectable
+              class="px-2"
+              :class="option === 'file' ? 'selected' : ''"
+              @click="handleChange('file')"
+            >
               <v-list-item-content>
                 <v-list-item-title>Select File</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
-            <v-list-item selectable class="px-2">
+            <v-list-item
+              selectable
+              class="px-2"
+              :class="option === 'camera' ? 'selected' : ''"
+              @click="handleChange('camera')"
+            >
               <v-list-item-content>
                 <v-list-item-title>Camera</v-list-item-title>
               </v-list-item-content>
@@ -108,21 +118,92 @@
 </template>
 
 <script lang="ts">
+import checkApp from "@/utils/checkApp";
 // import { mapGetters } from "vuex";
 export default {
   //   props: {},
+  mixins: [checkApp],
   data() {
     return {
       inputType: [
         { name: "Select File", icon: "mdi-folder" },
         { name: "Camera", icon: "mdi-camera" },
       ],
+      image: "",
+      option: null,
     };
   },
   //   computed: {
   // ...mapGetters(["storeId"]),
   //   },
-  //   methods: {},
+  mounted() {
+    this.getUserOption();
+  },
+  methods: {
+    handleChange(option) {
+      this.option = option;
+      this.saveSourceOption();
+    },
+    async getUserOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/auto-link/${vm.$auth.user.sub}`
+        );
+        if (vm.isMobile) {
+          switch (resp.data.mobileSourceOption) {
+            case 0:
+              vm.option = null;
+              break;
+            case 1:
+              vm.option = "file";
+              break;
+            case 2:
+              vm.option = "camera";
+              break;
+          }
+        } else {
+          switch (resp.data.desktopSourceOption) {
+            case 0:
+              vm.option = null;
+              break;
+            case 1:
+              vm.option = "file";
+              break;
+            case 2:
+              vm.option = "camera";
+              break;
+          }
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveSourceOption() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/source-option/${vm.$auth.user.sub}`, {
+          isMobile: vm.isMobile,
+          option: vm.option === "file" ? 1 : 2,
+        });
+        const obj = {
+          message: "Setting updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+  },
 };
 </script>
 <style scoped lang="scss">
@@ -155,5 +236,9 @@ export default {
   input {
     cursor: pointer;
   }
+}
+
+.selected {
+  background: $highlight-background-color !important;
 }
 </style>

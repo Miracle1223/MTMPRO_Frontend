@@ -770,7 +770,7 @@ import mixin from "@/utils/mixin";
 import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
-import CustomerPhotos from "@/components/store/CustomerPhotos";
+import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
 import checkApp from "@/utils/checkApp";
 
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";

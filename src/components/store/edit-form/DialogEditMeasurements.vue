@@ -259,14 +259,13 @@
                     heightWeightFieldStatus
                   "
                 >
-                  <div class="completed-field-section grey--text">
+                  <div
+                    v-if="isCompleting"
+                    class="completed-field-section grey--text"
+                  >
                     <v-icon color="grey" size="30">mdi-eye-off-outline</v-icon>
                     <p>Completed fields hidden</p>
-                    <v-progress-linear
-                      v-if="isCompleting"
-                      class="progress-bar"
-                      :value="timer"
-                    />
+                    <v-progress-linear class="progress-bar" :value="timer" />
                   </div>
                 </template>
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->

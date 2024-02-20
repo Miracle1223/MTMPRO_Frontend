@@ -11,16 +11,6 @@
     </v-btn>
     <!-- Current Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
-      <v-card
-        v-for="(image, i) in measurementImages"
-        :key="i"
-        color="grey"
-        height="80px"
-        width="50px"
-        class="mr-4 img-card hover-card-outline"
-        :img="image"
-        @click="$refs.measurementPhotosModal.open(i)"
-      ></v-card>
       <!-- Customer Photos Component -->
       <customer-photos ref="CustomerPhotos" />
     </div>
@@ -96,7 +86,7 @@
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/CustomerMeasurementPhotosModal";
-import CustomerPhotos from "@/components/store/CustomerPhotos";
+import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
 
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
