@@ -1493,6 +1493,69 @@
       <v-row no-gutters class="mx-n2" id="edit-form-buttons">
         <v-col cols="6" class="px-2">
           <v-btn
+            @click="openEMModal(garment, 'master-set')"
+            block
+            text
+            large
+            class="edit-btn px-3"
+            :disabled="garment.garmentStatus === 'locked' || measureLoading"
+          >
+            <div class="absolute">
+              <v-fade-transition leave-absolute>
+                <template v-if="measureLoading">
+                  <v-progress-circular
+                    style="margin-top: -4px"
+                    size="16"
+                    color="primary"
+                    width="2"
+                    indeterminate
+                  ></v-progress-circular>
+                </template>
+                <template v-else>
+                  <v-scroll-y-reverse-transition mode="out-in">
+                    <!-- measurements none -->
+                    <v-icon
+                      :key="1"
+                      size="18"
+                      v-if="
+                        isMasterMeasurementAvailable.toLowerCase() === 'none' ||
+                        !isMeasurementSaved
+                      "
+                      color="grey"
+                    >
+                      <!-- // !garment.isSavedMeasurement -->
+                      mdi-plus-circle-outline
+                    </v-icon>
+                    <!-- measurements required field missing -->
+                    <v-icon
+                      :key="2"
+                      size="19"
+                      v-else-if="
+                        isMasterMeasurementAvailable.toLowerCase() ===
+                        'required'
+                      "
+                      color="error"
+                      style="z-index: 1"
+                      >mdi-alert</v-icon
+                    >
+                    <!-- measurements available -->
+                    <v-icon
+                      :key="3"
+                      size="18"
+                      v-else
+                      color="success"
+                      style="z-index: 1"
+                      >mdi-check-circle
+                    </v-icon></v-scroll-y-reverse-transition
+                  >
+                </template></v-fade-transition
+              >
+            </div>
+            <span style="margin: -2px 0 0 28px">Measure</span>
+          </v-btn>
+        </v-col>
+        <v-col cols="6" class="px-2">
+          <v-btn
             @click="openEditDesignModal(garment)"
             block
             large
@@ -1553,69 +1616,6 @@
               </v-fade-transition>
             </div>
             <span style="margin: -2px 0 0 28px">Style</span>
-          </v-btn></v-col
-        >
-        <v-col cols="6" class="px-2"
-          ><v-btn
-            @click="openEMModal(garment, 'master-set')"
-            block
-            text
-            large
-            class="edit-btn px-3"
-            :disabled="garment.garmentStatus === 'locked' || measureLoading"
-          >
-            <div class="absolute">
-              <v-fade-transition leave-absolute>
-                <template v-if="measureLoading">
-                  <v-progress-circular
-                    style="margin-top: -4px"
-                    size="16"
-                    color="primary"
-                    width="2"
-                    indeterminate
-                  ></v-progress-circular>
-                </template>
-                <template v-else>
-                  <v-scroll-y-reverse-transition mode="out-in">
-                    <!-- measurements none -->
-                    <v-icon
-                      :key="1"
-                      size="18"
-                      v-if="
-                        isMasterMeasurementAvailable.toLowerCase() === 'none' ||
-                        !isMeasurementSaved
-                      "
-                      color="grey"
-                    >
-                      <!-- // !garment.isSavedMeasurement -->
-                      mdi-plus-circle-outline
-                    </v-icon>
-                    <!-- measurements required field missing -->
-                    <v-icon
-                      :key="2"
-                      size="19"
-                      v-else-if="
-                        isMasterMeasurementAvailable.toLowerCase() ===
-                        'required'
-                      "
-                      color="error"
-                      style="z-index: 1"
-                      >mdi-alert</v-icon
-                    >
-                    <!-- measurements available -->
-                    <v-icon
-                      :key="3"
-                      size="18"
-                      v-else
-                      color="success"
-                      style="z-index: 1"
-                      >mdi-check-circle
-                    </v-icon></v-scroll-y-reverse-transition
-                  >
-                </template></v-fade-transition
-              >
-            </div>
-            <span style="margin: -2px 0 0 28px">Measure</span>
           </v-btn>
         </v-col>
       </v-row>

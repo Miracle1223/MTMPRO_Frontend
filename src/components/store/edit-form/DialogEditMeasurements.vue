@@ -245,7 +245,16 @@
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <div>
               <v-list
-                class="pt-0 pb-8"
+                class="pt-0"
+                :class="
+                  cf.name === 'body profile' &&
+                  checkHeightWeightCompleted &&
+                  hasHeightWeightField &&
+                  bHideHeightWeight &&
+                  heightWeightFieldStatus
+                    ? 'pb-0'
+                    : 'pb-8'
+                "
                 flat
                 v-for="(cf, index) in childFields"
                 :key="'form' + index"
@@ -262,9 +271,22 @@
                   <div
                     v-if="isCompleting"
                     class="completed-field-section grey--text"
+                    :class="
+                      oneField ? 'one-field' : twoFields ? 'two-fields' : ''
+                    "
                   >
-                    <v-icon color="grey" size="30">mdi-eye-off-outline</v-icon>
-                    <p>Completed fields hidden</p>
+                    <!-- :class="oneField ? 'one-field' : twoFields ? 'two-fields' : ''" -->
+                    <!-- v-if="isCompleting" -->
+                    <v-icon color="grey lighten-1" size="28" class="mb-2"
+                      >mdi-eye-off-outline</v-icon
+                    >
+                    <v-card-text class="pa-0 text-center"
+                      ><div>Hiding height and weight</div>
+                      <div class="explainer grey--text">
+                        View in the options menu
+                      </div></v-card-text
+                    >
+
                     <v-progress-linear class="progress-bar" :value="timer" />
                   </div>
                 </template>
@@ -565,87 +587,20 @@
                       </div>
                     </div>
                     <!-- Fit Profile -->
-                    <div class="mt-3">
-                      <v-menu
-                        right
-                        offset-y
-                        transition="slide-y-transition"
-                        max-width="300px"
-                        :close-on-content-click="false"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-btn
-                            depressed
-                            small
-                            class="profile-button"
-                            v-bind="attrs"
-                            v-on="on"
-                          >
-                            <v-icon left color="grey darken-1">
-                              mdi-menu-down
-                            </v-icon>
-                            Default Profile</v-btn
-                          ></template
-                        >
-                        <v-card flat>
-                          <v-list dense class="padded">
-                            <v-list-item selectable class="px-2">
-                              <v-list-item-icon>
-                                <v-icon>mdi-check</v-icon>
-                              </v-list-item-icon>
-                              <v-list-item-content>
-                                <v-list-item-title
-                                  >Default Profile</v-list-item-title
-                                >
-                              </v-list-item-content>
-                            </v-list-item>
-                            <v-list-item selectable class="px-2">
-                              <v-list-item-icon> </v-list-item-icon>
-                              <v-list-item-content>
-                                <v-list-item-title
-                                  >Default Profile</v-list-item-title
-                                >
-                              </v-list-item-content>
-                            </v-list-item>
-                          </v-list>
-                          <v-divider></v-divider>
-
-                          <v-list class="padded" dense>
-                            <v-list-item selectable disabled class="px-2">
-                              <!-- <v-list-item-icon>
-                                <v-icon>mdi-plus</v-icon>
-                              </v-list-item-icon> -->
-                              <v-list-item-content>
-                                <v-list-item-title
-                                  >Add New Profile</v-list-item-title
-                                >
-                              </v-list-item-content>
-                            </v-list-item>
-                            <v-list-item selectable class="px-2">
-                              <!-- <v-list-item-icon>
-                                <v-icon>mdi-form-textbox</v-icon>
-                              </v-list-item-icon> -->
-                              <v-list-item-content>
-                                <v-list-item-title
-                                  >Rename Default Profile</v-list-item-title
-                                >
-                              </v-list-item-content>
-                            </v-list-item>
-                          </v-list>
-                        </v-card>
-                      </v-menu>
-                    </div>
+                    <div class="mt-3"><measurement-profile-chip /></div>
                   </div>
 
                   <!-- LIST ITEM -->
                   <transition-group name="field" tag="div">
                     <template v-for="cfsubitem in cf.form">
                       <!-- property added in childFields to determine if field matches search condition -->
+
                       <div
                         style="background: rgba(0, 0, 0, 0.068)"
                         :key="'item' + cfsubitem.id + cfsubitem.name"
                         v-if="cfsubitem.topIndex === 'start'"
                       >
+                        <!-- v-card-text added if custom fit-profile is active -->
                         <v-card-text
                           class="grey--text d-flex flex-row explainer align-start pb-3"
                           ><v-icon color="grey" class="mr-2 mt-1"
@@ -724,7 +679,7 @@
 
                           <!-- field content -->
                           <div class="d-flex">
-                            <!-- Check Field Error Div -->
+                            <!-- Required field error color div -->
                             <v-slide-x-transition>
                               <div
                                 v-if="
@@ -738,7 +693,7 @@
                                 class="check-error-block"
                               ></div>
                             </v-slide-x-transition>
-                            <!-- VLAD add boundary notify v-if here -->
+                            <!-- Out of bounds notification color div -->
                             <v-slide-x-transition>
                               <div
                                 v-if="isOutOfBoundary(cfsubitem)"
@@ -1200,6 +1155,8 @@ import EditDesignSelectNumericTryOn from "@/components/store/edit-form/child-fie
 import EditDesignAlterationField from "@/components/store/edit-form/child-fields/AlterationType.vue";
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
+import MeasurementProfileChip from "@/components/store/order/measurement-profiles/MeasurementProfileChip.vue";
+
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import {
@@ -1276,6 +1233,7 @@ export default {
     EditDesignSelectNumericAllowance,
     EditDesignSelectNumericTryOn,
     EditDesignAlterationField,
+    MeasurementProfileChip,
   },
   data() {
     return {
@@ -2048,7 +2006,7 @@ export default {
           this.heightWeightFieldStatus = true;
           this.timer = 0;
           const tHandle = setInterval(() => {
-            this.timer += 3;
+            this.timer += 2.5;
             if (this.timer > 100) {
               clearInterval(tHandle);
             }
@@ -2063,7 +2021,7 @@ export default {
               }
             }
             this.isCompleting = false;
-          }, 3000);
+          }, 2500);
           return;
         }
 
@@ -2741,13 +2699,7 @@ export default {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.profile-button {
-  max-width: fit-content;
-  background: rgba(88, 146, 150, 0.04) !important;
-  border: 1px solid rgba(88, 146, 150, 0.28);
-  border-radius: 7px;
-  color: #6a8b8d !important;
-}
+
 .v-text-field--solo-flat.v-input--dense::v-deep i {
   margin-top: 0;
 }
