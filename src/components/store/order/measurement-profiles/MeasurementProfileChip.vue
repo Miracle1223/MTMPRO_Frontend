@@ -1,0 +1,75 @@
+<template>
+  <div>
+    <v-menu
+      right
+      offset-y
+      transition="slide-y-transition"
+      max-width="300px"
+      :close-on-content-click="false"
+    >
+      <template v-slot:activator="{ on, attrs }">
+        <v-btn depressed small class="profile-button" v-bind="attrs" v-on="on">
+          <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
+          Default Profile</v-btn
+        ></template
+      >
+      <v-card flat>
+        <v-list dense class="padded">
+          <v-list-item selectable class="px-2">
+            <v-list-item-icon>
+              <v-icon>mdi-check</v-icon>
+            </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title>Default Profile</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+          <v-list-item selectable class="px-2">
+            <v-list-item-icon> </v-list-item-icon>
+            <v-list-item-content>
+              <v-list-item-title>Default Profile</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+        </v-list>
+        <v-divider></v-divider>
+
+        <v-list class="padded" dense>
+          <v-list-item selectable disabled class="px-2">
+            <!-- <v-list-item-icon>
+                                <v-icon>mdi-plus</v-icon>
+                              </v-list-item-icon> -->
+            <v-list-item-content>
+              <v-list-item-title>Add New Profile</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+          <v-list-item selectable class="px-2">
+            <!-- <v-list-item-icon>
+                                <v-icon>mdi-form-textbox</v-icon>
+                              </v-list-item-icon> -->
+            <v-list-item-content>
+              <v-list-item-title>Rename Default Profile</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+        </v-list>
+      </v-card>
+    </v-menu>
+  </div>
+</template>
+
+<script lang="ts">
+export default {
+  data() {
+    return {};
+  },
+
+  methods: {},
+};
+</script>
+<style scoped lang="scss">
+.profile-button {
+  max-width: fit-content;
+  background: rgba(88, 146, 150, 0.04) !important;
+  border: 1px solid rgba(88, 146, 150, 0.28);
+  border-radius: 7px;
+  color: #6a8b8d !important;
+}
+</style>

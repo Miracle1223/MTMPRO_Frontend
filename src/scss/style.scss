@@ -1885,7 +1885,7 @@ tr {
 }
 
 // TEXT
-.v-btn.v-btn--text {
+.v-btn.v-btn--text:not(.theme--dark) {
   color: var(--v-primary-base);
 
   i {
