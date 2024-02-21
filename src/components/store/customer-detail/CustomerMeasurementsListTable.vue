@@ -12,7 +12,10 @@
     <!-- Current Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
       <!-- Customer Photos Component -->
-      <customer-photos ref="CustomerPhotos" />
+      <customer-photos
+        ref="CustomerPhotos"
+        :measurementImages="measurementImages"
+      />
     </div>
     <v-card flat width="550">
       <v-data-table

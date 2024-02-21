@@ -2,70 +2,24 @@
   <div class="d-flex flex-column">
     <div class="d-flex flex-row">
       <!-- Photo Card -->
-      <v-card
-        color="grey"
-        height="80px"
-        width="50px"
-        class="mr-3 img-card hover-card-outline"
-        :img="image"
-      ></v-card>
+      <v-hover>
+        <v-card
+          color="grey"
+          height="80px"
+          width="50px"
+          class="mr-3 img-card hover-card-outline"
+          :img="measurementImages[0]"
+        ></v-card>
+      </v-hover>
       <!-- Empty Card -->
-      <v-hover>
+      <v-hover v-for="i in count" :key="i">
         <v-card
           height="80px"
           width="50px"
           outlined
           class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
-        >
-          <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
-        </v-card>
-      </v-hover>
-      <v-hover>
-        <v-card
-          height="80px"
-          width="50px"
-          outlined
-          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
-        >
-          <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
-        </v-card>
-      </v-hover>
-      <v-hover>
-        <v-card
-          height="80px"
-          width="50px"
-          outlined
-          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
-        >
-          <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
-        </v-card>
-      </v-hover>
-      <v-hover>
-        <v-card
-          height="80px"
-          width="50px"
-          outlined
-          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
-        >
-          <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
-        </v-card>
-      </v-hover>
-      <v-hover>
-        <v-card
-          height="80px"
-          width="50px"
-          outlined
-          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
-        >
-          <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
-        </v-card>
-      </v-hover>
-      <v-hover>
-        <v-card
-          height="80px"
-          width="50px"
-          outlined
-          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
+          @click="handleClickUpload(i)"
+          :img="measurementImages[i + 1]"
         >
           <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
         </v-card>
@@ -111,17 +65,30 @@
         </v-card>
       </v-menu>
     </div>
-    <!-- <div class="caption error--text text--lighten-1 mt-1 ml-1">
+    <div v-if="showError" class="caption error--text text--lighten-1 mt-1 ml-1">
       Please select an input before adding a photo
-    </div> -->
+    </div>
+    <input
+      type="file"
+      class="d-none"
+      ref="uploadImg"
+      accept=".heic,image/*"
+      @change="onFilePicked"
+    />
   </div>
 </template>
 
-<script lang="ts">
+<script>
 import checkApp from "@/utils/checkApp";
+import heic2any from "heic2any";
 // import { mapGetters } from "vuex";
 export default {
-  //   props: {},
+  props: {
+    measurementImages: {
+      type: Array,
+      default: () => [],
+    },
+  },
   mixins: [checkApp],
   data() {
     return {
@@ -131,6 +98,9 @@ export default {
       ],
       image: "",
       option: null,
+      count: 5,
+      showError: false,
+      selectedIndex: -1,
     };
   },
   //   computed: {
@@ -190,6 +160,7 @@ export default {
           isMobile: vm.isMobile,
           option: vm.option === "file" ? 1 : 2,
         });
+        vm.showError = false;
         const obj = {
           message: "Setting updated",
           color: "success",
@@ -203,6 +174,106 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    handleClickUpload(index) {
+      if (!this.option) {
+        this.showError = true;
+        return;
+      }
+      this.selectedIndex = index;
+      this.$refs.uploadImg.click();
+    },
+    onFilePicked(e) {
+      const files = e.target.files;
+      if (!files || !files.length) {
+        return;
+      }
+      const vm = this;
+
+      const reader = new FileReader();
+
+      if (files[0].name.endsWith(".heic")) {
+        const blob = new Blob([files[0]], { type: files[0].type });
+        heic2any({ blob })
+          .then((result) => {
+            let url = null;
+            if (Array.isArray(result)) {
+              url = URL.createObjectURL(result[0]);
+            } else {
+              url = URL.createObjectURL(result);
+            }
+            const image = new Image();
+
+            //Set the Base64 string return from FileReader as source.
+            image.src = url;
+
+            //Validate the File Height and Width.
+            image.onload = function () {
+              const height = this.height;
+              const width = this.width;
+
+              const webcam = false;
+              vm.ratio = width / height;
+              vm.processImage(url, webcam, true);
+              return true;
+            };
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+        return;
+      }
+      //Read the contents of Image File.
+      reader.readAsDataURL(files[0]);
+      reader.onload = function (e) {
+        //Initiate the JavaScript Image object.
+        const image = new Image();
+
+        //Set the Base64 string return from FileReader as source.
+        image.src = e.target.result;
+
+        //Validate the File Height and Width.
+        image.onload = function () {
+          const height = this.height;
+          const width = this.width;
+
+          const webcam = false;
+          vm.ratio = width / height;
+          vm.processImage(files[0], webcam);
+          return true;
+        };
+      };
+    },
+    processImage(files, webcam, isHeic = false) {
+      if (isHeic) {
+        this.url = files;
+      } else {
+        this.url = URL.createObjectURL(files);
+      }
+      if (files !== undefined) {
+        this.imageName = files.name || "";
+        if (this.imageName.lastIndexOf(".") <= 0) {
+          return;
+        }
+        const fr = new FileReader();
+        fr.readAsDataURL(files);
+        fr.addEventListener(
+          "load",
+          () => this.setImgUrlndFile(fr, files),
+          false
+        );
+        if (webcam) this.showWebcam = false;
+      } else {
+        this.imageName = "";
+        this.imageFile = "";
+        this.imageUrl = "";
+        (this.url = ""), (this.showWebcam = false);
+      }
+    },
+    async setImgUrlndFile(fr, files) {
+      this.imageUrl = fr.result;
+      this.imageFile = files; // this is an image file that can be sent to server...
+      return true;
+    },
   },
 };
 </script>
@@ -213,9 +284,11 @@ export default {
 }
 .img-card {
   background-size: 100% 100% !important;
+  cursor: pointer;
 }
 .img-card-empty {
   background: none;
+  cursor: pointer;
   .plus-icon {
     color: #ccc;
     transition: none;
