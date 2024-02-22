@@ -9,6 +9,7 @@
           width="50px"
           class="mr-3 img-card hover-card-outline"
           :img="measurementImages[0]"
+          @click="handleClickUpload(i)"
         ></v-card>
       </v-hover>
       <!-- Empty Card -->
@@ -34,11 +35,31 @@
         :close-on-content-click="false"
       >
         <template v-slot:activator="{ on, attrs }">
-          <v-btn plain x-small v-bind="attrs" v-on="on">
+          <v-btn v-if="!option" plain x-small v-bind="attrs" v-on="on">
             <v-icon left color="grey darken-1" size="19"> mdi-import </v-icon>
-            Select Input</v-btn
-          ></template
-        >
+            Select Input
+          </v-btn>
+          <v-btn
+            v-else-if="option === 'file'"
+            plain
+            x-small
+            v-bind="attrs"
+            v-on="on"
+          >
+            <v-icon left color="grey darken-1" size="19"> mdi-file </v-icon>
+            Select File
+          </v-btn>
+          <v-btn
+            v-else-if="option === 'camera'"
+            plain
+            x-small
+            v-bind="attrs"
+            v-on="on"
+          >
+            <v-icon left color="grey darken-1" size="19"> mdi-camera </v-icon>
+            Select Camera
+          </v-btn>
+        </template>
         <v-card flat>
           <v-list class="py-1 padded" dense>
             <v-list-item
@@ -75,20 +96,22 @@
       accept=".heic,image/*"
       @change="onFilePicked"
     />
+    <image-cropper-modal
+      isMeasurementImage
+      ref="imageCropperModal"
+      @save="updateImage"
+    ></image-cropper-modal>
   </div>
 </template>
 
 <script>
 import checkApp from "@/utils/checkApp";
 import heic2any from "heic2any";
+import ImageCropperModal from "@/components/ImageCropper.vue";
+import { mapActions, mapGetters } from "vuex";
 // import { mapGetters } from "vuex";
 export default {
-  props: {
-    measurementImages: {
-      type: Array,
-      default: () => [],
-    },
-  },
+  components: { ImageCropperModal },
   mixins: [checkApp],
   data() {
     return {
@@ -101,15 +124,23 @@ export default {
       count: 5,
       showError: false,
       selectedIndex: -1,
+      uploadedImg: null,
+      measurementImages: [],
     };
   },
-  //   computed: {
-  // ...mapGetters(["storeId"]),
-  //   },
-  mounted() {
-    this.getUserOption();
+  computed: {
+    ...mapGetters({
+      customer: "customer/getCustomer",
+    }),
+  },
+  async mounted() {
+    await this.getUserOption();
+    await this.fetchMeasurementImages();
   },
   methods: {
+    ...mapActions({
+      handleImgUpload: "measurement/handleImgUpload",
+    }),
     handleChange(option) {
       this.option = option;
       this.saveSourceOption();
@@ -187,11 +218,11 @@ export default {
       if (!files || !files.length) {
         return;
       }
+
       const vm = this;
+      const imageFile = files[0];
 
-      const reader = new FileReader();
-
-      if (files[0].name.endsWith(".heic")) {
+      if (imageFile.name.endsWith(".heic")) {
         const blob = new Blob([files[0]], { type: files[0].type });
         heic2any({ blob })
           .then((result) => {
@@ -222,26 +253,9 @@ export default {
           });
         return;
       }
-      //Read the contents of Image File.
-      reader.readAsDataURL(files[0]);
-      reader.onload = function (e) {
-        //Initiate the JavaScript Image object.
-        const image = new Image();
 
-        //Set the Base64 string return from FileReader as source.
-        image.src = e.target.result;
-
-        //Validate the File Height and Width.
-        image.onload = function () {
-          const height = this.height;
-          const width = this.width;
-
-          const webcam = false;
-          vm.ratio = width / height;
-          vm.processImage(files[0], webcam);
-          return true;
-        };
-      };
+      this.uploadedImg = URL.createObjectURL(imageFile);
+      this.$refs.imageCropperModal.open(imageFile);
     },
     processImage(files, webcam, isHeic = false) {
       if (isHeic) {
@@ -263,16 +277,57 @@ export default {
         );
         if (webcam) this.showWebcam = false;
       } else {
-        this.imageName = "";
         this.imageFile = "";
-        this.imageUrl = "";
-        (this.url = ""), (this.showWebcam = false);
       }
     },
     async setImgUrlndFile(fr, files) {
       this.imageUrl = fr.result;
       this.imageFile = files; // this is an image file that can be sent to server...
       return true;
+    },
+    async updateImage(val, imageFile = null) {
+      const vm = this;
+      if (val === "save-img") {
+        const img = await vm.handleImgUpload(imageFile);
+        console.log(img.imgUrl);
+        await vm.handleUpdateImage(img.imgUrl);
+      }
+    },
+    async handleUpdateImage(imageUrl) {
+      const vm = this;
+      try {
+        await vm.$http.put(`/customers/images/${vm.customer.id}`, {
+          index: vm.selectedIndex,
+          imageUrl,
+        });
+
+        const obj = {
+          message: "Image uploaded.",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchMeasurementImages();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchMeasurementImages() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/customers/images/${vm.customer.id}`);
+
+        vm.measurementImages = resp.data.map((el) => el.gtfs.value);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };

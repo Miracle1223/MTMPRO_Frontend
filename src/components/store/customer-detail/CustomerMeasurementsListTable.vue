@@ -12,10 +12,7 @@
     <!-- Current Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
       <!-- Customer Photos Component -->
-      <customer-photos
-        ref="CustomerPhotos"
-        :measurementImages="measurementImages"
-      />
+      <customer-photos ref="CustomerPhotos" />
     </div>
     <v-card flat width="550">
       <v-data-table
@@ -78,17 +75,13 @@
       @linked-applied="updateChildFields"
       ref="addMeasurementsModal"
     />
-    <customer-measurement-photos-modal
-      ref="measurementPhotosModal"
-      :measurementImages="measurementImages"
-    />
   </div>
 </template>
 
 <script>
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
-import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/CustomerMeasurementPhotosModal";
+// import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/CustomerMeasurementPhotosModal";
 import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
 
 import mBookendTop from "@/utils/mBookendTop.json";
@@ -112,7 +105,7 @@ export default {
   components: {
     AddOrderMeasurementsModal,
     EditMeasurementModal,
-    CustomerMeasurementPhotosModal,
+    // CustomerMeasurementPhotosModal,
     CustomerPhotos,
   },
   props: {
