@@ -509,7 +509,11 @@
           </v-row>
           <!-- Customer Photos Component -->
           <div class="mt-8">
-            <customer-photos ref="CustomerPhotos" />
+            <customer-photos
+              v-if="customer"
+              ref="CustomerPhotos"
+              :id="`${customer.id}`"
+            />
           </div>
         </v-card-text> </v-card
     ></v-container>
@@ -864,10 +868,10 @@ export default {
   },
   created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+      if (status === "Fabric Ordered" && !this.isPOEnabled) {
         return false;
       }
-      if (status == "Alterations" && !this.isAltsEnabled) {
+      if (status === "Alterations" && !this.isAltsEnabled) {
         return false;
       }
       return true;

@@ -405,6 +405,7 @@
                       @updateOngoingCustomer="getCustomer()"
                       :garmentTypes="garmentTypes"
                       :tblData="cmlt"
+                      :id="id"
                     />
                     <v-spacer class="mb-12"></v-spacer>
                   </v-tab-item>
