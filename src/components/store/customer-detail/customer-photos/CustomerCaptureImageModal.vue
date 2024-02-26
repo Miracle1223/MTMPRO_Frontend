@@ -209,6 +209,14 @@ export default {
       this.url = "";
       this.isOpen = true;
       this.index = index;
+      this.$nextTick(() => {
+        if (index === 0) {
+          this.$root.openPrompt({
+            message:
+              "This photo will automatically generate the client's profile photo if a face is detected",
+          });
+        }
+      });
     },
     cancel() {
       this.isOpen = false;
