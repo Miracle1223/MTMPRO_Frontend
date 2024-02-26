@@ -12,7 +12,11 @@
     <!-- Current Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
       <!-- Customer Photos Component -->
-      <customer-photos ref="CustomerPhotos" :id="id" />
+      <customer-photos
+        @updateOngoingCustomer="$emit('updateOngoingCustomer')"
+        ref="CustomerPhotos"
+        :id="id"
+      />
     </div>
     <v-card flat width="550">
       <v-data-table
@@ -81,7 +85,6 @@
 <script>
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
-// import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/CustomerMeasurementPhotosModal";
 import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
 
 import mBookendTop from "@/utils/mBookendTop.json";

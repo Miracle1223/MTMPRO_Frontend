@@ -1,39 +1,25 @@
 <template>
   <div class="d-flex flex-column">
     <div class="d-flex flex-row">
-      <!-- Photo Card -->
-      <v-hover>
-        <v-card
-          color="grey"
-          height="80px"
-          width="50px"
-          class="mr-3 img-card hover-card-outline"
-          :img="measurementImages[0]"
-          @click="handleClickUpload(0)"
-        ></v-card>
-      </v-hover>
-      <!-- Empty Card -->
       <v-hover v-for="i in count" :key="i">
         <v-card
           height="80px"
           width="50px"
-          outlined
-          class="mr-3 img-card-empty hover-card-outline d-flex align-center justify-center"
-          @click="handleClickUpload(i)"
-          :img="measurementImages[i]"
+          :outlined="!measurementImages[i - 1]"
+          class="mr-3 img-card-empty d-flex align-center justify-center"
+          :class="!measurementImages[i - 1] ? 'hover-card-outline' : ''"
+          @click="handleClickUpload(i - 1)"
+          :img="measurementImages[i - 1]"
         >
-          <v-icon size="17" class="plus-icon">mdi-plus</v-icon>
+          <v-icon v-if="!measurementImages[i - 1]" size="17" class="plus-icon">
+            mdi-plus
+          </v-icon>
         </v-card>
       </v-hover>
     </div>
 
     <div class="mt-1">
-      <v-menu
-        right
-        transition="slide-y-transition"
-        max-width="300px"
-        :close-on-content-click="false"
-      >
+      <v-menu right transition="slide-y-transition" max-width="300px">
         <template v-slot:activator="{ on, attrs }">
           <v-btn v-if="!option" plain x-small v-bind="attrs" v-on="on">
             <v-icon left color="grey darken-1" size="19"> mdi-import </v-icon>
@@ -57,7 +43,7 @@
             v-on="on"
           >
             <v-icon left color="grey darken-1" size="19"> mdi-camera </v-icon>
-            Select Camera
+            Camera
           </v-btn>
         </template>
         <v-card flat>
@@ -106,7 +92,12 @@
     <customer-capture-image-modal
       ref="captureModal"
       @update="updateImage"
+      :isFront="selectedIndex === 0"
       :updating="updating"
+    />
+    <customer-measurement-photos-modal
+      ref="photoModal"
+      :measurementImages="measurementImages"
     />
   </div>
 </template>
@@ -116,12 +107,14 @@ import checkApp from "@/utils/checkApp";
 import heic2any from "heic2any";
 import CustomerImageCropperModal from "@/components/store/customer-detail/customer-photos/CustomerImageCropper.vue";
 import CustomerCaptureImageModal from "@/components/store/customer-detail/customer-photos/CustomerCaptureImageModal.vue";
-import { mapActions } from "vuex";
+import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/customer-photos/CustomerMeasurementPhotosModal.vue";
+import { mapActions, mapGetters } from "vuex";
 
 export default {
   components: {
     CustomerImageCropperModal,
     CustomerCaptureImageModal,
+    CustomerMeasurementPhotosModal,
   },
   mixins: [checkApp],
   props: {
@@ -138,13 +131,16 @@ export default {
       ],
       image: "",
       option: null,
-      count: 5,
+      count: 6,
       showError: false,
       selectedIndex: -1,
       measurementImages: [],
       updating: false,
       hasCameraWorking: false,
     };
+  },
+  computed: {
+    ...mapGetters(["storeId", "ongoingCustomer"]),
   },
   async mounted() {
     this.checkCamera();
@@ -154,6 +150,7 @@ export default {
   methods: {
     ...mapActions({
       handleImgUpload: "measurement/handleImgUpload",
+      updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
     handleChange(option) {
       this.option = option;
@@ -220,13 +217,17 @@ export default {
       }
     },
     handleClickUpload(index) {
+      if (this.measurementImages[index]) {
+        this.$refs.photoModal.open(index);
+        return;
+      }
       if (!this.option) {
         this.showError = true;
         return;
       }
       this.selectedIndex = index;
       if (this.option === "camera") {
-        this.$refs.captureModal.open();
+        this.$refs.captureModal.open(index);
       } else {
         this.$refs.uploadImg.click();
       }
@@ -253,14 +254,53 @@ export default {
 
       this.$refs.imageCropperModal.open(imageFile);
     },
+    async setCustomerImage(imageUrl) {
+      const vm = this;
+      const options = {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      };
+      const form = {};
+      form.storeId = vm.storeId;
+      form.id = vm.ongoingCustomer.id;
+      form.firstName = vm.ongoingCustomer.firstName;
+      form.lastName = vm.ongoingCustomer.lastName;
+      form.profilePicUrl = imageUrl;
+
+      try {
+        const resp = await vm.$http.put("/customers/" + form.id, form, options);
+        vm.updateCustomerToStore(resp);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+
+      vm.$emit("updateOngoingCustomer");
+    },
     async updateImage(imageFile = null) {
       const vm = this;
-      vm.updating = true;
-      const img = await vm.handleImgUpload(imageFile);
-      await vm.handleUpdateImage(img.imgUrl);
-      vm.updating = false;
-      vm.$refs.imageCropperModal.close();
-      vm.$refs.captureModal.cancel();
+
+      try {
+        vm.updating = true;
+        const img = await vm.handleImgUpload(imageFile);
+        await vm.handleUpdateImage(img.imgUrl);
+        if (this.selectedIndex === 0) {
+          await vm.setCustomerImage(img.imgUrl);
+        }
+        vm.$refs.captureModal.cancel();
+        vm.updating = false;
+        vm.$refs.imageCropperModal.close();
+      } catch (error) {
+        const obj = {
+          message: `${error.message}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     async handleUpdateImage(imageUrl) {
       const vm = this;
