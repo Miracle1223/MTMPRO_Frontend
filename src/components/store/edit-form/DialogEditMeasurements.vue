@@ -1288,6 +1288,8 @@ export default {
       heightWeightFieldStatus: false,
       isCompleting: false,
       timer: 0,
+      oneField: false,
+      twoFields: false,
     };
   },
   watch: {
@@ -1732,11 +1734,17 @@ export default {
         const heightField = form.find((el) => el.name === "Height");
         const weightField = form.find((el) => el.name === "Weight");
 
-        if (heightField && weightField) {
+        if (this.showHeight && this.showWeight) {
           return (
+            heightField &&
+            weightField &&
             !isHeightEmpty(heightField.selected) &&
             !isWeightEmpty(weightField.selected)
           );
+        } else if (this.showHeight) {
+          return heightField && !isHeightEmpty(heightField.selected);
+        } else if (this.showWeight) {
+          return weightField && !isWeightEmpty(weightField.selected);
         }
       }
       return false;

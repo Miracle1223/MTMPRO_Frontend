@@ -96,6 +96,22 @@
         </v-scroll-y-reverse-transition>
         <!-- <div class="w-100 text-right">
         </div> -->
+        <v-row v-if="!showWebcam" class="pt-3">
+          <!-- capture photo button -->
+          <v-col class="col-12 pt-0">
+            <v-btn
+              block
+              dark
+              elevation="0"
+              class="photo-btn"
+              @click="handleCaptureAgain()"
+              large
+            >
+              <v-icon class="white--text" left size="20">mdi-camera-iris</v-icon
+              >Capture again
+            </v-btn>
+          </v-col>
+        </v-row>
       </v-card-text>
       <!-- <v-divider></v-divider> -->
       <v-card-actions>
@@ -248,6 +264,12 @@ export default {
       setTimeout(() => {
         this.$refs.webCamera.downloadImage();
       }, 100);
+    },
+    handleCaptureAgain() {
+      this.showWebcam = true;
+      this.$nextTick(() => {
+        this.takePhotoToggle();
+      });
     },
     webcamImage(val) {
       const files = val;

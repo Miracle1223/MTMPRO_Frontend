@@ -215,7 +215,7 @@ export default {
             }
           }
 
-          if (this.cameras.length == 2) {
+          if (this.cameras.length === 2) {
             const frontCam = this.cameras.find(
               (cam) => cam.label.search(/front/i) >= 0
             );

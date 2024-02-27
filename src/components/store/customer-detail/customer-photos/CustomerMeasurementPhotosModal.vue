@@ -9,8 +9,10 @@
     <v-card color="secondary">
       <v-toolbar color="secondary"
         ><div style="margin: 0 auto">
-          <v-btn class="mr-2" @click="handlePrev">Prev</v-btn>
-          <v-btn @click="handleNext">Next</v-btn>
+          <v-btn class="mr-2" @click="handlePrev" :disabled="isStart">
+            Prev
+          </v-btn>
+          <v-btn @click="handleNext" :disabled="isEnd">Next</v-btn>
         </div>
         <v-btn icon dark small @click="dialog = false"
           ><v-icon>mdi-close</v-icon></v-btn
@@ -40,6 +42,12 @@ export default {
   },
   computed: {
     // ...mapGetters(["storeId"]),
+    isStart() {
+      return this.index === 0;
+    },
+    isEnd() {
+      return this.index === this.measurementImages.length - 1;
+    },
   },
   methods: {
     open(index) {
