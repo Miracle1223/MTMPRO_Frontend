@@ -35,38 +35,6 @@
         <!-- SELECT OPTIONS -->
         <v-scroll-y-reverse-transition leave-absolute>
           <v-row class="pt-1" v-if="!showWebcam">
-            <!-- 'Use Camera' if camera is working -->
-            <v-col v-if="hasCameraWorking" class="col-12">
-              <v-btn
-                elevation="0"
-                block
-                dark
-                color="primary"
-                @click="(showWebcam = true), takePhotoToggle()"
-                large
-              >
-                <v-icon left>mdi-camera</v-icon>Use Camera
-              </v-btn>
-            </v-col>
-            <!-- 'Use Camera' if mobile -->
-            <v-col v-if="!hasCameraWorking" class="mobile-cam col-12 pb-0">
-              <v-btn
-                block
-                color="primary"
-                @click="$refs.CaptureUploadImg.click()"
-                large
-              >
-                <input
-                  type="file"
-                  class="d-none pb-0"
-                  ref="CaptureUploadImg"
-                  accept="image/*"
-                  capture="environment"
-                  @change="onFilePicked"
-                />
-                <v-icon left>mdi-camera</v-icon>Use Camera
-              </v-btn>
-            </v-col>
             <!-- alert if camera is not working -->
             <v-col
               v-if="!hasCameraWorking"
@@ -154,7 +122,7 @@
 import CustomerWebCam from "@/components/store/customer-detail/customer-photos/CustomerWebCam.vue";
 import mixin from "@/utils/mixin";
 export default {
-  name: "DialogCaptureImage",
+  name: "CustomerCaptureImageModal",
   mixins: [mixin],
   props: {
     isFront: {
@@ -186,7 +154,6 @@ export default {
     };
   },
   mounted() {
-    this.setDefault();
     this.checkCamera();
   },
   watch: {
@@ -214,6 +181,12 @@ export default {
           this.$root.openPrompt({
             message:
               "This photo will automatically generate the client's profile photo if a face is detected",
+          });
+        }
+        if (this.hasCameraWorking) {
+          this.showWebcam = true;
+          this.$nextTick(() => {
+            this.takePhotoToggle();
           });
         }
       });
@@ -258,11 +231,6 @@ export default {
       this.deviceId = deviceId;
       this.camera = deviceId;
     },
-    onFilePicked(e) {
-      const files = e.target.files;
-      const webcam = false;
-      this.processImage(files[0], webcam);
-    },
     async setImgUrlndFile(fr, files) {
       this.imageUrl = fr.result;
       this.imageFile = files; // this is an image file that can be sent to server...
@@ -305,37 +273,19 @@ export default {
         this.imageName = "";
         this.imageFile = "";
         this.imageUrl = "";
-        (this.url = ""), (this.showWebcam = false);
+        this.url = "";
+        this.showWebcam = false;
       }
     },
     cancelwebcamCapture() {
-      this.takePhotoToggle(),
-        setTimeout(() => {
-          this.showWebcam = false;
-        }, 100);
+      this.takePhotoToggle();
+      setTimeout(() => {
+        this.showWebcam = false;
+      }, 100);
+      this.cancel();
     },
     ok() {
       this.$emit("update", this.imageFile, this.index);
-    },
-    setDefault() {
-      // if (Object.keys(this.item).length) {
-      //   if (typeof this.item.selected === "string") {
-      //     this.url = this.item.selected;
-      //     this.initialVal = this.item.selected ? this.item.selected : "";
-      //   } else {
-      //     this.imageFile = this.item.selected;
-      //     const webcam = false;
-      //     if (this.imageFile) {
-      //       this.processImage(this.imageFile, webcam);
-      //     }
-      //   }
-      // }
-    },
-    clearField() {
-      this.imageName = "";
-      this.imageFile = "";
-      this.imageUrl = "";
-      (this.url = ""), (this.showWebcam = false);
     },
   },
 };
