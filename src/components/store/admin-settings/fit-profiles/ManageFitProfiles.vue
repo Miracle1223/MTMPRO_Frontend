@@ -12,8 +12,28 @@
       <v-card-text class="pb-7"> Here is some subtext info. </v-card-text>
       <v-card-text>
         <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 600px">
-          <v-data-table></v-data-table
-        ></v-card>
+          <v-data-table
+            :headers="headersForManufacturers"
+            :items="manufacturers ? manufacturers : []"
+            :items-per-page="-1"
+            sort-by="name"
+            :loading="manufacturers === null"
+            no-data-text="No manufacturers."
+            :mobile-breakpoint="200"
+            hide-default-footer
+          >
+            <template v-slot:[`item.action`]="{ item }">
+              <v-switch
+                v-model="item.isUseFitProfiles"
+                @click="toggleUseFitProfiles(item)"
+                dense
+                inset
+                hide-details
+                class="pt-0 pl-5 profile-switch"
+              ></v-switch>
+            </template>
+          </v-data-table>
+        </v-card>
       </v-card-text>
       <v-card-title class="pb-2">Naming Presets</v-card-title>
       <v-card-text class="pb-7">
@@ -44,7 +64,7 @@
       </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
-          class="mt-n14"
+          class="mt-n14 preset-table"
           :headers="headers"
           :items="dataforTable"
           :loading="false"
@@ -76,7 +96,7 @@
               small
               elevation="1"
               id="manage-Template-Name"
-              @click="RenameTemplate(item)"
+              @click="renameTemplate(item)"
               class="mr-2"
             >
               <v-icon size="13" left color="primary">mdi-cursor-text</v-icon
@@ -102,7 +122,7 @@
 
       <!-- dialogue / modal for selecting garment-type -->
       <AddTemplateModal
-        @continue="AddTemplate"
+        @continue="addTemplate"
         :itemsforTemplate="itemsforTemplate"
         ref="addTemplateModal"
       />
@@ -145,7 +165,7 @@ import { mapGetters, mapActions } from "vuex";
 import mixin from "@/utils/mixin";
 
 export default {
-  name: "manageTemplates",
+  name: "manageFitProfiles",
   mixins: [mixin],
   components: {
     AddTemplateModal,
@@ -161,10 +181,14 @@ export default {
         { text: "Template Name", value: "name", width: "50%" },
         { value: "action", sortable: false, align: "right", width: "300px" },
       ],
-      defaultHeaders: [
-        { text: "Garment", value: "garmentName", width: "50%" },
-        { text: "Template Name", value: "name", width: "50%" },
-        { value: "action", sortable: false, align: "right", width: "400px" },
+      headersForManufacturers: [
+        { text: "Manufacturer", value: "name" },
+        { text: "Custom Name", value: "showName" },
+        {
+          text: "Use Fit Profiles",
+          value: "action",
+          sortable: false,
+        },
       ],
       loadingModal: false,
       forms: [],
@@ -176,17 +200,16 @@ export default {
       btnloader: false,
       deletingTemplate: {},
       loadingRemove: false,
+      manufacturers: null,
     };
   },
   created() {
     this.fetchForms();
     this.fetchTemplates();
   },
-  mounted() {
-    if (this.isOpenModalInSettings) {
-      this.$refs.addTemplateModal.open();
-      this.setOpenModalInSettings(false);
-    }
+  async mounted() {
+    await this.getManufacturers();
+    await this.getManufacturerPrefixes();
   },
   computed: {
     ...mapGetters(["storeId", "isOpenModalInSettings"]),
@@ -205,7 +228,97 @@ export default {
   },
   methods: {
     ...mapActions(["setOpenModalInSettings"]),
-    AddTemplate(val) {
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        resp.data.forEach((manu) => {
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id === manu.id
+          );
+          if (manuShow) {
+            manu.active = manuShow.isShow;
+          } else {
+            manu.active = true;
+          }
+          manu.isUseFitProfiles = true;
+        });
+        resp.data.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === vm.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+        vm.manufacturers = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getManufacturerPrefixes() {
+      const vm = this;
+
+      try {
+        const manuIds = vm.manufacturers.map((el) => el.id);
+        const resp = await vm.$http.post(
+          `/manufacturers/prefix/${vm.storeId}`,
+          { manuIds }
+        );
+        vm.manufacturers.forEach((manu) => {
+          const prefix = resp.data.find((el) => el.manuId === manu.id);
+          if (prefix) {
+            manu.isUseFitProfiles = prefix.isUseFitProfiles;
+          } else {
+            manu.isUseFitProfiles = true;
+          }
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      return null;
+    },
+    async toggleUseFitProfiles(item) {
+      const vm = this;
+      try {
+        await vm.$http.put(`/manufacturers/fit-profiles/${item.id}`, {
+          storeId: vm.storeId,
+          isUseFitProfiles: item.isUseFitProfiles,
+        });
+
+        const obj = {
+          message:
+            "Use fit profile is " +
+            (item.isUseFitProfiles ? "enabled" : "disabled"),
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    addTemplate(val) {
       let newTemplate;
       val.response.forEach((el) => {
         if (el.manufacturer.displayName && el.manufacturer.displayName.length) {
@@ -267,7 +380,7 @@ export default {
       this.deletingTemplate = param;
       this.$refs.removeModal.open();
     },
-    RenameTemplate(param) {
+    renameTemplate(param) {
       this.$refs.editTemplateNameModal.open(param);
     },
     async fetchTemplates() {
@@ -377,7 +490,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.v-data-table::v-deep th {
+.v-data-table::v-deep.preset-table th {
   visibility: hidden;
+}
+.profile-switch {
+  width: 80px;
 }
 </style>
