@@ -1781,7 +1781,7 @@ export default {
         vm.nextItem();
         return;
       } else if (event.key === "Tab" && !vm.istaf) {
-        if (this.isOpen == true) {
+        if (vm.isOpen === true) {
           event.preventDefault();
         } else if (event.key === "Tab") {
           return true;
@@ -2343,6 +2343,16 @@ export default {
           vm.showManuCode = resp.data[0].showManuCode;
           vm.showHeight = resp.data.some((el) => el.showHeight);
           vm.showWeight = resp.data.some((el) => el.showWeight);
+          if (vm.showHeight && vm.showWeight) {
+            vm.oneField = false;
+            vm.twoFields = true;
+          } else if (vm.showHeight || vm.showWeight) {
+            vm.oneField = true;
+            vm.twoFields = false;
+          } else {
+            vm.oneField = false;
+            vm.twoFields = false;
+          }
         }
         if (vm.manuId && vm.childFields.length) {
           vm.childFields[0].form.forEach((item) => {
