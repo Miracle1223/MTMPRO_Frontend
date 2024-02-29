@@ -44,7 +44,7 @@
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
       >
         <v-btn
-          @click="$refs.addTemplateModal.open()"
+          @click="$refs.addMeasurementProfileModal.open()"
           :block="$vuetify.breakpoint.xs"
           :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
           dark
@@ -121,6 +121,7 @@
       </v-card-text>
 
       <!-- dialogue / modal for selecting garment-type -->
+      <add-measurement-profile-modal ref="addMeasurementProfileModal" />
       <AddTemplateModal
         @continue="addTemplate"
         :itemsforTemplate="itemsforTemplate"
@@ -163,6 +164,7 @@ import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import DialogEditDesign from "@/components/store/edit-form/DialogEditDesign.vue";
 import { mapGetters, mapActions } from "vuex";
 import mixin from "@/utils/mixin";
+import AddMeasurementProfileModal from "@/components/store/admin-settings/fit-profiles/AddMeasurementProfileModal.vue";
 
 export default {
   name: "manageFitProfiles",
@@ -172,6 +174,7 @@ export default {
     EditTemplateName,
     DialogEditDesign,
     DialogDeleteItem,
+    AddMeasurementProfileModal,
   },
   data() {
     return {
@@ -205,7 +208,7 @@ export default {
   },
   created() {
     this.fetchForms();
-    this.fetchTemplates();
+    this.fetchMeasurementProfiles();
   },
   async mounted() {
     await this.getManufacturers();
@@ -383,10 +386,12 @@ export default {
     renameTemplate(param) {
       this.$refs.editTemplateNameModal.open(param);
     },
-    async fetchTemplates() {
+    async fetchMeasurementProfiles() {
       const vm = this;
       try {
-        const resp = await this.$http.get(`/template/details/${vm.storeId}`);
+        const resp = await this.$http.get(
+          `/measurement-profile/store/${vm.storeId}`
+        );
         resp.data.forEach((el) => {
           if (
             el.manufacturer.displayName &&
@@ -405,7 +410,7 @@ export default {
           }
 
           const showObj = el.manufacturer.shows.find(
-            (show) => show.storeId == vm.storeId
+            (show) => show.storeId === vm.storeId
           );
           if (showObj) {
             el.manufacturer["active"] = showObj.isShow;
