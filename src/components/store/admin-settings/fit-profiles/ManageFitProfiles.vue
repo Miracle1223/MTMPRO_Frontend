@@ -14,10 +14,9 @@
         <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 600px">
           <v-data-table
             :headers="headersForManufacturers"
-            :items="manufacturers ? manufacturers : []"
+            :items="manufacturers"
             :items-per-page="-1"
             sort-by="name"
-            :loading="manufacturers === null"
             no-data-text="No manufacturers."
             :mobile-breakpoint="200"
             hide-default-footer
@@ -53,7 +52,7 @@
           <v-icon left size="16" dark>mdi-plus</v-icon>Add Profile Name
         </v-btn>
         <v-text-field
-          placeholder="Search Templates"
+          placeholder="Search Profiles"
           v-model="search"
           outlined
           hide-details
@@ -66,9 +65,9 @@
         <v-data-table
           class="mt-n14 preset-table"
           :headers="headers"
-          :items="dataforTable"
+          :items="measurementProfiles"
           :loading="false"
-          no-data-text="There are currently no style templates. Click 'Add Template' to get started."
+          no-data-text="There are currently no measurement profiles. Click 'Add Profile Name' to get started."
           :search="search"
           :items-per-page="-1"
           hide-default-footer
@@ -102,14 +101,9 @@
               <v-icon size="13" left color="primary">mdi-cursor-text</v-icon
               >Rename
             </v-btn>
-            <v-btn small elevation="1" @click="copyTemplate(item)">
-              <v-icon size="13" color="primary" left>mdi-content-copy</v-icon>
-              Clone
-            </v-btn>
             <v-btn
               small
-              v-if="item.garmentType"
-              @click="deleteTemplate(item)"
+              @click="deleteMeasurementProfile(item)"
               color="error"
               icon
             >
@@ -121,47 +115,29 @@
       </v-card-text>
 
       <!-- dialogue / modal for selecting garment-type -->
-      <add-measurement-profile-modal ref="addMeasurementProfileModal" />
-      <AddTemplateModal
-        @continue="addTemplate"
-        :itemsforTemplate="itemsforTemplate"
-        ref="addTemplateModal"
+      <add-measurement-profile-modal
+        ref="addMeasurementProfileModal"
+        :manufacturers="manufacturers"
+        :forms="forms"
+        @created="fetchMeasurementProfiles"
       />
-      <edit-template-name
-        activator="#manage-Template-Name"
-        @updateData="updateData"
-        ref="editTemplateNameModal"
-      ></edit-template-name>
-      <dialog-edit-design
-        :fields="fields"
-        :templateDetail="templateDetail"
-        :templateMode="templateMode"
-        @close="close"
-        ref="editManageTemplates"
+      <edit-profile-name-modal
+        @updateData="fetchMeasurementProfiles"
+        ref="editProfileNameModal"
       />
       <dialog-delete-item
-        :item="'template'"
+        :item="'profile'"
         :isLoading="loadingRemove"
-        @remove="removeTemplate()"
+        @remove="removeMeasurementProfile()"
         ref="removeModal"
       />
     </v-card>
-    <v-overlay :value="loadingModal">
-      <v-progress-circular
-        indeterminate
-        color="white"
-        size="50"
-        width="3"
-      ></v-progress-circular>
-    </v-overlay>
   </div>
 </template>
 
 <script>
-import AddTemplateModal from "@/components/store/admin-settings/design-templates/AddTemplateModal.vue";
-import EditTemplateName from "@/components/store/admin-settings/design-templates/EditTemplateNameModal.vue";
+import EditProfileNameModal from "@/components/store/admin-settings/fit-profiles/EditProfileNameModal.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import DialogEditDesign from "@/components/store/edit-form/DialogEditDesign.vue";
 import { mapGetters, mapActions } from "vuex";
 import mixin from "@/utils/mixin";
 import AddMeasurementProfileModal from "@/components/store/admin-settings/fit-profiles/AddMeasurementProfileModal.vue";
@@ -170,9 +146,7 @@ export default {
   name: "manageFitProfiles",
   mixins: [mixin],
   components: {
-    AddTemplateModal,
-    EditTemplateName,
-    DialogEditDesign,
+    EditProfileNameModal,
     DialogDeleteItem,
     AddMeasurementProfileModal,
   },
@@ -193,17 +167,12 @@ export default {
           sortable: false,
         },
       ],
-      loadingModal: false,
       forms: [],
-      items: [],
+      manufacturers: [],
+      measurementProfiles: [],
       search: "",
-      fields: null,
-      templateDetail: {},
-      templateMode: false,
-      btnloader: false,
-      deletingTemplate: {},
       loadingRemove: false,
-      manufacturers: null,
+      deletingProfile: null,
     };
   },
   created() {
@@ -216,18 +185,6 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isOpenModalInSettings"]),
-    itemsforTemplate() {
-      this.forms.forEach((el) => {
-        el.garmentName = el.garmentType.name;
-      });
-      return this.forms.filter((form) => form.manufacturer.active);
-    },
-    dataforTable() {
-      this.items.forEach((el) => {
-        el.garmentName = el.garmentType.name;
-      });
-      return this.items;
-    },
   },
   methods: {
     ...mapActions(["setOpenModalInSettings"]),
@@ -321,46 +278,12 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    addTemplate(val) {
-      let newTemplate;
-      val.response.forEach((el) => {
-        if (el.manufacturer.displayName && el.manufacturer.displayName.length) {
-          el.manufacturer.displayName.forEach((ele) => {
-            if (ele.storeId === this.storeId) {
-              el.manufacturer["showName"] = ele.displayName;
-            }
-          });
-        } else {
-          el.manufacturer["showName"] = el.manufacturer.name;
-        }
-        if (!el.manufacturer.showName) {
-          el.manufacturer["showName"] = el.manufacturer.name;
-        }
-        const showObj = el.manufacturer.shows.find(
-          (show) => show.storeId == this.storeId
-        );
-        if (showObj) {
-          el.manufacturer["active"] = showObj.isShow;
-        } else {
-          el.manufacturer["active"] = true;
-        }
-        if (el.name === val.templateName) {
-          newTemplate = JSON.parse(JSON.stringify(el));
-        }
-      });
-      this.items = val.response.filter((el) => el.manufacturer.active);
-      this.EditTemplate(newTemplate);
-    },
-    updateData() {
-      this.items = [];
-      this.fetchTemplates();
-    },
-    async removeTemplate() {
+    async removeMeasurementProfile() {
       const vm = this;
       vm.loadingRemove = true;
       try {
         const resp = await vm.$http.delete(
-          `/template/delete/${vm.deletingTemplate.id}`
+          `/measurement-profile/${vm.deletingProfile.id}`
         );
         const obj = {
           message: `${resp.data}`,
@@ -376,20 +299,19 @@ export default {
       }
       vm.loadingRemove = false;
       vm.$refs.removeModal.cancel();
-      await vm.fetchTemplates();
+      await vm.fetchMeasurementProfiles();
     },
-    deleteTemplate(param) {
-      this.deletingTemplate = {};
-      this.deletingTemplate = param;
+    deleteMeasurementProfile(param) {
+      this.deletingProfile = param;
       this.$refs.removeModal.open();
     },
     renameTemplate(param) {
-      this.$refs.editTemplateNameModal.open(param);
+      this.$refs.editProfileNameModal.open(param);
     },
     async fetchMeasurementProfiles() {
       const vm = this;
       try {
-        const resp = await this.$http.get(
+        const resp = await vm.$http.get(
           `/measurement-profile/store/${vm.storeId}`
         );
         resp.data.forEach((el) => {
@@ -417,8 +339,11 @@ export default {
           } else {
             el.manufacturer["active"] = true;
           }
+          el.garmentName = el.garmentType.name;
         });
-        vm.items = resp.data.filter((el) => el.manufacturer.active);
+        vm.measurementProfiles = resp.data.filter(
+          (el) => el.manufacturer.active
+        );
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -451,7 +376,7 @@ export default {
           }
 
           const showObj = el.manufacturer.shows.find(
-            (show) => show.storeId == vm.storeId
+            (show) => show.storeId === vm.storeId
           );
           if (showObj) {
             el.manufacturer["active"] = showObj.isShow;
@@ -460,28 +385,6 @@ export default {
           }
         });
         vm.forms = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    close() {
-      this.templateMode = false;
-    },
-    async copyTemplate(item) {
-      const vm = this;
-
-      try {
-        await vm.$http.post(`/template/copy/${item.id}`);
-        const obj = {
-          message: "Template copied",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.fetchTemplates();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

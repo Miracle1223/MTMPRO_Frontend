@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="700"
-    @keydown.enter="selectFabricSource(true)"
+    @keydown.enter="createMeasurementProfile(true)"
   >
     <v-card>
       <v-card-title>Add Profile Name</v-card-title>
@@ -13,31 +13,34 @@
           <v-row class="px-3">
             <v-autocomplete
               class="mr-5"
-              :items="fabricSources"
+              :items="manufacturers"
               item-text="name"
               item-value="id"
               label="Select Manufacturer"
-              v-model="fabricSourceId"
+              v-model="manufacturerId"
               outlined
               @keydown.enter.prevent="handleEnter"
-              ref="fabricSourceInput"
+              :rules="[rules.required]"
+              ref="selectInput1"
             />
             <v-autocomplete
-              :items="fabricSources"
+              :items="garmentTypes"
               item-text="name"
               item-value="id"
               label="Select Garment"
-              v-model="fabricSourceId"
+              v-model="garmentTypeId"
               outlined
               @keydown.enter.prevent="handleEnter"
-              ref="fabricSourceInput"
+              :rules="[rules.required]"
+              ref="selectInput2"
             />
           </v-row>
           <v-row class="px-3">
             <v-text-field
+              v-model="profileName"
+              :rules="[rules.required]"
               outlined
               label="Profile Name"
-              hide-details
               class="mb-3"
             />
           </v-row>
@@ -48,8 +51,8 @@
         <v-btn
           color="primary"
           depressed
-          @click="selectFabricSource()"
-          :loading="savingFabricSource"
+          @click="createMeasurementProfile()"
+          :loading="savingProfileName"
         >
           Save
         </v-btn>
@@ -69,11 +72,16 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import { formInputRules } from "@/utils/utils";
 
 export default {
   props: {
     activator: String,
-    selectedStores: {
+    manufacturers: {
+      type: Array,
+      default: () => [],
+    },
+    forms: {
       type: Array,
       default: () => [],
     },
@@ -81,83 +89,69 @@ export default {
   data() {
     return {
       dialog: false,
-      fabricSources: null,
-      savingFabricSource: false,
+      profileName: "",
+      manufacturerId: null,
+      garmentTypeId: null,
+      savingProfileName: false,
       valid: false,
-      fabricSourceId: 0,
-      unit: 0,
+      rules: formInputRules,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
+    garmentTypes() {
+      if (!this.manufacturerId) {
+        return [];
+      }
+      return this.forms
+        .filter((el) => el.manufacturer.id === this.manufacturerId)
+        .map((el) => el.garmentType);
+    },
   },
   methods: {
     open() {
       this.dialog = true;
-
-      this.fetchFabricSources();
-    },
-    async fetchFabricSources() {
-      try {
-        const resp = await this.$http.get(
-          `/fabric-sources/store/${this.storeId}`
-        );
-        resp.data.sort((fs1, fs2) => {
-          if (fs1.name < fs2.name) {
-            return -1;
-          } else if (fs1.name > fs2.name) {
-            return 1;
-          }
-          return 0;
-        });
-        this.fabricSources = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
     },
     resetForm() {
-      this.savingFabricSource = false;
-      this.fabricSources = [];
-      this.fabricSourceId = 0;
-      this.unit = 0;
+      this.savingProfileName = false;
+      this.manufacturerId = null;
+      this.garmentTypeId = null;
+      this.profileName = "";
+      this.$refs.form.reset();
     },
-    async selectFabricSource(enterKey = false) {
+    async createMeasurementProfile(enterKey = false) {
       if (
         enterKey &&
-        this.$refs.fabricSourceInput.$el.contains(window.document.activeElement)
+        (this.$refs.selectInput1.$el.contains(window.document.activeElement) ||
+          this.$refs.selectInput2.$el.contains(window.document.activeElement))
       ) {
         return;
       }
       const vm = this;
-      if (vm.$refs.form.validate() && this.fabricSourceId) {
+      if (
+        vm.$refs.form.validate() &&
+        vm.manufacturerId &&
+        vm.garmentTypeId &&
+        vm.profileName
+      ) {
         const payload = {
-          storeId: this.storeId,
-          fabricSourceId: this.fabricSourceId,
-          unit: this.unit,
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId,
+          garmentTypeId: vm.garmentTypeId,
+          name: vm.profileName,
         };
         try {
-          this.savingFabricSource = true;
-          const resp = await vm.$http.post(`/fabric-sources/select`, payload);
-          if (resp.data == "failed") {
-            const obj = {
-              message: "Cannot select supplier",
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
-            return;
-          }
+          vm.savingProfileName = true;
+          await vm.$http.post(`/measurement-profile`, payload);
+
           const obj = {
-            message: "Fabric supplier added",
+            message: "Profile added",
             color: "success",
           };
           vm.$root.openSnackbar(obj);
-          vm.resetForm();
-          this.$emit("selected");
+          this.$emit("created");
           vm.dialog = false;
+          vm.resetForm();
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -166,7 +160,7 @@ export default {
           vm.$root.openSnackbar(obj);
         }
 
-        vm.savingFabricSource = false;
+        vm.savingProfileName = false;
       }
     },
     handleEnter() {},
