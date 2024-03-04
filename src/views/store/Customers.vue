@@ -76,7 +76,7 @@
             <div class="text-center">
               <v-avatar
                 size="34"
-                style="filter: saturate(0.75)"
+                style="filter: brightness(1.04) saturate(0.8)"
                 v-if="item.profilePicUrl"
                 class="optimize-img"
               >

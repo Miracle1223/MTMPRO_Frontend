@@ -46,7 +46,7 @@
                 <div class="pt-6 px-6 text-center">
                   <v-avatar
                     size="76"
-                    style="filter: saturate(0.7)"
+                    style="filter: brightness(1.04) saturate(0.8)"
                     v-if="customer.profilePicUrl"
                   >
                     <img :src="UpdateAvatarURL(customer.profilePicUrl)" />

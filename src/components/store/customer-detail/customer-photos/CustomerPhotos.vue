@@ -7,7 +7,9 @@
           width="50px"
           :outlined="!measurementImages[i - 1]"
           class="mr-3 img-card-empty d-flex align-center justify-center"
-          :class="!measurementImages[i - 1] ? 'hover-card-outline' : ''"
+          :class="
+            !measurementImages[i - 1] ? 'hover-card-outline' : 'image-displayed'
+          "
           @click="handleClickUpload(i - 1)"
           :img="measurementImages[i - 1]"
         >
@@ -21,29 +23,28 @@
     <div class="mt-1">
       <v-menu right transition="slide-y-transition" max-width="300px">
         <template v-slot:activator="{ on, attrs }">
-          <v-btn v-if="!option" plain x-small v-bind="attrs" v-on="on">
-            <v-icon left color="grey darken-1" size="19"> mdi-import </v-icon>
-            Select Input
-          </v-btn>
-          <v-btn
-            v-else-if="option === 'file'"
-            plain
-            x-small
-            v-bind="attrs"
-            v-on="on"
-          >
-            <v-icon left color="grey darken-1" size="19"> mdi-file </v-icon>
-            Select File
-          </v-btn>
-          <v-btn
-            v-else-if="option === 'camera'"
-            plain
-            x-small
-            v-bind="attrs"
-            v-on="on"
-          >
-            <v-icon left color="grey darken-1" size="19"> mdi-camera </v-icon>
-            Camera
+          <v-btn plain x-small v-bind="attrs" v-on="on">
+            <v-icon
+              left
+              color="grey darken-1"
+              :size="option === 'camera' ? 17 : option === 'file' ? 17 : 19"
+              :style="option ? 'margin-top:3px' : ''"
+            >
+              {{
+                option === "camera"
+                  ? "mdi-camera-outline"
+                  : option === "file"
+                  ? "mdi-folder-outline"
+                  : "mdi-import"
+              }}
+            </v-icon>
+            {{
+              option === "camera"
+                ? "Camera"
+                : option === "file"
+                ? "Select File"
+                : "Select Input"
+            }}
           </v-btn>
         </template>
         <v-card flat>
@@ -127,7 +128,7 @@ export default {
     return {
       inputType: [
         { name: "Select File", icon: "mdi-folder" },
-        { name: "Camera", icon: "mdi-camera" },
+        { name: "Camera", icon: "mdi-camera-outline" },
       ],
       image: "",
       option: null,
@@ -204,7 +205,7 @@ export default {
         });
         vm.showError = false;
         const obj = {
-          message: "Setting updated",
+          message: "Input preference saved",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -384,6 +385,21 @@ export default {
 .img-card,
 .img-card-empty {
   border-radius: $border-radius-root;
+}
+.image-displayed {
+  filter: brightness(1.04) saturate(0.8);
+  &:hover {
+    &::after {
+      position: absolute;
+      content: "";
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      background: white;
+      opacity: 0.08;
+    }
+  }
 }
 .img-card {
   background-size: 100% 100% !important;

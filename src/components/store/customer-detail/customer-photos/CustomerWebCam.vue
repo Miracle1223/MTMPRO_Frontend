@@ -1,6 +1,11 @@
 <template>
-  <div id="app" class="web-camera-container mb-3">
-    <div
+  <div
+    v-if="isCameraOpen"
+    v-show="!isLoading"
+    class="d-flex align-center justify-center photo-container"
+  >
+    <!-- id="app"  -->
+    <!-- <div
       v-if="isCameraOpen && isLoading"
       class="camera-loading d-flex align-center"
     >
@@ -10,33 +15,25 @@
         class="circular-load"
         width="2"
       ></v-progress-circular>
-    </div>
-    <div
-      v-if="isCameraOpen"
-      v-show="!isLoading"
-      class="camera-box"
-      :class="{ flash: isShotPhoto }"
-    >
-      <div class="camera-shutter" :class="{ flash: isShotPhoto }"></div>
-
-      <video
-        v-show="!isPhotoTaken"
-        ref="camera"
-        class="video-canvas"
-        :width="containerWidth"
-        :height="337.5"
-        :src="source"
-        :playsinline="playsinline"
-        autoplay
-      ></video>
-
-      <canvas
-        v-show="isPhotoTaken"
-        id="photoTaken"
-        ref="canvas"
-        class="video-canvas"
-      ></canvas>
-    </div>
+    </div> -->
+    <!-- White flash effect on capture -->
+    <div class="camera-shutter" :class="{ flash: isShotPhoto }"></div>
+    <!-- Live Camera Viw -->
+    <video
+      v-show="!isPhotoTaken"
+      ref="camera"
+      class="live-camera"
+      :src="source"
+      :playsinline="playsinline"
+      autoplay
+    ></video>
+    <!-- Preview Taken Photo -->
+    <canvas
+      v-show="isPhotoTaken"
+      id="photoTaken"
+      ref="canvas"
+      class="captured-photo"
+    ></canvas>
   </div>
 </template>
 
@@ -83,17 +80,7 @@ export default {
       this.changeCamera(id);
     },
   },
-  computed: {
-    containerWidth() {
-      if (this.$vssWidth <= 375) {
-        return 330;
-      } else if (this.$vssWidth <= 425) {
-        return 380;
-      } else {
-        return 450;
-      }
-    },
-  },
+
   methods: {
     toggleCamera() {
       if (this.isCameraOpen) {
@@ -355,54 +342,49 @@ export default {
 .circular-load {
   margin: 0 auto;
 }
-.web-camera-container {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.photo-container {
   width: 100%;
+  height: 100vh;
+  background-color: black;
+  video.live-camera {
+    width: 100%;
+    height: auto;
+    max-height: 100vh;
+    // max-height: calc(100vh - 286px);
+  }
+  canvas.captured-photo {
+    width: 100%;
+    max-width: calc((100vh * 4) / 3);
+    height: auto;
+    image-rendering: -webkit-optimize-contrast;
+  }
+}
+
+.camera-shutter {
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  &.flash {
+    opacity: 1;
+  }
+}
+
+.camera-loading {
   min-height: 250px;
   height: calc(100vh - 350px);
-  background: #2f2f2f;
-  border-radius: 5px;
-  -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-  -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-  box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+  position: relative;
 
-  .video-canvas {
+  ul {
+    height: 100%;
+    position: absolute;
     width: 100%;
-    height: calc(100vh - 350px);
-    min-height: 250px;
-    margin-bottom: -6px;
-  }
-
-  .camera-box {
-    .camera-shutter {
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      background-color: #fff;
-      position: absolute;
-      left: 0;
-      top: 0;
-
-      &.flash {
-        opacity: 1;
-      }
-    }
-  }
-
-  .camera-loading {
-    min-height: 250px;
-    height: calc(100vh - 350px);
-    position: relative;
-
-    ul {
-      height: 100%;
-      position: absolute;
-      width: 100%;
-      z-index: 999999;
-      margin: 0;
-    }
+    z-index: 999999;
+    margin: 0;
   }
 }
 </style>

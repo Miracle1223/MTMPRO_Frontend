@@ -1,135 +1,109 @@
 <template>
-  <v-dialog v-model="isOpen" fullscreen persistent max-width="500">
-    <v-card>
-      <v-card-title v-if="isFront">
-        Please take a front facing photograph
-      </v-card-title>
-      <v-card-title v-else>Take a photograph</v-card-title>
-      <v-card-text class="pt-0 pb-5">
-        <!-- IMAGE CONTAINERS -->
-        <div>
-          <!-- empty -->
-          <div
-            class="container--img-empty mb-3 d-none d-sm-flex"
-            v-if="!url && !showWebcam"
-          ></div>
-          <!-- with image -->
-          <div
-            class="container--img mb-3 text-center"
-            v-if="url && !showWebcam"
+  <v-dialog v-model="isOpen" fullscreen persistent>
+    <v-card flat tile color="black">
+      <div class="relative">
+        <!-- live image -->
+        <customer-web-cam
+          @download="webcamImage"
+          :device-id="deviceId"
+          @cameras="onCameras"
+          @camera-change="onCameraChange"
+          ref="webCamera"
+        />
+
+        <!-- first-photo-headshot-notice -->
+        <v-card flat class="first-photo-notice" v-if="isFront">
+          <v-card-text class="d-flex align-center px-4 pt-3"
+            ><div class="mr-5">
+              <v-icon size="22">mdi-account-circle</v-icon
+              ><v-icon
+                size="14"
+                style="position: absolute; margin-left: -4px; margin-top: -2px"
+                >mdi-creation</v-icon
+              >
+            </div>
+            <div class="black--text explainer">
+              This photo will automatically generate a profile headshot for the
+              customer if a face is detected
+            </div></v-card-text
           >
-            <img :src="url" class="uploaded-img" />
-          </div>
-          <!-- live image -->
-          <div v-if="showWebcam">
-            <customer-web-cam
-              @download="webcamImage"
-              :device-id="deviceId"
-              @cameras="onCameras"
-              @camera-change="onCameraChange"
-              ref="webCamera"
-            />
-          </div>
-        </div>
+        </v-card>
 
-        <!-- SELECT OPTIONS -->
-        <v-scroll-y-reverse-transition leave-absolute>
-          <v-row class="pt-1" v-if="!showWebcam">
-            <!-- alert if camera is not working -->
-            <v-col
-              v-if="!hasCameraWorking"
-              class="alert col-12 pt-5 pb-0 mb-n3 mt-n3"
-            >
-              <v-alert outlined type="error" dense>
-                This device does not have a camera enabled
-              </v-alert>
-            </v-col>
-          </v-row>
-        </v-scroll-y-reverse-transition>
-
-        <!-- SHOW IF CAMERA ON -->
-        <v-scroll-y-reverse-transition leave-absolute hide-on-leave>
-          <v-row v-if="showWebcam" class="pt-3">
-            <!-- select device input -->
-            <v-col class="col-12 pb-0">
-              <v-select
-                :items="devices"
-                item-text="label"
-                item-value="deviceId"
-                label="Select Camera"
-                v-model="camera"
-                outlined
-                dense
-              >
-              </v-select>
-            </v-col>
-
-            <!-- capture photo button -->
-            <v-col class="col-12 pt-0">
-              <v-btn
-                block
-                dark
-                elevation="0"
-                class="photo-btn"
-                @click="capturePhoto()"
-                large
-              >
-                <v-icon class="white--text" left size="20">
-                  mdi-camera-iris</v-icon
-                >Capture
-              </v-btn>
-            </v-col>
-            <!--Cancel Capture-->
-            <v-col class="col-12 pt-0">
-              <v-btn
-                elevation="0"
-                depressed
-                block
-                v-if="showWebcam"
-                @click="cancelwebcamCapture()"
-                large
-              >
-                Cancel
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-scroll-y-reverse-transition>
-        <!-- <div class="w-100 text-right">
-        </div> -->
-        <v-row v-if="!showWebcam" class="pt-3">
+        <v-fade-transition mode="out-in">
           <!-- capture photo button -->
-          <v-col class="col-12 pt-0">
-            <v-btn
-              block
-              dark
-              elevation="0"
-              class="photo-btn"
-              @click="handleCaptureAgain()"
-              large
-            >
-              <v-icon class="white--text" left size="20">mdi-camera-iris</v-icon
-              >Capture again
-            </v-btn>
-          </v-col>
-        </v-row>
-      </v-card-text>
-      <!-- <v-divider></v-divider> -->
-      <v-card-actions>
+          <v-btn
+            v-if="captureButton"
+            key="1"
+            dark
+            elevation="6"
+            class="capture-btn"
+            @click="capturePhoto()"
+            x-large
+            fab
+          >
+          </v-btn>
+          <!-- retake button -->
+          <v-btn
+            v-else
+            key="2"
+            class="retake-photo-btn"
+            plain
+            dark
+            @click="capturePhoto()"
+            large
+            v-ripple="false"
+          >
+            <v-icon size="22" left>mdi-refresh</v-icon>Retake Photo
+          </v-btn>
+        </v-fade-transition>
+      </div>
+
+      <!-- no webcam present notice -->
+      <div v-if="!showWebcam && !hasCameraWorking">
+        <v-alert outlined type="error" dense>
+          This device does not have a camera enabled
+        </v-alert>
+      </div>
+
+      <!-- card actions -->
+      <v-card-actions
+        class="py-2 action-button-area"
+        :class="$vuetify.breakpoint.SmAndUp ? '' : 'px-2'"
+      >
+        <v-select
+          :items="devices"
+          item-text="label"
+          item-value="deviceId"
+          label="Select Camera"
+          v-model="camera"
+          solo
+          flat
+          dense
+          hide-details
+          class="camera-select-field"
+        >
+        </v-select>
         <v-spacer></v-spacer>
         <!-- <v-btn depressed text @click="clearField()" v-if="url">
           <v-icon left size="18">mdi-trash-can-outline</v-icon>
           Delete</v-btn
         > -->
         <v-btn
-          color="primary"
-          @click="ok()"
+          color="primary lighten-1"
+          @click="save()"
           :loading="updating"
           :disabled="!url"
-          elevation="0"
+          dark
         >
           Save
         </v-btn>
-        <v-btn text @click="cancel()">Cancel</v-btn>
+        <v-btn
+          depressed
+          @click="cancel()"
+          color="white"
+          style="background-color: white !important"
+          >Cancel</v-btn
+        >
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -167,6 +141,7 @@ export default {
       deviceId: null,
       devices: [],
       index: -1,
+      captureButton: true,
     };
   },
   mounted() {
@@ -193,21 +168,22 @@ export default {
       this.isOpen = true;
       this.index = index;
       this.$nextTick(() => {
-        if (index === 0) {
-          this.$root.openPrompt({
-            message:
-              "This photo will automatically generate the client's profile photo if a face is detected",
-          });
-        }
         if (this.hasCameraWorking) {
           this.showWebcam = true;
           this.$nextTick(() => {
-            this.takePhotoToggle();
+            this.takePhotoToggle(); //turns camera on
           });
         }
       });
     },
     cancel() {
+      // close camera
+      this.takePhotoToggle();
+      setTimeout(() => {
+        this.showWebcam = false;
+        this.captureButton = true;
+      }, 100);
+      // close modal
       this.isOpen = false;
     },
     checkCamera() {
@@ -264,13 +240,14 @@ export default {
       setTimeout(() => {
         this.$refs.webCamera.downloadImage();
       }, 100);
+      this.captureButton = !this.captureButton;
     },
-    handleCaptureAgain() {
-      this.showWebcam = true;
-      this.$nextTick(() => {
-        this.takePhotoToggle();
-      });
-    },
+    // handleCaptureAgain() {
+    //   this.showWebcam = true;
+    //   this.$nextTick(() => {
+    //     this.takePhotoToggle();
+    //   });
+    // },
     webcamImage(val) {
       const files = val;
       const webcam = true;
@@ -299,64 +276,76 @@ export default {
         this.showWebcam = false;
       }
     },
-    cancelwebcamCapture() {
-      this.takePhotoToggle();
-      setTimeout(() => {
-        this.showWebcam = false;
-      }, 100);
-      this.cancel();
-    },
-    ok() {
+    save() {
       this.$emit("update", this.imageFile, this.index);
+      setTimeout(() => {
+        this.captureButton = true;
+      }, 1000);
     },
   },
 };
 </script>
 
 <style lang="scss" scoped>
-.container--img-empty,
-.uploaded-img {
-  width: 100%;
-  min-height: 250px;
-  height: calc(100vh - 350px);
-  background: #2f2f2f;
-  border-radius: 5px;
-  -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-  -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-  box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+.action-button-area {
+  position: absolute;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(12px);
 }
-.uploaded-img {
-  object-fit: contain;
+.camera-select-field::v-deep {
+  max-width: 260px;
+  width: calc(50vw - 120px);
 }
-.container--img {
-  width: 100%;
-  min-height: 250px;
-  height: calc(100vh - 350px);
+.first-photo-notice {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.7);
+  bottom: 200px;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  width: 90%;
+  max-width: 380px;
 }
-.photo-btn {
-  -webkit-animation: color_change 1s infinite alternate;
-  -moz-animation: color_change 1s infinite alternate;
-  -ms-animation: color_change 1s infinite alternate;
-  -o-animation: color_change 1s infinite alternate;
-  animation: color_change 1s infinite alternate;
+.capture-btn {
+  position: absolute;
+  background-color: white !important;
+  bottom: 100px;
+  outline: white 5px solid;
+  outline-offset: 2px;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  width: 60px;
+  height: 60px;
 }
-@-webkit-keyframes color_change {
-  from {
-    background-color: #4aaa7c;
+.retake-photo-btn::v-deep {
+  position: absolute;
+  bottom: 110px;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 2;
+  width: 160px;
+  > .v-btn__content {
+    opacity: 1 !important;
   }
-  to {
-    background-color: #3c8662;
-  }
 }
-.mobile-cam {
-  display: none;
+
+.webcam-container {
+  height: 100%; /* Adjust based on the parent div's height */
+  /* Width calculated to maintain 4:3 aspect ratio */
+  width: calc((100% * 3) / 4);
 }
 @media (hover: none) and (pointer: coarse) {
   .alert {
     display: none;
-  }
-  .mobile-cam {
-    display: block;
   }
 }
 </style>
