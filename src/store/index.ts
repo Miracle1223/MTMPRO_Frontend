@@ -444,6 +444,8 @@ export default new Vuex.Store({
     isMeasurementBoundary: (state) =>
       state.store && state.store.isMeasurementBoundary,
     hasAllStatuses: (state) => state.store && state.store.hasAllStatuses,
+    isMeasurementProfileEnabled: (state) =>
+      state.store && state.store.isMeasurementProfileEnabled,
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
   },

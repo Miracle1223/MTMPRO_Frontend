@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card flat>
+    <v-card flat :disabled="!isMeasurementProfileEnabled">
       <v-card-title class="headline pb-2">Fit Profiles</v-card-title>
       <v-card-text>
         Activate fit profiles for your specific manufacturers, and create preset
@@ -23,8 +23,17 @@
           >
             <template v-slot:[`item.action`]="{ item }">
               <v-switch
+                v-if="isMeasurementProfileEnabled"
                 v-model="item.isUseFitProfiles"
                 @click="toggleUseFitProfiles(item)"
+                dense
+                inset
+                hide-details
+                class="pt-0 pl-5 profile-switch"
+              ></v-switch>
+              <v-switch
+                v-else
+                :value="false"
                 dense
                 inset
                 hide-details
@@ -184,7 +193,11 @@ export default {
     await this.getManufacturerPrefixes();
   },
   computed: {
-    ...mapGetters(["storeId", "isOpenModalInSettings"]),
+    ...mapGetters([
+      "storeId",
+      "isOpenModalInSettings",
+      "isMeasurementProfileEnabled",
+    ]),
   },
   methods: {
     ...mapActions(["setOpenModalInSettings"]),
