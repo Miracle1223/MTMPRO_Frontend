@@ -1,12 +1,6 @@
 <template>
   <div>
-    <v-menu
-      right
-      offset-y
-      transition="slide-y-transition"
-      max-width="300px"
-      :close-on-content-click="false"
-    >
+    <v-menu right offset-y transition="slide-y-transition" max-width="300px">
       <template v-slot:activator="{ on, attrs }">
         <v-btn depressed small class="profile-button" v-bind="attrs" v-on="on">
           <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
@@ -41,7 +35,11 @@
               <v-list-item-title>Add New Profile</v-list-item-title>
             </v-list-item-content>
           </v-list-item>
-          <v-list-item selectable class="px-2">
+          <v-list-item
+            selectable
+            class="px-2"
+            @click="handleClickRenameDefaultProfile"
+          >
             <!-- <v-list-item-icon>
                                 <v-icon>mdi-form-textbox</v-icon>
                               </v-list-item-icon> -->
@@ -52,16 +50,38 @@
         </v-list>
       </v-card>
     </v-menu>
+    <rename-profile-name-modal
+      :manufacturerId="manufacturerId"
+      :garmentTypeId="garmentTypeId"
+      ref="renameModal"
+    />
   </div>
 </template>
 
 <script lang="ts">
+import RenameProfileNameModal from "@/components/store/order/measurement-profiles/RenameProfileNameModal.vue";
+
 export default {
+  components: { RenameProfileNameModal },
+  props: {
+    manufacturerId: {
+      type: Number,
+      default: 0,
+    },
+    garmentTypeId: {
+      type: Number,
+      default: 0,
+    },
+  },
   data() {
     return {};
   },
 
-  methods: {},
+  methods: {
+    handleClickRenameDefaultProfile() {
+      this.$refs.renameModal.open({ name: "" });
+    },
+  },
 };
 </script>
 <style scoped lang="scss">

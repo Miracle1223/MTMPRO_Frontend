@@ -587,7 +587,12 @@
                       </div>
                     </div>
                     <!-- Fit Profile -->
-                    <div class="mt-3"><measurement-profile-chip /></div>
+                    <div v-if="cf.manufacturer && cf.garmentType" class="mt-3">
+                      <measurement-profile-chip
+                        :manufacturerId="cf.manufacturer.id"
+                        :garmentTypeId="cf.garmentType.id"
+                      />
+                    </div>
                   </div>
 
                   <!-- LIST ITEM -->
