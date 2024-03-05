@@ -43,10 +43,10 @@
                   <v-icon size="16" color="grey lighten-1">mdi-pencil</v-icon>
                 </v-btn>
                 <!-- Avatar -->
-                <div class="pt-6 px-6 text-center">
+                <div class="pt-8 px-6 text-center">
                   <v-avatar
-                    size="76"
-                    style="filter: brightness(1.04) saturate(0.8)"
+                    size="90"
+                    class="customer-avatar"
                     v-if="customer.profilePicUrl"
                   >
                     <img :src="UpdateAvatarURL(customer.profilePicUrl)" />
@@ -1159,6 +1159,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.customer-avatar {
+  filter: brightness(1.04) saturate(0.8);
+  outline: 1px solid rgba(0, 0, 0, 0.06);
+  outline-offset: 8px;
+}
 .formatted-notes::v-deep p {
   margin-top: 2px !important;
   margin-bottom: 2px !important;
