@@ -607,9 +607,9 @@
                             >mdi-information-outline</v-icon
                           >
                           <div>
-                            A custom fit profile is applied. Please note that
-                            changes to the posture section below will apply to
-                            all fit profiles for
+                            A custom fit profile is applied. Changes to the
+                            posture section below still apply to all fit
+                            profiles for
                             {{ customerName }}.
                           </div>
                         </v-card-text>
