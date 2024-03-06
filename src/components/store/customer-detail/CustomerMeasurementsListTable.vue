@@ -179,6 +179,7 @@ export default {
               id: element.garmentType.id,
               name: element.garmentType.name,
               manufacturer: element.manufacturer,
+              garmentType: element.garmentType,
               form: element.garmentType.childFields,
             });
           }
@@ -429,7 +430,6 @@ export default {
           } else {
             vm.loadingEMModalForAdd = false;
           }
-          console.log(vm.childFields);
           if (!bLinked) {
             vm.$refs.addMeasurementsModal.open(true, manuIds[0]);
           }

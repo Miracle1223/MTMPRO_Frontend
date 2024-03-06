@@ -329,6 +329,7 @@ export default {
                 form: item.form,
                 showName: item.manufacturer.showName,
                 manufacturer: item.manufacturer,
+                garmentType: item.garmentType,
                 name: item.name,
                 sortOrder: data.sortOrder,
               });
@@ -414,6 +415,7 @@ export default {
         form: item.form,
         showName: item.manufacturer.showName,
         manufacturer: item.manufacturer,
+        garmentType: item.garmentType,
         name: item.name,
         sortOrder: this.selectedItems.length + 1,
       };

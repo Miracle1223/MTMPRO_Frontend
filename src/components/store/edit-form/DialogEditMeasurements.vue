@@ -1295,6 +1295,7 @@ export default {
       timer: 0,
       oneField: false,
       twoFields: false,
+      defaultNames: [],
     };
   },
   watch: {
@@ -1976,6 +1977,7 @@ export default {
       if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
         this.fetchTryonFields();
       }
+      await this.getDefaultProfileNamesByFilter();
     },
     close() {
       this.isOpen = false;
@@ -2709,6 +2711,35 @@ export default {
     },
     handleLinkApplied(data) {
       this.$emit("linked-applied", data);
+    },
+    async getDefaultProfileNamesByFilter() {
+      const vm = this;
+      try {
+        const filter = [];
+        vm.garment.forEach((el) => {
+          if (el.garmentType && el.manufacturer) {
+            filter.push({
+              garmentTypeId: el.garmentType.id,
+              manufacturerId: el.manufacturer.id,
+            });
+          }
+        });
+        const resp = await this.$http.post(
+          `/measurement-profile/default/${vm.ongoingCustomer.id}`,
+          filter
+        );
+        vm.defaultNames = resp.data;
+        console.log(vm.defaultNames);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    getDefaultName(manufacturer, garmentType) {
+      // const defaultName = this.defaultNames.find((el) => el.manufacturer.id === );
     },
   },
   filters,

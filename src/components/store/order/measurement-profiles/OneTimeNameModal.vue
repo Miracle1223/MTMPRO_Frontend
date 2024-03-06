@@ -2,13 +2,15 @@
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="350">
     <v-card>
       <v-card-text>
-        <v-text-field
-          autofocus
-          clearable
-          v-model="profileName"
-          label="Profile Name"
-          :rules="[rules.required]"
-        ></v-text-field>
+        <v-form autoComplete="nope" ref="form">
+          <v-text-field
+            autofocus
+            clearable
+            v-model="profileName"
+            label="Profile Name"
+            :rules="[rules.required]"
+          ></v-text-field>
+        </v-form>
       </v-card-text>
       <modal-buttons
         @cancel="close()"
@@ -46,6 +48,9 @@ export default {
       this.editingData = param;
       this.isOpen = true;
       this.updating = false;
+      if (this.$refs.form) {
+        this.$refs.form.reset();
+      }
     },
     close() {
       this.isOpen = false;
