@@ -589,6 +589,10 @@
                     <!-- Fit Profile -->
                     <div v-if="cf.manufacturer && cf.garmentType" class="mt-3">
                       <measurement-profile-chip
+                        @update="getDefaultProfileNamesByFilter"
+                        :defaultName="
+                          getDefaultName(cf.manufacturer, cf.garmentType)
+                        "
                         :manufacturerId="cf.manufacturer.id"
                         :garmentTypeId="cf.garmentType.id"
                       />
@@ -2729,7 +2733,6 @@ export default {
           filter
         );
         vm.defaultNames = resp.data;
-        console.log(vm.defaultNames);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2739,7 +2742,12 @@ export default {
       }
     },
     getDefaultName(manufacturer, garmentType) {
-      // const defaultName = this.defaultNames.find((el) => el.manufacturer.id === );
+      const defaultName = this.defaultNames.find(
+        (el) =>
+          el.manufacturer.id === manufacturer.id &&
+          el.parentGarmentType.id === garmentType.id
+      );
+      return defaultName ? `${defaultName.name} (Default)` : "";
     },
   },
   filters,

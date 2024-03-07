@@ -2,11 +2,29 @@
   <div>
     <v-menu right offset-y transition="slide-y-transition" max-width="300px">
       <template v-slot:activator="{ on, attrs }">
-        <v-btn depressed small class="profile-button" v-bind="attrs" v-on="on">
+        <v-btn
+          v-if="defaultName === ''"
+          depressed
+          small
+          class="profile-button"
+          v-bind="attrs"
+          v-on="on"
+        >
           <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
-          Default Profile</v-btn
-        ></template
-      >
+          Default Profile
+        </v-btn>
+        <v-btn
+          v-else
+          depressed
+          small
+          class="profile-button"
+          v-bind="attrs"
+          v-on="on"
+        >
+          <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
+          {{ defaultName }}
+        </v-btn>
+      </template>
       <v-card flat>
         <v-list dense class="padded">
           <v-list-item selectable class="px-2">
@@ -14,13 +32,9 @@
               <v-icon>mdi-check</v-icon>
             </v-list-item-icon>
             <v-list-item-content>
-              <v-list-item-title>Default Profile</v-list-item-title>
-            </v-list-item-content>
-          </v-list-item>
-          <v-list-item selectable class="px-2">
-            <v-list-item-icon> </v-list-item-icon>
-            <v-list-item-content>
-              <v-list-item-title>Default Profile</v-list-item-title>
+              <v-list-item-title>{{
+                defaultName || "Default Profile"
+              }}</v-list-item-title>
             </v-list-item-content>
           </v-list-item>
         </v-list>
@@ -50,7 +64,8 @@
         </v-list>
       </v-card>
     </v-menu>
-    <rename-profile-name-modal
+    <select-profile-name
+      @update="$emit('update')"
       :manufacturerId="manufacturerId"
       :garmentTypeId="garmentTypeId"
       ref="renameModal"
@@ -59,11 +74,15 @@
 </template>
 
 <script lang="ts">
-import RenameProfileNameModal from "@/components/store/order/measurement-profiles/RenameProfileNameModal.vue";
+import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
 
 export default {
-  components: { RenameProfileNameModal },
+  components: { SelectProfileName },
   props: {
+    defaultName: {
+      type: String,
+      default: "",
+    },
     manufacturerId: {
       type: Number,
       default: 0,

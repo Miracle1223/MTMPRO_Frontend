@@ -16,20 +16,33 @@
           <router-link to="/settings?tab=fitProfiles" class="hover-link"
             >Customize this list</router-link
           >
-          <v-btn class="mt-4" depressed @click="handleShowOneTimeModal">
+          <v-btn class="mt-4" depressed @click="handleShowCustomNameField">
             Use a one-time custom name
           </v-btn>
+          <v-form
+            v-if="showTextField"
+            class="mt-3"
+            autoComplete="nope"
+            ref="form"
+          >
+            <v-text-field
+              autofocus
+              clearable
+              v-model="customName"
+              label="Custom Name"
+              :rules="[rules.required]"
+            ></v-text-field>
+          </v-form>
         </v-card>
       </v-card-text>
       <modal-buttons
         @cancel="close()"
         :saveText="'Save'"
         :loading="updating"
-        :disable-btn="profileNameIndex === undefined"
+        :disable-btn="profileNameIndex === undefined && !customName"
         @save="saveProfileName"
       />
     </v-card>
-    <one-time-name-modal ref="oneTimeNameModal" />
   </v-dialog>
 </template>
 
@@ -37,11 +50,9 @@
 import ModalButtons from "@/components/utility/ModalButtons.vue";
 import { formInputRules } from "@/utils/utils";
 import { mapGetters } from "vuex";
-import OneTimeNameModal from "@/components/store/order/measurement-profiles/OneTimeNameModal.vue";
 
 export default {
   components: {
-    OneTimeNameModal,
     ModalButtons,
   },
   props: {
@@ -62,6 +73,8 @@ export default {
       rules: formInputRules,
       updating: false,
       presets: [],
+      showTextField: false,
+      customName: "",
     };
   },
   computed: {
@@ -72,6 +85,8 @@ export default {
       this.profileNameIndex = undefined;
       this.isOpen = true;
       this.updating = false;
+      this.showTextField = false;
+      this.customName = "";
       this.getPresetNames();
     },
     close() {
@@ -81,7 +96,7 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(
-          `/measurement-profile/default/${vm.storeId}/${vm.manufacturerId}/${vm.garmentTypeId}`
+          `/measurement-profile/store/${vm.storeId}/${vm.manufacturerId}/${vm.garmentTypeId}`
         );
         vm.presets = resp.data;
       } catch (error) {
@@ -94,22 +109,25 @@ export default {
     },
     async saveProfileName() {
       const vm = this;
-      if (vm.profileNameIndex !== undefined) {
-        const profileName = vm.presets[vm.profileNameIndex].name;
+      if (vm.profileNameIndex !== undefined || vm.customName) {
+        const profileName =
+          vm.profileNameIndex === undefined
+            ? vm.customName
+            : vm.presets[vm.profileNameIndex].name;
         const payload = {
           name: profileName,
         };
         try {
           vm.updating = true;
           await vm.$http.put(
-            `/measurement-profile/update/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
+            `/measurement-profile/default/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
             payload
           );
           const obj = {
             message: "Default Name updated",
             color: "success",
           };
-          vm.$emit("updateData");
+          vm.$emit("update");
           vm.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
@@ -122,8 +140,12 @@ export default {
         vm.close();
       }
     },
-    handleShowOneTimeModal() {
-      this.$refs.oneTimeNameModal.open({});
+    handleShowCustomNameField() {
+      this.showTextField = true;
+      this.customName = "";
+      if (this.$refs.form) {
+        this.$refs.form.reset();
+      }
     },
   },
 };
