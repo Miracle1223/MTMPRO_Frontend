@@ -41,7 +41,11 @@
         <v-divider></v-divider>
 
         <v-list class="padded" dense>
-          <v-list-item selectable disabled class="px-2">
+          <v-list-item
+            selectable
+            class="px-2"
+            @click="handleClickRenameDefaultProfile"
+          >
             <!-- <v-list-item-icon>
                                 <v-icon>mdi-plus</v-icon>
                               </v-list-item-icon> -->
@@ -98,7 +102,7 @@ export default {
 
   methods: {
     handleClickRenameDefaultProfile() {
-      this.$refs.renameModal.open({ name: "" });
+      this.$refs.renameModal.open();
     },
   },
 };

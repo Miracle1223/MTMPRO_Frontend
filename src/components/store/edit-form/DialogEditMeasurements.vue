@@ -2749,6 +2749,303 @@ export default {
       );
       return defaultName ? `${defaultName.name} (Default)` : "";
     },
+    checkProfileCompleted(manufacturer, garmentType) {
+      const vm = this;
+      if (this.garment && this.garment.length) {
+        // this detaches objects.. with the way the rest of the component is written, this cant happen
+        // let measurementData = JSON.parse(JSON.stringify(vm.garment));
+        let measurementData = [];
+        this.garment.forEach((el) => {
+          const arr = [...el.form];
+          if (
+            !this.previewMode &&
+            !this.templateMode &&
+            this.ongoingCustomer &&
+            el.manufacturer &&
+            el.garmentType &&
+            el.garmentType.id &&
+            el.manufacturer.id
+          ) {
+            const tryonSizeField = this.tryonSizeFields.find((field) => {
+              return (
+                field.customerId == this.ongoingCustomer.id &&
+                field.garmentTypeId == el.garmentType.id &&
+                field.manufacturerId == el.manufacturer.id
+              );
+            });
+            if (tryonSizeField) {
+              arr.unshift({
+                adminSnapshot: true,
+                createdBy: "managedForm",
+                extra: "list,md,none,none",
+                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                globalField: null,
+                globalStatus: true,
+                header: "Custom form",
+                hint: "",
+                id: 0,
+                inputType: "TRY_ON_SIZE",
+                tryonSizeField: true,
+                isGlobal: true,
+                isTopField: false,
+                isVisible: true,
+                logic: "",
+                mfCode: null,
+                name: "Try-on Size",
+                options: [],
+                parentGarmentType: {},
+                parentManufacturer: {},
+                required: false,
+                selectStatus: true,
+                selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                sortOrder: 0,
+                store: null,
+                tid: -1,
+                toShow: true,
+                type: "MEASUREMENT",
+              });
+            }
+          }
+          measurementData.push({
+            ...el,
+            form: arr,
+          });
+        });
+        if (measurementData[0] && measurementData[0].name === "body profile") {
+          for (let i = 1; i < measurementData.length; i++) {
+            const data = measurementData[i];
+            const topFields = data.form.filter((el) => el.isTopField);
+
+            if (topFields.length === 1) {
+              topFields[0].topIndex = "one";
+            } else {
+              topFields.forEach((field, index) => {
+                field.topIndex = null;
+                if (index === 0) {
+                  field.topIndex = "start";
+                } else if (index === topFields.length - 1) {
+                  field.topIndex = "end";
+                } else {
+                  field.topIndex = "middle";
+                }
+              });
+            }
+            const nonTopFields = data.form.filter((el) => !el.isTopField);
+            if (this.isDisplayPostureField) {
+              data.form = [...topFields, ...nonTopFields];
+            } else {
+              data.form = [...nonTopFields];
+            }
+          }
+
+          const data = measurementData[0];
+          if (!vm.showHeight) {
+            data.form = data.form.filter((el) => el.name !== "Height");
+          }
+          if (!vm.showWeight) {
+            data.form = data.form.filter((el) => el.name !== "Weight");
+          }
+          if (!data.form.length) {
+            measurementData = measurementData.slice(1);
+          }
+        }
+        const lowerSearch = vm.searchFields
+          ? vm.searchFields.toLowerCase()
+          : null;
+        let tcounter = 0;
+
+        if (this.useTemplate) {
+          measurementData.forEach((el) => {
+            if (el.name != this.templateGarmentName) {
+              return;
+            }
+
+            el.form.forEach((field) => {
+              const curField = vm.templateData.find((data) => {
+                return data.field.id == field.id;
+                // return (
+                //   data.field.name == field.name &&
+                //   data.field.inputType == field.inputType
+                // );
+              });
+
+              if (!curField) {
+                return;
+              }
+
+              field.isReadonlyField = curField.isReadonlyField;
+              if (
+                !this.isClearAll &&
+                (!curField.value || curField.value === "#")
+              ) {
+                return;
+              }
+
+              if (field.inputType === "SINGLE_SELECT") {
+                field.selected = field.options.findIndex(
+                  (op) => op.value == curField.value
+                );
+                if (field.selected === -1) {
+                  field.selected = null;
+                }
+              } else if (field.inputType === "MULTI_SELECT") {
+                let values = (curField.value || "").split(",");
+                field.selected = values.map((v) => {
+                  return field.options.findIndex((op) => op.value == v);
+                });
+              } else if (field.inputType === "NUMERIC_ALLOWANCE") {
+                const arr = getAllowance(curField.value);
+                const org = getAllowance(field.selected);
+                if (arr[0] || this.isClearAll) {
+                  org[0] = arr[0];
+                }
+                if (arr[1] || this.isClearAll) {
+                  org[1] = arr[1];
+                }
+                field.selected = `${org[0]}#${org[1]}`;
+              } else {
+                field.selected = curField.value;
+              }
+            });
+          });
+
+          if (vm.useTemplate) {
+            this.saveData();
+            this.setComponent();
+          }
+          vm.useTemplate = false;
+        }
+
+        measurementData.forEach((el) => {
+          let sectionContainsRequiredFields = false;
+          if (vm.searchFields) {
+            el.form.forEach((field) => {
+              field.toShow = field.name.toLowerCase().includes(lowerSearch);
+              if (
+                vm.checkForm &&
+                (field.selected || field.selected === 0) &&
+                ((field.inputType !== "NUMERIC_ALLOWANCE" &&
+                  field.inputType !== "TRY_ON_ADJUSTMENT" &&
+                  field.inputType !== "ALTERATION_TYPE") ||
+                  field.selected !== "#")
+              ) {
+                field.toShow = false;
+              }
+              // if (field.toShow) {
+              //   sectionContainsRequiredFields = true;
+              //   field.tid = tcounter;
+              //   tcounter += 1;
+              // }
+              if (
+                field.inputType === "SECTION" ||
+                field.inputType === "TRY_ON_SIZE" ||
+                field.inputType === "FIXED_VALUE" ||
+                field.isReadonlyField
+              ) {
+                field.toShow = true;
+                field.tid = -1;
+              } else if (field.toShow) {
+                sectionContainsRequiredFields = true;
+                field.tid = tcounter;
+                tcounter += 1;
+              }
+            });
+          } else {
+            el.form.forEach((field) => {
+              if (vm.checkFormChanged || !vm.checkForm) {
+                field.toShow = true;
+              }
+              if (field.inputType === "MULTI_SELECT") {
+                if (vm.checkForm && field.selected.length > 0) {
+                  if (vm.checkFormChanged) {
+                    field.toShow = false;
+                  }
+                }
+              } else if (
+                vm.checkForm &&
+                (field.selected || field.selected === 0) &&
+                ((field.inputType !== "NUMERIC_ALLOWANCE" &&
+                  field.inputType !== "TRY_ON_ADJUSTMENT" &&
+                  field.inputType !== "ALTERATION_TYPE") ||
+                  field.selected !== "#")
+              ) {
+                if (vm.checkFormChanged) {
+                  field.toShow = false;
+                }
+              }
+              // if (field.toShow) {
+              //   sectionContainsRequiredFields = true;
+              //   field.tid = tcounter;
+              //   tcounter += 1;
+              // }
+              if (
+                field.inputType === "SECTION" ||
+                field.inputType === "TRY_ON_SIZE" ||
+                field.inputType === "FIXED_VALUE" ||
+                field.isReadonlyField
+              ) {
+                field.toShow = true;
+                field.tid = -1;
+              } else if (field.toShow) {
+                sectionContainsRequiredFields = true;
+                field.tid = tcounter;
+                tcounter += 1;
+              }
+            });
+          }
+          el.form.forEach((field) => {
+            if (field.inputType === "FIXED_VALUE" && isHideFixed(field)) {
+              field.toShow = false;
+            }
+          });
+          if (this.isLogicField) {
+            let fields = [...el.form];
+            for (const field of fields) {
+              field.isVisible = true;
+            }
+            el.form.forEach((field) => {
+              field.isVisible = isVisibleFieldForForm(
+                this.isLogicField,
+                field,
+                el.form
+              );
+            });
+            checkVisibleFields(fields);
+            el.form = el.form.filter((field) => field.isVisible);
+            if (this.searchFields || this.checkForm) {
+              el.form = filterSectionFields(el.form, true);
+            }
+          }
+
+          el.sectionContainsRequiredFields = sectionContainsRequiredFields;
+        });
+
+        // old code -- need to delete at some point
+
+        // if (el.form && el.form.length) {
+        //   filteredData.push(el);
+        // }
+        // el.form = el.form.filter(field =>
+        //   field.name.toLowerCase().includes(lowerSearch)
+        // );
+        // if (el.form && el.form.length) {
+        //   filteredData.push(el);
+        // }
+
+        // old code -- need to delete at some point
+        // let tcounter = 0;
+        // measurementData.forEach(element => {
+        //   return element.form.map(el => {
+        //     el["tid"] = tcounter++;
+        //   });
+        // });
+        vm.tcounter = tcounter;
+        vm.checkFormChanged = false;
+        return measurementData;
+      } else {
+        return [];
+      }
+    },
   },
   filters,
 };
