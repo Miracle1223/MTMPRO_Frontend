@@ -1,7 +1,9 @@
 <template>
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="350">
     <v-card>
-      <v-card-title>Rename Default Profile</v-card-title>
+      <v-card-title>
+        {{ isNewProfile ? "Add" : "Rename" }} Default Profile
+      </v-card-title>
       <v-card-text>
         <v-card outlined class="pa-5">
           <v-list dense class="py-0 preset-list">
@@ -40,7 +42,7 @@
         :saveText="'Save'"
         :loading="updating"
         :disable-btn="profileNameIndex === undefined && !customName"
-        @save="saveProfileName"
+        @save="isNewProfile ? addProfile() : saveDefaultProfileName()"
       />
     </v-card>
   </v-dialog>
@@ -68,6 +70,7 @@ export default {
   },
   data() {
     return {
+      isNewProfile: false,
       isOpen: false,
       profileNameIndex: undefined,
       rules: formInputRules,
@@ -81,9 +84,10 @@ export default {
     ...mapGetters(["storeId", "ongoingCustomer"]),
   },
   methods: {
-    open() {
+    open(isNewProfile) {
       this.profileNameIndex = undefined;
       this.isOpen = true;
+      this.isNewProfile = isNewProfile;
       this.updating = false;
       this.showTextField = false;
       this.customName = "";
@@ -107,7 +111,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async saveProfileName() {
+    async saveDefaultProfileName() {
       const vm = this;
       if (vm.profileNameIndex !== undefined || vm.customName) {
         const profileName =
@@ -128,6 +132,39 @@ export default {
             color: "success",
           };
           vm.$emit("update");
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.updating = false;
+        vm.close();
+      }
+    },
+    async addProfile() {
+      const vm = this;
+      if (vm.profileNameIndex !== undefined || vm.customName) {
+        const profileName =
+          vm.profileNameIndex === undefined
+            ? vm.customName
+            : vm.presets[vm.profileNameIndex].name;
+        const payload = {
+          name: profileName,
+        };
+        try {
+          vm.updating = true;
+          await vm.$http.put(
+            `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
+            payload
+          );
+          const obj = {
+            message: "New profile added",
+            color: "success",
+          };
+          // vm.$emit("update");
           vm.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
