@@ -41,7 +41,12 @@
         <v-divider></v-divider>
 
         <v-list class="padded" dense>
-          <v-list-item selectable disabled class="px-2">
+          <v-list-item
+            :disabled="!profileCompleted"
+            selectable
+            class="px-2"
+            @click="handleClickRenameDefaultProfile(true)"
+          >
             <!-- <v-list-item-icon>
                                 <v-icon>mdi-plus</v-icon>
                               </v-list-item-icon> -->
@@ -52,7 +57,7 @@
           <v-list-item
             selectable
             class="px-2"
-            @click="handleClickRenameDefaultProfile"
+            @click="handleClickRenameDefaultProfile(false)"
           >
             <!-- <v-list-item-icon>
                                 <v-icon>mdi-form-textbox</v-icon>
@@ -91,14 +96,18 @@ export default {
       type: Number,
       default: 0,
     },
+    profileCompleted: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {};
   },
 
   methods: {
-    handleClickRenameDefaultProfile() {
-      this.$refs.renameModal.open({ name: "" });
+    handleClickRenameDefaultProfile(isNewProfile) {
+      this.$refs.renameModal.open(isNewProfile);
     },
   },
 };

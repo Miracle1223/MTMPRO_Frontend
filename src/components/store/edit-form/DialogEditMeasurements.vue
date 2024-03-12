@@ -593,6 +593,10 @@
                         :defaultName="
                           getDefaultName(cf.manufacturer, cf.garmentType)
                         "
+                        :customerProfiles="
+                          getFilteredCustomers(cf.manufacturer, cf.garmentType)
+                        "
+                        :profileCompleted="checkProfileCompleted(cf)"
                         :manufacturerId="cf.manufacturer.id"
                         :garmentTypeId="cf.garmentType.id"
                       />
@@ -1300,6 +1304,7 @@ export default {
       oneField: false,
       twoFields: false,
       defaultNames: [],
+      customerProfiles: [],
     };
   },
   watch: {
@@ -1419,7 +1424,10 @@ export default {
             return false;
           }
           if (
-            (field.selected === "#" && field.inputType === "ALTERATION_TYPE") ||
+            (field.selected === "#" &&
+              (field.inputType === "NUMERIC_ALLOWANCE" ||
+                field.inputType === "TRY_ON_ADJUSTMENT" ||
+                field.inputType === "ALTERATION_TYPE")) ||
             (!field.selected && field.selected !== 0) ||
             (field.selected && field.selected.length === 0)
           ) {
@@ -1982,6 +1990,7 @@ export default {
         this.fetchTryonFields();
       }
       await this.getDefaultProfileNamesByFilter();
+      await this.getCustomerProfilesByFilter();
     },
     close() {
       this.isOpen = false;
@@ -2741,6 +2750,32 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async getCustomerProfilesByFilter() {
+      const vm = this;
+      try {
+        const filter = [];
+        vm.garment.forEach((el) => {
+          if (el.garmentType && el.manufacturer) {
+            filter.push({
+              garmentTypeId: el.garmentType.id,
+              manufacturerId: el.manufacturer.id,
+            });
+          }
+        });
+        const resp = await this.$http.post(
+          `/measurement-profile/profile/${vm.ongoingCustomer.id}`,
+          filter
+        );
+        vm.customerProfiles = resp.data;
+        console.log(vm.customerProfiles);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     getDefaultName(manufacturer, garmentType) {
       const defaultName = this.defaultNames.find(
         (el) =>
@@ -2748,6 +2783,24 @@ export default {
           el.parentGarmentType.id === garmentType.id
       );
       return defaultName ? `${defaultName.name} (Default)` : "";
+    },
+    checkProfileCompleted(cf) {
+      return !cf.form.some((field) => {
+        if (!field.required) {
+          return false;
+        }
+        return (
+          (field.selected === "#" &&
+            (field.inputType === "NUMERIC_ALLOWANCE" ||
+              field.inputType === "TRY_ON_ADJUSTMENT" ||
+              field.inputType === "ALTERATION_TYPE")) ||
+          (!field.selected && field.selected !== 0) ||
+          (field.selected && field.selected.length === 0)
+        );
+      });
+    },
+    getFilteredCustomers(cf) {
+      return cf;
     },
   },
   filters,
