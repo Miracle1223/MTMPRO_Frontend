@@ -721,7 +721,7 @@
                                 class="text-capitalize label"
                                 :class="
                                   cfsubitem.inputType === 'SECTION'
-                                    ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
+                                    ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0 '
                                     : cfsubitem.inputType === 'TRY_ON_SIZE' ||
                                       cfsubitem.inputType === 'FIXED_VALUE' ||
                                       cfsubitem.isReadonlyField
