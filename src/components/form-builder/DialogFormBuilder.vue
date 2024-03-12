@@ -182,7 +182,6 @@ import bookendDesign from "@/utils/bookendDesign.json";
 import bookendMeasurement from "@/utils/bookendMeasurment.json";
 import { isNotNullish } from "@/utils/utils.js";
 import { mapActions, mapGetters } from "vuex";
-import { openSupportSite } from "@/utils/supportSite";
 import FileSaver from "file-saver";
 
 export default {
@@ -273,7 +272,6 @@ export default {
     },
   },
   methods: {
-    openSupportSite,
     ...mapActions({
       setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),

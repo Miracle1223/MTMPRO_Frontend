@@ -128,8 +128,8 @@
           <div v-if="selectedItem === 'reviewProcess'" class="mb-10">
             <ManageReview ref="review"></ManageReview>
           </div>
-          <div v-if="selectedItem === 'tags'" class="mb-10">
-            <Tags ref="tags"></Tags>
+          <div v-if="selectedItem === 'groups'" class="mb-10">
+            <Tags ref="groups"></Tags>
           </div>
           <div v-if="selectedItem == null" class="mb-10">
             <admin-settings-dash
@@ -277,6 +277,11 @@ export default {
           icon: "mdi-timeline-check-outline",
         },
         {
+          title: "Groups",
+          path: "groups",
+          icon: "mdi-account-group-outline",
+        },
+        {
           title: "Review Process",
           path: "reviewProcess",
           icon: "mdi-clipboard-check-outline",
@@ -285,11 +290,6 @@ export default {
           title: "Alterations",
           path: "alterations",
           icon: "mdi-scissors-cutting",
-        },
-        {
-          title: "Tags",
-          path: "tags",
-          icon: "mdi-tag-outline",
         },
       ],
     };

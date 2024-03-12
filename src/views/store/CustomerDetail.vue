@@ -66,7 +66,7 @@
                 </v-card-title>
                 <v-card-text class="pb-6">
                   <!-- Tagging -->
-                  <div class="mx-auto mb-6">
+                  <div class="mx-auto mb-6" style="min-height: 28px">
                     <div v-if="tagsActive" class="d-flex justify-center">
                       <tags-input
                         class="pt-0"
@@ -89,13 +89,13 @@
                         ref="tagsInput"
                         :placeholder="
                           !selectedTags.length
-                            ? 'type to search or create a tag'
-                            : 'add tag'
+                            ? 'search or create a group'
+                            : 'add to group'
                         "
                       >
                       </tags-input>
                       <v-icon
-                        @click="tagsActive = false"
+                        @click="clearTags"
                         size="16"
                         style="margin-top: 4px"
                         >mdi-close</v-icon
@@ -103,6 +103,7 @@
                     </div>
                     <div v-else class="d-flex justify-center">
                       <tags-input
+                        v-if="selectedTags.length"
                         class="pt-0 tag-input-inactive"
                         element-id="tags"
                         v-model="selectedTags"
@@ -124,12 +125,11 @@
                         @click="tagsActive = true"
                         plain
                         x-small
-                        class="ml-1 mt-1"
                       >
-                        <v-icon color="grey" size="19" left
-                          >mdi-tag-plus-outline</v-icon
+                        <v-icon color="grey" size="19" left class="mr-2"
+                          >mdi-account-group-outline</v-icon
                         >
-                        add tag
+                        add to group
                       </v-btn>
                       <v-btn
                         v-else
@@ -137,11 +137,9 @@
                         icon
                         plain
                         x-small
-                        class="ml-1 mt-1"
+                        class="mt-1"
                       >
-                        <v-icon color="grey lighten-1 " size="19"
-                          >mdi-tag-plus-outline</v-icon
-                        >
+                        <v-icon color="grey" size="16">mdi-plus</v-icon>
                       </v-btn>
                     </div>
                   </div>
@@ -165,9 +163,13 @@
                                 v-bind="attrs"
                                 >mdi-information-outline</v-icon
                               > </template
-                            >For internal reference only. This number not
-                            submitted to any manufacturers.</v-tooltip
-                          >
+                            >Select the users that are assigned to this
+                            customer.<span>
+                              Permissions can be set for associates display
+                              customers that are assigned to a specific
+                              user.</span
+                            >
+                          </v-tooltip>
                         </div>
                       </v-list-item-content>
                       <v-list-item-content>
@@ -524,7 +526,6 @@
 </template>
 
 <script>
-import { openSupportSite } from "@/utils/supportSite";
 import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
 import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
 import CustomerAlterations from "@/components/store/customer-detail/CustomerAlterations";
@@ -626,7 +627,6 @@ export default {
   },
 
   methods: {
-    openSupportSite,
     async init(loading = false) {
       if (loading) {
         this.setLoading(true);
@@ -663,6 +663,15 @@ export default {
         url.slice(position),
       ].join("");
       return output;
+    },
+    clearTags() {
+      this.tagsActive = false;
+      this.$nextTick(() => {
+        const input = this.$refs.tagsInput.$el.querySelector("input");
+        if (input) {
+          input.value = "";
+        }
+      });
     },
     assignCustomer() {
       const obj = {
@@ -947,47 +956,47 @@ export default {
       }
     },
     async onTagAdded(item) {
-      if (this.loadingCustomer) {
-        return;
-      }
-      const vm = this;
+      this.tagsActive = false;
+      if (this.loadingCustomer) return;
       try {
+        // Handle existing tag
         if (item.id) {
-          const resp = await this.$http.post(
-            `/customers/tag/${vm.ongoingCustomer.id}`,
-            { tagId: item.id }
-          );
-        } else {
-          const resp = await vm.$http.post(
-            `/stores/tags/${this.storeId}`,
-            item
-          );
-          if (resp.data == "failed") {
-            const obj = {
-              message: "Cannot add tag",
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
+          await this.addExistingTagToCustomer(item.id);
+        }
+        // Handle new tag creation and addition
+        else {
+          const newTagId = await this.createNewTagAndAddToCustomer(item);
+          if (!newTagId) {
+            this.notify("Cannot add group", "error");
             return;
           }
-          item.id = resp.data.id;
-          await this.$http.post(`/customers/tag/${vm.ongoingCustomer.id}`, {
-            tagId: item.id,
-          });
+          item.id = newTagId; // Update item with new tag ID after successful creation and addition
           await this.fetchStoreTags();
         }
-        const obj = {
-          message: "Tag added",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        this.notify("Customer added to group", "success");
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        this.notify(`${error.response.statusText}`, "error");
       }
+    },
+
+    async addExistingTagToCustomer(tagId) {
+      await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
+        tagId,
+      });
+    },
+
+    async createNewTagAndAddToCustomer(item) {
+      const resp = await this.$http.post(`/stores/tags/${this.storeId}`, item);
+      if (resp.data == "failed") {
+        return null; // Indicate failure to create new tag
+      }
+      await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
+        tagId: resp.data.id,
+      });
+      return resp.data.id; // Return new tag ID on success
+    },
+    notify(message, color) {
+      this.$root.openSnackbar({ message, color });
     },
     async onTagRemoved(item) {
       const vm = this;
@@ -1153,6 +1162,18 @@ export default {
       await this.init();
       this.setOpenMeasurement(true);
     },
+    //autoselect active tag
+    tagsActive(newValue) {
+      if (newValue) {
+        this.$nextTick(() => {
+          // Assuming the input is the first input element within the tags-input component
+          const input = this.$refs.tagsInput.$el.querySelector("input");
+          if (input) {
+            input.focus();
+          }
+        });
+      }
+    },
   },
   filters,
 };
@@ -1161,8 +1182,8 @@ export default {
 <style scoped lang="scss">
 .customer-avatar {
   filter: brightness(1.04) saturate(0.8);
-  outline: 1px solid rgba(0, 0, 0, 0.06);
-  outline-offset: 8px;
+  // outline: 1px solid rgba(0, 0, 0, 0.06);
+  // outline-offset: 8px;
 }
 .formatted-notes::v-deep p {
   margin-top: 2px !important;
@@ -1192,6 +1213,9 @@ export default {
     overflow: hidden;
     white-space: nowrap;
     margin-top: 0;
+    > span {
+      margin-top: 0;
+    }
   }
   .tags-input-badge {
     position: relative;
@@ -1253,7 +1277,7 @@ export default {
   display: none;
 }
 .tag-input-active-type::v-deep input {
-  width: 190px;
+  width: 162px;
 }
 .tag-input-active-add::v-deep input {
   max-width: 120px;

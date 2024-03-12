@@ -713,7 +713,6 @@ LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(Hotjar, {
 //   id: "1954207" // Hotjar Site ID
 // });
-import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
   mixins: [ServiceWorkerMixin, checkApp],
