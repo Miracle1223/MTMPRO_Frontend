@@ -590,11 +590,15 @@
                     <div v-if="cf.manufacturer && cf.garmentType" class="mt-3">
                       <measurement-profile-chip
                         @update="getDefaultProfileNamesByFilter"
+                        @update-profile="getCustomerProfilesByFilter"
                         :defaultName="
                           getDefaultName(cf.manufacturer, cf.garmentType)
                         "
                         :customerProfiles="
-                          getFilteredCustomers(cf.manufacturer, cf.garmentType)
+                          getFilteredCustomerProfiles(
+                            cf.manufacturer,
+                            cf.garmentType
+                          )
                         "
                         :profileCompleted="checkProfileCompleted(cf)"
                         :manufacturerId="cf.manufacturer.id"
@@ -2767,7 +2771,6 @@ export default {
           filter
         );
         vm.customerProfiles = resp.data;
-        console.log(vm.customerProfiles);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2799,8 +2802,12 @@ export default {
         );
       });
     },
-    getFilteredCustomers(cf) {
-      return cf;
+    getFilteredCustomerProfiles(manufacturer, garmentType) {
+      return this.customerProfiles.filter(
+        (el) =>
+          el.manufacturer.id === manufacturer.id &&
+          el.parentGarmentType.id === garmentType.id
+      );
     },
   },
   filters,

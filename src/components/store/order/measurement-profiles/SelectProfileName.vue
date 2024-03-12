@@ -164,8 +164,8 @@ export default {
             message: "New profile added",
             color: "success",
           };
-          // vm.$emit("update");
           vm.$root.openSnackbar(obj);
+          vm.$emit("update-profile");
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
