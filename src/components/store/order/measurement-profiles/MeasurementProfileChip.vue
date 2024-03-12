@@ -2,39 +2,60 @@
   <div>
     <v-menu right offset-y transition="slide-y-transition" max-width="300px">
       <template v-slot:activator="{ on, attrs }">
-        <v-btn
-          v-if="defaultName === ''"
-          depressed
-          small
-          class="profile-button"
-          v-bind="attrs"
-          v-on="on"
-        >
-          <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
-          Default Profile
-        </v-btn>
-        <v-btn
-          v-else
-          depressed
-          small
-          class="profile-button"
-          v-bind="attrs"
-          v-on="on"
-        >
-          <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
-          {{ defaultName }}
-        </v-btn>
+        <template v-if="activeProfile.id === 0">
+          <v-btn
+            v-if="defaultName === ''"
+            depressed
+            small
+            class="profile-button"
+            v-bind="attrs"
+            v-on="on"
+          >
+            <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
+            Default Profile
+          </v-btn>
+          <v-btn
+            v-else
+            depressed
+            small
+            class="profile-button"
+            v-bind="attrs"
+            v-on="on"
+          >
+            <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
+            {{ defaultName }}
+          </v-btn>
+        </template>
+        <template v-else>
+          <v-btn
+            depressed
+            small
+            class="profile-button not-default"
+            v-bind="attrs"
+            v-on="on"
+          >
+            <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
+            {{ activeProfile.name }}
+          </v-btn>
+        </template>
       </template>
       <v-card flat>
         <v-list dense class="padded">
-          <v-list-item selectable class="px-2">
-            <v-list-item-icon>
+          <v-list-item
+            v-for="profile in profiles"
+            :key="profile.id"
+            @click="switchProfile(profile)"
+            class="px-2"
+          >
+            <v-list-item-icon
+              :style="{
+                visibility: profile.isActiveProfile ? 'visible' : 'hidden',
+              }"
+            >
               <v-icon>mdi-check</v-icon>
             </v-list-item-icon>
             <v-list-item-content>
-              <v-list-item-title>{{
-                defaultName || "Default Profile"
-              }}</v-list-item-title>
+              <v-list-item-title>{{ profile.name }}</v-list-item-title>
             </v-list-item-content>
           </v-list-item>
         </v-list>
@@ -71,6 +92,7 @@
     </v-menu>
     <select-profile-name
       @update="$emit('update')"
+      @update-profile="$emit('update-profile')"
       :manufacturerId="manufacturerId"
       :garmentTypeId="garmentTypeId"
       ref="renameModal"
@@ -80,10 +102,15 @@
 
 <script lang="ts">
 import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
+import { mapGetters } from "vuex";
 
 export default {
   components: { SelectProfileName },
   props: {
+    customerProfiles: {
+      type: Array,
+      default: () => [],
+    },
     defaultName: {
       type: String,
       default: "",
@@ -104,10 +131,49 @@ export default {
   data() {
     return {};
   },
+  computed: {
+    ...mapGetters(["ongoingCustomer"]),
+    profiles() {
+      const isDefaultActive = !this.customerProfiles.some(
+        (el) => el.isActiveProfile
+      );
+      return [
+        {
+          id: 0,
+          name: this.defaultName || "Default Profile",
+          isActiveProfile: isDefaultActive,
+        },
+        ...this.customerProfiles,
+      ];
+    },
+    activeProfile() {
+      return this.profiles.find((el) => el.isActiveProfile) || {};
+    },
+  },
 
   methods: {
     handleClickRenameDefaultProfile(isNewProfile) {
       this.$refs.renameModal.open(isNewProfile);
+    },
+    async switchProfile(profile) {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${profile.id}`
+        );
+        const obj = {
+          message: `Switched to ${profile.name}`,
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.$emit("update-profile");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
@@ -119,5 +185,9 @@ export default {
   border: 1px solid rgba(88, 146, 150, 0.28);
   border-radius: 7px;
   color: #6a8b8d !important;
+
+  &.not-default {
+    color: #7bc5c9 !important;
+  }
 }
 </style>
