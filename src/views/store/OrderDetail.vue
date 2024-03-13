@@ -732,6 +732,7 @@
         :linearLoading="linearLoading"
         :templates="measurementTemplates"
         @linked-applied="openEMModal(curSel, 'master-set', true)"
+        @replace-fields="openEMModal(curSel, 'master-set', true)"
         ref="addMeasurementsModal"
       />
       <!-- mark for review modal -->

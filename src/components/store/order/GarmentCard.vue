@@ -1670,6 +1670,7 @@
       :garmentId="garment.id"
       :isDisplayPostureField="isDisplayPostureField"
       @linked-applied="updateChildFields"
+      @replace-fields="openEMModal(garment, 'master-set', true)"
       ref="addMeasurementsModal"
     />
     <!-- full screen dialog for Review And Lock -->
@@ -3367,7 +3368,7 @@ export default {
       this.MMformData = data;
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
         );
         const mastermeasurement = resp.data;
         if (item && Object.keys(item).length && data && data.garmentType) {

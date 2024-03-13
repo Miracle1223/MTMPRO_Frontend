@@ -77,6 +77,7 @@
       :templates="measurementTemplates"
       :isDisplayPostureField="isDisplayPostureField"
       @linked-applied="updateChildFields"
+      @replace-fields="openEMModal(curSel, 'master-set', true)"
       ref="addMeasurementsModal"
     />
   </div>

@@ -590,7 +590,10 @@
                     <div v-if="cf.manufacturer && cf.garmentType" class="mt-3">
                       <measurement-profile-chip
                         @update="getDefaultProfileNamesByFilter"
-                        @update-profile="getCustomerProfilesByFilter"
+                        @update-profile="
+                          getCustomerProfilesByFilter();
+                          $emit('replace-fields');
+                        "
                         :defaultName="
                           getDefaultName(cf.manufacturer, cf.garmentType)
                         "
@@ -1992,9 +1995,9 @@ export default {
       this.fetchAutoLinkOption();
       if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
         this.fetchTryonFields();
+        await this.getDefaultProfileNamesByFilter();
+        await this.getCustomerProfilesByFilter();
       }
-      await this.getDefaultProfileNamesByFilter();
-      await this.getCustomerProfilesByFilter();
     },
     close() {
       this.isOpen = false;
