@@ -1617,11 +1617,11 @@
             <span style="margin: -2px 0 0 28px">Measure</span>
 
             <v-icon
+              v-if="garment.isUseFitProfiles"
               color="success"
               class="absolute"
               style="
                 right: 0;
-                right: 0px;
                 background: rgb(232 250 255);
                 border-radius: 4px;
                 color: #468c98 !important;
