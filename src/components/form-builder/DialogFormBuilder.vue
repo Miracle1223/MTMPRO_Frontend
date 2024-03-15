@@ -67,18 +67,17 @@
       <div class="mt-8">
         <v-tabs fixed-tabs ref="tabs" v-model="tab">
           <v-tab href="#design" id="design">
-            Style Options
+            Style Form
             <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
           </v-tab>
           <v-tab href="#measurements" id="measurements">
-            Measurements
+            Measurement Form
             <!-- <v-icon size="22">mdi-human-male-height</v-icon> -->
           </v-tab>
           <v-tabs-items :value="tab">
             <v-tab-item
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="design"
-              :transition="false"
             >
               <v-container class="py-0">
                 <v-row v-if="isReady">
@@ -113,7 +112,6 @@
             <v-tab-item
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="measurements"
-              :transition="false"
             >
               <v-container class="py-0">
                 <v-row v-if="isReady">

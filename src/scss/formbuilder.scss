@@ -1,11 +1,58 @@
-// .field-buttons {
-// 	opacity: 0;
-// }
 // @media (hover: none) {
 // 	.field-buttons {
 // 		opacity: 1;
 // 	}
 // }
+
+.highlight-hint {
+	height: 100%;
+	width: 40%;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	position: absolute;
+	z-index: 0;
+}
+
+// NEED MEDIA QUERY WIDTHS
+
+.add-field-target {
+	// background: rgba(0, 0, 0, 0.5);
+	height: 32px;
+	width: 40px;
+	position: absolute;
+	margin: -14px 0 0 -35px;
+	cursor: pointer;
+	z-index: 999;
+	// background: blue;
+	// opacity: .2;
+}
+
+.add-field-show {
+	position: absolute;
+	width: -webkit-fill-available;
+	padding: 0;
+	z-index: 0;
+	margin-left: -32px;
+	margin-top: -8px;
+	height: 0 !important;
+	overflow: visible;
+
+	.v-icon {
+		// margin-left: -3px;
+		margin-top: -18px;
+		transition: none;
+	}
+
+	.divider {
+		width: calc(100% - 18px);
+		margin-left: 18px;
+		margin-top: -22px;
+		height: 2px;
+		background: var(--v-accent-base);
+		z-index: 999;
+	}
+}
 
 .v-list {
 	border-radius: 5px;
@@ -31,9 +78,23 @@
 	}
 }
 
+.v-list-item__title::v-deep {
+	font-size: 0.875rem;
+}
+
+
+
 .field {
 	&:not(:last-of-type) {
 		border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+	}
+
+	.field-buttons {
+		min-width: 134px;
+		margin-top: 0;
+		margin-bottom: 0;
+		padding: 9px 0;
+		margin-right: 0 !important;
 	}
 }
 
@@ -61,7 +122,7 @@
 }
 
 .handle.move {
-	// margin-top: 1px;
+	margin-top: 1px;
 	cursor: ns-resize;
 	-moz-cursor: ns-resize;
 	-webkit-cursor: ns-resize;
@@ -103,6 +164,10 @@
 	.field-buttons {
 		opacity: 0 !important;
 	}
+}
+
+.field-list {
+	border-radius: $card-border-radius;
 }
 
 .field-list .sortable-ghost {

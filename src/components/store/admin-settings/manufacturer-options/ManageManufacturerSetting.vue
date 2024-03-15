@@ -18,19 +18,17 @@
         General
       </v-tab>
       <v-tab href="#orderForms" id="order-forms">
-        <v-icon class="mr-2" size="17"
-          >mdi-file-document-multiple-outline</v-icon
-        >Order Forms
+        <v-icon class="mr-2" size="19">mdi-table-cog</v-icon>Order Forms
       </v-tab>
       <v-tab href="#measurements" id="measurements">
-        <v-icon class="mr-2" size="17">mdi-ruler</v-icon>Measurement Options
+        <v-icon class="mr-2" size="18">mdi-ruler</v-icon>Measurement Options
       </v-tab>
       <v-tab href="#fabrics" id="fabrics">
-        <v-icon class="mr-2" size="17">$fabricIcon</v-icon>Fabric Options
+        <v-icon class="mr-2" size="16">$fabricIcon</v-icon>Fabric Options
       </v-tab>
       <v-tab href="#emailManagement" id="email-management">
-        <v-icon class="mr-2" size="22">mdi-email-fast-outline</v-icon>Email
-        Recipients
+        <v-icon class="mr-2" size="20">mdi-email-fast-outline</v-icon>Order
+        Sending
       </v-tab>
       <v-tab-item value="general">
         <GeneralSetting :manu="manu"></GeneralSetting>

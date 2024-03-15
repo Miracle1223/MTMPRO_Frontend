@@ -23,50 +23,36 @@
             >mdi-eye</v-icon
           >Preview Style Form</v-btn
         >
-        <v-btn
-          depressed
-          @click="$refs.copyFieldModal.open()"
-          class="primary--orange ml-2 mb-7"
-          :block="$vuetify.breakpoint.xs"
-          outlined
-          color="orange"
-          v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
-        >
-          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-            mdi-content-duplicate
-          </v-icon>
-          Copy Style Form
-        </v-btn>
-
-        <v-btn
-          depressed
-          @click="$refs.addStyleFieldModal.open()"
-          class="primary--orange ml-2 mb-7"
-          outlined
-          color="orange"
-          :block="$vuetify.breakpoint.xs"
-          v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
-        >
-          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-            mdi-plus
-          </v-icon>
-          Copy Field
-        </v-btn>
-        <!-- <v-btn
+        <!-- global admin copy other style forms and fields -->
+        <div v-if="$auth.isGlobalAdmin && !isGarmentTypePage">
+          <v-btn
             depressed
-            @click="downloadForm()"
-            class="primary--text ml-2 mb-7"
+            @click="$refs.copyFieldModal.open()"
+            class="primary--orange ml-2 mb-7"
             :block="$vuetify.breakpoint.xs"
-            elevation="0"
-            v-if="
-              ($auth.isGlobalAdmin || $auth.isStoreAdmin) && !isGarmentTypePage
-            "
+            outlined
+            color="orange"
           >
-            <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
-              mdi-download
+            <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+              mdi-content-duplicate
             </v-icon>
-            Export Form
-          </v-btn> -->
+            Copy Form
+          </v-btn>
+          <!-- global admin copy other form -->
+          <v-btn
+            depressed
+            @click="$refs.addStyleFieldModal.open()"
+            class="primary--orange ml-2 mb-7"
+            outlined
+            color="orange"
+            :block="$vuetify.breakpoint.xs"
+          >
+            <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+              mdi-plus
+            </v-icon>
+            Copy Field
+          </v-btn>
+        </div>
 
         <v-card-text class="py-0 pl-1" style="width: fit-content"
           ><v-icon size="19" class="mr-1" style="margin-top: -3px"
@@ -74,12 +60,6 @@
           >
           This form automatically includes sections for fabric information and
           style photos.
-          <!-- <div><v-switch dense inset color="grey darken-4" label="Display fabric information for this garment">
-            </v-switch></div> 
-            <div><v-icon size="19" class="mr-1" style="margin-top: -3px"
-              >mdi-information-outline</v-icon
-            >
-            This form automatically includes a place to capture 4 design photos</div> -->
         </v-card-text>
       </div>
       <div v-else>
@@ -93,8 +73,7 @@
           ><v-icon size="19" class="mr-1" style="margin-top: -3px"
             >mdi-information-outline</v-icon
           >
-          This form automatically includes height, weight and client profile
-          photos</v-card-text
+          This form automatically includes height and weight.</v-card-text
         >
       </div>
     </div>
@@ -304,7 +283,6 @@
                 <v-list-item-icon
                   class="field-buttons"
                   v-if="$vuetify.breakpoint.smAndUp"
-                  style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!drag && !dragItem">
                     <v-btn
                       class="mr-2"
@@ -753,38 +731,4 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
-<style scoped lang="scss">
-.v-list-item__title::v-deep {
-  font-size: 0.875rem;
-}
-.add-field-target {
-  // background: rgba(0, 0, 0, 0.5);
-  height: 32px;
-  width: 34px;
-  position: absolute;
-  margin: -18px 0 0 -35px;
-  cursor: pointer;
-  z-index: 3;
-}
-.add-field-show {
-  position: absolute;
-  width: -webkit-fill-available;
-  padding: 0;
-  z-index: 2;
-  margin-left: -32px;
-  margin-top: -9px;
-  height: 0 !important;
-
-  .v-icon {
-    // margin-left: -3px;
-    margin-top: -18px;
-  }
-  .divider {
-    width: calc(100% - 18px);
-    margin-left: 18px;
-    margin-top: -22px;
-    height: 2px;
-    background: var(--v-accent-base);
-  }
-}
-</style>
+<style scoped lang="scss"></style>

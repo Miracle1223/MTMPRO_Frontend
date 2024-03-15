@@ -1101,6 +1101,19 @@ export default {
           hint: "Displays a fixed value that cannot be edited",
           icon: "mdi-pencil-lock-outline",
         },
+        { separator: true, name: "Text Fields" },
+        {
+          name: "Text Field",
+          type: "ALPHA_NUM",
+          hint: "Simple single-line text field for typed values",
+          icon: "mdi-form-textbox",
+        },
+        {
+          name: "Formatted Notes",
+          type: "TEXT",
+          hint: "Multi-line text area with formatting for notes and remarks",
+          icon: "mdi-form-textarea",
+        },
         { separator: true, name: "Measurements" },
         {
           name: "Measurement",
@@ -1125,19 +1138,6 @@ export default {
           type: "ALTERATION_TYPE",
           hint: "Ability to take-in/let-out, short/lengthen, etc., accompanied by a value ",
           icon: "mdi-arrow-expand-horizontal",
-        },
-        { separator: true, name: "Text Fields" },
-        {
-          name: "Text Field",
-          type: "ALPHA_NUM",
-          hint: "Simple single-line text field for typed values",
-          icon: "mdi-form-textbox",
-        },
-        {
-          name: "Formatted Notes",
-          type: "TEXT",
-          hint: "Multi-line text area with formatting for notes and remarks",
-          icon: "mdi-form-textarea",
         },
       ],
       altTypes: [
