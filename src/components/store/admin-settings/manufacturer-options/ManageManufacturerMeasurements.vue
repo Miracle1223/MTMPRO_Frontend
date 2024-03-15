@@ -5,31 +5,33 @@
         <v-card-title class="pt-6 pb-2">Height and Weight Fields</v-card-title>
         <v-card-text class="pt-0 pb-10">
           <p>
-            Toggle on or off the height and weight fields in the measurements.
-            Height is often a minimum requirement for many manufacturers.
+            Toggle on or off the height and weight fields in the measurements
+            for {{ manu.name }}.
+          </p>
+          <p>
+            Be sure to check with your manufacturer if you are not sure which
+            fields to display.
           </p>
         </v-card-text>
       </v-col>
       <v-col class="col-md-7">
-        <v-card-text class="pt-7 pb-10">
-          <v-card-text class="pt-1">
-            <v-checkbox
-              v-model="showHeight"
-              label="Height"
-              class="mt-0 pt-0"
-              hide-details
-              color="primary"
-            ></v-checkbox>
-            <v-checkbox
-              v-model="showWeight"
-              label="Weight"
-              class="mt-4 pt-0"
-              hide-details
-              color="primary"
-            ></v-checkbox>
-          </v-card-text>
+        <v-card-text class="pt-8">
+          <v-checkbox
+            v-model="showHeight"
+            label="Height"
+            class="mt-0 pt-0"
+            hide-details
+            color="primary"
+          ></v-checkbox>
+          <v-checkbox
+            v-model="showWeight"
+            label="Weight"
+            class="mt-4 pt-0"
+            hide-details
+            color="primary"
+          ></v-checkbox>
 
-          <div class="mt-10">
+          <div class="mt-8">
             <v-btn depressed @click="handleSaveHeightWeightSetting">Save</v-btn>
           </div>
         </v-card-text>
