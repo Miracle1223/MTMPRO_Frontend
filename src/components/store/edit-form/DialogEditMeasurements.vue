@@ -587,7 +587,14 @@
                       </div>
                     </div>
                     <!-- Fit Profile -->
-                    <div v-if="cf.manufacturer && cf.garmentType" class="mt-3">
+                    <div
+                      v-if="
+                        cf.manufacturer &&
+                        cf.garmentType &&
+                        isUseFitProfiles(cf.manufacturer)
+                      "
+                      class="mt-3"
+                    >
                       <measurement-profile-chip
                         @update="getDefaultProfileNamesByFilter"
                         @update-profile="
@@ -817,6 +824,53 @@
                                 v-html="cfsubitem.selected"
                                 class="form-value"
                               ></span>
+                              <!--                              style="top: 8px; right: 20px; width: 100px"-->
+                              <div
+                                class="grey--text"
+                                v-if="
+                                  cf.manufacturer.isUseFitProfiles &&
+                                  isDifferentFromDefault(cfsubitem)
+                                "
+                              >
+                                <v-icon
+                                  color="success"
+                                  style="
+                                    background: rgb(232 250 255);
+                                    margin-right: 8px;
+                                    border-radius: 4px;
+                                    color: #468c98 !important;
+                                  "
+                                  size="20"
+                                >
+                                  mdi-call-split
+                                </v-icon>
+                                <span
+                                  class="form-value"
+                                  v-if="
+                                    cfsubitem.inputType ===
+                                      'NUMERIC_ALLOWANCE' ||
+                                    cfsubitem.inputType ===
+                                      'TRY_ON_ADJUSTMENT' ||
+                                    cfsubitem.inputType === 'ALTERATION_TYPE'
+                                  "
+                                  v-html="
+                                    $options.filters.isSelected(
+                                      getDefaultField(cfsubitem)
+                                    )
+                                  "
+                                ></span>
+                                <span
+                                  class="form-value"
+                                  v-else-if="cfsubitem.inputType !== 'TEXT'"
+                                >
+                                  {{ getDefaultField(cfsubitem) | isSelected }}
+                                </span>
+                                <span
+                                  v-else
+                                  v-html="getDefaultFieldValue(cfsubitem)"
+                                  class="form-value"
+                                ></span>
+                              </div>
                             </v-list-item-content>
                             <v-list-item-content
                               v-else
@@ -1312,6 +1366,7 @@ export default {
       twoFields: false,
       defaultNames: [],
       customerProfiles: [],
+      defaultProfileFields: [],
     };
   },
   watch: {
@@ -1366,6 +1421,7 @@ export default {
       "ongoingCustomer",
       "isGalleryEnabled",
       "isMeasurementBoundary",
+      "isMeasurementProfileEnabled",
     ]),
     hasHeightWeightField() {
       return this.showHeight || this.showWeight;
@@ -1997,6 +2053,7 @@ export default {
         this.fetchTryonFields();
         await this.getDefaultProfileNamesByFilter();
         await this.getCustomerProfilesByFilter();
+        await this.getDefaultCustomerProfilesByFilter();
       }
     },
     close() {
@@ -2781,6 +2838,75 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    async getDefaultCustomerProfilesByFilter() {
+      const vm = this;
+      try {
+        const filter = [];
+        vm.garment.forEach((el) => {
+          if (el.garmentType && el.manufacturer) {
+            filter.push({
+              garmentTypeId: el.garmentType.id,
+              manufacturerId: el.manufacturer.id,
+            });
+          }
+        });
+        const resp = await this.$http.post(
+          `/measurement-profile/profile/default/${vm.ongoingCustomer.id}`,
+          filter
+        );
+        vm.defaultProfileFields = resp.data.map((item) => {
+          const inputType = item.field.inputType;
+          if (inputType === "MULTI_SELECT") {
+            item.selected = vm.setValueMultiselect(item);
+          } else if (inputType === "SINGLE_SELECT") {
+            item.selected = vm.setValueSingleselect(item);
+          } else {
+            item.selected = item.gtfs.value;
+          }
+          item.field.selected = item.selected;
+          return item;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    isDifferentFromDefault(item) {
+      if (item.isTopField) {
+        return false;
+      }
+      const el = this.defaultProfileFields.find(
+        (el) => el.field.id === item.id
+      );
+      if (!el || item.gtfsId === el.gtfs.id) {
+        return false;
+      }
+
+      return el.selected !== item.selected;
+    },
+    getDefaultField(item) {
+      const el = this.defaultProfileFields.find(
+        (el) => el.field.id === item.id
+      );
+      return el.field;
+    },
+    getDefaultFieldValue(item) {
+      const el = this.defaultProfileFields.find(
+        (el) => el.field.id === item.id
+      );
+      return el.selected;
+    },
+    isUseFitProfiles(manu) {
+      if (!this.isMeasurementProfileEnabled) {
+        return false;
+      }
+      const data = this.manufacturerData.find((el) => el.manuId === manu.id);
+      manu.isUseFitProfiles = data && data.isUseFitProfiles;
+      return data && data.isUseFitProfiles;
     },
     getDefaultName(manufacturer, garmentType) {
       const defaultName = this.defaultNames.find(
