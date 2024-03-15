@@ -53,7 +53,7 @@
         Add Field</v-btn
       >
       <div
-        style="height: 100%; width: 30%; left: 0; position: absolute"
+        class="highlight-hint"
         @mouseenter="highlightHint = true"
         @mouseleave="highlightHint = false"
       ></div>
@@ -208,10 +208,7 @@
                       <!-- field type -->
                       <v-list-item-content
                         v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
-                        ><v-card-text
-                          class="pa-0 grey--text d-flex align-center"
-                          style="font-size: 0.82rem"
-                        >
+                        ><v-list-item-title class="grey--text">
                           <template>
                             <div v-if="field.inputType == 'ALPHA_NUM'">
                               Text Field
@@ -248,15 +245,11 @@
                               Fixed Value
                             </div>
                           </template>
-                          <!-- <div v-if="field.logic && isLogicField" class="ml-5">
-                            <v-icon left size="20">mdi-call-merge</v-icon>
-                          </div> -->
-                        </v-card-text></v-list-item-content
+                        </v-list-item-title></v-list-item-content
                       >
                       <v-list-item-icon
                         class="field-buttons"
                         v-if="$vuetify.breakpoint.smAndUp"
-                        style="min-width: 134px; margin-top: 7px"
                         ><div v-if="!drag && !dragItem">
                           <v-btn
                             class="mr-2"
@@ -285,7 +278,9 @@
                             "
                             color="error"
                           >
-                            <v-icon size="15"> mdi-trash-can-outline </v-icon>
+                            <v-icon size="15" color="error">
+                              mdi-trash-can-outline
+                            </v-icon>
                           </v-btn>
                         </div>
                       </v-list-item-icon>
@@ -314,6 +309,7 @@
                             $refs.removeModal.open(field.name);
                             fieldToBeRemoved = field;
                           "
+                          color="error"
                         >
                           <v-icon size="15" color="error">
                             mdi-trash-can-outline
@@ -361,54 +357,6 @@
                   </div>
                 </transition-group>
               </draggable>
-              <!--Bookend Footer-->
-              <!-- <v-list-item class="last-field">
-                <v-list-item-icon>
-                  <v-icon color="grey lighten-1" size="24" style="margin-top: 1px"
-                    >mdi-drag-horizontal-variant</v-icon
-                  >
-                </v-list-item-icon>
-                <v-fade-transition>
-                  <v-list-item-content v-if="currentStep === 0">
-                    <v-list-item-title class="grey--text text--lighten-1"
-                      >Design Photos (4)
-                      <div class="d-inline ml-1">
-                        <v-tooltip right max-width="300">
-                          <template v-slot:activator="{ on }">
-                            <v-icon color="grey" size="20" v-on="on">
-                              mdi-information-outline
-                            </v-icon>
-                          </template>
-                          <span
-                            >This is an automated set of fields that will appear at
-                            the bottom of the Design Details form. This section
-                            includes spaces for up to 4 photographs.</span
-                          >
-                        </v-tooltip>
-                      </div></v-list-item-title
-                    >
-                  </v-list-item-content>
-                  <v-list-item-content v-else
-                    ><v-list-item-title class="grey--text text--lighten-1"
-                      >Customer Photos (4)
-                      <div class="d-inline ml-1">
-                        <v-tooltip right max-width="300">
-                          <template v-slot:activator="{ on }">
-                            <v-icon color="grey" size="20" v-on="on">
-                              mdi-information-outline
-                            </v-icon>
-                          </template>
-                          <span
-                            >This is an automated set of fields that will appear at
-                            the bottom of the Measurements form. This section includes
-                            spaces for up to 4 photographs.</span
-                          >
-                        </v-tooltip>
-                      </div></v-list-item-title
-                    ></v-list-item-content
-                  >
-                </v-fade-transition>
-              </v-list-item> -->
             </v-list>
             <v-overlay v-model="fieldModalOpened"></v-overlay>
             <!-- <field-modal
@@ -510,7 +458,7 @@
             size="21"
             >mdi-plus-box</v-icon
           >
-          <div class="divider" v-if="hoverTopField1"></div>
+          <div v-if="hoverTopField1" class="divider"></div>
         </div>
         <draggable
           :list="fields"
@@ -531,6 +479,7 @@
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
             <div v-for="field in fields" :key="field.id" class="field">
+              <!-- Field Item -->
               <v-list-item class="form-item">
                 <v-list-item-icon
                   @mousedown="dragItem = true"
@@ -550,7 +499,7 @@
                         <div v-show="field.logic && isLogicField">
                           <v-icon
                             left
-                            size="21"
+                            size="22"
                             style="transform: rotate(90deg)"
                             v-on="on"
                             >mdi-call-merge</v-icon
@@ -559,7 +508,9 @@
                       </template>
                       <span>Logic Enabled</span>
                     </v-tooltip>
-                    <v-card-text class="pa-0 black--text">
+                    <v-list-item-title
+                      class="grey--text text--darken-3 font-weight-bold"
+                    >
                       <div :class="field.mfCode ? 'mt-1' : ''">
                         <span
                           class="font-weight-bold"
@@ -584,54 +535,33 @@
                       >
                         {{ field.mfCode }}
                       </div>
-                    </v-card-text>
+                    </v-list-item-title>
                   </div>
                 </v-list-item-content>
                 <!-- field type -->
                 <v-list-item-content
                   v-if="$vuetify.breakpoint.smAndUp && !drag && !dragItem"
-                  ><v-card-text
-                    class="pa-0 grey--text d-flex align-center"
-                    style="font-size: 0.82rem"
-                  >
+                  ><v-list-item-title class="grey--text">
                     <template>
                       <div v-if="field.inputType == 'ALPHA_NUM'">
-                        <!-- <v-icon class="mr-2" size="16" color="grey"
-                            >mdi-form-textbox</v-icon
-                          > -->
                         Text Field
                       </div>
                       <div v-else-if="field.inputType == 'TEXT'">
-                        <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-form-textarea</v-icon
-                          > -->
                         Formatted Notes
                       </div>
                       <div v-else-if="field.inputType == 'SINGLE_SELECT'">
-                        <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-order-bool-descending-variant</v-icon
-                          > -->
                         Select Single
                       </div>
                       <div v-else-if="field.inputType == 'MULTI_SELECT'">
-                        <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-format-list-checkbox</v-icon
-                          > -->
                         Select Multiple
                       </div>
                       <div v-else-if="field.inputType == 'NUMERIC'">
-                        <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-numeric</v-icon
-                          > -->
                         Measurement
                       </div>
                       <div v-else-if="field.inputType == 'BOOLEAN'">
                         Checkbox
                       </div>
                       <div v-else-if="field.inputType == 'SECTION'">
-                        <!-- <v-icon class="mr-3" size="16" color="grey"
-                            >mdi-format-size</v-icon
-                          > -->
                         Section Header
                       </div>
                       <div v-else-if="field.inputType == 'NUMERIC_ALLOWANCE'">
@@ -650,12 +580,11 @@
                     <!-- <div v-if="field.logic && isLogicField" class="ml-5">
                         <v-icon left size="20">mdi-call-merge</v-icon>
                       </div> -->
-                  </v-card-text></v-list-item-content
+                  </v-list-item-title></v-list-item-content
                 >
                 <v-list-item-icon
                   class="field-buttons"
                   v-if="$vuetify.breakpoint.smAndUp"
-                  style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!drag && !dragItem">
                     <v-btn
                       class="mr-2"
@@ -663,7 +592,7 @@
                       small
                       elevation="1"
                     >
-                      <v-icon left size="15">mdi-pencil</v-icon>
+                      <v-icon left size="14">mdi-pencil</v-icon>
                       Edit
                     </v-btn>
                     <v-btn
@@ -681,6 +610,7 @@
                       @click="
                         $refs.removeModal.open(), (fieldToBeRemoved = field)
                       "
+                      color="error"
                     >
                       <v-icon size="15" color="error">
                         mdi-trash-can-outline
@@ -712,6 +642,7 @@
                     @click="
                       $refs.removeModal.open(), (fieldToBeRemoved = field)
                     "
+                    color="error"
                   >
                     <v-icon size="15" color="error">
                       mdi-trash-can-outline
@@ -719,7 +650,7 @@
                   >
                 </v-list-item-icon>
               </v-list-item>
-              <!-- Add Field Between -->
+              <!-- Add Field Icon -->
               <div
                 class="add-field-target"
                 @click="addFieldInbetween(field)"
@@ -751,54 +682,6 @@
             </div>
           </transition-group>
         </draggable>
-        <!--Bookend Footer-->
-        <!-- <v-list-item class="last-field">
-            <v-list-item-icon>
-              <v-icon color="grey lighten-1" size="24" style="margin-top: 1px"
-                >mdi-drag-horizontal-variant</v-icon
-              >
-            </v-list-item-icon>
-            <v-fade-transition>
-              <v-list-item-content v-if="currentStep === 0">
-                <v-list-item-title class="grey--text text--lighten-1"
-                  >Design Photos (4)
-                  <div class="d-inline ml-1">
-                    <v-tooltip right max-width="300">
-                      <template v-slot:activator="{ on }">
-                        <v-icon color="grey" size="20" v-on="on">
-                          mdi-information-outline
-                        </v-icon>
-                      </template>
-                      <span
-                        >This is an automated set of fields that will appear at
-                        the bottom of the Design Details form. This section
-                        includes spaces for up to 4 photographs.</span
-                      >
-                    </v-tooltip>
-                  </div></v-list-item-title
-                >
-              </v-list-item-content>
-              <v-list-item-content v-else
-                ><v-list-item-title class="grey--text text--lighten-1"
-                  >Customer Photos (4)
-                  <div class="d-inline ml-1">
-                    <v-tooltip right max-width="300">
-                      <template v-slot:activator="{ on }">
-                        <v-icon color="grey" size="20" v-on="on">
-                          mdi-information-outline
-                        </v-icon>
-                      </template>
-                      <span
-                        >This is an automated set of fields that will appear at
-                        the bottom of the Measurements form. This section includes
-                        spaces for up to 4 photographs.</span
-                      >
-                    </v-tooltip>
-                  </div></v-list-item-title
-                ></v-list-item-content
-              >
-            </v-fade-transition>
-          </v-list-item> -->
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
       <copy-measurement-field-modal
@@ -1153,38 +1036,6 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
-.v-list-item__title::v-deep {
-  font-size: 0.875rem;
-}
-.add-field-target {
-  // background: rgba(0, 0, 0, 0.5);
-  height: 32px;
-  width: 34px;
-  position: absolute;
-  margin: -14px 0 0 -35px;
-  cursor: pointer;
-  z-index: 3;
-}
-.add-field-show {
-  position: absolute;
-  width: -webkit-fill-available;
-  padding: 0;
-  z-index: 2;
-  margin-left: -32px;
-  margin-top: -10px;
-
-  .v-icon {
-    // margin-left: -3px;
-    margin-top: -18px;
-  }
-  .divider {
-    width: calc(100% - 18px);
-    margin-left: 18px;
-    margin-top: -22px;
-    height: 2px;
-    background: var(--v-accent-base);
-  }
-}
 .slide-element {
   // overflow: hidden;
   transition: max-height 500ms ease;
