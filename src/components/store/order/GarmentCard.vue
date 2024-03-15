@@ -1617,7 +1617,7 @@
             <span style="margin: -2px 0 0 28px">Measure</span>
 
             <v-icon
-              v-if="garment.isUseFitProfiles"
+              v-if="garment.hasNonDefaultProfile"
               color="success"
               class="absolute"
               style="

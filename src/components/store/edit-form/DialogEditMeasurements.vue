@@ -598,6 +598,7 @@
                       <measurement-profile-chip
                         @update="getDefaultProfileNamesByFilter"
                         @update-profile="
+                          profileChanged = true;
                           getCustomerProfilesByFilter();
                           $emit('replace-fields');
                         "
@@ -824,9 +825,13 @@
                                 v-html="cfsubitem.selected"
                                 class="form-value"
                               ></span>
-                              <!--                              style="top: 8px; right: 20px; width: 100px"-->
                               <div
                                 class="grey--text"
+                                :class="
+                                  cfsubitem.inputType === 'NUMERIC'
+                                    ? 'absolute measurement-profile-field'
+                                    : 'other-profile-field'
+                                "
                                 v-if="
                                   cf.manufacturer.isUseFitProfiles &&
                                   isDifferentFromDefault(cfsubitem)
@@ -1367,6 +1372,7 @@ export default {
       defaultNames: [],
       customerProfiles: [],
       defaultProfileFields: [],
+      profileChanged: false,
     };
   },
   watch: {
@@ -2012,6 +2018,7 @@ export default {
     async open(showManuCode = true, manuId) {
       this.isOpen = true;
       this.dataChanged = false;
+      this.profileChanged = false;
       this.enableDeviation = false;
       this.templateData = [];
       this.templateGarmentName = null;
@@ -2242,6 +2249,7 @@ export default {
         this.$emit("done", this.garment);
         return;
       } else if (
+        !this.profileChanged &&
         !this.dataChanged &&
         this.$refs.curComponent &&
         !this.$refs.curComponent.checkValueChanged()
@@ -2985,6 +2993,16 @@ export default {
   //     color: #000;
   //   }
   // }
+}
+
+.measurement-profile-field {
+  width: 150px;
+  text-align: left;
+  right: 0;
+  top: 8px;
+}
+.other-profile-field {
+  //margin-left: -20px;
 }
 // .zoomed {
 //   zoom: 140%;
