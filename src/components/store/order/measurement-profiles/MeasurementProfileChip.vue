@@ -1,6 +1,12 @@
 <template>
   <div>
-    <v-menu right offset-y transition="slide-y-transition" max-width="300px">
+    <v-menu
+      right
+      offset-y
+      transition="slide-y-transition"
+      max-width="300px"
+      :disabled="!garmentId"
+    >
       <template v-slot:activator="{ on, attrs }">
         <template v-if="activeProfile.id === 0">
           <v-btn
@@ -8,10 +14,13 @@
             depressed
             small
             class="profile-button"
+            :class="{ 'cursor-default': !garmentId }"
             v-bind="attrs"
             v-on="on"
           >
-            <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
+            <v-icon v-if="garmentId" left color="grey darken-1">
+              mdi-menu-down
+            </v-icon>
             Default Profile
           </v-btn>
           <v-btn
@@ -19,10 +28,13 @@
             depressed
             small
             class="profile-button"
+            :class="{ 'cursor-default': !garmentId }"
             v-bind="attrs"
             v-on="on"
           >
-            <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
+            <v-icon v-if="garmentId" left color="grey darken-1">
+              mdi-menu-down
+            </v-icon>
             {{ defaultName }}
           </v-btn>
         </template>
@@ -31,10 +43,13 @@
             depressed
             small
             class="profile-button not-default"
+            :class="{ 'cursor-default': !garmentId }"
             v-bind="attrs"
             v-on="on"
           >
-            <v-icon left color="grey darken-1"> mdi-menu-down </v-icon>
+            <v-icon v-if="garmentId" left color="grey darken-1">
+              mdi-menu-down
+            </v-icon>
             {{ activeProfile.name }}
           </v-btn>
         </template>
@@ -126,6 +141,10 @@ export default {
     profileCompleted: {
       type: Boolean,
       default: false,
+    },
+    garmentId: {
+      type: Number,
+      default: 0,
     },
   },
   data() {

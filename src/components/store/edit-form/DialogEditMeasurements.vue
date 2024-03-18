@@ -614,6 +614,7 @@
                         :profileCompleted="checkProfileCompleted(cf)"
                         :manufacturerId="cf.manufacturer.id"
                         :garmentTypeId="cf.garmentType.id"
+                        :garmentId="garmentId"
                       />
                     </div>
                   </div>

@@ -2,7 +2,11 @@
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="350">
     <v-card>
       <v-card-title>
-        {{ isNewProfile ? "Add" : "Rename" }} Default Profile
+        {{
+          isNewProfile
+            ? "Add New Profile"
+            : `Rename ${isDefault ? "Default" : "Custom"} Profile`
+        }}
       </v-card-title>
       <v-card-text>
         <v-card outlined class="pa-5">
@@ -66,6 +70,10 @@ export default {
     garmentTypeId: {
       type: Number,
       default: 0,
+    },
+    isDefault: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {

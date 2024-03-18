@@ -45,17 +45,55 @@
         <template v-slot:[`item.showName`]="{ item }">
           {{ item.manufacturer.showName }}
         </template>
-        <template v-slot:[`item.action`]="{ item }">
-          <v-btn
-            small
-            elevation="1"
-            :loading="item.isLoading"
-            @click="openEMModal([item], 'item')"
-            class="float-right"
+        <template v-slot:[`item.profileName`]="{ item }">
+          {{
+            isMeasurementProfileEnabled &&
+            checkUseFitProfileEnabledForManu(item.manufacturer)
+              ? getProfileName(item.manufacturer, item.parentGarmentType)
+              : ""
+          }}
+          <v-icon
+            v-if="
+              isMeasurementProfileEnabled &&
+              checkUseFitProfileEnabledForManu(item.manufacturer) &&
+              isCustomProfile(item.manufacturer, item.parentGarmentType)
+            "
+            color="success"
+            style="
+              background: rgb(232 250 255);
+              border-radius: 4px;
+              color: #468c98 !important;
+            "
+            size="20"
+            >mdi-call-split</v-icon
           >
-            <v-icon size="14" left>mdi-pencil</v-icon>
-            Edit
-          </v-btn>
+        </template>
+        <template v-slot:[`item.action`]="{ item }">
+          <div class="d-flex justify-end">
+            <v-btn
+              v-if="
+                isMeasurementProfileEnabled &&
+                checkUseFitProfileEnabledForManu(item.manufacturer)
+              "
+              small
+              elevation="1"
+              @click="handleClickRename(item)"
+              class="float-right mr-2"
+            >
+              <v-icon size="14" left>mdi-pencil</v-icon>
+              Rename
+            </v-btn>
+            <v-btn
+              small
+              elevation="1"
+              :loading="item.isLoading"
+              @click="openEMModal([item], 'item')"
+              class="float-right"
+            >
+              <v-icon size="14" left>mdi-pencil</v-icon>
+              Edit
+            </v-btn>
+          </div>
         </template>
       </v-data-table></v-card
     >
@@ -80,6 +118,13 @@
       @replace-fields="openEMModal(curSel, 'master-set', true)"
       ref="addMeasurementsModal"
     />
+    <select-profile-name
+      @update="$emit('update')"
+      :manufacturerId="manufacturerId"
+      :garmentTypeId="garmentTypeId"
+      :isDefault="isDefault"
+      ref="renameModal"
+    />
   </div>
 </template>
 
@@ -87,7 +132,7 @@
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
-
+import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
 import { convertMeasurementTemplates } from "@/utils/utils";
@@ -107,6 +152,7 @@ export default {
   name: "customerMeasurementsListTable",
   mixins: [mixin],
   components: {
+    SelectProfileName,
     AddOrderMeasurementsModal,
     EditMeasurementModal,
     // CustomerMeasurementPhotosModal,
@@ -137,7 +183,7 @@ export default {
       headers: [
         { text: "Garment Type", value: "name" },
         { text: "Manufacturer", value: "manufacturer.showName" },
-        // { text: "Fit Profile", value: "showName" },
+        { text: "Fit Profile", value: "profileName", align: "left" },
         { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],
@@ -150,6 +196,12 @@ export default {
       photos: [1, 2, 3], //?? Remove
       mBookendTop: _.cloneDeep(mBookendTop),
       mBookendBottom: _.cloneDeep(mBookendBottom),
+      customerProfiles: [],
+      manufacturerData: [],
+      defaultNames: [],
+      manufacturerId: null,
+      garmentTypeId: null,
+      isDefault: false,
     };
   },
   mounted() {
@@ -157,13 +209,16 @@ export default {
       this.$refs.addOrderMeasurements.open(true);
       this.setOpenMeasurement(false);
     }
+    this.getCustomerProfiles();
+    this.getDefaultProfileNames();
   },
   computed: {
-    ...mapGetters({
-      ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId",
-      isOpenMeasurement: "isOpenMeasurement",
-    }),
+    ...mapGetters([
+      "ongoingCustomer",
+      "storeId",
+      "isOpenMeasurement",
+      "isMeasurementProfileEnabled",
+    ]),
     customerFullName() {
       if (!this.ongoingCustomer) {
         return "";
@@ -220,6 +275,7 @@ export default {
           obj["id"] = el.parentGarmentType.id;
           obj["manufacturer"] = el.manufacturer;
           obj["name"] = el.parentGarmentType.name;
+          obj["parentGarmentType"] = el.parentGarmentType;
           obj["garmentTypeId"] = el.parentGarmentType.id;
           arr.push(obj);
         });
@@ -245,12 +301,21 @@ export default {
         return arr;
       }
     },
+    manuIds() {
+      const manuIds = this.tblData.map((el) => el.manufacturer.id);
+      return [...new Set(manuIds)];
+    },
   },
   watch: {
     isOpenMeasurement() {
       if (this.isOpenMeasurement) {
         this.$refs.addOrderMeasurements.open(true);
         this.setOpenMeasurement(false);
+      }
+    },
+    manuIds() {
+      if (this.manuIds.length) {
+        this.getShowManuCode(this.manuIds);
       }
     },
   },
@@ -897,6 +962,105 @@ export default {
         });
       });
       this.childFields = [...this.childFields];
+    },
+    async getCustomerProfiles() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/measurement-profile/profile/${vm.id}`
+        );
+        vm.customerProfiles = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getDefaultProfileNames() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/measurement-profile/default/${vm.id}`
+        );
+        vm.defaultNames = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    isCustomProfile(manufacturer, garmentType) {
+      const profileName = this.customerProfiles.find((el) => {
+        return (
+          el.manufacturer.id === manufacturer.id &&
+          el.parentGarmentType.id === garmentType.id &&
+          el.isActiveProfile
+        );
+      });
+      return !!profileName;
+    },
+    getProfileName(manufacturer, garmentType) {
+      const profileName = this.customerProfiles.find((el) => {
+        return (
+          el.manufacturer.id === manufacturer.id &&
+          el.parentGarmentType.id === garmentType.id &&
+          el.isActiveProfile
+        );
+      });
+      if (profileName) {
+        return profileName.name;
+      }
+      const defaultProfile = this.defaultNames.find((el) => {
+        return (
+          el.manufacturer.id === manufacturer.id &&
+          el.parentGarmentType.id === garmentType.id
+        );
+      });
+      if (defaultProfile) {
+        return `${defaultProfile.name} (Default)`;
+      }
+      return "Default Profile";
+    },
+    async getShowManuCode(manuIds) {
+      const vm = this;
+      if (!manuIds.length) {
+        return;
+      }
+      try {
+        const resp = await vm.$http.get(
+          `garment/get-show-manu-code-batch/${vm.storeId}/${manuIds.join()}`
+        );
+        if (resp.data) {
+          vm.manufacturerData = resp.data;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    checkUseFitProfileEnabledForManu(manufacturer) {
+      const data = this.manufacturerData.find(
+        (el) => el.manuId === manufacturer.id
+      );
+      return data && data.isUseFitProfiles;
+    },
+    handleClickRename(item) {
+      this.garmentTypeId = item.parentGarmentType.id;
+      this.manufacturerId = item.manufacturer.id;
+      this.isDefault = !this.isCustomProfile(
+        item.manufacturer,
+        item.parentGarmentType
+      );
+      this.$nextTick(() => {
+        this.$refs.renameModal.open(false);
+      });
     },
   },
 };
