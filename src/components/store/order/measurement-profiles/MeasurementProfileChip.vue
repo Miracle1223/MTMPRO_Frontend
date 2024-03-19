@@ -110,6 +110,7 @@
       @update-profile="$emit('update-profile')"
       :manufacturerId="manufacturerId"
       :garmentTypeId="garmentTypeId"
+      :garmentId="garmentId"
       ref="renameModal"
     />
   </div>
@@ -178,7 +179,7 @@ export default {
       const vm = this;
       try {
         await vm.$http.post(
-          `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${profile.id}`
+          `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}/${profile.id}`
         );
         const obj = {
           message: `Switched to ${profile.name}`,

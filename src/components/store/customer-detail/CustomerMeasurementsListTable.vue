@@ -981,7 +981,7 @@ export default {
     async getDefaultProfileNames() {
       const vm = this;
       try {
-        const resp = await this.$http.get(
+        const resp = await vm.$http.get(
           `/measurement-profile/default/${vm.id}`
         );
         vm.defaultNames = resp.data;

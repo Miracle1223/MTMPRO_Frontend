@@ -71,6 +71,10 @@ export default {
       type: Number,
       default: 0,
     },
+    garmentId: {
+      type: Number,
+      default: 0,
+    },
     isDefault: {
       type: Boolean,
       default: false,
@@ -132,7 +136,7 @@ export default {
         try {
           vm.updating = true;
           await vm.$http.put(
-            `/measurement-profile/default/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
+            `/measurement-profile/default/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}`,
             payload
           );
           const obj = {
@@ -165,7 +169,7 @@ export default {
         try {
           vm.updating = true;
           await vm.$http.put(
-            `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
+            `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}`,
             payload
           );
           const obj = {
