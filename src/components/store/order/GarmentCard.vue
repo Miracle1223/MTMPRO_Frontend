@@ -3305,20 +3305,6 @@ export default {
         vm.loadingEMModal = false;
       }
     },
-    async getMMdata() {
-      try {
-        const resp = await this.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
-        );
-        return resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
     async fetchTemplates(param) {
       const vm = this;
       try {
@@ -3365,10 +3351,10 @@ export default {
       const gtfs = await vm.getGTFS();
       const data = await vm.getFieldsData(item.form.manufacturer);
       vm.fetchMeasurementTemplates(item.form.manufacturer);
-      this.MMformData = data;
+      vm.MMformData = data;
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
+          `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
         );
         const mastermeasurement = resp.data;
         if (item && Object.keys(item).length && data && data.garmentType) {

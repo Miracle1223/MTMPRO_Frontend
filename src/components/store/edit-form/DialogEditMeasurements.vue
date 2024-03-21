@@ -615,6 +615,7 @@
                         :manufacturerId="cf.manufacturer.id"
                         :garmentTypeId="cf.garmentType.id"
                         :garmentId="garmentId"
+                        :activeProfileIds="activeProfileIds"
                       />
                     </div>
                   </div>
@@ -1296,6 +1297,10 @@ export default {
     isDisplayPostureField: {
       type: Boolean,
       default: true,
+    },
+    activeProfileIds: {
+      type: Array,
+      default: () => [],
     },
   },
   components: {

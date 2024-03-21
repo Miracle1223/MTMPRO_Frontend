@@ -777,16 +777,21 @@ export default {
     async setCMLT() {
       try {
         const resp = await this.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/all/${this.ongoingCustomer.id}/${this.storeId}`
         );
         if (resp && resp.data) {
           // resp.data = resp.data.filter((el) => el.gtfs.value);
-          let uniqueData = resp.data.reduce((acc, curr) => {
+          this.cmlt = resp.data.reduce((acc, curr) => {
             if (curr.parentGarmentType) {
               let te = acc.findIndex(
                 (t) =>
-                  t.parentGarmentType.name == curr.parentGarmentType.name &&
-                  t.manufacturer.name === curr.manufacturer.name
+                  t.parentGarmentType.name === curr.parentGarmentType.name &&
+                  t.manufacturer.name === curr.manufacturer.name &&
+                  ((t.customerProfile === null &&
+                    curr.customerProfile === null) ||
+                    (t.customerProfile &&
+                      curr.customerProfile &&
+                      t.customerProfile.id === curr.customerProfile.id))
               );
               if (te < 0) {
                 acc.push(curr);
@@ -796,7 +801,6 @@ export default {
               return acc;
             }
           }, []);
-          this.cmlt = uniqueData;
         }
       } catch (error) {
         console.log(error);

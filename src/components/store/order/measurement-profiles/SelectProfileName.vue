@@ -46,7 +46,13 @@
         :saveText="'Save'"
         :loading="updating"
         :disable-btn="profileNameIndex === undefined && !customName"
-        @save="isNewProfile ? addProfile() : saveDefaultProfileName()"
+        @save="
+          customerProfileId
+            ? saveCustomerProfileName()
+            : isNewProfile
+            ? addProfile()
+            : saveDefaultProfileName()
+        "
       />
     </v-card>
   </v-dialog>
@@ -72,6 +78,10 @@ export default {
       default: 0,
     },
     garmentId: {
+      type: Number,
+      default: 0,
+    },
+    customerProfileId: {
       type: Number,
       default: 0,
     },
@@ -178,6 +188,39 @@ export default {
           };
           vm.$root.openSnackbar(obj);
           vm.$emit("update-profile");
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.updating = false;
+        vm.close();
+      }
+    },
+    async saveCustomerProfileName() {
+      const vm = this;
+      if (vm.profileNameIndex !== undefined || vm.customName) {
+        const profileName =
+          vm.profileNameIndex === undefined
+            ? vm.customName
+            : vm.presets[vm.profileNameIndex].name;
+        const payload = {
+          name: profileName,
+        };
+        try {
+          vm.updating = true;
+          await vm.$http.put(
+            `/measurement-profile/profile/name/${vm.customerProfileId}`,
+            payload
+          );
+          const obj = {
+            message: "Profile Name updated",
+            color: "success",
+          };
+          vm.$emit("update");
+          vm.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,

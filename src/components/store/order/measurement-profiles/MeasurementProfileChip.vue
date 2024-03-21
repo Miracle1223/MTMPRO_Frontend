@@ -147,6 +147,10 @@ export default {
       type: Number,
       default: 0,
     },
+    activeProfileIds: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {};
@@ -167,7 +171,12 @@ export default {
       ];
     },
     activeProfile() {
-      return this.profiles.find((el) => el.isActiveProfile) || {};
+      const preSelectedActiveProfile = this.profiles.find(
+        (el) => this.activeProfileIds.indexOf(el.id) > -1
+      );
+      const activeProfile =
+        this.profiles.find((el) => el.isActiveProfile) || {};
+      return preSelectedActiveProfile || activeProfile;
     },
   },
 

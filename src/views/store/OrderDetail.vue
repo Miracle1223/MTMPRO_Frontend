@@ -731,6 +731,7 @@
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"
         :templates="measurementTemplates"
+        :activeProfileIds="activeProfileIds"
         @linked-applied="openEMModal(curSel, 'master-set', true)"
         @replace-fields="openEMModal(curSel, 'master-set', true)"
         ref="addMeasurementsModal"
@@ -865,6 +866,7 @@ export default {
       saleTypes: ["Standard", "Trunk Show", "Employee Order"],
       mBookendTop: _.cloneDeep(mBookendTop),
       mBookendBottom: _.cloneDeep(mBookendBottom),
+      activeProfileIds: [],
     };
   },
   created() {
@@ -1388,9 +1390,13 @@ export default {
       }
       vm.curSel = _.cloneDeep(item);
       try {
-        const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${vm.storeId}`
+        const resp = await vm.$http.post(
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`,
+          { customerProfileIds: [] }
         );
+        if (!bLinked) {
+          vm.activeProfileIds = [0];
+        }
         if (item.length) {
           let childfieldsData = await vm.$http.get(
             `/forms?storeId=${vm.storeId}`

@@ -52,60 +52,18 @@
               checkUseFitProfileEnabledForManu(item.manufacturer)
             "
           >
-            <v-menu offset-y transition="slide-y-transition" close-delay="200">
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                  v-bind="attrs"
-                  v-on="on"
-                  small
-                  text
-                  class="mr-2 primary--text"
-                >
-                  <v-icon size="17" left color="primary">mdi-menu-down</v-icon>
-                  {{ getCurrentProfile(items.indexOf(item)).name }}
-                  <v-icon
-                    v-if="!getCurrentProfile(items.indexOf(item)).default"
-                    color="success"
-                    style="
-                      background: rgb(232 250 255);
-                      border-radius: 4px;
-                      color: #468c98 !important;
-                    "
-                    size="20"
-                    >mdi-call-split</v-icon
-                  >
-                </v-btn>
-              </template>
-              <template>
-                <v-list dense>
-                  <v-list-item-group v-model="curProfiles[items.indexOf(item)]">
-                    <v-list-item
-                      class="pl-4 pr-10"
-                      v-for="(profile, i) in getProfileNames(
-                        item.manufacturer,
-                        item.parentGarmentType
-                      )"
-                      :key="i"
-                    >
-                      <v-list-item-title>
-                        {{ profile.name }}
-                        <v-icon
-                          v-if="!profile.default"
-                          color="success"
-                          style="
-                            background: rgb(232 250 255);
-                            border-radius: 4px;
-                            color: #468c98 !important;
-                          "
-                          size="20"
-                          >mdi-call-split</v-icon
-                        >
-                      </v-list-item-title>
-                    </v-list-item>
-                  </v-list-item-group>
-                </v-list>
-              </template>
-            </v-menu>
+            {{ getProfileName(item) }}
+            <v-icon
+              v-if="item.customerProfile"
+              color="success"
+              style="
+                background: rgb(232 250 255);
+                border-radius: 4px;
+                color: #468c98 !important;
+              "
+              size="20"
+              >mdi-call-split</v-icon
+            >
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
@@ -154,14 +112,16 @@
       :linearLoading="linearLoading"
       :templates="measurementTemplates"
       :isDisplayPostureField="isDisplayPostureField"
+      :activeProfileIds="activeProfileIds"
       @linked-applied="updateChildFields"
       @replace-fields="openEMModal(curSel, 'master-set', true)"
       ref="addMeasurementsModal"
     />
     <select-profile-name
-      @update="$emit('update')"
+      @update="handleUpdate"
       :manufacturerId="manufacturerId"
       :garmentTypeId="garmentTypeId"
+      :customerProfileId="customerProfileId"
       :isDefault="isDefault"
       ref="renameModal"
     />
@@ -241,8 +201,9 @@ export default {
       defaultNames: [],
       manufacturerId: null,
       garmentTypeId: null,
+      customerProfileId: null,
       isDefault: false,
-      curProfiles: new Array(100).fill(0),
+      activeProfileIds: [],
     };
   },
   mounted() {
@@ -318,6 +279,7 @@ export default {
           obj["name"] = el.parentGarmentType.name;
           obj["parentGarmentType"] = el.parentGarmentType;
           obj["garmentTypeId"] = el.parentGarmentType.id;
+          obj["customerProfile"] = el.customerProfile;
           arr.push(obj);
         });
         arr.forEach((el) => {
@@ -399,9 +361,17 @@ export default {
       }
       vm.curSel = _.cloneDeep(item);
       try {
-        const resp = await vm.$http.get(
-          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
+        const customerProfileIds = item
+          .filter((el) => el.customerProfile)
+          .map((el) => el.customerProfile.id);
+        const resp = await vm.$http.post(
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`,
+          { customerProfileIds }
         );
+        vm.activeProfileIds = customerProfileIds;
+        if (emFor !== "item" && !bLinked) {
+          vm.activeProfileIds = [0];
+        }
         if (item.length) {
           let FormData = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
           if (item.length === 1) {
@@ -1034,77 +1004,20 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    isCustomProfile(manufacturer, garmentType) {
-      const profileName = this.customerProfiles.find((el) => {
+    getProfileName(item) {
+      if (item.customerProfile) {
+        return item.customerProfile.name;
+      }
+      const defaultProfile = this.defaultNames.find((el) => {
         return (
-          el.manufacturer.id === manufacturer.id &&
-          el.parentGarmentType.id === garmentType.id &&
-          el.isActiveProfile
+          el.manufacturer.id === item.manufacturer.id &&
+          el.parentGarmentType.id === item.parentGarmentType.id
         );
       });
-      return !!profileName;
-    },
-    getProfileNames(manufacturer, garmentType) {
-      const profileNames = this.customerProfiles
-        .filter((el) => {
-          return (
-            el.manufacturer.id === manufacturer.id &&
-            el.parentGarmentType.id === garmentType.id &&
-            el.isActiveProfile
-          );
-        })
-        .map((el) => {
-          return {
-            manufacturerId: el.manufacturer.id,
-            garmentTypeId: el.parentGarmentType.id,
-            garmentId: el.garment.id,
-            name: el.name,
-            default: false,
-          };
-        });
-      const defaultProfiles = this.defaultNames
-        .filter((el) => {
-          return (
-            el.manufacturer.id === manufacturer.id &&
-            el.parentGarmentType.id === garmentType.id
-          );
-        })
-        .map((el) => {
-          return {
-            manufacturerId: el.manufacturer.id,
-            garmentTypeId: el.parentGarmentType.id,
-            garmentId: el.garment.id,
-            name: `${el.name} (Default)`,
-            default: true,
-          };
-        });
-      const result = defaultProfiles.concat(profileNames);
-      if (result.length === 0) {
-        result.push({
-          manufacturerId: manufacturer.id,
-          garmentTypeId: garmentType.id,
-          garmentId: null,
-          name: "Default Profile",
-          default: true,
-        });
+      if (defaultProfile) {
+        return `${defaultProfile.name} (Default)`;
       }
-      return result;
-    },
-    getCurrentProfile(index) {
-      const profileNames = this.getProfileNames(
-        this.items[index].manufacturer,
-        this.items[index].parentGarmentType
-      );
-      if (profileNames[this.curProfiles[index]]) {
-        return profileNames[this.curProfiles[index]];
-      }
-      return {
-        manufacturerId: null,
-        garmentTypeId: null,
-        garmentId: null,
-        name: "Select Profile",
-        default: true,
-      };
+      return "Default Profile";
     },
     async getShowManuCode(manuIds) {
       const vm = this;
@@ -1135,13 +1048,17 @@ export default {
     handleClickRename(item) {
       this.garmentTypeId = item.parentGarmentType.id;
       this.manufacturerId = item.manufacturer.id;
-      this.isDefault = !this.isCustomProfile(
-        item.manufacturer,
-        item.parentGarmentType
-      );
+      this.customerProfileId = item.customerProfile
+        ? item.customerProfile.id
+        : null;
+      this.isDefault = !item.customerProfile;
       this.$nextTick(() => {
         this.$refs.renameModal.open(false);
       });
+    },
+    async handleUpdate() {
+      await this.getDefaultProfileNames();
+      this.$emit("updateOngoingCustomer");
     },
   },
 };
