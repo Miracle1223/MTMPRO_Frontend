@@ -7,6 +7,16 @@
     </v-card-title>
     <v-row class="mb-1">
       <v-col
+        v-if="isCustomProfile"
+        class="col-12 col-sm-12 col-md-12 mt-3 bg-custom-profile"
+      >
+        <div>
+          <v-icon left size="18">mdi-hazard-lights</v-icon>
+          Highlighted measurements on this garment are different than the
+          customer's default set of measurements
+        </div>
+      </v-col>
+      <v-col
         class="col-12 col-sm-12 col-md-12"
         v-if="section === 'Measurements' && showHeightWeightField"
       >
@@ -595,6 +605,10 @@ export default {
       type: Boolean,
       default: true,
     },
+    customerProfiles: {
+      type: Array,
+      default: () => [],
+    },
   },
   // components: {
   // 	EditPopupReviewLock,
@@ -769,6 +783,11 @@ export default {
     },
     showHeightWeightField() {
       return this.showHeight || this.showWeight;
+    },
+    isCustomProfile() {
+      return this.customerProfiles.some(
+        (el) => el.parentGarmentType.name === this.garmentType
+      );
     },
   },
   filters,
