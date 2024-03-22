@@ -52,6 +52,7 @@
         <v-icon left size="17">mdi-plus</v-icon>
         Add Field</v-btn
       >
+      <!-- highlight hint div -->
       <div
         class="highlight-hint"
         @mouseenter="highlightHint = true"
@@ -102,7 +103,7 @@
               v-if="topFields.length !== 0"
               :class="{ 'hide-last-border': drag }"
             >
-              <!-- Add Field Between (top) -->
+              <!-- Add Field Icon - Top of Main List -->
               <div
                 v-if="topFields.length !== 0"
                 class="add-field-target"
@@ -120,13 +121,16 @@
                 class="add-field-show"
                 v-if="!hideFieldHint && !dragItem && topFields.length !== 0"
               >
-                <v-icon v-if="hoverTopField" size="21" color="accent"
-                  >mdi-plus-box</v-icon
-                >
                 <v-icon
-                  v-else-if="!hideFieldHint"
-                  :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
+                  :color="
+                    !highlightHint
+                      ? 'grey lighten-3'
+                      : highlightHint && hoverTopField
+                      ? 'primary darken-1'
+                      : 'grey lighten-1'
+                  "
                   size="21"
+                  class="hover-icon"
                   >mdi-plus-box</v-icon
                 >
                 <div class="divider" v-if="hoverTopField"></div>
@@ -317,7 +321,7 @@
                         >
                       </v-list-item-icon>
                     </v-list-item>
-                    <!-- Add Field Between -->
+                    <!-- Add Field Icon -->
                     <div
                       class="add-field-target"
                       @click="addFieldInbetween(field, true)"
@@ -330,23 +334,17 @@
                         highlightHint = false;
                       "
                     ></div>
-                    <div
-                      class="add-field-show"
-                      v-if="!hideFieldHint && !dragItem"
-                    >
+                    <div class="add-field-show" v-if="!dragItem">
                       <v-icon
-                        v-if="hoverAddField === field.id"
-                        size="21"
-                        color="accent"
-                        @click="addFieldInbetween(field, true)"
-                        >mdi-plus-box</v-icon
-                      >
-                      <v-icon
-                        v-else-if="!hideFieldHint"
                         :color="
-                          highlightHint ? 'grey lighten-1' : 'grey lighten-3'
+                          !highlightHint
+                            ? 'grey lighten-3'
+                            : hoverAddField === field.id
+                            ? 'primary darken-1'
+                            : 'grey lighten-1'
                         "
                         size="21"
+                        class="hover-icon"
                         >mdi-plus-box</v-icon
                       >
                       <div
@@ -449,13 +447,16 @@
           class="add-field-show"
           v-if="!hideFieldHint && !dragItem && fields.length !== 0"
         >
-          <v-icon v-if="hoverTopField1" size="21" color="accent"
-            >mdi-plus-box</v-icon
-          >
           <v-icon
-            v-else-if="!hideFieldHint"
-            :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
+            :color="
+              !highlightHint
+                ? 'grey lighten-3'
+                : highlightHint && hoverTopField1
+                ? 'primary darken-1'
+                : 'grey lighten-1'
+            "
             size="21"
+            class="hover-icon"
             >mdi-plus-box</v-icon
           >
           <div v-if="hoverTopField1" class="divider"></div>
@@ -665,16 +666,15 @@
               ></div>
               <div class="add-field-show" v-if="!hideFieldHint && !dragItem">
                 <v-icon
-                  v-if="hoverAddField === field.id"
+                  :color="
+                    !highlightHint
+                      ? 'grey lighten-3'
+                      : highlightHint && hoverAddField === field.id
+                      ? 'primary darken-1'
+                      : 'grey lighten-1'
+                  "
                   size="21"
-                  color="accent"
-                  @click="addFieldInbetween(field)"
-                  >mdi-plus-box</v-icon
-                >
-                <v-icon
-                  v-else-if="!hideFieldHint"
-                  :color="highlightHint ? 'grey lighten-1' : 'grey lighten-3'"
-                  size="21"
+                  class="hover-icon"
                   >mdi-plus-box</v-icon
                 >
                 <div class="divider" v-if="hoverAddField === field.id"></div>
@@ -1036,6 +1036,9 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
+.hover-icon {
+  transition: all 200ms ease;
+}
 .slide-element {
   // overflow: hidden;
   transition: max-height 500ms ease;

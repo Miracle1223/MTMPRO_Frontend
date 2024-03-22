@@ -17,15 +17,12 @@
 // NEED MEDIA QUERY WIDTHS
 
 .add-field-target {
-	// background: rgba(0, 0, 0, 0.5);
-	height: 32px;
-	width: 40px;
+	height: 30px;
+	width: 42px;
 	position: absolute;
-	margin: -14px 0 0 -35px;
+	margin: -15px 0 0 -42px;
 	cursor: pointer;
 	z-index: 999;
-	// background: blue;
-	// opacity: .2;
 }
 
 .add-field-show {
@@ -47,10 +44,14 @@
 	.divider {
 		width: calc(100% - 18px);
 		margin-left: 18px;
-		margin-top: -22px;
+		margin-top: -23px;
 		height: 2px;
-		background: var(--v-accent-base);
+		max-height: 2px;
+		background: var(--v-primary-darken1);
 		z-index: 999;
+		transition: all 100ms ease;
+		position: relative;
+		display: block;
 	}
 }
 
