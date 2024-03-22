@@ -2418,7 +2418,7 @@ export default {
       let availableMMBookend = [];
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
         );
         if (vm.garment) {
           const setData = (gCardEl) => {

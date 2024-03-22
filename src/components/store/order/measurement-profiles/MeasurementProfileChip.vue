@@ -110,6 +110,7 @@
       @update-profile="$emit('update-profile')"
       :manufacturerId="manufacturerId"
       :garmentTypeId="garmentTypeId"
+      :garmentId="garmentId"
       ref="renameModal"
     />
   </div>
@@ -146,6 +147,10 @@ export default {
       type: Number,
       default: 0,
     },
+    activeProfileIds: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {};
@@ -166,7 +171,12 @@ export default {
       ];
     },
     activeProfile() {
-      return this.profiles.find((el) => el.isActiveProfile) || {};
+      const preSelectedActiveProfile = this.profiles.find(
+        (el) => this.activeProfileIds.indexOf(el.id) > -1
+      );
+      const activeProfile =
+        this.profiles.find((el) => el.isActiveProfile) || {};
+      return preSelectedActiveProfile || activeProfile;
     },
   },
 
@@ -178,7 +188,7 @@ export default {
       const vm = this;
       try {
         await vm.$http.post(
-          `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${profile.id}`
+          `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}/${profile.id}`
         );
         const obj = {
           message: `Switched to ${profile.name}`,

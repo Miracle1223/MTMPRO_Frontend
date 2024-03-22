@@ -615,6 +615,7 @@
                         :manufacturerId="cf.manufacturer.id"
                         :garmentTypeId="cf.garmentType.id"
                         :garmentId="garmentId"
+                        :activeProfileIds="activeProfileIds"
                       />
                     </div>
                   </div>
@@ -1296,6 +1297,10 @@ export default {
     isDisplayPostureField: {
       type: Boolean,
       default: true,
+    },
+    activeProfileIds: {
+      type: Array,
+      default: () => [],
     },
   },
   components: {
@@ -2801,16 +2806,19 @@ export default {
     async getDefaultProfileNamesByFilter() {
       const vm = this;
       try {
-        const filter = [];
+        const filter = {
+          garmentId: vm.garmentId,
+          data: [],
+        };
         vm.garment.forEach((el) => {
           if (el.garmentType && el.manufacturer) {
-            filter.push({
+            filter.data.push({
               garmentTypeId: el.garmentType.id,
               manufacturerId: el.manufacturer.id,
             });
           }
         });
-        const resp = await this.$http.post(
+        const resp = await vm.$http.post(
           `/measurement-profile/default/${vm.ongoingCustomer.id}`,
           filter
         );
@@ -2826,10 +2834,13 @@ export default {
     async getCustomerProfilesByFilter() {
       const vm = this;
       try {
-        const filter = [];
+        const filter = {
+          garmentId: vm.garmentId,
+          data: [],
+        };
         vm.garment.forEach((el) => {
           if (el.garmentType && el.manufacturer) {
-            filter.push({
+            filter.data.push({
               garmentTypeId: el.garmentType.id,
               manufacturerId: el.manufacturer.id,
             });
@@ -2851,10 +2862,13 @@ export default {
     async getDefaultCustomerProfilesByFilter() {
       const vm = this;
       try {
-        const filter = [];
+        const filter = {
+          garmentId: vm.garmentId,
+          data: [],
+        };
         vm.garment.forEach((el) => {
           if (el.garmentType && el.manufacturer) {
-            filter.push({
+            filter.data.push({
               garmentTypeId: el.garmentType.id,
               manufacturerId: el.manufacturer.id,
             });

@@ -1949,7 +1949,7 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
         );
         vm.MMdata = resp.data;
       } catch (error) {
