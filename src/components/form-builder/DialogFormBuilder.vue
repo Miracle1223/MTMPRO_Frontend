@@ -79,7 +79,7 @@
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="design"
             >
-              <v-container class="py-0">
+              <v-container>
                 <v-row v-if="isReady">
                   <field-list
                     ref="mfcDesign"
@@ -113,7 +113,7 @@
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="measurements"
             >
-              <v-container class="py-0">
+              <v-container>
                 <v-row v-if="isReady">
                   <!-- Selected Field Card -->
                   <field-list-for-measurement
@@ -224,6 +224,7 @@ export default {
       prevItem: null,
     };
   },
+
   computed: {
     ...mapGetters({
       parentGarInfo: "parentGarInfo",
@@ -273,12 +274,6 @@ export default {
     ...mapActions({
       setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
-    // saveKey(e) {
-    //   if ((e.ctrlKey || e.metaKey) && e.key == 's') {
-    //     e.preventDefault();
-    //     this.save();
-    //   }
-    // },
     close() {
       this.dialog = false;
     },
@@ -596,6 +591,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.v-item-group::v-deep {
+  overflow: visible;
+}
 .v-tab::v-deep {
   max-width: 408px;
 }

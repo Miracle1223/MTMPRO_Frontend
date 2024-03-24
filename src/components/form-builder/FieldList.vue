@@ -50,7 +50,7 @@
             <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
               mdi-plus
             </v-icon>
-            Copy Field
+            Copy Fields
           </v-btn>
         </div>
 

@@ -1,42 +1,45 @@
 <template>
   <v-col col="12" class="col-xs-11 col-md-8 col-sm-10" style="margin: 0 auto">
-    <div class="mt-5">
-      <div>
-        <v-btn elevation="1" class="mb-7" @click="activePreviewMode">
-          <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp"
-            >mdi-eye</v-icon
-          >Preview Measurement Form</v-btn
-        >
+    <!-- highlight hint div -->
+    <div
+      class="highlight-hint"
+      @mouseenter="highlightHint = true"
+      @mouseleave="highlightHint = false"
+    ></div>
+    <!-- global admin button -->
+    <v-btn
+      v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+      depressed
+      @click="$refs.copyFieldModal.open()"
+      class="primary--orange mb-7"
+      :block="$vuetify.breakpoint.xs"
+      color="orange darken-3"
+      outlined
+    >
+      <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+        mdi-content-duplicate
+      </v-icon>
+      Copy Entire Form
+    </v-btn>
 
-        <!-- <v-btn
-          depressed
-          @click="$refs.copyFieldModal.open()"
-          class="primary--orange ml-2 mb-7"
-          outlined
-          color="orange"
-          :block="$vuetify.breakpoint.xs"
-          v-if="!$auth.isGlobalAdmin && !isGarmentTypePage"
-        >
-          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-            mdi-plus
-          </v-icon>
-          Clone field from another form
-        </v-btn> -->
-
-        <v-btn
-          depressed
-          @click="$refs.copyFieldModal.open()"
-          class="primary--orange ml-2 mb-7"
-          :block="$vuetify.breakpoint.xs"
-          outlined
-          color="orange"
-          v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
-        >
-          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
-            mdi-content-duplicate
-          </v-icon>
-          Copy Entire Form
-        </v-btn>
+    <!-- Preview Scroll button -->
+    <div class="preview-sticky" v-if="$vuetify.breakpoint.mdAndUp">
+      <div class="relative">
+        <div class="preview-btn-position">
+          <v-card outlined>
+            <v-btn
+              height="70"
+              class="preview-btn"
+              text
+              @click="activePreviewMode"
+            >
+              <v-icon size="22" v-if="$vuetify.breakpoint.smAndUp" class="mb-1"
+                >mdi-eye</v-icon
+              >
+              Preview Form
+            </v-btn>
+          </v-card>
+        </div>
       </div>
     </div>
     <template v-if="$route.name !== 'garment-types'">
@@ -52,35 +55,53 @@
         <v-icon left size="17">mdi-plus</v-icon>
         Add Field</v-btn
       >
-      <!-- highlight hint div -->
-      <div
-        class="highlight-hint"
-        @mouseenter="highlightHint = true"
-        @mouseleave="highlightHint = false"
-      ></div>
-      <v-card-text class="py-0 pl-1" style="width: fit-content"
-        ><v-icon size="19" class="mr-1" style="margin-top: -3px"
-          >mdi-information-outline</v-icon
+
+      <!-- display posture switch -->
+      <div>
+        <v-switch
+          inset
+          dense
+          color="primary darken-1"
+          label="Display posture section for this garment type"
+          hide-details
+          v-model="isDisplayPostureField"
+          @click="handleToggleSection"
         >
-        The posture section is optional, and is automatically repeated on all
-        garments for this manufacturer. The section can be hidden (toggled off)
-        when ordering this garment individually.
-        <router-link to="../help/111" target="_blank" class="underline"
-          >Learn more</router-link
-        ><v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
-        <!-- Display Posture Switch -->
-        <div>
-          <v-switch
-            inset
-            dense
-            color="primary darken-1"
-            label="Display posture section for this garment type"
-            hide-details
-            v-model="isDisplayPostureField"
-            @click="handleToggleSection"
-          ></v-switch>
-        </div>
-      </v-card-text>
+          <template v-slot:label>
+            <!-- posture section notice -->
+            <v-card-text class="pa-0">
+              <!-- <v-icon size="19" class="mr-2 mt-1">mdi-information-outline</v-icon> -->
+              <div class="mb-1 font-weight-bold">
+                Display the posture section on orders for XXXX SHIRT
+              </div>
+              <div>
+                A customer's posture measurements will automatically be
+                displayed on all ADRIAN JULES garments for the customer that
+                have the posture section enabled.
+                <router-link to="../help/111" target="_blank" class="underline"
+                  >Learn more</router-link
+                ><v-icon size="16" color="grey" class="ml-1"
+                  >mdi-open-in-new</v-icon
+                >
+              </div>
+            </v-card-text>
+          </template>
+        </v-switch>
+      </div>
+      <!-- posture section notice -->
+      <!-- <v-card-text class="px-1 d-flex align-start">
+          <v-icon size="19" class="mr-2 mt-1">mdi-information-outline</v-icon>
+          <div>
+            The posture section is optional. When data is entered into this
+            section, it will automatically be displayed on all
+            {{ manufacturerId }} garments that have the posture section enabled.
+            <router-link to="../help/111" target="_blank" class="underline"
+              >Learn more</router-link
+            ><v-icon size="16" color="grey" class="ml-1"
+              >mdi-open-in-new</v-icon
+            >
+          </div>
+        </v-card-text> -->
       <!-- Top Fields -->
       <div class="slide-element" :class="isDisplayPostureField ? 'open' : ''">
         <v-slide-y-reverse-transition>
@@ -119,7 +140,7 @@
               ></div>
               <div
                 class="add-field-show"
-                v-if="!hideFieldHint && !dragItem && topFields.length !== 0"
+                v-show="!dragItem && topFields.length !== 0"
               >
                 <v-icon
                   :color="
@@ -133,7 +154,9 @@
                   class="hover-icon"
                   >mdi-plus-box</v-icon
                 >
-                <div class="divider" v-if="hoverTopField"></div>
+                <v-fade-transition
+                  ><div class="divider" v-show="hoverTopField"></div
+                ></v-fade-transition>
               </div>
               <draggable
                 :list="topFields"
@@ -187,12 +210,12 @@
                           <v-card-text class="pa-0 black--text">
                             <div :class="field.mfCode ? 'mt-1' : ''">
                               <span
-                                class="font-weight-bold"
-                                v-if="field.inputType == 'SECTION'"
+                                :class="{
+                                  'font-weight-bold':
+                                    field.inputType == 'SECTION',
+                                }"
+                                >{{ field.name }}</span
                               >
-                                {{ field.name }}
-                              </span>
-                              <span v-else>{{ field.name }}</span>
                               <span
                                 v-if="field.required"
                                 style="margin-left: 1px"
@@ -259,7 +282,7 @@
                             class="mr-2"
                             @click="editField(field)"
                             small
-                            elevation="1"
+                            text
                           >
                             <v-icon left size="15">mdi-pencil</v-icon>
                             Edit
@@ -268,7 +291,7 @@
                             class="mr-2"
                             @click="copyField(field)"
                             small
-                            elevation="1"
+                            text
                           >
                             <v-icon left size="14">mdi-content-copy</v-icon>
                             Clone
@@ -334,7 +357,7 @@
                         highlightHint = false;
                       "
                     ></div>
-                    <div class="add-field-show" v-if="!dragItem">
+                    <div class="add-field-show" v-show="!dragItem">
                       <v-icon
                         :color="
                           !highlightHint
@@ -347,10 +370,12 @@
                         class="hover-icon"
                         >mdi-plus-box</v-icon
                       >
-                      <div
-                        class="divider"
-                        v-if="hoverAddField === field.id"
-                      ></div>
+                      <v-fade-transition>
+                        <div
+                          class="divider"
+                          v-show="hoverAddField === field.id"
+                        ></div>
+                      </v-fade-transition>
                     </div>
                   </div>
                 </transition-group>
@@ -445,7 +470,7 @@
         ></div>
         <div
           class="add-field-show"
-          v-if="!hideFieldHint && !dragItem && fields.length !== 0"
+          v-show="!hideFieldHint && !dragItem && fields.length !== 0"
         >
           <v-icon
             :color="
@@ -459,7 +484,9 @@
             class="hover-icon"
             >mdi-plus-box</v-icon
           >
-          <div v-if="hoverTopField1" class="divider"></div>
+          <v-fade-transition
+            ><div v-show="hoverTopField1" class="divider"></div
+          ></v-fade-transition>
         </div>
         <draggable
           :list="fields"
@@ -509,17 +536,14 @@
                       </template>
                       <span>Logic Enabled</span>
                     </v-tooltip>
-                    <v-list-item-title
-                      class="grey--text text--darken-3 font-weight-bold"
-                    >
+                    <v-list-item-title class="grey--text text--darken-3">
                       <div :class="field.mfCode ? 'mt-1' : ''">
                         <span
-                          class="font-weight-bold"
-                          v-if="field.inputType == 'SECTION'"
+                          :class="{
+                            'font-weight-bold': field.inputType == 'SECTION',
+                          }"
+                          >{{ field.name }}</span
                         >
-                          {{ field.name }}
-                        </span>
-                        <span v-else>{{ field.name }}</span>
                         <span v-if="field.required" style="margin-left: 1px"
                           >*</span
                         >
@@ -587,21 +611,11 @@
                   class="field-buttons"
                   v-if="$vuetify.breakpoint.smAndUp"
                   ><div v-if="!drag && !dragItem">
-                    <v-btn
-                      class="mr-2"
-                      @click="editField(field)"
-                      small
-                      elevation="1"
-                    >
+                    <v-btn class="mr-2" @click="editField(field)" small text>
                       <v-icon left size="14">mdi-pencil</v-icon>
                       Edit
                     </v-btn>
-                    <v-btn
-                      class="mr-2"
-                      @click="copyField(field)"
-                      small
-                      elevation="1"
-                    >
+                    <v-btn class="mr-2" @click="copyField(field)" small text>
                       <v-icon left size="14">mdi-content-copy</v-icon>
                       Clone
                     </v-btn>
@@ -664,7 +678,7 @@
                   highlightHint = false;
                 "
               ></div>
-              <div class="add-field-show" v-if="!hideFieldHint && !dragItem">
+              <div class="add-field-show" v-show="!hideFieldHint && !dragItem">
                 <v-icon
                   :color="
                     !highlightHint
@@ -677,7 +691,12 @@
                   class="hover-icon"
                   >mdi-plus-box</v-icon
                 >
-                <div class="divider" v-if="hoverAddField === field.id"></div>
+                <v-fade-transition>
+                  <div
+                    class="divider"
+                    v-show="hoverAddField === field.id"
+                  ></div>
+                </v-fade-transition>
               </div>
             </div>
           </transition-group>
@@ -749,6 +768,38 @@ export default {
       default: () => true,
     },
   },
+  data() {
+    return {
+      isDisplayPostureField: true,
+      drag: false,
+      highlightHint: false,
+      dragItem: false,
+      hoverMenu: false,
+      loadingRemove: false,
+      fieldToBeRemoved: null,
+      fieldModalOpened: false,
+      hoverAddField: false,
+      addFieldAfter: null,
+      hideFieldHint: false,
+      hoverTopField: false,
+      hoverTopField1: false,
+      clonedField: null,
+    };
+  },
+  mounted() {
+    const vm = this;
+    this.isDisplayPostureField = this.isDisplayPostureFieldValue;
+    // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
+    this.$watch(
+      () => {
+        return vm.$refs.fieldModal.isOpen;
+      },
+      (v) => {
+        vm.fieldModalOpened = v;
+      }
+    );
+    this.setOverflowOnVWindow();
+  },
   computed: {
     ...mapGetters(["isLogicField", "storeId", "parentGarInfo"]),
     isGarmentTypePage() {
@@ -790,25 +841,14 @@ export default {
   //     },
   //   },
   // },
-  data() {
-    return {
-      isDisplayPostureField: true,
-      drag: false,
-      highlightHint: false,
-      dragItem: false,
-      hoverMenu: false,
-      loadingRemove: false,
-      fieldToBeRemoved: null,
-      fieldModalOpened: false,
-      hoverAddField: false,
-      addFieldAfter: null,
-      hideFieldHint: false,
-      hoverTopField: false,
-      hoverTopField1: false,
-      clonedField: null,
-    };
-  },
+
   methods: {
+    setOverflowOnVWindow() {
+      const vWindowElement = document.querySelector(".v-window");
+      if (vWindowElement) {
+        vWindowElement.style.overflow = "auto";
+      }
+    },
     saveKey(e) {
       if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
@@ -1018,26 +1058,38 @@ export default {
       return inputTypeMap[v];
     },
   },
-  mounted() {
-    const vm = this;
-    this.isDisplayPostureField = this.isDisplayPostureFieldValue;
-    // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
-    this.$watch(
-      () => {
-        return vm.$refs.fieldModal.isOpen;
-      },
-      (v) => {
-        vm.fieldModalOpened = v;
-      }
-    );
-  },
 };
 </script>
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
+.v-window::v-deep {
+  overflow: auto;
+}
+.preview-sticky::v-deep {
+  position: sticky;
+  position: -webkit-sticky;
+  top: 0; //must be 0 to avoid jumping
+  z-index: 2;
+  margin-top: -16px;
+
+  .preview-btn-position {
+    position: absolute;
+    right: -122px;
+    top: 16px;
+    .v-btn > .v-btn__content {
+      flex-direction: column;
+    }
+  }
+}
 .hover-icon {
-  transition: all 200ms ease;
+  transition: all 300ms ease !important;
+}
+.section-header-icon {
+  background: rgb(247, 247, 247);
+  border-radius: 7px;
+  padding: 4px 6px;
+  margin-right: 12px;
 }
 .slide-element {
   // overflow: hidden;

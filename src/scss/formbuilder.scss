@@ -45,11 +45,11 @@
 		width: calc(100% - 18px);
 		margin-left: 18px;
 		margin-top: -23px;
-		height: 2px;
-		max-height: 2px;
+		height: 2px !important;
+		max-height: 2px !important;
 		background: var(--v-primary-darken1);
 		z-index: 999;
-		transition: all 100ms ease;
+		transition: all 200ms ease !important;
 		position: relative;
 		display: block;
 	}
