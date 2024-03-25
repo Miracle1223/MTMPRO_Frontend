@@ -1,7 +1,7 @@
 <template>
   <v-navigation-drawer
     v-model="isOpen"
-    width="620"
+    width="640"
     class="elevation-10"
     temporary
     right
@@ -10,9 +10,9 @@
     ref="editField"
   >
     <v-card flat class="pa-3">
-      <!-- show menu -->
+      <!-- field type menu -->
       <v-slide-y-reverse-transition hide-on-leave>
-        <div v-if="showInputTypes" class="px-5 pb-7" style="position: relative">
+        <div v-if="showInputTypes" class="px-2 pb-7" style="position: relative">
           <v-btn
             @click="showInputTypes = !showInputTypes"
             style="position: absolute; right: 10px; top: 6px; z-index: 999"
@@ -20,41 +20,41 @@
           >
             <v-icon>mdi-close</v-icon>
           </v-btn>
-          <v-list class="py-0 mt-n1">
+          <v-list class="py-0 mt-n1 padded">
             <v-list-item-group
               v-model="curInputTypeIndex"
               @change="handleClickInputType"
             >
               <div v-for="(inputType, i) in inputTypes" :key="i">
                 <template v-if="inputType.separator">
-                  <v-card-subtitle class="caps pt-5 pl-0 pr-0 pb-1">{{
+                  <v-card-subtitle class="caps pt-6 pl-0 pr-0 pb-2">{{
                     inputType.name
                   }}</v-card-subtitle>
                 </template>
                 <template v-else>
                   <v-list-item selectable class="pl-1 py-0">
                     <v-list-item-icon
-                      class="mr-5 d-flex justify-center align-start"
+                      class="pl-2 pr-1 d-flex justify-center align-start"
                     >
-                      <div class="d-flex" style="margin-top: -3px">
-                        <v-icon size="24">{{ inputType.icon }}</v-icon>
+                      <div class="d-flex" style="margin-top: -1px">
+                        <v-icon size="26">{{ inputType.icon }}</v-icon>
                         <span v-if="inputType.type == 'NUMERIC_ALLOWANCE'"
-                          ><v-icon size="14" style="margin: -6px -8px 0 -2px"
+                          ><v-icon size="14" class="plus-minus-icon"
                             >mdi-plus</v-icon
                           ></span
                         >
                         <span v-else-if="inputType.type == 'TRY_ON_ADJUSTMENT'"
-                          ><v-icon size="14" style="margin: -6px -8px 0 -2px"
+                          ><v-icon size="14" class="plus-minus-icon"
                             >mdi-plus-minus</v-icon
                           ></span
                         >
                       </div>
                     </v-list-item-icon>
                     <v-list-item-title style="padding: 12px 0">
-                      <div style="font-size: 0.875rem">
+                      <div class="font-weight-bold grey--text text--darken-2">
                         {{ inputType.name }}
                       </div>
-                      <div class="caption type-caption">
+                      <div class="caption">
                         {{ inputType.hint }}
                       </div>
                     </v-list-item-title>
@@ -797,7 +797,7 @@
                     >
                       <v-list-item-content>
                         <v-list-item-title
-                          v-text="'Please add an option'"
+                          ><span v-text="'Please add an option'"></span
                         ></v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
@@ -1078,13 +1078,13 @@ export default {
         },
         { separator: true, name: "Selectors" },
         {
-          name: "Single Select",
+          name: "Select One",
           type: "SINGLE_SELECT",
           hint: "Select a single option from a list of options",
           icon: "mdi-order-bool-descending-variant",
         },
         {
-          name: "Multiple Select",
+          name: "Select Many",
           type: "MULTI_SELECT",
           hint: "Select multiple options from a list of options",
           icon: "mdi-format-list-checkbox",
@@ -1103,7 +1103,7 @@ export default {
         },
         { separator: true, name: "Text Fields" },
         {
-          name: "Text Field",
+          name: "Text",
           type: "ALPHA_NUM",
           hint: "Simple single-line text field for typed values",
           icon: "mdi-form-textbox",
@@ -1170,10 +1170,6 @@ export default {
   },
   mounted() {
     document.addEventListener("keydown", this.saveKey);
-    if (!this.editing) {
-      //update when editing to show input types first
-      this.showInputTypes = true;
-    }
   },
   beforeDestroy() {
     document.removeEventListener("keydown", this.saveKey);
@@ -1220,6 +1216,9 @@ export default {
       field.options.forEach((opt) => {
         opt.image_url = "";
       });
+      if (!this.editing) {
+        this.showInputTypes = true;
+      }
       this.field = Object.assign({}, field);
       this.isOpen = true;
     },
@@ -1511,6 +1510,7 @@ export default {
       isGalleryEnabled: "isGalleryEnabled",
       isLogicField: "isLogicField",
     }),
+
     isValid() {
       return (
         this.field.name &&
@@ -1543,9 +1543,12 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style lang="scss" scoped>
-.type-caption {
-  line-height: 1.25rem !important;
-  white-space: break-spaces;
+.plus-minus-icon {
+  margin: -6px -12px 0 -2px;
+}
+.caption {
+  margin-top: 4px;
+  white-space: normal;
 }
 .v-list-item:not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen) {
   background: none !important;

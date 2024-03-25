@@ -230,7 +230,7 @@ export default {
         // },
         // { text: "Last Order #", value: "lastOrderNo", sortable: true },
         { text: "Email", value: "userEmail", sortable: false },
-        { text: "Primary Number", value: "userPhone", sortable: false },
+        { text: "Phone Number", value: "userPhone", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
       selectedTags: [],

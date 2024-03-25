@@ -3,6 +3,27 @@
 // 		opacity: 1;
 // 	}
 // }
+.preview-sticky::v-deep {
+	position: sticky;
+	position: -webkit-sticky;
+	top: 0; //must be 0 to avoid jumping
+	z-index: 2;
+	// margin-top: -16px;
+
+	.preview-btn-position {
+		position: absolute;
+		right: -122px;
+		top: 16px;
+
+		.v-btn>.v-btn__content {
+			flex-direction: column;
+		}
+	}
+}
+
+.hover-icon {
+	transition: all 300ms ease !important;
+}
 
 .highlight-hint {
 	height: 100%;

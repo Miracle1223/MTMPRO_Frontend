@@ -12,45 +12,24 @@
           <v-col class="col-12 col-md-8" style="margin: 0 auto">
             <v-card flat class="pt-4 d-flex flex-row">
               <div class="d-flex flex-column">
-                <v-card-title class="px-0 pt-0 pb-4 headline">
+                <v-card-title class="px-0 pt-0 pb-2 headline">
                   Customize Form
                 </v-card-title>
-                <v-card-text class="explainer pa-0">
+                <v-card-text class="caption pa-0" style="margin-bottom: -2px">
                   {{ manufacturer ? manufacturer.name : null }}
-                  =</v-card-text
-                >
+                </v-card-text>
                 <v-card-title class="pa-0">
                   {{ garmentType }}
                 </v-card-title>
               </div>
               <div class="d-flex ml-auto">
-                <!-- <div class="d-inline-block text--grey explainer mr-5">
-                  Changes Saved
-                  <v-icon
-                    class="ml-1"
-                    size="19"
-                    color="grey darken-1"
-                    style="margin-top: -2px"
-                  >
-                    mdi-cloud-check
-                  </v-icon>
-                </div> -->
-
                 <v-btn
                   text
                   @click="downloadForm()"
                   class="mr-2 mb-7"
                   :block="$vuetify.breakpoint.xs"
-                  v-if="
-                    ($auth.isGlobalAdmin ||
-                      $auth.isStoreAdmin ||
-                      $auth.isStoreOwner) &&
-                    !isGarmentTypePage
-                  "
                 >
-                  <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
-                    mdi-table
-                  </v-icon>
+                  <v-icon size="17" left> mdi-table </v-icon>
                   Download Excel Worksheet
                 </v-btn>
 
@@ -92,10 +71,11 @@
                     @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     @fetch-fields="fetchFields"
-                    :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
                     :showManuCode="showManuCode"
+                    :garment-type="garmentType"
+                    :manufacturer-name="manufacturer.name"
                   ></field-list>
                 </v-row>
                 <v-row v-else>
@@ -122,7 +102,6 @@
                   <!-- Selected Field Card -->
                   <field-list-for-measurement
                     ref="mfcMeasurement"
-                    :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
@@ -601,12 +580,32 @@ export default {
   overflow: scroll !important;
 }
 .v-item-group::v-deep {
-  overflow: visible;
+  overflow: visible; //must be visible to display sticky
+
+  &::after {
+    //hack to hide content at bottom of screen when set to visible
+    content: "";
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    height: 24px;
+    width: 100%;
+    bottom: -22px;
+    background: white;
+  }
 }
+
 .v-tab::v-deep {
   max-width: 408px;
 }
-.v-tabs::v-deep .v-slide-group__content {
-  margin-left: 0 !important;
+.v-tabs::v-deep {
+  .v-slide-group__content {
+    margin-left: 0 !important;
+  }
+  .v-tabs-bar__content {
+    max-width: calc(66.666667% + 12px);
+    margin: 0 auto !important;
+  }
 }
 </style>
