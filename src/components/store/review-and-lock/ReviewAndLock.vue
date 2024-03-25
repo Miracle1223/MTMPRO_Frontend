@@ -434,6 +434,7 @@
                   :manufacturerData="manufacturerData"
                   :isShowConversions="isShowConversions"
                   :customerProfiles="customerProfiles"
+                  :defaultProfileFields="defaultProfileFields"
                 />
               </v-col>
             </v-row>
@@ -470,12 +471,13 @@
                     :garmentType="n.gType"
                     :status="garment.garmentStatus"
                     :section="section.measurements"
-                    :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
+                    :whFields="indx === 0 ? measurementsBookendBasicInfo : []"
                     :lockedFields="getLastLockedFieldForGarment(n.gType)"
                     :composite="true"
                     :manufacturerData="manufacturerData"
                     :isShowConversions="isShowConversions"
                     :customerProfiles="customerProfiles"
+                    :defaultProfileFields="defaultProfileFields"
                   />
                 </template>
               </v-col>
@@ -559,11 +561,13 @@ import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal"
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
 import { SECOND_FABRIC, THIRD_FABRIC } from "@/utils/utils";
+import mixin from "@/utils/mixin";
 import { filters } from "@/utils/filters";
 import _ from "lodash";
 
 export default {
   name: "ReviewAndLock",
+  mixins: [mixin],
   props: {
     activator: String,
     garment: {
@@ -649,6 +653,7 @@ export default {
       manufacturerData: null,
       isMultiStoreEnabledForPortal: false,
       customerProfiles: [],
+      defaultProfileFields: [],
     };
   },
   mounted() {
@@ -900,6 +905,7 @@ export default {
       await this.getUserOption();
       this.fetchLastMeasurement();
       this.getCustomerProfilesForGarment();
+      this.getDefaultCustomerProfilesByFilter();
       if (this.garment.form && this.garment.form.manufacturer) {
         await this.getManufacturerData(this.garment.form.manufacturer.id);
       }
