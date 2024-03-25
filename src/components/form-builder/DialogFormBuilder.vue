@@ -12,15 +12,18 @@
           <v-col class="col-12 col-md-8" style="margin: 0 auto">
             <v-card flat class="pt-4 d-flex flex-row">
               <div class="d-flex flex-column">
-                <v-card-title class="px-0 pt-0 pb-2 headline">
+                <v-card-title class="px-0 pt-0 pb-4 headline">
                   Customize Form
                 </v-card-title>
-                <v-card-title class="pa-0">
+                <v-card-text class="explainer pa-0">
                   {{ manufacturer ? manufacturer.name : null }}
+                  =</v-card-text
+                >
+                <v-card-title class="pa-0">
                   {{ garmentType }}
                 </v-card-title>
               </div>
-              <div class="d-flex ml-auto pt-1">
+              <div class="d-flex ml-auto">
                 <!-- <div class="d-inline-block text--grey explainer mr-5">
                   Changes Saved
                   <v-icon
@@ -65,7 +68,7 @@
           </v-col>
         </v-row>
       </v-container>
-      <div class="mt-8">
+      <div class="mt-4">
         <v-tabs fixed-tabs ref="tabs" v-model="tab">
           <v-tab href="#design" id="design">
             Style Form
