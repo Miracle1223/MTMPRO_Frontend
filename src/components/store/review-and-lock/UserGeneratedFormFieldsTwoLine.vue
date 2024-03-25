@@ -67,7 +67,7 @@
       </v-col>
       <v-col
         class="col-12 col-sm-12 col-md-6"
-        :class="section == 'Measurements' ? 'pt-0' : ''"
+        :class="section === 'Measurements' ? 'pt-0' : ''"
         v-for="(cf, key) in columns"
         :key="key"
       >
@@ -75,17 +75,18 @@
           <div
             :class="[
               item.isTopField
-                ? item.topIndex == 'start'
+                ? item.topIndex === 'start'
                   ? 'start-top-field'
-                  : item.topIndex == 'end'
+                  : item.topIndex === 'end'
                   ? 'end-top-field'
-                  : item.topIndex == 'one'
+                  : item.topIndex === 'one'
                   ? 'one-top-field'
-                  : item.topIndex == 'middle'
+                  : item.topIndex === 'middle'
                   ? 'middle-top-field '
                   : ''
                 : '',
-              item.inputType == 'SECTION' ? 'header' : 'field',
+              item.inputType === 'SECTION' ? 'header' : 'field',
+              isDifferentFromDefault(item) ? 'bg-custom-profile' : '',
             ]"
             v-for="(item, index) in cf"
             :key="index"
@@ -115,7 +116,14 @@
               <!-- @click.prevent="copyVal(item.selectedItem)" -->
               <!--Fields-->
               <!--Field Name-->
-              <v-list-item-content class="field-name align-self-start">
+              <v-list-item-content class="d-flex field-name align-self-start">
+                <v-icon
+                  style="flex: unset"
+                  class="mr-1"
+                  v-if="isDifferentFromDefault(item)"
+                  size="18"
+                  >mdi-hazard-lights</v-icon
+                >
                 {{ item.name }}
                 <span v-show="item.mfCode" class="mfCode">
                   {{ item.mfCode }}
@@ -458,6 +466,13 @@
               class="flex-column text-area-item field"
             >
               <v-list-item-content class="field-name align-self-start">
+                <v-icon
+                  style="flex: unset"
+                  class="mr-1"
+                  v-if="isDifferentFromDefault(item)"
+                  size="18"
+                  >mdi-hazard-lights</v-icon
+                >
                 {{ item.name }}
                 <div>
                   <span class="mfCode">
@@ -503,6 +518,13 @@
             <!-- Selected Try-on Size -->
             <v-list-item v-else-if="item.inputType == 'TRY_ON_SIZE'">
               <v-list-item-content class="field-name align-self-start d-inline">
+                <v-icon
+                  style="flex: unset"
+                  class="mr-1"
+                  v-if="isDifferentFromDefault(item)"
+                  size="18"
+                  >mdi-hazard-lights</v-icon
+                >
                 <v-icon size="17">mdi-hanger</v-icon>
                 <span>{{ item.name }}</span>
               </v-list-item-content>
@@ -606,6 +628,10 @@ export default {
       default: true,
     },
     customerProfiles: {
+      type: Array,
+      default: () => [],
+    },
+    defaultProfileFields: {
       type: Array,
       default: () => [],
     },
@@ -713,14 +739,14 @@ export default {
       });
       const topFields = this.childField.filter((field) => field.isTopField);
       const nonTopFields = this.childField.filter((field) => !field.isTopField);
-      if (topFields.length == 1) {
+      if (topFields.length === 1) {
         topFields[0].topIndex = "one";
       } else {
         topFields.forEach((field, index) => {
           field.topIndex = null;
-          if (index == 0) {
+          if (index === 0) {
             field.topIndex = "start";
-          } else if (index == topFields.length - 1) {
+          } else if (index === topFields.length - 1) {
             field.topIndex = "end";
           } else {
             field.topIndex = "middle";
@@ -845,31 +871,44 @@ export default {
     handleUpdate() {
       this.$emit("update");
     },
-    hasLastLockedField(field) {
-      if (this.section != "Measurements" || !this.showHighlight) {
+    isDifferentFromDefault(item) {
+      if (item.isTopField) {
         return false;
       }
-      if (field.inputType == "SINGLE_SELECT") {
+      const el = this.defaultProfileFields.find(
+        (el) => el.field.id === item.id
+      );
+      if (!el || item.gtfsId === el.gtfs.id) {
+        return false;
+      }
+
+      return el.selected !== item.selected;
+    },
+    hasLastLockedField(field) {
+      if (this.section !== "Measurements" || !this.showHighlight) {
+        return false;
+      }
+      if (field.inputType === "SINGLE_SELECT") {
         if (!field.selectedItem) {
           return false;
         }
         return this.lockedFields.some(
           (lockedField) =>
-            lockedField.name == field.name &&
+            lockedField.name === field.name &&
             this.$options.filters.selectValue(lockedField.value) !=
               this.$options.filters.selectValue(field.selectedItem)
         );
       }
-      if (field.inputType == "MULTI_SELECT") {
+      if (field.inputType === "MULTI_SELECT") {
         if (!field.selectedItem) {
           return false;
         }
         return this.lockedFields.some((lockedField) => {
-          if (lockedField.name != field.name) {
+          if (lockedField.name !== field.name) {
             return false;
           }
           let values = JSON.parse(lockedField.value);
-          if (values.length != field.selectedItem.length) {
+          if (values.length !== field.selectedItem.length) {
             return true;
           }
           return field.selectedItem.some(
@@ -880,13 +919,13 @@ export default {
         });
       }
       if (
-        field.inputType == "TRY_ON_ADJUSTMENT" ||
-        field.inputType == "ALTERATION_TYPE"
+        field.inputType === "TRY_ON_ADJUSTMENT" ||
+        field.inputType === "ALTERATION_TYPE"
       ) {
         const newV = getTryonValues(field.selectedItem);
         return this.lockedFields.some((lockedField) => {
           if (
-            lockedField.name != field.name ||
+            lockedField.name !== field.name ||
             lockedField.inputType != field.inputType
           ) {
             return false;
@@ -897,19 +936,19 @@ export default {
       }
       return this.lockedFields.some(
         (lockedField) =>
-          lockedField.name == field.name &&
+          lockedField.name === field.name &&
           lockedField.value != field.selectedItem
       );
     },
     getLastLockedField(field) {
       let curLockedField = this.lockedFields.find(
-        (lockedField) => lockedField.name == field.name
+        (lockedField) => lockedField.name === field.name
       );
 
       if (!curLockedField) {
         return "";
       }
-      if (field.inputType == "MULTI_SELECT") {
+      if (field.inputType === "MULTI_SELECT") {
         return JSON.parse(curLockedField.value);
       }
       return curLockedField.value;
