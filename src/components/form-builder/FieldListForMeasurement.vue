@@ -23,19 +23,12 @@
     </v-btn>
 
     <!-- Preview Scroll button -->
-    <div class="preview-sticky" v-if="$vuetify.breakpoint.mdAndUp">
+    <div class="preview-sticky" v-if="$vuetify.breakpoint.smAndUp">
       <div class="relative">
         <div class="preview-btn-position">
           <v-card outlined>
-            <v-btn
-              height="70"
-              class="preview-btn"
-              text
-              @click="activePreviewMode"
-            >
-              <v-icon size="22" v-if="$vuetify.breakpoint.smAndUp" class="mb-1"
-                >mdi-eye</v-icon
-              >
+            <v-btn height="70" class="preview-" text @click="activePreviewMode">
+              <v-icon size="22" class="mb-1">mdi-eye</v-icon>
               Preview Form
             </v-btn>
           </v-card>
@@ -45,14 +38,15 @@
     <template v-if="$route.name !== 'garment-types'">
       <v-btn
         v-if="$vuetify.breakpoint.xsOnly"
-        elevation="1"
+        outlined
+        color="primary"
         class="mr-2"
         id="newFieldDialog"
         @click="createNewField(true)"
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
-        <v-icon left size="17">mdi-plus</v-icon>
+        <v-icon left size="16">mdi-plus</v-icon>
         Add Field</v-btn
       >
 
@@ -66,18 +60,21 @@
           hide-details
           v-model="isDisplayPostureField"
           @click="handleToggleSection"
+          class="posture-switch"
         >
           <template v-slot:label>
             <!-- posture section notice -->
             <v-card-text class="pa-0">
               <!-- <v-icon size="19" class="mr-2 mt-1">mdi-information-outline</v-icon> -->
-              <div class="mb-1 font-weight-bold">
-                Display the posture section on orders for XXXX SHIRT
+              <div class="font-weight-bold">
+                Display a posture section for {{ manufacturerName }}
+                <span style="text-transform: lowercase">{{ garmentType }}</span
+                >s
               </div>
               <div>
-                A customer's posture measurements will automatically be
-                displayed on all ADRIAN JULES garments for the customer that
-                have the posture section enabled.
+                The measurements in the posture section will automatically be
+                repeated on any {{ manufacturerName }} garments that have the
+                section enabled.
                 <router-link to="../help/111" target="_blank" class="underline"
                   >Learn more</router-link
                 ><v-icon size="16" color="grey" class="ml-1"
@@ -104,17 +101,22 @@
         </v-card-text> -->
       <!-- Top Fields -->
       <div class="slide-element" :class="isDisplayPostureField ? 'open' : ''">
-        <v-slide-y-reverse-transition>
-          <v-card v-if="isDisplayPostureField" outlined class="mt-7">
+        <v-slide-y-transition hide-on-leave>
+          <v-card
+            v-if="isDisplayPostureField"
+            outlined
+            class="mt-8 mb-12"
+            :style="hideFieldHint ? 'overflow: hidden' : ''"
+          >
             <!-- Empty State -->
             <v-card flat v-if="topFields.length === 0">
               <v-card-text>
                 <div class="mb-3">
-                  There are no fields in the posture section. Add a field to get
-                  started.
+                  There are no fields in the {{ manufacturerName }} posture
+                  section. Add a field to get started.
                 </div>
-                <v-btn depressed @click="createNewField(true)">
-                  <v-icon left>mdi-plus</v-icon>Add Field
+                <v-btn color="primary" outlined @click="createNewField(true)">
+                  <v-icon left size="16">mdi-plus</v-icon>Add Field
                 </v-btn>
               </v-card-text>
             </v-card>
@@ -140,7 +142,7 @@
               ></div>
               <div
                 class="add-field-show"
-                v-show="!dragItem && topFields.length !== 0"
+                v-show="!hideFieldHint && !dragItem && topFields.length !== 0"
               >
                 <v-icon
                   :color="
@@ -357,7 +359,10 @@
                         highlightHint = false;
                       "
                     ></div>
-                    <div class="add-field-show" v-show="!dragItem">
+                    <div
+                      class="add-field-show"
+                      v-show="!hideFieldHint && !dragItem"
+                    >
                       <v-icon
                         :color="
                           !highlightHint
@@ -397,30 +402,37 @@
               ref="removeModal"
             />
           </v-card>
-        </v-slide-y-reverse-transition>
+        </v-slide-y-transition>
+
+        <v-divider v-if="!isDisplayPostureField" class="mt-8"></v-divider>
       </div>
     </template>
+    <!-- mobile add button -->
     <div>
       <v-btn
         v-if="$vuetify.breakpoint.xsOnly"
-        depressed
-        class="mr-2"
+        outlined
+        color="primary"
         id="newFieldDialog"
         @click="createNewField(false)"
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
-        <v-icon left size="17">mdi-plus</v-icon>Add Field</v-btn
+        <v-icon left size="16">mdi-plus</v-icon>Add Field</v-btn
       >
     </div>
     <!-- General Fields -->
 
-    <v-card-text class="py-0 pl-1 mt-16" style="width: fit-content"
-      ><v-icon size="19" class="mr-1" style="margin-top: -3px"
+    <v-card-text class="py-0 pl-1 mt-8 d-flex align-start">
+      <v-icon size="18" class="mr-2" style="margin-top: 4px"
         >mdi-information-outline</v-icon
       >
-      This part of the form typically contains skin and finished measurements
-      for this specific garment.</v-card-text
+      <div>
+        This part of the form contains all measurements specific to the
+        {{ manufacturerName }}
+        <span style="text-transform: lowercase">{{ garmentType }}</span
+        >.
+      </div></v-card-text
     >
     <!-- Add field from another form btn -->
     <div class="text-right">
@@ -437,15 +449,19 @@
         Copy fields from another form
       </v-btn>
     </div>
-    <v-card outlined class="mt-7 mb-12">
+    <v-card
+      outlined
+      class="mt-7 mb-12"
+      :style="hideFieldHint ? 'overflow: hidden' : ''"
+    >
       <!-- Empty State -->
       <v-card flat v-if="fields.length === 0">
         <v-card-text>
           <div class="mb-3">
-            This form is empty. Add a field to get started.
+            This measurement form is empty. Add a field to get started.
           </div>
-          <v-btn depressed @click="createNewField(false)">
-            <v-icon left size="17">mdi-plus</v-icon>Add Field
+          <v-btn outlined color="primary" @click="createNewField(false)">
+            <v-icon left size="16">mdi-plus</v-icon>Add Field
           </v-btn>
         </v-card-text>
       </v-card>
@@ -765,12 +781,14 @@ export default {
     formId: Number,
     isDisplayPostureFieldValue: {
       type: Boolean,
-      default: () => true,
+      default: () => false,
     },
+    garmentType: String,
+    manufacturerName: String,
   },
   data() {
     return {
-      isDisplayPostureField: true,
+      isDisplayPostureField: false,
       drag: false,
       highlightHint: false,
       dragItem: false,
@@ -1065,6 +1083,14 @@ export default {
 <style scoped lang="scss">
 .v-window::v-deep {
   overflow: auto;
+}
+.posture-switch::v-deep {
+  .v-input__slot {
+    align-items: flex-start;
+    .v-input--selection-controls__input {
+      margin-top: 3px;
+    }
+  }
 }
 .preview-sticky::v-deep {
   position: sticky;

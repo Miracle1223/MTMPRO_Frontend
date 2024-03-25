@@ -5,7 +5,8 @@
     fullscreen
     no-click-animation
     transition="dialog-bottom-transition"
-    ><v-sheet height="100vh">
+    content-class="overflow-scroll"
+    ><v-card tile>
       <v-container>
         <v-row>
           <v-col class="col-12 col-md-8" style="margin: 0 auto">
@@ -130,6 +131,8 @@
                     :showManuCode="showManuCode"
                     :formId="formId"
                     :isDisplayPostureFieldValue="isDisplayPostureField"
+                    :garment-type="garmentType"
+                    :manufacturer-name="manufacturer.name"
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -167,7 +170,7 @@
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
-    </v-sheet>
+    </v-card>
   </v-dialog>
 </template>
 
@@ -591,6 +594,9 @@ export default {
 </script>
 
 <style scoped lang="scss">
+::v-deep .overflow-scroll {
+  overflow: scroll !important;
+}
 .v-item-group::v-deep {
   overflow: visible;
 }

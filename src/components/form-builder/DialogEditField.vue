@@ -1170,6 +1170,10 @@ export default {
   },
   mounted() {
     document.addEventListener("keydown", this.saveKey);
+    if (!this.editing) {
+      //update when editing to show input types first
+      this.showInputTypes = true;
+    }
   },
   beforeDestroy() {
     document.removeEventListener("keydown", this.saveKey);
