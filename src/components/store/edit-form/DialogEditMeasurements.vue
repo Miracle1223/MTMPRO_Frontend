@@ -1932,16 +1932,14 @@ export default {
               container: this.$refs.scrollbox,
               easing: "easeOutQuad",
             });
-            // this.$refs.scrollbox.scrollTop = 57.5 * index;
           }
         }
       } else {
         if (index < this.tcounter - 1) {
           this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-            container: ".scrollbox",
+            container: this.$refs.scrollbox,
             easing: "easeOutQuad",
           });
-          //     this.$refs.scrollbox.scrollTop = 57.5 * index;
         }
         this.clickedSelected = false;
       }
@@ -2005,13 +2003,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.handleDoneLoading = false;
-    },
-    requiredShakeIcon(item) {
-      //cfsubitem
-      item.requiredShake = true;
-      setTimeout(() => {
-        item.requiredShake = false;
-      }, 1000);
     },
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
