@@ -9,13 +9,13 @@
           :key="index"
           tabindex="-1"
           :class="
-            gallerySize == 'xs'
+            gallerySize === 'xs'
               ? 'col-md-3 col-sm-3'
-              : gallerySize == 'sm'
+              : gallerySize === 'sm'
               ? 'col-md-4 col-sm-4'
-              : gallerySize == 'md'
+              : gallerySize === 'md'
               ? 'col-md-6 col-sm-6'
-              : gallerySize == 'lg'
+              : gallerySize === 'lg'
               ? 'col-md-12'
               : ''
           "
@@ -82,15 +82,15 @@
               <div
                 style="background-size: contain; background-position: center"
                 :style="
-                  (gallerySize == 'xs'
+                  (gallerySize === 'xs'
                     ? 'height:90px;'
-                    : gallerySize == 'sm' && $vuetify.breakpoint.smAndDown
+                    : gallerySize === 'sm' && $vuetify.breakpoint.smAndDown
                     ? 'height:114px;'
-                    : gallerySize == 'sm' && $vuetify.breakpoint.mdAndUp
+                    : gallerySize === 'sm' && $vuetify.breakpoint.mdAndUp
                     ? 'height:120px;'
-                    : gallerySize == 'md'
+                    : gallerySize === 'md'
                     ? 'height: 220px;'
-                    : gallerySize == 'lg'
+                    : gallerySize === 'lg'
                     ? 'height: 400px;'
                     : '') +
                   'background-image: url(' +
@@ -109,9 +109,9 @@
                   <v-btn
                     :block="
                       $vuetify.breakpoint.smOnly &&
-                      (gallerySize == 'xs' ||
-                        gallerySize == 'sm' ||
-                        gallerySize == 'md')
+                      (gallerySize === 'xs' ||
+                        gallerySize === 'sm' ||
+                        gallerySize === 'md')
                     "
                     depressed
                     class="my-1 link-button list"
@@ -329,7 +329,7 @@ export default {
       this.bAutoLink &&
       !this.applied &&
       this.isLinkedOption(op) &&
-      this.initialVal != this.settings
+      this.initialVal !== this.settings
     ) {
       this.applyToEmpty(true);
     }
@@ -377,7 +377,7 @@ export default {
     getDefaultField() {
       this.linked.some((data) => {
         this.curLinkedField = data.fields.find(
-          (f) => f.field.id == this.item.id
+          (f) => f.field.id === this.item.id
         );
         return this.curLinkedField;
       });
@@ -386,17 +386,17 @@ export default {
       if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
         return;
       }
-      return this.curLinkedField.fieldOption.id == op.id;
+      return this.curLinkedField.fieldOption.id === op.id;
     },
     isLinkedOptionSelected(op) {
       if (isNullish(this.settings) || !this.item.options[this.settings]) {
         return false;
       }
-      return this.item.options[this.settings].id == op.id;
+      return this.item.options[this.settings].id === op.id;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
-      this.galleryView = arr[0] == "gallery";
+      this.galleryView = arr[0] === "gallery";
       this.gallerySize = arr[1] || "md";
       // this.hint = arr[2] == "display";
     },
@@ -428,7 +428,7 @@ export default {
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {

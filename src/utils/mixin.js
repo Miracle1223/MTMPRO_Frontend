@@ -23,7 +23,7 @@ export default {
       } else if (value === "") {
         return splitedValue;
       } else if (value || value == 0) {
-        splitedValue = value.split(",").map((el) => +el);
+        splitedValue = value.split(",").map((el) => parseInt(el));
       }
       return splitedValue;
     },
@@ -42,8 +42,8 @@ export default {
       if (index === 0 || index) {
         return index;
       } else {
-        const splitedValue = value.split().map((el) => +el);
-        return splitedValue[0];
+        const splitedValue = value.split();
+        return splitedValue[0] === "" ? null : parseInt(splitedValue[0]);
       }
     },
     arraysEqual(a, b) {
