@@ -7,13 +7,14 @@
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card class="pa-1">
+    <v-card class="pa-2">
       <v-card-title class="justify-space-between"
         >Check and Submit Garments
         <v-btn icon @click="cancel" small class="ml-3">
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
+
       <!-- Top of Card -->
 
       <div class="px-6">
@@ -161,7 +162,7 @@
                 max-width: 60px;
                 font-size: 0.69rem;
                 line-height: 1rem;
-                letter-spacing: 0.03rem;
+                letter-spacing: 0.02rem;
                 text-align: center;
                 color: rgba(0, 0, 0, 0.5);
                 font-weight: 600;
@@ -173,23 +174,30 @@
               >mdi-arrow-down-thin</v-icon
             >
           </div>
-          <div class="d-flex flex-column justify-center">
+          <div
+            class="d-flex flex-column justify-center"
+            style="margin-left: 5px"
+          >
             <div
               style="
                 max-width: 74px;
                 font-size: 0.69rem;
                 line-height: 1rem;
-                letter-spacing: 0.03rem;
+                letter-spacing: 0.02rem;
                 text-align: center;
                 color: rgba(0, 0, 0, 0.5);
                 font-weight: 600;
               "
             >
-              ORDER FABRIC
+              <div>ADD</div>
+              <div>FABRIC PO</div>
             </div>
             <v-icon size="24" style="color: rgba(0, 0, 0, 0.5)"
               >mdi-arrow-down-thin</v-icon
             >
+          </div>
+          <div class="pl-7" style="margin-top: 6px">
+            <v-btn>Select All</v-btn>
           </div>
         </div>
       </div>
@@ -741,44 +749,98 @@
           </template>
         </v-data-table>
       </v-card-text>
-
-      <div>
-        <v-card-text class="pt-0 pb-2 d-flex flex-row justify-center">
-          <!-- Count Garments -->
-
+      <!-- Counters -->
+      <v-card-text class="pa-0 ml-4 fit-content">
+        <!-- Count Garments -->
+        <div class="d-flex align-center">
+          <v-icon
+            :color="
+              selectedCount < availableGarmentsToSubmit && selectedCount !== 0
+                ? 'orange darken-3'
+                : selectedCount === availableGarmentsToSubmit
+                ? 'success'
+                : selectedCount === 0
+                ? 'grey'
+                : ''
+            "
+            size="18"
+            class="mr-2"
+            >{{
+              selectedCount === 0
+                ? "mdi-checkbox-multiple-blank-outline"
+                : selectedCount < availableGarmentsToSubmit
+                ? "mdi-minus-box-multiple"
+                : selectedCount === availableGarmentsToSubmit
+                ? "mdi-checkbox-multiple-marked"
+                : ""
+            }}</v-icon
+          >
           <div
-            class="grey--text mr-4"
-            :class="selectedCount == 0 ? 'text--lighten-1' : 'text--darken-3'"
+            class=""
+            :class="
+              selectedCount == 0
+                ? 'grey--text text--lighten-1'
+                : selectedCount < availableGarmentsToSubmit
+                ? 'orange--text text--darken-2'
+                : selectedCount === availableGarmentsToSubmit
+                ? 'success--text text--lighten-1'
+                : 'grey--text text--darken-3'
+            "
           >
             <span class="font-weight-bold"
               >{{ selectedCount }} out of {{ availableGarmentsToSubmit }}</span
             >
             garments selected
           </div>
-          <!-- Count Fabrics -->
+        </div>
+        <!-- Count Fabrics -->
+        <div class="d-flex align-center">
+          <v-icon
+            :color="
+              selectedCountPO < totalFabricPO && selectedCountPO !== 0
+                ? 'orange darken-1'
+                : selectedCountPO === totalFabricPO
+                ? 'success'
+                : selectedCountPO === 0
+                ? 'grey'
+                : ''
+            "
+            size="18"
+            class="mr-2"
+            >{{
+              selectedCountPO === totalFabricPO
+                ? "mdi-checkbox-multiple-marked"
+                : "mdi-checkbox-multiple-blank-outline"
+            }}</v-icon
+          >
           <div
             v-if="isPOEnabled"
-            class="grey--text ml-4"
-            :class="selectedCountPO == 0 ? 'text--lighten-1' : 'text--darken-3'"
+            class="grey--text"
+            :class="
+              selectedCountPO == 0
+                ? 'grey--text text--lighten-1'
+                : selectedCountPO < totalFabricPO
+                ? 'orange--text'
+                : selectedCountPO === totalFabricPO
+                ? 'success--text text--lighten-1'
+                : 'grey--text text--darken-3'
+            "
           >
             <span class="font-weight-bold"
               >{{ selectedCountPO }} out of {{ totalFabricPO }}</span
             >
             fabrics selected
-          </div></v-card-text
-        >
-      </div>
-      <v-card-actions class="pt-0 pb-7">
+          </div>
+        </div>
+      </v-card-text>
+      <v-card-actions class="pt-0 pb-4">
         <v-btn
-          class="px-3 submit-button"
+          class="px-3"
           :class="$vuetify.breakpoint.xsOnly ? 'mobile' : ''"
           @click="continueSending()"
           :disabled="!selectedCount && !selectedCountPO"
-          :dark="selectedCount > 0 || selectedCountPO > 0"
-          block
-          large
-          depressed
-          color="success"
+          dark
+          color="primary"
         >
           <div
             :class="
@@ -793,10 +855,15 @@
               class="d-flex align-center"
               :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
             >
-              Submit Garments<span
+              Submit
+              <span v-show="selectedCount > 0"
+                >&nbsp;{{ selectedCount }}&nbsp;</span
+              >
+              Garments
+              <!-- <span
                 v-if="selectedCountPO == 0 && selectedCount > 0 && isPOEnabled"
                 >&nbsp;Only</span
-              >
+              > -->
               <!-- <span class="item-count d-flex">{{ selectedCount }}</span> -->
             </div>
             <div v-if="selectedCountPO > 0 && selectedCount > 0">
@@ -807,7 +874,7 @@
               class="d-flex align-center"
               :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
             >
-              Order Fabrics
+              Add Fabric POs
               <span v-if="selectedCountPO > 0 && selectedCount == 0"
                 >&nbsp;Only</span
               >
@@ -846,7 +913,7 @@ export default {
   },
   data() {
     return {
-      isOpen: false,
+      isOpen: true,
       isLoading: false,
       isSubmitting: false,
       disableBtn: true,
