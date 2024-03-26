@@ -482,13 +482,13 @@
                         >
                           <v-radio
                             :value="0"
-                            label="Display Length for CMT Fabrics Only"
+                            label="Show Length for CMT Fabrics Only"
                             color="primary"
                           >
                           </v-radio>
                           <v-radio
                             :value="1"
-                            label="Display Length for Manufacturer Ordered and CMT Fabrics"
+                            label="Show Length for Manufacturer Ordered and CMT Fabrics"
                             color="primary"
                           >
                           </v-radio>
