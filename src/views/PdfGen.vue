@@ -2755,9 +2755,9 @@ export default {
             // el.value = getParsedJson(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
             const letterNumber = /^[0-9]+$/;
-            const hasOptionValue = el.field.options.find(
-              (el) => el.value === selectedVal[0]
-            );
+            const hasOptionValue =
+              el.field &&
+              el.field.options.find((el) => el.value === selectedVal[0]);
             if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
               el.value = {
                 value: selectedVal[0]
@@ -2884,9 +2884,9 @@ export default {
             // el.value = getParsedJson(el.value);
             const selectedVal = el.value ? el.value.split("->") : "";
             const letterNumber = /^[0-9]+$/;
-            const hasOptionValue = el.field.options.find(
-              (el) => el.value === selectedVal[0]
-            );
+            const hasOptionValue =
+              el.field &&
+              el.field.options.find((el) => el.value === selectedVal[0]);
             if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
               el.value = {
                 value: selectedVal[0]
