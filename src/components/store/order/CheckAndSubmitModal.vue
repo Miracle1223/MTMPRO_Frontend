@@ -7,8 +7,8 @@
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card class="pa-2">
-      <v-card-title class="justify-space-between"
+    <v-card class="pa-3">
+      <v-card-title class="justify-space-between pt-3"
         >Check and Submit Garments
         <v-btn icon @click="cancel" small class="ml-3">
           <v-icon size="22">mdi-close</v-icon>
@@ -40,7 +40,7 @@
               <v-icon
                 size="22"
                 class="mr-3"
-                color="error lighten-1"
+                color="error"
                 style="margin-top: -1px"
                 >mdi-cog-box</v-icon
               >
@@ -137,7 +137,7 @@
             class="d-flex flex-row"
           >
             <div>
-              <v-icon size="22" class="mr-3" color="error lighten-1"
+              <v-icon size="22" class="mr-3" color="error"
                 >mdi-alert</v-icon
               >
             </div>
@@ -154,58 +154,42 @@
             </div>
           </div> -->
         </v-card-text>
-        <!-- sticky checkbox headers -->
-        <div v-if="isPOEnabled" class="d-flex flex-row pt-2 ml-n3">
-          <div class="d-flex flex-column justify-center">
-            <div
-              style="
-                max-width: 60px;
-                font-size: 0.69rem;
-                line-height: 1rem;
-                letter-spacing: 0.02rem;
-                text-align: center;
-                color: rgba(0, 0, 0, 0.5);
-                font-weight: 600;
-              "
-            >
-              SUBMIT GARMENT
-            </div>
-            <v-icon size="24" style="color: rgba(0, 0, 0, 0.5)"
-              >mdi-arrow-down-thin</v-icon
-            >
+        <div>
+          <div style="max-width: 116px; margin-left: -6px; margin-bottom: 4px">
+            <v-btn block>Select All</v-btn>
           </div>
-          <div
-            class="d-flex flex-column justify-center"
-            style="margin-left: 5px"
-          >
+          <!-- sticky checkbox headers -->
+
+          <div v-if="isPOEnabled" class="d-flex flex-row pt-2 ml-n3 mb-n6">
             <div
-              style="
-                max-width: 74px;
-                font-size: 0.69rem;
-                line-height: 1rem;
-                letter-spacing: 0.02rem;
-                text-align: center;
-                color: rgba(0, 0, 0, 0.5);
-                font-weight: 600;
-              "
+              class="d-flex flex-column justify-center"
+              style="z-index: 1; background: white"
             >
-              <div>ADD</div>
-              <div>FABRIC PO</div>
+              <div class="selector-instruction-text" style="max-width: 60px">
+                Submit Garment
+              </div>
+              <v-icon size="22" style="color: rgba(0, 0, 0, 0.5)"
+                >mdi-arrow-down-thin</v-icon
+              >
             </div>
-            <v-icon size="24" style="color: rgba(0, 0, 0, 0.5)"
-              >mdi-arrow-down-thin</v-icon
+            <div
+              class="d-flex flex-column justify-center"
+              style="z-index: 1; background: white; margin-left: 5px"
             >
-          </div>
-          <div class="pl-7" style="margin-top: 6px">
-            <v-btn>Select All</v-btn>
+              <div class="selector-instruction-text" style="max-width: 74px">
+                <div>Add</div>
+                <div>Fabric PO</div>
+              </div>
+              <v-icon size="22" style="color: rgba(0, 0, 0, 0.5)"
+                >mdi-arrow-down-thin</v-icon
+              >
+            </div>
           </div>
         </div>
       </div>
 
-      <v-card-text
-        class="scrollable pt-0 custom-scroll"
-        style="max-width: calc(100% - 10px)"
-      >
+      <v-card-text class="scrollable pt-0 custom-scroll">
+        <!-- style="max-width: calc(100% - 10px)" -->
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
@@ -228,35 +212,13 @@
           <!-- Table Headers -->
           <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="7" style="padding: 0 !important">
-              <div class="h-100 d-flex flex-row align-end">
+              <div class="d-flex flex-row group-header">
                 <div
                   id="selector"
-                  class="row-selector d-flex flex-row align-end lighten-3 w-100 cursor-pointer"
-                  @click.prevent="handleClickGroup(group)"
+                  class="row-selector d-flex flex-row align-end lighten-3 w-100"
                 >
-                  <!-- All Garments Checkbox 
-                REVISE DISABLE STATE -->
-                  <!-- Disabled State -->
-                  <!-- <div
-                    v-if="
-                
-                    item.submittedDate ||
-
-                    !companyMails ||
-                    !availableManufMails.includes(item.manufacturer.name)
-
-                    "
-                    @click.stop
-                    @mousedown.prevent
-                    class="cursor-default"
-                    style="margin: 0 18px 10px 8px"
-                  >
-                    <v-icon size="19" class="check-color-match" disabled
-                      >mdi-checkbox-multiple-blank-outline</v-icon
-                    >
-                  </div> -->
                   <!-- Else show garment check all -->
-                  <div>
+                  <!-- <div>
                     <v-checkbox
                       :ref="`checkbox${group}1`"
                       v-model="headerCheckbox"
@@ -275,12 +237,12 @@
                       "
                       @click="handleCheckbox"
                     ></v-checkbox>
-                  </div>
+                  </div> -->
 
                   <!-- All Fabric Checkbox -->
-                  <div v-if="isPOEnabled">
-                    <!-- Disabled State -->
-                    <div
+                  <!-- <div v-if="isPOEnabled"> -->
+                  <!-- Disabled State -->
+                  <!-- <div
                       v-if="
                         !companyMails ||
                         !availableManufMails.includes(group) ||
@@ -300,9 +262,9 @@
                       <v-icon size="19" class="check-color-match" disabled
                         >mdi-checkbox-multiple-blank-outline</v-icon
                       >
-                    </div>
-                    <!-- Else show fabric check all -->
-                    <div v-else>
+                    </div> -->
+                  <!-- Else show fabric check all -->
+                  <!-- <div v-else>
                       <v-checkbox
                         :ref="`checkbox${group}2`"
                         v-model="headerCheckboxPO"
@@ -317,14 +279,14 @@
                         :off-icon="'mdi-checkbox-multiple-blank-outline'"
                         @click="handleCheckbox"
                       ></v-checkbox>
-                    </div>
-                  </div>
-                  <v-card-subtitle class="caps px-0 ml-8 pt-5 pb-2">
+                    </div> -->
+                  <!-- </div> -->
+                  <v-card-title class="pa-0 mb-1 group-title">
                     <span v-if="items[0].manufacturer.showDisplayName">{{
                       items[0].manufacturer.showDisplayName
                     }}</span>
                     <span v-else>{{ group }}</span>
-                  </v-card-subtitle>
+                  </v-card-title>
                 </div>
               </div>
             </td>
@@ -358,7 +320,7 @@
                         v-if="checkRequiredField(item)"
                         size="20"
                         v-on="{ ...onTooltip }"
-                        color="error lighten-1"
+                        color="error"
                         class="cursor-default"
                         style="margin-left: 2px"
                         >mdi-alert</v-icon
@@ -367,7 +329,7 @@
                         v-else
                         size="20"
                         v-on="{ ...onTooltip }"
-                        color="error lighten-1"
+                        color="error"
                         class="cursor-default"
                         style="margin-left: 2px"
                         >mdi-cog-box</v-icon
@@ -430,7 +392,7 @@
                       <v-icon
                         size="20"
                         v-on="{ ...onTooltip }"
-                        color="error lighten-1"
+                        color="error"
                         class="cursor-default"
                         >mdi-alert</v-icon
                       >
@@ -558,7 +520,7 @@
                       <v-icon
                         size="20"
                         v-on="{ ...onTooltip }"
-                        color="error lighten-1"
+                        color="error"
                         class="cursor-default"
                         >mdi-cog-box</v-icon
                       >
@@ -585,7 +547,7 @@
                       <v-icon
                         size="20"
                         v-on="{ ...onTooltip }"
-                        color="error lighten-1"
+                        color="error "
                         class="cursor-default"
                         >mdi-cog-box</v-icon
                       >
@@ -613,7 +575,7 @@
                       <v-icon
                         size="20"
                         v-on="{ ...onTooltip }"
-                        color="error lighten-1"
+                        color="error "
                         class="cursor-default"
                         >mdi-cog-box</v-icon
                       >
@@ -626,7 +588,7 @@
                   <v-simple-checkbox
                     v-model="item.action_po"
                     color="primary"
-                    style="margin-right: -9px"
+                    style="margin-right: -11px; margin-left: -2px"
                     hide-details
                     :ripple="false"
                     @click.prevent="selectItemPO(item, 'Checkbox')"
@@ -749,99 +711,121 @@
           </template>
         </v-data-table>
       </v-card-text>
+
       <!-- Counters -->
-      <v-card-text class="pa-0 ml-4 fit-content">
-        <!-- Count Garments -->
-        <div class="d-flex align-center">
-          <v-icon
-            :color="
-              selectedCount < availableGarmentsToSubmit && selectedCount !== 0
-                ? 'orange darken-3'
-                : selectedCount === availableGarmentsToSubmit
-                ? 'success'
-                : selectedCount === 0
-                ? 'grey'
-                : ''
-            "
-            size="18"
-            class="mr-2"
-            >{{
-              selectedCount === 0
-                ? "mdi-checkbox-multiple-blank-outline"
-                : selectedCount < availableGarmentsToSubmit
-                ? "mdi-minus-box-multiple"
-                : selectedCount === availableGarmentsToSubmit
-                ? "mdi-checkbox-multiple-marked"
-                : ""
-            }}</v-icon
-          >
-          <div
-            class=""
-            :class="
-              selectedCount == 0
-                ? 'grey--text text--lighten-1'
-                : selectedCount < availableGarmentsToSubmit
-                ? 'orange--text text--darken-2'
-                : selectedCount === availableGarmentsToSubmit
-                ? 'success--text text--lighten-1'
-                : 'grey--text text--darken-3'
-            "
-          >
-            <span class="font-weight-bold"
-              >{{ selectedCount }} out of {{ availableGarmentsToSubmit }}</span
-            >
-            garments selected
+      <v-card-actions>
+        <v-card-text class="fit-content d-flex flex-column pa-0">
+          <div class="pr-2">
+            <!-- Count Garments -->
+            <div class="d-flex align-center">
+              <v-icon
+                :color="
+                  selectedCount < availableGarmentsToSubmit &&
+                  selectedCount !== 0
+                    ? 'warning'
+                    : selectedCount === availableGarmentsToSubmit
+                    ? 'success'
+                    : selectedCount === 0
+                    ? 'grey lighten-2'
+                    : ''
+                "
+                size="18"
+                class="mr-2"
+                >{{
+                  selectedCount === 0
+                    ? "mdi-checkbox-blank-outline"
+                    : selectedCount < availableGarmentsToSubmit
+                    ? "mdi-checkbox-intermediate-variant"
+                    : selectedCount === availableGarmentsToSubmit
+                    ? "mdi-checkbox-marked-outline"
+                    : ""
+                }}</v-icon
+              >
+              <div
+                class=""
+                :class="
+                  selectedCount == 0
+                    ? 'grey--text text--lighten-1'
+                    : selectedCount < availableGarmentsToSubmit
+                    ? 'warning--text'
+                    : selectedCount === availableGarmentsToSubmit
+                    ? 'success--text'
+                    : 'grey--text text--darken-3'
+                "
+              >
+                {{ selectedCount }} out of
+                {{ availableGarmentsToSubmit }}
+                garments
+              </div>
+            </div>
+            <!-- Count Fabrics -->
+            <div class="d-flex align-center">
+              <v-icon
+                :color="
+                  selectedCountPO < totalFabricPO && selectedCountPO !== 0
+                    ? 'warning'
+                    : selectedCountPO === totalFabricPO && selectedCountPO !== 0
+                    ? 'success'
+                    : selectedCountPO === 0
+                    ? 'grey lighten-2'
+                    : ''
+                "
+                size="18"
+                class="mr-2"
+                >{{
+                  selectedCountPO === 0
+                    ? "mdi-checkbox-blank-outline"
+                    : selectedCountPO < totalFabricPO
+                    ? "mdi-checkbox-intermediate-variant"
+                    : selectedCountPO === totalFabricPO
+                    ? "mdi-checkbox-marked-outline"
+                    : ""
+                }}</v-icon
+              >
+              <div
+                v-if="isPOEnabled"
+                class="grey--text"
+                :class="
+                  selectedCountPO == 0
+                    ? 'grey--text text--lighten-1'
+                    : selectedCountPO < totalFabricPO
+                    ? 'warning--text'
+                    : selectedCountPO === totalFabricPO
+                    ? 'success--text'
+                    : 'grey--text text--darken-3'
+                "
+              >
+                {{ selectedCountPO }} out of {{ totalFabricPO }}
+                fabrics
+              </div>
+            </div>
           </div>
-        </div>
-        <!-- Count Fabrics -->
-        <div class="d-flex align-center">
-          <v-icon
-            :color="
-              selectedCountPO < totalFabricPO && selectedCountPO !== 0
-                ? 'orange darken-1'
-                : selectedCountPO === totalFabricPO
-                ? 'success'
-                : selectedCountPO === 0
-                ? 'grey'
-                : ''
-            "
-            size="18"
-            class="mr-2"
-            >{{
-              selectedCountPO === totalFabricPO
-                ? "mdi-checkbox-multiple-marked"
-                : "mdi-checkbox-multiple-blank-outline"
-            }}</v-icon
-          >
-          <div
-            v-if="isPOEnabled"
-            class="grey--text"
-            :class="
-              selectedCountPO == 0
-                ? 'grey--text text--lighten-1'
-                : selectedCountPO < totalFabricPO
-                ? 'orange--text'
-                : selectedCountPO === totalFabricPO
-                ? 'success--text text--lighten-1'
-                : 'grey--text text--darken-3'
-            "
-          >
-            <span class="font-weight-bold"
-              >{{ selectedCountPO }} out of {{ totalFabricPO }}</span
+          <div>
+            <v-btn
+              large
+              @click="continueSending()"
+              :disabled="!selectedCount && !selectedCountPO"
+              color="primary"
+              class="mt-6 px-4"
+              block
             >
-            fabrics selected
+              <v-icon left class="mr-2">mdi-send-outline</v-icon>
+              Submit</v-btn
+            >
           </div>
-        </div>
-      </v-card-text>
-      <v-card-actions class="pt-0 pb-4">
+        </v-card-text>
+      </v-card-actions>
+      <!-- <v-card-actions class="pt-0 pb-6">
         <v-btn
-          class="px-3"
-          :class="$vuetify.breakpoint.xsOnly ? 'mobile' : ''"
+          large
           @click="continueSending()"
           :disabled="!selectedCount && !selectedCountPO"
           dark
           color="primary"
+          class="px-4"
         >
+          <v-icon left class="mr-2">mdi-send-outline</v-icon>
+          Submit
           <div
             :class="
               $vuetify.breakpoint.xsOnly
@@ -849,7 +833,6 @@
                 : 'd-flex flex-row'
             "
           >
-            <!-- :disabled="disableBtn" -->
             <div
               v-if="selectedCount > 0"
               class="d-flex align-center"
@@ -860,11 +843,11 @@
                 >&nbsp;{{ selectedCount }}&nbsp;</span
               >
               Garments
-              <!-- <span
+              <span
                 v-if="selectedCountPO == 0 && selectedCount > 0 && isPOEnabled"
-                >&nbsp;Only</span
-              > -->
-              <!-- <span class="item-count d-flex">{{ selectedCount }}</span> -->
+                >&nbsp; and No Fabric POs</span
+              >
+           
             </div>
             <div v-if="selectedCountPO > 0 && selectedCount > 0">
               &nbsp;and&nbsp;
@@ -884,7 +867,7 @@
             </div>
           </div>
         </v-btn>
-      </v-card-actions>
+      </v-card-actions> -->
     </v-card>
     <order-confirmation-modal ref="orderConfirmation" :loader="isSubmitting" />
   </v-dialog>
@@ -1569,19 +1552,19 @@ export default {
       }
       return item.is_stock_1 && item.is_stock_2 && item.is_stock_3;
     },
-    handleClickGroup(group) {
-      if (this.$refs[`checkbox${group}1`]) {
-        this.$refs[`checkbox${group}1`].onClick();
-      }
-      if (this.$refs[`checkbox${group}2`]) {
-        this.$refs[`checkbox${group}2`].onClick();
-      }
-    },
-    handleCheckbox(e) {
-      if (e) {
-        e.stopPropagation();
-      }
-    },
+    // handleClickGroup(group) {
+    //   if (this.$refs[`checkbox${group}1`]) {
+    //     this.$refs[`checkbox${group}1`].onClick();
+    //   }
+    //   if (this.$refs[`checkbox${group}2`]) {
+    //     this.$refs[`checkbox${group}2`].onClick();
+    //   }
+    // },
+    // handleCheckbox(e) {
+    //   if (e) {
+    //     e.stopPropagation();
+    //   }
+    // },
     async fetchSpecialShippingAddresses(manuIds) {
       const vm = this;
       try {
@@ -1864,6 +1847,16 @@ export default {
   }
 }
 
+.selector-instruction-text {
+  font-size: 0.7rem;
+  line-height: 0.96rem;
+  letter-spacing: 0.016rem;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.5);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 .v-data-table::v-deep {
   table {
     // table-layout: fixed;
@@ -1881,17 +1874,15 @@ export default {
   .v-row-group__header {
     background: none !important;
     td {
-      height: 68px !important;
-
-      .row-selector:hover {
-        background: $hover-row-background-color !important;
+      height: 72px !important;
+      .group-header {
+        height: 72px !important;
+        .group-title {
+          margin-left: 140px;
+          font-size: 1.04rem !important;
+        }
       }
     }
-    // &:first-of-type {
-    //   td {
-    //     height: 40px !important;
-    //   }
-    // }
   }
   tr:not(.v-data-table__expanded__content):not(.v-row-group__header) {
     cursor: pointer;
