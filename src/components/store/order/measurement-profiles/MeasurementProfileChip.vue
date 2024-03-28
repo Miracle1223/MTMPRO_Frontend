@@ -110,7 +110,6 @@
       @update-profile="$emit('update-profile')"
       :manufacturerId="manufacturerId"
       :garmentTypeId="garmentTypeId"
-      :garmentId="garmentId"
       ref="renameModal"
     />
   </div>

@@ -1233,7 +1233,7 @@ export default {
       }
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
         );
         if (vm.garmentCards && vm.garmentCards.length) {
           vm.garmentCards.forEach((gCardEl) => {
