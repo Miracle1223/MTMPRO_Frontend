@@ -77,10 +77,6 @@ export default {
       type: Number,
       default: 0,
     },
-    garmentId: {
-      type: Number,
-      default: 0,
-    },
     customerProfileId: {
       type: Number,
       default: 0,
@@ -179,7 +175,7 @@ export default {
         try {
           vm.updating = true;
           await vm.$http.put(
-            `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}`,
+            `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
             payload
           );
           const obj = {

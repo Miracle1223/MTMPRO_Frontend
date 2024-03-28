@@ -2972,7 +2972,7 @@ export default {
         obj["value"] = "";
       }
       if (
-        typeOF == "object" &&
+        typeOF === "object" &&
         formEl.selected &&
         formEl.inputType === "IMAGE" &&
         !formEl.bookendType
@@ -2981,17 +2981,17 @@ export default {
         let uploadedImage = await vm.handleImgUpload(formEl.selected);
         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
       } else if (
-        typeOF == "object" &&
+        typeOF === "object" &&
         formEl.inputType === "IMAGE" &&
         !formEl.bookendType
       ) {
         obj["fieldId"] = formEl.id;
         obj["value"] = "";
       }
-      if (typeOF == "number" && formEl.selected >= 0 && !formEl.bookendType) {
+      if (typeOF === "number" && formEl.selected >= 0 && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();
-      } else if (typeOF == "number" && !formEl.bookendType) {
+      } else if (typeOF === "number" && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = "";
       }
@@ -3003,7 +3003,7 @@ export default {
         obj["value"] = "";
       }
       if (
-        typeOF == "object" &&
+        typeOF === "object" &&
         formEl.selected &&
         formEl.inputType === "IMAGE" &&
         formEl.bookendType
@@ -3012,17 +3012,17 @@ export default {
         let uploadedImage = await vm.handleImgUpload(formEl.selected);
         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
       } else if (
-        typeOF == "object" &&
+        typeOF === "object" &&
         formEl.inputType === "IMAGE" &&
         formEl.bookendType
       ) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
       }
-      if (typeOF == "number" && formEl.selected >= 0 && formEl.bookendType) {
+      if (typeOF === "number" && formEl.selected >= 0 && formEl.bookendType) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = formEl.selected.toString();
-      } else if (typeOF == "number" && formEl.bookendType) {
+      } else if (typeOF === "number" && formEl.bookendType) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
       }
@@ -3122,7 +3122,7 @@ export default {
             obj["value"] = "";
           }
           if (
-            typeOF == "object" &&
+            typeOF === "object" &&
             formEl.selected &&
             formEl.inputType === "IMAGE" &&
             !formEl.bookendType
@@ -3134,7 +3134,7 @@ export default {
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
           } else if (
-            typeOF == "object" &&
+            typeOF === "object" &&
             formEl.inputType === "IMAGE" &&
             !formEl.bookendType
           ) {
@@ -3145,7 +3145,7 @@ export default {
             obj["value"] = "";
           }
           if (
-            typeOF == "number" &&
+            typeOF === "number" &&
             formEl.selected >= 0 &&
             !formEl.bookendType
           ) {
@@ -3154,7 +3154,7 @@ export default {
             }
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.selected.toString();
-          } else if (typeOF == "number" && !formEl.bookendType) {
+          } else if (typeOF === "number" && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;
             }
@@ -3171,7 +3171,7 @@ export default {
             obj["value"] = "";
           }
           if (
-            typeOF == "object" &&
+            typeOF === "object" &&
             formEl.selected &&
             formEl.inputType === "IMAGE" &&
             formEl.bookendType
@@ -3182,7 +3182,7 @@ export default {
             formEl["url"] = uploadedImage ? uploadedImage.imgUrl : "";
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
           } else if (
-            typeOF == "object" &&
+            typeOF === "object" &&
             formEl.inputType === "IMAGE" &&
             formEl.bookendType
           ) {
@@ -3191,14 +3191,14 @@ export default {
             obj["value"] = "";
           }
           if (
-            typeOF == "number" &&
+            typeOF === "number" &&
             formEl.selected >= 0 &&
             formEl.bookendType
           ) {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = formEl.selected.toString();
-          } else if (typeOF == "number" && formEl.bookendType) {
+          } else if (typeOF === "number" && formEl.bookendType) {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
