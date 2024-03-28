@@ -753,7 +753,7 @@
                                       cfsubitem.required &&
                                       cfsubitem.selected !== 0 &&
                                       checkForm === true
-                                    ? 'error--text text--lighten-1'
+                                    ? 'error--text'
                                     : ''
                                 "
                               >

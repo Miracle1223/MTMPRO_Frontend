@@ -74,7 +74,7 @@
         </v-card>
       </v-menu>
     </div>
-    <div v-if="showError" class="caption error--text text--lighten-1 mt-1 ml-1">
+    <div v-if="showError" class="caption error--text mt-1 ml-1">
       Please select an input before adding a photo
     </div>
     <input

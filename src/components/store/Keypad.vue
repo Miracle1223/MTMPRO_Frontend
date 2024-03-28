@@ -84,9 +84,7 @@
             v-ripple="{ center: true, class: 'error--text' }"
             class="number-button"
           >
-            <v-icon size="19" color="error lighten-1"
-              >mdi-backspace-outline</v-icon
-            >
+            <v-icon size="19" color="error">mdi-backspace-outline</v-icon>
           </v-card>
         </div>
         <div

@@ -98,10 +98,7 @@
                     </div>
                   </template>
                   <template v-slot:[`item.priorityCol`]="{ item }">
-                    <v-icon
-                      v-if="item.priority === 'rush'"
-                      color="error lighten-1"
-                    >
+                    <v-icon v-if="item.priority === 'rush'" color="error">
                       mdi-timer
                     </v-icon>
                   </template>
@@ -244,10 +241,7 @@
                     </div>
                   </template>
                   <template v-slot:[`item.priorityCol`]="{ item }">
-                    <v-icon
-                      v-if="item.priority === 'rush'"
-                      color="error lighten-1"
-                    >
+                    <v-icon v-if="item.priority === 'rush'" color="error">
                       mdi-timer
                     </v-icon>
                   </template>

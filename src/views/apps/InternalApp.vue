@@ -1309,7 +1309,7 @@ export default Vue.extend({
       } else if (this.daysLeft > this.minDays) {
         return "yellow darken-2";
       } else {
-        return "error lighten-1";
+        return "error";
       }
     },
   },

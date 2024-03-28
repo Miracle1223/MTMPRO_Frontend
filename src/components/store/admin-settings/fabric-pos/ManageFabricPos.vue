@@ -54,7 +54,7 @@
             <v-icon
               v-if="isAddressMissingValue"
               class="ml-2 tab-alert"
-              color="error lighten-1"
+              color="error"
               >mdi-alert-circle-outline</v-icon
             >
           </v-tab>
@@ -64,7 +64,7 @@
             <v-icon
               v-if="isEmailMissingValue"
               class="ml-2 tab-alert"
-              color="error lighten-1"
+              color="error"
               >mdi-alert-circle-outline</v-icon
             >
           </v-tab>
