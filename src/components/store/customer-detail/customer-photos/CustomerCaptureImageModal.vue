@@ -23,8 +23,9 @@
               >
             </div>
             <div class="black--text explainer">
-              This photo will automatically generate a profile headshot for the
-              customer if a face is detected
+              Please take a front-facing photo of the customer. MTMPRO will
+              automatically detect the customer's face and generate a profile
+              photo for their record.
             </div></v-card-text
           >
         </v-card>
