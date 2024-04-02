@@ -3311,27 +3311,60 @@ export default {
       );
     },
     isDifferentFromDefault(item) {
-      if (item.isTopField) {
+      if (
+        item.parentGarmentType &&
+        !this.isCustomProfile(item.parentGarmentType.id)
+      ) {
         return false;
       }
-      const el = this.defaultProfileFields.find(
-        (el) => el.field.id === item.id
-      );
-      if (!el || item.gtfsId === el.gtfs.id) {
-        return false;
-      }
-      if (item.inputType === "MULTI_SELECT") {
-        // item.selected = vm.setValueMultiselect(item);
-        for (const index of el.selected) {
-          if (!item.value.includes(index)) {
-            return true;
-          }
+      if (this.garment.garmentStatus === "locked") {
+        if (item.isTopField) {
+          return false;
         }
-      } else if (item.inputType === "SINGLE_SELECT") {
-        const option = item.options[el.selected];
-        return !option || option.value !== item.value.value;
+        const el = this.defaultProfileFields.find(
+          (el) => el.field.id === item.fieldId
+        );
+        if (!el) {
+          return false;
+        }
+
+        if (item.inputType === "MULTI_SELECT") {
+          // item.selected = vm.setValueMultiselect(item);
+          for (const index of el.selected) {
+            if (!item.value.includes(index)) {
+              return true;
+            }
+          }
+        } else if (item.inputType === "SINGLE_SELECT") {
+          debugger;
+          const option = item.field.options[el.selected];
+          return !option || option.value !== item.value.value;
+        } else {
+          return el.selected !== item.value;
+        }
       } else {
-        return el.selected !== item.value;
+        if (item.isTopField) {
+          return false;
+        }
+        const el = this.defaultProfileFields.find(
+          (el) => el.field.id === item.id
+        );
+        if (!el || item.gtfsId === el.gtfs.id) {
+          return false;
+        }
+        if (item.inputType === "MULTI_SELECT") {
+          // item.selected = vm.setValueMultiselect(item);
+          for (const index of el.selected) {
+            if (!item.value.includes(index)) {
+              return true;
+            }
+          }
+        } else if (item.inputType === "SINGLE_SELECT") {
+          const option = item.options[el.selected];
+          return !option || option.value !== item.value.value;
+        } else {
+          return el.selected !== item.value;
+        }
       }
     },
     async fetchGarmentCards() {

@@ -685,6 +685,7 @@
                   @closeEditDesign="fetchAllDetails(false)"
                   @updateCard="updateCard(false)"
                   @updateCards="fetchAllDetails(false)"
+                  @updateActiveProfileIds="updateActiveProfileIds"
                   @reviewed="handleReviewed"
                   @updateOngoingCustomer="handleUpdateOngoingCustomer()"
                   @softreset="softreset"
@@ -1061,6 +1062,24 @@ export default {
           orderId: vm.orderId,
         };
         const resp = await vm.$http.post("/garment/change/order", payload);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateActiveProfileIds(garmentId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/store/${vm.storeId}/${garmentId}`
+        );
+        const garmentCard = vm.garmentCards.find((el) => el.id === garmentId);
+        if (garmentCard) {
+          garmentCard.activeProfileIds = resp.data.activeProfileIds;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

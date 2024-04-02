@@ -37,6 +37,7 @@
               v-model="customName"
               label="Custom Name"
               :rules="[rules.required]"
+              @keydown.enter.prevent
             ></v-text-field>
           </v-form>
         </v-card>
@@ -74,6 +75,10 @@ export default {
       default: 0,
     },
     garmentTypeId: {
+      type: Number,
+      default: 0,
+    },
+    garmentId: {
       type: Number,
       default: 0,
     },
@@ -175,7 +180,7 @@ export default {
         try {
           vm.updating = true;
           await vm.$http.put(
-            `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
+            `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}`,
             payload
           );
           const obj = {

@@ -835,6 +835,7 @@
                                     : 'other-profile-field'
                                 "
                                 v-if="
+                                  cf.manufacturer &&
                                   cf.manufacturer.isUseFitProfiles &&
                                   isDifferentFromDefault(cfsubitem)
                                 "
@@ -1247,6 +1248,7 @@ import {
   filterSectionFields,
   isHeightEmpty,
   isWeightEmpty,
+  compareArray,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
@@ -2898,6 +2900,10 @@ export default {
       );
       if (!el || item.gtfsId === el.gtfs.id) {
         return false;
+      }
+
+      if (el.field.inputType === "MULTI_SELECT") {
+        return !compareArray(el.selected, item.selected);
       }
 
       return el.selected !== item.selected;

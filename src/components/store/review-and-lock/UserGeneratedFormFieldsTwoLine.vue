@@ -872,17 +872,44 @@ export default {
       this.$emit("update");
     },
     isDifferentFromDefault(item) {
-      if (item.isTopField) {
+      if (!this.isCustomProfile) {
         return false;
       }
-      const el = this.defaultProfileFields.find(
-        (el) => el.field.id === item.id
-      );
-      if (!el || item.gtfsId === el.gtfs.id) {
-        return false;
-      }
+      if (this.status === "locked") {
+        if (item.isTopField) {
+          return false;
+        }
+        const el = this.defaultProfileFields.find(
+          (el) => el.field.id === item.fieldId
+        );
+        if (!el) {
+          return false;
+        }
+        if (el.field.inputType === "SINGLE_SELECT") {
+          return (
+            el.field.options[el.selected] &&
+            el.field.options[el.selected].value !== item.selected
+          );
+        }
 
-      return el.selected !== item.selected;
+        return el.selected !== item.selected;
+      } else {
+        if (item.isTopField) {
+          return false;
+        }
+        const el = this.defaultProfileFields.find(
+          (el) => el.field.id === item.id
+        );
+        if (!el || item.gtfsId === el.gtfs.id) {
+          return false;
+        }
+        if (el.field.inputType === "SINGLE_SELECT") {
+          console.log(el);
+          debugger;
+        }
+
+        return el.selected !== item.selected;
+      }
     },
     hasLastLockedField(field) {
       if (this.section !== "Measurements" || !this.showHighlight) {

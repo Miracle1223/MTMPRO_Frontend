@@ -1669,8 +1669,12 @@
       :templates="measurementTemplates"
       :garmentId="garment.id"
       :isDisplayPostureField="isDisplayPostureField"
+      :activeProfileIds="activeProfileIds"
       @linked-applied="updateChildFields"
-      @replace-fields="openEMModal(garment, 'master-set', true)"
+      @replace-fields="
+        $emit('updateActiveProfileIds', garment.id);
+        openEMModal(garment, 'master-set', true);
+      "
       ref="addMeasurementsModal"
     />
     <!-- full screen dialog for Review And Lock -->
@@ -1726,21 +1730,19 @@ import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 
 // import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { formatFabricLength, convertMeasurementTemplates } from "@/utils/utils";
+import { convertMeasurementTemplates, formatFabricLength } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
-  invalidStatus,
-  importantStatuses,
-  orderStatuses,
-  garmentStatuses,
   convertSpecialStatus,
+  garmentStatuses,
+  importantStatuses,
+  invalidStatus,
+  orderStatuses,
 } from "@/utils/statusUtils";
 import mixin from "@/utils/mixin";
-import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import RetailerStatusChip from "@/components/store/RetailerStatusChip";
-import img from "@/assets/imgs/fabric_bg.png";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -2406,6 +2408,9 @@ export default {
         nonStockFs.unshift({ id: -3, name: "CMT Order Required" });
       }
       return [...stockFs, ...manuFs, ...nonStockFs];
+    },
+    activeProfileIds() {
+      return (this.garment.activeProfileIds || "").split(",").map(Number);
     },
   },
   watch: {

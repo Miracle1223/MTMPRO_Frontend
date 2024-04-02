@@ -110,6 +110,7 @@
       @update-profile="$emit('update-profile')"
       :manufacturerId="manufacturerId"
       :garmentTypeId="garmentTypeId"
+      :garmentId="garmentId"
       ref="renameModal"
     />
   </div>
@@ -157,25 +158,27 @@ export default {
   computed: {
     ...mapGetters(["ongoingCustomer"]),
     profiles() {
-      const isDefaultActive = !this.customerProfiles.some(
-        (el) => el.isActiveProfile
+      const preSelectedActiveProfile = this.customerProfiles.find(
+        (el) => this.activeProfileIds.indexOf(el.id) > -1
       );
       return [
         {
           id: 0,
           name: this.defaultName || "Default Profile",
-          isActiveProfile: isDefaultActive,
+          isActiveProfile: !preSelectedActiveProfile,
         },
-        ...this.customerProfiles,
+        ...this.customerProfiles.map((el) => ({
+          ...el,
+          isActiveProfile:
+            preSelectedActiveProfile && preSelectedActiveProfile.id === el.id,
+        })),
       ];
     },
     activeProfile() {
       const preSelectedActiveProfile = this.profiles.find(
         (el) => this.activeProfileIds.indexOf(el.id) > -1
       );
-      const activeProfile =
-        this.profiles.find((el) => el.isActiveProfile) || {};
-      return preSelectedActiveProfile || activeProfile;
+      return preSelectedActiveProfile || this.profiles[0];
     },
   },
 

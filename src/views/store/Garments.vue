@@ -1045,16 +1045,16 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import _ from "lodash";
-import { updateDisplayName, LONG_TAP_TIMEOUT } from "@/utils/utils";
+import { LONG_TAP_TIMEOUT, updateDisplayName } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
-  invalidStatus,
-  orderStatuses,
+  convertSpecialStatus,
   garmentStatuses,
   importantStatuses,
-  convertSpecialStatus,
+  invalidStatus,
+  orderStatuses,
 } from "@/utils/statusUtils";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 // import GarmentStatusList from "@/components/store/status/GarmentStatusList";
@@ -2398,13 +2398,11 @@ export default {
     },
     getCountsPerStatus(statuses) {
       this.statuses.forEach((status) => {
-        let count = statuses.reduce((cnt, statusWorkflow) => {
+        status.count = statuses.reduce((cnt, statusWorkflow) => {
           return (
-            cnt + (statusWorkflow.toUpperCase() == status.name.toUpperCase())
+            cnt + (statusWorkflow.toUpperCase() === status.name.toUpperCase())
           );
         }, 0);
-
-        status.count = count;
       });
     },
     updateManufactureShowName() {
