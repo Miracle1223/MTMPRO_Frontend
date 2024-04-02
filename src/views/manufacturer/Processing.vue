@@ -2250,6 +2250,9 @@ export default {
     //   }
     // },
     handleClickStatus(status) {
+      if (this.selectedTab !== status.name) {
+        this.selectedGarments = [];
+      }
       this.selectedTab = status.name;
     },
     getNumberOfGarments(status) {
