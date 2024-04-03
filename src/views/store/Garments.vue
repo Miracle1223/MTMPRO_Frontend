@@ -1031,6 +1031,10 @@
         :gtfsData="gtfsData"
         :order="order"
         :viewReport="viewReport"
+        :fabric="fabric"
+        :fabric2="fabric2"
+        :fabric3="fabric3"
+        :fabricSources="fabricSourcesForGarment"
         @done="handleReviewAndLock"
         @closeDownloadModal="closeDownloadModal"
         ref="reviewAndLock"
@@ -1101,10 +1105,10 @@ export default {
   filters,
   async created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+      if (status === "Fabric Ordered" && !this.isPOEnabled) {
         return false;
       }
-      if (status == "Alterations" && !this.isAltsEnabled) {
+      if (status === "Alterations" && !this.isAltsEnabled) {
         return false;
       }
       return true;
@@ -1114,6 +1118,7 @@ export default {
     this.getStoreUsers();
     this.fetchSelectedFabricSources();
     this.getManufacturers();
+    this.fetchManufacturerFabricSources();
     this.getGarmentTypes();
     this.fetchStoreTags();
     this.getStoreLocations();
@@ -1323,6 +1328,44 @@ export default {
       locations: [],
       curLocation: null,
       filterAdded: false,
+      fabricSourcesForGarment: [],
+      manufacturerFabricSources: [],
+      fabric: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_collection: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_composition: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
+      fabric2: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_collection: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_composition: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
+      fabric3: {
+        fabric_image: "",
+        fabric_source: "",
+        fabric_collection: "",
+        fabric_number: "",
+        fabric_description: "",
+        fabric_composition: "",
+        fabric_length: 0,
+        fabric_unit: 0,
+        fabric_target_unit: 0,
+        isStockFabric: false,
+      },
     };
   },
   watch: {
@@ -2187,6 +2230,12 @@ export default {
       // Calling `this.getStatus` to get the statuses
       obj.statuses = this.getStatus(item.statusWorkflow);
 
+      obj.showHeight = item.showHeight;
+      obj.showWeight = item.showWeight;
+      obj.isAllowFabric = item.isAllowFabric;
+      obj.hasManufacturerFabrics = item.hasManufacturerFabrics;
+      obj.hasCMTFabrics = item.hasCMTFabrics;
+      obj.hasManufacturerOrderedFabrics = item.hasManufacturerOrderedFabrics;
       obj.fabricName = item.fabric_source;
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
@@ -2281,10 +2330,125 @@ export default {
       };
       this.openReviewLock(this.garment);
     },
+    async fetchManufacturerFabricSources() {
+      try {
+        const resp = await this.$http.get(
+          `/manufacturers/fabrics/${this.storeId}`
+        );
+
+        resp.data.sort((a, b) => {
+          if (a.fabricSource.name > b.fabricSource.name) {
+            return 1;
+          } else if (a.fabricSource.name < b.fabricSource.name) {
+            return -1;
+          }
+          return 0;
+        });
+
+        resp.data.forEach((el) => {
+          el.fabricSource.id += "#stock";
+        });
+        this.manufacturerFabricSources = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
+    async fetchFabricSourceInfo(garmentId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/garment/fabric-source/${garmentId}`);
+
+        const { first, second, third } = resp.data;
+
+        if (first) {
+          if (first.isStockFabric) {
+            vm.fabric.fabric_source = first.id + "#stock";
+          } else {
+            vm.fabric.fabric_source = first.id;
+          }
+          vm.fabric.fabric_unit = first.fabric_unit;
+          vm.fabric.fabric_target_unit = first.fabric_target_unit;
+          vm.fabric.isStockFabric = first.isStockFabric;
+        } else {
+          vm.fabric.fabric_source = 0;
+          vm.fabric.isStockFabric = false;
+        }
+
+        if (second) {
+          if (second.isStockFabric) {
+            vm.fabric2.fabric_source = second.id + "#stock";
+          } else {
+            vm.fabric2.fabric_source = second.id;
+          }
+          vm.fabric2.fabric_unit = second.fabric_unit;
+          vm.fabric2.fabric_image = second.fabric_image;
+          vm.fabric2.fabric_collection = second.fabric_collection;
+          vm.fabric2.fabric_number = second.fabric_number;
+          vm.fabric2.fabric_description = second.fabric_description;
+          vm.fabric2.fabric_composition = second.fabric_composition;
+          vm.fabric2.fabric_length = second.fabric_length;
+          vm.fabric2.fabric_target_unit = second.fabric_target_unit;
+          vm.fabric2.isStockFabric = second.isStockFabric;
+          vm.secondFabric = true;
+        } else {
+          vm.fabric2.fabric_source = 0;
+          vm.fabric2.fabric_unit = 0;
+          vm.fabric2.fabric_target_unit = 0;
+          vm.fabric2.fabric_image = "";
+          vm.fabric2.fabric_collection = "";
+          vm.fabric2.fabric_number = "";
+          vm.fabric2.fabric_description = "";
+          vm.fabric2.fabric_composition = "";
+          vm.fabric2.fabric_length = "";
+          vm.fabric2.isStockFabric = false;
+          vm.secondFabric = false;
+        }
+
+        if (third) {
+          if (third.isStockFabric) {
+            vm.fabric3.fabric_source = third.id + "#stock";
+          } else {
+            vm.fabric3.fabric_source = third.id;
+          }
+          vm.fabric3.fabric_unit = third.fabric_unit;
+          vm.fabric3.fabric_image = third.fabric_image;
+          vm.fabric3.fabric_collection = third.fabric_collection;
+          vm.fabric3.fabric_number = third.fabric_number;
+          vm.fabric3.fabric_description = third.fabric_description;
+          vm.fabric3.fabric_composition = third.fabric_composition;
+          vm.fabric3.fabric_length = third.fabric_length;
+          vm.fabric3.fabric_target_unit = third.fabric_target_unit;
+          vm.fabric3.isStockFabric = third.isStockFabric;
+          vm.thirdFabric = true;
+        } else {
+          vm.fabric3.fabric_source = 0;
+          vm.fabric3.fabric_unit = 0;
+          vm.fabric3.fabric_target_unit = 0;
+          vm.fabric3.fabric_image = "";
+          vm.fabric3.fabric_collection = "";
+          vm.fabric3.fabric_number = "";
+          vm.fabric3.fabric_description = "";
+          vm.fabric3.fabric_composition = "";
+          vm.fabric3.fabric_length = "";
+          vm.fabric3.isStockFabric = false;
+          vm.thirdFabric = false;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async openReviewLock(item) {
       const vm = this;
 
-      await this.handleUpdateOngoingCustomer(item.customer_id);
+      await vm.handleUpdateOngoingCustomer(item.customer_id);
       if (vm.garment.garmentStatus === "locked") {
         const manufacturerID = {
           id: "",
@@ -2305,6 +2469,9 @@ export default {
         vm.gtfsData = gtfs;
         vm.viewReport = [];
       }
+
+      await vm.fetchFabricSourceInfo(item.id);
+      vm.setFabricSourceForGarment(item);
 
       vm.order = {
         storeUserFirstName: item.storeUserFirstName,
@@ -2577,6 +2744,48 @@ export default {
           color: "error",
         };
         this.$root.openSnackbar(obj);
+      }
+    },
+    updateInStockFabricName(item) {
+      const inStockFabric = this.fabricSourcesForGarment[0];
+      if (inStockFabric && item.form && item.form.manufacturer) {
+        inStockFabric.name = this.garment.form.manufacturer.showName;
+      }
+    },
+    setFabricSourceForGarment(item) {
+      this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
+      if (!item.hasManufacturerFabrics) {
+        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+          (el) => !el.isStockFabric
+        );
+      } else {
+        this.updateInStockFabricName(item);
+      }
+      if (!item.hasCMTFabrics) {
+        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
+          (el) => el.isStockFabric
+        );
+      }
+      if (item.hasManufacturerOrderedFabrics) {
+        let stockFabricSources = this.fabricSourcesForGarment.filter(
+          (el) => el.isStockFabric
+        );
+        let nonStockFabricSources = this.fabricSourcesForGarment.filter(
+          (el) => !el.isStockFabric
+        );
+        let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
+        manuFabricSources = manuFabricSources.filter(
+          (el) => el.manu.id == item.form.manufacturer.id
+        );
+        manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
+        for (let mfs of manuFabricSources) {
+          mfs.isStockFabric = 2;
+        }
+        this.fabricSourcesForGarment = [
+          ...stockFabricSources,
+          ...manuFabricSources,
+          ...nonStockFabricSources,
+        ];
       }
     },
     async getManufacturers() {

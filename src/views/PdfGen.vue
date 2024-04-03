@@ -2139,7 +2139,7 @@
 </template>
 
 <script>
-import { getParsedJson } from "@/utils/utils";
+import { getParsedJson, isNonSelected, isNotNullish } from "@/utils/utils";
 import { filters, trimZero } from "@/utils/filters";
 import {
   checkEmpty,
@@ -2786,6 +2786,10 @@ export default {
             el.value = getParsedJson(el.value) || [];
             const selectedArray = [];
             el.value.forEach((element) => {
+              if (isNotNullish(element) && typeof element === "object") {
+                selectedArray.push(element);
+                return;
+              }
               const selectedVal = (element || "").split("->");
               selectedArray.push({
                 value: selectedVal ? selectedVal[0] : "",
@@ -3329,16 +3333,28 @@ export default {
         }
 
         if (item.inputType === "MULTI_SELECT") {
-          // item.selected = vm.setValueMultiselect(item);
-          for (const index of el.selected) {
-            if (!item.value.includes(index)) {
+          if (el.selected.length === 0 && item.value.length === 0) {
+            return false;
+          } else if (item.value.length === 0 || el.selected.length === 0) {
+            return true;
+          } else if (item.value.length !== el.selected.length) {
+            return true;
+          }
+          const arr = el.selected.slice();
+          arr.sort();
+          for (let i = 0; i < arr.length; i++) {
+            if (el.field.options[arr[i]].value !== item.value[i].value) {
               return true;
             }
           }
+          return false;
         } else if (item.inputType === "SINGLE_SELECT") {
-          debugger;
-          const option = item.field.options[el.selected];
-          return !option || option.value !== item.value.value;
+          if (isNonSelected(el.selected) && isNonSelected(item.value.value)) {
+            return false;
+          } else if (isNonSelected(el.selected)) {
+            return true;
+          }
+          return el.field.options[el.selected].value !== item.value.value;
         } else {
           return el.selected !== item.value;
         }
@@ -3353,14 +3369,24 @@ export default {
           return false;
         }
         if (item.inputType === "MULTI_SELECT") {
-          // item.selected = vm.setValueMultiselect(item);
-          for (const index of el.selected) {
-            if (!item.value.includes(index)) {
+          if (el.selected.length === 0 && !item.value) {
+            return false;
+          } else if (!item.value || el.selected.length === 0) {
+            return true;
+          }
+          const arr = el.selected.slice();
+          arr.sort();
+          for (let i = 0; i < arr.length; i++) {
+            if (el.field.options[arr[i]].value !== item.value[i]) {
               return true;
             }
           }
+          return false;
         } else if (item.inputType === "SINGLE_SELECT") {
           const option = item.options[el.selected];
+          if (!option && isNonSelected(item.value.value)) {
+            return false;
+          }
           return !option || option.value !== item.value.value;
         } else {
           return el.selected !== item.value;

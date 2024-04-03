@@ -559,7 +559,7 @@
 
 <script>
 // import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
-import { checkLastSectionField } from "@/utils/utils";
+import { checkLastSectionField, isNonSelected } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
   checkEmpty,
@@ -886,10 +886,31 @@ export default {
           return false;
         }
         if (el.field.inputType === "SINGLE_SELECT") {
-          return (
-            el.field.options[el.selected] &&
-            el.field.options[el.selected].value !== item.selected
-          );
+          if (isNonSelected(el.selected) && isNonSelected(item.selected)) {
+            return false;
+          } else if (isNonSelected(el.selected)) {
+            return true;
+          }
+          return el.field.options[el.selected].value !== item.selected;
+        } else if (el.field.inputType === "MULTI_SELECT") {
+          if (el.selected.length === 0 && item.selectedItem.length === 0) {
+            return false;
+          } else if (
+            item.selectedItem.length === 0 ||
+            el.selected.length === 0
+          ) {
+            return true;
+          } else if (item.selectedItem.length !== el.selected.length) {
+            return true;
+          }
+          const arr = el.selected.slice();
+          arr.sort();
+          for (let i = 0; i < arr.length; i++) {
+            if (el.field.options[arr[i]].value !== item.selectedItem[i].value) {
+              return true;
+            }
+          }
+          return false;
         }
 
         return el.selected !== item.selected;
@@ -904,8 +925,24 @@ export default {
           return false;
         }
         if (el.field.inputType === "SINGLE_SELECT") {
-          console.log(el);
-          debugger;
+          if (isNonSelected(el.selected) && isNonSelected(item.selected)) {
+            return false;
+          }
+          return el.selected !== item.selected;
+        } else if (el.field.inputType === "MULTI_SELECT") {
+          if (el.selected.length === 0 && !item.value) {
+            return false;
+          } else if (!item.value || el.selected.length === 0) {
+            return true;
+          }
+          const arr = el.selected.slice();
+          arr.sort();
+          for (let i = 0; i < arr.length; i++) {
+            if (el.field.options[arr[i]].value !== item.value[i]) {
+              return true;
+            }
+          }
+          return false;
         }
 
         return el.selected !== item.selected;
