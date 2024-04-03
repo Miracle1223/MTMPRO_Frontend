@@ -1517,8 +1517,8 @@ export default {
       obj.id = item.id;
       obj.order = item.order;
       obj.isExpired = item.isExpired;
-      if (item.createdDate) {
-        obj.created = new Date(item.createdDate);
+      if (item.submittedDate) {
+        obj.created = new Date(item.submittedDate);
       } else {
         obj.created = null;
       }
