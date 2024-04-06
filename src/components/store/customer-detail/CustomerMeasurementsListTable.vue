@@ -18,7 +18,7 @@
         :id="id"
       />
     </div>
-    <v-card flat width="550">
+    <v-card flat width="600">
       <v-data-table
         data-tour-step="8"
         class="action-icon"
@@ -67,31 +67,26 @@
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <div class="d-flex justify-end">
-            <v-btn
-              v-if="
-                isMeasurementProfileEnabled &&
-                checkUseFitProfileEnabledForManu(item.manufacturer)
-              "
-              small
-              elevation="1"
-              @click="handleClickRename(item)"
-              class="float-right mr-2"
-            >
-              <v-icon size="14" left>mdi-pencil</v-icon>
-              Rename
-            </v-btn>
-            <v-btn
-              small
-              elevation="1"
-              :loading="item.isLoading"
-              @click="openEMModal([item], 'item')"
-              class="float-right"
-            >
-              <v-icon size="14" left>mdi-pencil</v-icon>
-              Edit
-            </v-btn>
-          </div>
+          <v-btn
+            small
+            :loading="item.isLoading"
+            @click="openEMModal([item], 'item')"
+            class="mr-2"
+          >
+            <v-icon size="14" left>mdi-pencil</v-icon>
+            Edit
+          </v-btn>
+          <v-btn
+            v-if="
+              isMeasurementProfileEnabled &&
+              checkUseFitProfileEnabledForManu(item.manufacturer)
+            "
+            small
+            @click="handleClickRename(item)"
+          >
+            <v-icon size="14" left>mdi-cursor-text</v-icon>
+            Rename
+          </v-btn>
         </template>
       </v-data-table></v-card
     >
@@ -181,9 +176,10 @@ export default {
       form: Object.assign({}, defaultForm),
       stores: null,
       headers: [
-        { text: "Garment Type", value: "name" },
         { text: "Manufacturer", value: "manufacturer.showName" },
-        { text: "Fit Profile", value: "profileName", align: "left" },
+        { text: "Garment Type", value: "name", width: "50%" },
+
+        { text: "Fit Profile", value: "profileName", width: "50%" },
         { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],
