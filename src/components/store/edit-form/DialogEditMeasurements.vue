@@ -1930,7 +1930,6 @@ export default {
             this.$refs[`scroll-to-${index}`].length
           ) {
             this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-              // container: ".scrollbox",
               container: this.$refs.scrollbox,
               easing: "easeOutQuad",
             });

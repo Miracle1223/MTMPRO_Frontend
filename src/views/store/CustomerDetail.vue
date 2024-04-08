@@ -65,7 +65,7 @@
                   {{ customer | name }}
                 </v-card-title>
                 <v-card-text class="pb-6">
-                  <!-- Tagging -->
+                  <!-- Group Tagging -->
                   <div class="mx-auto mb-6" style="min-height: 28px">
                     <div v-if="tagsActive" class="d-flex justify-center">
                       <tags-input
