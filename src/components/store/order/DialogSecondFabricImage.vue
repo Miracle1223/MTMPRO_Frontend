@@ -218,7 +218,10 @@ export default {
     devices() {
       // Once we have a list select the first one`
       const [first, ...tail] = this.devices;
-      if (first) {
+      if (this.defaultCamera) {
+        this.camera = this.defaultCamera;
+        this.deviceId = this.defaultCamera;
+      } else if (first) {
         this.camera = first.deviceId;
         this.deviceId = first.deviceId;
       }
@@ -459,7 +462,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" }),
+    ...mapGetters(["storeId", "defaultCamera"]),
   },
 };
 </script>

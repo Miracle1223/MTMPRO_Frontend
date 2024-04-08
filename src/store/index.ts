@@ -31,6 +31,7 @@ export default new Vuex.Store({
     appVersion: localStorage.getItem("appVersion") || "",
     isReloadRequired: localStorage.getItem("isReloadRequired") === "true",
     pinNavDrawer: false,
+    defaultCamera: "",
     isOpenMeasurement: false,
     isOpenModalInSettings: false,
   },
@@ -144,6 +145,9 @@ export default new Vuex.Store({
     setPinNavDrawer(state, pinNavDrawer) {
       state.pinNavDrawer = pinNavDrawer;
     },
+    setDefaultCamera(state, defaultCamera) {
+      state.defaultCamera = defaultCamera;
+    },
     setOpenMeasurement(state, isOpenMeasurement) {
       state.isOpenMeasurement = isOpenMeasurement;
     },
@@ -199,6 +203,9 @@ export default new Vuex.Store({
     },
     setPinNavDrawer(context, pinNavDrawer) {
       context.commit("setPinNavDrawer", pinNavDrawer);
+    },
+    setDefaultCamera(context, defaultCamera) {
+      context.commit("setDefaultCamera", defaultCamera);
     },
     setOpenMeasurement(context, isOpenMeasurement) {
       context.commit("setOpenMeasurement", isOpenMeasurement);
@@ -448,6 +455,7 @@ export default new Vuex.Store({
       state.store && state.store.isMeasurementProfileEnabled,
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
+    defaultCamera: (state) => state.defaultCamera,
   },
   modules: {
     customer,

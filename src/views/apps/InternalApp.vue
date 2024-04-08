@@ -892,6 +892,7 @@ export default Vue.extend({
         this.createSocket();
       }
     }
+    this.$root.$on("update-default-camera", this.updateDefaultCamera);
     this.getLatestAppVersion();
     if (
       this.portalId &&
@@ -935,6 +936,7 @@ export default Vue.extend({
       "updateOrder",
       "getLatestAppVersion",
       "setPinNavDrawer",
+      "setDefaultCamera",
     ]),
 
     newCustomer(e) {
@@ -982,6 +984,22 @@ export default Vue.extend({
           `/stores/auto-link/${vm.$auth.user.sub}`
         );
         vm.setPinNavDrawer(resp.data.pinNavDrawer);
+        vm.setDefaultCamera(resp.data.defaultCamera);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateDefaultCamera(defaultCamera) {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/default-camera/${vm.$auth.user.sub}`, {
+          defaultCamera,
+        });
+        vm.setDefaultCamera(defaultCamera);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
