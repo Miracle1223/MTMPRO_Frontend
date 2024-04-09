@@ -156,7 +156,7 @@
         </v-card-text>
         <div>
           <div style="max-width: 116px; margin-left: -6px; margin-bottom: 4px">
-            <v-btn block>Select All</v-btn>
+            <v-btn block @click="selectAll">Select All</v-btn>
           </div>
           <!-- sticky checkbox headers -->
 
@@ -979,9 +979,21 @@ export default {
       }
       return img;
     },
+    selectAll() {
+      if (this.submitOrderData.length > 0) {
+        this.submitOrderData.map((param) => {
+          if (param.isRequiredFieldEnabled && param.isRequiredFieldEnabled1) {
+            this.selectItem(param, "Table");
+            this.selectItemPO(param, "Table");
+          }
+        });
+      }
+    },
     selectItemBoth(param, call) {
-      this.selectItem(param, call);
-      this.selectItemPO(param, call);
+      if (param.isRequiredFieldEnabled && param.isRequiredFieldEnabled1) {
+        this.selectItem(param, call);
+        this.selectItemPO(param, call);
+      }
     },
     selectItem(param, call) {
       if (
@@ -1691,10 +1703,20 @@ export default {
     totalFabricPO() {
       let totalCount = 0;
       this.submitOrderData.forEach((el) => {
-        if (!el.is_stock_1 && el.fabric_source_id) {
-          totalCount++;
+        let flag = true;
+        // if (!el.is_stock_1 && el.fabric_source_id) {
+        //   totalCount++;
+        // }
+        // if (!el.is_stock_2 && el.fabric_source_id2) {
+        //   totalCount++;
+        // }
+        if (el.is_stock_1 && el.fabric_source_id) {
+          flag = false;
         }
-        if (!el.is_stock_2 && el.fabric_source_id2) {
+        if (el.is_stock_2 && el.fabric_source_id) {
+          flag = false;
+        }
+        if (flag) {
           totalCount++;
         }
       });
