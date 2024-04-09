@@ -1716,8 +1716,9 @@ export default {
         if (el.is_stock_2 && el.fabric_source_id) {
           flag = false;
         }
-
-        flag ? totalCount++ : true;
+        if (flag) {
+          totalCount++;
+        }
       });
       return totalCount;
     },
