@@ -896,7 +896,7 @@ export default {
   },
   data() {
     return {
-      isOpen: true,
+      isOpen: false,
       isLoading: false,
       isSubmitting: false,
       disableBtn: true,
