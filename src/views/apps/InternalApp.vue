@@ -998,6 +998,7 @@ export default Vue.extend({
       try {
         await vm.$http.post(`/stores/default-camera/${vm.$auth.user.sub}`, {
           defaultCamera,
+          isMobile: vm.isMobile,
         });
         vm.setDefaultCamera(defaultCamera);
       } catch (error) {

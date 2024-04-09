@@ -32,6 +32,7 @@ export default new Vuex.Store({
     isReloadRequired: localStorage.getItem("isReloadRequired") === "true",
     pinNavDrawer: false,
     defaultCamera: "",
+    defaultCameraForMobile: "",
     isOpenMeasurement: false,
     isOpenModalInSettings: false,
   },
@@ -148,6 +149,9 @@ export default new Vuex.Store({
     setDefaultCamera(state, defaultCamera) {
       state.defaultCamera = defaultCamera;
     },
+    setDefaultCameraForMobile(state, defaultCameraForMobile) {
+      state.defaultCamera = defaultCameraForMobile;
+    },
     setOpenMeasurement(state, isOpenMeasurement) {
       state.isOpenMeasurement = isOpenMeasurement;
     },
@@ -206,6 +210,9 @@ export default new Vuex.Store({
     },
     setDefaultCamera(context, defaultCamera) {
       context.commit("setDefaultCamera", defaultCamera);
+    },
+    setDefaultCameraForMobile(context, defaultCameraForMobile) {
+      context.commit("setDefaultCameraForMobile", defaultCameraForMobile);
     },
     setOpenMeasurement(context, isOpenMeasurement) {
       context.commit("setOpenMeasurement", isOpenMeasurement);
@@ -456,6 +463,7 @@ export default new Vuex.Store({
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
     defaultCamera: (state) => state.defaultCamera,
+    defaultCameraForMobile: (state) => state.defaultCameraForMobile,
   },
   modules: {
     customer,

@@ -622,28 +622,29 @@
 
                   <!-- LIST ITEM -->
                   <transition-group name="field" tag="div">
+                    <div
+                      style="background: rgba(0, 0, 0, 0.068)"
+                      key="custom-fit-profile"
+                      v-if="
+                        cf.garmentType && hasCustomProfile(cf.garmentType.id)
+                      "
+                    >
+                      <!-- v-card-text added if custom fit-profile is active -->
+                      <v-card-text
+                        class="grey--text d-flex flex-row explainer align-start pb-3"
+                        ><v-icon color="grey" class="mr-2 mt-1"
+                          >mdi-information-outline</v-icon
+                        >
+                        <div>
+                          A custom fit profile is applied. Changes to the
+                          posture section below still apply to all fit profiles
+                          profiles for
+                          {{ customerName }}.
+                        </div>
+                      </v-card-text>
+                    </div>
                     <template v-for="cfsubitem in cf.form">
                       <!-- property added in childFields to determine if field matches search condition -->
-
-                      <div
-                        style="background: rgba(0, 0, 0, 0.068)"
-                        :key="'item' + cfsubitem.id + cfsubitem.name"
-                        v-if="cfsubitem.topIndex === 'start'"
-                      >
-                        <!-- v-card-text added if custom fit-profile is active -->
-                        <v-card-text
-                          class="grey--text d-flex flex-row explainer align-start pb-3"
-                          ><v-icon color="grey" class="mr-2 mt-1"
-                            >mdi-information-outline</v-icon
-                          >
-                          <div>
-                            A custom fit profile is applied. Changes to the
-                            posture section below still apply to all fit
-                            profiles for
-                            {{ customerName }}.
-                          </div>
-                        </v-card-text>
-                      </div>
                       <template v-if="cfsubitem.toShow">
                         <v-list-item
                           class="d-block"
@@ -2956,6 +2957,16 @@ export default {
           el.manufacturer.id === manufacturer.id &&
           el.parentGarmentType.id === garmentType.id
       );
+    },
+    hasCustomProfile(garmentTypeId) {
+      return this.activeProfileIds.some((profileId) => {
+        return this.customerProfiles.some((profile) => {
+          return (
+            profile.id === profileId &&
+            profile.parentGarmentType.id === garmentTypeId
+          );
+        });
+      });
     },
   },
   filters,

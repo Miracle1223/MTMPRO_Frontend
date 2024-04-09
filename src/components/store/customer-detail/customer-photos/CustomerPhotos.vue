@@ -98,6 +98,7 @@
     />
     <customer-measurement-photos-modal
       ref="photoModal"
+      @delete="handleDelete"
       :measurementImages="measurementImages"
     />
   </div>
@@ -136,6 +137,7 @@ export default {
       showError: false,
       selectedIndex: -1,
       measurementImages: [],
+      measurementIds: [],
       updating: false,
       hasCameraWorking: false,
     };
@@ -331,6 +333,7 @@ export default {
         const resp = await vm.$http.get(`/customers/images/${vm.id}`);
 
         const arr = new Array(6).fill("");
+        const ids = new Array(6).fill(0);
         for (const obj of resp.data) {
           if (!obj.gtfs || !obj.field) {
             return;
@@ -338,9 +341,34 @@ export default {
           const index = obj.field.name.replace(/\D/g, "");
           if (index <= 6) {
             arr[index - 1] = obj.gtfs.value;
+            ids[index - 1] = obj.gtfs.id;
           }
         }
         vm.measurementImages = arr;
+        vm.measurementIds = ids;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleDelete(index) {
+      const vm = this;
+      if (!vm.measurementIds[index]) {
+        return;
+      }
+      try {
+        await vm.$http.delete(
+          `/customers/images/${vm.id}/${vm.measurementIds[index]}`
+        );
+        const obj = {
+          message: "Photo deleted",
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        await vm.fetchMeasurementImages();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

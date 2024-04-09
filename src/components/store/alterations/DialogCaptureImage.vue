@@ -169,10 +169,11 @@
 <script lang="ts">
 import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
+import checkApp from "@/utils/checkApp";
 import { mapGetters } from "vuex";
 export default {
   name: "DialogCaptureImage",
-  mixins: [mixin],
+  mixins: [mixin, checkApp],
   props: {
     // item: {
     //   type: Object,
@@ -204,7 +205,7 @@ export default {
     this.checkCamera();
   },
   computed: {
-    ...mapGetters(["defaultCamera"]),
+    ...mapGetters(["defaultCamera", "defaultCameraForMobile"]),
   },
   watch: {
     camera(id) {
@@ -213,7 +214,12 @@ export default {
     devices() {
       // Once we have a list select the first one`
       const [first, ...tail] = this.devices;
-      if (this.defaultCamera) {
+      const hasDefaultCamera = (deviceId) =>
+        this.devices.some((el) => el.deviceId === deviceId);
+      if (this.isMobile && hasDefaultCamera(this.defaultCameraForMobile)) {
+        this.camera = this.defaultCameraForMobile;
+        this.deviceId = this.defaultCameraForMobile;
+      } else if (!this.isMobile && hasDefaultCamera(this.defaultCamera)) {
         this.camera = this.defaultCamera;
         this.deviceId = this.defaultCamera;
       } else if (first) {

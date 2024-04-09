@@ -14,6 +14,14 @@
           </v-btn>
           <v-btn @click="handleNext" :disabled="isEnd">Next</v-btn>
         </div>
+        <v-btn
+          :disabled="!measurementImages[index]"
+          icon
+          dark
+          small
+          @click="$emit('delete', index)"
+          ><v-icon color="error">mdi-trash-can-outline</v-icon></v-btn
+        >
         <v-btn icon dark small @click="dialog = false"
           ><v-icon>mdi-close</v-icon></v-btn
         ></v-toolbar
@@ -43,10 +51,10 @@ export default {
   computed: {
     // ...mapGetters(["storeId"]),
     isStart() {
-      return this.index === 0;
+      return !this.measurementImages.some((el, i) => i < this.index && el);
     },
     isEnd() {
-      return this.index === this.measurementImages.length - 1;
+      return !this.measurementImages.some((el, i) => i > this.index && el);
     },
   },
   methods: {

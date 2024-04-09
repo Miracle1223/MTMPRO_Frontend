@@ -200,6 +200,10 @@ export default {
       type: Object,
       default: () => {},
     },
+    isMobile: {
+      type: Boolean,
+      default: false,
+    },
   },
   components: {
     WebCam,
@@ -227,7 +231,7 @@ export default {
     this.checkCamera();
   },
   computed: {
-    ...mapGetters(["defaultCamera"]),
+    ...mapGetters(["defaultCamera", "defaultCameraForMobile"]),
   },
   watch: {
     imageFile() {
@@ -239,7 +243,12 @@ export default {
     devices() {
       // Once we have a list select the first one`
       const [first, ...tail] = this.devices;
-      if (this.defaultCamera) {
+      const hasDefaultCamera = (deviceId) =>
+        this.devices.some((el) => el.deviceId === deviceId);
+      if (this.isMobile && hasDefaultCamera(this.defaultCameraForMobile)) {
+        this.camera = this.defaultCameraForMobile;
+        this.deviceId = this.defaultCameraForMobile;
+      } else if (!this.isMobile && hasDefaultCamera(this.defaultCamera)) {
         this.camera = this.defaultCamera;
         this.deviceId = this.defaultCamera;
       } else if (first) {
