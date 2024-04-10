@@ -663,6 +663,9 @@
             <!-- div add @keyup.enter="updateGarmentInfo()" tabindex="0" for enter key -->
             <div id="updateGarmentInfo" ref="updateGarmentDiv">
               <v-card-text class="pb-1 pt-3">
+                <v-card-subtitle class="caps px-0"
+                  >Included On Final Order</v-card-subtitle
+                >
                 <form autocomplete="off">
                   <v-text-field
                     v-model="garmentNumber"
@@ -723,6 +726,10 @@
                     hide-details
                     dense
                   ></v-checkbox>
+                  <!-- <v-divider></v-divider> -->
+                  <v-card-subtitle class="caps px-0"
+                    >Internal Reference Only</v-card-subtitle
+                  >
                   <v-checkbox
                     v-model="shipToClient"
                     class="mt-0 pb-1"
@@ -735,8 +742,19 @@
                   ></v-checkbox>
                   <v-text-field
                     v-model="mfrRef"
-                    :disabled="isPortalLockedGarment"
                     label="Mfr Ref #"
+                    hide-details
+                    tabindex="1"
+                    clearable
+                  ></v-text-field>
+                  <v-text-field
+                    label="Order Conf. #"
+                    hide-details
+                    tabindex="1"
+                    clearable
+                  ></v-text-field>
+                  <v-text-field
+                    label="Order Conf. Date"
                     hide-details
                     tabindex="1"
                     clearable
@@ -744,7 +762,6 @@
                   <v-menu
                     ref="estShippingDateMenu"
                     v-model="estShippingDateMenu"
-                    :disabled="isPortalLockedGarment"
                     :close-on-content-click="false"
                     :return-value.sync="estShippingDate"
                     transition="scale-transition"
