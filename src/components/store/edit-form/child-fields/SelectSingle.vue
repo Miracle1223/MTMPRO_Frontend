@@ -236,7 +236,7 @@
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
 import { isNullish } from "@/utils/utils";

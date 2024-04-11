@@ -74,6 +74,9 @@
       </form>
     </div>
 
+    <div>
+      <connected-measurements-child-field-info @overwrite="checkLinked" />
+    </div>
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad
         ref="keypad"
@@ -103,15 +106,17 @@
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { formatFabricLengthForAttrs, fractions } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
+import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
 export default {
   name: "EditDesignSelectNumeric",
   components: {
+    ConnectedMeasurementsChildFieldInfo,
     OverwriteModal,
     Keypad,
   },
