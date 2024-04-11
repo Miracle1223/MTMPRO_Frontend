@@ -218,6 +218,7 @@ export default {
         });
       }
       const garmentTypeId = this.allowSpaces[0].garmentType.id;
+      const manufacturerId = this.allowSpaces[0].manufacturer.id;
       if (!this.size) {
         return this.lengths.map((item) => {
           return {
@@ -233,7 +234,8 @@ export default {
             (template) =>
               template.size == this.size &&
               template.length == length &&
-              template.garmentType.id == garmentTypeId
+              template.garmentType.id == garmentTypeId &&
+              template.manufacturer.id === manufacturerId
           )
         ) {
           disabled = true;
