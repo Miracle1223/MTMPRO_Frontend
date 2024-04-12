@@ -1,7 +1,11 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="550">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="650">
     <v-card>
-      <v-card-title class="pb-3">Overwrite?</v-card-title>
+      <v-card-title>Connected Measurements</v-card-title>
+      <v-card-subtitle
+        >Review and overwrite {{ connectionName }} measurements for
+        {{ customerName }}</v-card-subtitle
+      >
       <v-card-text>
         <v-data-table
           :headers="headers"
@@ -22,11 +26,10 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-actions class="d-flex justify-space-between">
-        <v-btn depressed dark color="error" @click="overwrite">
-          Overwrite all
+      <v-card-actions class="d-flex justify-end">
+        <v-btn depressed color="primary" @click="overwrite">
+          Update Selected Measurements
         </v-btn>
-        <v-btn text @click="applyToEmptyFields">Apply to empty fields</v-btn>
         <v-btn text @click="cancel">Cancel</v-btn>
       </v-card-actions>
     </v-card>
@@ -51,9 +54,14 @@ export default {
       headers: [
         { text: "Manufacturer", value: "showName", width: "25%" },
         { text: "Garment", value: "garmentType", width: "25%" },
+        { text: "Profile", value: "profileName", width: "25%" },
         { text: "Field", value: "fieldName", width: "25%" },
-        { text: "Value", value: "value", width: "25%" },
+        { text: "Current Value", value: "value", width: "25%" },
+        { text: "New Value", value: "value", width: "25%" },
+        { text: "Overwrite", value: "value", width: "25%" },
       ],
+      customerName: "customerName",
+      connectionName: "connectionName",
     };
   },
   methods: {
