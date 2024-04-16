@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="650">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="900">
     <v-card>
       <v-card-title>Connected Measurements</v-card-title>
       <v-card-subtitle
@@ -24,6 +24,24 @@
               {{ item.value }}
             </span>
           </template>
+          <template v-slot:[`item.newValue`]="{ item }">
+            {{ item.selected ? curVal : "" }}
+          </template>
+          <template v-slot:[`item.profileName`]="{ item }">
+            {{
+              item.isMeasurementProfileEnabled
+                ? item.profileName || item.defaultName
+                : "NA"
+            }}
+          </template>
+          <template v-slot:[`item.action`]="{ item }">
+            <v-checkbox
+              class="mt-0"
+              v-model="item.selected"
+              hide-details
+              dense
+            ></v-checkbox>
+          </template>
         </v-data-table>
       </v-card-text>
       <v-card-actions class="d-flex justify-end">
@@ -46,6 +64,7 @@ export default {
       type: Array,
       default: () => [],
     },
+    curVal: String,
   },
   filters,
   data() {
@@ -57,8 +76,8 @@ export default {
         { text: "Profile", value: "profileName", width: "25%" },
         { text: "Field", value: "fieldName", width: "25%" },
         { text: "Current Value", value: "value", width: "25%" },
-        { text: "New Value", value: "value", width: "25%" },
-        { text: "Overwrite", value: "value", width: "25%" },
+        { text: "New Value", value: "newValue", width: "25%" },
+        { text: "Overwrite", value: "action", align: "right", sortable: false },
       ],
       customerName: "customerName",
       connectionName: "connectionName",

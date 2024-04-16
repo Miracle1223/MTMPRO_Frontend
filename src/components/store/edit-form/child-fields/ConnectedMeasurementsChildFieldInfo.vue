@@ -24,13 +24,17 @@
 export default {
   name: "ConnectedMeasurementsChildFieldInfo",
   props: {
-    emptyFieldsCount: {
-      type: Number,
-      default: 0,
+    fields: {
+      type: Array,
+      default: () => [],
     },
-    nonEmptyFieldsCount: {
-      type: Number,
-      default: 0,
+  },
+  computed: {
+    emptyFieldsCount() {
+      return this.fields.filter((item) => !item.value).length;
+    },
+    nonEmptyFieldsCount() {
+      return this.fields.filter((item) => item.value).length;
     },
   },
   data() {
