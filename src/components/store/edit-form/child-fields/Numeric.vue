@@ -74,7 +74,7 @@
       </form>
     </div>
 
-    <div>
+    <div v-if="isLinkedField && !bTemplate">
       <connected-measurements-child-field-info
         :fields="fields"
         @overwrite="handleShowOverwriteModal"
@@ -171,6 +171,7 @@ export default {
       applied: false,
       applying: false,
       fields: [],
+      linkedItem: null,
     };
   },
   mounted() {
@@ -253,9 +254,9 @@ export default {
     },
     async checkLinkedFields() {
       const vm = this;
-      if (vm.applying) {
-        return;
-      }
+      // if (vm.applying) {
+      //   return;
+      // }
 
       try {
         let linkedField = null;
@@ -266,6 +267,7 @@ export default {
         if (!linked || !linkedField) {
           return;
         }
+        vm.linkedItem = linked;
         const payload = {
           linkedId: linked.id,
           linkedFieldId: linkedField.id,
@@ -309,63 +311,51 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async checkLinked() {
-      const vm = this;
-      if (vm.applying) {
-        return;
-      }
-
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
-          return linkedField;
-        });
-        if (!linked || !linkedField) {
-          return;
-        }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.numeric,
-          gtfsId: vm.item.gtfsId,
-          customerId: vm.ongoingCustomer.id,
-        };
-        const resp = await vm.$http.post("/linked-measurement/check", {
-          payload,
-        });
-        resp.data.forEach((item) => {
-          const manu = item.field.parentManufacturer;
-          if (manu.displayName && manu.displayName.length) {
-            manu.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                item["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
-          } else {
-            item["showName"] = manu.name;
-          }
-          if (!item.showName) {
-            item.showName = manu.name;
-          }
-          item.garmentType = item.field.parentGarmentType.name;
-          item.fieldName = item.field.name;
-        });
-        vm.fields = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
     handleShowOverwriteModal() {
-      this.$refs.overwriteModal.open();
+      const isEmpty = (v) => {
+        return !v || v === "#";
+      };
+
+      this.fields.forEach((el) => {
+        if (isEmpty(el.value)) {
+          el.selected = true;
+        } else {
+          el.seelcted = false;
+        }
+        el.selected = !el.value;
+      });
+      this.fields.sort((a, b) => {
+        if (isEmpty(a.value) !== isEmpty(b.value)) {
+          if (isEmpty(a.value)) {
+            return -1;
+          }
+          return 1;
+        }
+        if (a.showName > b.showName) {
+          return 1;
+        } else if (a.showName < b.showName) {
+          return -1;
+        }
+        if (a.garmentType > b.garmentType) {
+          return 1;
+        } else if (a.garmentType < b.garmentType) {
+          return -1;
+        }
+        if (!a.profileName && b.profileName) {
+          return -1;
+        } else if (a.profileName && !b.profileName) {
+          return 1;
+        }
+        if (a.profileName > b.profileName) {
+          return 1;
+        } else if (a.profileName < b.profileName) {
+          return -1;
+        }
+        return 0;
+      });
+      this.$refs.overwriteModal.open(this.linkedItem);
     },
-    async applyToLinked() {
+    async applyToLinked(ids = []) {
       const vm = this;
       if (vm.applying) {
         return;
@@ -382,6 +372,7 @@ export default {
           vm.applying = false;
           return;
         }
+        vm.linkedItem = linked;
         const payload = {
           linkedId: linked.id,
           linkedFieldId: linkedField.id,
@@ -389,6 +380,7 @@ export default {
           storeId: vm.storeId,
           value: vm.numeric,
           customerId: vm.ongoingCustomer.id,
+          gtfsIds: ids,
         };
         const resp = await vm.$http.post("/linked-measurement/apply", {
           payload,
@@ -400,6 +392,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
+        vm.checkLinkedFields();
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {
@@ -427,6 +420,7 @@ export default {
           vm.applying = false;
           return;
         }
+        vm.linkedItem = linked;
         const payload = {
           linkedId: linked.id,
           linkedFieldId: linkedField.id,

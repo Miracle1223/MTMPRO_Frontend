@@ -2794,6 +2794,7 @@ export default {
       return false;
     },
     handleLinkApplied(data) {
+      this.getDefaultCustomerProfilesByFilter();
       this.$emit("linked-applied", data);
     },
     async getDefaultProfileNamesByFilter() {

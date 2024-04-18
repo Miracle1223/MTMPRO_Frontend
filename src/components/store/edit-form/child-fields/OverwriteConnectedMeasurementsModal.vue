@@ -17,12 +17,22 @@
         >
           <template v-slot:[`item.value`]="{ item }">
             <span
-              v-if="item.field.inputType == 'NUMERIC_ALLOWANCE'"
-              v-html="$options.filters.allowance([item.value, false])"
-            ></span>
-            <span v-else>
-              {{ item.value }}
+              v-if="item.value !== '' && item.value !== '#'"
+              :class="
+                item.selected && item.value !== curVal ? 'cross-text' : ''
+              "
+            >
+              <span
+                v-if="item.field.inputType == 'NUMERIC_ALLOWANCE'"
+                v-html="$options.filters.allowance([item.value, false])"
+              ></span>
+              <span v-else>
+                {{ item.value }}
+              </span>
             </span>
+            <template v-else>
+              <span class="grey--text font-italic">Empty</span>
+            </template>
           </template>
           <template v-slot:[`item.newValue`]="{ item }">
             {{ item.selected ? curVal : "" }}
@@ -45,7 +55,15 @@
         </v-data-table>
       </v-card-text>
       <v-card-actions class="d-flex justify-end">
-        <v-btn depressed color="primary" @click="overwrite">
+        <span class="mr-3" style="font-size: 16px">
+          Updating {{ selectedItems.length }} values
+        </span>
+        <v-btn
+          depressed
+          color="primary"
+          :disabled="!selectedItems.length"
+          @click="overwrite"
+        >
           Update Selected Measurements
         </v-btn>
         <v-btn text @click="cancel">Cancel</v-btn>
@@ -56,6 +74,7 @@
 
 <script lang="ts">
 import { filters } from "@/utils/filters";
+import { mapGetters } from "vuex";
 
 export default {
   props: {
@@ -79,13 +98,24 @@ export default {
         { text: "New Value", value: "newValue", width: "25%" },
         { text: "Overwrite", value: "action", align: "right", sortable: false },
       ],
-      customerName: "customerName",
       connectionName: "connectionName",
     };
   },
+  computed: {
+    ...mapGetters(["ongoingCustomer"]),
+    customerName() {
+      return `${this.ongoingCustomer.firstName} ${this.ongoingCustomer.lastName}`;
+    },
+    selectedItems() {
+      return this.items.filter((item) => item.selected);
+    },
+  },
   methods: {
-    open() {
+    open(linkedItem) {
       this.isOpen = true;
+      if (linkedItem) {
+        this.connectionName = linkedItem.name;
+      }
     },
     cancel() {
       this.isOpen = false;
@@ -94,9 +124,15 @@ export default {
       this.$emit("apply-to-empty");
     },
     overwrite() {
-      this.$emit("overwrite");
+      const selectedIds = this.selectedItems.map((item) => item.id);
+      this.$emit("overwrite", selectedIds);
     },
   },
 };
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.cross-text {
+  text-decoration: line-through;
+  color: red;
+}
+</style>
