@@ -19,7 +19,11 @@
             <span
               v-if="item.value !== '' && item.value !== '#'"
               :class="
-                item.selected && item.value !== curVal ? 'cross-text' : ''
+                item.selected &&
+                item.value !== curVal &&
+                getBaseValue(item.value) !== curVal
+                  ? 'cross-text'
+                  : ''
               "
             >
               <span
@@ -122,6 +126,10 @@ export default {
     },
     applyToEmptyFields() {
       this.$emit("apply-to-empty");
+    },
+    getBaseValue(v) {
+      const value = (v || "").split("#");
+      return value[0];
     },
     overwrite() {
       const selectedIds = this.selectedItems.map((item) => item.id);

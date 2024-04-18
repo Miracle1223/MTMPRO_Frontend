@@ -41,7 +41,7 @@
                     min-width: 38px;
                     padding: 0 8px;
                   "
-                  @click="checkLinked"
+                  @click="handleApply"
                   v-if="isLinkedField && !bTemplate"
                   :disabled="!numeric1"
                   :color="applied ? 'success' : ''"
@@ -105,6 +105,12 @@
       </form>
     </div>
 
+    <div v-if="isLinkedField && !bTemplate">
+      <connected-measurements-child-field-info
+        :fields="fields"
+        @overwrite="handleShowOverwriteModal"
+      />
+    </div>
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad
         ref="keypad"
@@ -128,6 +134,7 @@
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
       @overwrite="applyToLinked"
+      :curVal="numeric1"
       :items="fields"
     ></overwrite-modal>
   </div>
@@ -139,10 +146,12 @@ import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { fractions, getValues } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
+import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
 export default {
   name: "EditDesignSelectNumericAllowance",
   components: {
+    ConnectedMeasurementsChildFieldInfo,
     OverwriteModal,
     Keypad,
   },
@@ -199,6 +208,7 @@ export default {
   },
   mounted() {
     this.setDefault();
+    this.checkLinkedFields();
   },
   beforeDestroy() {
     // if (
@@ -219,7 +229,7 @@ export default {
     ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
     isLinkedField() {
       return this.linked.some((data) => {
-        return data.fields.some((f) => f.field.id == this.item.id);
+        return data.fields.some((f) => f.field.id === this.item.id);
       });
     },
     isReadonly() {
@@ -267,31 +277,46 @@ export default {
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
     },
-    async checkLinked() {
+    async handleApply() {
       const vm = this;
-      if (vm.applying) {
-        return;
+      try {
+        await vm.checkLinkedFields();
+        if (vm.fields.length) {
+          vm.handleShowOverwriteModal();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.message}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
+    },
+    async checkLinkedFields() {
+      const vm = this;
 
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {
           return;
         }
+        vm.linkedItem = linked;
         const payload = {
           linkedId: linked.id,
           linkedFieldId: linkedField.id,
           garmentId: vm.garmentId,
           storeId: vm.storeId,
-          value: vm.curValue,
+          value: vm.numeric,
           gtfsId: vm.item.gtfsId,
           customerId: vm.ongoingCustomer.id,
         };
-        const resp = await vm.$http.post("/linked-measurement/check", {
+        const resp = await vm.$http.post("/linked-measurement/check-fields", {
           payload,
         });
         resp.data.forEach((item) => {
@@ -309,15 +334,14 @@ export default {
             item.showName = manu.name;
           }
           item.garmentType = item.field.parentGarmentType.name;
+          item.selected = false;
           item.fieldName = item.field.name;
+          item.profileName =
+            item.mastermeasurement.length &&
+            item.mastermeasurement[0].customerProfile &&
+            item.mastermeasurement[0].customerProfile.name;
         });
         vm.fields = resp.data;
-
-        if (vm.fields.length) {
-          vm.$refs.overwriteModal.open();
-        } else {
-          vm.applyToLinked();
-        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -325,6 +349,50 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleShowOverwriteModal() {
+      const isEmpty = (v) => {
+        return !v || v === "#";
+      };
+
+      this.fields.forEach((el) => {
+        if (isEmpty(el.value)) {
+          el.selected = true;
+        } else {
+          el.seelcted = false;
+        }
+        el.selected = !el.value;
+      });
+      this.fields.sort((a, b) => {
+        if (isEmpty(a.value) !== isEmpty(b.value)) {
+          if (isEmpty(a.value)) {
+            return -1;
+          }
+          return 1;
+        }
+        if (a.showName > b.showName) {
+          return 1;
+        } else if (a.showName < b.showName) {
+          return -1;
+        }
+        if (a.garmentType > b.garmentType) {
+          return 1;
+        } else if (a.garmentType < b.garmentType) {
+          return -1;
+        }
+        if (!a.profileName && b.profileName) {
+          return -1;
+        } else if (a.profileName && !b.profileName) {
+          return 1;
+        }
+        if (a.profileName > b.profileName) {
+          return 1;
+        } else if (a.profileName < b.profileName) {
+          return -1;
+        }
+        return 0;
+      });
+      this.$refs.overwriteModal.open(this.linkedItem);
     },
     async applyToLinked() {
       const vm = this;
@@ -336,7 +404,7 @@ export default {
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {

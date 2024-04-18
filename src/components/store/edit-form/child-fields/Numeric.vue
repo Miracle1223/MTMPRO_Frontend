@@ -254,9 +254,6 @@ export default {
     },
     async checkLinkedFields() {
       const vm = this;
-      // if (vm.applying) {
-      //   return;
-      // }
 
       try {
         let linkedField = null;
