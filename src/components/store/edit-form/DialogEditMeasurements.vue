@@ -224,7 +224,11 @@
                   <div class="d-flex align-center justify-center mr-2">
                     <v-icon
                       size="16"
-                      :color="!checkFormRequired ? 'success' : 'error'"
+                      :color="
+                        !checkFormRequired
+                          ? 'success lighten-1'
+                          : 'error lighten-1'
+                      "
                       style="z-index: 2"
                     >
                       {{
@@ -645,6 +649,13 @@
                     </div>
                     <template v-for="cfsubitem in cf.form">
                       <!-- property added in childFields to determine if field matches search condition -->
+                      <div
+                        style="background: rgba(0, 0, 0, 0.06)"
+                        :key="'item' + cfsubitem.id + cfsubitem.name"
+                        v-if="cfsubitem.topIndex === 'start'"
+                      >
+                        Here is the thing
+                      </div>
                       <template v-if="cfsubitem.toShow">
                         <v-list-item
                           class="d-block"

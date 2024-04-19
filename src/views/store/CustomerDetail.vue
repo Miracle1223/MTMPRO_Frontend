@@ -22,15 +22,7 @@
                   : ''
               "
             >
-              <v-card
-                flat
-                class="panel-shadow"
-                :style="
-                  $vuetify.breakpoint.smOnly
-                    ? 'max-width: 420px; margin: 0 auto 20px auto;'
-                    : ''
-                "
-              >
+              <v-card flat class="panel-shadow">
                 <!-- Edit Button -->
                 <v-btn
                   depressed
@@ -373,11 +365,7 @@
             </v-col>
 
             <v-col cols="12" class="col-md-8 pl-10">
-              <v-tabs
-                ref="tabs"
-                v-model="tab"
-                :fixed-tabs="$vuetify.breakpoint.smOnly"
-              >
+              <v-tabs ref="tabs" v-model="tab">
                 <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
                   Activity
                 </v-tab> -->

@@ -6,13 +6,14 @@
     class="elevation-10 custom-scroll"
     app
     temporary
+    stateless
   >
     <!-- Show tabs only if available -->
     <template v-slot:prepend v-if="items.length !== 0">
       <!-- Tabs -->
-      <v-tabs v-model="tab" fixed-tabs>
-        <v-tab href="#new" class="px-2">
-          <!-- <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon> -->
+      <v-tabs fixed-tabs v-model="tab" class="horizontal">
+        <v-tab href="#new" class="pt-8">
+          <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon>
           New</v-tab
         >
         <v-tooltip bottom max-width="200">
@@ -34,14 +35,16 @@
             previous orders.</span
           >
         </v-tooltip>
-        <v-tab
-          href="#duplicate"
-          :disabled="!duplicateGarments.length"
-          class="px-2"
-        >
-          Copy from<br />previous order
+        <v-tab href="#duplicate" :disabled="!duplicateGarments.length">
+          <v-icon
+            left
+            size="21"
+            :class="duplicateGarments.length && tab == 'new' ? 'spinner' : ''"
+            >mdi-refresh</v-icon
+          >
+          <!-- style="margin-left: -90px; position: absolute -->
+          Reorder
         </v-tab>
-        <v-tab class="px-2"> Copy style from <br />other customer </v-tab>
       </v-tabs>
     </template>
 

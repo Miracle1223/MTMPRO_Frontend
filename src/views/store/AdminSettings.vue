@@ -329,6 +329,7 @@ export default {
       }
     },
     selectedItem(v) {
+      console.log("=========>", this.selectedItem);
       this.curManu = null;
       this.curSupplier = null;
       this.setCurTab(this.selectedItem);

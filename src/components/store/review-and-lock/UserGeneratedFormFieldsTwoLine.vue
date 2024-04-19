@@ -684,9 +684,8 @@ export default {
               : "";
           if (field.type === "MEASUREMENT") {
             const letterNumber = /^[0-9]+$/;
-            const hasOptionValue = field.options.find(
-              (el) => el.value === selectedVal[0]
-            );
+            const hasOptionValue =
+              field && field.options.find((el) => el.value === selectedVal[0]);
             if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
               field.selectedItem = {
                 value: selectedVal[0]
@@ -716,9 +715,9 @@ export default {
           if (typeof field.selectedItem === "string") {
             const selectedVal = field.selectedItem.split("->");
             const letterNumber = /^[0-9]+$/;
-            const hasOptionValue = field.field.options.find(
-              (el) => el.value === selectedVal[0]
-            );
+            const hasOptionValue =
+              field.field &&
+              field.field.options.find((el) => el.value === selectedVal[0]);
             if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
               field.selectedItem = {
                 value: selectedVal[0]

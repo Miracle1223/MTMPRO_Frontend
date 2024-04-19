@@ -414,7 +414,6 @@
             v-if="$auth.isAuthenticated && storeId"
             transition="slide-y-reverse-transition"
             :close-on-content-click="false"
-            open-on-hover
           >
             <!--  Save Button Menu -->
             <template v-slot:activator="{ on, attrs }">

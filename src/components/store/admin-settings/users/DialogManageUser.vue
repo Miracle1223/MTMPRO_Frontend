@@ -86,18 +86,18 @@
           Administrator accounts have full access to customers.
         </div>
         <div v-else>
-          <v-radio-group v-model="value" dense class="mt-2">
+          <v-radio-group v-model="hasFullAccess" dense class="mt-2">
             <v-radio
               label="Full access to all customers"
               color="accent"
-              :value="false"
+              :value="true"
               class="mb-4"
             >
             </v-radio>
             <v-radio
               label="Restricted access to assigned customers and new customers added by this user"
               color="accent"
-              :value="true"
+              :value="false"
             >
             </v-radio>
           </v-radio-group>
@@ -198,7 +198,7 @@ export default {
     return {
       isOpen: false,
       data: null,
-      value: false,
+      hasFullAccess: true,
       isOrderSubmission: false,
       userTypeAdmin: true,
       avatar: "",
@@ -235,6 +235,7 @@ export default {
       this.lastName = this.data.lastName;
       this.email = this.data.email;
       this.permissionType = this.data.type;
+      this.hasFullAccess = this.data.hasFullAccess;
     },
     close() {
       this.data = null;
@@ -251,6 +252,8 @@ export default {
           userId: vm.data.id,
           profileImage: vm.avatar,
           permissionType: vm.permissionType,
+          hasFullAccess: vm.hasFullAccess,
+          isOrderSubmission: vm.isOrderSubmission,
         });
         const obj = {
           message: "User updated",

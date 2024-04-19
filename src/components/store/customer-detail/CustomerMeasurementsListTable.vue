@@ -112,6 +112,10 @@
       @replace-fields="openEMModal(curSel, 'master-set', true)"
       ref="addMeasurementsModal"
     />
+    <customer-measurement-photos-modal
+      ref="measurementPhotosModal"
+      :measurementImages="measurementImages"
+    />
     <select-profile-name
       @update="handleUpdate"
       :manufacturerId="manufacturerId"
@@ -126,7 +130,8 @@
 <script>
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
-import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
+import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/customer-photos/CustomerMeasurementPhotosModal";
+import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos";
 import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
@@ -150,7 +155,7 @@ export default {
     SelectProfileName,
     AddOrderMeasurementsModal,
     EditMeasurementModal,
-    // CustomerMeasurementPhotosModal,
+    CustomerMeasurementPhotosModal,
     CustomerPhotos,
   },
   props: {
@@ -1060,4 +1065,9 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.img-card {
+  border-radius: $border-radius-root;
+  background-size: 100% 100% !important;
+}
+</style>

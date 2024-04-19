@@ -464,8 +464,8 @@
                 <!--MEASUREMENTS-->
                 <template v-if="garment.form && !garment.form.garmentType">
                   <user-generated-form-fields-two-line
-                    :garment="garment"
                     v-for="(n, i) in parentArray.measurement"
+                    :garment="garment"
                     :key="'b' + i"
                     :childField="n.form"
                     :garmentType="n.gType"
