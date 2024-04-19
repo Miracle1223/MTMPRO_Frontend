@@ -3310,8 +3310,12 @@ export default {
       }
     },
     isCustomProfile(garmentTypeId) {
-      return this.customerProfiles.some(
-        (el) => el.parentGarmentType.id === garmentTypeId
+      return (
+        this.store.isMeasurementProfileEnabled &&
+        this.garment.isUseFitProfiles &&
+        this.customerProfiles.some(
+          (el) => el.parentGarmentType.id === garmentTypeId
+        )
       );
     },
     isDifferentFromDefault(item) {

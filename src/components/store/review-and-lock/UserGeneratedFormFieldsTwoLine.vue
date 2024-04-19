@@ -640,7 +640,7 @@ export default {
   // 	EditPopupReviewLock,
   // },
   computed: {
-    ...mapGetters(["isLogicField"]),
+    ...mapGetters(["isMeasurementProfileEnabled", "isLogicField"]),
     hasTopFields() {
       if (!this.isDisplayPostureField) {
         return false;
@@ -811,8 +811,12 @@ export default {
       return this.showHeight || this.showWeight;
     },
     isCustomProfile() {
-      return this.customerProfiles.some(
-        (el) => el.parentGarmentType.name === this.garmentType
+      return (
+        this.isMeasurementProfileEnabled &&
+        this.garment.isUseFitProfiles &&
+        this.customerProfiles.some(
+          (el) => el.parentGarmentType.name === this.garmentType
+        )
       );
     },
   },

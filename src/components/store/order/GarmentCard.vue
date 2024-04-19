@@ -1634,7 +1634,11 @@
             <span style="margin: -2px 0 0 28px">Measure</span>
 
             <v-icon
-              v-if="garment.hasNonDefaultProfile"
+              v-if="
+                isMeasurementProfileEnabled &&
+                garment.isUseFitProfiles &&
+                garment.hasNonDefaultProfile
+              "
               color="success"
               class="absolute"
               style="
@@ -1950,6 +1954,7 @@ export default {
   },
   computed: {
     ...mapGetters({
+      isMeasurementProfileEnabled: "isMeasurementProfileEnabled",
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
       isPOEnabled: "isPOEnabled",

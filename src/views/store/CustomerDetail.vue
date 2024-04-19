@@ -606,6 +606,7 @@ export default {
       ongoingCustomer: "ongoingCustomer",
       isAltsEnabled: "isAltsEnabled",
       isMultiStoreEnabled: "isMultiStoreEnabled",
+      isMeasurementProfileEnabled: "isMeasurementProfileEnabled",
     }),
     address() {
       const vm = this;
@@ -780,7 +781,9 @@ export default {
           `measurement/master/all/${this.ongoingCustomer.id}/${this.storeId}`
         );
         if (resp && resp.data) {
-          // resp.data = resp.data.filter((el) => el.gtfs.value);
+          if (!this.isMeasurementProfileEnabled) {
+            resp.data = resp.data.filter((el) => !el.customerProfile);
+          }
           this.cmlt = resp.data.reduce((acc, curr) => {
             if (curr.parentGarmentType) {
               let te = acc.findIndex(
