@@ -167,7 +167,7 @@
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { fractions, getValues } from "@/utils/utils";

@@ -663,6 +663,9 @@
             <!-- div add @keyup.enter="updateGarmentInfo()" tabindex="0" for enter key -->
             <div id="updateGarmentInfo" ref="updateGarmentDiv">
               <v-card-text class="pb-1 pt-3">
+                <v-card-subtitle class="caps px-0"
+                  >Included On Final Order</v-card-subtitle
+                >
                 <form autocomplete="off">
                   <v-text-field
                     v-model="garmentNumber"
@@ -723,6 +726,10 @@
                     hide-details
                     dense
                   ></v-checkbox>
+                  <!-- <v-divider></v-divider> -->
+                  <v-card-subtitle class="caps px-0"
+                    >Internal Reference Only</v-card-subtitle
+                  >
                   <v-checkbox
                     v-model="shipToClient"
                     class="mt-0 pb-1"
@@ -735,8 +742,19 @@
                   ></v-checkbox>
                   <v-text-field
                     v-model="mfrRef"
-                    :disabled="isPortalLockedGarment"
                     label="Mfr Ref #"
+                    hide-details
+                    tabindex="1"
+                    clearable
+                  ></v-text-field>
+                  <v-text-field
+                    label="Order Conf. #"
+                    hide-details
+                    tabindex="1"
+                    clearable
+                  ></v-text-field>
+                  <v-text-field
+                    label="Order Conf. Date"
                     hide-details
                     tabindex="1"
                     clearable
@@ -744,7 +762,6 @@
                   <v-menu
                     ref="estShippingDateMenu"
                     v-model="estShippingDateMenu"
-                    :disabled="isPortalLockedGarment"
                     :close-on-content-click="false"
                     :return-value.sync="estShippingDate"
                     transition="scale-transition"
@@ -1462,7 +1479,6 @@
         @fetch-data="fetchData"
         @prompt="handleStatusChange"
       />
-
       <!-- Rush Status -->
       <v-chip
         v-if="garment.expected_by"
@@ -1534,7 +1550,7 @@
                       "
                       :key="2"
                       size="19"
-                      color="error lighten-1"
+                      color="error"
                       style="z-index: 1"
                       >mdi-alert</v-icon
                     >
@@ -1544,7 +1560,7 @@
                       v-else
                       :key="3"
                       size="18"
-                      color="success lighten-1"
+                      color="success"
                       style="z-index: 1"
                       >mdi-check-circle</v-icon
                     >
@@ -1553,10 +1569,10 @@
               </v-fade-transition>
             </div>
             <span style="margin: -2px 0 0 28px">Style</span>
-          </v-btn></v-col
-        >
-        <v-col cols="6" class="px-2"
-          ><v-btn
+          </v-btn>
+        </v-col>
+        <v-col cols="6" class="px-2">
+          <v-btn
             @click="openEMModal(garment, 'master-set')"
             block
             text
@@ -1598,7 +1614,7 @@
                         isMasterMeasurementAvailable.toLowerCase() ===
                         'required'
                       "
-                      color="error lighten-1"
+                      color="error"
                       style="z-index: 1"
                       >mdi-alert</v-icon
                     >
@@ -1607,7 +1623,7 @@
                       :key="3"
                       size="18"
                       v-else
-                      color="success lighten-1"
+                      color="success"
                       style="z-index: 1"
                       >mdi-check-circle
                     </v-icon></v-scroll-y-reverse-transition
@@ -1616,6 +1632,24 @@
               >
             </div>
             <span style="margin: -2px 0 0 28px">Measure</span>
+
+            <v-icon
+              v-if="
+                isMeasurementProfileEnabled &&
+                garment.isUseFitProfiles &&
+                garment.hasNonDefaultProfile
+              "
+              color="success"
+              class="absolute"
+              style="
+                right: 0;
+                background: rgb(232 250 255);
+                border-radius: 4px;
+                color: #468c98 !important;
+              "
+              size="20"
+              >mdi-call-split</v-icon
+            >
           </v-btn>
         </v-col>
       </v-row>
@@ -1656,7 +1690,12 @@
       :templates="measurementTemplates"
       :garmentId="garment.id"
       :isDisplayPostureField="isDisplayPostureField"
+      :activeProfileIds="activeProfileIds"
       @linked-applied="updateChildFields"
+      @replace-fields="
+        $emit('updateActiveProfileIds', garment.id);
+        openEMModal(garment, 'master-set', true);
+      "
       ref="addMeasurementsModal"
     />
     <!-- full screen dialog for Review And Lock -->
@@ -1709,23 +1748,22 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
+
 // import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { formatFabricLength, convertMeasurementTemplates } from "@/utils/utils";
+import { convertMeasurementTemplates, formatFabricLength } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
-  invalidStatus,
-  importantStatuses,
-  orderStatuses,
-  garmentStatuses,
   convertSpecialStatus,
+  garmentStatuses,
+  importantStatuses,
+  invalidStatus,
+  orderStatuses,
 } from "@/utils/statusUtils";
 import mixin from "@/utils/mixin";
-import { log } from "logrocket";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import RetailerStatusChip from "@/components/store/RetailerStatusChip";
-import img from "@/assets/imgs/fabric_bg.png";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -1916,6 +1954,7 @@ export default {
   },
   computed: {
     ...mapGetters({
+      isMeasurementProfileEnabled: "isMeasurementProfileEnabled",
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
       isPOEnabled: "isPOEnabled",
@@ -2391,6 +2430,9 @@ export default {
         nonStockFs.unshift({ id: -3, name: "CMT Order Required" });
       }
       return [...stockFs, ...manuFs, ...nonStockFs];
+    },
+    activeProfileIds() {
+      return (this.garment.activeProfileIds || "").split(",").map(Number);
     },
   },
   watch: {
@@ -2957,7 +2999,7 @@ export default {
         obj["value"] = "";
       }
       if (
-        typeOF == "object" &&
+        typeOF === "object" &&
         formEl.selected &&
         formEl.inputType === "IMAGE" &&
         !formEl.bookendType
@@ -2966,17 +3008,17 @@ export default {
         let uploadedImage = await vm.handleImgUpload(formEl.selected);
         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
       } else if (
-        typeOF == "object" &&
+        typeOF === "object" &&
         formEl.inputType === "IMAGE" &&
         !formEl.bookendType
       ) {
         obj["fieldId"] = formEl.id;
         obj["value"] = "";
       }
-      if (typeOF == "number" && formEl.selected >= 0 && !formEl.bookendType) {
+      if (typeOF === "number" && formEl.selected >= 0 && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();
-      } else if (typeOF == "number" && !formEl.bookendType) {
+      } else if (typeOF === "number" && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = "";
       }
@@ -2988,7 +3030,7 @@ export default {
         obj["value"] = "";
       }
       if (
-        typeOF == "object" &&
+        typeOF === "object" &&
         formEl.selected &&
         formEl.inputType === "IMAGE" &&
         formEl.bookendType
@@ -2997,17 +3039,17 @@ export default {
         let uploadedImage = await vm.handleImgUpload(formEl.selected);
         obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
       } else if (
-        typeOF == "object" &&
+        typeOF === "object" &&
         formEl.inputType === "IMAGE" &&
         formEl.bookendType
       ) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
       }
-      if (typeOF == "number" && formEl.selected >= 0 && formEl.bookendType) {
+      if (typeOF === "number" && formEl.selected >= 0 && formEl.bookendType) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = formEl.selected.toString();
-      } else if (typeOF == "number" && formEl.bookendType) {
+      } else if (typeOF === "number" && formEl.bookendType) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
       }
@@ -3107,7 +3149,7 @@ export default {
             obj["value"] = "";
           }
           if (
-            typeOF == "object" &&
+            typeOF === "object" &&
             formEl.selected &&
             formEl.inputType === "IMAGE" &&
             !formEl.bookendType
@@ -3119,7 +3161,7 @@ export default {
             let uploadedImage = await vm.handleImgUpload(formEl.selected);
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
           } else if (
-            typeOF == "object" &&
+            typeOF === "object" &&
             formEl.inputType === "IMAGE" &&
             !formEl.bookendType
           ) {
@@ -3130,7 +3172,7 @@ export default {
             obj["value"] = "";
           }
           if (
-            typeOF == "number" &&
+            typeOF === "number" &&
             formEl.selected >= 0 &&
             !formEl.bookendType
           ) {
@@ -3139,7 +3181,7 @@ export default {
             }
             obj["fieldId"] = formEl.id;
             obj["value"] = formEl.selected.toString();
-          } else if (typeOF == "number" && !formEl.bookendType) {
+          } else if (typeOF === "number" && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;
             }
@@ -3156,7 +3198,7 @@ export default {
             obj["value"] = "";
           }
           if (
-            typeOF == "object" &&
+            typeOF === "object" &&
             formEl.selected &&
             formEl.inputType === "IMAGE" &&
             formEl.bookendType
@@ -3167,7 +3209,7 @@ export default {
             formEl["url"] = uploadedImage ? uploadedImage.imgUrl : "";
             obj["value"] = uploadedImage ? uploadedImage.imgUrl : "";
           } else if (
-            typeOF == "object" &&
+            typeOF === "object" &&
             formEl.inputType === "IMAGE" &&
             formEl.bookendType
           ) {
@@ -3176,14 +3218,14 @@ export default {
             obj["value"] = "";
           }
           if (
-            typeOF == "number" &&
+            typeOF === "number" &&
             formEl.selected >= 0 &&
             formEl.bookendType
           ) {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = formEl.selected.toString();
-          } else if (typeOF == "number" && formEl.bookendType) {
+          } else if (typeOF === "number" && formEl.bookendType) {
             obj["gtfsId"] = formEl.gtfsId;
             obj["fieldId"] = formEl.fieldId;
             obj["value"] = "";
@@ -3290,20 +3332,6 @@ export default {
         vm.loadingEMModal = false;
       }
     },
-    async getMMdata() {
-      try {
-        const resp = await this.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
-        );
-        return resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
     async fetchTemplates(param) {
       const vm = this;
       try {
@@ -3350,10 +3378,10 @@ export default {
       const gtfs = await vm.getGTFS();
       const data = await vm.getFieldsData(item.form.manufacturer);
       vm.fetchMeasurementTemplates(item.form.manufacturer);
-      this.MMformData = data;
+      vm.MMformData = data;
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
         );
         const mastermeasurement = resp.data;
         if (item && Object.keys(item).length && data && data.garmentType) {

@@ -2,154 +2,161 @@
   <div>
     <v-card
       flat
-      class="d-flex flex-row pa-2"
+      class="d-flex flex-column pa-2"
       color="background"
       :style="
         $vuetify.breakpoint.smAndDown ? 'width: 100%' : 'width: fit-content'
       "
     >
-      <div class="d-flex flex-wrap" style="width: 204px">
-        <v-card
-          @click="emitEvent('7')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >7</v-card
-        >
-        <v-card
-          @click="emitEvent('8')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >8</v-card
-        >
-        <v-card
-          @click="emitEvent('9')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >9</v-card
-        >
-        <v-card
-          @click="emitEvent('4')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >4</v-card
-        >
-        <v-card
-          @click="emitEvent('5')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >5</v-card
-        >
-        <v-card
-          @click="emitEvent('6')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >6</v-card
-        >
-        <v-card
-          @click="emitEvent('1')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >1</v-card
-        >
-        <v-card
-          @click="emitEvent('2')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >2</v-card
-        >
-        <v-card
-          @click="emitEvent('3')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >3</v-card
-        >
-        <v-card
-          v-if="showDecimal"
-          @click="emitEvent('.')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          ><span style="font-size: 1.5rem !important; margin-top: -2px"
-            >.</span
-          ></v-card
-        >
-        <v-card
-          @click="emitEvent('0')"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button"
-          >0</v-card
-        >
-        <v-card
-          @click="emitEvent(-1)"
-          v-ripple="{ center: true, class: 'error--text' }"
-          class="number-button"
-        >
-          <v-icon size="19" color="error lighten-1"
-            >mdi-backspace-outline</v-icon
+      <div class="d-flex flex-row">
+        <div class="d-flex flex-wrap" style="width: 204px">
+          <v-card
+            @click="emitEvent('7')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >7</v-card
           >
-        </v-card>
+          <v-card
+            @click="emitEvent('8')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >8</v-card
+          >
+          <v-card
+            @click="emitEvent('9')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >9</v-card
+          >
+          <v-card
+            @click="emitEvent('4')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >4</v-card
+          >
+          <v-card
+            @click="emitEvent('5')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >5</v-card
+          >
+          <v-card
+            @click="emitEvent('6')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >6</v-card
+          >
+          <v-card
+            @click="emitEvent('1')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >1</v-card
+          >
+          <v-card
+            @click="emitEvent('2')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >2</v-card
+          >
+          <v-card
+            @click="emitEvent('3')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >3</v-card
+          >
+          <v-card
+            v-if="showDecimal"
+            @click="emitEvent('.')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            ><span style="font-size: 1.5rem !important; margin-top: -2px"
+              >.</span
+            ></v-card
+          >
+          <v-card
+            @click="emitEvent('0')"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button"
+            >0</v-card
+          >
+          <v-card
+            @click="emitEvent(-1)"
+            v-ripple="{ center: true, class: 'error--text' }"
+            class="number-button"
+          >
+            <v-icon size="19" color="error">mdi-backspace-outline</v-icon>
+          </v-card>
+        </div>
+        <div
+          v-if="showFraction"
+          class="d-flex flex-wrap flex-column"
+          :class="$vuetify.breakpoint.xsOnly ? 'ml-auto' : 'ml-7'"
+          style="width: 66px"
+        >
+          <v-card
+            @click="emitEvent(2)"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button fraction"
+            >¼</v-card
+          >
+          <v-card
+            @click="emitEvent(4)"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button fraction"
+            >½</v-card
+          >
+          <v-card
+            @click="emitEvent(6)"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button fraction"
+            >¾</v-card
+          >
+        </div>
+        <div
+          v-if="showFraction"
+          class="flex-wrap flex-column d-flex"
+          style="width: 66px"
+        >
+          <v-card
+            @click="emitEvent(1)"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button fraction"
+            >⅛</v-card
+          >
+          <v-card
+            @click="emitEvent(3)"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button fraction"
+            >⅜</v-card
+          >
+          <v-card
+            @click="emitEvent(5)"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button fraction"
+            >⅝</v-card
+          >
+          <v-card
+            @click="emitEvent(7)"
+            v-ripple="{ center: true, class: 'black--text' }"
+            class="number-button fraction"
+            >⅞</v-card
+          >
+        </div>
+      </div>
+      <div>
         <v-card
           @click="emitEvent('enter')"
           v-ripple="{ center: true, class: 'black--text' }"
           class="align-center justify-center"
           :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'd-flex'"
-          style="height: 54px; width: 100%; margin: 30px 3px 3px 3px"
+          style="
+            height: 54px;
+            width: 100%;
+            margin: 30px 3px 3px 3px;
+            overflow: hidden;
+          "
         >
           Next<v-icon class="ml-2">mdi-arrow-right-bottom</v-icon></v-card
-        >
-      </div>
-      <div
-        v-if="showFraction"
-        class="d-flex flex-wrap flex-column"
-        :class="$vuetify.breakpoint.xsOnly ? 'ml-auto' : 'ml-7'"
-        style="width: 66px"
-      >
-        <v-card
-          @click="emitEvent(2)"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button fraction"
-          >¼</v-card
-        >
-        <v-card
-          @click="emitEvent(4)"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button fraction"
-          >½</v-card
-        >
-        <v-card
-          @click="emitEvent(6)"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button fraction"
-          >¾</v-card
-        >
-      </div>
-      <div
-        v-if="showFraction"
-        class="flex-wrap flex-column d-flex"
-        style="width: 66px"
-      >
-        <v-card
-          @click="emitEvent(1)"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button fraction"
-          >⅛</v-card
-        >
-        <v-card
-          @click="emitEvent(3)"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button fraction"
-          >⅜</v-card
-        >
-        <v-card
-          @click="emitEvent(5)"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button fraction"
-          >⅝</v-card
-        >
-        <v-card
-          @click="emitEvent(7)"
-          v-ripple="{ center: true, class: 'black--text' }"
-          class="number-button fraction"
-          >⅞</v-card
         >
       </div>
     </v-card>

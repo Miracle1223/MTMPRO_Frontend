@@ -51,7 +51,7 @@
             color="primary"
             class="mb-6"
           >
-            <v-icon left size="17" dark>mdi-plus</v-icon>Add Connection
+            <v-icon left size="16" dark>mdi-plus</v-icon>Add Connection
           </v-btn>
           <!-- <v-text-field
           placeholder="Search Templates"

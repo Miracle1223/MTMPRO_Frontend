@@ -217,9 +217,7 @@
                     <v-icon
                       size="16"
                       :color="
-                        !checkFormRequired
-                          ? 'success lighten-1'
-                          : 'error lighten-1'
+                        !checkFormRequired ? 'success lighten-1' : 'error'
                       "
                       style="z-index: 2"
                     >
@@ -532,7 +530,7 @@
                                   cfsubitem.required &&
                                   cfsubitem.selected !== 0 &&
                                   checkForm == true
-                                ? 'error--text text--lighten-1'
+                                ? 'error--text'
                                 : ''
                             "
                           >

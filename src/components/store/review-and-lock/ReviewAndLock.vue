@@ -423,6 +423,7 @@
               <v-col class="col-12 col-sm-5 col-md-5">
                 <!--MEASUREMENTS-->
                 <user-generated-form-fields-two-line
+                  :garment="garment"
                   :childField="userGeneratedFormFieldsMeasurement"
                   :garmentType="garment.form.garmentType.name"
                   :status="garment.garmentStatus"
@@ -432,6 +433,8 @@
                   :isDisplayPostureField="isDisplayPostureField"
                   :manufacturerData="manufacturerData"
                   :isShowConversions="isShowConversions"
+                  :customerProfiles="customerProfiles"
+                  :defaultProfileFields="defaultProfileFields"
                 />
               </v-col>
             </v-row>
@@ -462,16 +465,19 @@
                 <template v-if="garment.form && !garment.form.garmentType">
                   <user-generated-form-fields-two-line
                     v-for="(n, i) in parentArray.measurement"
+                    :garment="garment"
                     :key="'b' + i"
                     :childField="n.form"
                     :garmentType="n.gType"
                     :status="garment.garmentStatus"
                     :section="section.measurements"
-                    :whFields="indx == 0 ? measurementsBookendBasicInfo : []"
+                    :whFields="indx === 0 ? measurementsBookendBasicInfo : []"
                     :lockedFields="getLastLockedFieldForGarment(n.gType)"
                     :composite="true"
                     :manufacturerData="manufacturerData"
                     :isShowConversions="isShowConversions"
+                    :customerProfiles="customerProfiles"
+                    :defaultProfileFields="defaultProfileFields"
                   />
                 </template>
               </v-col>
@@ -555,11 +561,13 @@ import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal"
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
 import { SECOND_FABRIC, THIRD_FABRIC } from "@/utils/utils";
+import mixin from "@/utils/mixin";
 import { filters } from "@/utils/filters";
 import _ from "lodash";
 
 export default {
   name: "ReviewAndLock",
+  mixins: [mixin],
   props: {
     activator: String,
     garment: {
@@ -644,6 +652,8 @@ export default {
       isShowConversions: false,
       manufacturerData: null,
       isMultiStoreEnabledForPortal: false,
+      customerProfiles: [],
+      defaultProfileFields: [],
     };
   },
   mounted() {
@@ -894,6 +904,8 @@ export default {
       // }
       await this.getUserOption();
       this.fetchLastMeasurement();
+      this.getCustomerProfilesForGarment();
+      this.getDefaultCustomerProfilesByFilter();
       if (this.garment.form && this.garment.form.manufacturer) {
         await this.getManufacturerData(this.garment.form.manufacturer.id);
       }
@@ -1628,6 +1640,66 @@ export default {
       img = item ? item : null;
       return img;
     },
+    async getCustomerProfilesForGarment() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/measurement-profile/profile/garment/${vm.garment.id}`
+        );
+        vm.customerProfiles = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getDefaultCustomerProfilesByFilter() {
+      const vm = this;
+      try {
+        const manufacturerId = vm.garment.form.manufacturer.id;
+        const filter = {
+          garmentId: vm.garment.id,
+          data: [],
+        };
+        if (vm.garment.form.garmentType) {
+          filter.data.push({
+            garmentTypeId: vm.garment.form.garmentType.id,
+            manufacturerId,
+          });
+        } else if (vm.garment.form.compositeGarmentType) {
+          vm.garment.form.compositeGarmentType.garmentTypeData.forEach((el) => {
+            filter.data.push({
+              garmentTypeId: el.id,
+              manufacturerId,
+            });
+          });
+        }
+        const resp = await this.$http.post(
+          `/measurement-profile/profile/default/${vm.ongoingCustomer.id}`,
+          filter
+        );
+        vm.defaultProfileFields = resp.data.map((item) => {
+          const inputType = item.field.inputType;
+          if (inputType === "MULTI_SELECT") {
+            item.selected = vm.setValueMultiselect(item);
+          } else if (inputType === "SINGLE_SELECT") {
+            item.selected = vm.setValueSingleselect(item);
+          } else {
+            item.selected = item.gtfs.value;
+          }
+          item.field.selected = item.selected;
+          return item;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async setFabricAndButton() {
       if (this.garment && Object.keys(this.garment).length && this.fields) {
         this.fabricAndButton = {};
@@ -1947,7 +2019,7 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
         );
         vm.MMdata = resp.data;
       } catch (error) {

@@ -647,7 +647,7 @@ export default {
       };
       try {
         if (duplicateItems && duplicateItems.length && vm.order) {
-          const resp = await this.$http.post(
+          const resp = await vm.$http.post(
             "/garment/duplicate/multiple",
             payload
           );

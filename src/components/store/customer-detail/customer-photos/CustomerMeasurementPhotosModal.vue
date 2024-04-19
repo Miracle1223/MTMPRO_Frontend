@@ -9,9 +9,31 @@
     <v-card color="secondary">
       <v-toolbar color="secondary"
         ><div style="margin: 0 auto">
-          <v-btn class="mr-2" @click="handlePrev">Prev</v-btn>
-          <v-btn @click="handleNext">Next</v-btn>
+          <v-btn
+            color="white"
+            class="mr-2"
+            @click="handlePrev"
+            :disabled="isStart"
+            :dark="isStart"
+          >
+            Prev
+          </v-btn>
+          <v-btn
+            color="white"
+            @click="handleNext"
+            :disabled="isEnd"
+            :dark="isEnd"
+            >Next</v-btn
+          >
         </div>
+        <v-btn
+          :disabled="!measurementImages[index]"
+          icon
+          dark
+          small
+          @click="$emit('delete', index)"
+          ><v-icon color="error">mdi-trash-can-outline</v-icon></v-btn
+        >
         <v-btn icon dark small @click="dialog = false"
           ><v-icon>mdi-close</v-icon></v-btn
         ></v-toolbar
@@ -40,6 +62,12 @@ export default {
   },
   computed: {
     // ...mapGetters(["storeId"]),
+    isStart() {
+      return !this.measurementImages.some((el, i) => i < this.index && el);
+    },
+    isEnd() {
+      return !this.measurementImages.some((el, i) => i > this.index && el);
+    },
   },
   methods: {
     open(index) {

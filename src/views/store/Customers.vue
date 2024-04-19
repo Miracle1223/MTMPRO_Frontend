@@ -45,7 +45,7 @@
           multiple
           chips
           deletable-chips
-          placeholder="Search Tags"
+          placeholder="Search Groups"
           :items="tags"
           item-text="tag_name"
           item-value="id"
@@ -54,11 +54,14 @@
           dense
           outlined
           append-icon=""
-          prepend-inner-icon="mdi-tag-multiple-outline"
+          prepend-inner-icon="mdi-account-group-outline"
           :style="
             $vuetify.breakpoint.smAndUp ? 'min-width:200px' : 'min-width: 100%'
           "
-          :class="{ 'mt-2': $vuetify.breakpoint.xsOnly }"
+          :class="
+            ({ 'mt-2': $vuetify.breakpoint.xsOnly },
+            { 'add-to-selection': selectedTags.length })
+          "
         ></v-autocomplete>
       </v-card-text>
       <v-card-text>
@@ -76,7 +79,7 @@
             <div class="text-center">
               <v-avatar
                 size="34"
-                style="filter: saturate(0.75)"
+                style="filter: brightness(1.04) saturate(0.8)"
                 v-if="item.profilePicUrl"
                 class="optimize-img"
               >
@@ -227,7 +230,7 @@ export default {
         // },
         // { text: "Last Order #", value: "lastOrderNo", sortable: true },
         { text: "Email", value: "userEmail", sortable: false },
-        { text: "Primary Number", value: "userPhone", sortable: false },
+        { text: "Phone", value: "userPhone", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
       selectedTags: [],
@@ -394,11 +397,13 @@ export default {
 
 .v-autocomplete.search-tags::v-deep {
   max-width: fit-content;
-  min-width: 280px;
-
+  &.add-to-selection input {
+    max-width: 12px;
+    min-width: 0;
+  }
   input {
     padding: 18px 0 18px 4px !important;
-    margin-top: -2px;
+    margin-top: 1px;
   }
 
   .v-chip {
@@ -423,7 +428,7 @@ export default {
     min-height: 38px;
 
     .v-list-item__action {
-      margin: 6px 16px 6px 0;
+      margin: 6px 12px 6px -4px;
     }
 
     .v-list-item__title {

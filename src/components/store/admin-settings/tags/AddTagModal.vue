@@ -1,24 +1,23 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="400">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title>Add Tag</v-card-title>
+      <v-card-title>Add Group</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
             <v-text-field
               autofocus
               hide-details
-              dense
-              outlined
-              placeholder="Tag Name"
+              placeholder="Group Name"
               v-model="tag_name"
               @keyup="lowercase"
               @keydown.enter.prevent="handleEnter"
+              class="pt-0 mt-0"
             ></v-text-field>
           </div>
         </v-form>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           color="primary"

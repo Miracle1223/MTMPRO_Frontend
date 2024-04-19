@@ -731,3 +731,27 @@ $divider: #f1f1f1;
   opacity: 1;
   background-color: transparent;
 }
+
+.completed-field-section {
+  background: rgb(249, 249, 249);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+
+  &.one-field {
+    height: 120px;
+  }
+
+  &.two-fields {
+    height: 163px;
+  }
+
+  .progress-bar {
+    position: absolute;
+    bottom: 0;
+
+  }
+}

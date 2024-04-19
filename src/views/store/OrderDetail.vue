@@ -507,10 +507,17 @@
                 </v-card></v-hover
               >
             </v-col>
-          </v-row></v-card-text
-        >
-      </v-card></v-container
-    >
+          </v-row>
+          <!-- Customer Photos Component -->
+          <div class="mt-8">
+            <customer-photos
+              v-if="customer"
+              ref="CustomerPhotos"
+              :id="`${customer.id}`"
+            />
+          </div>
+        </v-card-text> </v-card
+    ></v-container>
 
     <div style="position: sticky; top: 0; z-index: 2" class="white">
       <v-container class="py-0">
@@ -679,6 +686,7 @@
                   @closeEditDesign="fetchAllDetails(false)"
                   @updateCard="updateCard(false)"
                   @updateCards="fetchAllDetails(false)"
+                  @updateActiveProfileIds="updateActiveProfileIds"
                   @reviewed="handleReviewed"
                   @updateOngoingCustomer="handleUpdateOngoingCustomer()"
                   @softreset="softreset"
@@ -725,7 +733,9 @@
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"
         :templates="measurementTemplates"
+        :activeProfileIds="activeProfileIds"
         @linked-applied="openEMModal(curSel, 'master-set', true)"
+        @replace-fields="openEMModal(curSel, 'master-set', true)"
         ref="addMeasurementsModal"
       />
       <!-- mark for review modal -->
@@ -768,6 +778,7 @@ import mixin from "@/utils/mixin";
 import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
+import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
 import checkApp from "@/utils/checkApp";
 
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
@@ -803,6 +814,7 @@ export default {
     SubmitOrderModal,
     TiptapVuetify,
     AlertIncompleteOrdersModal,
+    CustomerPhotos,
     // StoreLocationModal,
   },
   data() {
@@ -856,14 +868,15 @@ export default {
       saleTypes: ["Standard", "Trunk Show", "Employee Order"],
       mBookendTop: _.cloneDeep(mBookendTop),
       mBookendBottom: _.cloneDeep(mBookendBottom),
+      activeProfileIds: [],
     };
   },
   created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+      if (status === "Fabric Ordered" && !this.isPOEnabled) {
         return false;
       }
-      if (status == "Alterations" && !this.isAltsEnabled) {
+      if (status === "Alterations" && !this.isAltsEnabled) {
         return false;
       }
       return true;
@@ -1058,6 +1071,24 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async updateActiveProfileIds(garmentId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/store/${vm.storeId}/${garmentId}`
+        );
+        const garmentCard = vm.garmentCards.find((el) => el.id === garmentId);
+        if (garmentCard) {
+          garmentCard.activeProfileIds = resp.data.activeProfileIds;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async fetchOrders() {
       const vm = this;
       vm.loadCards = true;
@@ -1222,7 +1253,7 @@ export default {
       }
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
         );
         if (vm.garmentCards && vm.garmentCards.length) {
           vm.garmentCards.forEach((gCardEl) => {
@@ -1379,9 +1410,13 @@ export default {
       }
       vm.curSel = _.cloneDeep(item);
       try {
-        const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${vm.storeId}`
+        const resp = await vm.$http.post(
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`,
+          { customerProfileIds: [] }
         );
+        if (!bLinked) {
+          vm.activeProfileIds = [0];
+        }
         if (item.length) {
           let childfieldsData = await vm.$http.get(
             `/forms?storeId=${vm.storeId}`

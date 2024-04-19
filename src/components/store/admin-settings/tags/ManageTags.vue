@@ -1,9 +1,9 @@
 <template>
   <div>
     <v-card flat>
-      <v-card-title class="headline pb-2">Tags</v-card-title>
+      <v-card-title class="headline pb-2">Groups</v-card-title>
       <v-card-text>
-        Add tags in the settings below or in any customer profile to quickly
+        Add groups in the settings below or in any customer profile to quickly
         categorize, search, and sort groups of customers. Ideal for wedding
         parties, events, on-site office visits, etc.
       </v-card-text>
@@ -18,10 +18,10 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-5' : 'mb-6'"
           color="primary"
         >
-          <v-icon left size="16" dark>mdi-plus</v-icon>Add Tag
+          <v-icon left size="16" dark>mdi-plus</v-icon>Add Group
         </v-btn>
         <v-text-field
-          placeholder="Search Templates"
+          placeholder="Search Groups"
           v-model="search"
           outlined
           hide-details
@@ -36,7 +36,7 @@
             :headers="headers"
             :items="tags"
             :loading="false"
-            no-data-text="There are currently no tags. Click 'Add Tag' to get started."
+            no-data-text="There are currently no tags. Click 'Add Group' to get started."
             :search="search"
             hide-default-footer
             :items-per-page="-1"
