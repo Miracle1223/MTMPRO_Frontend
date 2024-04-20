@@ -137,14 +137,14 @@
         </div>
       </v-card-text>
     </v-card>
-    <v-dialog v-model="dialog" max-width="350">
+    <v-dialog v-model="dialog" max-width="400">
       <v-card class="pa-1">
         <v-card-title>
           {{ manufacturerName }} has been added to your account!
         </v-card-title>
         <v-card-text class="pt-0">
-          Please review your settings to view additional options and ensure
-          accuracy
+          Please review your manufacturer settings to view additional options
+          and ensure accuracy.
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -291,7 +291,7 @@ export default {
   mounted() {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
-    this.selectedItem = this.$route.query.tab || "manufacturers";
+    // this.selectedItem = this.$route.query.tab || "manufacturers";
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;

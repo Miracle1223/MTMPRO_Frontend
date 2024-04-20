@@ -103,6 +103,67 @@
       @mouseenter="highlightHint = true"
       @mouseleave="highlightHint = false"
     ></div>
+    <!-- global admin button group -->
+    <!-- <div v-if="$auth.isGlobalAdmin && !isGarmentTypePage" class="mb-7">
+      <v-btn
+        @click="$refs.copyFieldModal.open()"
+        :block="$vuetify.breakpoint.xs"
+        outlined
+        color="orange darken-3"
+        class="mr-2"
+      >
+        <v-icon size="16" left> mdi-content-duplicate </v-icon>
+        Copy Entire Form
+      </v-btn>
+      <v-btn
+        @click="$refs.addStyleFieldModal.open()"
+        outlined
+        color="orange darken-3"
+      >
+        <v-icon size="16" left> mdi-plus </v-icon>
+        Copy Field
+      </v-btn>
+    </div> -->
+
+    <!-- Preview Scroll button -->
+    <div
+      class="preview-sticky"
+      v-if="$vuetify.breakpoint.smAndUp && fields.length !== 0"
+    >
+      <div class="relative">
+        <div class="preview-btn-position">
+          <v-card outlined>
+            <v-btn height="70" class="preview-" text @click="activePreviewMode">
+              <v-icon size="22" class="mb-1">mdi-eye</v-icon>
+              Preview Form
+            </v-btn>
+          </v-card>
+        </div>
+      </div>
+    </div>
+
+    <!-- mobile add button -->
+    <v-btn
+      v-if="$vuetify.breakpoint.xsOnly"
+      outlined
+      color="primary"
+      @click="createNewField"
+      @mouseover="hideFieldHint = false"
+      @mouseout="hideFieldHint = true"
+    >
+      <v-icon left size="16">mdi-plus</v-icon>Add Field</v-btn
+    >
+
+    <!-- Form Notice -->
+    <v-card-text class="py-0 pl-1 mt-4 d-flex align-start">
+      <v-icon size="18" class="mr-2 mt-1">mdi-information-outline</v-icon>
+      <div>
+        This is the style form. The form includes fabric information and style
+        photos which are not displayed here. The fabric options can be
+        customized in the manufacturer settings under the 'Fabric Options' tab.
+      </div></v-card-text
+    >
+
     <!-- Add field from another form btn -->
     <div class="text-right">
       <v-btn
@@ -118,7 +179,12 @@
         Copy fields from another form
       </v-btn>
     </div>
-    <v-card outlined class="mt-7 mb-12">
+    <v-card
+      outlined
+      class="mt-7 mb-12"
+      style="margin-left: 30px"
+      :style="hideFieldHint ? 'overflow: hidden' : ''"
+    >
       <!-- Empty State -->
       <v-card flat v-if="fields.length === 0">
         <v-card-text>
@@ -303,24 +369,15 @@
 
                 <v-list-item-icon
                   class="field-buttons"
+                  :class="{ 'hover-toggle': !isIos && !isMobile }"
                   v-if="$vuetify.breakpoint.smAndUp"
                   style="min-width: 134px; margin-top: 7px"
                   ><div v-if="!drag && !dragItem">
-                    <v-btn
-                      class="mr-2"
-                      @click="editField(field)"
-                      small
-                      elevation="1"
-                    >
-                      <v-icon left size="15">mdi-pencil</v-icon>
+                    <v-btn class="mr-2" @click="editField(field)" small>
+                      <v-icon left size="14">mdi-pencil</v-icon>
                       Edit
                     </v-btn>
-                    <v-btn
-                      class="mr-2"
-                      @click="copyField(field)"
-                      small
-                      elevation="1"
-                    >
+                    <v-btn class="mr-2" @click="copyField(field)" small>
                       <v-icon left size="14">mdi-content-copy</v-icon>Clone
                     </v-btn>
 
@@ -491,8 +548,10 @@ import { inputTypeMap } from "@/utils/utils";
 import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
 import _ from "lodash";
+import checkApp from "@/utils/checkApp";
 
 export default {
+  mixins: checkApp,
   components: {
     FieldModal,
     draggable,
@@ -754,37 +813,12 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
-.v-list-item__title::v-deep {
-  font-size: 0.875rem;
-}
-.add-field-target {
-  // background: rgba(0, 0, 0, 0.5);
-  height: 32px;
-  width: 34px;
-  position: absolute;
-  margin: -18px 0 0 -35px;
-  cursor: pointer;
-  z-index: 3;
-}
-.add-field-show {
-  position: absolute;
-  width: -webkit-fill-available;
-  padding: 0;
-  z-index: 2;
-  margin-left: -32px;
-  margin-top: -9px;
-  height: 0 !important;
-
-  .v-icon {
-    // margin-left: -3px;
-    margin-top: -18px;
+.form-item::v-deep {
+  .field-buttons.hover-toggle {
+    visibility: hidden;
   }
-  .divider {
-    width: calc(100% - 18px);
-    margin-left: 18px;
-    margin-top: -22px;
-    height: 2px;
-    background: var(--v-accent-base);
+  &:hover .field-buttons.hover-toggle {
+    visibility: visible;
   }
 }
 </style>
