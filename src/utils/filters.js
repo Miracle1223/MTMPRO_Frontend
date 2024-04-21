@@ -340,17 +340,17 @@ const filters = {
     const { inputType } = value || {};
     let returnVal = "";
     let stripedVal = "";
-    if (value.name == "source") {
+    if (value.name === "source") {
       return value.selected_name;
     }
 
-    if (value && inputType == "FIXED_VALUE") {
+    if (value && inputType === "FIXED_VALUE") {
       return value.hint;
     }
 
     if (
       (value && value.selected) ||
-      (value && value.inputType == "TRY_ON_ADJUSTMENT")
+      (value && value.inputType === "TRY_ON_ADJUSTMENT")
     ) {
       switch (inputType) {
         case "BOOLEAN":

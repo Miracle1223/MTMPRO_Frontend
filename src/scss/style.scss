@@ -2,6 +2,26 @@
 
 
 //SHORTCUTS
+.w-100 {
+  width: 100%;
+}
+
+.h-100 {
+  height: 100%;
+}
+
+.mh-100 {
+  max-height: 100%;
+}
+
+.oh-hidden {
+  overflow: hidden;
+}
+
+.oh-auto {
+  overflow: auto;
+}
+
 .absolute {
   position: absolute !important;
 }
@@ -16,6 +36,10 @@
 
 .cursor-default {
   cursor: default !important;
+}
+
+.fit-content {
+  max-width: fit-content;
 }
 
 //LAYOUT
@@ -179,8 +203,8 @@ a.back-link {
     text-transform: uppercase !important;
     font-size: .76rem !important;
     font-weight: 600;
-    letter-spacing: .12rem !important;
-    word-spacing: 0.14rem;
+    letter-spacing: .1rem !important;
+    word-spacing: 0.12rem;
     color: rgba(0, 0, 0, 0.48) !important;
     // font-family: 'Montserrat';
   }
@@ -255,11 +279,12 @@ a.back-link {
 .v-list .v-list-item .v-list-item__subtitle,
 .v-list .v-list-item .v-list-item__title,
 .v-list-item .v-list-item__subtitle,
-.v-list-item .v-list-item__title .v-list--dense .v-list-item .v-list-item__subtitle,
+.v-list-item .v-list-item__title,
+.v-list--dense .v-list-item .v-list-item__subtitle,
 .v-list--dense .v-list-item .v-list-item__title,
 .v-list-item--dense .v-list-item__subtitle,
 .v-list-item--dense .v-list-item__title {
-  font-size: 0.875rem !important;
+  font-size: $card-text-font-size !important;
   // font-weight: 400 !important;
   letter-spacing: 0.0071428571em;
 }
@@ -1647,6 +1672,18 @@ tr {
     margin-top: 10px !important;
   }
 
+  // icon on dense field {
+  .v-text-field--full-width.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-outer,
+  .v-text-field--full-width.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-inner,
+  .v-text-field--full-width.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__append-inner,
+  .v-text-field--full-width.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__append-outer,
+  .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-outer,
+  .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-inner,
+  .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__append-inner,
+  .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__append-outer {
+    margin-top: 7px !important; //default 8px
+  }
+
   .v-label {
     top: 11px;
   }
@@ -1885,7 +1922,7 @@ tr {
 }
 
 // TEXT
-.v-btn.v-btn--text {
+.v-btn.v-btn--text:not(.theme--dark) {
   color: var(--v-primary-base);
 
   i {

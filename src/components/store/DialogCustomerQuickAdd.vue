@@ -61,7 +61,6 @@
             mdi-tag-multiple
           </v-icon>
           <tags-input
-            class="pt-"
             element-id="tags"
             v-model="selectedTags"
             :existing-tags="tags"
@@ -71,7 +70,7 @@
             @tag-added="onTagAdded"
             @tag-removed="onTagRemoved"
             typeahead-hide-discard
-            placeholder="add tag to all customers"
+            placeholder="Add all customers to group"
             :delete-on-backspace="false"
             @keyup="lowercase"
             :typeahead-max-results="4"
@@ -246,7 +245,7 @@ export default {
           );
           if (resp.data == "failed") {
             const obj = {
-              message: "Cannot add tag",
+              message: "Cannot add group",
               color: "error",
             };
             vm.$root.openSnackbar(obj);
@@ -256,7 +255,7 @@ export default {
           await this.fetchStoreTags();
         }
         const obj = {
-          message: "Tag added",
+          message: "Group added",
           color: "success",
         };
         vm.$root.openSnackbar(obj);

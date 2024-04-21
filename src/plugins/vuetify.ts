@@ -31,10 +31,11 @@ export default new Vuetify({
         accent: "#333333", //#44607c
         primary: "#7d7a70", //837f72 7f7d78
         secondary: "#2c2c2c", //292929 dark headers
-        error: "#8e2e30",
+        error: "#9b3234", //red
         info: "#000000",
         success: "#458a77", //60a58b //3cae7f
-        warning: "#9b3234", //a59a7c
+        warning: "#ca8a0a", //arange
+
         upgrade: "#416b6f",
         favorite: "#d6c072",
       },

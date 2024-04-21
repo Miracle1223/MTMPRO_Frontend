@@ -9,13 +9,13 @@
           :key="index"
           tabindex="-1"
           :class="
-            gallerySize == 'xs'
+            gallerySize === 'xs'
               ? 'col-md-3 col-sm-3'
-              : gallerySize == 'sm'
+              : gallerySize === 'sm'
               ? 'col-md-4 col-sm-4'
-              : gallerySize == 'md'
+              : gallerySize === 'md'
               ? 'col-md-6 col-sm-6'
-              : gallerySize == 'lg'
+              : gallerySize === 'lg'
               ? 'col-md-12'
               : ''
           "
@@ -82,15 +82,15 @@
               <div
                 style="background-size: contain; background-position: center"
                 :style="
-                  (gallerySize == 'xs'
+                  (gallerySize === 'xs'
                     ? 'height:90px;'
-                    : gallerySize == 'sm' && $vuetify.breakpoint.smAndDown
+                    : gallerySize === 'sm' && $vuetify.breakpoint.smAndDown
                     ? 'height:114px;'
-                    : gallerySize == 'sm' && $vuetify.breakpoint.mdAndUp
+                    : gallerySize === 'sm' && $vuetify.breakpoint.mdAndUp
                     ? 'height:120px;'
-                    : gallerySize == 'md'
+                    : gallerySize === 'md'
                     ? 'height: 220px;'
-                    : gallerySize == 'lg'
+                    : gallerySize === 'lg'
                     ? 'height: 400px;'
                     : '') +
                   'background-image: url(' +
@@ -109,13 +109,13 @@
                   <v-btn
                     :block="
                       $vuetify.breakpoint.smOnly &&
-                      (gallerySize == 'xs' ||
-                        gallerySize == 'sm' ||
-                        gallerySize == 'md')
+                      (gallerySize === 'xs' ||
+                        gallerySize === 'sm' ||
+                        gallerySize === 'md')
                     "
                     depressed
                     class="my-1 link-button list"
-                    @click="checkLinked"
+                    @click="handleApply"
                     :disabled="!isLinkedOptionSelected(op)"
                     :color="applied ? 'success' : ''"
                   >
@@ -193,7 +193,7 @@
                   <v-btn
                     text
                     class="link-button list"
-                    @click.stop="checkLinked"
+                    @click.stop="handleApply"
                     v-if="isLinkedOption(op) && isLinkedEnabled"
                     :disabled="!isLinkedOptionSelected(op)"
                     large
@@ -213,6 +213,12 @@
         </v-list-item-group>
       </v-list>
     </template>
+    <div v-if="hasLinkedOption && isLinkedEnabled && !bTemplate">
+      <connected-measurements-child-field-info
+        :fields="fields"
+        @overwrite="handleShowOverwriteModal"
+      />
+    </div>
     <!-- 
     <div class="w-100 text-right">
       <v-btn
@@ -230,20 +236,23 @@
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
       @overwrite="applyToLinked"
+      :curVal="optionName"
       :items="fields"
     ></overwrite-modal>
   </div>
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
 import { isNullish } from "@/utils/utils";
+import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
 export default {
   name: "EditDesignSelectField",
   components: {
+    ConnectedMeasurementsChildFieldInfo,
     OverwriteModal,
   },
   mixins: [mixin],
@@ -304,6 +313,7 @@ export default {
   },
   mounted() {
     this.setDefault();
+    this.checkLinkedFields();
     //TIMER
     this.timer = setInterval(() => {
       if (!this.bAutoNext) {
@@ -329,7 +339,7 @@ export default {
       this.bAutoLink &&
       !this.applied &&
       this.isLinkedOption(op) &&
-      this.initialVal != this.settings
+      this.initialVal !== this.settings
     ) {
       this.applyToEmpty(true);
     }
@@ -349,6 +359,22 @@ export default {
     rProgress() {
       return this.progress <= 180 ? this.progress : 180 - this.progress;
     },
+    optionName() {
+      if (typeof this.settings === "number" && this.settings > -1) {
+        return this.item.options[this.settings].value;
+      }
+      return "";
+    },
+    hasLinkedOption() {
+      if (typeof this.settings !== "number" || this.settings === -1) {
+        return false;
+      }
+      if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
+        return false;
+      }
+      const op = this.item.options[this.settings];
+      return this.curLinkedField.fieldOption.id === op.id;
+    },
   },
   methods: {
     update() {
@@ -358,6 +384,23 @@ export default {
     },
     setValue(value) {
       this.settings = value;
+    },
+    async handleApply() {
+      const vm = this;
+      try {
+        await vm.checkLinkedFields();
+        if (vm.fields.length) {
+          vm.handleShowOverwriteModal();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.message}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     setDefault() {
       this.parseExtraField(this.item);
@@ -377,7 +420,7 @@ export default {
     getDefaultField() {
       this.linked.some((data) => {
         this.curLinkedField = data.fields.find(
-          (f) => f.field.id == this.item.id
+          (f) => f.field.id === this.item.id
         );
         return this.curLinkedField;
       });
@@ -386,17 +429,17 @@ export default {
       if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
         return;
       }
-      return this.curLinkedField.fieldOption.id == op.id;
+      return this.curLinkedField.fieldOption.id === op.id;
     },
     isLinkedOptionSelected(op) {
       if (isNullish(this.settings) || !this.item.options[this.settings]) {
         return false;
       }
-      return this.item.options[this.settings].id == op.id;
+      return this.item.options[this.settings].id === op.id;
     },
     parseExtraField(field) {
       const arr = (field.extra || "").split(",");
-      this.galleryView = arr[0] == "gallery";
+      this.galleryView = arr[0] === "gallery";
       this.gallerySize = arr[1] || "md";
       // this.hint = arr[2] == "display";
     },
@@ -428,7 +471,7 @@ export default {
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {
@@ -478,6 +521,106 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async checkLinkedFields() {
+      const vm = this;
+
+      try {
+        let linkedField = null;
+        let linked = vm.linked.find((data) => {
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
+          return linkedField;
+        });
+        if (!linked || !linkedField) {
+          return;
+        }
+        vm.linkedItem = linked;
+        const payload = {
+          linkedId: linked.id,
+          linkedFieldId: linkedField.id,
+          garmentId: vm.garmentId,
+          storeId: vm.storeId,
+          value: vm.numeric,
+          gtfsId: vm.item.gtfsId,
+          customerId: vm.ongoingCustomer.id,
+        };
+        const resp = await vm.$http.post("/linked-measurement/check-fields", {
+          payload,
+        });
+        resp.data.forEach((item) => {
+          const manu = item.field.parentManufacturer;
+          if (manu.displayName && manu.displayName.length) {
+            manu.displayName.forEach((ele) => {
+              if (ele.storeId === this.storeId) {
+                item["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            item["showName"] = manu.name;
+          }
+          if (!item.showName) {
+            item.showName = manu.name;
+          }
+          item.garmentType = item.field.parentGarmentType.name;
+          item.selected = false;
+          item.fieldName = item.field.name;
+          item.profileName =
+            item.mastermeasurement.length &&
+            item.mastermeasurement[0].customerProfile &&
+            item.mastermeasurement[0].customerProfile.name;
+        });
+        vm.fields = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    handleShowOverwriteModal() {
+      const isEmpty = (v) => {
+        return !v || v === "#";
+      };
+
+      this.fields.forEach((el) => {
+        if (isEmpty(el.value)) {
+          el.selected = true;
+        } else {
+          el.seelcted = false;
+        }
+        el.selected = !el.value;
+      });
+      this.fields.sort((a, b) => {
+        if (isEmpty(a.value) !== isEmpty(b.value)) {
+          if (isEmpty(a.value)) {
+            return -1;
+          }
+          return 1;
+        }
+        if (a.showName > b.showName) {
+          return 1;
+        } else if (a.showName < b.showName) {
+          return -1;
+        }
+        if (a.garmentType > b.garmentType) {
+          return 1;
+        } else if (a.garmentType < b.garmentType) {
+          return -1;
+        }
+        if (!a.profileName && b.profileName) {
+          return -1;
+        } else if (a.profileName && !b.profileName) {
+          return 1;
+        }
+        if (a.profileName > b.profileName) {
+          return 1;
+        } else if (a.profileName < b.profileName) {
+          return -1;
+        }
+        return 0;
+      });
+      this.$refs.overwriteModal.open(this.linkedItem);
+    },
     async applyToLinked() {
       const vm = this;
       if (vm.applying) {
@@ -488,7 +631,7 @@ export default {
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {
@@ -510,6 +653,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
+        vm.checkLinkedFields();
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {

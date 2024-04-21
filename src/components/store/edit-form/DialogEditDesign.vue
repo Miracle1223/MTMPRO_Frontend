@@ -217,9 +217,7 @@
                     <v-icon
                       size="16"
                       :color="
-                        !checkFormRequired
-                          ? 'success lighten-1'
-                          : 'error lighten-1'
+                        !checkFormRequired ? 'success lighten-1' : 'error'
                       "
                       style="z-index: 2"
                     >
@@ -532,7 +530,7 @@
                                   cfsubitem.required &&
                                   cfsubitem.selected !== 0 &&
                                   checkForm == true
-                                ? 'error--text text--lighten-1'
+                                ? 'error--text'
                                 : ''
                             "
                           >
@@ -1183,7 +1181,7 @@ export default {
           vm.fields.garmentType)
       ) {
         let singleGarmentFields = [...vm.fields.garmentType.childFields];
-        if (vm.garment.isAllowFabric) {
+        if (vm.garment && vm.garment.isAllowFabric) {
           if (vm.secondFabric) {
             singleGarmentFields.push(...secondFabricForm);
           }
@@ -1473,7 +1471,7 @@ export default {
         const { garmentTypeData } = vm.fields.compositeGarmentType;
         let tcounter = 0;
         let filteredBT = [...garmentTypeData[0].childFields];
-        if (vm.garment.isAllowFabric) {
+        if (vm.garment && vm.garment.isAllowFabric) {
           if (vm.secondFabric) {
             filteredBT.push(...secondFabricForm);
           }
@@ -2764,7 +2762,7 @@ export default {
             }
           }
         }
-        if (!bTemplate && vm.garment.isAllowFabric) {
+        if (!bTemplate && vm.garment && vm.garment.isAllowFabric) {
           await this.saveSecondFabricSourceInfo(payload);
         }
         vm.gtfsData = await vm.getGTFS();

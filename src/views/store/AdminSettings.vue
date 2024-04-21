@@ -66,6 +66,10 @@
           <div v-if="selectedItem === 'connectedMeasurements'" class="mb-10">
             <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
           </div>
+          <!-- Fit Profiles -->
+          <div v-if="selectedItem === 'fitProfiles'" class="mb-10">
+            <ManageFitProfiles ref="fitProfiles"></ManageFitProfiles>
+          </div>
           <!-- Measurement Boundaries -->
           <div v-if="selectedItem === 'boundaries'" class="mb-10">
             <ManageMeasurementBoundaries
@@ -124,8 +128,8 @@
           <div v-if="selectedItem === 'reviewProcess'" class="mb-10">
             <ManageReview ref="review"></ManageReview>
           </div>
-          <div v-if="selectedItem === 'tags'" class="mb-10">
-            <Tags ref="tags"></Tags>
+          <div v-if="selectedItem === 'groups'" class="mb-10">
+            <Tags ref="groups"></Tags>
           </div>
           <div v-if="selectedItem == null" class="mb-10">
             <admin-settings-dash
@@ -173,6 +177,7 @@ import ManageSupplierSetting from "@/components/store/admin-settings/fabric-supp
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import ManageMeasurementBoundaries from "@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries";
+import ManageFitProfiles from "@/components/store/admin-settings/fit-profiles/ManageFitProfiles";
 
 export default {
   name: "AdminSettings",
@@ -193,12 +198,13 @@ export default {
     ManageReview,
     ManageMeasurementBoundaries,
     AdminSettingsDash,
+    ManageFitProfiles,
     // ManageNotifications,
   },
   data() {
     return {
       loading: false,
-      dialog: false,
+      dialog: true,
       curManu: null,
       curSupplier: null,
       missingFabricPosInfo: false,
@@ -217,11 +223,11 @@ export default {
           path: "connectedMeasurements",
           icon: "mdi-link-variant",
         },
-        // {
-        //   title: "Fit Profiles",
-        //   path: "fitProfiles",
-        //   icon: "mdi-account-box-multiple-outline",
-        // },
+        {
+          title: "Fit Profiles",
+          path: "fitProfiles",
+          icon: "mdi-account-box-multiple-outline",
+        },
         {
           title: "Boundaries",
           path: "boundaries",
@@ -271,6 +277,11 @@ export default {
           icon: "mdi-timeline-check-outline",
         },
         {
+          title: "Groups",
+          path: "groups",
+          icon: "mdi-account-group-outline",
+        },
+        {
           title: "Review Process",
           path: "reviewProcess",
           icon: "mdi-clipboard-check-outline",
@@ -279,11 +290,6 @@ export default {
           title: "Alterations",
           path: "alterations",
           icon: "mdi-scissors-cutting",
-        },
-        {
-          title: "Tags",
-          path: "tags",
-          icon: "mdi-tag-outline",
         },
       ],
     };
