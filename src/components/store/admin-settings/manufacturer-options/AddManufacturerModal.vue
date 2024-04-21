@@ -3,9 +3,11 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    fullscreen
-    content-class="dialog-height"
+    :fullscreen="$vuetify.breakpoint.mdAndDown"
+    height="600"
+    width="1200"
   >
+    <!-- content-class="dialog-height" -->
     <!-- width="1200" -->
     <v-card>
       <!-- height="640" -->
@@ -25,14 +27,7 @@
       <v-stepper class="pb-5" v-model="formStep" style="box-shadow: none">
         <v-stepper-header>
           <v-stepper-step step="1" :complete="formStep > 1">
-            Manufacturer
-            <v-fade-transition>
-              <v-card-text
-                class="pa-0 mt-1 step-subtitle"
-                v-if="formStep > 1"
-                >{{ manufacturerName }}</v-card-text
-              >
-            </v-fade-transition>
+            {{ formStep > 1 ? manufacturerName : "Manufacturer" }}
           </v-stepper-step>
 
           <v-divider></v-divider>
@@ -47,7 +42,6 @@
             Fabric Options </v-stepper-step
           ><v-divider></v-divider>
 
-          <v-divider></v-divider>
           <v-stepper-step :complete="formStep > 4" step="4">
             Order Submission
           </v-stepper-step>
@@ -248,8 +242,8 @@
               </v-card-text>
               <v-card-text class="pt-2 pb-10" v-else id="preloaded">
                 Let us save you some time... MTMPRO will automatically load all
-                of the necessary order forms for this manufacturer. Click 'Next'
-                to continue.
+                of the necessary order forms for {{ manufacturerName }}. Click
+                'Next' to continue.
                 <div>
                   <img
                     src="/timer.webp"

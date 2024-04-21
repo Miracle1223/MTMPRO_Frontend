@@ -29,13 +29,24 @@
         <!-- <div>Add locations to track customers, garments, and shipments.</div> -->
         <v-btn
           @click="$refs.addStoreLocationModal.open()"
+          :disabled="remainLocations < 1"
           :block="$vuetify.breakpoint.xs"
           elevation="1"
           class="mb-5"
         >
           <v-icon left size="17" dark>mdi-plus</v-icon>Add Location
         </v-btn>
-
+        <div class="grey--text ml-3 font-italic">
+          There
+          {{ remainLocations === 1 && hasAvailableLocations ? "is" : "are" }}
+          {{ !hasAvailableLocations ? "no" : remainLocations }} available
+          {{
+            remainLocations === 1 && hasAvailableLocations
+              ? "location"
+              : "locations"
+          }}
+          remaining
+        </div>
         <v-data-table
           :headers="headers"
           :items="locations"
@@ -351,7 +362,16 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "isMultiStoreEnabled"]),
+    ...mapGetters(["store", "storeId", "isMultiStoreEnabled"]),
+    permittedLocations() {
+      return this.store && this.store.permittedLocations;
+    },
+    remainLocations() {
+      return this.permittedLocations - this.locations.length;
+    },
+    hasAvailableLocations() {
+      return this.permittedLocations > this.locations.length;
+    },
   },
 };
 </script>
