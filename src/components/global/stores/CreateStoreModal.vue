@@ -87,6 +87,14 @@
                   label="Permitted Users"
                 ></v-text-field>
               </div>
+              <div>
+                <v-text-field
+                  outlined
+                  type="number"
+                  v-model="form.permittedLocations"
+                  label="Number of locations"
+                ></v-text-field>
+              </div>
             </v-col>
             <!-- <div><v-divider vertical></v-divider></div> -->
             <v-col cols="12" md="6" sm="6" class="pl-7">
@@ -168,6 +176,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Fit Profiles"
+                v-model="form.isMeasurementProfileEnabled"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -209,10 +224,12 @@ export default {
       isLogicField: false,
       isMfrLimited: false,
       permittedUsers: 1,
+      permittedLocations: 1,
       isMultiStoreEnabled: false,
       isReviewProcess: false,
       isMeasurementBoundary: false,
       hasAllStatuses: false,
+      isMeasurementProfileEnabled: false,
     });
     return {
       isOpen: false,
@@ -239,6 +256,11 @@ export default {
         this.defaultFormatDate = "";
       }
     },
+    "form.isMultiStoreEnabled"(val) {
+      if (!val) {
+        this.form.permittedLocations = 1;
+      }
+    },
   },
   methods: {
     open(editingManu) {
@@ -262,10 +284,12 @@ export default {
         this.form.isLogicField = false;
         this.form.isMfrLimited = false;
         this.form.permittedUsers = 1;
+        this.form.permittedLocations = 1;
         this.form.isMultiStoreEnabled = false;
         this.form.isReviewProcess = false;
         this.form.isMeasurementBoundary = false;
         this.form.hasAllStatuses = false;
+        this.form.isMeasurementProfileEnabled = false;
       }
       this.isOpen = true;
     },
@@ -292,6 +316,7 @@ export default {
             {
               ...vm.form,
               permittedUsers: +vm.form.permittedUsers,
+              permittedLocations: +vm.form.permittedLocations,
             },
             options
           );
@@ -341,10 +366,12 @@ export default {
             isLogicField: vm.form.isLogicField,
             isMfrLimited: vm.form.isMfrLimited,
             permittedUsers: +vm.form.permittedUsers,
+            permittedLocations: +vm.form.permittedLocations,
             isMultiStoreEnabled: vm.form.isMultiStoreEnabled,
             isReviewProcess: vm.form.isReviewProcess,
             isMeasurementBoundary: vm.form.isMeasurementBoundary,
             hasAllStatuses: vm.form.hasAllStatuses,
+            isMeasurementProfileEnabled: vm.form.isMeasurementProfileEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
