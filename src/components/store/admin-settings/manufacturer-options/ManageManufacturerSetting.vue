@@ -30,20 +30,20 @@
         <v-icon class="mr-2" size="20">mdi-email-fast-outline</v-icon>Order
         Sending
       </v-tab>
-      <v-tab-item value="general" :transition="false">
+      <v-tab-item value="general">
         <GeneralSetting :manu="manu"></GeneralSetting>
       </v-tab-item>
-      <v-tab-item value="orderForms" :transition="false">
+      <v-tab-item value="orderForms">
         <OrderForms :manu="manu"></OrderForms>
       </v-tab-item>
-      <v-tab-item value="fabrics" :transition="false">
+      <v-tab-item value="measurements">
+        <Measurements :manu="manu"></Measurements>
+      </v-tab-item>
+      <v-tab-item value="fabrics">
         <Fabrics :manu="manu"></Fabrics>
       </v-tab-item>
-      <v-tab-item value="emailManagement" :transition="false">
+      <v-tab-item value="emailManagement">
         <OrderEmails :manu="manu"></OrderEmails>
-      </v-tab-item>
-      <v-tab-item value="measurements" :transition="false">
-        <Measurements :manu="manu"></Measurements>
       </v-tab-item>
     </v-tabs>
   </v-card>
