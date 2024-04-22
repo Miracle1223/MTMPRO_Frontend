@@ -143,16 +143,24 @@
     </v-card>
     <v-dialog v-model="dialog" max-width="400">
       <v-card class="pa-1">
-        <v-card-title>
-          {{ manufacturerName }} has been added to your account!
+        <div class="px-4 pt-6 text-center">
+          <img src="/sewing-machine.png" style="height: 165px; width: auto" />
+        </div>
+        <v-card-title class="pb-0 pt-5 justify-center">
+          {{ manufacturerName }}Some Name Here<br />
         </v-card-title>
-        <v-card-text class="pt-0">
-          Please review your manufacturer settings to view additional options
-          and ensure accuracy.
+        <v-card-text class="text-center pt-0 mt-n1 caption"
+          >has been added to your account!</v-card-text
+        >
+        <v-card-text class="pt-0 pb-6 text-center" st>
+          Review the settings carefully to see<br />
+          additional options and ensure accuracy
         </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn @click="dialog = false"> Got it </v-btn>
+        <v-card-actions class="justify-center pb-6">
+          <!-- <v-spacer></v-spacer> -->
+          <v-btn @click="dialog = false"
+            ><v-icon class="mr-2">mdi-cogs</v-icon>Go to Settings</v-btn
+          >
         </v-card-actions>
       </v-card>
     </v-dialog>
