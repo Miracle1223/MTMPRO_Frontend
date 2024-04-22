@@ -108,6 +108,9 @@ export default {
   computed: {
     ...mapGetters(["ongoingCustomer"]),
     customerName() {
+      if (!this.ongoingCustomer) {
+        return "";
+      }
       return `${this.ongoingCustomer.firstName} ${this.ongoingCustomer.lastName}`;
     },
     selectedItems() {

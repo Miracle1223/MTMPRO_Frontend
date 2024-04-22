@@ -369,6 +369,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         await vm.fetchMeasurementImages();
+        vm.$refs.photoModal.findProperPosition();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
