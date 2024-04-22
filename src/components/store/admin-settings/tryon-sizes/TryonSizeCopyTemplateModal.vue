@@ -111,6 +111,7 @@ export default {
         });
       }
       const garmentTypeId = this.item.garmentType.id;
+      const manufacturerId = this.item.manufacturer.id;
       return this.lengths.map((length) => {
         let disabled = false;
         if (
@@ -118,7 +119,8 @@ export default {
             (template) =>
               template.size == this.size &&
               template.length == length &&
-              template.garmentType.id == garmentTypeId
+              template.garmentType.id == garmentTypeId &&
+              template.manufacturer.id === manufacturerId
           )
         ) {
           disabled = true;
