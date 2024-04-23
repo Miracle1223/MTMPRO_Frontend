@@ -52,13 +52,14 @@
                   :dark="isIncrease == 1"
                   :class="
                     isIncrease == -1
-                      ? 'btn-outline mb-2'
+                      ? 'btn-outline '
                       : isIncrease == 1
-                      ? 'mb-2'
-                      : 'mb-2'
+                      ? ''
+                      : ''
                   "
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
+                  class="mb-2"
                 >
                   <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-plus</v-icon
                   ><span v-if="$vuetify.breakpoint.mdAndUp"
@@ -75,15 +76,36 @@
                     isIncrease == -1
                       ? 'btn-outline'
                       : isIncrease == 0
-                      ? 'mb-2 white--text'
+                      ? 'white--text'
+                      : ''
+                  "
+                  class="mt-1 mb-2"
+                  :disabled="bTemplate"
+                  @mousedown="handleDecrease"
+                >
+                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-minus</v-icon
+                  ><span v-if="$vuetify.breakpoint.mdAndUp">Decrease</span>
+                </v-btn>
+                <!-- Equals -->
+                <v-btn
+                  large
+                  depressed
+                  block
+                  :dark="isIncrease == 0"
+                  :color="isIncrease == 0 ? 'grey darken-3' : ''"
+                  :class="
+                    isIncrease == -1
+                      ? 'btn-outline'
+                      : isIncrease == 0
+                      ? 'white--text'
                       : ''
                   "
                   class="mt-1"
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"
                 >
-                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-minus</v-icon
-                  ><span v-if="$vuetify.breakpoint.mdAndUp">Decrease</span>
+                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-equal</v-icon
+                  ><span v-if="$vuetify.breakpoint.mdAndUp">No Change</span>
                 </v-btn>
               </div>
               <div class="mt-4 ml-4">
