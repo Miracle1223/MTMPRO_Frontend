@@ -53,17 +53,10 @@
             "
           >
             {{ getProfileName(item) }}
-            <v-icon
+            <measurement-profile-icon
               v-if="item.customerProfile"
-              color="success"
-              style="
-                background: rgb(232 250 255);
-                border-radius: 4px;
-                color: #468c98 !important;
-              "
-              size="20"
-              >mdi-call-split</v-icon
-            >
+              ref="MeasurementProfileIcon"
+            ></measurement-profile-icon>
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
@@ -135,6 +128,7 @@ import CustomerPhotos from "@/components/store/customer-detail/customer-photos/C
 import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
 import mBookendTop from "@/utils/mBookendTop.json";
 import mBookendBottom from "@/utils/mBookendBottom.json";
+import MeasurementProfileIcon from "@/components/store/MeasurementProfileIcon.vue";
 import { convertMeasurementTemplates } from "@/utils/utils";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
@@ -157,6 +151,7 @@ export default {
     EditMeasurementModal,
     CustomerMeasurementPhotosModal,
     CustomerPhotos,
+    MeasurementProfileIcon,
   },
   props: {
     id: {

@@ -67,7 +67,7 @@
                 visibility: profile.isActiveProfile ? 'visible' : 'hidden',
               }"
             >
-              <v-icon>mdi-check</v-icon>
+              <v-icon color="#5ea2ad">mdi-check</v-icon>
             </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title>{{ profile.name }}</v-list-item-title>
@@ -210,15 +210,19 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-.profile-button {
+.profile-button::v-deep {
   max-width: fit-content;
-  background: rgba(88, 146, 150, 0.04) !important;
+  background: rgba(88, 146, 150, 0.04);
   border: 1px solid rgba(88, 146, 150, 0.28);
   border-radius: 7px;
   color: #6a8b8d !important;
 
   &.not-default {
-    color: #7bc5c9 !important;
+    // outline: 3px solid rgb(232, 250, 255) !important;
+    border-width: 0px !important;
+    border-color: #d2eef3 !important;
+    color: rgb(70, 140, 152) !important;
+    background: #e8faff !important;
   }
 }
 </style>
