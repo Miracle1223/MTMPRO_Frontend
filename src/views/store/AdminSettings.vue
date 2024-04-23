@@ -149,7 +149,7 @@
         <v-card-title class="pb-0 pt-5 justify-center">
           {{ manufacturerName }}Some Name Here<br />
         </v-card-title>
-        <v-card-text class="text-center pt-0 mt-n1 caption"
+        <v-card-text class="text-center pt-0 mt-n1"
           >has been added to your account!</v-card-text
         >
         <v-card-text class="pt-0 pb-6 text-center" st>

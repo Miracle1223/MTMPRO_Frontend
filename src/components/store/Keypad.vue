@@ -220,6 +220,7 @@ export default {
   -ms-flex-pack: center !important;
   justify-content: center !important;
   font-size: 1.1rem !important;
+
   // transition: all 100ms ease;
   // &:active {
   //   margin-top: 6px !important;
@@ -233,7 +234,8 @@ export default {
   // }
 
   &.fraction {
-    font-size: 1.3rem !important;
+    font-size: 1.36rem !important;
+    font-family: "Roboto";
     // color: rgba(0,0,0,.6);
   }
   &:before {
