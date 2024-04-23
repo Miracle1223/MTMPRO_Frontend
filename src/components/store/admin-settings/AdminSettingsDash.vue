@@ -401,6 +401,8 @@ export default {
   font-size: 3rem;
   height: fit-content;
   padding: 12px 0 16px 0;
+  color: rgba(0, 0, 0, 0.2);
+  font-weight: 300;
 }
 .underline {
   border-bottom: 1px dotted;
