@@ -2699,8 +2699,8 @@ export default {
         const garmentTypeId = cf.garmentType.id;
         const tryonSizeField = vm.tryonSizeFields.find(
           (field) =>
-            field.garmentTypeId == garmentTypeId &&
-            field.manufacturerId == manufacturerId
+            field.garmentTypeId === garmentTypeId &&
+            field.manufacturerId === manufacturerId
         );
         vm.showTryonSize[index] = false;
         if (!tryonSizeField) {
@@ -2712,10 +2712,10 @@ export default {
         );
         const tryonSizeTemplate = vm.tryonSizeTemplates.find(
           (el) =>
-            el.manufacturer.id == manufacturerId &&
-            el.garmentType.id == garmentTypeId &&
-            el.size == tryonSizeField.size &&
-            el.length == tryonSizeField.length
+            el.manufacturer.id === manufacturerId &&
+            el.garmentType.id === garmentTypeId &&
+            el.size === tryonSizeField.size &&
+            el.length === tryonSizeField.length
         );
         if (tryonSizeTemplate) {
           const resp = await vm.$http.get(
@@ -2732,6 +2732,7 @@ export default {
             );
             if (field) {
               field.selected = "";
+              field.isReadonlyField = false;
             }
           }
         }

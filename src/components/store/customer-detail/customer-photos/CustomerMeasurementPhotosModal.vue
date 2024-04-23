@@ -77,6 +77,24 @@ export default {
     close() {
       this.dialog = false;
     },
+    findProperPosition() {
+      if (this.measurementImages.every((el) => !el)) {
+        this.close();
+        return;
+      }
+      for (let i = this.index - 1; i >= 0; i--) {
+        if (this.measurementImages[i]) {
+          this.index = i;
+          return;
+        }
+      }
+      for (let i = this.index + 1; i < this.measurementImages.length; i++) {
+        if (this.measurementImages[i]) {
+          this.index = i;
+          return;
+        }
+      }
+    },
     handlePrev() {
       this.index =
         (this.index + this.measurementImages.length - 1) %
