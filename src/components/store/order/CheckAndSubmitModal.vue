@@ -982,18 +982,14 @@ export default {
     selectAll() {
       if (this.submitOrderData.length > 0) {
         this.submitOrderData.map((param) => {
-          if (param.isRequiredFieldEnabled && param.isRequiredFieldEnabled1) {
-            this.selectItem(param, "Table");
-            this.selectItemPO(param, "Table");
-          }
+          this.selectItem(param, "Table");
+          this.selectItemPO(param, "Table");
         });
       }
     },
     selectItemBoth(param, call) {
-      if (param.isRequiredFieldEnabled && param.isRequiredFieldEnabled1) {
-        this.selectItem(param, call);
-        this.selectItemPO(param, call);
-      }
+      this.selectItem(param, call);
+      this.selectItemPO(param, call);
     },
     selectItem(param, call) {
       if (
@@ -1685,7 +1681,6 @@ export default {
       return filteredArray.length;
     },
     selectedCountPO() {
-      const vm = this;
       let filteredArray = [];
       let totalCount = 0;
       if (this.submitOrderData && this.submitOrderData.length) {
