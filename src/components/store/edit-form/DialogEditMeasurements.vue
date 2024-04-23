@@ -770,11 +770,12 @@
                                   style="position: absolute; margin-top: -1px"
                                   color="grey"
                                   >mdi-hanger</v-icon
-                                ><span
+                                >
+                                <span
                                   v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
                                   class="mr-6"
-                                ></span
-                                >{{ cfsubitem.name
+                                ></span>
+                                {{ cfsubitem.name
                                 }}<span
                                   v-if="cfsubitem.required"
                                   class="asterisk"
@@ -788,80 +789,29 @@
                                 cfsubitem.inputType !== 'TRY_ON_SIZE' &&
                                 cfsubitem.inputType !== 'FIXED_VALUE'
                               "
-                              :style="
-                                $vuetify.breakpoint.smOnly
-                                  ? 'max-width: 45%'
-                                  : ''
-                              "
-                              class="align-self-start"
+                              class="align-self-start form-value"
                               :class="
                                 cf.garmentId && enableDeviation
                                   ? 'text-center'
                                   : ''
                               "
                             >
-                              <span
-                                v-if="
-                                  cfsubitem.inputType === 'IMAGE' &&
-                                  cfsubitem.selected
-                                "
-                              >
-                                <v-icon
-                                  size="18"
-                                  class="checkbox-marker"
-                                  :class="{
-                                    'float-right': $vuetify.breakpoint.xs,
-                                  }"
-                                  >mdi-checkbox-marked-outline</v-icon
-                                ></span
-                              >
-                              <span
-                                class="form-value"
-                                v-else-if="
-                                  cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
-                                  cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
-                                  cfsubitem.inputType === 'ALTERATION_TYPE'
-                                "
-                                v-html="$options.filters.isSelected(cfsubitem)"
-                              ></span>
-                              <span
-                                class="form-value"
-                                v-else-if="cfsubitem.inputType !== 'TEXT'"
-                              >
-                                {{ cfsubitem | isSelected }}
-                              </span>
-                              <span
-                                v-else
-                                v-html="cfsubitem.selected"
-                                class="form-value"
-                              ></span>
+                              <!-- Old Measurement (If profile overwrite) -->
                               <div
-                                class="grey--text"
-                                :class="
-                                  cfsubitem.inputType === 'NUMERIC'
-                                    ? 'absolute measurement-profile-field'
-                                    : 'other-profile-field'
-                                "
                                 v-if="
                                   cf.manufacturer &&
                                   cf.manufacturer.isUseFitProfiles &&
                                   isDifferentFromDefault(cfsubitem)
                                 "
+                                style="text-decoration: line-through"
+                                class="grey--text"
+                                :style="
+                                  cfsubitem.inputType === 'NUMERIC'
+                                    ? 'max-width:50%'
+                                    : ''
+                                "
                               >
-                                <v-icon
-                                  color="success"
-                                  style="
-                                    background: rgb(232 250 255);
-                                    margin-right: 8px;
-                                    border-radius: 4px;
-                                    color: #468c98 !important;
-                                  "
-                                  size="20"
-                                >
-                                  mdi-call-split
-                                </v-icon>
                                 <span
-                                  class="form-value"
                                   v-if="
                                     cfsubitem.inputType ===
                                       'NUMERIC_ALLOWANCE' ||
@@ -876,18 +826,85 @@
                                   "
                                 ></span>
                                 <span
-                                  class="form-value"
+                                  style="text-decoration: line-through"
+                                  class="grey--text"
                                   v-else-if="cfsubitem.inputType !== 'TEXT'"
                                 >
                                   {{ getDefaultField(cfsubitem) | isSelected }}
                                 </span>
                                 <span
+                                  style="text-decoration: line-through"
+                                  class="grey--text"
                                   v-else
                                   v-html="getDefaultFieldValue(cfsubitem)"
-                                  class="form-value"
+                                ></span>
+                              </div>
+
+                              <!-- Form Values -->
+                              <div
+                                :style="
+                                  cfsubitem.inputType === 'NUMERIC'
+                                    ? 'max-width:50%'
+                                    : cf.manufacturer &&
+                                      cf.manufacturer.isUseFitProfiles &&
+                                      isDifferentFromDefault(cfsubitem)
+                                    ? 'margin-top: 8px;'
+                                    : ''
+                                "
+                              >
+                                <span
+                                  v-if="
+                                    cfsubitem.inputType === 'IMAGE' &&
+                                    cfsubitem.selected
+                                  "
+                                >
+                                  <v-icon
+                                    size="18"
+                                    class="checkbox-marker"
+                                    :class="{
+                                      'float-right': $vuetify.breakpoint.xs,
+                                    }"
+                                    >mdi-checkbox-marked-outline</v-icon
+                                  ></span
+                                >
+                                <span
+                                  v-else-if="
+                                    cfsubitem.inputType ===
+                                      'NUMERIC_ALLOWANCE' ||
+                                    cfsubitem.inputType ===
+                                      'TRY_ON_ADJUSTMENT' ||
+                                    cfsubitem.inputType === 'ALTERATION_TYPE'
+                                  "
+                                  v-html="
+                                    $options.filters.isSelected(cfsubitem)
+                                  "
+                                ></span>
+                                <span
+                                  v-else-if="cfsubitem.inputType !== 'TEXT'"
+                                  :class="{
+                                    'profile-blue':
+                                      cf.manufacturer &&
+                                      cf.manufacturer.isUseFitProfiles &&
+                                      isDifferentFromDefault(cfsubitem),
+                                  }"
+                                >
+                                  {{ cfsubitem | isSelected }}
+                                </span>
+                                <span
+                                  v-else
+                                  v-html="cfsubitem.selected"
+                                  :class="{
+                                    'profile-blue':
+                                      cf.manufacturer &&
+                                      cf.manufacturer.isUseFitProfiles &&
+                                      isDifferentFromDefault(cfsubitem),
+                                  }"
                                 ></span>
                               </div>
                             </v-list-item-content>
+                            <!-- <measurement-profile-icon
+                                  ref="MeasurementProfileIcon"
+                                ></measurement-profile-icon> -->
                             <v-list-item-content
                               v-else
                               :style="
@@ -895,7 +912,7 @@
                                   ? 'max-width: 45%'
                                   : ''
                               "
-                              class="align-self-end"
+                              class="align-self-end form-value"
                               :class="
                                 cf.garmentId && enableDeviation
                                   ? 'text-center'
@@ -905,13 +922,8 @@
                               <span
                                 v-html="cfsubitem.hint"
                                 v-if="cfsubitem.inputType === 'FIXED_VALUE'"
-                                class="form-value"
                               ></span>
-                              <span
-                                v-html="cfsubitem.selected"
-                                v-else
-                                class="form-value"
-                              ></span>
+                              <span v-html="cfsubitem.selected" v-else></span>
                             </v-list-item-content>
                             <!-- Show Try-on Deviation -->
                             <v-list-item-content
@@ -1246,6 +1258,7 @@ import EditDesignAlterationField from "@/components/store/edit-form/child-fields
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import MeasurementProfileChip from "@/components/store/order/measurement-profiles/MeasurementProfileChip.vue";
+import MeasurementProfileIcon from "@/components/store/MeasurementProfileIcon.vue";
 
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
@@ -1329,6 +1342,7 @@ export default {
     EditDesignSelectNumericTryOn,
     EditDesignAlterationField,
     MeasurementProfileChip,
+    MeasurementProfileIcon,
   },
   data() {
     return {
@@ -3032,13 +3046,21 @@ export default {
   right: 0;
   top: 8px;
 }
-.other-profile-field {
-  //margin-left: -20px;
-}
+// .other-profile-field {
+//margin-left: -20px;
+// }
 // .zoomed {
 //   zoom: 140%;
 //   * {
 //     -webkit-text-size-adjust: none;
 //   }
 // }
+.profile-blue {
+  max-width: min-content;
+  padding: 4px 6px;
+  font-size: 0.9rem;
+  background: rgb(232, 250, 255);
+  border-radius: 4px;
+  color: rgb(70, 140, 152) !important;
+}
 </style>

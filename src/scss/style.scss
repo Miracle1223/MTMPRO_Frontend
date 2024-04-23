@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700&family=Montserrat:wght@100;200;300;400;500;600;700&display=swap&family=Inter:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700&family=Noto+Sans:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700');
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700&family=Montserrat:wght@100;200;300;400;500;600;700&display=swap&family=Inter:ital,wght@0,100;0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,700&family=Noto+Sans:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&family=Roboto+Flex:opsz,wdth,wght@8..144,125,100..1000&Roboto+Condensed:ital,wght@0,100.900;1,100..900&family=Roboto+Flex:opsz,wdth,wght@8..144, 115.6, 100..1000&display=swap');
 
 
 //SHORTCUTS
@@ -333,8 +333,6 @@ a.back-link {
       color: rgba(0, 0, 0, 0.28); //default icon color on list
     }
   }
-
-
 }
 
 // dark theme colors
@@ -427,6 +425,10 @@ a.v-list-item {
   border-bottom: none !important;
 }
 
+// overwrites unusual default 2px bottom padding
+.v-list-item__content>*:not(:last-child) {
+  margin-bottom: auto !important;
+}
 
 // .v-list-item.v-list-item--disabled.item-opacity {
 //   opacity: .5;
@@ -1897,7 +1899,7 @@ tr {
 // colors
 .theme--light.v-btn.v-btn--has-bg:not(.primary):not(.v-btn--disabled),
 .theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined):not(.v-btn--disabled) {
-  background: rgba(0, 0, 0, .018) !important;
+  background: rgba(0, 0, 0, .018);
 
   // depressed
   color: var(--v-primary-base);

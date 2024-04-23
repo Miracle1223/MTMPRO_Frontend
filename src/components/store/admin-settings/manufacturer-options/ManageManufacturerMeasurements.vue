@@ -6,11 +6,12 @@
         <v-card-text class="pt-0 pb-10">
           <p>
             Toggle on or off the height and weight fields in the measurements
-            for {{ manu.name }}.
+            for {{ manu.name }}. Toggling both options off will hide the section
+            completely.
           </p>
           <p>
-            Be sure to check with your manufacturer if you are not sure which
-            fields to display.
+            Check with your manufacturer if you are not sure which fields to
+            display.
           </p>
         </v-card-text>
       </v-col>

@@ -61,6 +61,68 @@
     <v-card-text class="py-0 pl-1 mt-4 d-flex align-start">
       <v-icon size="18" class="mr-2 mt-1">mdi-information-outline</v-icon>
       <div>
+        This is the style form. The form includes fabric information and style
+        photos which are not displayed here. The fabric options can be
+        customized in the manufacturer settings under the 'Fabric Options' tab.
+      </div></v-card-text
+    >
+
+    <!-- Add field from another form btn -->
+    <div class="text-right">
+      <v-btn
+        @click="$refs.copyFieldModal.open()"
+        :block="$vuetify.breakpoint.xs"
+        outlined
+        color="orange darken-3"
+        class="mr-2"
+      >
+        <v-icon size="16" left> mdi-content-duplicate </v-icon>
+        Copy Entire Form
+      </v-btn>
+      <v-btn
+        @click="$refs.addStyleFieldModal.open()"
+        outlined
+        color="orange darken-3"
+      >
+        <v-icon size="16" left> mdi-plus </v-icon>
+        Copy Field
+      </v-btn>
+    </div>
+    -->
+
+    <!-- Preview Scroll button -->
+    <div
+      class="preview-sticky"
+      v-if="$vuetify.breakpoint.smAndUp && fields.length !== 0"
+    >
+      <div class="relative">
+        <div class="preview-btn-position">
+          <v-card outlined>
+            <v-btn height="70" class="preview-" text @click="activePreviewMode">
+              <v-icon size="22" class="mb-1">mdi-eye</v-icon>
+              Preview Form
+            </v-btn>
+          </v-card>
+        </div>
+      </div>
+    </div>
+
+    <!-- mobile add button -->
+    <v-btn
+      v-if="$vuetify.breakpoint.xsOnly"
+      outlined
+      color="primary"
+      @click="createNewField"
+      @mouseover="hideFieldHint = false"
+      @mouseout="hideFieldHint = true"
+    >
+      <v-icon left size="16">mdi-plus</v-icon>Add Field</v-btn
+    >
+
+    <!-- Form Notice -->
+    <v-card-text class="py-0 pl-1 mt-4 d-flex align-start">
+      <v-icon size="18" class="mr-2 mt-1">mdi-information-outline</v-icon>
+      <div>
         This is the style form. The form automatically includes fabric
         information and style photos which are not displayed here. The fabric
         section of the form can be edited in the manufacturer settings.
@@ -84,6 +146,7 @@
     <v-card
       outlined
       class="mt-7 mb-12"
+      style="margin-left: 30px"
       :style="hideFieldHint ? 'overflow: hidden' : ''"
     >
       <!-- Empty State -->
@@ -247,13 +310,14 @@
 
                 <v-list-item-icon
                   class="field-buttons"
+                  :class="{ 'hover-toggle': !isIos && !isMobile }"
                   v-if="$vuetify.breakpoint.smAndUp"
                   ><div v-if="!drag && !dragItem">
-                    <v-btn class="mr-2" @click="editField(field)" small text>
+                    <v-btn class="mr-2" @click="editField(field)" small>
                       <v-icon left size="14">mdi-pencil</v-icon>
                       Edit
                     </v-btn>
-                    <v-btn class="mr-2" @click="copyField(field)" small text>
+                    <v-btn class="mr-2" @click="copyField(field)" small>
                       <v-icon left size="14">mdi-content-copy</v-icon>Clone
                     </v-btn>
 
@@ -381,8 +445,10 @@ import { inputTypeMap } from "@/utils/utils";
 import { mapGetters } from "vuex";
 import draggable from "vuedraggable";
 import _ from "lodash";
+import checkApp from "@/utils/checkApp";
 
 export default {
+  mixins: checkApp,
   components: {
     FieldModal,
     draggable,
@@ -645,4 +711,13 @@ export default {
 </script>
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.form-item::v-deep {
+  .field-buttons.hover-toggle {
+    visibility: hidden;
+  }
+  &:hover .field-buttons.hover-toggle {
+    visibility: visible;
+  }
+}
+</style>

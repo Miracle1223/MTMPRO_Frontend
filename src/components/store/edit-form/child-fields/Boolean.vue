@@ -6,9 +6,10 @@
       v-model="switchToggle"
       color="primary"
       @change="update()"
-      :label="item.selected ? 'Yes' : ''"
+      :label="item.selected ? 'Yes' : 'No'"
       :ripple="false"
       :class="switchToggle && pulseReady ? 'pulse' : ''"
+      :off-icon="'mdi-close-box-outline'"
     ></v-checkbox>
   </div>
 </template>
@@ -99,15 +100,27 @@ export default {
 <style lang="scss" scoped>
 $checkSize: 40px !important;
 .v-input::v-deep {
+  width: fit-content;
   .mdi-checkbox-marked::before {
     content: "\F0C52";
     font-size: $checkSize;
     z-index: 2;
   }
-  .mdi-checkbox-blank-outline::before {
+  .mdi-close-box-outline::before {
     color: lightgray;
     font-size: $checkSize;
     z-index: 2;
+  }
+  &:hover .v-input--selection-controls__input::after {
+    content: "";
+    height: 43px;
+    width: 96px;
+    position: absolute;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.03);
+    margin-top: -10px;
+    margin-left: -10px;
+    z-index: 0;
   }
   .v-input--selection-controls__input {
     &::before {
@@ -120,17 +133,6 @@ $checkSize: 40px !important;
       margin-top: -1px;
       margin-left: -2px;
       z-index: 1;
-    }
-    &:hover::after {
-      content: "";
-      height: 43px;
-      width: 44px;
-      position: absolute;
-      border-radius: 5px;
-      background: rgb(0 0 0 / 6%);
-      margin-top: -10px;
-      margin-left: -10px;
-      z-index: 0;
     }
   }
 }
