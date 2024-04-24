@@ -18,8 +18,8 @@ $grid-breakpoints: (
 $notice-background-blue: #f2f8fe;
 
 //GLOBALS
-$border-radius-root: 7px; //3px
-$body-font-family: "Lato", sans-serif !default;
+$border-radius-root: 6px; //3px
+$body-font-family: "Roboto", sans-serif !default;
 // $body-font-family: "Roboto", sans-serif !default;
 $header-font-family: "Montserrat", sans-serif !default;
 // $header-font-family: "Cormorant", sans-serif !default;
@@ -38,7 +38,7 @@ $toolbar-elevation: 0 !default; //4 default
 $navigation-drawer-border-width: 0px !default;
 
 //BUTTONS
-$btn-border-radius: 7px;
+$btn-border-radius: 6px;
 $btn-font-weight: 400;
 $btn-letter-spacing: 0.03rem;
 $btn-text-transform: none !default;
