@@ -43,9 +43,7 @@
         </v-list-item>
       </v-list>
       <div class="pa-2">
-        <v-btn block depressed color="primary" @click="saveSetting">
-          Save Settings
-        </v-btn>
+        <v-btn block depressed @click="saveSetting"> Update Settings </v-btn>
       </div>
     </v-sheet>
   </v-menu>

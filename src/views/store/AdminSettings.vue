@@ -147,7 +147,7 @@
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
         <v-card-title class="pb-0 pt-5 justify-center">
-          {{ manufacturerName }}Some Name Here<br />
+          {{ manufacturerName }}<br />
         </v-card-title>
         <v-card-text class="text-center pt-0 mt-n1"
           >has been added to your account!</v-card-text
@@ -212,7 +212,7 @@ export default {
   data() {
     return {
       loading: false,
-      dialog: true,
+      dialog: false,
       curManu: null,
       curSupplier: null,
       missingFabricPosInfo: false,

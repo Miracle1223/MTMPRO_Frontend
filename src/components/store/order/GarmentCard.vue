@@ -663,9 +663,6 @@
             <!-- div add @keyup.enter="updateGarmentInfo()" tabindex="0" for enter key -->
             <div id="updateGarmentInfo" ref="updateGarmentDiv">
               <v-card-text class="pb-1 pt-3">
-                <v-card-subtitle class="caps px-0"
-                  >Included On Final Order</v-card-subtitle
-                >
                 <form autocomplete="off">
                   <v-text-field
                     v-model="garmentNumber"
@@ -727,12 +724,12 @@
                     dense
                   ></v-checkbox>
                   <!-- <v-divider></v-divider> -->
-                  <v-card-subtitle class="caps px-0"
+                  <v-card-subtitle class="caps px-0 pt-8 pb-2"
                     >Internal Reference Only</v-card-subtitle
                   >
                   <v-checkbox
                     v-model="shipToClient"
-                    class="mt-0 pb-1"
+                    class="mt-0 pb-0"
                     color="grey darken-4"
                     label="Ship to Client"
                     tabindex="4"
@@ -1568,7 +1565,7 @@
                 </template>
               </v-fade-transition>
             </div>
-            <span style="margin: -2px 0 0 28px">Style</span>
+            <span class="button-text">Style</span>
           </v-btn>
         </v-col>
         <v-col cols="6" class="px-2">
@@ -1631,7 +1628,7 @@
                 </template></v-fade-transition
               >
             </div>
-            <span style="margin: -2px 0 0 28px">Measure</span>
+            <span class="button-text">Measure</span>
 
             <v-icon
               v-if="
@@ -4161,5 +4158,8 @@ export default {
 .v-ripple__container::before,
 .v-ripple__container::after {
   border-radius: 0px !important;
+}
+.button-text {
+  margin: -1px 0 0 26px;
 }
 </style>

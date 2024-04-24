@@ -16,27 +16,25 @@
             :disabled="isStart"
             :dark="isStart"
           >
-            Prev
+            <v-icon left> mdi-chevron-left</v-icon>Prev
           </v-btn>
           <v-btn
             color="white"
             @click="handleNext"
             :disabled="isEnd"
             :dark="isEnd"
-            >Next</v-btn
+            >Next<v-icon right> mdi-chevron-right</v-icon></v-btn
+          >
+          <v-btn
+            color="white"
+            @click="$emit('delete', index)"
+            class="ml-2 error--text"
+            ><v-icon color="error" size="15" left>mdi-trash-can-outline</v-icon
+            >Delete</v-btn
           >
         </div>
-        <v-btn
-          :disabled="!measurementImages[index]"
-          icon
-          dark
-          small
-          @click="$emit('delete', index)"
-          ><v-icon color="error">mdi-trash-can-outline</v-icon></v-btn
-        >
-        <v-btn icon dark small @click="dialog = false"
-          ><v-icon>mdi-close</v-icon></v-btn
-        ></v-toolbar
+
+        <v-btn color="white" @click="dialog = false">Done</v-btn></v-toolbar
       >
       <div class="text-center image-container">
         <img :src="measurementImages[index]" class="image" />
@@ -114,6 +112,8 @@ export default {
 
   .image {
     height: 100%;
+    width: 100%;
+    object-fit: contain;
   }
 }
 </style>
