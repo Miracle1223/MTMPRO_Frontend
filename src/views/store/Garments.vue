@@ -161,7 +161,6 @@
               <template v-slot:activator="{ on: onMenu }">
                 <v-btn
                   v-on="onMenu"
-                  elevation="1"
                   class="ml-12"
                   @click="showFilters = !showFilters"
                 >

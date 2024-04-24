@@ -1565,7 +1565,7 @@
                 </template>
               </v-fade-transition>
             </div>
-            <span style="margin: -2px 0 0 28px">Style</span>
+            <span class="button-text">Style</span>
           </v-btn>
         </v-col>
         <v-col cols="6" class="px-2">
@@ -1628,7 +1628,7 @@
                 </template></v-fade-transition
               >
             </div>
-            <span style="margin: -2px 0 0 28px">Measure</span>
+            <span class="button-text">Measure</span>
 
             <v-icon
               v-if="
@@ -4158,5 +4158,8 @@ export default {
 .v-ripple__container::before,
 .v-ripple__container::after {
   border-radius: 0px !important;
+}
+.button-text {
+  margin: -1px 0 0 26px;
 }
 </style>
