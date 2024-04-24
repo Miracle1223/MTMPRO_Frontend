@@ -83,9 +83,9 @@
             class="px-2"
             @click="handleClickRenameDefaultProfile(true)"
           >
-            <!-- <v-list-item-icon>
-                                <v-icon>mdi-plus</v-icon>
-                              </v-list-item-icon> -->
+            <v-list-item-icon>
+              <v-icon>mdi-account-box-plus-outline</v-icon>
+            </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title>Add New Profile</v-list-item-title>
             </v-list-item-content>
@@ -95,9 +95,9 @@
             class="px-2"
             @click="handleClickRenameDefaultProfile(false)"
           >
-            <!-- <v-list-item-icon>
-                                <v-icon>mdi-form-textbox</v-icon>
-                              </v-list-item-icon> -->
+            <v-list-item-icon>
+              <v-icon>mdi-form-textbox</v-icon>
+            </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title>Rename Default Profile</v-list-item-title>
             </v-list-item-content>
