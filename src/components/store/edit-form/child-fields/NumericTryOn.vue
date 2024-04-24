@@ -40,72 +40,50 @@
           <div :class="$vuetify.breakpoint.xsOnly ? 'mx-2' : 'mx-5'">
             <v-divider vertical></v-divider>
           </div>
-          <div class="d-flex flex-column px-2" style="width: 356px">
-            <v-card-subtitle class="caps pa-0 pb-5">Adjust</v-card-subtitle>
+          <div class="d-flex flex-column px-2" style="width: 366px">
+            <v-card-subtitle class="caps pa-0 pb-5">Adjustment</v-card-subtitle>
             <div class="d-flex" :style="bTemplate ? 'opacity: .5' : ''">
-              <div class="d-flex flex-column" style="width: 100px">
+              <div
+                class="d-flex flex-column"
+                style="width: 110px"
+                :class="{ 'btn-outline ': isIncrease == -1 }"
+              >
                 <v-btn
-                  large
-                  depressed
                   :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   block
                   :dark="isIncrease == 1"
-                  :class="
-                    isIncrease == -1
-                      ? 'btn-outline '
-                      : isIncrease == 1
-                      ? ''
-                      : ''
-                  "
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
-                  class="mb-2"
+                  class="mb-3 justify-start pl-2"
                 >
-                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-plus</v-icon
-                  ><span v-if="$vuetify.breakpoint.mdAndUp"
-                    >Increase</span
-                  ></v-btn
-                >
-                <v-btn
-                  large
-                  depressed
-                  block
-                  :dark="isIncrease == 0"
-                  :color="isIncrease == 0 ? 'grey darken-3' : ''"
-                  :class="
-                    isIncrease == -1
-                      ? 'btn-outline'
-                      : isIncrease == 0
-                      ? 'white--text'
-                      : ''
-                  "
-                  class="mt-1 mb-2"
-                  :disabled="bTemplate"
-                  @mousedown="handleDecrease"
-                >
-                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-minus</v-icon
-                  ><span v-if="$vuetify.breakpoint.mdAndUp">Decrease</span>
+                  <v-icon size="22" class="mr-1">mdi-plus</v-icon>
+                  <span v-if="$vuetify.breakpoint.mdAndUp">Increase</span>
                 </v-btn>
                 <!-- Equals -->
                 <v-btn
-                  large
-                  depressed
+                  block
+                  :dark="isIncrease == 2"
+                  :color="isIncrease == 2 ? 'grey darken-3' : ''"
+                  :class="isIncrease == 2 ? 'white--text' : ''"
+                  class="mb-3 justify-start pl-2"
+                  :disabled="bTemplate"
+                  @mousedown="handleNoChange"
+                >
+                  <v-icon size="22" class="mr-1">mdi-equal</v-icon>
+                  <span v-if="$vuetify.breakpoint.mdAndUp">No Change</span>
+                </v-btn>
+                <!-- Decrease -->
+                <v-btn
                   block
                   :dark="isIncrease == 0"
                   :color="isIncrease == 0 ? 'grey darken-3' : ''"
-                  :class="
-                    isIncrease == -1
-                      ? 'btn-outline'
-                      : isIncrease == 0
-                      ? 'white--text'
-                      : ''
-                  "
-                  class="mt-1"
+                  :class="isIncrease == 0 ? 'white--text' : ''"
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"
+                  class="justify-start pl-2"
                 >
-                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-equal</v-icon
-                  ><span v-if="$vuetify.breakpoint.mdAndUp">No Change</span>
+                  <v-icon size="22" class="mr-1">mdi-minus</v-icon>
+                  <span v-if="$vuetify.breakpoint.mdAndUp">Decrease</span>
                 </v-btn>
               </div>
               <div class="mt-4 ml-4">
@@ -130,9 +108,9 @@
                   inputmode="decimal"
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
-                  style="max-width: 84px"
+                  style="max-width: 84px; margin-left: 2px"
                   :readonly="bTemplate || isIos"
-                  :disabled="bTemplate || isIncrease == -1"
+                  :disabled="bTemplate || isIncrease == -1 || isNoChange"
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
@@ -251,6 +229,7 @@ export default {
       fields: [],
       curInput: null,
       isIncrease: -1,
+      isNoChange: false,
     };
   },
   mounted() {
@@ -560,14 +539,24 @@ export default {
     },
     handleIncrease() {
       this.isIncrease = 1;
+      this.isNoChange = false;
       this.$nextTick(() => {
         this.$refs.textField2.focus();
       });
     },
     handleDecrease() {
       this.isIncrease = 0;
+      this.isNoChange = false;
       this.$nextTick(() => {
         this.$refs.textField2.focus();
+      });
+    },
+    handleNoChange() {
+      this.isIncrease = 2;
+      this.isNoChange = true;
+
+      this.$nextTick(() => {
+        this.numeric2 = 0;
       });
     },
     resetField(e) {
@@ -588,6 +577,8 @@ export default {
 .btn-outline {
   outline-width: 2px;
   outline-style: solid;
-  outline-color: var(--v-primary-lighten-1);
+  outline-color: var(--v-primary-lighten-3);
+  outline-offset: 16px;
+  border-radius: 6px;
 }
 </style>
