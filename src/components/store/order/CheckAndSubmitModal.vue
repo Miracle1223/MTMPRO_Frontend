@@ -994,7 +994,8 @@ export default {
     selectItem(param, call) {
       if (
         this.companyMails &&
-        this.availableManufMails.includes(param.manufacturer.name)
+        this.availableManufMails.includes(param.manufacturer.name) &&
+        !this.checkRequiredField(param)
       ) {
         if (call === "Table") {
           this.submitOrderData.forEach((el) => {
