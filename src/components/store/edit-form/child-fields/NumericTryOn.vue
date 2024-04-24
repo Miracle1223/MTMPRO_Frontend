@@ -48,13 +48,15 @@
                 style="width: 110px"
                 :class="{ 'btn-outline ': isIncrease == -1 }"
               >
+                <!-- Increase -->
                 <v-btn
-                  :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   block
+                  large
                   :dark="isIncrease == 1"
+                  :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
-                  class="mb-3 justify-start pl-2"
+                  class="mb-1 justify-start pl-2"
                 >
                   <v-icon size="22" class="mr-1">mdi-plus</v-icon>
                   <span v-if="$vuetify.breakpoint.mdAndUp">Increase</span>
@@ -62,10 +64,11 @@
                 <!-- Equals -->
                 <v-btn
                   block
+                  large
                   :dark="isIncrease == 2"
                   :color="isIncrease == 2 ? 'grey darken-3' : ''"
                   :class="isIncrease == 2 ? 'white--text' : ''"
-                  class="mb-3 justify-start pl-2"
+                  class="mb-1 justify-start pl-2"
                   :disabled="bTemplate"
                   @mousedown="handleNoChange"
                 >
@@ -75,6 +78,7 @@
                 <!-- Decrease -->
                 <v-btn
                   block
+                  large
                   :dark="isIncrease == 0"
                   :color="isIncrease == 0 ? 'grey darken-3' : ''"
                   :class="isIncrease == 0 ? 'white--text' : ''"
@@ -123,7 +127,7 @@
             <v-divider vertical></v-divider>
           </div>
           <div class="d-flex flex-column ml-1" style="height: 100%">
-            <v-card-subtitle class="caps pa-0">Final</v-card-subtitle>
+            <v-card-subtitle class="caps pa-0">Finished</v-card-subtitle>
             <!-- sum field -->
             <v-text-field
               :class="
@@ -248,6 +252,13 @@ export default {
   watch: {
     curValue() {
       this.update();
+    },
+
+    isIncrease(newValue, oldValue) {
+      // Check if the previous value was 2 and the new value is 1 or 0
+      if (oldValue === 2 && (newValue === 1 || newValue === 0)) {
+        this.numeric2 = null; // Set numeric2 to null
+      }
     },
   },
   computed: {
@@ -580,5 +591,15 @@ export default {
   outline-color: var(--v-primary-lighten-3);
   outline-offset: 16px;
   border-radius: 6px;
+  /* &:after {
+    content: "";
+    position: absolute;
+    background: grey;
+    height: 300px;
+    width: 200px;
+  } */
+}
+.theme--light.v-input--is-disabled::v-deep input {
+  color: rgba(0, 0, 0, 0.2) !important;
 }
 </style>
