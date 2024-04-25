@@ -1,50 +1,100 @@
 <template>
   <v-dialog v-model="isOpen" :activator="activator" persistent max-width="350">
     <v-card>
-      <v-card-title>
+      <v-card-title class="pb-2">
         {{
           isNewProfile
-            ? "Add New Profile"
+            ? "Add New Fit Profile"
             : `Rename ${isDefault ? "Default" : "Custom"} Profile`
         }}
       </v-card-title>
-      <v-card-text>
-        <v-card outlined class="pa-5">
-          <v-list dense class="py-0 preset-list">
-            <v-list-item-group v-model="profileNameIndex" color="primary">
-              <v-list-item selectable v-for="(item, i) in presets" :key="i">
-                <v-list-item-content class="py-0">
-                  <v-list-item-title v-text="item.name"></v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-            </v-list-item-group>
-          </v-list>
-          <router-link to="/settings?tab=fitProfiles" class="hover-link"
-            >Customize this list</router-link
-          >
-          <v-btn class="mt-4" depressed @click="handleShowCustomNameField">
-            Use a one-time custom name
-          </v-btn>
-          <v-form
-            v-if="showTextField"
-            class="mt-3"
-            autoComplete="nope"
-            ref="form"
-          >
+      <v-card-text v-if="!presets.length" class="pt-0 pb-6">
+        There are no preset profile names for this garment type. You must use a
+        custom profile name to continue.
+        <div class="mt-4" v-if="$auth.isStoreUser">
+          Ask your administrator to create naming presets for fast and
+          consistent profile naming.
+        </div>
+        <div class="mt-4" v-else>
+          <router-link
+            to="/settings?tab=fitProfiles"
+            class="underline"
+            target="_blank"
+            >Click here</router-link
+          ><v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+          to open a new tab and create a list of preset names for fast and
+          consistent profile naming.
+        </div>
+      </v-card-text>
+      <v-card-text class="pt-0">
+        <div class="mb-2">
+          {{
+            isNewProfile
+              ? "What would you like to name the new profile?"
+              : `What would you rename this profile?`
+          }}
+        </div>
+        <div>
+          <v-form autoComplete="nope" ref="form">
             <v-text-field
               autofocus
               clearable
               v-model="customName"
-              label="Custom Name"
+              label="Custom Profile Name"
               :rules="[rules.required]"
               @keydown.enter.prevent
             ></v-text-field>
           </v-form>
+        </div>
+        <v-card v-if="presets.length" outlined class="pt-2 pb-1">
+          <div>
+            <div>
+              <v-list dense class="pt-0 pb-2 padded">
+                <v-list-item-group v-model="profileNameIndex" color="primary">
+                  <v-list-item selectable v-for="(item, i) in presets" :key="i">
+                    <v-list-item-content class="py-0">
+                      <v-list-item-title v-text="item.name"></v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-list-item-group>
+              </v-list>
+            </div>
+            <v-divider></v-divider>
+            <v-list class="padded" dense>
+              <v-list-item selectable @click="handleShowCustomNameField">
+                <v-list-item-content class="py-0">
+                  <v-list-item-title
+                    >Use a custom profile name</v-list-item-title
+                  >
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </div>
+          <div v-if="showTextField" class="px-6">
+            <v-form autoComplete="nope" ref="form">
+              <v-text-field
+                autofocus
+                clearable
+                v-model="customName"
+                label="Custom Profile Name"
+                :rules="[rules.required]"
+                @keydown.enter.prevent
+              ></v-text-field>
+            </v-form>
+          </div>
         </v-card>
+        <div v-if="presets.length" class="mt-2">
+          <router-link
+            to="/settings?tab=fitProfiles#namingPreset"
+            class="hover-link"
+            target="_blank"
+            >Customize this list</router-link
+          >
+        </div>
       </v-card-text>
       <modal-buttons
         @cancel="close()"
-        :saveText="'Save'"
+        :saveText="'Save and Continue'"
         :loading="updating"
         :disable-btn="profileNameIndex === undefined && !customName"
         @save="
@@ -247,8 +297,5 @@ export default {
 .hover-link {
   border-bottom-left-radius: 0 !important;
   border-bottom-right-radius: 0 !important;
-}
-.preset-list {
-  min-height: 300px;
 }
 </style>

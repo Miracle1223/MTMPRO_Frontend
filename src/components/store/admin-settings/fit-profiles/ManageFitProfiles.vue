@@ -3,13 +3,22 @@
     <v-card flat :disabled="!isMeasurementProfileEnabled">
       <v-card-title class="headline pb-2">Fit Profiles</v-card-title>
       <v-card-text>
-        Activate fit profiles for your specific manufacturers, and create preset
-        names for added speed and consistency.
+        Fit profiles allow users to create multiple measurement sets for a
+        customer. For example, a customer may have a "default" profile for a
+        jacket, and also have a "slim sport coat" profile that can be selected
+        for specific garments. A customer may have multiple profiles for the
+        same garment type.
+        <a
+          href="https://my.mtmpro.com/support-site#/109"
+          target="_blank"
+          class="underline"
+          >Learn more</a
+        >
       </v-card-text>
-      <v-card-title class="pb-2"
+      <!-- <v-card-title class="pb-2"
         >Enable or Disable for Specific Manufacturers</v-card-title
       >
-      <v-card-text class="pb-7"> Here is some subtext info. </v-card-text>
+      <v-card-text class="pb-7"> Here is some subtext info. </v-card-text> -->
       <v-card-text>
         <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 600px">
           <v-data-table
@@ -45,7 +54,10 @@
       </v-card-text>
       <v-card-title class="pb-2">Naming Presets</v-card-title>
       <v-card-text class="pb-7">
-        Create preset names for different profile types</v-card-text
+        Create preset names that can quickly be selected when creating new
+        profiles for a customer. This helps to keep data and references
+        consistent. Users can also create custom profile names for individual
+        profiles if needed.</v-card-text
       >
       <v-card-text
         class="pt-3"
@@ -54,14 +66,14 @@
         <v-btn
           @click="$refs.addMeasurementProfileModal.open()"
           :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-6' : 'mb-3'"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-4' : 'mb-3'"
           dark
           color="primary"
         >
-          <v-icon left size="16" dark>mdi-plus</v-icon>Add Profile Name
+          <v-icon left size="16" dark>mdi-plus</v-icon>Add Naming Preset
         </v-btn>
         <v-text-field
-          placeholder="Search Profiles"
+          placeholder="Search Naming Presets"
           v-model="search"
           outlined
           hide-details
@@ -76,7 +88,7 @@
           :headers="headers"
           :items="measurementProfiles"
           :loading="false"
-          no-data-text="There are currently no measurement profiles. Click 'Add Profile Name' to get started."
+          no-data-text="There are currently no naming presets. Click 'Add Naming Preset' to create one."
           :search="search"
           :items-per-page="-1"
           hide-default-footer
@@ -171,7 +183,7 @@ export default {
         { text: "Manufacturer", value: "name" },
         { text: "Custom Name", value: "showName" },
         {
-          text: "Use Fit Profiles",
+          text: "Enable Fit Profiles",
           value: "action",
           sortable: false,
         },
