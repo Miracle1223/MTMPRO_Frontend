@@ -83,6 +83,10 @@
                   <!-- Connected Measurements -->
                   <helpItem :postId="248" />
                 </v-col>
+                <v-col cols="12" md="6" class="py-0">
+                  <!-- Fit Profiles -->
+                  <helpItem :postId="267" />
+                </v-col>
               </v-row>
             </v-card-text>
           </v-card> </v-col
