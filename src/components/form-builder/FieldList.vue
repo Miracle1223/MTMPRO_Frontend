@@ -7,68 +7,12 @@
       @mouseleave="highlightHint = false"
     ></div>
     <!-- global admin button group -->
-    <!-- <div v-if="$auth.isGlobalAdmin && !isGarmentTypePage" class="mb-7">
-      <v-btn
-        @click="$refs.copyFieldModal.open()"
-        :block="$vuetify.breakpoint.xs"
-        outlined
-        color="orange darken-3"
-        class="mr-2"
-      >
-        <v-icon size="16" left> mdi-content-duplicate </v-icon>
-        Copy Entire Form
-      </v-btn>
-      <v-btn
-        @click="$refs.addStyleFieldModal.open()"
-        outlined
-        color="orange darken-3"
-      >
-        <v-icon size="16" left> mdi-plus </v-icon>
-        Copy Field
-      </v-btn>
-    </div> -->
-
-    <!-- Preview Scroll button -->
-    <div
-      class="preview-sticky"
-      v-if="$vuetify.breakpoint.smAndUp && fields.length !== 0"
-    >
-      <div class="relative">
-        <div class="preview-btn-position">
-          <v-card outlined>
-            <v-btn height="70" class="preview-" text @click="activePreviewMode">
-              <v-icon size="22" class="mb-1">mdi-eye</v-icon>
-              Preview Form
-            </v-btn>
-          </v-card>
-        </div>
-      </div>
-    </div>
-
-    <!-- mobile add button -->
-    <v-btn
-      v-if="$vuetify.breakpoint.xsOnly"
+    <v-card
       outlined
-      color="primary"
-      @click="createNewField"
-      @mouseover="hideFieldHint = false"
-      @mouseout="hideFieldHint = true"
+      v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+      class="mb-7 pa-4"
     >
-      <v-icon left size="16">mdi-plus</v-icon>Add Field</v-btn
-    >
-
-    <!-- Form Notice -->
-    <v-card-text class="py-0 pl-1 mt-4 d-flex align-start">
-      <v-icon size="18" class="mr-2 mt-1">mdi-information-outline</v-icon>
-      <div>
-        This is the style form. The form includes fabric information and style
-        photos which are not displayed here. The fabric options can be
-        customized in the manufacturer settings under the 'Fabric Options' tab.
-      </div></v-card-text
-    >
-
-    <!-- Add field from another form btn -->
-    <div class="text-right">
+      <v-icon class="mr-4" color="grey" size="24">mdi-account-star</v-icon>
       <v-btn
         @click="$refs.copyFieldModal.open()"
         :block="$vuetify.breakpoint.xs"
@@ -87,8 +31,7 @@
         <v-icon size="16" left> mdi-plus </v-icon>
         Copy Field
       </v-btn>
-    </div>
-    -->
+    </v-card>
 
     <!-- Preview Scroll button -->
     <div
@@ -222,12 +165,13 @@
             <div v-for="field in fields" :key="field.id" class="field">
               <v-list-item class="form-item">
                 <v-list-item-icon
+                  :class="{ 'hover-toggle': !isIos && !isMobile }"
                   @mousedown="dragItem = true"
                   @mouseup="dragItem = false"
                   @mouseleave="dragItem = false"
                 >
-                  <v-icon class="handle move" size="20"
-                    >mdi-drag-horizontal-variant</v-icon
+                  <v-icon class="handle move" size="22" color="grey"
+                    >mdi-drag-vertical</v-icon
                   >
                 </v-list-item-icon>
                 <v-list-item-content
@@ -713,10 +657,10 @@ export default {
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
 .form-item::v-deep {
-  .field-buttons.hover-toggle {
+  .hover-toggle {
     visibility: hidden;
   }
-  &:hover .field-buttons.hover-toggle {
+  &:hover .hover-toggle {
     visibility: visible;
   }
 }
