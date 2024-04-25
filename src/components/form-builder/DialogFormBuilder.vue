@@ -15,7 +15,7 @@
                 <v-card-title class="px-0 pt-0 pb-2 headline">
                   Customize Form
                 </v-card-title>
-                <v-card-text class="caption pa-0" style="margin-bottom: -2px">
+                <v-card-text class="explainer pa-0" style="margin-bottom: -2px">
                   {{ manufacturer ? manufacturer.name : null }}
                 </v-card-text>
                 <v-card-title class="pa-0">

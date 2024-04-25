@@ -7,17 +7,24 @@
       @mouseleave="highlightHint = false"
     ></div>
     <!-- global admin button -->
-    <!-- <v-btn
-      v-if="$auth.isGlobalAdmin"
-      @click="$refs.copyFieldModal.open()"
-      class="mb-7"
-      :block="$vuetify.breakpoint.xs"
-      color="orange darken-3"
+    <v-card
       outlined
+      v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
+      class="mb-7 pa-4"
     >
-      <v-icon size="16" left> mdi-content-duplicate </v-icon>
-      Copy Entire Form
-    </v-btn> -->
+      <v-icon class="mr-4" color="grey" size="24">mdi-account-star</v-icon>
+
+      <v-btn
+        v-if="$auth.isGlobalAdmin"
+        @click="$refs.copyFieldModal.open()"
+        :block="$vuetify.breakpoint.xs"
+        color="orange darken-3"
+        outlined
+      >
+        <v-icon size="16" left> mdi-content-duplicate </v-icon>
+        Copy Entire Form
+      </v-btn></v-card
+    >
 
     <!-- Preview Scroll button -->
     <div
@@ -69,14 +76,16 @@
           <v-card-text class="pa-0">
             <!-- <v-icon size="19" class="mr-2 mt-1">mdi-information-outline</v-icon> -->
             <div class="font-weight-bold">
-              Display a posture section for {{ manufacturerName }}
+              Display a 'Body Profile' section for {{ manufacturerName }}
               <span style="text-transform: lowercase">{{ garmentType }}</span
               >s
             </div>
             <div>
-              The measurements in the posture section will automatically be
-              repeated on any {{ manufacturerName }} garments that have the
-              section enabled.
+              The Body Profile section is typically used for posture and
+              shoulder assessments. The section will automatically be repeated
+              on any {{ manufacturerName }} garments that have the section
+              enabled. Any changes made to the section will apply to all
+              garments that have the section enabled.
               <router-link to="../help/111" target="_blank" class="underline"
                 >Learn more</router-link
               ><v-icon size="16" color="grey" class="ml-1"
@@ -169,12 +178,13 @@
                 <div v-for="field in topFields" :key="field.id" class="field">
                   <v-list-item class="form-item">
                     <v-list-item-icon
+                      :class="{ 'hover-toggle': !isIos && !isMobile }"
                       @mousedown="dragItem = true"
                       @mouseup="dragItem = false"
                       @mouseleave="dragItem = false"
                     >
-                      <v-icon class="handle move" size="20"
-                        >mdi-drag-horizontal-variant</v-icon
+                      <v-icon class="handle move" size="22" color="grey"
+                        >mdi-drag-vertical</v-icon
                       >
                     </v-list-item-icon>
                     <v-list-item-content
@@ -262,23 +272,14 @@
                     >
                     <v-list-item-icon
                       class="field-buttons"
+                      :class="{ 'hover-toggle': !isIos && !isMobile }"
                       v-if="$vuetify.breakpoint.smAndUp"
                       ><div v-if="!drag && !dragItem">
-                        <v-btn
-                          class="mr-2"
-                          @click="editField(field)"
-                          small
-                          text
-                        >
-                          <v-icon left size="15">mdi-pencil</v-icon>
+                        <v-btn class="mr-2" @click="editField(field)" small>
+                          <v-icon left size="14">mdi-pencil</v-icon>
                           Edit
                         </v-btn>
-                        <v-btn
-                          class="mr-2"
-                          @click="copyField(field)"
-                          small
-                          text
-                        >
+                        <v-btn class="mr-2" @click="copyField(field)" small>
                           <v-icon left size="14">mdi-content-copy</v-icon>
                           Clone
                         </v-btn>
@@ -508,12 +509,13 @@
               <!-- Field Item -->
               <v-list-item class="form-item">
                 <v-list-item-icon
+                  :class="{ 'hover-toggle': !isIos && !isMobile }"
                   @mousedown="dragItem = true"
                   @mouseup="dragItem = false"
                   @mouseleave="dragItem = false"
                 >
-                  <v-icon class="handle move" size="20"
-                    >mdi-drag-horizontal-variant</v-icon
+                  <v-icon class="handle move" size="22" color="grey"
+                    >mdi-drag-vertical</v-icon
                   >
                 </v-list-item-icon>
                 <v-list-item-content
@@ -598,13 +600,14 @@
                 >
                 <v-list-item-icon
                   class="field-buttons"
+                  :class="{ 'hover-toggle': !isIos && !isMobile }"
                   v-if="$vuetify.breakpoint.smAndUp"
                   ><div v-if="!drag && !dragItem">
-                    <v-btn class="mr-2" @click="editField(field)" small text>
+                    <v-btn class="mr-2" @click="editField(field)" small>
                       <v-icon left size="14">mdi-pencil</v-icon>
                       Edit
                     </v-btn>
-                    <v-btn class="mr-2" @click="copyField(field)" small text>
+                    <v-btn class="mr-2" @click="copyField(field)" small>
                       <v-icon left size="14">mdi-content-copy</v-icon>
                       Clone
                     </v-btn>
@@ -1063,6 +1066,7 @@ export default {
 }
 
 .slide-element {
+  //for posture section animation
   // overflow: hidden;
   transition: max-height 500ms ease;
   max-height: 0px;
@@ -1071,6 +1075,14 @@ export default {
   &.open {
     max-height: 10000px;
     transition-delay: 0s;
+  }
+}
+.form-item::v-deep {
+  .hover-toggle {
+    visibility: hidden;
+  }
+  &:hover .hover-toggle {
+    visibility: visible;
   }
 }
 </style>

@@ -8,15 +8,15 @@
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
       >
         <template v-if="$vuetify.breakpoint.smAndUp">
-          <v-card outlined class="mb-10 pb-6" style="height: fit-content">
+          <v-card flat class="mb-10 pb-6" style="height: fit-content">
             <v-list dense class="padded py-0 menu-type">
               <v-list-item-group v-model="selectedItem">
-                <div v-for="menuItem in menuItems" :key="menuItem.name">
+                <div v-for="(menuItem, i) in menuItems" :key="menuItem.name">
                   <template v-if="menuItem.separator">
-                    <v-card-text
-                      class="pb-2 pt-6 px-4 font-weight-bold black--text"
-                      >{{ menuItem.name }}</v-card-text
-                    >
+                    <v-divider v-if="i !== 0" class="mt-4"></v-divider>
+                    <v-card-subtitle class="pb-2 pt-5 px-4 caps">{{
+                      menuItem.name
+                    }}</v-card-subtitle>
                   </template>
                   <template v-else>
                     <v-list-item
@@ -229,7 +229,7 @@ export default {
         {
           title: "Connected Measurements",
           path: "connectedMeasurements",
-          icon: "mdi-link-variant",
+          icon: "mdi-multicast",
         },
         {
           title: "Fit Profiles",

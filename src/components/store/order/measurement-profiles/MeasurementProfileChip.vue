@@ -4,8 +4,9 @@
       right
       offset-y
       transition="slide-y-transition"
-      max-width="300px"
+      min-width="250px"
       :disabled="!garmentId"
+      v-model="menuOpen"
     >
       <template v-slot:activator="{ on, attrs }">
         <template v-if="activeProfile.id === 0">
@@ -55,23 +56,39 @@
         </template>
       </template>
       <v-card flat>
-        <v-list dense class="padded">
+        <v-card-subtitle class="caps px-5 pt-4 pb-0"
+          >Applied Fit Profile</v-card-subtitle
+        >
+        <v-list dense class="padded pt-1 pb-2">
           <v-list-item
             v-for="profile in profiles"
             :key="profile.id"
             @click="switchProfile(profile)"
             class="px-2"
           >
-            <v-list-item-icon
-              :style="{
-                visibility: profile.isActiveProfile ? 'visible' : 'hidden',
-              }"
-            >
-              <v-icon color="#5ea2ad">mdi-check</v-icon>
+            <v-list-item-icon>
+              <v-icon color="primary" v-if="profile.isActiveProfile"
+                >mdi-radiobox-marked</v-icon
+              >
+              <v-icon v-else color="grey">mdi-radiobox-blank</v-icon>
             </v-list-item-icon>
             <v-list-item-content>
               <v-list-item-title>{{ profile.name }}</v-list-item-title>
             </v-list-item-content>
+            <v-list-item-action @click.stop class="ml-8">
+              <v-tooltip bottom max-width="250">
+                <template v-slot:activator="{ on }">
+                  <v-btn
+                    v-on="on"
+                    small
+                    @click="handleClickRenameDefaultProfile(false)"
+                    min-width="34"
+                  >
+                    <v-icon size="16">mdi-form-textbox</v-icon>
+                  </v-btn></template
+                ><span>Rename</span></v-tooltip
+              ></v-list-item-action
+            >
           </v-list-item>
         </v-list>
         <v-divider></v-divider>
@@ -83,25 +100,22 @@
             class="px-2"
             @click="handleClickRenameDefaultProfile(true)"
           >
-            <!-- <v-list-item-icon>
-                                <v-icon>mdi-plus</v-icon>
-                              </v-list-item-icon> -->
+            <v-list-item-icon>
+              <v-icon>mdi-plus</v-icon>
+            </v-list-item-icon>
             <v-list-item-content>
-              <v-list-item-title>Add New Profile</v-list-item-title>
+              <v-list-item-title>Add New Fit Profile</v-list-item-title>
             </v-list-item-content>
           </v-list-item>
-          <v-list-item
-            selectable
-            class="px-2"
-            @click="handleClickRenameDefaultProfile(false)"
+          <v-card-text
+            v-if="!profileCompleted"
+            class="explainer py-0 px-2 mb-2"
           >
-            <!-- <v-list-item-icon>
-                                <v-icon>mdi-form-textbox</v-icon>
-                              </v-list-item-icon> -->
-            <v-list-item-content>
-              <v-list-item-title>Rename Default Profile</v-list-item-title>
-            </v-list-item-content>
-          </v-list-item>
+            All required fields must be complete before adding a new fit profile
+            <div @click="handleCheckFields" class="mt-1">
+              <a href="#" class="underline">Check missing fields</a>
+            </div>
+          </v-card-text>
         </v-list>
       </v-card>
     </v-menu>
@@ -153,7 +167,9 @@ export default {
     },
   },
   data() {
-    return {};
+    return {
+      menuOpen: null,
+    };
   },
   computed: {
     ...mapGetters(["ongoingCustomer"]),
@@ -185,6 +201,7 @@ export default {
   methods: {
     handleClickRenameDefaultProfile(isNewProfile) {
       this.$refs.renameModal.open(isNewProfile);
+      this.menuOpen = false;
     },
     async switchProfile(profile) {
       const vm = this;
@@ -205,6 +222,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleCheckFields() {
+      this.$emit("checkFieldsClicked");
     },
   },
 };

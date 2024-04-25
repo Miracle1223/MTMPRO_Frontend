@@ -602,6 +602,10 @@
                           getCustomerProfilesByFilter();
                           $emit('replace-fields');
                         "
+                        @checkFieldsClicked="
+                          checkForm = !checkForm;
+                          checkFormChanged = true;
+                        "
                         :defaultName="
                           getDefaultName(cf.manufacturer, cf.garmentType)
                         "
