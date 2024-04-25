@@ -149,7 +149,6 @@
         </div>
       </form>
     </div>
-
     <v-card
       flat
       :disabled="isIncrease == -1 && !bTemplate"
@@ -208,6 +207,10 @@ export default {
     bTemplate: {
       type: Boolean,
       default: false,
+    },
+    bAutoNext: {
+      type: Boolean,
+      default: true,
     },
     isMobile: {
       type: Boolean,
@@ -569,9 +572,11 @@ export default {
       this.$nextTick(() => {
         this.numeric2 = 0;
       });
-      setTimeout(() => {
-        this.$emit("next");
-      }, 600);
+      if (this.bAutoNext) {
+        setTimeout(() => {
+          this.$emit("next");
+        }, 600);
+      } else return;
     },
     resetField(e) {
       this.isIncrease = -1;
@@ -593,7 +598,7 @@ export default {
   outline-style: solid;
   outline-color: var(--v-primary-lighten-3);
   outline-offset: 16px;
-  border-radius: 6px;
+  border-radius: 1px;
   /* &:after {
     content: "";
     position: absolute;
