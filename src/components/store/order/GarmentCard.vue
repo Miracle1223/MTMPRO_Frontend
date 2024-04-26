@@ -1740,7 +1740,7 @@ import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
 import mBookendTop from "@/utils/mBookendTop.json";
-import mBookendBottom from "@/utils/mBookendBottom.json";
+// import mBookendBottom from "@/utils/mBookendBottom.json";
 import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
@@ -1899,7 +1899,7 @@ export default {
       },
       curStatusRef: null,
       mBookendTop: _.cloneDeep(mBookendTop),
-      mBookendBottom: _.cloneDeep(mBookendBottom),
+      // mBookendBottom: _.cloneDeep(mBookendBottom),
     };
   },
   mounted() {
@@ -3437,27 +3437,27 @@ export default {
                 return mapel;
               });
             });
-            vm.mBookendBottom.forEach((el) => {
-              el.form.map((mapel) => {
-                const { type, inputType, name } = mapel;
-                const item = mastermeasurement.find(
-                  (elem) =>
-                    elem.field.type === type &&
-                    elem.field.inputType === inputType &&
-                    elem.field.name === name
-                );
-                if (item) {
-                  mapel.selected = item.gtfs.value;
-                  mapel["gtfsId"] = item.gtfs.id;
-                  mapel["fieldId"] = item.field.id;
-                  mapel["garmentType"] = item.garmentType;
-                }
-                return mapel;
-              });
-            });
+            // vm.mBookendBottom.forEach((el) => {
+            //   el.form.map((mapel) => {
+            //     const { type, inputType, name } = mapel;
+            //     const item = mastermeasurement.find(
+            //       (elem) =>
+            //         elem.field.type === type &&
+            //         elem.field.inputType === inputType &&
+            //         elem.field.name === name
+            //     );
+            //     if (item) {
+            //       mapel.selected = item.gtfs.value;
+            //       mapel["gtfsId"] = item.gtfs.id;
+            //       mapel["fieldId"] = item.field.id;
+            //       mapel["garmentType"] = item.garmentType;
+            //     }
+            //     return mapel;
+            //   });
+            // });
             vm.childFields = vm.mBookendTop.concat(
-              vm.childFields,
-              vm.mBookendBottom
+              vm.childFields
+              // vm.mBookendBottom
             );
           }
 
@@ -3542,27 +3542,27 @@ export default {
                 return mapel;
               });
             });
-            vm.mBookendBottom.forEach((el) => {
-              el.form.map((mapel) => {
-                const { type, inputType, name } = mapel;
-                const item = mastermeasurement.find(
-                  (elem) =>
-                    elem.field.type === type &&
-                    elem.field.inputType === inputType &&
-                    elem.field.name === name
-                );
-                if (item) {
-                  mapel.selected = item.gtfs.value;
-                  mapel["gtfsId"] = item.gtfs.id;
-                  mapel["fieldId"] = item.field.id;
-                  mapel["garmentType"] = item.garmentType;
-                }
-                return mapel;
-              });
-            });
+            // vm.mBookendBottom.forEach((el) => {
+            //   el.form.map((mapel) => {
+            //     const { type, inputType, name } = mapel;
+            //     const item = mastermeasurement.find(
+            //       (elem) =>
+            //         elem.field.type === type &&
+            //         elem.field.inputType === inputType &&
+            //         elem.field.name === name
+            //     );
+            //     if (item) {
+            //       mapel.selected = item.gtfs.value;
+            //       mapel["gtfsId"] = item.gtfs.id;
+            //       mapel["fieldId"] = item.field.id;
+            //       mapel["garmentType"] = item.garmentType;
+            //     }
+            //     return mapel;
+            //   });
+            // });
             vm.childFields = vm.mBookendTop.concat(
-              vm.childFields,
-              vm.mBookendBottom
+              vm.childFields
+              // vm.mBookendBottom
             );
           }
 

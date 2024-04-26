@@ -247,7 +247,7 @@
               <v-list
                 class="pt-0"
                 :class="
-                  cf.name === 'body profile' &&
+                  cf.name === 'Height & Weight' &&
                   checkHeightWeightCompleted &&
                   hasHeightWeightField &&
                   bHideHeightWeight &&
@@ -261,7 +261,7 @@
               >
                 <template
                   v-if="
-                    cf.name === 'body profile' &&
+                    cf.name === 'Height & Weight' &&
                     checkHeightWeightCompleted &&
                     hasHeightWeightField &&
                     bHideHeightWeight &&
@@ -336,7 +336,7 @@
                           transition="slide-y-transition"
                           max-width="300px"
                           v-if="
-                            cf.name !== 'body profile' &&
+                            cf.name !== 'Height & Weight' &&
                             cf.name !== 'fabric' &&
                             cf.name !== 'customer photos' &&
                             !templateMode &&
@@ -445,7 +445,7 @@
                           max-width="300px"
                           :close-on-content-click="false"
                           v-if="
-                            cf.name !== 'body profile' &&
+                            cf.name !== 'Height & Weight' &&
                             cf.name !== 'fabric' &&
                             cf.name !== 'customer photos' &&
                             !previewMode &&
@@ -1187,6 +1187,7 @@
                     :isMobile="isMobile"
                     :isIos="isIos"
                     :bTemplate="templateMode"
+                    :previewMode="previewMode"
                     :measurementUnit="measurementUnit(selectedChildElement)"
                     :heightUnit="heightUnit(selectedChildElement)"
                   />
@@ -1469,7 +1470,7 @@ export default {
     hasCompletedField() {
       return (
         this.childFields.length &&
-        this.childFields[0].name === "body profile" &&
+        this.childFields[0].name === "Height & Weight" &&
         this.hasHeightWeightField &&
         this.checkHeightWeightCompleted &&
         this.bHideHeightWeight
@@ -1609,7 +1610,20 @@ export default {
             form: arr,
           });
         });
-        if (measurementData[0] && measurementData[0].name === "body profile") {
+
+        const topFieldsPart = {
+          emFor: "master-set",
+          form: [],
+          garmentId: this.garmentId,
+          garmentType: null,
+          manufacturer: null,
+          name: "body profile",
+        };
+
+        if (
+          measurementData[0] &&
+          measurementData[0].name === "Height & Weight"
+        ) {
           for (let i = 1; i < measurementData.length; i++) {
             const data = measurementData[i];
             const topFields = data.form.filter((el) => el.isTopField);
@@ -1630,10 +1644,15 @@ export default {
             }
             const nonTopFields = data.form.filter((el) => !el.isTopField);
             if (this.isDisplayPostureField) {
-              data.form = [...topFields, ...nonTopFields];
+              topFieldsPart.form.push(...topFields);
+              data.form = [...nonTopFields];
             } else {
               data.form = [...nonTopFields];
             }
+          }
+
+          if (topFieldsPart.form.length) {
+            measurementData.splice(1, 0, topFieldsPart);
           }
 
           const data = measurementData[0];
@@ -1849,7 +1868,7 @@ export default {
       if (
         this.childFields &&
         this.childFields.length &&
-        this.childFields[0].name === "body profile"
+        this.childFields[0].name === "Height & Weight"
       ) {
         const form = this.childFields[0].form;
         const heightField = form.find((el) => el.name === "Height");
@@ -2191,7 +2210,7 @@ export default {
         index--;
         if (this.hasItem(index)) {
           const selForm = this.findItem(index);
-          if (selForm.name === "body profile" && this.hasCompletedField) {
+          if (selForm.name === "Height & Weight" && this.hasCompletedField) {
             break;
           }
           this.item = index;

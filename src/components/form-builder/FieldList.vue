@@ -392,7 +392,7 @@ import _ from "lodash";
 import checkApp from "@/utils/checkApp";
 
 export default {
-  mixins: checkApp,
+  mixins: [checkApp],
   components: {
     FieldModal,
     draggable,

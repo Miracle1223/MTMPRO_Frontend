@@ -731,8 +731,10 @@ import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
 import _ from "lodash";
+import checkApp from "@/utils/checkApp";
 
 export default {
+  mixins: [checkApp],
   components: {
     FieldModal,
     draggable,

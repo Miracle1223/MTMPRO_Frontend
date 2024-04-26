@@ -158,6 +158,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    previewMode: {
+      type: Boolean,
+      default: false,
+    },
     measurementUnit: {
       type: Number,
       default: 0,
@@ -176,7 +180,9 @@ export default {
   },
   mounted() {
     this.setDefault();
-    this.checkLinkedFields();
+    if (!this.bTemplate && !this.previewMode) {
+      this.checkLinkedFields();
+    }
   },
   beforeDestroy() {
     if (
