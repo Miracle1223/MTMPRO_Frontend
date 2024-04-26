@@ -315,16 +315,17 @@
                       <!-- Garment Type -->
 
                       <div class="d-flex flex-column">
+                        <!-- Manufacturer Name -->
+                        <v-card-text
+                          class="pa-0 manf-name explainer"
+                          v-if="cf.manufacturer"
+                          >{{ cf.manufacturer.showName }}</v-card-text
+                        >
+                        <!-- Garment Type -->
                         <v-card-title
                           class="pa-0"
                           style="line-height: 1.3rem"
                           >{{ cf.name }}</v-card-title
-                        >
-                        <!-- Manufacturer Name -->
-                        <v-card-text
-                          class="pa-0 manf-name"
-                          v-if="cf.manufacturer"
-                          >{{ cf.manufacturer.showName }}</v-card-text
                         >
                       </div>
                       <!-- Buttons -->
@@ -626,14 +627,13 @@
 
                   <!-- LIST ITEM -->
                   <transition-group name="field" tag="div">
-                    <div
+                    <!-- <div
                       style="background: rgba(0, 0, 0, 0.068)"
                       key="custom-fit-profile"
                       v-if="
                         cf.garmentType && hasCustomProfile(cf.garmentType.id)
                       "
                     >
-                      <!-- v-card-text added if custom fit-profile is active -->
                       <v-card-text
                         class="grey--text d-flex flex-row explainer align-start pb-3"
                         ><v-icon color="grey" class="mr-2 mt-1"
@@ -646,7 +646,7 @@
                           {{ customerName }}.
                         </div>
                       </v-card-text>
-                    </div>
+                    </div> -->
                     <template v-for="cfsubitem in cf.form">
                       <!-- property added in childFields to determine if field matches search condition -->
                       <!-- <div
@@ -687,17 +687,6 @@
                               : $vuetify.breakpoint.mdAndUp && isIos
                               ? 'px-6'
                               : 'pl-6 pr-5',
-                            cfsubitem.isTopField
-                              ? cfsubitem.topIndex === 'start'
-                                ? 'start-top-field'
-                                : cfsubitem.topIndex === 'end'
-                                ? 'end-top-field'
-                                : cfsubitem.topIndex === 'one'
-                                ? 'one-top-field'
-                                : cfsubitem.topIndex === 'middle'
-                                ? 'middle-top-field'
-                                : ''
-                              : '',
                           ]"
                           @click="selectedItem(cfsubitem)"
                           :key="cfsubitem.id + cfsubitem.name"
@@ -3025,6 +3014,7 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin-bottom: 2px;
 }
 
 .v-text-field--solo-flat.v-input--dense::v-deep i {
