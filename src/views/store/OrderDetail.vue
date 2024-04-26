@@ -772,7 +772,7 @@ import {
   convertSpecialStatus,
 } from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
-import mBookendBottom from "@/utils/mBookendBottom.json";
+// import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
@@ -866,7 +866,7 @@ export default {
       saleType: "",
       saleTypes: ["Standard", "Trunk Show", "Employee Order"],
       mBookendTop: _.cloneDeep(mBookendTop),
-      mBookendBottom: _.cloneDeep(mBookendBottom),
+      // mBookendBottom: _.cloneDeep(mBookendBottom),
       activeProfileIds: [],
     };
   },
@@ -1506,29 +1506,29 @@ export default {
               return mapel;
             });
           });
-          vm.mBookendBottom.forEach((el) => {
-            el.form.map((mapel) => {
-              const { type, inputType, name } = mapel;
-              const item = mastermeasurement.find(
-                (elem) =>
-                  elem.field.type === type &&
-                  elem.field.inputType === inputType &&
-                  elem.field.name === name
-              );
-              if (item) {
-                mapel.selected = item.gtfs.value;
-                mapel["gtfsId"] = item.gtfs.id;
-                mapel["fieldId"] = item.field.id;
-                mapel["garmentType"] = item.garmentType;
-              } else {
-                mapel.selected = "";
-              }
-              return mapel;
-            });
-          });
+          // vm.mBookendBottom.forEach((el) => {
+          //   el.form.map((mapel) => {
+          //     const { type, inputType, name } = mapel;
+          //     const item = mastermeasurement.find(
+          //       (elem) =>
+          //         elem.field.type === type &&
+          //         elem.field.inputType === inputType &&
+          //         elem.field.name === name
+          //     );
+          //     if (item) {
+          //       mapel.selected = item.gtfs.value;
+          //       mapel["gtfsId"] = item.gtfs.id;
+          //       mapel["fieldId"] = item.field.id;
+          //       mapel["garmentType"] = item.garmentType;
+          //     } else {
+          //       mapel.selected = "";
+          //     }
+          //     return mapel;
+          //   });
+          // });
           vm.childFields = vm.mBookendTop.concat(
-            vm.childFields,
-            vm.mBookendBottom
+            vm.childFields
+            // vm.mBookendBottom
           );
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
