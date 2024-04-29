@@ -1431,20 +1431,8 @@
       </div>
     </v-card-text>
     <!-- CARD HEADER -->
-    <!--Garment Type-->
-    <v-card-title style="line-height: 1.3; padding-bottom: 2px" class="pt-0">
-      <span v-if="garment.form && garment.form.garmentType">
-        {{ garment.form.garmentType.name }}
-      </span>
-      <span v-else-if="garment.form && garment.form.compositeGarmentType">
-        {{ garment.form.compositeGarmentType.name }}
-      </span>
-      <span v-else>
-        {{ garment.garmentTypeName }}
-      </span>
-    </v-card-title>
-    <!--Name and Garment Number-->
-    <v-card-text class="py-0" style="margin-bottom: 4px">
+    <!--Manufacturer Name and Garment Number-->
+    <v-card-text class="py-0 explainer">
       <span v-if="garment.form && garment.form.manufacturer">{{
         garment.form.manufacturer.showName
       }}</span>
@@ -1467,6 +1455,19 @@
         </div></v-slide-y-reverse-transition
       >
     </v-card-text>
+    <!--Garment Type-->
+    <v-card-title style="line-height: 1.3; padding-bottom: 2px" class="pt-0">
+      <span v-if="garment.form && garment.form.garmentType">
+        {{ garment.form.garmentType.name }}
+      </span>
+      <span v-else-if="garment.form && garment.form.compositeGarmentType">
+        {{ garment.form.compositeGarmentType.name }}
+      </span>
+      <span v-else>
+        {{ garment.garmentTypeName }}
+      </span>
+    </v-card-title>
+
     <!-- Status Chip -->
     <v-card-text style="padding-top: 12px; padding-bottom: 12px">
       <RetailerStatusChip
