@@ -51,6 +51,9 @@
             <v-icon v-if="garmentId" left color="grey darken-1">
               mdi-menu-down
             </v-icon>
+            <v-icon size="18" class="ml-1 mr-1"
+              >mdi-account-box-multiple-outline</v-icon
+            >
             {{ activeProfile.name }}
           </v-btn>
         </template>
@@ -210,7 +213,7 @@ export default {
           `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}/${profile.id}`
         );
         const obj = {
-          message: `Switched to ${profile.name}`,
+          message: `The '${profile.name}' profile is now applied`,
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -243,6 +246,9 @@ export default {
     border-color: #d2eef3 !important;
     color: rgb(70, 140, 152) !important;
     background: #e8faff !important;
+    i {
+      color: rgb(70, 140, 152) !important;
+    }
   }
 }
 </style>
