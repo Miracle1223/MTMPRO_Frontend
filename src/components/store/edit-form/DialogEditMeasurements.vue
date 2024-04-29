@@ -1608,6 +1608,7 @@ export default {
           garmentType: null,
           manufacturer: null,
           name: "body profile",
+          showName: "",
         };
 
         if (
@@ -1639,6 +1640,16 @@ export default {
             } else {
               data.form = [...nonTopFields];
             }
+          }
+
+          if (
+            vm.garment.length > 1 &&
+            (vm.garmentId ||
+              typeof vm.manuId === "number" ||
+              vm.manuId.length === 1)
+          ) {
+            topFieldsPart.showName =
+              vm.garment[vm.garment.length - 1].manufacturer.showName;
           }
 
           if (topFieldsPart.form.length) {
