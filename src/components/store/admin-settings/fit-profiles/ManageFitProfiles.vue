@@ -52,7 +52,7 @@
           </v-data-table>
         </v-card>
       </v-card-text>
-      <v-card-title class="pb-2">Naming Presets</v-card-title>
+      <v-card-title id="namingPreset" class="pb-2">Naming Presets</v-card-title>
       <v-card-text class="pb-7">
         Create preset names that can quickly be selected when creating new
         profiles for a customer. This helps to keep data and references
@@ -203,6 +203,8 @@ export default {
   async mounted() {
     await this.getManufacturers();
     await this.getManufacturerPrefixes();
+
+    this.scrollToAnchor();
   },
   computed: {
     ...mapGetters([
@@ -213,6 +215,15 @@ export default {
   },
   methods: {
     ...mapActions(["setOpenModalInSettings"]),
+    scrollToAnchor() {
+      // Get the hash from the URL
+      const hash = window.location.hash;
+      // If hash exists and element with the corresponding ID exists
+      if (hash && document.querySelector(hash)) {
+        // Scroll to the element with smooth behavior
+        document.querySelector(hash).scrollIntoView({ behavior: "smooth" });
+      }
+    },
     async getManufacturers() {
       const vm = this;
       try {

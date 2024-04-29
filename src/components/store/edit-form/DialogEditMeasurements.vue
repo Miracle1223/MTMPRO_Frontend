@@ -315,17 +315,18 @@
                       <!-- Garment Type -->
 
                       <div class="d-flex flex-column">
-                        <!-- Manufacturer Name -->
-                        <v-card-text
-                          class="pa-0 manf-name explainer"
-                          v-if="cf.manufacturer"
-                          >{{ cf.manufacturer.showName }}</v-card-text
-                        >
-                        <!-- Garment Type -->
                         <v-card-title
                           class="pa-0"
                           style="line-height: 1.3rem"
                           >{{ cf.name }}</v-card-title
+                        >
+                        <!-- Manufacturer Name -->
+                        <v-card-text
+                          class="pa-0 manf-name explainer"
+                          v-if="cf.showName || cf.manufacturer"
+                          >{{
+                            cf.showName || cf.manufacturer.showName
+                          }}</v-card-text
                         >
                       </div>
                       <!-- Buttons -->
@@ -1607,6 +1608,7 @@ export default {
           garmentType: null,
           manufacturer: null,
           name: "body profile",
+          showName: "",
         };
 
         if (
@@ -1638,6 +1640,16 @@ export default {
             } else {
               data.form = [...nonTopFields];
             }
+          }
+
+          if (
+            vm.garment.length > 1 &&
+            (vm.garmentId ||
+              typeof vm.manuId === "number" ||
+              vm.manuId.length === 1)
+          ) {
+            topFieldsPart.showName =
+              vm.garment[vm.garment.length - 1].manufacturer.showName;
           }
 
           if (topFieldsPart.form.length) {
