@@ -315,17 +315,18 @@
                       <!-- Garment Type -->
 
                       <div class="d-flex flex-column">
-                        <!-- Manufacturer Name -->
-                        <v-card-text
-                          class="pa-0 manf-name explainer"
-                          v-if="cf.manufacturer"
-                          >{{ cf.manufacturer.showName }}</v-card-text
-                        >
-                        <!-- Garment Type -->
                         <v-card-title
                           class="pa-0"
                           style="line-height: 1.3rem"
                           >{{ cf.name }}</v-card-title
+                        >
+                        <!-- Manufacturer Name -->
+                        <v-card-text
+                          class="pa-0 manf-name explainer"
+                          v-if="cf.showName || cf.manufacturer"
+                          >{{
+                            cf.showName || cf.manufacturer.showName
+                          }}</v-card-text
                         >
                       </div>
                       <!-- Buttons -->
