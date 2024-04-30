@@ -1601,21 +1601,22 @@ export default {
           });
         });
 
-        const topFieldsPart = {
-          emFor: "master-set",
-          form: [],
-          garmentId: this.garmentId,
-          garmentType: null,
-          manufacturer: null,
-          name: "body profile",
-          showName: "",
-        };
+        const topFieldsParts = [];
 
         if (
           measurementData[0] &&
           measurementData[0].name === "Height & Weight"
         ) {
           for (let i = 1; i < measurementData.length; i++) {
+            const topFieldsPart = {
+              emFor: "master-set",
+              form: [],
+              garmentId: this.garmentId,
+              garmentType: null,
+              manufacturer: null,
+              name: "body profile",
+              showName: "",
+            };
             const data = measurementData[i];
             const topFields = data.form.filter((el) => el.isTopField);
 
@@ -1634,27 +1635,25 @@ export default {
               });
             }
             const nonTopFields = data.form.filter((el) => !el.isTopField);
-            if (this.isDisplayPostureField) {
-              topFieldsPart.form.push(...topFields);
+            if (vm.isDisplayPostureField) {
+              if (topFields.length) {
+                topFieldsPart.showName =
+                  measurementData[i].manufacturer.showName;
+                topFieldsPart.form.push(...topFields);
+                topFieldsParts.unshift({
+                  index: i,
+                  topFieldsPart,
+                });
+              }
               data.form = [...nonTopFields];
             } else {
               data.form = [...nonTopFields];
             }
           }
 
-          if (
-            vm.garment.length > 1 &&
-            (vm.garmentId ||
-              typeof vm.manuId === "number" ||
-              vm.manuId.length === 1)
-          ) {
-            topFieldsPart.showName =
-              vm.garment[vm.garment.length - 1].manufacturer.showName;
-          }
-
-          if (topFieldsPart.form.length) {
-            measurementData.splice(1, 0, topFieldsPart);
-          }
+          topFieldsParts.forEach(({ topFieldsPart, index }, i) => {
+            measurementData.splice(index, 0, topFieldsPart);
+          });
 
           const data = measurementData[0];
           if (!vm.showHeight) {
