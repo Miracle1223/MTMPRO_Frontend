@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="350">
+  <v-dialog v-model="isOpen" :activator="activator" persistent max-width="400">
     <v-card>
       <v-card-title class="pb-2">
         {{
@@ -8,24 +8,33 @@
             : `Rename ${isDefault ? "Default" : "Custom"} Profile`
         }}
       </v-card-title>
-      <v-card-text v-if="!presets.length" class="pt-0 pb-6">
-        There are no preset profile names for this garment type. You must use a
-        custom profile name to continue.
-        <div class="mt-4" v-if="$auth.isStoreUser">
-          Ask your administrator to create naming presets for fast and
-          consistent profile naming.
-        </div>
-        <div class="mt-4" v-else>
-          <router-link
-            to="/settings?tab=fitProfiles"
-            class="underline"
-            target="_blank"
-            >Click here</router-link
-          ><v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
-          to open a new tab and create a list of preset names for fast and
-          consistent profile naming.
-        </div>
+      <v-card-text>
+        <v-card-text
+          v-if="!presets.length"
+          class="pl-5 notice-info notice-info-text d-flex flex-row"
+        >
+          <div>
+            <v-icon size="16" class="mr-2"> mdi-information-outline </v-icon>
+          </div>
+          <div>
+            Add preset profile names for fast, consistent naming.
+            <div class="mt-4" v-if="$auth.isStoreUser">
+              Ask your administrator to create naming presets to select from.
+            </div>
+            <div class="mt-4" v-else>
+              <router-link
+                to="/settings?tab=fitProfiles"
+                class="underline"
+                target="_blank"
+                >Click here to add a preset</router-link
+              ><v-icon size="16" color="grey" class="ml-1"
+                >mdi-open-in-new</v-icon
+              >
+            </div>
+          </div></v-card-text
+        >
       </v-card-text>
+
       <v-card-text class="pt-0">
         <div class="mb-2">
           {{

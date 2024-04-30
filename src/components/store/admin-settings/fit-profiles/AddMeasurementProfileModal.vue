@@ -3,16 +3,15 @@
     v-model="dialog"
     persistent
     :activator="activator"
-    max-width="700"
+    max-width="400"
     @keydown.enter="createMeasurementProfile(true)"
   >
     <v-card>
-      <v-card-title>Add Profile Name</v-card-title>
-      <v-card-text class="pt-0">
+      <v-card-title>Add Preset Profile Name</v-card-title>
+      <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-row class="px-3">
-            <v-autocomplete
-              class="mr-5"
+            <v-select
               :items="manufacturers"
               item-text="name"
               item-value="id"
@@ -22,8 +21,9 @@
               @keydown.enter.prevent="handleEnter"
               :rules="[rules.required]"
               ref="selectInput1"
+              :menu-props="{ offsetY: true }"
             />
-            <v-autocomplete
+            <v-select
               :items="garmentTypes"
               item-text="name"
               item-value="id"
@@ -33,6 +33,9 @@
               @keydown.enter.prevent="handleEnter"
               :rules="[rules.required]"
               ref="selectInput2"
+              @change="handleSelectName"
+              :disabled="!manufacturerId"
+              :menu-props="{ offsetY: true }"
             />
           </v-row>
           <v-row class="px-3">
@@ -42,6 +45,8 @@
               outlined
               label="Profile Name"
               class="mb-3"
+              :disabled="!garmentTypeId"
+              ref="selectInput3"
             />
           </v-row>
         </v-form>
@@ -53,6 +58,7 @@
           depressed
           @click="createMeasurementProfile()"
           :loading="savingProfileName"
+          :disabled="!profileName"
         >
           Save
         </v-btn>
@@ -109,6 +115,16 @@ export default {
     },
   },
   methods: {
+    handleSelectGarment() {
+      this.$nextTick(() => {
+        this.$refs.selectInput2.focus();
+      });
+    },
+    handleSelectName() {
+      this.$nextTick(() => {
+        this.$refs.selectInput3.focus();
+      });
+    },
     open() {
       this.dialog = true;
     },

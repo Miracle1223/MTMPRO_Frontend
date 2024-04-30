@@ -134,6 +134,10 @@ html {
 
 // FONTS
 
+.v-application .font-weight-bold {
+  font-weight: 500 !important;
+}
+
 .v-application {
   // This is where we'll add all the md-typography classes
   font-size: 20px;
@@ -1546,6 +1550,12 @@ tr {
 // hover radio checkmark ripple color
 .v-input--selection-controls__ripple {
   opacity: .5;
+}
+
+.v-text-field.v-select {
+  * {
+    cursor: pointer !important;
+  }
 }
 
 // in-line format for dropdown, orderDetail class inline
