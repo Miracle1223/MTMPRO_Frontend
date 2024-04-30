@@ -42,7 +42,7 @@
               option === "camera"
                 ? "Camera"
                 : option === "file"
-                ? "Select File"
+                ? "Upload File"
                 : "Select Input"
             }}
           </v-btn>

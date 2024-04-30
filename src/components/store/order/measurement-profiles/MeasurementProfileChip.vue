@@ -60,14 +60,15 @@
       </template>
       <v-card flat>
         <v-card-subtitle class="caps px-5 pt-4 pb-0"
-          >Applied Fit Profile</v-card-subtitle
+          >Fit Profile</v-card-subtitle
         >
         <v-list dense class="padded pt-1 pb-2">
           <v-list-item
             v-for="profile in profiles"
             :key="profile.id"
             @click="switchProfile(profile)"
-            class="px-2"
+            class="px-2 profile-item"
+            :class="{ 'profile-item': !isIos && !isMobile }"
           >
             <v-list-item-icon>
               <v-icon color="primary" v-if="profile.isActiveProfile"
@@ -86,6 +87,8 @@
                     small
                     @click="handleClickRenameDefaultProfile(false)"
                     min-width="34"
+                    icon
+                    class="hover-toggle"
                   >
                     <v-icon size="16">mdi-form-textbox</v-icon>
                   </v-btn></template
@@ -135,9 +138,11 @@
 
 <script lang="ts">
 import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
+import checkApp from "@/utils/checkApp";
 import { mapGetters } from "vuex";
 
 export default {
+  mixins: [checkApp],
   components: { SelectProfileName },
   props: {
     customerProfiles: {
@@ -233,6 +238,16 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.profile-item {
+  transition: all 0 !important;
+  .hover-toggle {
+    opacity: 0;
+    transition: all 0 !important;
+  }
+  &:hover .hover-toggle {
+    opacity: 1;
+  }
+}
 .profile-button::v-deep {
   max-width: fit-content;
   background: rgba(88, 146, 150, 0.04);

@@ -52,7 +52,9 @@
           </v-data-table>
         </v-card>
       </v-card-text>
-      <v-card-title id="namingPreset" class="pb-2">Naming Presets</v-card-title>
+      <v-card-title id="namingPreset" class="pb-2"
+        >Preset Profile Names</v-card-title
+      >
       <v-card-text class="pb-7">
         Create preset names that can quickly be selected when creating new
         profiles for a customer. This helps to keep data and references
@@ -70,7 +72,7 @@
           dark
           color="primary"
         >
-          <v-icon left size="16" dark>mdi-plus</v-icon>Add Naming Preset
+          <v-icon left size="16" dark>mdi-plus</v-icon>Add Profile Name
         </v-btn>
         <v-text-field
           placeholder="Search Naming Presets"
@@ -88,7 +90,7 @@
           :headers="headers"
           :items="measurementProfiles"
           :loading="false"
-          no-data-text="There are currently no naming presets. Click 'Add Naming Preset' to create one."
+          no-data-text="There are currently no preset profile names. Click 'Add Profile Name' to create one."
           :search="search"
           :items-per-page="-1"
           hide-default-footer
