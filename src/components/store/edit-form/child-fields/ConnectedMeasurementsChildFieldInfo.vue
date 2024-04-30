@@ -1,10 +1,10 @@
 <template>
   <v-card outlined class="my-2">
-    <v-card-title class="py-2 font-weight-bold">
-      <v-icon class="mr-2">mdi-multicast</v-icon>
-      Connected Measurements
-    </v-card-title>
     <v-card-text>
+      <div class="d-flex align-center font-weight-bold pb-0">
+        <v-icon class="mr-1">mdi-multicast</v-icon>
+        <div>Connected Measurements</div>
+      </div>
       <div>
         {{ emptyFieldsCount }} empty measurements will be updated automatically
       </div>
@@ -12,9 +12,9 @@
         {{ nonEmptyFieldsCount }} existing measurements will not be updated
       </div>
       <div>
-        <a @click.stop="handleClickOverwrite" class="hover-link"
-          >Review and Overwrite</a
-        >
+        <a @click.stop="handleClickOverwrite" class="underline"
+          >Manage 'Chest' Measurements
+        </a>
       </div>
     </v-card-text>
   </v-card>
