@@ -85,7 +85,7 @@
                   <v-btn
                     v-on="on"
                     small
-                    @click="handleClickRenameDefaultProfile(false)"
+                    @click="handleClickRename(profile)"
                     min-width="34"
                     icon
                     class="hover-toggle"
@@ -131,6 +131,8 @@
       :manufacturerId="manufacturerId"
       :garmentTypeId="garmentTypeId"
       :garmentId="garmentId"
+      :isDefault="isDefault"
+      :customerProfileId="customerProfileId"
       ref="renameModal"
     />
   </div>
@@ -177,6 +179,8 @@ export default {
   data() {
     return {
       menuOpen: null,
+      isDefault: true,
+      customerProfileId: null,
     };
   },
   computed: {
@@ -208,8 +212,15 @@ export default {
 
   methods: {
     handleClickRenameDefaultProfile(isNewProfile) {
+      this.isDefault = true;
+      this.customerProfileId = null;
       this.$refs.renameModal.open(isNewProfile);
       this.menuOpen = false;
+    },
+    handleClickRename(profile) {
+      this.isDefault = !profile.id;
+      this.customerProfileId = profile.id ? profile.id : null;
+      this.$refs.renameModal.open(false);
     },
     async switchProfile(profile) {
       const vm = this;

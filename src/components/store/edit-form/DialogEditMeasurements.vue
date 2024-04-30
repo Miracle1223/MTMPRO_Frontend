@@ -598,7 +598,10 @@
                       class="mt-3"
                     >
                       <measurement-profile-chip
-                        @update="getDefaultProfileNamesByFilter"
+                        @update="
+                          getDefaultProfileNamesByFilter();
+                          getCustomerProfilesByFilter();
+                        "
                         @update-profile="
                           profileChanged = true;
                           getCustomerProfilesByFilter();
