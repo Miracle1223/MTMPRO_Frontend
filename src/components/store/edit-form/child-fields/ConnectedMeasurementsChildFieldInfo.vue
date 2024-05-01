@@ -13,7 +13,7 @@
       </div>
       <div>
         <a @click.stop="handleClickOverwrite" class="underline"
-          >Manage 'Chest' Measurements
+          >Manage {{ linkedItem && linkedItem.name }} Measurements
         </a>
       </div>
     </v-card-text>
@@ -27,6 +27,10 @@ export default {
     fields: {
       type: Array,
       default: () => [],
+    },
+    linkedItem: {
+      type: Object,
+      default: () => {},
     },
   },
   computed: {

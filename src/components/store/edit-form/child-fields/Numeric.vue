@@ -77,6 +77,7 @@
     <div v-if="isLinkedField && !bTemplate">
       <connected-measurements-child-field-info
         :fields="fields"
+        :linkedItem="linkedItem"
         @overwrite="handleShowOverwriteModal"
       />
     </div>

@@ -108,6 +108,7 @@
     <div v-if="isLinkedField && !bTemplate">
       <connected-measurements-child-field-info
         :fields="fields"
+        :linkedItem="linkedItem"
         @overwrite="handleShowOverwriteModal"
       />
     </div>
@@ -204,6 +205,7 @@ export default {
       applying: false,
       fields: [],
       curInput: null,
+      linkedItem: null,
     };
   },
   mounted() {
