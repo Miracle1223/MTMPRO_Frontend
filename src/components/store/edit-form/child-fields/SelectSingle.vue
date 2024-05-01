@@ -216,6 +216,7 @@
     <div v-if="hasLinkedOption && isLinkedEnabled && !bTemplate">
       <connected-measurements-child-field-info
         :fields="fields"
+        :linkedItem="linkedItem"
         @overwrite="handleShowOverwriteModal"
       />
     </div>
@@ -309,6 +310,7 @@ export default {
       timer: null,
       progress: 0,
       startTimer: false,
+      linkedItem: null,
     };
   },
   mounted() {
