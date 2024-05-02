@@ -799,14 +799,15 @@
                                   isDifferentFromDefault(cfsubitem)
                                 "
                                 class="grey--text"
-                                :style="[
-                                  cfsubitem.inputType === 'NUMERIC'
-                                    ? 'max-width:50%'
-                                    : '',
-                                  !isEmptyField(cfsubitem)
-                                    ? 'text-decoration: line-through'
-                                    : 'text-decoration: none',
-                                ]"
+                                :style="{
+                                  'max-width':
+                                    cfsubitem.inputType === 'NUMERIC'
+                                      ? '50%'
+                                      : '',
+                                  'text-decoration': !isEmptyField(cfsubitem)
+                                    ? 'line-through'
+                                    : 'none',
+                                }"
                               >
                                 <span
                                   v-if="
