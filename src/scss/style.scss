@@ -195,7 +195,7 @@ a.back-link {
 
 // titles
 .v-card__text {
-  color: rgba(0, 0, 0, 0.6) !important;
+  color: rgba(0, 0, 0, 0.68) !important;
   line-height: 1.5rem !important;
   letter-spacing: normal !important;
 }
@@ -206,7 +206,7 @@ a.back-link {
   &.caps {
     text-transform: uppercase !important;
     font-size: .76rem !important;
-    font-weight: 600;
+    font-weight: 600 !important;
     letter-spacing: .1rem !important;
     // word-spacing: 0.12rem;
     color: rgba(0, 0, 0, 0.48) !important;
@@ -310,7 +310,11 @@ a.back-link {
 
     // for menu item types, lighten color to match v-card-text
     &.menu-type .v-list-item__title {
-      color: rgba(0, 0, 0, 0.6);
+      color: rgba(0, 0, 0, 0.68);
+    }
+
+    .v-list-item {
+      color: rgba(0, 0, 0, .68);
     }
 
     .v-list-item.v-list-item--active {
@@ -426,7 +430,7 @@ a.back-link {
     padding-right: 0;
     height: 38px;
     min-height: 38px;
-    color: rgba(0, 0, 0, 0.6) !important; //same as v-card-text
+    color: rgba(0, 0, 0, 0.68) !important; //same as v-card-text
   }
 }
 
@@ -1525,9 +1529,10 @@ tr {
 // }
 // v-select checkbox margin
 .v-application--is-ltr .v-list-item__action:first-child {
-  margin-right: 8px;
-  margin-left: -4px;
+  margin-right: 8px !important;
+  margin-left: -6px;
 }
+
 
 // inset v-switch
 .v-input--switch.v-input--dense.v-input--switch--inset .v-input--switch__track {
@@ -1721,7 +1726,7 @@ tr {
 }
 
 .explainer {
-  font-size: 0.82rem !important;
+  font-size: 0.8rem !important;
   line-height: 1.2rem !important;
 }
 
@@ -1829,7 +1834,7 @@ tr {
   }
 
   .v-label {
-    color: rgba(0, 0, 0, 0.6) !important;
+    color: rgba(0, 0, 0, 0.68) !important;
     font-size: 0.875rem;
 
     // &.v-label--active {

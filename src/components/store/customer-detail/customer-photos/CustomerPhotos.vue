@@ -23,7 +23,7 @@
     <div class="mt-1">
       <v-menu right transition="slide-y-transition" max-width="300px">
         <template v-slot:activator="{ on, attrs }">
-          <v-btn plain x-small v-bind="attrs" v-on="on">
+          <v-btn plain x-small v-bind="attrs" v-on="on" class="mt-2">
             <v-icon
               left
               color="grey darken-1"
@@ -56,7 +56,7 @@
               @click="handleChange('file')"
             >
               <v-list-item-content>
-                <v-list-item-title>Select File</v-list-item-title>
+                <v-list-item-title>Upload File</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
             <v-list-item

@@ -480,6 +480,10 @@
                           : $vuetify.breakpoint.mdAndUp && isIos
                           ? 'px-6'
                           : 'pl-6 pr-5',
+
+                        cfsubitem.inputType === 'SECTION'
+                          ? 'section-header'
+                          : '',
                       ]"
                       @click="selectedItem(cfsubitem)"
                       :key="cfsubitem.id + cfsubitem.name"
@@ -487,11 +491,6 @@
                         cfsubitem.inputType == 'SECTION' ||
                         cfsubitem.inputType == 'FIXED_VALUE' ||
                         cfsubitem.isReadonlyField
-                      "
-                      :style="
-                        cfsubitem.inputType == 'SECTION'
-                          ? 'background: #f9f9f9'
-                          : ''
                       "
                       :ripple="false"
                     >
@@ -520,7 +519,7 @@
                             class="text-capitalize label"
                             :class="
                               cfsubitem.inputType == 'SECTION'
-                                ? 'v-card__subtitle caps pt-6 pl-0 pb-0 pr-0 mb-n1'
+                                ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0'
                                 : cfsubitem.inputType == 'FIXED_VALUE' ||
                                   cfsubitem.isReadonlyField
                                 ? 'grey--text'

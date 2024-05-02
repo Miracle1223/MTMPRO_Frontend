@@ -24,7 +24,7 @@
           virtualkeyboardpolicy="manual"
           :readonly="isIos"
         />
-        <v-btn
+        <!-- <v-btn
           style="position: absolute; right: 0; margin-top: -42px"
           text
           class="link-button"
@@ -40,7 +40,7 @@
             >mdi-checkbox-multiple-marked</v-icon
           >
           <v-icon v-else size="26" right>mdi-link-box-variant</v-icon>
-        </v-btn>
+        </v-btn> -->
         <!-- <v-btn
           icon
           depressed
