@@ -46,14 +46,14 @@
               <div
                 class="d-flex flex-column"
                 style="width: 110px"
-                :class="{ 'btn-outline ': isIncrease == -1 }"
+                :class="{ 'btn-outline ': selectedAdjustmentToggle == -1 }"
               >
                 <!-- Increase -->
                 <v-btn
                   block
                   large
-                  :dark="isIncrease == 1"
-                  :color="isIncrease == 1 ? 'grey darken-3' : ''"
+                  :dark="selectedAdjustmentToggle == 1"
+                  :color="selectedAdjustmentToggle == 1 ? 'grey darken-3' : ''"
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
                   class="mb-1 justify-start pl-2"
@@ -65,9 +65,9 @@
                 <v-btn
                   block
                   large
-                  :dark="isIncrease == 2"
-                  :color="isIncrease == 2 ? 'grey darken-3' : ''"
-                  :class="isIncrease == 2 ? 'white--text' : ''"
+                  :dark="selectedAdjustmentToggle == 2"
+                  :color="selectedAdjustmentToggle == 2 ? 'grey darken-3' : ''"
+                  :class="selectedAdjustmentToggle == 2 ? 'white--text' : ''"
                   class="mb-1 justify-start pl-2"
                   :disabled="bTemplate"
                   @mousedown="handleNoChange"
@@ -79,9 +79,9 @@
                 <v-btn
                   block
                   large
-                  :dark="isIncrease == 0"
-                  :color="isIncrease == 0 ? 'grey darken-3' : ''"
-                  :class="isIncrease == 0 ? 'white--text' : ''"
+                  :dark="selectedAdjustmentToggle == 0"
+                  :color="selectedAdjustmentToggle == 0 ? 'grey darken-3' : ''"
+                  :class="selectedAdjustmentToggle == 0 ? 'white--text' : ''"
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"
                   class="justify-start pl-2"
@@ -93,7 +93,7 @@
               <div class="mt-4 ml-4">
                 <!-- isIos ? 'v-input--is-focused' : '', -->
                 <v-text-field
-                  :autofocus="isIncrease != -1"
+                  :autofocus="selectedAdjustmentToggle != -1"
                   ref="textField2"
                   :class="
                     $vuetify.breakpoint.xsOnly
@@ -114,7 +114,9 @@
                   @focus="curInput = $refs.textField2"
                   style="max-width: 84px; margin-left: 2px"
                   :readonly="bTemplate || isIos"
-                  :disabled="bTemplate || isIncrease == -1 || isNoChange"
+                  :disabled="
+                    bTemplate || selectedAdjustmentToggle == -1 || isNoChange
+                  "
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
@@ -151,7 +153,7 @@
     </div>
     <v-card
       flat
-      :disabled="isIncrease == -1 && !bTemplate"
+      :disabled="selectedAdjustmentToggle == -1 && !bTemplate"
       :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''"
     >
       <Keypad
@@ -235,7 +237,7 @@ export default {
       applying: false,
       fields: [],
       curInput: null,
-      isIncrease: -1,
+      selectedAdjustmentToggle: -1,
       isNoChange: false,
     };
   },
@@ -256,11 +258,13 @@ export default {
     curValue() {
       this.update();
     },
-
-    isIncrease(newValue, oldValue) {
+    selectedAdjustmentToggle(newValue, oldValue) {
       // Set to null if changed from NoChange zero value
       if (oldValue === 2 && (newValue === 1 || newValue === 0)) {
         this.numeric2 = null;
+      }
+      if (newValue === -1) {
+        this.numeric2 = "";
       }
     },
   },
@@ -274,7 +278,7 @@ export default {
     sumValue() {
       const v1 = +this.numeric1;
       let v2 = +this.numeric2;
-      if (this.isIncrease == 0) {
+      if (this.selectedAdjustmentToggle == 0) {
         v2 = -v2;
       }
       return v1 + v2;
@@ -282,7 +286,7 @@ export default {
     curValue() {
       const v1 = this.numeric1 || "";
       let v2 = this.numeric2 || "";
-      if (this.isIncrease == 0) {
+      if (this.selectedAdjustmentToggle == 0) {
         v2 = -v2;
       }
       return `${v1}#${v2}`;
@@ -321,12 +325,14 @@ export default {
         let [n1, n2] = getValues(this.item.selected);
         this.numeric1 = n1 || "";
         if (n2 > 0) {
-          this.isIncrease = 1;
+          this.selectedAdjustmentToggle = 1;
         } else if (n2 < 0) {
-          this.isIncrease = 0;
+          this.selectedAdjustmentToggle = 0;
           n2 = -n2;
+        } else if (n2 === "0") {
+          this.selectedAdjustmentToggle = 2;
         } else {
-          this.isIncrease = -1;
+          this.selectedAdjustmentToggle = -1;
         }
         this.numeric2 = n2;
         this.initialVal = this.item.selected ? this.item.selected : "";
@@ -552,25 +558,37 @@ export default {
       return numeric;
     },
     handleIncrease() {
-      this.isIncrease = 1;
+      if (this.selectedAdjustmentToggle === 1) {
+        this.selectedAdjustmentToggle = -1;
+        return;
+      }
+      this.selectedAdjustmentToggle = 1;
       this.isNoChange = false;
       this.$nextTick(() => {
         this.$refs.textField2.focus();
       });
     },
     handleDecrease() {
-      this.isIncrease = 0;
+      if (this.selectedAdjustmentToggle === 0) {
+        this.selectedAdjustmentToggle = -1;
+        return;
+      }
+      this.selectedAdjustmentToggle = 0;
       this.isNoChange = false;
       this.$nextTick(() => {
         this.$refs.textField2.focus();
       });
     },
     handleNoChange() {
-      this.isIncrease = 2;
+      if (this.selectedAdjustmentToggle === 2) {
+        this.selectedAdjustmentToggle = -1;
+        return;
+      }
+      this.selectedAdjustmentToggle = 2;
       this.isNoChange = true;
 
       this.$nextTick(() => {
-        this.numeric2 = 0;
+        this.numeric2 = "0";
       });
       if (this.bAutoNext) {
         setTimeout(() => {
@@ -579,12 +597,12 @@ export default {
       } else return;
     },
     resetField(e) {
-      this.isIncrease = -1;
+      this.selectedAdjustmentToggle = -1;
       this.numeric2 = null;
     },
     handleInput2() {
-      if (this.isIncrease == -1 && this.numeric2) {
-        this.isIncrease = 0;
+      if (this.selectedAdjustmentToggle == -1 && this.numeric2) {
+        this.selectedAdjustmentToggle = 0;
       }
     },
   },

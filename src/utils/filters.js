@@ -296,7 +296,7 @@ const filters = {
     const v = arr[0];
     const isDividedByTwo = arr[1];
     const value = typeof v === "object" && v ? v.value : v;
-    if (!value || value == "#" || value.value) {
+    if (!value || value === "#" || value.value) {
       return "";
     }
     let digit = 3;
@@ -304,6 +304,9 @@ const filters = {
       digit = v.digit;
     }
     const a = getValues(value);
+    if (a[1] === "") {
+      return a[0];
+    }
     if (!a[0]) {
       a[0] = 0;
     }
@@ -311,20 +314,11 @@ const filters = {
       a[1] = 0;
     }
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
-    const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
+    const str = a[1] >= 0 ? `+${a[1]}` : `${a[1]}`;
     const dividedByTwo = isDividedByTwo
       ? ` ${trimZero((sum / 2).toFixed(Math.min(3, digit + 1)))}`
       : "";
-    const content = `
-        <div class="d-flex justify-space-between">
-          <span>Adjust</span>
-          <span class="text-right">${str}</span>
-        </div>
-        <div class="d-flex justify-space-between mt-1">
-          <span>Final</span>
-          <span class="text-right">${sum}</span>
-        </div>
-      `;
+    const content = `${a[0]}${str}<span class="math-symbol">=</span>${sum}`;
     if (isDividedByTwo) {
       return (
         content +
@@ -402,6 +396,9 @@ const filters = {
         case "TRY_ON_ADJUSTMENT":
           {
             const a = getValues(value.selected);
+            if (a[1] === "") {
+              return a[0];
+            }
             if (!a[0]) {
               a[0] = 0;
             }
@@ -409,8 +406,8 @@ const filters = {
               a[1] = 0;
             }
             const sum = +a[0] + +a[1];
-            const str = a[1] > 0 ? `+${a[1]}` : `${a[1]}`;
-            returnVal = `<span style="margin-right: 14px;">${str}</span>Final ${sum}`;
+            const str = a[1] >= 0 ? `+${a[1]}` : `${a[1]}`;
+            returnVal = `${a[0]}${str}<span class="math-symbol">=</span>${sum}`;
           }
           break;
         case "ALTERATION_TYPE":
