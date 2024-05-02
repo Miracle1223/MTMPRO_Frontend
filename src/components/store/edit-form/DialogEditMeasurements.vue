@@ -798,13 +798,15 @@
                                   cf.manufacturer.isUseFitProfiles &&
                                   isDifferentFromDefault(cfsubitem)
                                 "
-                                style="text-decoration: line-through"
                                 class="grey--text"
-                                :style="
+                                :style="[
                                   cfsubitem.inputType === 'NUMERIC'
                                     ? 'max-width:50%'
-                                    : ''
-                                "
+                                    : '',
+                                  !isEmptyField(cfsubitem)
+                                    ? 'text-decoration: line-through'
+                                    : 'text-decoration: none',
+                                ]"
                               >
                                 <span
                                   v-if="
@@ -821,14 +823,22 @@
                                   "
                                 ></span>
                                 <span
-                                  style="text-decoration: line-through"
+                                  :style="{
+                                    'text-decoration': !isEmptyField(cfsubitem)
+                                      ? 'line-through'
+                                      : 'none',
+                                  }"
                                   class="grey--text"
                                   v-else-if="cfsubitem.inputType !== 'TEXT'"
                                 >
                                   {{ getDefaultField(cfsubitem) | isSelected }}
                                 </span>
                                 <span
-                                  style="text-decoration: line-through"
+                                  :style="{
+                                    'text-decoration': !isEmptyField(cfsubitem)
+                                      ? 'line-through'
+                                      : 'none',
+                                  }"
                                   class="grey--text"
                                   v-else
                                   v-html="getDefaultFieldValue(cfsubitem)"
@@ -880,7 +890,8 @@
                                     'profile-blue':
                                       cf.manufacturer &&
                                       cf.manufacturer.isUseFitProfiles &&
-                                      isDifferentFromDefault(cfsubitem),
+                                      isDifferentFromDefault(cfsubitem) &&
+                                      !isEmptyField(cfsubitem),
                                   }"
                                 >
                                   {{ cfsubitem | isSelected }}
@@ -892,7 +903,8 @@
                                     'profile-blue':
                                       cf.manufacturer &&
                                       cf.manufacturer.isUseFitProfiles &&
-                                      isDifferentFromDefault(cfsubitem),
+                                      isDifferentFromDefault(cfsubitem) &&
+                                      !isEmptyField(cfsubitem),
                                   }"
                                 ></span>
                               </div>
@@ -2973,6 +2985,15 @@ export default {
         (el) => el.field.id === item.id
       );
       return el.field;
+    },
+    isEmptyField(item) {
+      if (!item.selected || item.selected === "#") {
+        return true;
+      }
+      if (item.inputType === "MULTI_SELECT") {
+        return item.selected.length === 0;
+      }
+      return false;
     },
     getDefaultFieldValue(item) {
       const el = this.defaultProfileFields.find(
