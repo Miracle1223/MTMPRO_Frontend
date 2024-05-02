@@ -18,7 +18,7 @@
         :id="id"
       />
     </div>
-    <v-card flat width="600">
+    <v-card flat width="600" class="mt-2">
       <v-data-table
         data-tour-step="8"
         class="action-icon"
@@ -36,10 +36,11 @@
       >
         <template v-slot:[`group.header`]="{ group }">
           <td>
-            <v-card-title class="pt-8 pl-0 pr-0 pb-2">
+            <v-card-text class="font-weight-bold pt-10 pl-0 pr-0 pb-2">
               {{ group }}
-            </v-card-title>
+            </v-card-text>
           </td>
+          <td></td>
           <td></td>
         </template>
         <template v-slot:[`item.showName`]="{ item }">
@@ -51,35 +52,37 @@
               isMeasurementProfileEnabled &&
               checkUseFitProfileEnabledForManu(item.manufacturer)
             "
+            :class="{ 'custom-profile': item.customerProfile }"
           >
+            <!-- <v-icon v-if="item.customerProfile" size="18" class="mr-1"
+              >mdi-account-box-multiple-outline</v-icon
+            > -->
             {{ getProfileName(item) }}
-            <measurement-profile-icon
-              v-if="item.customerProfile"
-              ref="MeasurementProfileIcon"
-            ></measurement-profile-icon>
           </div>
         </template>
         <template v-slot:[`item.action`]="{ item }">
-          <v-btn
-            small
-            :loading="item.isLoading"
-            @click="openEMModal([item], 'item')"
-            class="mr-2"
-          >
-            <v-icon size="14" left>mdi-pencil</v-icon>
-            Edit
-          </v-btn>
-          <v-btn
-            v-if="
-              isMeasurementProfileEnabled &&
-              checkUseFitProfileEnabledForManu(item.manufacturer)
-            "
-            small
-            @click="handleClickRename(item)"
-          >
-            <v-icon size="14" left>mdi-cursor-text</v-icon>
-            Rename
-          </v-btn>
+          <div class="w-100 text-right">
+            <v-btn
+              small
+              :loading="item.isLoading"
+              @click="openEMModal([item], 'item')"
+              class="mr-2"
+            >
+              <v-icon size="14" left>mdi-pencil</v-icon>
+              Edit
+            </v-btn>
+            <v-btn
+              v-if="
+                isMeasurementProfileEnabled &&
+                checkUseFitProfileEnabledForManu(item.manufacturer)
+              "
+              small
+              @click="handleClickRename(item)"
+            >
+              <v-icon size="14" left>mdi-cursor-text</v-icon>
+              Rename
+            </v-btn>
+          </div>
         </template>
       </v-data-table></v-card
     >
@@ -128,7 +131,6 @@ import CustomerPhotos from "@/components/store/customer-detail/customer-photos/C
 import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
 import mBookendTop from "@/utils/mBookendTop.json";
 // import mBookendBottom from "@/utils/mBookendBottom.json";
-import MeasurementProfileIcon from "@/components/store/MeasurementProfileIcon.vue";
 import { convertMeasurementTemplates } from "@/utils/utils";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
@@ -151,7 +153,6 @@ export default {
     EditMeasurementModal,
     CustomerMeasurementPhotosModal,
     CustomerPhotos,
-    MeasurementProfileIcon,
   },
   props: {
     id: {
@@ -1064,5 +1065,16 @@ export default {
 .img-card {
   border-radius: $border-radius-root;
   background-size: 100% 100% !important;
+}
+.custom-profile {
+  padding: 2px 10px 2px 8px;
+  max-width: fit-content;
+  border-radius: 6px;
+  color: rgb(70, 140, 152) !important;
+  background: #e8faff !important;
+  margin-left: -8px;
+  i {
+    color: rgb(70, 140, 152) !important;
+  }
 }
 </style>

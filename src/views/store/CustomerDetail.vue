@@ -66,7 +66,7 @@
                 </v-card-title>
                 <v-card-text class="pb-6">
                   <!-- Group Tagging -->
-                  <div class="mx-auto mb-6" style="min-height: 28px">
+                  <div class="mx-auto mt-1 mb-4" style="min-height: 28px">
                     <div v-if="tagsActive" class="d-flex justify-center">
                       <tags-input
                         class="pt-0"
@@ -203,8 +203,10 @@
                     <!-- Lcocation -->
                     <v-list-item v-if="isMultiStoreEnabled">
                       <v-list-item-content>
-                        <v-list-item-title class="font-weight-bold">
-                          <div class="d-flex flex-row align-center">
+                        <v-list-item-title>
+                          <div
+                            class="d-flex flex-row align-center font-weight-bold"
+                          >
                             Location
                             <v-tooltip bottom max-width="200">
                               <template v-slot:activator="{ on, attrs }">
@@ -257,8 +259,10 @@
                   <v-list dense class="list-table">
                     <v-list-item v-if="customer.company || customer.title">
                       <v-list-item-content
-                        ><v-list-item-title class="font-weight-bold"
-                          >Title</v-list-item-title
+                        ><v-list-item-title
+                          ><span class="font-weight-bold">
+                            Title
+                          </span></v-list-item-title
                         ></v-list-item-content
                       >
                       <v-list-item-content>

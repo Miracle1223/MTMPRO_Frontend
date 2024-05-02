@@ -313,13 +313,7 @@
                   >
                     <div class="d-flex flex-row justify-space-between">
                       <!-- Garment Type -->
-
                       <div class="d-flex flex-column">
-                        <v-card-title
-                          class="pa-0"
-                          style="line-height: 1.3rem"
-                          >{{ cf.name }}</v-card-title
-                        >
                         <!-- Manufacturer Name -->
                         <v-card-text
                           class="pa-0 manf-name explainer"
@@ -327,6 +321,12 @@
                           >{{
                             cf.showName || cf.manufacturer.showName
                           }}</v-card-text
+                        >
+                        <!-- Garment Type -->
+                        <v-card-title
+                          class="pa-0"
+                          style="line-height: 1.3rem"
+                          >{{ cf.name }}</v-card-title
                         >
                       </div>
                       <!-- Buttons -->
@@ -691,6 +691,9 @@
                               : $vuetify.breakpoint.mdAndUp && isIos
                               ? 'px-6'
                               : 'pl-6 pr-5',
+                            cfsubitem.inputType === 'SECTION'
+                              ? 'section-header'
+                              : '',
                           ]"
                           @click="selectedItem(cfsubitem)"
                           :key="cfsubitem.id + cfsubitem.name"
@@ -699,11 +702,6 @@
                             cfsubitem.inputType === 'TRY_ON_SIZE' ||
                             cfsubitem.inputType === 'FIXED_VALUE' ||
                             cfsubitem.isReadonlyField
-                          "
-                          :style="
-                            cfsubitem.inputType === 'SECTION'
-                              ? 'background: #f9f9f9'
-                              : ''
                           "
                           :ripple="false"
                         >
@@ -747,7 +745,7 @@
                                 class="text-capitalize label"
                                 :class="
                                   cfsubitem.inputType === 'SECTION'
-                                    ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0 '
+                                    ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0'
                                     : cfsubitem.inputType === 'TRY_ON_SIZE' ||
                                       cfsubitem.inputType === 'FIXED_VALUE' ||
                                       cfsubitem.isReadonlyField
@@ -3028,7 +3026,7 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .v-text-field--solo-flat.v-input--dense::v-deep i {

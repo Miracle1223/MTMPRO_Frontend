@@ -172,42 +172,10 @@ $divider: #f1f1f1;
     touch-action: manipulation;
     position: relative;
 
-    $top-field-color: rgba(0, 0, 0, .1);
-    $top-field-border-height: 7px;
+    &.section-header {
+      background: #f9f9f9;
+      opacity: 1;
 
-    &.start-top-field {
-      // border-top-left-radius: 6px;
-      // border-top-right-radius: 6px;
-      border-top-style: solid;
-      border-top-width: $top-field-border-height;
-      border-top-color: $top-field-color;
-      // border-left: 1px solid #b2b2b2;
-      // border-right: 4px solid #b2b2b2;
-      // margin-left: 4px;
-      // margin-top: 4px;
-      // margin-top: 24px;
-    }
-
-    // &.middle-top-field {
-    // border-left: 1px solid #b2b2b2;
-    // border-right: 1px solid #b2b2b2;
-    // margin-left: 4px;
-    // }
-
-    &.end-top-field {
-      border-bottom-style: solid;
-      border-bottom-width: 8px;
-      border-bottom-color: $top-field-color;
-      // border-left: 1px solid #b2b2b2;
-      // border-right: 4px solid #b2b2b2;
-      // border-bottom-left-radius: 12px;
-      // border-bottom-right-radius: 12px;
-      margin-bottom: 24px;
-      // margin-left: 4px;
-    }
-
-    &.one-top-field {
-      border: 2px solid #b2b2b2;
     }
 
     // active list item color
@@ -271,7 +239,7 @@ $divider: #f1f1f1;
       overflow: auto;
     }
 
-    .label {
+    .label:not(.v-card__subtitle.caps) {
       // font-size: .96rem;
       font-size: 0.9rem;
       font-weight: 500;
@@ -639,7 +607,7 @@ $divider: #f1f1f1;
 @media only screen and (max-width: 960px) {
   .container-left {
     .v-list-item {
-      .label {
+      .label:not(.v-card__subtitle.caps) {
         font-size: 0.9rem;
         font-weight: 600;
       }
@@ -692,7 +660,7 @@ $divider: #f1f1f1;
         top: -86px !important;
       }
 
-      .label {
+      .label:not(.v-card__subtitle.caps) {
         font-size: 0.9rem !important;
         font-weight: 600;
       }
@@ -791,7 +759,7 @@ $divider: #f1f1f1;
   }
 
   &.two-fields {
-    height: 163px;
+    height: 133px;
   }
 
   .progress-bar {
