@@ -102,8 +102,10 @@
                 <!-- Order # -->
                 <v-list-item>
                   <v-list-item-content>
-                    <v-list-item-title class="font-weight-bold">
-                      <div class="d-flex flex-row align-center">
+                    <v-list-item-title>
+                      <div
+                        class="d-flex flex-row align-center font-weight-bold"
+                      >
                         Order #
                         <v-tooltip bottom max-width="200">
                           <template v-slot:activator="{ on, attrs }">
