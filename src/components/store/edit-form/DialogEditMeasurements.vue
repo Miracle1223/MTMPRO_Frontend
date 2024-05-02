@@ -1667,6 +1667,19 @@ export default {
             measurementData = measurementData.slice(1);
           }
         }
+
+        // check try-on size field is existing
+        measurementData.forEach((el) => {
+          const hasTryonSize = el.form.some((field) => {
+            return field.tryonSizeField;
+          });
+          el.form.forEach((field) => {
+            if (field.inputType === "TRY_ON_ADJUSTMENT") {
+              field.isReadonlyField = !hasTryonSize;
+            }
+          });
+        });
+
         const lowerSearch = vm.searchFields
           ? vm.searchFields.toLowerCase()
           : null;
