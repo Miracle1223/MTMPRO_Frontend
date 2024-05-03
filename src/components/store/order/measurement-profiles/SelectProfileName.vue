@@ -8,11 +8,9 @@
             : `Rename ${isDefault ? "Default" : "Custom"} Profile`
         }}
       </v-card-title>
-      <v-card-text>
-        <v-card-text
-          v-if="!presets.length"
-          class="pl-5 notice-info notice-info-text d-flex flex-row"
-        >
+      <v-card-text v-if="!presets.length">
+        <!-- info notice -->
+        <v-card-text class="pl-5 notice-info notice-info-text d-flex flex-row">
           <div>
             <v-icon size="16" class="mr-2"> mdi-information-outline </v-icon>
           </div>
@@ -23,27 +21,26 @@
             </div>
             <div class="mt-4" v-else>
               <router-link
-                to="/settings?tab=fitProfiles"
+                to="/settings?tab=fitProfiles#namingPreset"
                 class="underline"
                 target="_blank"
                 >Click here to add a preset</router-link
-              ><v-icon size="16" color="grey" class="ml-1"
+              ><v-icon size="14" color="grey" class="ml-1"
                 >mdi-open-in-new</v-icon
               >
             </div>
           </div></v-card-text
         >
       </v-card-text>
-
       <v-card-text class="pt-0">
-        <div class="mb-2">
+        <div class="mb-4">
           {{
             isNewProfile
               ? "What would you like to name the new profile?"
               : `What would you rename this profile?`
           }}
         </div>
-        <div>
+        <div v-if="!presets.length">
           <v-form autoComplete="nope" ref="form">
             <v-text-field
               autofocus
@@ -60,7 +57,12 @@
             <div>
               <v-list dense class="pt-0 pb-2 padded">
                 <v-list-item-group v-model="profileNameIndex" color="primary">
-                  <v-list-item selectable v-for="(item, i) in presets" :key="i">
+                  <v-list-item
+                    @click="handleHideCustomNameField"
+                    selectable
+                    v-for="(item, i) in presets"
+                    :key="i"
+                  >
                     <v-list-item-content class="py-0">
                       <v-list-item-title v-text="item.name"></v-list-item-title>
                     </v-list-item-content>
@@ -69,7 +71,7 @@
               </v-list>
             </div>
             <v-divider></v-divider>
-            <v-list class="padded" dense>
+            <v-list v-if="!this.showTextField" class="padded" dense>
               <v-list-item selectable @click="handleShowCustomNameField">
                 <v-list-item-content class="py-0">
                   <v-list-item-title
@@ -79,7 +81,10 @@
               </v-list-item>
             </v-list>
           </div>
-          <div v-if="showTextField" class="px-6">
+          <div
+            v-if="showTextField && profileNameIndex === -1"
+            class="px-6 mt-4"
+          >
             <v-form autoComplete="nope" ref="form">
               <v-text-field
                 autofocus
@@ -92,20 +97,23 @@
             </v-form>
           </div>
         </v-card>
-        <div v-if="presets.length" class="mt-2">
+        <div v-if="presets.length" class="mt-2 d-flex justify-end">
           <router-link
             to="/settings?tab=fitProfiles#namingPreset"
-            class="hover-link"
             target="_blank"
             >Customize this list</router-link
-          >
+          ><v-icon size="14" color="grey" class="ml-1">mdi-open-in-new</v-icon>
         </div>
       </v-card-text>
       <modal-buttons
         @cancel="close()"
         :saveText="'Save and Continue'"
         :loading="updating"
-        :disable-btn="profileNameIndex === undefined && !customName"
+        :disable-btn="
+          (presets.length && profileNameIndex === undefined) ||
+          (showTextField && !customName) ||
+          (!presets.length && !customName)
+        "
         @save="
           customerProfileId
             ? saveCustomerProfileName()
@@ -298,13 +306,15 @@ export default {
       if (this.$refs.form) {
         this.$refs.form.reset();
       }
+      this.profileNameIndex = -1;
+    },
+    handleHideCustomNameField() {
+      this.showTextField = false;
+      if (this.$refs.form) {
+        this.$refs.form.reset();
+      }
     },
   },
 };
 </script>
-<style scoped lang="scss">
-.hover-link {
-  border-bottom-left-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-}
-</style>
+<style scoped lang="scss"></style>
