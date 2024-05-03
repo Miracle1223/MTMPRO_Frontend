@@ -82,16 +82,20 @@
             </div>
             <div>
               The Body Profile section is typically used for posture and
-              shoulder assessments. The section will automatically be repeated
-              on any {{ manufacturerName }} garments that have the section
-              enabled. Any changes made to this part of the form will be updated
-              on all {{ manufacturerName }} garments that have the section
-              enabled.
-              <router-link to="../help/111" target="_blank" class="underline"
+              shoulder assessments. Any changes made to this part of the form
+              will be updated on all {{ manufacturerName }} garments that have
+              the section enabled. When this part of the form is filled in for
+              an order, the data will automatically be repeated on all
+              {{ manufacturerName }} garments that have the section enabled.
+              <!-- <router-link
+                @click.prevent
+                to="../help/111"
+                target="_blank"
+                class="underline"
                 >Learn more</router-link
               ><v-icon size="16" color="grey" class="ml-1"
                 >mdi-open-in-new</v-icon
-              >
+              > -->
             </div>
           </v-card-text>
         </template>
