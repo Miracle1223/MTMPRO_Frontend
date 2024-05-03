@@ -771,15 +771,12 @@
                                   isDifferentFromDefault(cfsubitem)
                                 "
                                 class="grey--text"
-                                :style="{
-                                  'max-width':
-                                    cfsubitem.inputType === 'NUMERIC'
-                                      ? '50%'
-                                      : '',
-                                  'text-decoration': !isEmptyField(cfsubitem)
-                                    ? 'line-through'
-                                    : 'none',
-                                }"
+                                :style="
+                                  cfsubitem.inputType === 'NUMERIC'
+                                    ? 'max-width: 50%'
+                                    : ''
+                                "
+                                style="text-decoration: line-through"
                               >
                                 <span
                                   v-if="
@@ -796,22 +793,14 @@
                                   "
                                 ></span>
                                 <span
-                                  :style="{
-                                    'text-decoration': !isEmptyField(cfsubitem)
-                                      ? 'line-through'
-                                      : 'none',
-                                  }"
+                                  style="text-decoration: line-through"
                                   class="grey--text"
                                   v-else-if="cfsubitem.inputType !== 'TEXT'"
                                 >
                                   {{ getDefaultField(cfsubitem) | isSelected }}
                                 </span>
                                 <span
-                                  :style="{
-                                    'text-decoration': !isEmptyField(cfsubitem)
-                                      ? 'line-through'
-                                      : 'none',
-                                  }"
+                                  style="text-decoration: line-through"
                                   class="grey--text"
                                   v-else
                                   v-html="getDefaultFieldValue(cfsubitem)"
@@ -830,6 +819,14 @@
                                     : ''
                                 "
                               >
+                                <span
+                                  v-if="
+                                    cfsubitem.isReadonlyField === 2 &&
+                                    cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                                  "
+                                >
+                                  Select a try-on size
+                                </span>
                                 <span
                                   v-if="
                                     cfsubitem.inputType === 'IMAGE' &&
@@ -863,8 +860,7 @@
                                     'profile-blue':
                                       cf.manufacturer &&
                                       cf.manufacturer.isUseFitProfiles &&
-                                      isDifferentFromDefault(cfsubitem) &&
-                                      !isEmptyField(cfsubitem),
+                                      isDifferentFromDefault(cfsubitem),
                                   }"
                                 >
                                   {{ cfsubitem | isSelected }}
@@ -876,8 +872,7 @@
                                     'profile-blue':
                                       cf.manufacturer &&
                                       cf.manufacturer.isUseFitProfiles &&
-                                      isDifferentFromDefault(cfsubitem) &&
-                                      !isEmptyField(cfsubitem),
+                                      isDifferentFromDefault(cfsubitem),
                                   }"
                                 ></span>
                               </div>
@@ -923,7 +918,8 @@
                               v-if="
                                 templateMode &&
                                 cfsubitem.inputType !== 'SECTION' &&
-                                cfsubitem.inputType !== 'FIXED_VALUE'
+                                cfsubitem.inputType !== 'FIXED_VALUE' &&
+                                cfsubitem.inputType !== 'TRY_ON_ADJUSTMENT'
                               "
                             >
                               <v-btn
@@ -1665,17 +1661,22 @@ export default {
           }
         }
 
-        // check try-on size field is existing
-        measurementData.forEach((el) => {
-          const hasTryonSize = el.form.some((field) => {
-            return field.tryonSizeField;
+        if (!vm.templateMode && !vm.previewMode) {
+          // check try-on size field is existing
+          measurementData.forEach((el) => {
+            const hasTryonSize = el.form.some((field) => {
+              return field.tryonSizeField;
+            });
+            el.form.forEach((field) => {
+              if (field.inputType === "TRY_ON_ADJUSTMENT") {
+                field.isReadonlyField = !hasTryonSize;
+                if (field.isReadonlyField) {
+                  field.isReadonlyField = 2;
+                }
+              }
+            });
           });
-          el.form.forEach((field) => {
-            if (field.inputType === "TRY_ON_ADJUSTMENT") {
-              field.isReadonlyField = !hasTryonSize;
-            }
-          });
-        });
+        }
 
         const lowerSearch = vm.searchFields
           ? vm.searchFields.toLowerCase()
@@ -2970,15 +2971,6 @@ export default {
         (el) => el.field.id === item.id
       );
       return el.field;
-    },
-    isEmptyField(item) {
-      if (!item.selected || item.selected === "#") {
-        return true;
-      }
-      if (item.inputType === "MULTI_SELECT") {
-        return item.selected.length === 0;
-      }
-      return false;
     },
     getDefaultFieldValue(item) {
       const el = this.defaultProfileFields.find(
