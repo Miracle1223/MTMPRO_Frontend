@@ -185,7 +185,7 @@
                   {{ op.mfCode }}
                 </div>
               </v-list-item-content>
-              <v-list-item-content
+              <!-- <v-list-item-content
                 class="d-flex align-center"
                 v-if="isLinkedOption(op) && !bTemplate"
               >
@@ -207,19 +207,25 @@
                     <v-icon v-else size="26" right>mdi-link-box-variant</v-icon>
                   </v-btn>
                 </v-list-item-action>
-              </v-list-item-content>
+              </v-list-item-content> -->
             </template>
           </v-list-item>
         </v-list-item-group>
       </v-list>
     </template>
-    <div v-if="hasLinkedOption && isLinkedEnabled && !bTemplate">
-      <connected-measurements-child-field-info
-        :fields="fields"
-        :linkedItem="linkedItem"
-        @overwrite="handleShowOverwriteModal"
-      />
-    </div>
+    <v-fade-transition>
+      <div
+        v-if="hasLinkedOption && isLinkedEnabled && !bTemplate"
+        class="connected-measurement-wrapper"
+        :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
+      >
+        <connected-measurements-child-field-info
+          :fields="fields"
+          :linkedItem="linkedItem"
+          @overwrite="handleShowOverwriteModal"
+        />
+      </div>
+    </v-fade-transition>
     <!-- 
     <div class="w-100 text-right">
       <v-btn

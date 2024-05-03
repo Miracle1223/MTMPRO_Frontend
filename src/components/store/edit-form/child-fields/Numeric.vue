@@ -74,7 +74,7 @@
       </form>
     </div>
 
-    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mx-n4' : ''">
       <Keypad
         ref="keypad"
         :measurementUnit="measurementUnit"
@@ -82,7 +82,11 @@
       />
     </div>
     <v-fade-transition>
-      <div v-if="isLinkedField && !bTemplate && numeric" class="mt-8">
+      <div
+        v-if="isLinkedField && !bTemplate && numeric"
+        class="connected-measurement-wrapper"
+        :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
+      >
         <connected-measurements-child-field-info
           :fields="fields"
           :linkedItem="linkedItem"
