@@ -631,35 +631,7 @@
 
                   <!-- LIST ITEM -->
                   <transition-group name="field" tag="div">
-                    <!-- <div
-                      style="background: rgba(0, 0, 0, 0.068)"
-                      key="custom-fit-profile"
-                      v-if="
-                        cf.garmentType && hasCustomProfile(cf.garmentType.id)
-                      "
-                    >
-                      <v-card-text
-                        class="grey--text d-flex flex-row explainer align-start pb-3"
-                        ><v-icon color="grey" class="mr-2 mt-1"
-                          >mdi-information-outline</v-icon
-                        >
-                        <div>
-                          A custom fit profile is applied. Changes to the
-                          posture section below still apply to all fit profiles
-                          profiles for
-                          {{ customerName }}.
-                        </div>
-                      </v-card-text>
-                    </div> -->
                     <template v-for="cfsubitem in cf.form">
-                      <!-- property added in childFields to determine if field matches search condition -->
-                      <!-- <div
-                        style="background: rgba(0, 0, 0, 0.06)"
-                        :key="'item' + cfsubitem.id + cfsubitem.name"
-                        v-if="cfsubitem.topIndex === 'start'"
-                      >
-                        Here is the thing
-                      </div> -->
                       <template v-if="cfsubitem.toShow">
                         <v-list-item
                           class="d-block"
@@ -910,9 +882,6 @@
                                 ></span>
                               </div>
                             </v-list-item-content>
-                            <!-- <measurement-profile-icon
-                                  ref="MeasurementProfileIcon"
-                                ></measurement-profile-icon> -->
                             <v-list-item-content
                               v-else
                               :style="
@@ -991,7 +960,10 @@
         </v-col>
 
         <!-- Right Container -->
-        <v-col class="container-right col-md-7 custom-scroll white">
+        <v-col
+          class="container-right col-md-7 custom-scroll white"
+          :class="{ relative: $vuetify.breakpoint.smAndUp }"
+        >
           <div v-if="selectedChildElement">
             <!--field card-->
             <v-fade-transition hide-on-leave>
@@ -1199,8 +1171,20 @@
               </v-card>
             </v-fade-transition>
           </div>
-
           <div v-else>Please select an item</div>
+          <v-fade-transition>
+            <div
+              class="connected-measurement-wrapper"
+              :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
+            >
+              <!-- v-if="isLinkedField && !bTemplate && numeric" Vlad add condition above div and remove comment-->
+              <connected-measurements-child-field-info
+                :fields="fields"
+                :linkedItem="linkedItem"
+                @overwrite="handleShowOverwriteModal"
+              />
+            </div>
+          </v-fade-transition>
         </v-col>
 
         <!-- Floating Nav Buttons -->
@@ -1267,7 +1251,7 @@ import EditDesignAlterationField from "@/components/store/edit-form/child-fields
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import MeasurementProfileChip from "@/components/store/order/measurement-profiles/MeasurementProfileChip.vue";
-import MeasurementProfileIcon from "@/components/store/MeasurementProfileIcon.vue";
+import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
@@ -1351,7 +1335,7 @@ export default {
     EditDesignSelectNumericTryOn,
     EditDesignAlterationField,
     MeasurementProfileChip,
-    MeasurementProfileIcon,
+    ConnectedMeasurementsChildFieldInfo,
   },
   data() {
     return {

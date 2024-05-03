@@ -74,13 +74,6 @@
       </form>
     </div>
 
-    <div v-if="isLinkedField && !bTemplate">
-      <connected-measurements-child-field-info
-        :fields="fields"
-        :linkedItem="linkedItem"
-        @overwrite="handleShowOverwriteModal"
-      />
-    </div>
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad
         ref="keypad"
@@ -88,18 +81,15 @@
         @key-pressed="handleKeyPad"
       />
     </div>
-    <v-spacer></v-spacer>
-    <!-- <div class="w-100 text-right pt-5">
-      <v-btn
-        depressed
-        text
-        v-if="showclear"
-        @click="(numeric = null), update()"
-      >
-        <v-icon left>mdi-close</v-icon>
-        Clear</v-btn
-      >
-    </div> -->
+    <v-fade-transition>
+      <div v-if="isLinkedField && !bTemplate && numeric" class="mt-8">
+        <connected-measurements-child-field-info
+          :fields="fields"
+          :linkedItem="linkedItem"
+          @overwrite="handleShowOverwriteModal"
+        />
+      </div>
+    </v-fade-transition>
     <overwrite-modal
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"

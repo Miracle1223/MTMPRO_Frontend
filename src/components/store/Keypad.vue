@@ -143,7 +143,7 @@
           >
         </div>
       </div>
-      <div>
+      <div style="max-width: 359px">
         <v-card
           @click="emitEvent('enter')"
           v-ripple="{ center: true, class: 'black--text' }"

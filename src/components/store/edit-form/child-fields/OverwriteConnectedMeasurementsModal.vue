@@ -1,12 +1,12 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="900">
-    <v-card>
-      <v-card-title>Connected Measurements</v-card-title>
-      <v-card-subtitle
-        >Review and overwrite {{ connectionName }} measurements for
-        {{ customerName }}</v-card-subtitle
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="800">
+    <v-card class="pa-1">
+      <v-card-title class="pb-2">Connected Measurements</v-card-title>
+      <v-card-text class="pt-0"
+        >View and update '{{ connectionName }}' measurements for
+        {{ customerName }}</v-card-text
       >
-      <v-card-text>
+      <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"
           :items="items"
@@ -58,17 +58,16 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <v-card-actions class="d-flex justify-end">
-        <span class="mr-3" style="font-size: 16px">
-          Updating {{ selectedItems.length }} values
-        </span>
+      <v-card-actions>
+        <v-spacer></v-spacer>
         <v-btn
           depressed
           color="primary"
           :disabled="!selectedItems.length"
           @click="overwrite"
         >
-          Update Selected Measurements
+          Update {{ selectedItems.length }}
+          {{ selectedItems.length === 1 ? "Measurement" : "Measurements" }}
         </v-btn>
         <v-btn text @click="cancel">Cancel</v-btn>
       </v-card-actions>
@@ -94,13 +93,19 @@ export default {
     return {
       isOpen: false,
       headers: [
-        { text: "Manufacturer", value: "showName", width: "25%" },
-        { text: "Garment", value: "garmentType", width: "25%" },
-        { text: "Profile", value: "profileName", width: "25%" },
-        { text: "Field", value: "fieldName", width: "25%" },
-        { text: "Current Value", value: "value", width: "25%" },
-        { text: "New Value", value: "newValue", width: "25%" },
-        { text: "Overwrite", value: "action", align: "right", sortable: false },
+        { text: "Manufacturer", value: "showName" },
+        { text: "Garment", value: "garmentType" },
+        { text: "Fit Profile", value: "profileName" },
+        // { text: "Field", value: "fieldName", width: "25%" },
+        { text: "Current Value", value: "value" },
+        { text: "New Value", value: "newValue" },
+        {
+          text: "Overwrite",
+          value: "action",
+          align: "right",
+          sortable: false,
+          width: "1%",
+        },
       ],
       connectionName: "connectionName",
     };
@@ -144,6 +149,6 @@ export default {
 <style scoped lang="scss">
 .cross-text {
   text-decoration: line-through;
-  color: red;
+  color: var(--v-error-base);
 }
 </style>
