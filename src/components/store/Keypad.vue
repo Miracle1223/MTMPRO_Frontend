@@ -235,7 +235,7 @@ export default {
 
   &.fraction {
     font-size: 1.36rem !important;
-    font-family: "Roboto";
+    font-family: "Roboto", sans-serif;
     // color: rgba(0,0,0,.6);
   }
   &:before {
