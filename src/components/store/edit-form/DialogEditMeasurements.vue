@@ -771,15 +771,12 @@
                                   isDifferentFromDefault(cfsubitem)
                                 "
                                 class="grey--text"
-                                :style="{
-                                  'max-width':
-                                    cfsubitem.inputType === 'NUMERIC'
-                                      ? '50%'
-                                      : '',
-                                  'text-decoration': !isEmptyField(cfsubitem)
-                                    ? 'line-through'
-                                    : 'none',
-                                }"
+                                :style="
+                                  cfsubitem.inputType === 'NUMERIC'
+                                    ? 'max-width: 50%'
+                                    : ''
+                                "
+                                style="text-decoration: line-through"
                               >
                                 <span
                                   v-if="
@@ -796,22 +793,14 @@
                                   "
                                 ></span>
                                 <span
-                                  :style="{
-                                    'text-decoration': !isEmptyField(cfsubitem)
-                                      ? 'line-through'
-                                      : 'none',
-                                  }"
+                                  style="text-decoration: line-through"
                                   class="grey--text"
                                   v-else-if="cfsubitem.inputType !== 'TEXT'"
                                 >
                                   {{ getDefaultField(cfsubitem) | isSelected }}
                                 </span>
                                 <span
-                                  :style="{
-                                    'text-decoration': !isEmptyField(cfsubitem)
-                                      ? 'line-through'
-                                      : 'none',
-                                  }"
+                                  style="text-decoration: line-through"
                                   class="grey--text"
                                   v-else
                                   v-html="getDefaultFieldValue(cfsubitem)"
@@ -863,8 +852,7 @@
                                     'profile-blue':
                                       cf.manufacturer &&
                                       cf.manufacturer.isUseFitProfiles &&
-                                      isDifferentFromDefault(cfsubitem) &&
-                                      !isEmptyField(cfsubitem),
+                                      isDifferentFromDefault(cfsubitem),
                                   }"
                                 >
                                   {{ cfsubitem | isSelected }}
@@ -876,8 +864,7 @@
                                     'profile-blue':
                                       cf.manufacturer &&
                                       cf.manufacturer.isUseFitProfiles &&
-                                      isDifferentFromDefault(cfsubitem) &&
-                                      !isEmptyField(cfsubitem),
+                                      isDifferentFromDefault(cfsubitem),
                                   }"
                                 ></span>
                               </div>
@@ -2970,15 +2957,6 @@ export default {
         (el) => el.field.id === item.id
       );
       return el.field;
-    },
-    isEmptyField(item) {
-      if (!item.selected || item.selected === "#") {
-        return true;
-      }
-      if (item.inputType === "MULTI_SELECT") {
-        return item.selected.length === 0;
-      }
-      return false;
     },
     getDefaultFieldValue(item) {
       const el = this.defaultProfileFields.find(
