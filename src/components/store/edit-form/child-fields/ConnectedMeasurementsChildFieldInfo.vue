@@ -1,25 +1,26 @@
 <template>
-  <v-card
-    outlined
-    class="my-2"
-    :style="$vuetify.breakpoint.smAndDown ? 'width: 100%' : 'width: 378px'"
-  >
+  <v-card outlined class="my-2">
     <v-card-text>
       <div class="d-flex align-center font-weight-bold pb-0">
         <v-icon class="mr-1">mdi-multicast</v-icon>
         <div>Connected Measurements</div>
       </div>
-      <div v-if="emptyFieldsCount !== 0">
+
+      <!-- <div>{{ linkedItem && linkedItem.name }}</div> -->
+
+      <div v-if="emptyFieldsCount > 0">
         {{ emptyFieldsCount }}
         {{ emptyFieldsCount === 1 ? "measurement" : "measurements" }} will be
         updated automatically
       </div>
-      <div v-if="nonEmptyFieldsCount !== 0">
-        {{ nonEmptyFieldsCount }} existing measurements must be updated manually
+      <div v-if="nonEmptyFieldsCount > 0">
+        {{ nonEmptyFieldsCount }} existing
+        {{ nonEmptyFieldsCount === 1 ? "measurement" : "measurements" }} can be
+        updated manually
       </div>
       <div>
         <a @click.stop="handleClickOverwrite" class="underline"
-          >Manage '{{ linkedItem && linkedItem.name }}' Measurements
+          >Vew and Update
         </a>
       </div>
     </v-card-text>
@@ -57,6 +58,4 @@ export default {
   },
 };
 </script>
-
-<style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="css"></style>
