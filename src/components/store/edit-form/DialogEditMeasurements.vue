@@ -605,6 +605,7 @@
                         @update-profile="
                           profileChanged = true;
                           getCustomerProfilesByFilter();
+                          getDefaultCustomerProfilesByFilter();
                           $emit('replace-fields');
                         "
                         @checkFieldsClicked="
