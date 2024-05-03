@@ -406,7 +406,10 @@ const filters = {
               a[1] = 0;
             }
             const sum = +a[0] + +a[1];
-            const str = a[1] >= 0 ? `+${a[1]}` : `${a[1]}`;
+            const str =
+              a[1] >= 0
+                ? `<span class="math-symbol">+</span>${a[1]}`
+                : `${a[1]}`;
             returnVal = `${a[0]}${str}<span class="math-symbol">=</span>${sum}`;
           }
           break;

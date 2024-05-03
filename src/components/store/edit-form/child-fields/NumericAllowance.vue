@@ -28,7 +28,7 @@
               virtualkeyboardpolicy="manual"
               :readonly="isIos"
             />
-            <v-tooltip bottom max-width="250">
+            <!-- <v-tooltip bottom max-width="250">
               <template v-slot:activator="{ on }">
                 <v-btn
                   text
@@ -52,11 +52,11 @@
                   <v-icon v-else size="26">mdi-link-box-variant</v-icon>
                 </v-btn></template
               >Apply Connection
-            </v-tooltip>
+            </v-tooltip> -->
             <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
           </v-col>
           <v-col class="d-flex justify-center align-center">
-            <span style="font-size: 36px; opacity: 0.54">+</span>
+            <span style="font-size: 34px; opacity: 0.54">+</span>
           </v-col>
           <v-col cols="3">
             <v-text-field
@@ -105,13 +105,6 @@
       </form>
     </div>
 
-    <div v-if="isLinkedField && !bTemplate">
-      <connected-measurements-child-field-info
-        :fields="fields"
-        :linkedItem="linkedItem"
-        @overwrite="handleShowOverwriteModal"
-      />
-    </div>
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
       <Keypad
         ref="keypad"
@@ -119,7 +112,19 @@
         @key-pressed="handleKeyPad"
       />
     </div>
-    <v-spacer></v-spacer>
+    <v-fade-transition>
+      <div
+        v-if="isLinkedField && !bTemplate && numeric1"
+        class="connected-measurement-wrapper"
+        :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
+      >
+        <connected-measurements-child-field-info
+          :fields="fields"
+          :linkedItem="linkedItem"
+          @overwrite="handleShowOverwriteModal"
+        />
+      </div>
+    </v-fade-transition>
     <!-- <div class="w-100 text-right pt-5">
       <v-btn
         depressed

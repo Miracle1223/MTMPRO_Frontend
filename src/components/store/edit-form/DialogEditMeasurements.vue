@@ -960,10 +960,16 @@
           class="container-right col-md-7 custom-scroll white"
           :class="{ relative: $vuetify.breakpoint.smAndUp }"
         >
-          <div v-if="selectedChildElement">
+          <div
+            v-if="selectedChildElement"
+            class="child-section-wrapper"
+            :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
+          >
             <!--field card-->
             <v-fade-transition hide-on-leave>
               <v-card
+                id="child-card-wrapper"
+                style="height: 100%"
                 :key="selectedChildElement.name"
                 flat
                 class="pa-0"
@@ -1168,19 +1174,6 @@
             </v-fade-transition>
           </div>
           <div v-else>Please select an item</div>
-          <v-fade-transition>
-            <div
-              class="connected-measurement-wrapper"
-              :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
-            >
-              <!-- v-if="isLinkedField && !bTemplate && numeric" Vlad add condition above div and remove comment-->
-              <connected-measurements-child-field-info
-                :fields="fields"
-                :linkedItem="linkedItem"
-                @overwrite="handleShowOverwriteModal"
-              />
-            </div>
-          </v-fade-transition>
         </v-col>
 
         <!-- Floating Nav Buttons -->
