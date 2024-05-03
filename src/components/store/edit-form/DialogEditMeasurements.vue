@@ -821,6 +821,14 @@
                               >
                                 <span
                                   v-if="
+                                    cfsubitem.isReadonlyField === 2 &&
+                                    cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                                  "
+                                >
+                                  Select a try-on size
+                                </span>
+                                <span
+                                  v-if="
                                     cfsubitem.inputType === 'IMAGE' &&
                                     cfsubitem.selected
                                   "
@@ -910,7 +918,8 @@
                               v-if="
                                 templateMode &&
                                 cfsubitem.inputType !== 'SECTION' &&
-                                cfsubitem.inputType !== 'FIXED_VALUE'
+                                cfsubitem.inputType !== 'FIXED_VALUE' &&
+                                cfsubitem.inputType !== 'TRY_ON_ADJUSTMENT'
                               "
                             >
                               <v-btn
@@ -1652,17 +1661,22 @@ export default {
           }
         }
 
-        // check try-on size field is existing
-        measurementData.forEach((el) => {
-          const hasTryonSize = el.form.some((field) => {
-            return field.tryonSizeField;
+        if (!vm.templateMode && !vm.previewMode) {
+          // check try-on size field is existing
+          measurementData.forEach((el) => {
+            const hasTryonSize = el.form.some((field) => {
+              return field.tryonSizeField;
+            });
+            el.form.forEach((field) => {
+              if (field.inputType === "TRY_ON_ADJUSTMENT") {
+                field.isReadonlyField = !hasTryonSize;
+                if (field.isReadonlyField) {
+                  field.isReadonlyField = 2;
+                }
+              }
+            });
           });
-          el.form.forEach((field) => {
-            if (field.inputType === "TRY_ON_ADJUSTMENT") {
-              field.isReadonlyField = !hasTryonSize;
-            }
-          });
-        });
+        }
 
         const lowerSearch = vm.searchFields
           ? vm.searchFields.toLowerCase()
