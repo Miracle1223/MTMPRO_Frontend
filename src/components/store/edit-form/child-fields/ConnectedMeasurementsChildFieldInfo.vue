@@ -15,7 +15,7 @@
         updated automatically
       </div>
       <div v-if="nonEmptyFieldsCount !== 0">
-        {{ nonEmptyFieldsCount }} existing measurements will not be updated
+        {{ nonEmptyFieldsCount }} existing measurements must be updated manually
       </div>
       <div>
         <a @click.stop="handleClickOverwrite" class="underline"

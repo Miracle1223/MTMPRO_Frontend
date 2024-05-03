@@ -4161,6 +4161,6 @@ export default {
   border-radius: 0px !important;
 }
 .button-text {
-  margin: -1px 0 0 26px;
+  margin: 0 0 0 26px;
 }
 </style>
