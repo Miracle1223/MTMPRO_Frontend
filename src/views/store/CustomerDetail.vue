@@ -127,7 +127,7 @@
                         x-small
                       >
                         <v-icon color="grey" size="19" left class="mr-2"
-                          >mdi-account-group</v-icon
+                          >mdi-account-multiple-plus</v-icon
                         >
                         add to group
                       </v-btn>

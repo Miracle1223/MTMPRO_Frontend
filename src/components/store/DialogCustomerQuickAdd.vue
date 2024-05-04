@@ -33,7 +33,6 @@
                   class="mt-0 pt-0"
                   label="Email"
                   v-model="client.email"
-                  :rules="currentRule"
                   @keydown.enter.prevent
                 ></v-text-field>
               </v-col>
@@ -42,13 +41,12 @@
                   class="mt-0 pt-0"
                   label="Primary Phone"
                   v-model="client.phonePrimary"
-                  :rules="currentRule"
                   @keydown.enter.prevent
                 ></v-text-field>
               </v-col>
             </v-row>
 
-            <div v-if="index > 0" class="trash-icon">
+            <div v-if="index > 0" class="trash-icon ml-1">
               <v-btn icon small @click="removeClient">
                 <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
               </v-btn>
@@ -145,7 +143,7 @@
             class="ml-2 mr-1"
             v-if="!selectedTags.length"
           >
-            mdi-account-group
+            mdi-account-multiple-plus
           </v-icon>
           <tags-input
             element-id="tags"
