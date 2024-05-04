@@ -54,9 +54,9 @@
           dense
           outlined
           append-icon=""
-          prepend-inner-icon="mdi-account-group-outline"
+          prepend-inner-icon="mdi-account-multiple"
           :style="
-            $vuetify.breakpoint.smAndUp ? 'min-width:200px' : 'min-width: 100%'
+            $vuetify.breakpoint.smAndUp ? 'min-width:218px' : 'min-width: 100%'
           "
           :class="
             ({ 'mt-2': $vuetify.breakpoint.xsOnly },
@@ -383,6 +383,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.search-tags::v-deep i {
+  font-size: 18px !important;
+  color: rgba(0, 0, 0, 0.6) !important;
+}
 .v-chip.phone-chip::v-deep {
   // margin-left: 16px;
   margin-top: -1px;

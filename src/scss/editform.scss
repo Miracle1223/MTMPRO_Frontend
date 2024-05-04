@@ -256,7 +256,7 @@ $divider: #f1f1f1;
         font-size: 1.06rem;
         margin: 0 6px;
         position: relative;
-
+        line-height: .9rem;
       }
     }
 
@@ -284,7 +284,7 @@ $divider: #f1f1f1;
         font-size: 1.06rem;
         margin: 0 8px;
         position: relative;
-        bottom: -1px !important;
+        line-height: .9rem;
       }
 
       // text-overflow: ellipsis;
@@ -693,7 +693,7 @@ $divider: #f1f1f1;
           font-size: 1.06rem;
           margin: 0 8px;
           position: relative;
-          bottom: -1px !important;
+          line-height: .9rem;
         }
       }
     }
