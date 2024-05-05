@@ -1638,13 +1638,7 @@
                 garment.hasNonDefaultProfile
               "
               color="success"
-              class="absolute"
-              style="
-                right: 0;
-                background: rgb(232 250 255);
-                border-radius: 4px;
-                color: #468c98 !important;
-              "
+              class="absolute custom-profile-icon"
               size="19"
               >mdi-account-box-multiple-outline</v-icon
             >
@@ -4014,6 +4008,14 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.custom-profile-icon {
+  right: 0;
+  background: rgb(232 250 255);
+  border-radius: 4px;
+  color: #468c98 !important;
+  padding: 2px;
+}
+
 .theme--light.v-btn.v-btn--icon {
   color: rgba(0, 0, 0, 0.44);
 }
