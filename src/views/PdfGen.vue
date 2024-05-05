@@ -683,7 +683,7 @@
               class="col-12 col-sm-12 col-md-12 my-1 bg-custom-profile"
             >
               <div>
-                <v-icon left size="18">mdi-hazard-lights</v-icon>
+                <v-icon left size="16">mdi-hazard-lights</v-icon>
                 Highlighted measurements on this garment are different than the
                 customer's default set of measurements
               </div>
@@ -777,10 +777,10 @@
                       class="align-content-center field-name flex-nowrap"
                     >
                       <v-icon
-                        style="flex: unset"
+                        style="flex: unset; margin-top: 2px"
                         class="mr-1"
                         v-if="isDifferentFromDefault(item)"
-                        size="18"
+                        size="16"
                         >mdi-hazard-lights</v-icon
                       >
                       <span
@@ -1129,10 +1129,10 @@
                   >
                     <v-list-item-content class="align-self-start">
                       <v-icon
-                        style="flex: unset"
+                        style="flex: unset; margin-top: 2px"
                         class="mr-1"
                         v-if="isDifferentFromDefault(item)"
-                        size="18"
+                        size="16"
                         >mdi-hazard-lights</v-icon
                       >
                       <span class="field-name">{{ item.name }}</span>
@@ -1187,10 +1187,10 @@
                       class="field-name align-self-start d-inline flex-nowrap"
                     >
                       <v-icon
-                        style="flex: unset"
+                        style="flex: unset; margin-top: 2px"
                         class="mr-1"
                         v-if="isDifferentFromDefault(item)"
-                        size="18"
+                        size="16"
                         >mdi-hazard-lights</v-icon
                       >
                       <v-icon size="17" left>mdi-hanger</v-icon>
@@ -1524,7 +1524,9 @@
                 class="col-12 col-sm-12 col-md-12 my-1 bg-custom-profile"
               >
                 <div>
-                  <v-icon left size="18">mdi-hazard-lights</v-icon>
+                  <v-icon left size="16" style="margin-top: 2px"
+                    >mdi-hazard-lights</v-icon
+                  >
                   Highlighted measurements on this garment are different than
                   the customer's default set of measurements
                 </div>
@@ -1614,10 +1616,10 @@
                         class="align-content-center field-name flex-nowrap"
                       >
                         <v-icon
-                          style="flex: unset"
+                          style="flex: unset; margin-top: 2px"
                           class="mr-1"
                           v-if="isDifferentFromDefault(item)"
-                          size="18"
+                          size="16"
                           >mdi-hazard-lights</v-icon
                         >
                         <div>
@@ -1990,10 +1992,10 @@
                     >
                       <v-list-item-content class="align-self-start flex-nowrap">
                         <v-icon
-                          style="flex: unset"
+                          style="flex: unset; margin-top: 2px"
                           class="mr-1"
                           v-if="isDifferentFromDefault(item)"
-                          size="18"
+                          size="16"
                           >mdi-hazard-lights</v-icon
                         >
                         <div>
@@ -2057,10 +2059,10 @@
                         class="field-name align-self-start d-inline"
                       >
                         <v-icon
-                          style="flex: unset"
+                          style="flex: unset; margin-top: 2px"
                           class="mr-1"
                           v-if="isDifferentFromDefault(item)"
-                          size="18"
+                          size="16"
                           >mdi-hazard-lights</v-icon
                         >
                         <v-icon size="17">mdi-hanger</v-icon>

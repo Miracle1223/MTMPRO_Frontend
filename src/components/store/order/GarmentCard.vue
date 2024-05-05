@@ -1645,7 +1645,7 @@
                 border-radius: 4px;
                 color: #468c98 !important;
               "
-              size="20"
+              size="19"
               >mdi-account-box-multiple-outline</v-icon
             >
           </v-btn>
