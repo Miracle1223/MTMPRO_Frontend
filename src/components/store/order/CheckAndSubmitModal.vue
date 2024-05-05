@@ -20,7 +20,7 @@
       <div class="px-6">
         <!-- Errors -->
         <v-card-text
-          class="my-0 mb-2 notice-error notice--text"
+          class="my-0 mb-6 notice-error notice--text"
           v-if="hasError"
         >
           <!-- Settings Errors -->

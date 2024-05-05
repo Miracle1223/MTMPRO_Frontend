@@ -11,7 +11,7 @@
         class="col-12 col-sm-12 col-md-12 mt-3 bg-custom-profile"
       >
         <div>
-          <v-icon left size="18">mdi-hazard-lights</v-icon>
+          <v-icon left size="16">mdi-hazard-lights</v-icon>
           Highlighted measurements on this garment are different than the
           customer's default set of measurements
         </div>
@@ -118,10 +118,10 @@
               <!--Field Name-->
               <v-list-item-content class="d-flex field-name align-self-start">
                 <v-icon
-                  style="flex: unset"
+                  style="flex: unset; margin-top: 2px"
                   class="mr-1"
                   v-if="isDifferentFromDefault(item)"
-                  size="18"
+                  size="16"
                   >mdi-hazard-lights</v-icon
                 >
                 {{ item.name }}
@@ -467,10 +467,10 @@
             >
               <v-list-item-content class="field-name align-self-start">
                 <v-icon
-                  style="flex: unset"
+                  style="flex: unset; margin-top: 2px"
                   class="mr-1"
                   v-if="isDifferentFromDefault(item)"
-                  size="18"
+                  size="16"
                   >mdi-hazard-lights</v-icon
                 >
                 {{ item.name }}
@@ -519,10 +519,10 @@
             <v-list-item v-else-if="item.inputType == 'TRY_ON_SIZE'">
               <v-list-item-content class="field-name align-self-start d-inline">
                 <v-icon
-                  style="flex: unset"
+                  style="flex: unset; margin-top: 2px"
                   class="mr-1"
                   v-if="isDifferentFromDefault(item)"
-                  size="18"
+                  size="16"
                   >mdi-hazard-lights</v-icon
                 >
                 <v-icon size="17">mdi-hanger</v-icon>

@@ -218,8 +218,7 @@
                                   v-bind="attrs"
                                   >mdi-information-outline</v-icon
                                 > </template
-                              >For internal reference only. This number not
-                              submitted to any manufacturers.</v-tooltip
+                              >Default location for this customer.</v-tooltip
                             >
                           </div>
                         </v-list-item-title></v-list-item-content
