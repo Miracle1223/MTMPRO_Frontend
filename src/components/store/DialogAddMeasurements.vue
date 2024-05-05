@@ -63,7 +63,7 @@
                     <transition-group name="field" tag="div">
                       <v-list-item
                         v-for="selectedItem in selectedItems"
-                        :key="selectedItem.id"
+                        :key="selectedItem.tid"
                         class="pl-4 pr-4"
                       >
                         <v-list-item-content
@@ -329,6 +329,7 @@ export default {
                 form: item.form,
                 showName: item.manufacturer.showName,
                 manufacturer: item.manufacturer,
+                garmentType: item.garmentType,
                 name: item.name,
                 sortOrder: data.sortOrder,
               });
@@ -414,6 +415,7 @@ export default {
         form: item.form,
         showName: item.manufacturer.showName,
         manufacturer: item.manufacturer,
+        garmentType: item.garmentType,
         name: item.name,
         sortOrder: this.selectedItems.length + 1,
       };

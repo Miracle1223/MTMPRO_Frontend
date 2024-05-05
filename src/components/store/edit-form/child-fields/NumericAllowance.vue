@@ -28,7 +28,7 @@
               virtualkeyboardpolicy="manual"
               :readonly="isIos"
             />
-            <v-tooltip bottom max-width="250">
+            <!-- <v-tooltip bottom max-width="250">
               <template v-slot:activator="{ on }">
                 <v-btn
                   text
@@ -41,7 +41,7 @@
                     min-width: 38px;
                     padding: 0 8px;
                   "
-                  @click="checkLinked"
+                  @click="handleApply"
                   v-if="isLinkedField && !bTemplate"
                   :disabled="!numeric1"
                   :color="applied ? 'success' : ''"
@@ -52,11 +52,11 @@
                   <v-icon v-else size="26">mdi-link-box-variant</v-icon>
                 </v-btn></template
               >Apply Connection
-            </v-tooltip>
+            </v-tooltip> -->
             <!-- @click="checkLinked" v-if="isLinkedField" :color="applied ? 'success' : ''" :disabled="!numeric"-->
           </v-col>
           <v-col class="d-flex justify-center align-center">
-            <span style="font-size: 36px; opacity: 0.54">+</span>
+            <span style="font-size: 34px; opacity: 0.54">+</span>
           </v-col>
           <v-col cols="3">
             <v-text-field
@@ -112,7 +112,19 @@
         @key-pressed="handleKeyPad"
       />
     </div>
-    <v-spacer></v-spacer>
+    <v-fade-transition>
+      <div
+        v-if="isLinkedField && !bTemplate && numeric1"
+        class="connected-measurement-wrapper"
+        :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
+      >
+        <connected-measurements-child-field-info
+          :fields="fields"
+          :linkedItem="linkedItem"
+          @overwrite="handleShowOverwriteModal"
+        />
+      </div>
+    </v-fade-transition>
     <!-- <div class="w-100 text-right pt-5">
       <v-btn
         depressed
@@ -128,21 +140,24 @@
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
       @overwrite="applyToLinked"
+      :curVal="numeric1"
       :items="fields"
     ></overwrite-modal>
   </div>
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { fractions, getValues } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
+import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
 export default {
   name: "EditDesignSelectNumericAllowance",
   components: {
+    ConnectedMeasurementsChildFieldInfo,
     OverwriteModal,
     Keypad,
   },
@@ -195,10 +210,12 @@ export default {
       applying: false,
       fields: [],
       curInput: null,
+      linkedItem: null,
     };
   },
   mounted() {
     this.setDefault();
+    this.checkLinkedFields();
   },
   beforeDestroy() {
     // if (
@@ -219,7 +236,7 @@ export default {
     ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
     isLinkedField() {
       return this.linked.some((data) => {
-        return data.fields.some((f) => f.field.id == this.item.id);
+        return data.fields.some((f) => f.field.id === this.item.id);
       });
     },
     isReadonly() {
@@ -267,31 +284,46 @@ export default {
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
     },
-    async checkLinked() {
+    async handleApply() {
       const vm = this;
-      if (vm.applying) {
-        return;
+      try {
+        await vm.checkLinkedFields();
+        if (vm.fields.length) {
+          vm.handleShowOverwriteModal();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.message}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
+    },
+    async checkLinkedFields() {
+      const vm = this;
 
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {
           return;
         }
+        vm.linkedItem = linked;
         const payload = {
           linkedId: linked.id,
           linkedFieldId: linkedField.id,
           garmentId: vm.garmentId,
           storeId: vm.storeId,
-          value: vm.curValue,
+          value: vm.numeric,
           gtfsId: vm.item.gtfsId,
           customerId: vm.ongoingCustomer.id,
         };
-        const resp = await vm.$http.post("/linked-measurement/check", {
+        const resp = await vm.$http.post("/linked-measurement/check-fields", {
           payload,
         });
         resp.data.forEach((item) => {
@@ -309,15 +341,14 @@ export default {
             item.showName = manu.name;
           }
           item.garmentType = item.field.parentGarmentType.name;
+          item.selected = false;
           item.fieldName = item.field.name;
+          item.profileName =
+            item.mastermeasurement.length &&
+            item.mastermeasurement[0].customerProfile &&
+            item.mastermeasurement[0].customerProfile.name;
         });
         vm.fields = resp.data;
-
-        if (vm.fields.length) {
-          vm.$refs.overwriteModal.open();
-        } else {
-          vm.applyToLinked();
-        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -325,6 +356,50 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleShowOverwriteModal() {
+      const isEmpty = (v) => {
+        return !v || v === "#";
+      };
+
+      this.fields.forEach((el) => {
+        if (isEmpty(el.value)) {
+          el.selected = true;
+        } else {
+          el.seelcted = false;
+        }
+        el.selected = !el.value;
+      });
+      this.fields.sort((a, b) => {
+        if (isEmpty(a.value) !== isEmpty(b.value)) {
+          if (isEmpty(a.value)) {
+            return -1;
+          }
+          return 1;
+        }
+        if (a.showName > b.showName) {
+          return 1;
+        } else if (a.showName < b.showName) {
+          return -1;
+        }
+        if (a.garmentType > b.garmentType) {
+          return 1;
+        } else if (a.garmentType < b.garmentType) {
+          return -1;
+        }
+        if (!a.profileName && b.profileName) {
+          return -1;
+        } else if (a.profileName && !b.profileName) {
+          return 1;
+        }
+        if (a.profileName > b.profileName) {
+          return 1;
+        } else if (a.profileName < b.profileName) {
+          return -1;
+        }
+        return 0;
+      });
+      this.$refs.overwriteModal.open(this.linkedItem);
     },
     async applyToLinked() {
       const vm = this;
@@ -336,7 +411,7 @@ export default {
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {

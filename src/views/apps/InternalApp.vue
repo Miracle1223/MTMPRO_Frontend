@@ -713,7 +713,6 @@ LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(Hotjar, {
 //   id: "1954207" // Hotjar Site ID
 // });
-import { openSupportSite } from "@/utils/supportSite";
 export default Vue.extend({
   name: "App",
   mixins: [ServiceWorkerMixin, checkApp],
@@ -893,6 +892,7 @@ export default Vue.extend({
         this.createSocket();
       }
     }
+    this.$root.$on("update-default-camera", this.updateDefaultCamera);
     this.getLatestAppVersion();
     if (
       this.portalId &&
@@ -936,6 +936,7 @@ export default Vue.extend({
       "updateOrder",
       "getLatestAppVersion",
       "setPinNavDrawer",
+      "setDefaultCamera",
     ]),
 
     newCustomer(e) {
@@ -983,6 +984,23 @@ export default Vue.extend({
           `/stores/auto-link/${vm.$auth.user.sub}`
         );
         vm.setPinNavDrawer(resp.data.pinNavDrawer);
+        vm.setDefaultCamera(resp.data.defaultCamera);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateDefaultCamera(defaultCamera) {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/default-camera/${vm.$auth.user.sub}`, {
+          defaultCamera,
+          isMobile: vm.isMobile,
+        });
+        vm.setDefaultCamera(defaultCamera);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1051,7 +1069,7 @@ export default Vue.extend({
       // vm.snackbarVisible = true;
       const payload: any = {
         message: obj.message,
-        timeout: 2600,
+        timeout: 3000,
         color: "rgba(0, 0, 0, 0.75)",
       };
       if (obj.timeout) {
@@ -1310,7 +1328,7 @@ export default Vue.extend({
       } else if (this.daysLeft > this.minDays) {
         return "yellow darken-2";
       } else {
-        return "error lighten-1";
+        return "error";
       }
     },
   },

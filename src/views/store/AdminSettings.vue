@@ -8,15 +8,15 @@
         :class="$vuetify.breakpoint.mdAndUp ? '' : 'px-0'"
       >
         <template v-if="$vuetify.breakpoint.smAndUp">
-          <v-card outlined class="mb-10 pb-6" style="height: fit-content">
+          <v-card flat class="mb-10 pb-6" style="height: fit-content">
             <v-list dense class="padded py-0 menu-type">
               <v-list-item-group v-model="selectedItem">
-                <div v-for="menuItem in menuItems" :key="menuItem.name">
+                <div v-for="(menuItem, i) in menuItems" :key="menuItem.name">
                   <template v-if="menuItem.separator">
-                    <v-card-text
-                      class="pb-2 pt-6 px-4 font-weight-bold black--text"
-                      >{{ menuItem.name }}</v-card-text
-                    >
+                    <v-divider v-if="i !== 0" class="mt-4"></v-divider>
+                    <v-card-subtitle class="pb-2 pt-5 px-4 caps">{{
+                      menuItem.name
+                    }}</v-card-subtitle>
                   </template>
                   <template v-else>
                     <v-list-item
@@ -65,6 +65,10 @@
           </div>
           <div v-if="selectedItem === 'connectedMeasurements'" class="mb-10">
             <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
+          </div>
+          <!-- Fit Profiles -->
+          <div v-if="selectedItem === 'fitProfiles'" class="mb-10">
+            <ManageFitProfiles ref="fitProfiles"></ManageFitProfiles>
           </div>
           <!-- Measurement Boundaries -->
           <div v-if="selectedItem === 'boundaries'" class="mb-10">
@@ -124,8 +128,8 @@
           <div v-if="selectedItem === 'reviewProcess'" class="mb-10">
             <ManageReview ref="review"></ManageReview>
           </div>
-          <div v-if="selectedItem === 'tags'" class="mb-10">
-            <Tags ref="tags"></Tags>
+          <div v-if="selectedItem === 'groups'" class="mb-10">
+            <Tags ref="groups"></Tags>
           </div>
           <div v-if="selectedItem == null" class="mb-10">
             <admin-settings-dash
@@ -137,18 +141,26 @@
         </div>
       </v-card-text>
     </v-card>
-    <v-dialog v-model="dialog" max-width="350">
+    <v-dialog v-model="dialog" max-width="400">
       <v-card class="pa-1">
-        <v-card-title>
-          {{ manufacturerName }} has been added to your account!
+        <div class="px-4 pt-6 text-center">
+          <img src="/sewing-machine.png" style="height: 165px; width: auto" />
+        </div>
+        <v-card-title class="pb-0 pt-5 justify-center">
+          {{ manufacturerName }}<br />
         </v-card-title>
-        <v-card-text class="pt-0">
-          Please review your settings to view additional options and ensure
-          accuracy
+        <v-card-text class="text-center pt-0 mt-n1"
+          >has been added to your account!</v-card-text
+        >
+        <v-card-text class="pt-0 pb-6 text-center" st>
+          Review the settings carefully to see<br />
+          additional options and ensure accuracy
         </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn @click="dialog = false"> Got it </v-btn>
+        <v-card-actions class="justify-center pb-6">
+          <!-- <v-spacer></v-spacer> -->
+          <v-btn @click="dialog = false"
+            ><v-icon class="mr-2">mdi-cogs</v-icon>Go to Settings</v-btn
+          >
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -173,6 +185,7 @@ import ManageSupplierSetting from "@/components/store/admin-settings/fabric-supp
 import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import ManageMeasurementBoundaries from "@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries";
+import ManageFitProfiles from "@/components/store/admin-settings/fit-profiles/ManageFitProfiles";
 
 export default {
   name: "AdminSettings",
@@ -193,6 +206,7 @@ export default {
     ManageReview,
     ManageMeasurementBoundaries,
     AdminSettingsDash,
+    ManageFitProfiles,
     // ManageNotifications,
   },
   data() {
@@ -215,13 +229,13 @@ export default {
         {
           title: "Connected Measurements",
           path: "connectedMeasurements",
-          icon: "mdi-link-variant",
+          icon: "mdi-multicast",
         },
-        // {
-        //   title: "Fit Profiles",
-        //   path: "fitProfiles",
-        //   icon: "mdi-account-box-multiple-outline",
-        // },
+        {
+          title: "Fit Profiles",
+          path: "fitProfiles",
+          icon: "mdi-account-box-multiple-outline",
+        },
         {
           title: "Boundaries",
           path: "boundaries",
@@ -271,6 +285,11 @@ export default {
           icon: "mdi-timeline-check-outline",
         },
         {
+          title: "Groups",
+          path: "groups",
+          icon: "mdi-account-group-outline",
+        },
+        {
           title: "Review Process",
           path: "reviewProcess",
           icon: "mdi-clipboard-check-outline",
@@ -279,11 +298,6 @@ export default {
           title: "Alterations",
           path: "alterations",
           icon: "mdi-scissors-cutting",
-        },
-        {
-          title: "Tags",
-          path: "tags",
-          icon: "mdi-tag-outline",
         },
       ],
     };
@@ -323,7 +337,6 @@ export default {
       }
     },
     selectedItem(v) {
-      console.log("=========>", this.selectedItem);
       this.curManu = null;
       this.curSupplier = null;
       this.setCurTab(this.selectedItem);

@@ -390,17 +390,12 @@ export default {
 </script>
 
 <style>
-.light-shadow {
-  /* box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 5px !important; */
-  /* box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px !important; */
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 2px 0px !important;
-  /* box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px; */
-}
-
 .counter {
   font-size: 3rem;
   height: fit-content;
   padding: 12px 0 16px 0;
+  color: rgba(0, 0, 0, 0.2);
+  font-weight: 300;
 }
 .underline {
   border-bottom: 1px dotted;

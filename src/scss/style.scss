@@ -1,7 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700&family=Montserrat:wght@100;200;300;400;500;600;700&display=swap&family=Inter:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700&family=Noto+Sans:ital,wght@0,100;0,300;0,400;0,700;1,300;1,400;1,700');
-
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
 
 //SHORTCUTS
+.w-100 {
+  width: 100%;
+}
+
+.h-100 {
+  height: 100%;
+}
+
+.mh-100 {
+  max-height: 100%;
+}
+
+.oh-hidden {
+  overflow: hidden;
+}
+
+.oh-auto {
+  overflow: auto;
+}
+
 .absolute {
   position: absolute !important;
 }
@@ -16,6 +35,10 @@
 
 .cursor-default {
   cursor: default !important;
+}
+
+.fit-content {
+  max-width: fit-content;
 }
 
 //LAYOUT
@@ -111,6 +134,10 @@ html {
 
 // FONTS
 
+.v-application .font-weight-bold {
+  font-weight: 500 !important;
+}
+
 .v-application {
   // This is where we'll add all the md-typography classes
   font-size: 20px;
@@ -147,7 +174,7 @@ a.back-link {
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.375rem;
-  letter-spacing: 0.0071428571em;
+  // letter-spacing: 0.0071428571em;
   text-decoration: none !important;
   border-bottom: none !important;
 
@@ -168,8 +195,9 @@ a.back-link {
 
 // titles
 .v-card__text {
-  color: rgba(0, 0, 0, 0.6) !important;
+  color: rgba(0, 0, 0, 0.68) !important;
   line-height: 1.5rem !important;
+  letter-spacing: normal !important;
 }
 
 .v-card__subtitle {
@@ -178,9 +206,9 @@ a.back-link {
   &.caps {
     text-transform: uppercase !important;
     font-size: .76rem !important;
-    font-weight: 600;
-    letter-spacing: .12rem !important;
-    word-spacing: 0.14rem;
+    font-weight: 600 !important;
+    letter-spacing: .1rem !important;
+    // word-spacing: 0.12rem;
     color: rgba(0, 0, 0, 0.48) !important;
     // font-family: 'Montserrat';
   }
@@ -204,9 +232,12 @@ a.back-link {
 
 //card element padding
 .v-card__subtitle,
-.v-card__text,
-.v-card__title {
+.v-card__text {
   padding: 16px 24px;
+}
+
+.v-card__title {
+  padding: 16px 24px 8px 24px;
 }
 
 
@@ -214,9 +245,10 @@ a.back-link {
   //overwrite y-padding on dark card titles
   color: rgba(0, 0, 0, 0.9);
   word-break: break-word;
-  font-size: 1.14rem !important;
+  font-size: 1.2rem !important;
+  // font-size: 1.14rem !important;
   letter-spacing: 0;
-  font-family: 'Montserrat', 'Lato', Helvetica, sans-serif !important;
+  font-family: $header-font-family !important;
   font-weight: 400;
 
   &.large {
@@ -226,9 +258,9 @@ a.back-link {
   &.headline {
     font-size: 1.7rem !important;
     font-weight: 300;
-    font-family: "Montserrat" !important;
     line-height: 2.4rem;
-    letter-spacing: -.02rem !important;
+    // letter-spacing: -.02rem !important;
+    font-family: $header-font-family !important;
     // letter-spacing: 0.1rem !important;
     // text-transform: uppercase;
   }
@@ -244,8 +276,9 @@ a.back-link {
 // }
 .v-toolbar__title {
   //TOOLBAR
-  font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
-  font-size: 1.3rem;
+  font-family: $header-font-family;
+  // font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 300;
   color: rgba(0, 0, 0, 0.72);
 }
@@ -255,13 +288,15 @@ a.back-link {
 .v-list .v-list-item .v-list-item__subtitle,
 .v-list .v-list-item .v-list-item__title,
 .v-list-item .v-list-item__subtitle,
-.v-list-item .v-list-item__title .v-list--dense .v-list-item .v-list-item__subtitle,
+.v-list-item .v-list-item__title,
+.v-list--dense .v-list-item .v-list-item__subtitle,
 .v-list--dense .v-list-item .v-list-item__title,
 .v-list-item--dense .v-list-item__subtitle,
 .v-list-item--dense .v-list-item__title {
-  font-size: 0.875rem !important;
-  // font-weight: 400 !important;
-  letter-spacing: 0.0071428571em;
+  font-size: $card-text-font-size !important;
+  font-weight: 400 !important;
+  // letter-spacing: 0.0071428571em;
+  // letter-spacing: -0.02rem;
 }
 
 .v-list-item--disabled {
@@ -275,7 +310,11 @@ a.back-link {
 
     // for menu item types, lighten color to match v-card-text
     &.menu-type .v-list-item__title {
-      color: rgba(0, 0, 0, 0.6);
+      color: rgba(0, 0, 0, 0.68);
+    }
+
+    .v-list-item {
+      color: rgba(0, 0, 0, .68);
     }
 
     .v-list-item.v-list-item--active {
@@ -303,13 +342,11 @@ a.back-link {
     margin-right: 14px !important;
     min-width: auto;
 
-    i.v-icon {
-      //default margin-right
-      color: rgba(0, 0, 0, 0.28); //default icon color on list
-    }
+    // i.v-icon {
+    //default margin-right
+    // color: rgba(0, 0, 0, 0.28); //default icon color on list
+    // }
   }
-
-
 }
 
 // dark theme colors
@@ -393,7 +430,7 @@ a.back-link {
     padding-right: 0;
     height: 38px;
     min-height: 38px;
-    color: rgba(0, 0, 0, 0.6) !important; //same as v-card-text
+    color: rgba(0, 0, 0, 0.68) !important; //same as v-card-text
   }
 }
 
@@ -402,6 +439,10 @@ a.v-list-item {
   border-bottom: none !important;
 }
 
+// overwrites unusual default 2px bottom padding
+.v-list-item__content>*:not(:last-child) {
+  margin-bottom: auto !important;
+}
 
 // .v-list-item.v-list-item--disabled.item-opacity {
 //   opacity: .5;
@@ -409,6 +450,11 @@ a.v-list-item {
 // opacity lightens header sections in edit forms 
 
 // ELEMENTS
+
+.v-card.light-shadow {
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 2px 0px !important;
+
+}
 
 //top swatch for fabric avatar display
 .top-swatch {
@@ -783,7 +829,7 @@ nav.v-navigation-drawer {
 .v-tabs {
 
   .v-tab {
-    letter-spacing: 0.0071428571em;
+    letter-spacing: normal;
     font-size: 0.875rem;
     text-transform: none;
     font-weight: 400;
@@ -953,7 +999,7 @@ nav.v-navigation-drawer {
 
 
       .v-tabs-slider {
-        background-color: var(--v-primary-darken1) !important;
+        background-color: var(--v-primary-base) !important;
         // border-radius: 3px;
       }
     }
@@ -1008,7 +1054,7 @@ nav.v-navigation-drawer {
   text-shadow: none !important;
   font-weight: 600;
   font-size: 0.875rem;
-  letter-spacing: 0.0071428571em;
+  // letter-spacing: 0.0071428571em;
 }
 
 .theme--light.v-stepper .v-stepper__step--active .v-stepper__label {
@@ -1488,9 +1534,10 @@ tr {
 // }
 // v-select checkbox margin
 .v-application--is-ltr .v-list-item__action:first-child {
-  margin-right: 8px;
-  margin-left: -4px;
+  margin-right: 8px !important;
+  margin-left: -6px;
 }
+
 
 // inset v-switch
 .v-input--switch.v-input--dense.v-input--switch--inset .v-input--switch__track {
@@ -1513,6 +1560,12 @@ tr {
 // hover radio checkmark ripple color
 .v-input--selection-controls__ripple {
   opacity: .5;
+}
+
+.v-text-field.v-select {
+  * {
+    cursor: pointer !important;
+  }
 }
 
 // in-line format for dropdown, orderDetail class inline
@@ -1647,6 +1700,18 @@ tr {
     margin-top: 10px !important;
   }
 
+  // icon on dense field {
+  .v-text-field--full-width.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-outer,
+  .v-text-field--full-width.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-inner,
+  .v-text-field--full-width.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__append-inner,
+  .v-text-field--full-width.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__append-outer,
+  .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-outer,
+  .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-inner,
+  .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__append-inner,
+  .v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__append-outer {
+    margin-top: 7px !important; //default 8px
+  }
+
   .v-label {
     top: 11px;
   }
@@ -1666,7 +1731,7 @@ tr {
 }
 
 .explainer {
-  font-size: 0.82rem !important;
+  font-size: 0.8rem !important;
   line-height: 1.2rem !important;
 }
 
@@ -1774,7 +1839,7 @@ tr {
   }
 
   .v-label {
-    color: rgba(0, 0, 0, 0.6) !important;
+    color: rgba(0, 0, 0, 0.68) !important;
     font-size: 0.875rem;
 
     // &.v-label--active {
@@ -1848,7 +1913,7 @@ tr {
 // PRIMARY
 //primary button hover lighten
 .v-btn.primary:not(.v-btn--outlined):not(.v-btn--disabled) {
-  box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px !important;
+  box-shadow: rgba(50, 50, 93, 0.16) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px !important;
 
   &:hover::before {
     opacity: 0.1;
@@ -1860,7 +1925,7 @@ tr {
 // colors
 .theme--light.v-btn.v-btn--has-bg:not(.primary):not(.v-btn--disabled),
 .theme--light.v-btn.v-btn--icon.v-btn--round.standard-grey:not(.primary):not(.v-btn--outlined):not(.v-btn--disabled) {
-  background: rgba(0, 0, 0, .018) !important;
+  background: rgba(0, 0, 0, .018);
 
   // depressed
   color: var(--v-primary-base);
@@ -1874,18 +1939,18 @@ tr {
   &.v-btn--is-elevated {
     background: white !important;
     border: none;
-    color: var(--v-primary-base) !important;
-    box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
+    color: var(--v-primary-base);
+    box-shadow: rgba(50, 50, 93, 0.16) 0px 2px 5px -1px,
       rgba(0, 0, 0, .5) 0px 1px 3px -2px !important;
 
     i {
-      color: var(--v-primary-base) !important;
+      color: var(--v-primary-base);
     }
   }
 }
 
 // TEXT
-.v-btn.v-btn--text {
+.v-btn.v-btn--text:not(.theme--dark) {
   color: var(--v-primary-base);
 
   i {

@@ -148,6 +148,7 @@ export default {
 
     takePhoto() {
       const stream = this.$refs.camera.srcObject;
+      this.$root.$emit("update-default-camera", this.deviceId);
       if (!this.isPhotoTaken) {
         this.isShotPhoto = true;
 

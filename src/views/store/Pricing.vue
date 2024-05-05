@@ -156,11 +156,17 @@
                 "
                 class="pa-2 pb-8"
               >
-                <v-card-title class="pb-2">Sponsored</v-card-title>
+                <v-card-title class="pb-2">Starter</v-card-title>
                 <v-card-text class="explainer pb-6" style="height: 40px"
-                  >For retailers of MTMPRO manufacturing partners.</v-card-text
+                  >For startups and solopreneurs</v-card-text
                 >
-                <v-card-title class="headline py-0">Free</v-card-title>
+                <div class="px-6 d-flex flex-row align-end">
+                  <div>$</div>
+                  <v-card-title class="headline price d-flex pa-0">{{
+                    starterTierPrice
+                  }}</v-card-title>
+                  <div>/mo</div>
+                </div>
                 <div class="px-6">
                   <!-- <v-btn
                     class="mt-6"

@@ -12,9 +12,9 @@
         >
         Active
       </div>
-      <div v-else class="grey--text text--darken-2">
-        <v-icon color="grey lighten-1" size="7" class="mr-1">mdi-circle</v-icon>
-        Disabled
+      <div v-else class="grey--text">
+        <v-icon color="grey lighten-2" size="7" class="mr-1">mdi-circle</v-icon>
+        Inactive
       </div>
     </div>
   </v-chip>

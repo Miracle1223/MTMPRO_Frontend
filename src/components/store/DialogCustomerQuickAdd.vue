@@ -1,67 +1,151 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="500">
-    <v-card>
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="700">
+    <v-card class="pa-1">
       <v-card-title class="pb-3">Add Multiple Customers</v-card-title>
       <v-card-text>
         <v-form ref="clientForm" autocomplete="off">
-          <v-row
+          <div
             v-for="(client, index) in clientsList"
             :key="index"
-            class="mr-7"
+            class="d-flex"
           >
-            <v-col class="col-12 py-0">
-              <v-row style="margin-bottom: -18px">
-                <v-col cols="6">
-                  <v-text-field
-                    class="mt-0 pt-0"
-                    label="First Name"
-                    v-model="client.firstName"
-                    :rules="currentRule"
-                    @keydown.enter.prevent
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="6">
-                  <v-text-field
-                    class="mt-0 pt-0"
-                    label="Last Name"
-                    v-model="client.lastName"
-                    :rules="currentRule"
-                    @keydown.enter.prevent
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-            </v-col>
-            <div
-              style="position: absolute; right: 24px; margin-top: 4px"
-              v-if="index > 0"
-            >
+            <v-row style="margin-bottom: -18px">
+              <v-col cols="3">
+                <v-text-field
+                  class="mt-0 pt-0 mb-2"
+                  label="First Name"
+                  v-model="client.firstName"
+                  :rules="currentRule"
+                  @keydown.enter.prevent
+                ></v-text-field>
+              </v-col>
+              <v-col cols="3">
+                <v-text-field
+                  class="mt-0 pt-0"
+                  label="Last Name"
+                  v-model="client.lastName"
+                  :rules="currentRule"
+                  @keydown.enter.prevent
+                ></v-text-field>
+              </v-col>
+              <v-col cols="3">
+                <v-text-field
+                  class="mt-0 pt-0"
+                  label="Email"
+                  v-model="client.email"
+                  @keydown.enter.prevent
+                ></v-text-field>
+              </v-col>
+              <v-col cols="3">
+                <v-text-field
+                  class="mt-0 pt-0"
+                  label="Primary Phone"
+                  v-model="client.phonePrimary"
+                  @keydown.enter.prevent
+                ></v-text-field>
+              </v-col>
+            </v-row>
+
+            <div v-if="index > 0" class="trash-icon ml-1">
               <v-btn icon small @click="removeClient">
                 <v-icon color="error" size="16">mdi-trash-can-outline</v-icon>
               </v-btn>
             </div>
-          </v-row>
+            <div v-else style="width: 32px"></div>
+          </div>
         </v-form>
-        <v-btn
-          small
-          depressed
-          @click="addAnotherClient"
-          class="primary--text mt-5"
-        >
-          <v-icon size="17" left color="primary">mdi-plus</v-icon>
-          Add More
+        <v-btn depressed @click="addAnotherClient">
+          <v-icon size="16" left>mdi-plus</v-icon>
+          Add Another Customer
         </v-btn>
 
         <div class="my-5 d-flex">
+          <!-- Group Tagging -->
+          <!-- <div class="mx-auto mb-6" style="min-height: 28px">
+            <div v-if="tagsActive" class="d-flex justify-center">
+              <tags-input
+                class="pt-0"
+                :class="
+                  !selectedTags.length
+                    ? 'tag-input-active-type'
+                    : 'tag-input-active-add'
+                "
+                element-id="tags"
+                v-model="selectedTags"
+                :existing-tags="tags"
+                :typeahead="true"
+                id-field="id"
+                text-field="tag_name"
+                @tag-added="onTagAdded"
+                @tag-removed="onTagRemoved"
+                typeahead-hide-discard
+                :delete-on-backspace="false"
+                @keyup="lowercase"
+                ref="tagsInput"
+                :placeholder="
+                  !selectedTags.length
+                    ? 'search or create a group'
+                    : 'add to group'
+                "
+              >
+              </tags-input>
+              <v-icon @click="clearTags" size="16" style="margin-top: 4px"
+                >mdi-close</v-icon
+              >
+            </div>
+            <div v-else class="d-flex justify-center">
+              <tags-input
+                v-if="selectedTags.length"
+                class="pt-0 tag-input-inactive"
+                element-id="tags"
+                v-model="selectedTags"
+                :existing-tags="tags"
+                :typeahead="true"
+                id-field="id"
+                text-field="tag_name"
+                @tag-added="onTagAdded"
+                @tag-removed="onTagRemoved"
+                typeahead-hide-discard
+                :delete-on-backspace="false"
+                @keyup="lowercase"
+                ref="tagsInput"
+              >
+              </tags-input>
+
+              <v-btn
+                v-if="!selectedTags.length"
+                @click="tagsActive = true"
+                plain
+                x-small
+              >
+                <v-icon color="grey" size="19" left class="mr-2"
+                  >mdi-account-group</v-icon
+                >
+                add to group
+              </v-btn>
+              <v-btn
+                v-else
+                @click="tagsActive = true"
+                icon
+                plain
+                x-small
+                class="mt-1"
+              >
+                <v-icon color="grey" size="16">mdi-plus</v-icon>
+              </v-btn>
+            </div>
+          </div> -->
+
           <v-icon
             style="margin-bottom: -2px"
             color="grey"
-            size="22"
+            size="19"
+            class="ml-2 mr-1"
             v-if="!selectedTags.length"
           >
-            mdi-tag-multiple
+            mdi-account-multiple-plus
           </v-icon>
           <tags-input
-            class="pt-"
             element-id="tags"
             v-model="selectedTags"
             :existing-tags="tags"
@@ -71,11 +155,12 @@
             @tag-added="onTagAdded"
             @tag-removed="onTagRemoved"
             typeahead-hide-discard
-            placeholder="add tag to all customers"
+            placeholder="Add or create group for all customers"
             :delete-on-backspace="false"
             @keyup="lowercase"
             :typeahead-max-results="4"
             ref="tagsInput"
+            style="min-width: 240px"
           ></tags-input>
         </div>
       </v-card-text>
@@ -165,7 +250,7 @@ export default {
             city: null,
             state: null,
             zip: null,
-            phonePrimary: null,
+            phonePrimary: element.phonePrimary,
             phonePrimaryType: null,
             phoneSecondary: null,
             phoneSecondaryType: null,
@@ -174,7 +259,7 @@ export default {
             dob: null,
             streetl1: null,
             streetl2: null,
-            email: null,
+            email: element.email,
             notes: null,
             storeId: this.storeId,
           };
@@ -246,7 +331,7 @@ export default {
           );
           if (resp.data == "failed") {
             const obj = {
-              message: "Cannot add tag",
+              message: "Cannot add group",
               color: "error",
             };
             vm.$root.openSnackbar(obj);
@@ -256,7 +341,7 @@ export default {
           await this.fetchStoreTags();
         }
         const obj = {
-          message: "Tag added",
+          message: "Group added",
           color: "success",
         };
         vm.$root.openSnackbar(obj);

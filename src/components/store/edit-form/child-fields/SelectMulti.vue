@@ -119,6 +119,22 @@
         Clear</v-btn
       >
     </div> -->
+    <v-card
+      v-ripple="{ center: true, class: 'black--text' }"
+      class="align-center justify-center"
+      :class="$vuetify.breakpoint.xsOnly ? 'd-none' : 'd-flex'"
+      style="
+        height: 54px;
+        width: 100%;
+        margin: 30px 3px 3px 3px;
+        overflow: hidden;
+        cursor: pointer;
+      "
+      max-width="200"
+      @click="$emit('next')"
+    >
+      Next<v-icon class="ml-2">mdi-arrow-right-bottom</v-icon></v-card
+    >
   </div>
 </template>
 

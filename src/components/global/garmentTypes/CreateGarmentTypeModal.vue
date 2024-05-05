@@ -64,24 +64,11 @@
         </v-form>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn
-            color="error"
-            @click="resetForm"
-            :class="{
-              'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown,
-            }"
-          >
-            Cancel
-          </v-btn>
+          <v-btn color="error" @click="resetForm"> Cancel </v-btn>
           <v-btn
             color="success"
             @click="createGarmentType"
             :disabled="creatingGarmentType"
-            :class="{
-              'w-20': $vuetify.breakpoint.mdAndUp,
-              'w-30': $vuetify.breakpoint.smAndDown,
-            }"
           >
             <template v-if="!creatingGarmentType">Submit</template>
             <v-progress-circular

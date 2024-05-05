@@ -40,56 +40,60 @@
           <div :class="$vuetify.breakpoint.xsOnly ? 'mx-2' : 'mx-5'">
             <v-divider vertical></v-divider>
           </div>
-          <div class="d-flex flex-column px-2" style="width: 356px">
-            <v-card-subtitle class="caps pa-0 pb-5">Adjust</v-card-subtitle>
+          <div class="d-flex flex-column px-2" style="width: 366px">
+            <v-card-subtitle class="caps pa-0 pb-5">Adjustment</v-card-subtitle>
             <div class="d-flex" :style="bTemplate ? 'opacity: .5' : ''">
-              <div class="d-flex flex-column" style="width: 100px">
+              <div
+                class="d-flex flex-column"
+                style="width: 110px"
+                :class="{ 'btn-outline ': selectedAdjustmentToggle == -1 }"
+              >
+                <!-- Increase -->
                 <v-btn
-                  large
-                  depressed
-                  :color="isIncrease == 1 ? 'grey darken-3' : ''"
                   block
-                  :dark="isIncrease == 1"
-                  :class="
-                    isIncrease == -1
-                      ? 'btn-outline mb-2'
-                      : isIncrease == 1
-                      ? 'mb-2'
-                      : 'mb-2'
-                  "
+                  large
+                  :dark="selectedAdjustmentToggle == 1"
+                  :color="selectedAdjustmentToggle == 1 ? 'grey darken-3' : ''"
                   :disabled="bTemplate"
                   @mousedown="handleIncrease"
+                  class="mb-1 justify-start pl-2"
                 >
-                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-plus</v-icon
-                  ><span v-if="$vuetify.breakpoint.mdAndUp"
-                    >Increase</span
-                  ></v-btn
-                >
+                  <v-icon size="22" class="mr-1">mdi-plus</v-icon>
+                  <span v-if="$vuetify.breakpoint.mdAndUp">Increase</span>
+                </v-btn>
+                <!-- Equals -->
                 <v-btn
-                  large
-                  depressed
                   block
-                  :dark="isIncrease == 0"
-                  :color="isIncrease == 0 ? 'grey darken-3' : ''"
-                  :class="
-                    isIncrease == -1
-                      ? 'btn-outline'
-                      : isIncrease == 0
-                      ? 'mb-2 white--text'
-                      : ''
-                  "
-                  class="mt-1"
+                  large
+                  :dark="selectedAdjustmentToggle == 2"
+                  :color="selectedAdjustmentToggle == 2 ? 'grey darken-3' : ''"
+                  :class="selectedAdjustmentToggle == 2 ? 'white--text' : ''"
+                  class="mb-1 justify-start pl-2"
+                  :disabled="bTemplate"
+                  @mousedown="handleNoChange"
+                >
+                  <v-icon size="22" class="mr-1">mdi-equal</v-icon>
+                  <span v-if="$vuetify.breakpoint.mdAndUp">No Change</span>
+                </v-btn>
+                <!-- Decrease -->
+                <v-btn
+                  block
+                  large
+                  :dark="selectedAdjustmentToggle == 0"
+                  :color="selectedAdjustmentToggle == 0 ? 'grey darken-3' : ''"
+                  :class="selectedAdjustmentToggle == 0 ? 'white--text' : ''"
                   :disabled="bTemplate"
                   @mousedown="handleDecrease"
+                  class="justify-start pl-2"
                 >
-                  <v-icon :left="$vuetify.breakpoint.mdAndUp">mdi-minus</v-icon
-                  ><span v-if="$vuetify.breakpoint.mdAndUp">Decrease</span>
+                  <v-icon size="22" class="mr-1">mdi-minus</v-icon>
+                  <span v-if="$vuetify.breakpoint.mdAndUp">Decrease</span>
                 </v-btn>
               </div>
               <div class="mt-4 ml-4">
                 <!-- isIos ? 'v-input--is-focused' : '', -->
                 <v-text-field
-                  :autofocus="isIncrease != -1"
+                  :autofocus="selectedAdjustmentToggle != -1"
                   ref="textField2"
                   :class="
                     $vuetify.breakpoint.xsOnly
@@ -108,9 +112,11 @@
                   inputmode="decimal"
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
-                  style="max-width: 84px"
+                  style="max-width: 84px; margin-left: 2px"
                   :readonly="bTemplate || isIos"
-                  :disabled="bTemplate || isIncrease == -1"
+                  :disabled="
+                    bTemplate || selectedAdjustmentToggle == -1 || isNoChange
+                  "
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
@@ -123,7 +129,7 @@
             <v-divider vertical></v-divider>
           </div>
           <div class="d-flex flex-column ml-1" style="height: 100%">
-            <v-card-subtitle class="caps pa-0">Final</v-card-subtitle>
+            <v-card-subtitle class="caps pa-0">Finished</v-card-subtitle>
             <!-- sum field -->
             <v-text-field
               :class="
@@ -145,10 +151,9 @@
         </div>
       </form>
     </div>
-
     <v-card
       flat
-      :disabled="isIncrease == -1 && !bTemplate"
+      :disabled="selectedAdjustmentToggle == -1 && !bTemplate"
       :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''"
     >
       <Keypad
@@ -167,7 +172,7 @@
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { fractions, getValues } from "@/utils/utils";
@@ -205,6 +210,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    bAutoNext: {
+      type: Boolean,
+      default: true,
+    },
     isMobile: {
       type: Boolean,
       default: false,
@@ -228,7 +237,8 @@ export default {
       applying: false,
       fields: [],
       curInput: null,
-      isIncrease: -1,
+      selectedAdjustmentToggle: -1,
+      isNoChange: false,
     };
   },
   mounted() {
@@ -248,6 +258,15 @@ export default {
     curValue() {
       this.update();
     },
+    selectedAdjustmentToggle(newValue, oldValue) {
+      // Set to null if changed from NoChange zero value
+      if (oldValue === 2 && (newValue === 1 || newValue === 0)) {
+        this.numeric2 = null;
+      }
+      if (newValue === -1) {
+        this.numeric2 = "";
+      }
+    },
   },
   computed: {
     ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
@@ -259,7 +278,7 @@ export default {
     sumValue() {
       const v1 = +this.numeric1;
       let v2 = +this.numeric2;
-      if (this.isIncrease == 0) {
+      if (this.selectedAdjustmentToggle == 0) {
         v2 = -v2;
       }
       return v1 + v2;
@@ -267,7 +286,7 @@ export default {
     curValue() {
       const v1 = this.numeric1 || "";
       let v2 = this.numeric2 || "";
-      if (this.isIncrease == 0) {
+      if (this.selectedAdjustmentToggle == 0) {
         v2 = -v2;
       }
       return `${v1}#${v2}`;
@@ -306,12 +325,14 @@ export default {
         let [n1, n2] = getValues(this.item.selected);
         this.numeric1 = n1 || "";
         if (n2 > 0) {
-          this.isIncrease = 1;
+          this.selectedAdjustmentToggle = 1;
         } else if (n2 < 0) {
-          this.isIncrease = 0;
+          this.selectedAdjustmentToggle = 0;
           n2 = -n2;
+        } else if (n2 === "0") {
+          this.selectedAdjustmentToggle = 2;
         } else {
-          this.isIncrease = -1;
+          this.selectedAdjustmentToggle = -1;
         }
         this.numeric2 = n2;
         this.initialVal = this.item.selected ? this.item.selected : "";
@@ -537,24 +558,51 @@ export default {
       return numeric;
     },
     handleIncrease() {
-      this.isIncrease = 1;
+      if (this.selectedAdjustmentToggle === 1) {
+        this.selectedAdjustmentToggle = -1;
+        return;
+      }
+      this.selectedAdjustmentToggle = 1;
+      this.isNoChange = false;
       this.$nextTick(() => {
         this.$refs.textField2.focus();
       });
     },
     handleDecrease() {
-      this.isIncrease = 0;
+      if (this.selectedAdjustmentToggle === 0) {
+        this.selectedAdjustmentToggle = -1;
+        return;
+      }
+      this.selectedAdjustmentToggle = 0;
+      this.isNoChange = false;
       this.$nextTick(() => {
         this.$refs.textField2.focus();
       });
     },
+    handleNoChange() {
+      if (this.selectedAdjustmentToggle === 2) {
+        this.selectedAdjustmentToggle = -1;
+        return;
+      }
+      this.selectedAdjustmentToggle = 2;
+      this.isNoChange = true;
+
+      this.$nextTick(() => {
+        this.numeric2 = "0";
+      });
+      if (this.bAutoNext) {
+        setTimeout(() => {
+          this.$emit("next");
+        }, 600);
+      } else return;
+    },
     resetField(e) {
-      this.isIncrease = -1;
+      this.selectedAdjustmentToggle = -1;
       this.numeric2 = null;
     },
     handleInput2() {
-      if (this.isIncrease == -1 && this.numeric2) {
-        this.isIncrease = 0;
+      if (this.selectedAdjustmentToggle == -1 && this.numeric2) {
+        this.selectedAdjustmentToggle = 0;
       }
     },
   },
@@ -566,6 +614,18 @@ export default {
 .btn-outline {
   outline-width: 2px;
   outline-style: solid;
-  outline-color: var(--v-primary-lighten-1);
+  outline-color: var(--v-primary-lighten-3);
+  outline-offset: 16px;
+  border-radius: 1px;
+  /* &:after {
+    content: "";
+    position: absolute;
+    background: grey;
+    height: 300px;
+    width: 200px;
+  } */
+}
+.theme--light.v-input--is-disabled::v-deep input {
+  color: rgba(0, 0, 0, 0.2) !important;
 }
 </style>

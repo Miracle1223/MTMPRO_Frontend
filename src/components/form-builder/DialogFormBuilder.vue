@@ -5,7 +5,8 @@
     fullscreen
     no-click-animation
     transition="dialog-bottom-transition"
-    ><v-sheet height="100vh">
+    content-class="overflow-scroll"
+    ><v-card tile>
       <v-container>
         <v-row>
           <v-col class="col-12 col-md-8" style="margin: 0 auto">
@@ -14,39 +15,21 @@
                 <v-card-title class="px-0 pt-0 pb-2 headline">
                   Customize Form
                 </v-card-title>
-                <v-card-title class="pa-0">
+                <v-card-text class="explainer pa-0" style="margin-bottom: -2px">
                   {{ manufacturer ? manufacturer.name : null }}
+                </v-card-text>
+                <v-card-title class="pa-0">
                   {{ garmentType }}
                 </v-card-title>
               </div>
-              <div class="d-flex ml-auto pt-1">
-                <!-- <div class="d-inline-block text--grey explainer mr-5">
-                  Changes Saved
-                  <v-icon
-                    class="ml-1"
-                    size="19"
-                    color="grey darken-1"
-                    style="margin-top: -2px"
-                  >
-                    mdi-cloud-check
-                  </v-icon>
-                </div> -->
-
+              <div class="d-flex ml-auto">
                 <v-btn
                   text
                   @click="downloadForm()"
                   class="mr-2 mb-7"
                   :block="$vuetify.breakpoint.xs"
-                  v-if="
-                    ($auth.isGlobalAdmin ||
-                      $auth.isStoreAdmin ||
-                      $auth.isStoreOwner) &&
-                    !isGarmentTypePage
-                  "
                 >
-                  <v-icon size="17" left v-if="$vuetify.breakpoint.smAndUp">
-                    mdi-table
-                  </v-icon>
+                  <v-icon size="17" left> mdi-table </v-icon>
                   Download Excel Worksheet
                 </v-btn>
 
@@ -64,23 +47,22 @@
           </v-col>
         </v-row>
       </v-container>
-      <div class="mt-8">
+      <div class="mt-4">
         <v-tabs fixed-tabs ref="tabs" v-model="tab">
           <v-tab href="#design" id="design">
-            Style Options
+            Style Form
             <!-- <v-icon size="30">mdi-palette-swatch</v-icon> -->
           </v-tab>
           <v-tab href="#measurements" id="measurements">
-            Measurements
+            Measurement Form
             <!-- <v-icon size="22">mdi-human-male-height</v-icon> -->
           </v-tab>
           <v-tabs-items :value="tab">
             <v-tab-item
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="design"
-              :transition="false"
             >
-              <v-container class="py-0">
+              <v-container>
                 <v-row v-if="isReady">
                   <field-list
                     ref="mfcDesign"
@@ -89,10 +71,11 @@
                     @updatedSortOrder="save"
                     @enable-preview="activePreviewMode"
                     @fetch-fields="fetchFields"
-                    :currentStep="currentTab"
                     :newFieldObject="newDesignFieldObject"
                     :fields="designOptionFields"
                     :showManuCode="showManuCode"
+                    :garment-type="garmentType"
+                    :manufacturer-name="manufacturer.name"
                   ></field-list>
                 </v-row>
                 <v-row v-else>
@@ -113,14 +96,12 @@
             <v-tab-item
               :class="$vuetify.breakpoint.xs ? 'px-3' : 'px-7'"
               value="measurements"
-              :transition="false"
             >
-              <v-container class="py-0">
+              <v-container>
                 <v-row v-if="isReady">
                   <!-- Selected Field Card -->
                   <field-list-for-measurement
                     ref="mfcMeasurement"
-                    :currentStep="currentTab"
                     :newFieldObject="newMsmntFieldObject"
                     @deletefield="dfMeasurement"
                     @updateSortOrder="updateMeasurementOrder"
@@ -132,6 +113,8 @@
                     :showManuCode="showManuCode"
                     :formId="formId"
                     :isDisplayPostureFieldValue="isDisplayPostureField"
+                    :garment-type="garmentType"
+                    :manufacturer-name="manufacturer.name"
                   ></field-list-for-measurement>
                 </v-row>
                 <v-row v-else>
@@ -169,7 +152,7 @@
         @closePreviewMode="closePreviewMode"
         ref="editMeasurements"
       />
-    </v-sheet>
+    </v-card>
   </v-dialog>
 </template>
 
@@ -182,7 +165,6 @@ import bookendDesign from "@/utils/bookendDesign.json";
 import bookendMeasurement from "@/utils/bookendMeasurment.json";
 import { isNotNullish } from "@/utils/utils.js";
 import { mapActions, mapGetters } from "vuex";
-import { openSupportSite } from "@/utils/supportSite";
 import FileSaver from "file-saver";
 
 export default {
@@ -227,6 +209,7 @@ export default {
       prevItem: null,
     };
   },
+
   computed: {
     ...mapGetters({
       parentGarInfo: "parentGarInfo",
@@ -273,16 +256,9 @@ export default {
     },
   },
   methods: {
-    openSupportSite,
     ...mapActions({
       setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
-    // saveKey(e) {
-    //   if ((e.ctrlKey || e.metaKey) && e.key == 's') {
-    //     e.preventDefault();
-    //     this.save();
-    //   }
-    // },
     close() {
       this.dialog = false;
     },
@@ -600,10 +576,36 @@ export default {
 </script>
 
 <style scoped lang="scss">
+::v-deep .overflow-scroll {
+  overflow: scroll !important;
+}
+.v-item-group::v-deep {
+  overflow: visible; //must be visible to display sticky
+
+  &::after {
+    //hack to hide content at bottom of screen when set to visible
+    content: "";
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    height: 24px;
+    width: 100%;
+    bottom: -22px;
+    background: white;
+  }
+}
+
 .v-tab::v-deep {
   max-width: 408px;
 }
-.v-tabs::v-deep .v-slide-group__content {
-  margin-left: 0 !important;
+.v-tabs::v-deep {
+  .v-slide-group__content {
+    margin-left: 0 !important;
+  }
+  .v-tabs-bar__content {
+    max-width: calc(66.666667% + 12px);
+    margin: 0 auto !important;
+  }
 }
 </style>
