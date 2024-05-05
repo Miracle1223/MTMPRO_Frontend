@@ -745,6 +745,7 @@
                     clearable
                   ></v-text-field>
                   <v-text-field
+                    v-model="orderConfirmNumber"
                     label="Order Conf. #"
                     hide-details
                     tabindex="1"
@@ -1859,6 +1860,8 @@ export default {
       defaultFormatDate: "",
       defaultFormatDate1: "",
       mfrRef: "",
+      orderConfirmNumber: "",
+      orderConfirmDate: "",
       priority: false,
       shipToClient: false,
       hoverFabric: false,
@@ -2578,6 +2581,11 @@ export default {
         value: this.mfrRef,
         garmentId: this.garment.id,
       });
+      payload.data.push({
+        id: -4,
+        value: this.orderConfirmNumber,
+        garmentId: this.garment.id,
+      });
 
       try {
         await this.$http.post("/garment/designFields/add", payload);
@@ -2596,6 +2604,7 @@ export default {
         this.garment.shipToClient = this.shipToClient;
         this.garment.estShippingDate = this.estShippingDate;
         this.garment.mfrRef = this.mfrRef;
+        this.garment.orderConfirmNumber = this.orderConfirmNumber;
 
         const obj = { message: "Order info updated", color: "success" };
         this.$root.openSnackbar(obj);
@@ -3660,6 +3669,7 @@ export default {
       vm.estShippingDate = vm.garment.estShippingDate;
       vm.shipToClient = vm.garment.shipToClient;
       vm.mfrRef = vm.garment.mfrRef;
+      vm.orderConfirmNumber = vm.garment.orderConfirmNumber;
       const manufacturerId = vm.garment.form
         ? vm.garment.form.manufacturer.id
         : vm.garment.manufacturerId;
