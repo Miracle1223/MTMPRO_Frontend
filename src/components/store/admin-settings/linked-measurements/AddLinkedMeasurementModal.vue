@@ -76,7 +76,7 @@
           depressed
           color="primary"
         >
-          <v-icon left size="17" dark>mdi-plus</v-icon>
+          <v-icon left size="16" dark>mdi-plus</v-icon>
           Add {{ option == "options" ? "Option" : "Measurement" }}
         </v-btn>
 
@@ -152,7 +152,7 @@ export default {
       headersForMeasurement: [
         { text: "Manufacturer", value: "manuName", width: "40%" },
         { text: "Garment", value: "garmentTypeName", width: "30%" },
-        { text: "Field Name", value: "fieldName", width: "30%" },
+        { text: "Measurement", value: "fieldName", width: "30%" },
         { value: "action", sortable: false, align: "right", width: "50px" },
       ],
       headersForOption: [

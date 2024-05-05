@@ -2,6 +2,39 @@ const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
 
+const compareArray = (arr1, arr2) => {
+  if (arr1.length !== arr2.length) {
+    return false;
+  }
+
+  const sortedArr1 = arr1.slice().sort();
+  const sortedArr2 = arr2.slice().sort();
+
+  for (let i = 0; i < sortedArr1.length; i++) {
+    if (sortedArr1[i] !== sortedArr2[i]) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
+const isHeightEmpty = (v) => {
+  if (!v || v === "0") {
+    return true;
+  }
+  const data = v.split(SEP_HEIGHT)[1];
+  return !data || +data === 0;
+};
+
+const isWeightEmpty = (v) => {
+  if (!v || v === "0") {
+    return true;
+  }
+  const data = v.split(SEP_WEIGHT)[1];
+  return !data || +data === 0;
+};
+
 const isNotNullish = function (v) {
   return v !== null && v !== undefined;
 };
@@ -9,15 +42,19 @@ const isNullish = function (v) {
   return v === null || v === undefined;
 };
 
+const isNonSelected = function (v) {
+  return v === null || v === undefined || v === -1 || v === "";
+};
+
 const filterSectionFields = function (arr, isMeasurement = false) {
   return arr.filter((el, index) => {
-    if (el.inputType != "SECTION") {
+    if (el.inputType !== "SECTION") {
       return true;
     }
     if (isMeasurement) {
       for (let i = index + 1; i < arr.length; i++) {
         const field = arr[i];
-        if (field.inputType == "SECTION") {
+        if (field.inputType === "SECTION") {
           break;
         }
         if (field.toShow) {
@@ -711,10 +748,14 @@ const alterationActions = [
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
+  compareArray,
   checkLastSectionField,
   convertMeasurementTemplates,
   isNotNullish,
   isNullish,
+  isNonSelected,
+  isHeightEmpty,
+  isWeightEmpty,
   getParsedJson,
   getAllowance,
   isHideFixed,

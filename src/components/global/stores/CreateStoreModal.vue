@@ -176,6 +176,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Fit Profiles"
+                v-model="form.isMeasurementProfileEnabled"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -222,6 +229,7 @@ export default {
       isReviewProcess: false,
       isMeasurementBoundary: false,
       hasAllStatuses: false,
+      isMeasurementProfileEnabled: false,
     });
     return {
       isOpen: false,
@@ -281,6 +289,7 @@ export default {
         this.form.isReviewProcess = false;
         this.form.isMeasurementBoundary = false;
         this.form.hasAllStatuses = false;
+        this.form.isMeasurementProfileEnabled = false;
       }
       this.isOpen = true;
     },
@@ -362,6 +371,7 @@ export default {
             isReviewProcess: vm.form.isReviewProcess,
             isMeasurementBoundary: vm.form.isMeasurementBoundary,
             hasAllStatuses: vm.form.hasAllStatuses,
+            isMeasurementProfileEnabled: vm.form.isMeasurementProfileEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

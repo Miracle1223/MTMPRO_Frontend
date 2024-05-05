@@ -18,27 +18,31 @@
         General
       </v-tab>
       <v-tab href="#orderForms" id="order-forms">
-        <v-icon class="mr-2" size="17"
-          >mdi-file-document-multiple-outline</v-icon
-        >Order Forms
+        <v-icon class="mr-2" size="19">mdi-table-cog</v-icon>Order Forms
+      </v-tab>
+      <v-tab href="#measurements" id="measurements">
+        <v-icon class="mr-2" size="18">mdi-ruler</v-icon>Measurement Options
       </v-tab>
       <v-tab href="#fabrics" id="fabrics">
-        <v-icon class="mr-2" size="17">$fabricIcon</v-icon>Fabric Options
+        <v-icon class="mr-2" size="16">$fabricIcon</v-icon>Fabric Options
       </v-tab>
       <v-tab href="#emailManagement" id="email-management">
-        <v-icon class="mr-2" size="22">mdi-email-fast-outline</v-icon>Email
-        Recipients
+        <v-icon class="mr-2" size="20">mdi-email-fast-outline</v-icon>Order
+        Sending
       </v-tab>
-      <v-tab-item value="general" :transition="false">
+      <v-tab-item value="general">
         <GeneralSetting :manu="manu"></GeneralSetting>
       </v-tab-item>
-      <v-tab-item value="orderForms" :transition="false">
+      <v-tab-item value="orderForms">
         <OrderForms :manu="manu"></OrderForms>
       </v-tab-item>
-      <v-tab-item value="fabrics" :transition="false">
+      <v-tab-item value="measurements">
+        <Measurements :manu="manu"></Measurements>
+      </v-tab-item>
+      <v-tab-item value="fabrics">
         <Fabrics :manu="manu"></Fabrics>
       </v-tab-item>
-      <v-tab-item value="emailManagement" :transition="false">
+      <v-tab-item value="emailManagement">
         <OrderEmails :manu="manu"></OrderEmails>
       </v-tab-item>
     </v-tabs>
@@ -49,6 +53,7 @@ import GeneralSetting from "@/components/store/admin-settings/manufacturer-optio
 import OrderForms from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderForms";
 import Fabrics from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerFabrics";
 import OrderEmails from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerOrderEmails";
+import Measurements from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerMeasurements";
 
 export default {
   components: {
@@ -56,6 +61,7 @@ export default {
     OrderForms,
     OrderEmails,
     Fabrics,
+    Measurements,
   },
   props: {
     manu: {

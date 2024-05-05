@@ -9,20 +9,16 @@
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Measurements
     </v-btn>
-    <!-- Customer Photos -->
+    <!-- Current Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
-      <v-card
-        v-for="(image, i) in measurementImages"
-        :key="i"
-        color="grey"
-        height="80px"
-        width="50px"
-        class="mr-4 img-card hover-card-outline"
-        :img="image"
-        @click="$refs.measurementPhotosModal.open(i)"
-      ></v-card>
+      <!-- Customer Photos Component -->
+      <customer-photos
+        @updateOngoingCustomer="$emit('updateOngoingCustomer')"
+        ref="CustomerPhotos"
+        :id="id"
+      />
     </div>
-    <v-card flat width="550">
+    <v-card flat width="600" class="mt-2">
       <v-data-table
         data-tour-step="8"
         class="action-icon"
@@ -40,26 +36,53 @@
       >
         <template v-slot:[`group.header`]="{ group }">
           <td>
-            <v-card-title class="pt-8 pl-0 pr-0 pb-2">
+            <v-card-text class="font-weight-bold pt-10 pl-0 pr-0 pb-2">
               {{ group }}
-            </v-card-title>
+            </v-card-text>
           </td>
+          <td></td>
           <td></td>
         </template>
         <template v-slot:[`item.showName`]="{ item }">
           {{ item.manufacturer.showName }}
         </template>
-        <template v-slot:[`item.action`]="{ item }">
-          <v-btn
-            small
-            elevation="1"
-            :loading="item.isLoading"
-            @click="openEMModal([item], 'item')"
-            class="float-right"
+        <template v-slot:[`item.profileName`]="{ item, index }">
+          <div
+            v-if="
+              isMeasurementProfileEnabled &&
+              checkUseFitProfileEnabledForManu(item.manufacturer)
+            "
+            :class="{ 'custom-profile': item.customerProfile }"
           >
-            <v-icon size="14" left>mdi-pencil</v-icon>
-            Edit
-          </v-btn>
+            <!-- <v-icon v-if="item.customerProfile" size="18" class="mr-1"
+              >mdi-account-box-multiple-outline</v-icon
+            > -->
+            {{ getProfileName(item) }}
+          </div>
+        </template>
+        <template v-slot:[`item.action`]="{ item }">
+          <div class="w-100 text-right">
+            <v-btn
+              small
+              :loading="item.isLoading"
+              @click="openEMModal([item], 'item')"
+              class="mr-2"
+            >
+              <v-icon size="14" left>mdi-pencil</v-icon>
+              Edit
+            </v-btn>
+            <v-btn
+              v-if="
+                isMeasurementProfileEnabled &&
+                checkUseFitProfileEnabledForManu(item.manufacturer)
+              "
+              small
+              @click="handleClickRename(item)"
+            >
+              <v-icon size="14" left>mdi-cursor-text</v-icon>
+              Rename
+            </v-btn>
+          </div>
         </template>
       </v-data-table></v-card
     >
@@ -80,12 +103,22 @@
       :linearLoading="linearLoading"
       :templates="measurementTemplates"
       :isDisplayPostureField="isDisplayPostureField"
+      :activeProfileIds="activeProfileIds"
       @linked-applied="updateChildFields"
+      @replace-fields="openEMModal(curSel, 'master-set', true)"
       ref="addMeasurementsModal"
     />
     <customer-measurement-photos-modal
       ref="measurementPhotosModal"
       :measurementImages="measurementImages"
+    />
+    <select-profile-name
+      @update="handleUpdate"
+      :manufacturerId="manufacturerId"
+      :garmentTypeId="garmentTypeId"
+      :customerProfileId="customerProfileId"
+      :isDefault="isDefault"
+      ref="renameModal"
     />
   </div>
 </template>
@@ -93,10 +126,11 @@
 <script>
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
-import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/CustomerMeasurementPhotosModal";
-
+import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/customer-photos/CustomerMeasurementPhotosModal";
+import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos";
+import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
 import mBookendTop from "@/utils/mBookendTop.json";
-import mBookendBottom from "@/utils/mBookendBottom.json";
+// import mBookendBottom from "@/utils/mBookendBottom.json";
 import { convertMeasurementTemplates } from "@/utils/utils";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
@@ -114,11 +148,17 @@ export default {
   name: "customerMeasurementsListTable",
   mixins: [mixin],
   components: {
+    SelectProfileName,
     AddOrderMeasurementsModal,
     EditMeasurementModal,
     CustomerMeasurementPhotosModal,
+    CustomerPhotos,
   },
   props: {
+    id: {
+      type: String,
+      default: "",
+    },
     garmentTypes: {
       type: Array,
       default: () => [],
@@ -137,9 +177,10 @@ export default {
       form: Object.assign({}, defaultForm),
       stores: null,
       headers: [
-        { text: "Garment Type", value: "name" },
         { text: "Manufacturer", value: "manufacturer.showName" },
-        // { text: "Fit Profile", value: "showName" },
+        { text: "Garment Type", value: "name", width: "50%" },
+
+        { text: "Fit Profile", value: "profileName", width: "50%" },
         { value: "action", sortable: false, width: "1%" },
       ],
       childFields: [],
@@ -149,9 +190,17 @@ export default {
       measurementTemplates: [],
       curSel: [],
       isDisplayPostureField: true,
-      photos: [1, 2, 3],
+      photos: [1, 2, 3], //?? Remove
       mBookendTop: _.cloneDeep(mBookendTop),
-      mBookendBottom: _.cloneDeep(mBookendBottom),
+      // mBookendBottom: _.cloneDeep(mBookendBottom),
+      customerProfiles: [],
+      manufacturerData: [],
+      defaultNames: [],
+      manufacturerId: null,
+      garmentTypeId: null,
+      customerProfileId: null,
+      isDefault: false,
+      activeProfileIds: [],
     };
   },
   mounted() {
@@ -159,13 +208,16 @@ export default {
       this.$refs.addOrderMeasurements.open(true);
       this.setOpenMeasurement(false);
     }
+    this.getCustomerProfiles();
+    this.getDefaultProfileNames();
   },
   computed: {
-    ...mapGetters({
-      ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId",
-      isOpenMeasurement: "isOpenMeasurement",
-    }),
+    ...mapGetters([
+      "ongoingCustomer",
+      "storeId",
+      "isOpenMeasurement",
+      "isMeasurementProfileEnabled",
+    ]),
     customerFullName() {
       if (!this.ongoingCustomer) {
         return "";
@@ -182,6 +234,7 @@ export default {
               id: element.garmentType.id,
               name: element.garmentType.name,
               manufacturer: element.manufacturer,
+              garmentType: element.garmentType,
               form: element.garmentType.childFields,
             });
           }
@@ -221,7 +274,9 @@ export default {
           obj["id"] = el.parentGarmentType.id;
           obj["manufacturer"] = el.manufacturer;
           obj["name"] = el.parentGarmentType.name;
+          obj["parentGarmentType"] = el.parentGarmentType;
           obj["garmentTypeId"] = el.parentGarmentType.id;
+          obj["customerProfile"] = el.customerProfile;
           arr.push(obj);
         });
         arr.forEach((el) => {
@@ -246,12 +301,21 @@ export default {
         return arr;
       }
     },
+    manuIds() {
+      const manuIds = this.tblData.map((el) => el.manufacturer.id);
+      return [...new Set(manuIds)];
+    },
   },
   watch: {
     isOpenMeasurement() {
       if (this.isOpenMeasurement) {
         this.$refs.addOrderMeasurements.open(true);
         this.setOpenMeasurement(false);
+      }
+    },
+    manuIds() {
+      if (this.manuIds.length) {
+        this.getShowManuCode(this.manuIds);
       }
     },
   },
@@ -294,9 +358,17 @@ export default {
       }
       vm.curSel = _.cloneDeep(item);
       try {
-        const resp = await vm.$http.get(
-          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
+        const customerProfileIds = item
+          .filter((el) => el.customerProfile)
+          .map((el) => el.customerProfile.id);
+        const resp = await vm.$http.post(
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`,
+          { customerProfileIds }
         );
+        vm.activeProfileIds = customerProfileIds;
+        if (emFor !== "item" && !bLinked) {
+          vm.activeProfileIds = [0];
+        }
         if (item.length) {
           let FormData = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
           if (item.length === 1) {
@@ -401,29 +473,29 @@ export default {
               return mapel;
             });
           });
-          vm.mBookendBottom.forEach((el) => {
-            el.form.map((mapel) => {
-              const { type, inputType, name } = mapel;
-              const item = mastermeasurement.find(
-                (elem) =>
-                  elem.field.type === type &&
-                  elem.field.inputType === inputType &&
-                  elem.field.name === name
-              );
-              if (item) {
-                mapel.selected = item.gtfs.value;
-                mapel["gtfsId"] = item.gtfs.id;
-                mapel["fieldId"] = item.field.id;
-                mapel["garmentType"] = item.garmentType;
-              } else {
-                mapel.selected = "";
-              }
-              return mapel;
-            });
-          });
+          // vm.mBookendBottom.forEach((el) => {
+          //   el.form.map((mapel) => {
+          //     const { type, inputType, name } = mapel;
+          //     const item = mastermeasurement.find(
+          //       (elem) =>
+          //         elem.field.type === type &&
+          //         elem.field.inputType === inputType &&
+          //         elem.field.name === name
+          //     );
+          //     if (item) {
+          //       mapel.selected = item.gtfs.value;
+          //       mapel["gtfsId"] = item.gtfs.id;
+          //       mapel["fieldId"] = item.field.id;
+          //       mapel["garmentType"] = item.garmentType;
+          //     } else {
+          //       mapel.selected = "";
+          //     }
+          //     return mapel;
+          //   });
+          // });
           vm.childFields = vm.mBookendTop.concat(
-            vm.childFields,
-            vm.mBookendBottom
+            vm.childFields
+            // vm.mBookendBottom
           );
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
@@ -432,7 +504,6 @@ export default {
           } else {
             vm.loadingEMModalForAdd = false;
           }
-          console.log(vm.childFields);
           if (!bLinked) {
             vm.$refs.addMeasurementsModal.open(true, manuIds[0]);
           }
@@ -900,6 +971,92 @@ export default {
       });
       this.childFields = [...this.childFields];
     },
+    async getCustomerProfiles() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/measurement-profile/profile/${vm.id}`
+        );
+        vm.customerProfiles = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getDefaultProfileNames() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/measurement-profile/default/${vm.id}`
+        );
+        vm.defaultNames = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    getProfileName(item) {
+      if (item.customerProfile) {
+        return item.customerProfile.name;
+      }
+      const defaultProfile = this.defaultNames.find((el) => {
+        return (
+          el.manufacturer.id === item.manufacturer.id &&
+          el.parentGarmentType.id === item.parentGarmentType.id
+        );
+      });
+      if (defaultProfile) {
+        return `${defaultProfile.name} (Default)`;
+      }
+      return "Default Profile";
+    },
+    async getShowManuCode(manuIds) {
+      const vm = this;
+      if (!manuIds.length) {
+        return;
+      }
+      try {
+        const resp = await vm.$http.get(
+          `garment/get-show-manu-code-batch/${vm.storeId}/${manuIds.join()}`
+        );
+        if (resp.data) {
+          vm.manufacturerData = resp.data;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    checkUseFitProfileEnabledForManu(manufacturer) {
+      const data = this.manufacturerData.find(
+        (el) => el.manuId === manufacturer.id
+      );
+      return data && data.isUseFitProfiles;
+    },
+    handleClickRename(item) {
+      this.garmentTypeId = item.parentGarmentType.id;
+      this.manufacturerId = item.manufacturer.id;
+      this.customerProfileId = item.customerProfile
+        ? item.customerProfile.id
+        : null;
+      this.isDefault = !item.customerProfile;
+      this.$nextTick(() => {
+        this.$refs.renameModal.open(false);
+      });
+    },
+    async handleUpdate() {
+      await this.getDefaultProfileNames();
+      this.$emit("updateOngoingCustomer");
+    },
   },
 };
 </script>
@@ -908,5 +1065,16 @@ export default {
 .img-card {
   border-radius: $border-radius-root;
   background-size: 100% 100% !important;
+}
+.custom-profile {
+  padding: 2px 10px 2px 8px;
+  max-width: fit-content;
+  border-radius: 6px;
+  color: rgb(70, 140, 152) !important;
+  background: #e8faff !important;
+  margin-left: -8px;
+  i {
+    color: rgb(70, 140, 152) !important;
+  }
 }
 </style>

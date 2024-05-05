@@ -179,10 +179,11 @@ import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
 import heic2any from "heic2any";
+import checkApp from "@/utils/checkApp";
 
 export default {
   name: "FabricImageModal",
-  mixins: [mixin],
+  mixins: [mixin, checkApp],
   props: {
     fabric: {
       type: Object,
@@ -218,7 +219,15 @@ export default {
     devices() {
       // Once we have a list select the first one`
       const [first, ...tail] = this.devices;
-      if (first) {
+      const hasDefaultCamera = (deviceId) =>
+        this.devices.some((el) => el.deviceId === deviceId);
+      if (this.isMobile && hasDefaultCamera(this.defaultCameraForMobile)) {
+        this.camera = this.defaultCameraForMobile;
+        this.deviceId = this.defaultCameraForMobile;
+      } else if (!this.isMobile && hasDefaultCamera(this.defaultCamera)) {
+        this.camera = this.defaultCamera;
+        this.deviceId = this.defaultCamera;
+      } else if (first) {
         this.camera = first.deviceId;
         this.deviceId = first.deviceId;
       }
@@ -459,7 +468,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters({ storeId: "storeId" }),
+    ...mapGetters(["storeId", "defaultCamera", "defaultCameraForMobile"]),
   },
 };
 </script>

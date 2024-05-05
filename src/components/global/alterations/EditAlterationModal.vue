@@ -98,7 +98,6 @@
                       <v-list-item-icon
                         class="field-buttons"
                         v-if="$vuetify.breakpoint.smAndUp"
-                        style="min-width: 134px; margin-top: 7px"
                         ><div v-if="!dragItem">
                           <v-btn
                             class="mr-2 primary--text"

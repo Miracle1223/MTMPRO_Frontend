@@ -102,8 +102,10 @@
                 <!-- Order # -->
                 <v-list-item>
                   <v-list-item-content>
-                    <v-list-item-title class="font-weight-bold">
-                      <div class="d-flex flex-row align-center">
+                    <v-list-item-title>
+                      <div
+                        class="d-flex flex-row align-center font-weight-bold"
+                      >
                         Order #
                         <v-tooltip bottom max-width="200">
                           <template v-slot:activator="{ on, attrs }">
@@ -472,18 +474,17 @@
                       <div v-if="notes" v-html="notes"></div>
                       <div v-else>
                         <div
-                          :class="!hover ? 'grey--text text--lighten-1' : ''"
+                          class="grey--text"
+                          :class="!hover ? 'text--lighten-1' : 'text--darken-2'"
                           style="transition: all 0.3s ease"
                         >
                           Add Internal Note
                         </div>
-                        <div
-                          v-if="hover"
-                          class="grey--text text--lighten-1"
-                          style="transition: all 0.3s ease"
-                        >
-                          Only you and your team can see this.
-                        </div>
+                        <v-fade-transition>
+                          <div v-if="hover" class="grey--text text--lighten-1">
+                            Only you and your team can see this.
+                          </div>
+                        </v-fade-transition>
                       </div>
                     </v-card-text>
                   </div>
@@ -507,10 +508,17 @@
                 </v-card></v-hover
               >
             </v-col>
-          </v-row></v-card-text
-        >
-      </v-card></v-container
-    >
+          </v-row>
+          <!-- Customer Photos Component -->
+          <div class="mt-8">
+            <customer-photos
+              v-if="customer"
+              ref="CustomerPhotos"
+              :id="`${customer.id}`"
+            />
+          </div>
+        </v-card-text> </v-card
+    ></v-container>
 
     <div style="position: sticky; top: 0; z-index: 2" class="white">
       <v-container class="py-0">
@@ -679,6 +687,7 @@
                   @closeEditDesign="fetchAllDetails(false)"
                   @updateCard="updateCard(false)"
                   @updateCards="fetchAllDetails(false)"
+                  @updateActiveProfileIds="updateActiveProfileIds"
                   @reviewed="handleReviewed"
                   @updateOngoingCustomer="handleUpdateOngoingCustomer()"
                   @softreset="softreset"
@@ -725,7 +734,9 @@
         @beforeExit="saveIndividual"
         :linearLoading="linearLoading"
         :templates="measurementTemplates"
+        :activeProfileIds="activeProfileIds"
         @linked-applied="openEMModal(curSel, 'master-set', true)"
+        @replace-fields="openEMModal(curSel, 'master-set', true)"
         ref="addMeasurementsModal"
       />
       <!-- mark for review modal -->
@@ -763,11 +774,12 @@ import {
   convertSpecialStatus,
 } from "@/utils/statusUtils";
 import mBookendTop from "@/utils/mBookendTop.json";
-import mBookendBottom from "@/utils/mBookendBottom.json";
+// import mBookendBottom from "@/utils/mBookendBottom.json";
 import mixin from "@/utils/mixin";
 import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
+import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
 import checkApp from "@/utils/checkApp";
 
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
@@ -803,6 +815,7 @@ export default {
     SubmitOrderModal,
     TiptapVuetify,
     AlertIncompleteOrdersModal,
+    CustomerPhotos,
     // StoreLocationModal,
   },
   data() {
@@ -855,15 +868,16 @@ export default {
       saleType: "",
       saleTypes: ["Standard", "Trunk Show", "Employee Order"],
       mBookendTop: _.cloneDeep(mBookendTop),
-      mBookendBottom: _.cloneDeep(mBookendBottom),
+      // mBookendBottom: _.cloneDeep(mBookendBottom),
+      activeProfileIds: [],
     };
   },
   created() {
     this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
+      if (status === "Fabric Ordered" && !this.isPOEnabled) {
         return false;
       }
-      if (status == "Alterations" && !this.isAltsEnabled) {
+      if (status === "Alterations" && !this.isAltsEnabled) {
         return false;
       }
       return true;
@@ -1058,6 +1072,24 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async updateActiveProfileIds(garmentId) {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/store/${vm.storeId}/${garmentId}`
+        );
+        const garmentCard = vm.garmentCards.find((el) => el.id === garmentId);
+        if (garmentCard) {
+          garmentCard.activeProfileIds = resp.data.activeProfileIds;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async fetchOrders() {
       const vm = this;
       vm.loadCards = true;
@@ -1222,7 +1254,7 @@ export default {
       }
       try {
         const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`
         );
         if (vm.garmentCards && vm.garmentCards.length) {
           vm.garmentCards.forEach((gCardEl) => {
@@ -1379,9 +1411,13 @@ export default {
       }
       vm.curSel = _.cloneDeep(item);
       try {
-        const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${vm.storeId}`
+        const resp = await vm.$http.post(
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`,
+          { customerProfileIds: [] }
         );
+        if (!bLinked) {
+          vm.activeProfileIds = [0];
+        }
         if (item.length) {
           let childfieldsData = await vm.$http.get(
             `/forms?storeId=${vm.storeId}`
@@ -1472,29 +1508,29 @@ export default {
               return mapel;
             });
           });
-          vm.mBookendBottom.forEach((el) => {
-            el.form.map((mapel) => {
-              const { type, inputType, name } = mapel;
-              const item = mastermeasurement.find(
-                (elem) =>
-                  elem.field.type === type &&
-                  elem.field.inputType === inputType &&
-                  elem.field.name === name
-              );
-              if (item) {
-                mapel.selected = item.gtfs.value;
-                mapel["gtfsId"] = item.gtfs.id;
-                mapel["fieldId"] = item.field.id;
-                mapel["garmentType"] = item.garmentType;
-              } else {
-                mapel.selected = "";
-              }
-              return mapel;
-            });
-          });
+          // vm.mBookendBottom.forEach((el) => {
+          //   el.form.map((mapel) => {
+          //     const { type, inputType, name } = mapel;
+          //     const item = mastermeasurement.find(
+          //       (elem) =>
+          //         elem.field.type === type &&
+          //         elem.field.inputType === inputType &&
+          //         elem.field.name === name
+          //     );
+          //     if (item) {
+          //       mapel.selected = item.gtfs.value;
+          //       mapel["gtfsId"] = item.gtfs.id;
+          //       mapel["fieldId"] = item.field.id;
+          //       mapel["garmentType"] = item.garmentType;
+          //     } else {
+          //       mapel.selected = "";
+          //     }
+          //     return mapel;
+          //   });
+          // });
           vm.childFields = vm.mBookendTop.concat(
-            vm.childFields,
-            vm.mBookendBottom
+            vm.childFields
+            // vm.mBookendBottom
           );
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);

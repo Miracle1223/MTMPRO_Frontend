@@ -129,7 +129,7 @@
 <script>
 import { mapGetters } from "vuex";
 import { formInputRules } from "@/utils/utils";
-import { openSupportSite } from "@/utils/supportSite";
+
 export default {
   props: {
     activator: String,
@@ -153,7 +153,6 @@ export default {
     };
   },
   methods: {
-    openSupportSite,
     open() {
       this.isOpen = true;
       this.sending = false;

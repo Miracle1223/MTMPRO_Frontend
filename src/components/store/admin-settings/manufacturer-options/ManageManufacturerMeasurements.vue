@@ -1,0 +1,103 @@
+<template>
+  <v-card flat>
+    <v-row>
+      <v-col class="col-md-5">
+        <v-card-title class="pt-6 pb-2">Height and Weight Fields</v-card-title>
+        <v-card-text class="pt-0 pb-10">
+          <p>
+            Toggle on or off the height and weight fields in the measurements
+            for {{ manu.name }}. Toggling both options off will hide the section
+            completely.
+          </p>
+          <p>
+            Check with your manufacturer if you are not sure which fields to
+            display.
+          </p>
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pt-8">
+          <v-checkbox
+            v-model="showHeight"
+            label="Height"
+            class="mt-0 pt-0"
+            hide-details
+            color="primary"
+          ></v-checkbox>
+          <v-checkbox
+            v-model="showWeight"
+            label="Weight"
+            class="mt-4 pt-0"
+            hide-details
+            color="primary"
+          ></v-checkbox>
+
+          <div class="mt-8">
+            <v-btn depressed @click="handleSaveHeightWeightSetting">Save</v-btn>
+          </div>
+        </v-card-text>
+      </v-col>
+    </v-row>
+    <v-divider class="ml-6"></v-divider>
+  </v-card>
+</template>
+
+<script lang="ts">
+import { mapGetters } from "vuex";
+export default {
+  props: {
+    manu: {
+      type: Object,
+      default: () => {},
+    },
+  },
+  data() {
+    return {
+      showHeight: true,
+      showWeight: true,
+    };
+  },
+  async mounted() {
+    this.showHeight = this.manu.showHeight;
+    this.showWeight = this.manu.showWeight;
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+  },
+  methods: {
+    updateInfo() {
+      this.$root.$emit("update-manu");
+    },
+    async handleSaveHeightWeightSetting() {
+      const vm = this;
+      try {
+        await vm.$http.put(`/manufacturers/height-weight/${vm.manu.id}`, {
+          storeId: vm.storeId,
+          showHeight: vm.showHeight,
+          showWeight: vm.showWeight,
+        });
+
+        const obj = {
+          message: "Height and weight option updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.updateInfo();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+  },
+};
+</script>
+<style scoped lang="scss">
+.v-radio::v-deep {
+  .v-input--selection-controls__input {
+    margin-top: -20px;
+  }
+}
+</style>

@@ -4,6 +4,13 @@
       <v-card-title>Edit Image</v-card-title>
       <v-card-text class="pt-0">
         <cropper
+          v-if="isMeasurementImage"
+          ref="cropper"
+          class="uploaded-img"
+          :src="url"
+        />
+        <cropper
+          v-else
           ref="cropper"
           class="uploaded-img"
           :src="url"
@@ -46,6 +53,10 @@ export default {
   },
   props: {
     activator: String,
+    isMeasurementImage: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -53,6 +64,7 @@ export default {
       updatingPhoto: false,
       url: "",
       stencil: CircleStencil,
+      ratio: 1.777777778,
       imageFile: null,
     };
   },

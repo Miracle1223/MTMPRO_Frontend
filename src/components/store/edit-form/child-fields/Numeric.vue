@@ -24,11 +24,11 @@
           virtualkeyboardpolicy="manual"
           :readonly="isIos"
         />
-        <v-btn
+        <!-- <v-btn
           style="position: absolute; right: 0; margin-top: -42px"
           text
           class="link-button"
-          @click="checkLinked"
+          @click="handleApply"
           v-if="isLinkedField && !bTemplate"
           :disabled="!numeric"
           large
@@ -40,7 +40,7 @@
             >mdi-checkbox-multiple-marked</v-icon
           >
           <v-icon v-else size="26" right>mdi-link-box-variant</v-icon>
-        </v-btn>
+        </v-btn> -->
         <!-- <v-btn
           icon
           depressed
@@ -74,44 +74,48 @@
       </form>
     </div>
 
-    <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mx-n4' : ''">
       <Keypad
         ref="keypad"
         :measurementUnit="measurementUnit"
         @key-pressed="handleKeyPad"
       />
     </div>
-    <v-spacer></v-spacer>
-    <!-- <div class="w-100 text-right pt-5">
-      <v-btn
-        depressed
-        text
-        v-if="showclear"
-        @click="(numeric = null), update()"
+    <v-fade-transition>
+      <div
+        v-if="isLinkedField && !bTemplate && numeric"
+        class="connected-measurement-wrapper"
+        :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
       >
-        <v-icon left>mdi-close</v-icon>
-        Clear</v-btn
-      >
-    </div> -->
+        <connected-measurements-child-field-info
+          :fields="fields"
+          :linkedItem="linkedItem"
+          @overwrite="handleShowOverwriteModal"
+        />
+      </div>
+    </v-fade-transition>
     <overwrite-modal
       ref="overwriteModal"
       @apply-to-empty="applyToEmpty"
       @overwrite="applyToLinked"
+      :curVal="numeric"
       :items="fields"
     ></overwrite-modal>
   </div>
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/DialogOverwrite.vue";
+import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
 import { mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { formatFabricLengthForAttrs, fractions } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
+import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
 export default {
   name: "EditDesignSelectNumeric",
   components: {
+    ConnectedMeasurementsChildFieldInfo,
     OverwriteModal,
     Keypad,
   },
@@ -149,6 +153,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    previewMode: {
+      type: Boolean,
+      default: false,
+    },
     measurementUnit: {
       type: Number,
       default: 0,
@@ -162,10 +170,14 @@ export default {
       applied: false,
       applying: false,
       fields: [],
+      linkedItem: null,
     };
   },
   mounted() {
     this.setDefault();
+    if (!this.bTemplate && !this.previewMode) {
+      this.checkLinkedFields();
+    }
   },
   beforeDestroy() {
     if (
@@ -186,7 +198,7 @@ export default {
     ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
     isLinkedField() {
       return this.linked.some((data) => {
-        return data.fields.some((f) => f.field.id == this.item.id);
+        return data.fields.some((f) => f.field.id === this.item.id);
       });
     },
   },
@@ -196,14 +208,6 @@ export default {
         this.$refs.textField.$refs.input.focus();
       }
     },
-    // focus() {
-    //   const activeEl = this.$refs.textField.$refs.input;
-    //   console.log("sssssss");
-    //   activeEl.blur();
-    //   setTimeout(() => {
-    //     activeEl.focus();
-    //   }, 0);
-    // },
     isNumber(evt) {
       if (this._isDestroyed) {
         return;
@@ -232,27 +236,36 @@ export default {
         this.initialVal = this.item.selected ? this.item.selected : -1;
       }
     },
-    handleClickMinus() {
-      this.numeric = formatFabricLengthForAttrs(this.numeric, true);
-    },
-    handleClickPlus() {
-      this.numeric = formatFabricLengthForAttrs(this.numeric, false);
-    },
-    async checkLinked() {
+    async handleApply() {
       const vm = this;
-      if (vm.applying) {
-        return;
+      try {
+        await vm.checkLinkedFields();
+        if (vm.fields.length) {
+          vm.handleShowOverwriteModal();
+        } else {
+          vm.applyToLinked();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.message}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
+    },
+    async checkLinkedFields() {
+      const vm = this;
 
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {
           return;
         }
+        vm.linkedItem = linked;
         const payload = {
           linkedId: linked.id,
           linkedFieldId: linkedField.id,
@@ -262,7 +275,7 @@ export default {
           gtfsId: vm.item.gtfsId,
           customerId: vm.ongoingCustomer.id,
         };
-        const resp = await vm.$http.post("/linked-measurement/check", {
+        const resp = await vm.$http.post("/linked-measurement/check-fields", {
           payload,
         });
         resp.data.forEach((item) => {
@@ -280,15 +293,14 @@ export default {
             item.showName = manu.name;
           }
           item.garmentType = item.field.parentGarmentType.name;
+          item.selected = false;
           item.fieldName = item.field.name;
+          item.profileName =
+            item.mastermeasurement.length &&
+            item.mastermeasurement[0].customerProfile &&
+            item.mastermeasurement[0].customerProfile.name;
         });
         vm.fields = resp.data;
-
-        if (vm.fields.length) {
-          vm.$refs.overwriteModal.open();
-        } else {
-          vm.applyToLinked();
-        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -297,7 +309,51 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async applyToLinked() {
+    handleShowOverwriteModal() {
+      const isEmpty = (v) => {
+        return !v || v === "#";
+      };
+
+      this.fields.forEach((el) => {
+        if (isEmpty(el.value)) {
+          el.selected = true;
+        } else {
+          el.seelcted = false;
+        }
+        el.selected = !el.value;
+      });
+      this.fields.sort((a, b) => {
+        if (isEmpty(a.value) !== isEmpty(b.value)) {
+          if (isEmpty(a.value)) {
+            return -1;
+          }
+          return 1;
+        }
+        if (a.showName > b.showName) {
+          return 1;
+        } else if (a.showName < b.showName) {
+          return -1;
+        }
+        if (a.garmentType > b.garmentType) {
+          return 1;
+        } else if (a.garmentType < b.garmentType) {
+          return -1;
+        }
+        if (!a.profileName && b.profileName) {
+          return -1;
+        } else if (a.profileName && !b.profileName) {
+          return 1;
+        }
+        if (a.profileName > b.profileName) {
+          return 1;
+        } else if (a.profileName < b.profileName) {
+          return -1;
+        }
+        return 0;
+      });
+      this.$refs.overwriteModal.open(this.linkedItem);
+    },
+    async applyToLinked(ids = []) {
       const vm = this;
       if (vm.applying) {
         return;
@@ -307,13 +363,14 @@ export default {
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {
           vm.applying = false;
           return;
         }
+        vm.linkedItem = linked;
         const payload = {
           linkedId: linked.id,
           linkedFieldId: linkedField.id,
@@ -321,6 +378,7 @@ export default {
           storeId: vm.storeId,
           value: vm.numeric,
           customerId: vm.ongoingCustomer.id,
+          gtfsIds: ids,
         };
         const resp = await vm.$http.post("/linked-measurement/apply", {
           payload,
@@ -332,6 +390,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
+        vm.checkLinkedFields();
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {
@@ -352,13 +411,14 @@ export default {
       try {
         let linkedField = null;
         let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
           return linkedField;
         });
         if (!linked || !linkedField) {
           vm.applying = false;
           return;
         }
+        vm.linkedItem = linked;
         const payload = {
           linkedId: linked.id,
           linkedFieldId: linkedField.id,
@@ -394,9 +454,9 @@ export default {
       vm.applying = false;
     },
     handleKeyPad(key) {
-      if (key == "enter") {
+      if (key === "enter") {
         this.$emit("next");
-      } else if (key == -1) {
+      } else if (key === -1) {
         if (this.numeric) {
           this.numeric = this.numeric.slice(0, this.numeric.length - 1);
         }
@@ -413,7 +473,7 @@ export default {
     changeFloat(key) {
       if (this.numeric) {
         let pos = `${this.numeric}`.indexOf(".");
-        if (pos != -1) {
+        if (pos !== -1) {
           this.numeric =
             `${this.numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
         } else {

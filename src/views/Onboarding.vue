@@ -8,16 +8,11 @@
         class="onboarding-image"
       ></v-col>
       <v-col cols="12" md="6" class="d-flex align-center">
-        <v-card
-          v-if="resetPassword"
-          max-width="400"
-          flat
-          style="margin: 0 auto"
-        >
+        <v-card v-if="resetPassword" width="300" flat style="margin: 0 auto">
           <v-card-subtitle class="caps text-center pb-0 grey--text">
             {{ resetData.storeName }}
           </v-card-subtitle>
-          <v-card-title class="pt-0 pb-4 d-flex justify-center">
+          <v-card-title class="pt-0 pb-6 d-flex justify-center">
             Reset your password
           </v-card-title>
           <v-card-text>

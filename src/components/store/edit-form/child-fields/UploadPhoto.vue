@@ -190,6 +190,7 @@ import mixin from "@/utils/mixin";
 import { Cropper } from "vue-advanced-cropper";
 import "vue-advanced-cropper/dist/style.css";
 import heic2any from "heic2any";
+import { mapGetters } from "vuex";
 
 export default {
   name: "EditDesignUploadPhoto",
@@ -198,6 +199,10 @@ export default {
     item: {
       type: Object,
       default: () => {},
+    },
+    isMobile: {
+      type: Boolean,
+      default: false,
     },
   },
   components: {
@@ -225,6 +230,9 @@ export default {
     this.setDefault();
     this.checkCamera();
   },
+  computed: {
+    ...mapGetters(["defaultCamera", "defaultCameraForMobile"]),
+  },
   watch: {
     imageFile() {
       this.update();
@@ -235,7 +243,15 @@ export default {
     devices() {
       // Once we have a list select the first one`
       const [first, ...tail] = this.devices;
-      if (first) {
+      const hasDefaultCamera = (deviceId) =>
+        this.devices.some((el) => el.deviceId === deviceId);
+      if (this.isMobile && hasDefaultCamera(this.defaultCameraForMobile)) {
+        this.camera = this.defaultCameraForMobile;
+        this.deviceId = this.defaultCameraForMobile;
+      } else if (!this.isMobile && hasDefaultCamera(this.defaultCamera)) {
+        this.camera = this.defaultCamera;
+        this.deviceId = this.defaultCamera;
+      } else if (first) {
         this.camera = first.deviceId;
         this.deviceId = first.deviceId;
       }

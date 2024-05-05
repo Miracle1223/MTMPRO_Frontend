@@ -1,8 +1,8 @@
 <template>
   <v-card flat>
-    <v-row>
+    <v-row v-if="isConnectedToPortal">
       <v-col class="col-md-12">
-        <v-card flat v-if="isConnectedToPortal" class="mt-2 mx-6">
+        <v-card flat class="mt-2 mx-6">
           <v-card-text
             class="pl-5 notice-info notice-info-text d-flex flex-row"
           >
