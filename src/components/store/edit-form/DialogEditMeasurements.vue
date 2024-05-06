@@ -674,7 +674,7 @@
                             cfsubitem.inputType === 'SECTION' ||
                             cfsubitem.inputType === 'TRY_ON_SIZE' ||
                             cfsubitem.inputType === 'FIXED_VALUE' ||
-                            cfsubitem.isReadonlyField
+                            !!cfsubitem.isReadonlyField
                           "
                           :ripple="false"
                         >
