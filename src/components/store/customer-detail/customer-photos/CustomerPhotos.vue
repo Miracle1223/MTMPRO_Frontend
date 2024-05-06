@@ -1,7 +1,11 @@
 <template>
-  <div class="d-flex flex-column">
+  <div
+    class="d-flex flex-column"
+    style="width: fit-content"
+    :class="{ 'photos-wrapper': !isIos && !isMobile }"
+  >
     <div class="d-flex flex-row">
-      <v-hover v-for="i in count" :key="i">
+      <div v-for="i in count" :key="i">
         <v-card
           height="80px"
           width="50px"
@@ -12,14 +16,14 @@
           "
           @click="handleClickUpload(i - 1)"
           :img="measurementImages[i - 1]"
+          :disabled="shouldDisableCard(i - 1)"
         >
           <v-icon v-if="!measurementImages[i - 1]" size="17" class="plus-icon">
             mdi-plus
           </v-icon>
         </v-card>
-      </v-hover>
+      </div>
     </div>
-
     <div class="mt-1">
       <v-menu right transition="slide-y-transition" max-width="300px">
         <template v-slot:activator="{ on, attrs }">
@@ -407,10 +411,48 @@ export default {
         this.hasCameraWorking = false;
       }
     },
+    shouldDisableCard(index) {
+      // If the current card has an image, it should always be enabled
+      if (this.measurementImages[index - 1]) {
+        return false;
+      }
+
+      // Check if any card before this one has an image
+      const anyPreviousImages = this.measurementImages
+        .slice(0, index)
+        .some((img) => img);
+
+      // If there are no images at all before this card, enable the first card
+      if (index === 0 && !anyPreviousImages) {
+        return false;
+      }
+
+      // Enable the next card only if the previous one is filled
+      return !this.measurementImages[index - 1];
+    },
   },
 };
 </script>
 <style scoped lang="scss">
+.photos-wrapper {
+  .hover-card-outline:not(.v-card--disabled) {
+    border: thin solid rgba(0, 0, 0, 0.45);
+    opacity: 0.34;
+  }
+
+  &:hover {
+    .hover-card-outline:not(.v-card--disabled) {
+      border: thin solid rgba(0, 0, 0, 0.45);
+      opacity: 1;
+    }
+  }
+}
+.v-sheet--outlined::v-deep {
+  border: thin solid rgba(0, 0, 0, 0.45);
+  &.v-card--disabled {
+    opacity: 0.34;
+  }
+}
 .img-card,
 .img-card-empty {
   border-radius: $border-radius-root;
@@ -426,7 +468,7 @@ export default {
       top: 0;
       bottom: 0;
       background: white;
-      opacity: 0.08;
+      opacity: 0.1;
     }
   }
 }
@@ -438,7 +480,7 @@ export default {
   background: none;
   cursor: pointer;
   .plus-icon {
-    color: #ccc;
+    color: rgba(0, 0, 0, 0.45);
     transition: none;
   }
   &:hover {
