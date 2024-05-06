@@ -8,34 +8,54 @@
   >
     <v-card color="secondary">
       <v-toolbar color="secondary"
-        ><div style="margin: 0 auto">
-          <v-btn
-            color="white"
-            class="mr-2"
-            @click="handlePrev"
-            :disabled="isStart"
-            :dark="isStart"
-          >
-            <v-icon left> mdi-chevron-left</v-icon>Prev
-          </v-btn>
-          <v-btn
-            color="white"
-            @click="handleNext"
-            :disabled="isEnd"
-            :dark="isEnd"
-            >Next<v-icon right> mdi-chevron-right</v-icon></v-btn
-          >
-          <v-btn
-            color="white"
-            @click="$emit('delete', index)"
-            class="ml-2 error--text"
-            ><v-icon color="error" size="15" left>mdi-trash-can-outline</v-icon
-            >Delete</v-btn
-          >
+        ><div style="left: 0; right: 0; top: 0; bottom: 0" class="absolute">
+          <div style="margin: 14px auto; width: fit-content">
+            <v-btn
+              color="white"
+              class="mr-2"
+              @click="handlePrev"
+              :disabled="isStart"
+              :dark="isStart"
+            >
+              <v-icon left> mdi-chevron-left</v-icon>Prev
+            </v-btn>
+            <v-btn
+              color="white"
+              @click="handleNext"
+              :disabled="isEnd"
+              :dark="isEnd"
+              >Next<v-icon right> mdi-chevron-right</v-icon></v-btn
+            >
+          </div>
         </div>
+        <div class="ml-auto">
+          <v-menu left offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn icon dark v-bind="attrs" v-on="on" class="mr-3" small
+                ><v-icon size="20">mdi-dots-vertical</v-icon></v-btn
+              >
+            </template>
+            <v-card>
+              <v-list dense class="padded">
+                <v-list-item @click="$emit('delete', index)">
+                  <v-list-item-icon>
+                    <v-icon color="error" size="15"
+                      >mdi-trash-can-outline</v-icon
+                    ></v-list-item-icon
+                  >
+                  <v-list-item-content
+                    ><v-list-item-title
+                      >Delete Photo</v-list-item-title
+                    ></v-list-item-content
+                  >
+                </v-list-item>
+              </v-list>
+            </v-card></v-menu
+          >
+          <v-btn color="white" @click="dialog = false">Done</v-btn>
+        </div>
+      </v-toolbar>
 
-        <v-btn color="white" @click="dialog = false">Done</v-btn></v-toolbar
-      >
       <div class="text-center image-container">
         <img :src="measurementImages[index]" class="image" />
       </div>
