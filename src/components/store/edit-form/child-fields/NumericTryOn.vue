@@ -286,7 +286,7 @@ export default {
     curValue() {
       const v1 = this.numeric1 || "";
       let v2 = this.numeric2 || "";
-      if (this.selectedAdjustmentToggle == 0) {
+      if (this.selectedAdjustmentToggle === 0 && v2) {
         v2 = -v2;
       }
       return `${v1}#${v2}`;
