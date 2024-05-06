@@ -3,8 +3,9 @@
     <v-card flat>
       <v-card-title class="headline pb-2">Measurement Boundaries</v-card-title>
       <v-card-text>
-        Set upper and lower boundaries on measurements. Measurements outside of
-        the boundaries will notify the user in real-time of the ...
+        Set upper and lower boundaries on measurements. If a measurement that is
+        entered is outside of the boundaries, the system will notify the user in
+        real-time.
       </v-card-text>
       <v-card-text class="pt-0">
         <v-card flat width="600">

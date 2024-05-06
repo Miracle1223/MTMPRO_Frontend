@@ -382,7 +382,7 @@
 
                         <!-- Tag -->
                         <v-autocomplete
-                          label="Customer Tag"
+                          label="Groups"
                           :items="tags"
                           item-text="tag_name"
                           item-value="id"

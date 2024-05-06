@@ -39,7 +39,7 @@
           :disabled="!duplicateGarments.length"
           class="px-2"
         >
-          Copy Previous Order
+          Copy From Previous Order
         </v-tab>
         <!-- Card 1913 <v-tab class="px-2"> Copy style from <br />other customer </v-tab> -->
       </v-tabs>
