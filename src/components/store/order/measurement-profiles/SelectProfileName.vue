@@ -24,7 +24,7 @@
                 to="/settings?tab=fitProfiles#namingPreset"
                 class="underline"
                 target="_blank"
-                >Click here to add a preset</router-link
+                >Click here to add a preset (Admin)</router-link
               ><v-icon size="14" color="grey" class="ml-1"
                 >mdi-open-in-new</v-icon
               >
