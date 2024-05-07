@@ -674,7 +674,7 @@
                             cfsubitem.inputType === 'SECTION' ||
                             cfsubitem.inputType === 'TRY_ON_SIZE' ||
                             cfsubitem.inputType === 'FIXED_VALUE' ||
-                            cfsubitem.isReadonlyField
+                            !!cfsubitem.isReadonlyField
                           "
                           :ripple="false"
                         >
@@ -1663,9 +1663,14 @@ export default {
             });
             el.form.forEach((field) => {
               if (field.inputType === "TRY_ON_ADJUSTMENT") {
+                const values = getValues(field.selected);
                 field.isReadonlyField = !hasTryonSize;
                 if (field.isReadonlyField) {
-                  field.isReadonlyField = 2;
+                  if (!values[0]) {
+                    field.isReadonlyField = 2;
+                  } else {
+                    field.isReadonlyField = false;
+                  }
                 }
               }
             });

@@ -878,6 +878,22 @@
                 <div v-else>{{ diffDate(item.status_date) }}</div>
               </template>
             </template>
+            <template v-slot:[`item.orderConfirmNumber`]="{ item }">
+              <EditTableCellText
+                :item="item"
+                @updated="updateGarmentOrderConfirmNumber"
+                keyName="orderConfirmNumber"
+                activeKeyName="editOcNumberActive"
+              />
+            </template>
+            <template v-slot:[`item.orderConfirmDate`]="{ item }">
+              <EditTableCellDate
+                :item="item"
+                @updated="updateGarmentOrderConfirmDate"
+                keyName="orderConfirmDate"
+                activeKeyName="editOcDateActive"
+              />
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <v-menu
                 offset-x
@@ -1078,11 +1094,15 @@ import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.vue";
 import RetailerStatusChip from "@/components/store/RetailerStatusChip";
+import EditTableCellText from "@/components/editable/EditTableCellText.vue";
+import EditTableCellDate from "@/components/editable/EditTableCellDate.vue";
 
 export default {
   mixins: [mixin, checkApp],
   name: "Garments",
   components: {
+    EditTableCellText,
+    EditTableCellDate,
     GarmentStatusTimeline,
     // GarmentStatusList,
     CustomerPreviewCard,
@@ -1141,7 +1161,6 @@ export default {
           id: 2,
           text: "Rep",
           value: "createdBy",
-          width: 46,
           sortable: false,
           show: true,
           width: "1%",
@@ -1189,6 +1208,22 @@ export default {
           id: 8,
           text: "Mfr Ref #",
           value: "mfrRef",
+          sortable: false,
+          show: false,
+          cellClass: "col-mfr-ref-no",
+        },
+        {
+          id: 17,
+          text: "Order Conf. #",
+          value: "orderConfirmNumber",
+          sortable: false,
+          show: false,
+          cellClass: "col-mfr-ref-no",
+        },
+        {
+          id: 18,
+          text: "Order Conf. Date",
+          value: "orderConfirmDate",
           sortable: false,
           show: false,
           cellClass: "col-mfr-ref-no",
@@ -2246,6 +2281,10 @@ export default {
       obj.secondFabricStatus = item.secondFabricStatus;
       obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.mfrRef = item.mfrRef;
+      obj.orderConfirmNumber = item.orderConfirmNumber;
+      obj.editOcNumberActive = false;
+      obj.orderConfirmDate = filters.normalDate1(item.orderConfirmDate);
+      obj.editOcDateActive = false;
 
       // Creating `fabric` property with `fabricImage` value
       obj.fabric = { fabricImage: item.garmentImage };
@@ -3155,6 +3194,53 @@ export default {
         this.search = extraOptions.search;
       } catch (error) {
         console.log(error);
+      }
+    },
+    async updateGarmentOrderConfirmNumber(item, orderConfirmNumber) {
+      try {
+        const { garmentId } = item;
+        await this.$http.put(
+          `garment/update-order-confirm-number/${garmentId}`,
+          {
+            orderConfirmNumber,
+          }
+        );
+
+        const successObj = {
+          message: "Order Conf. # updated",
+          color: "info",
+        };
+        this.$root.openSnackbar(successObj);
+
+        this.fetchGarment(garmentId);
+      } catch (error) {
+        const errorObj = {
+          message: error.message,
+          color: "error",
+        };
+        this.$root.openSnackbar(errorObj);
+      }
+    },
+    async updateGarmentOrderConfirmDate(item, orderConfirmDate) {
+      try {
+        const { garmentId } = item;
+        await this.$http.put(`garment/update-order-confirm-date/${garmentId}`, {
+          orderConfirmDate,
+        });
+
+        const successObj = {
+          message: "Order Conf. Date updated",
+          color: "info",
+        };
+        this.$root.openSnackbar(successObj);
+
+        this.fetchGarment(garmentId);
+      } catch (error) {
+        const errorObj = {
+          message: error.message,
+          color: "error",
+        };
+        this.$root.openSnackbar(errorObj);
       }
     },
     async getStoreLocations() {
