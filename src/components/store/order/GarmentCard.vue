@@ -745,17 +745,43 @@
                     clearable
                   ></v-text-field>
                   <v-text-field
+                    v-model="orderConfirmNumber"
                     label="Order Conf. #"
                     hide-details
                     tabindex="1"
                     clearable
                   ></v-text-field>
-                  <v-text-field
-                    label="Order Conf. Date"
-                    hide-details
-                    tabindex="1"
-                    clearable
-                  ></v-text-field>
+                  <v-menu
+                    ref="orderConfirmDateMenu"
+                    v-model="orderConfirmDateMenu"
+                    :close-on-content-click="false"
+                    :return-value.sync="orderConfirmDate"
+                    transition="scale-transition"
+                    offset-y
+                  >
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        v-model="orderConfirmDate"
+                        label="Order Conf. Date"
+                        readonly
+                        v-on="on"
+                        clearable
+                        class="mt-0"
+                        tabindex="3"
+                        hide-details
+                      ></v-text-field>
+                    </template>
+                    <v-date-picker
+                      :min="new Date().toISOString().slice(0, 10)"
+                      v-model="defaultFormatDate2"
+                      ref="picker2"
+                      color="accent"
+                      no-title
+                      class="pb-3"
+                      @input="$refs.updateGarmentDiv.focus()"
+                    >
+                    </v-date-picker>
+                  </v-menu>
                   <v-menu
                     ref="estShippingDateMenu"
                     v-model="estShippingDateMenu"
@@ -1852,7 +1878,11 @@ export default {
       estShippingDateMenu: false,
       defaultFormatDate: "",
       defaultFormatDate1: "",
+      defaultFormatDate2: "",
       mfrRef: "",
+      orderConfirmNumber: "",
+      orderConfirmDate: "",
+      orderConfirmDateMenu: false,
       priority: false,
       shipToClient: false,
       hoverFabric: false,
@@ -2434,6 +2464,9 @@ export default {
     defaultFormatDate1(value) {
       this.estShippingDate = this.formatDate(value);
     },
+    defaultFormatDate2(value) {
+      this.orderConfirmDate = this.formatDate(value);
+    },
     expectedBy(val) {
       if (!val) {
         this.defaultFormatDate = "";
@@ -2443,9 +2476,16 @@ export default {
     },
     estShippingDate(val) {
       if (!val) {
-        this.defaultFormatDate = "";
+        this.defaultFormatDate1 = "";
       } else if (val && this.$refs.estShippingDateMenu) {
         this.$refs.estShippingDateMenu.save(val);
+      }
+    },
+    orderConfirmDate(val) {
+      if (!val) {
+        this.defaultFormatDate2 = "";
+      } else if (val && this.$refs.orderConfirmDateMenu) {
+        this.$refs.orderConfirmDateMenu.save(val);
       }
     },
     fabricInfoMenu(val) {
@@ -2572,6 +2612,16 @@ export default {
         value: this.mfrRef,
         garmentId: this.garment.id,
       });
+      payload.data.push({
+        id: -4,
+        value: this.orderConfirmNumber,
+        garmentId: this.garment.id,
+      });
+      payload.data.push({
+        id: -5,
+        value: this.orderConfirmDate,
+        garmentId: this.garment.id,
+      });
 
       try {
         await this.$http.post("/garment/designFields/add", payload);
@@ -2590,6 +2640,8 @@ export default {
         this.garment.shipToClient = this.shipToClient;
         this.garment.estShippingDate = this.estShippingDate;
         this.garment.mfrRef = this.mfrRef;
+        this.garment.orderConfirmNumber = this.orderConfirmNumber;
+        this.garment.orderConfirmDate = this.orderConfirmDate;
 
         const obj = { message: "Order info updated", color: "success" };
         this.$root.openSnackbar(obj);
@@ -3654,6 +3706,8 @@ export default {
       vm.estShippingDate = vm.garment.estShippingDate;
       vm.shipToClient = vm.garment.shipToClient;
       vm.mfrRef = vm.garment.mfrRef;
+      vm.orderConfirmNumber = vm.garment.orderConfirmNumber;
+      vm.orderConfirmDate = vm.garment.orderConfirmDate;
       const manufacturerId = vm.garment.form
         ? vm.garment.form.manufacturer.id
         : vm.garment.manufacturerId;
