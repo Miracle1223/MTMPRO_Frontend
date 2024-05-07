@@ -878,6 +878,14 @@
                 <div v-else>{{ diffDate(item.status_date) }}</div>
               </template>
             </template>
+            <template v-slot:[`item.mfrRef`]="{ item }">
+              <EditTableCellText
+                :item="item"
+                @updated="updateGarmentMfrRef"
+                keyName="mfrRef"
+                activeKeyName="editMfrRefActive"
+              />
+            </template>
             <template v-slot:[`item.orderConfirmNumber`]="{ item }">
               <EditTableCellText
                 :item="item"
@@ -892,6 +900,14 @@
                 @updated="updateGarmentOrderConfirmDate"
                 keyName="orderConfirmDate"
                 activeKeyName="editOcDateActive"
+              />
+            </template>
+            <template v-slot:[`item.estShippingDate`]="{ item }">
+              <EditTableCellDate
+                :item="item"
+                @updated="updateGarmentEstShippingDate"
+                keyName="estShippingDate"
+                activeKeyName="editEstShippingDateActive"
               />
             </template>
             <template v-slot:[`item.action`]="{ item }">
@@ -2281,6 +2297,7 @@ export default {
       obj.secondFabricStatus = item.secondFabricStatus;
       obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.mfrRef = item.mfrRef;
+      obj.editMfrRefActive = false;
       obj.orderConfirmNumber = item.orderConfirmNumber;
       obj.editOcNumberActive = false;
       obj.orderConfirmDate = filters.normalDate1(item.orderConfirmDate);
@@ -2304,6 +2321,7 @@ export default {
 
       // Applying `normalDate1` filter to `item.estShippingDate`
       obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+      obj.editEstShippingDateActive = false;
 
       obj.shipToClient = item.shipToClient;
 
@@ -3196,6 +3214,26 @@ export default {
         console.log(error);
       }
     },
+    async updateGarmentMfrRef(item, mfrRef) {
+      try {
+        const { garmentId } = item;
+        await this.$http.put(`garment/portal/mfr/${garmentId}`, { mfrRef });
+
+        const successObj = {
+          message: "Mfr Ref # updated",
+          color: "info",
+        };
+        this.$root.openSnackbar(successObj);
+
+        this.fetchGarment(garmentId);
+      } catch (error) {
+        const errorObj = {
+          message: error.message,
+          color: "error",
+        };
+        this.$root.openSnackbar(errorObj);
+      }
+    },
     async updateGarmentOrderConfirmNumber(item, orderConfirmNumber) {
       try {
         const { garmentId } = item;
@@ -3230,6 +3268,29 @@ export default {
 
         const successObj = {
           message: "Order Conf. Date updated",
+          color: "info",
+        };
+        this.$root.openSnackbar(successObj);
+
+        this.fetchGarment(garmentId);
+      } catch (error) {
+        const errorObj = {
+          message: error.message,
+          color: "error",
+        };
+        this.$root.openSnackbar(errorObj);
+      }
+    },
+    async updateGarmentEstShippingDate(item, estShippingDate) {
+      try {
+        const { garmentId } = item;
+        await this.$http.post(`garment/update-est-shipping-date`, {
+          ids: [garmentId],
+          date: estShippingDate,
+        });
+
+        const successObj = {
+          message: "Est. Shipping Date updated",
           color: "info",
         };
         this.$root.openSnackbar(successObj);
