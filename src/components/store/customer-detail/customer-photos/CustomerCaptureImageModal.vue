@@ -245,12 +245,12 @@ export default {
     },
     takePhotoToggle() {
       setTimeout(() => {
-        this.$refs.webCamera.toggleCamera();
+        this.$refs.webCamera && this.$refs.webCamera.toggleCamera();
       }, 100);
     },
     capturePhoto() {
       setTimeout(() => {
-        this.$refs.webCamera.takePhoto();
+        this.$refs.webCamera && this.$refs.webCamera.takePhoto();
       }, 100);
       setTimeout(() => {
         this.$refs.webCamera.downloadImage();
