@@ -88,12 +88,12 @@
       accept=".heic,image/*"
       @change="onFilePicked"
     />
-    <customer-image-cropper-modal
+    <!-- <customer-image-cropper-modal
       isMeasurementImage
       ref="imageCropperModal"
       @save="updateImage"
       :updating="updating"
-    />
+    /> -->
     <customer-capture-image-modal
       ref="captureModal"
       @update="updateImage"
@@ -111,14 +111,14 @@
 <script>
 import checkApp from "@/utils/checkApp";
 import heic2any from "heic2any";
-import CustomerImageCropperModal from "@/components/store/customer-detail/customer-photos/CustomerImageCropper.vue";
+// import CustomerImageCropperModal from "@/components/store/customer-detail/customer-photos/CustomerImageCropper.vue";
 import CustomerCaptureImageModal from "@/components/store/customer-detail/customer-photos/CustomerCaptureImageModal.vue";
 import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/customer-photos/CustomerMeasurementPhotosModal.vue";
 import { mapActions, mapGetters } from "vuex";
 
 export default {
   components: {
-    CustomerImageCropperModal,
+    // CustomerImageCropperModal,
     CustomerCaptureImageModal,
     CustomerMeasurementPhotosModal,
   },
@@ -247,19 +247,20 @@ export default {
 
       const imageFile = files[0];
 
-      if (imageFile.name.endsWith(".heic")) {
-        const blob = new Blob([files[0]], { type: files[0].type });
-        heic2any({ blob })
-          .then((result) => {
-            this.$refs.imageCropperModal.open(result);
-          })
-          .catch((e) => {
-            console.log(e);
-          });
-        return;
-      }
-
-      this.$refs.imageCropperModal.open(imageFile);
+      this.updateImage(imageFile);
+      // if (imageFile.name.endsWith(".heic")) {
+      //   const blob = new Blob([files[0]], { type: files[0].type });
+      //   heic2any({ blob })
+      //     .then((result) => {
+      //       this.$refs.imageCropperModal.open(result);
+      //     })
+      //     .catch((e) => {
+      //       console.log(e);
+      //     });
+      //   return;
+      // }
+      //
+      // this.$refs.imageCropperModal.open(imageFile);
     },
     async setCustomerImage(imageUrl) {
       const vm = this;
@@ -300,7 +301,7 @@ export default {
         }
         vm.$refs.captureModal.cancel();
         vm.updating = false;
-        vm.$refs.imageCropperModal.close();
+        // vm.$refs.imageCropperModal.close();
       } catch (error) {
         const obj = {
           message: `${error.message}`,
