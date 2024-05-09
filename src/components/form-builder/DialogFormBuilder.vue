@@ -580,7 +580,7 @@ export default {
   overflow: scroll !important;
 }
 .v-item-group::v-deep {
-  overflow: visible; //must be visible to display sticky
+  overflow: visible !important; //must be visible to display sticky
 
   &::after {
     //hack to hide content at bottom of screen when set to visible

@@ -21,7 +21,7 @@
                 <div class="ml-6">
                   Explore MTMPRO's key features with a step-by-step video tour.
                   Discover how to efficiently create, review, and manage orders
-                  while gaining valuable time-saving insights.
+                  with valuable time-saving insights.
                   <div class="mt-4">
                     <v-btn
                       to="/tutorial-sales"
