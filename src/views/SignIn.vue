@@ -19,8 +19,6 @@
 </template>
 
 <script>
-import auth0 from "auth0-js";
-
 export default {
   data() {
     return {
@@ -33,22 +31,9 @@ export default {
       },
     };
   },
-  created() {
-    this.auth0Client = new auth0.WebAuth({
-      domain: "YOUR_AUTH0_DOMAIN",
-      clientID: "YOUR_AUTH0_CLIENT_ID",
-      redirectUri: "http://localhost:8080/callback",
-      responseType: "token id_token",
-      scope: "openid",
-    });
-  },
   methods: {
     login() {
-      this.auth0Client.login({
-        realm: "Username-Password-Authentication",
-        email: this.email,
-        password: this.password,
-      });
+      this.$auth.loginWithCredentials(this.email, this.password);
     },
     getImageUrl() {
       const currentUrl = window.location.hostname;

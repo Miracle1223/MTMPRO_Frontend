@@ -1,5 +1,5 @@
 import Vue from "vue";
-import createAuth0Client from "@auth0/auth0-spa-js";
+import auth0 from "auth0-js";
 import jwtDecode from "jwt-decode";
 
 import { mapActions } from "vuex";
@@ -41,56 +41,37 @@ export const useAuth0 = ({
     methods: {
       ...mapActions(["setStoreId", "setPortalId"]),
 
-      /** Authenticates the user using a popup window */
-      async loginWithPopup(o) {
-        this.popupOpen = true;
-
-        try {
-          await this.auth0Client.loginWithPopup(o);
-        } catch (e) {
-          // eslint-disable-next-line
-        } finally {
-          this.popupOpen = false;
-        }
-
-        this.user = await this.auth0Client.getUser();
-        this.isAuthenticated = true;
-      },
-      /** Handles the callback when logging in using a redirect */
-      async handleRedirectCallback() {
-        this.authLoading = true;
-        try {
-          await this.auth0Client.handleRedirectCallback();
-          this.user = await this.auth0Client.getUser();
-          this.isAuthenticated = true;
-          this.accessToken = await this.getTokenSilently();
-          this.accessTokenClaims = jwtDecode(this.accessToken);
-        } catch (e) {
-          this.error = e;
-          this.isAuthenticated = false;
-          this.user = {};
-          this.accessToken = null;
-          this.accessTokenClaims = null;
-        } finally {
-          this.authLoading = false;
-        }
-      },
-      /** Authenticates the user using the redirect method */
-      loginWithRedirect(o) {
-        return this.auth0Client.loginWithRedirect(o);
-      },
-      /** Returns all the claims present in the ID token */
-      getIdTokenClaims(o) {
-        return this.auth0Client.getIdTokenClaims(o);
+      /** Authenticates the user using the credential */
+      loginWithCredentials(username, password) {
+        this.auth0Client.login(
+          {
+            realm: "mtmpro",
+            username: username,
+            password: password,
+          },
+          (err, authResult) => {
+            if (err) {
+              this.error = err;
+              return;
+            }
+            this.user = authResult.idTokenPayload;
+            this.isAuthenticated = true;
+            this.accessToken = authResult.accessToken;
+            this.accessTokenClaims = jwtDecode(this.accessToken);
+          }
+        );
       },
       /** Returns the access token. If the token is invalid or missing, a new one is retrieved */
       getTokenSilently(o) {
-        return this.auth0Client.getTokenSilently(o);
-      },
-      /** Gets the access token using a popup window */
-
-      getTokenWithPopup(o) {
-        return this.auth0Client.getTokenWithPopup(o);
+        return new Promise((resolve, reject) => {
+          this.auth0Client.checkSession(o, (err, authResult) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(authResult.accessToken);
+            }
+          });
+        });
       },
       /** Logs the user out and removes their session on the authorization server */
       logout(o) {
@@ -99,42 +80,54 @@ export const useAuth0 = ({
     },
     /** Use this lifecycle method to instantiate the SDK client */
     async created() {
-      // Create a new instance of the SDK client using members of the given options object
-      this.auth0Client = await createAuth0Client({
+      this.auth0Client = new auth0.WebAuth({
         domain: options.domain,
-        client_id: options.clientId,
+        clientID: options.clientId,
         audience: options.audience,
+        redirectUri: redirectUri,
+        responseType: "token id_token",
         scope:
           "openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata",
-        redirect_uri: redirectUri,
-        leeway: 500,
-        // max_age: 30 //seconds
       });
-      try {
-        // If the user is returning to the app after authentication..
-        if (
-          window.location.search.includes("code=") &&
-          window.location.search.includes("state=")
-        ) {
-          // handle the redirect and retrieve tokens
-          const { appState } = await this.auth0Client.handleRedirectCallback();
-          this.isAuthenticated = await this.auth0Client.isAuthenticated();
-          if (this.isAuthenticated) {
-            this.accessToken = await this.getTokenSilently();
-            this.accessTokenClaims = jwtDecode(this.accessToken);
-            this.user = await this.auth0Client.getUser();
-          }
 
-          // Notify subscribers that the redirect callback has happened, passing the appState
-          // (useful for retrieving any pre-authentication state)
-          onRedirectCallback(appState, this);
-        }
-      } catch (e) {
-        this.error = e;
-        this.isAuthenticated = false;
-        this.user = {};
-      } finally {
-        this.authLoading = false;
+      if (window.location.hash.includes("access_token=")) {
+        this.auth0Client.parseHash((err, authResult) => {
+          if (err) {
+            this.error = err;
+            this.isAuthenticated = false;
+            this.user = {};
+            this.accessToken = null;
+            this.accessTokenClaims = null;
+            this.authLoading = false;
+            return;
+          }
+          this.user = authResult.idTokenPayload;
+          this.isAuthenticated = true;
+          this.accessToken = authResult.accessToken;
+          this.accessTokenClaims = jwtDecode(this.accessToken);
+          this.authLoading = false;
+          onRedirectCallback(authResult, this);
+        });
+      } else {
+        this.auth0Client.checkSession({}, (err, authResult) => {
+          if (err) {
+            this.error = err;
+            this.isAuthenticated = false;
+            this.user = {};
+            this.accessToken = null;
+            this.accessTokenClaims = null;
+            this.authLoading = false;
+            return;
+          }
+          if (authResult && authResult.accessToken && authResult.idToken) {
+            this.user = authResult.idTokenPayload;
+            this.isAuthenticated = true;
+            this.accessToken = authResult.accessToken;
+            this.accessTokenClaims = jwtDecode(this.accessToken);
+            this.authLoading = false;
+            onRedirectCallback(authResult, this);
+          }
+        });
       }
     },
     computed: {
