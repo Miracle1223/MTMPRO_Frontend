@@ -1625,8 +1625,10 @@ export default {
             const nonTopFields = data.form.filter((el) => !el.isTopField);
             if (vm.isDisplayPostureField) {
               if (topFields.length) {
-                topFieldsPart.showName =
-                  measurementData[i].manufacturer.showName;
+                if (measurementData[i].manufacturer) {
+                  topFieldsPart.showName =
+                    measurementData[i].manufacturer.showName;
+                }
                 topFieldsPart.form.push(...topFields);
                 topFieldsParts.unshift({
                   index: i,
