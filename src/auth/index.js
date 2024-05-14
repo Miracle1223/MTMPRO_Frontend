@@ -43,23 +43,27 @@ export const useAuth0 = ({
 
       /** Authenticates the user using the credential */
       loginWithCredentials(username, password) {
-        this.auth0Client.login(
-          {
-            realm: "mtmpro",
-            username: username,
-            password: password,
-          },
-          (err, authResult) => {
-            if (err) {
-              this.error = err;
-              return;
+        return new Promise((resolve, reject) => {
+          this.auth0Client.login(
+            {
+              realm: process.env.VUE_APP_REALM,
+              username: username,
+              password: password,
+            },
+            (err, authResult) => {
+              if (err) {
+                this.error = err;
+                reject(err);
+                return;
+              }
+              this.user = authResult.idTokenPayload;
+              this.isAuthenticated = true;
+              this.accessToken = authResult.accessToken;
+              this.accessTokenClaims = jwtDecode(this.accessToken);
+              resolve(authResult);
             }
-            this.user = authResult.idTokenPayload;
-            this.isAuthenticated = true;
-            this.accessToken = authResult.accessToken;
-            this.accessTokenClaims = jwtDecode(this.accessToken);
-          }
-        );
+          );
+        });
       },
       /** Returns the access token. If the token is invalid or missing, a new one is retrieved */
       getTokenSilently(o) {

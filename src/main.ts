@@ -62,10 +62,8 @@ Vue.use(Auth0Plugin, {
           return router.push({ name: "home-manufacturer" });
         }
       }
-      return router.push(targetUrl);
     }
     // if no appstate, do nothing
-    return router.push(window.location.pathname);
   },
 });
 Vue.use(VueApexCharts);
