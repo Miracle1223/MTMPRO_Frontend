@@ -52,7 +52,7 @@
                 settings.
                 <span v-if="!$auth.isStoreUser">
                   <router-link
-                    to="/settings?tab=fabric_pos"
+                    to="/settings?tab=fabricPos"
                     target="_blank"
                     class="underline"
                     >Go to settings</router-link
@@ -114,7 +114,7 @@
                 settings.
                 <span v-if="!$auth.isStoreUser">
                   <router-link
-                    to="/settings?tab=fabric_pos"
+                    to="/settings?tab=fabricPos"
                     target="_blank"
                     class="underline"
                     >Go to settings</router-link
@@ -1694,26 +1694,22 @@ export default {
         if (!el.is_stock_2 && el.fabric_source_id2) {
           totalCount++;
         }
+        if (!el.is_stock_3 && el.fabric_source_id3) {
+          totalCount++;
+        }
       });
       return totalCount;
     },
     totalFabricPO() {
       let totalCount = 0;
       this.submitOrderData.forEach((el) => {
-        let flag = true;
-        // if (!el.is_stock_1 && el.fabric_source_id) {
-        //   totalCount++;
-        // }
-        // if (!el.is_stock_2 && el.fabric_source_id2) {
-        //   totalCount++;
-        // }
-        if (el.is_stock_1 && el.fabric_source_id) {
-          flag = false;
+        if (!el.is_stock_1 && el.fabric_source_id) {
+          totalCount++;
         }
-        if (el.is_stock_2 && el.fabric_source_id) {
-          flag = false;
+        if (!el.is_stock_2 && el.fabric_source_id2) {
+          totalCount++;
         }
-        if (flag) {
+        if (!el.is_stock_3 && el.fabric_source_id3) {
           totalCount++;
         }
       });

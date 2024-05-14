@@ -2240,7 +2240,17 @@ export default {
         if (this.hasCompletedField) {
           if (this.childFields.length > 1 && this.childFields[1].form.length) {
             this.selectedChildElement = this.childFields[1].form[0];
-            this.item = this.selectedChildElement.tid;
+            const selElement = this.childFields[1].form.find(
+              (el) => el.tid !== -1
+            );
+
+            if (selElement) {
+              this.selectedChildElement = selElement;
+              this.item = selElement.tid;
+            } else {
+              this.selectedChildElement = this.childFields[0].form[0];
+              this.item = 0;
+            }
           }
         } else {
           this.selectedChildElement = this.childFields[0].form[0];
