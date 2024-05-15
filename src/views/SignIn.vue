@@ -43,12 +43,15 @@
                 </v-col>
               </v-row>
             </v-form>
+            <div class="mt-4">
+              <a href="/forgot-password"> Forgot password? </a>
+            </div>
             <v-btn
               :loading="loading"
               :disabled="loading || !email || !password"
               @click="handleSignIn()"
               tabindex="5"
-              class="mt-8"
+              class="mt-4"
               color="primary"
               block
               large
@@ -78,8 +81,6 @@
 <script lang="ts">
 import { formInputRules } from "@/utils/utils";
 import VSnackbars from "v-snackbars";
-import { mapActions } from "vuex";
-import heic2any from "heic2any";
 
 export default {
   components: {
@@ -101,9 +102,6 @@ export default {
     };
   },
   methods: {
-    login() {
-      this.$auth.loginWithCredentials(this.email, this.password);
-    },
     openSnackbar(obj) {
       const vm = this;
       vm.snackbarMessage = obj.message;

@@ -79,6 +79,10 @@ const newR = [
     component: () => import("@/views/SignIn.vue"),
   },
   {
+    path: "/forgot-password",
+    component: () => import("@/views/ForgotPassword.vue"),
+  },
+  {
     path: "/",
     component: () => import("@/views/apps/InternalApp.vue"),
     children: routes,
