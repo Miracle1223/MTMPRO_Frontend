@@ -245,6 +245,7 @@
       @overwrite="applyToLinked"
       :curVal="optionName"
       :items="fields"
+      :linkedItem="linkedItem"
     ></overwrite-modal>
   </div>
 </template>
