@@ -292,7 +292,8 @@ export default {
           if (!item.showName) {
             item.showName = manu.name;
           }
-          item.garmentType = item.field.parentGarmentType.name;
+          item.garmentType =
+            item.field.parentGarmentType && item.field.parentGarmentType.name;
           item.selected = false;
           item.fieldName = item.field.name;
           item.profileName =

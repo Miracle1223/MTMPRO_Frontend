@@ -100,7 +100,7 @@ export default {
         { text: "Manufacturer", value: "showName" },
         { text: "Garment", value: "garmentType" },
         { text: "Fit Profile", value: "profileName" },
-        // { text: "Field", value: "fieldName", width: "25%" },
+        { text: "Field", value: "fieldName", width: "25%" },
         { text: "Current Value", value: "value" },
         { text: "New Value", value: "newValue" },
         {
