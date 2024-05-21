@@ -24,21 +24,21 @@
                     tabindex="1"
                     v-model="email"
                     label="Email"
-                    :rules="[rules.required, rules.email]"
                     class="mt-0"
+                    :rules="[rules.required]"
+                    @keyup.enter="handleSignIn"
                   />
                   <v-text-field
-                    @input="checkPassword"
                     data-private
                     tabindex="2"
                     v-model="password"
                     :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                     :type="showPassword ? 'text' : 'password'"
                     label="Password"
-                    @click:append="showPassword = !showPassword"
-                    :rules="[rules.required, rules.minpwd]"
-                    hint="Must be at least 6 characters"
+                    :rules="[rules.required]"
                     class="mt-0"
+                    @click:append="showPassword = !showPassword"
+                    @keyup.enter="handleSignIn"
                   />
                 </v-col>
               </v-row>
@@ -96,7 +96,6 @@ export default {
       email: "",
       password: "",
       showPassword: false,
-      contains_six_characters: false,
       valid_password: false,
       loading: false,
     };
@@ -120,20 +119,16 @@ export default {
       this.snackbarColor = null;
       this.timeout = 4000;
     },
-    checkPassword() {
-      if (this.password.length >= 6) {
-        this.contains_six_characters = true;
-      } else {
-        this.contains_six_characters = false;
+    async handleSignIn() {
+      if (this.rules.email(this.email) !== true) {
+        this.openSnackbar({
+          message: this.rules.email(this.email),
+          color: "error",
+          timeout: 4000,
+        });
+        return;
       }
 
-      if (this.contains_six_characters === true) {
-        this.valid_password = true;
-      } else {
-        this.valid_password = false;
-      }
-    },
-    async handleSignIn() {
       this.loading = true;
       try {
         await this.$auth.loginWithCredentials(this.email, this.password);
