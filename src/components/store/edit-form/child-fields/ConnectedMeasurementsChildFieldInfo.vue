@@ -20,7 +20,7 @@
       </div>
       <div>
         <a @click.stop="handleClickOverwrite" class="underline"
-          >Vew and Update
+          >View and Update
         </a>
       </div>
     </v-card-text>

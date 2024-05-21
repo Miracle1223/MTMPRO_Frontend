@@ -5,47 +5,53 @@
         v-if="$vuetify.breakpoint.mdAndUp"
         cols="12"
         md="6"
+        lg="4"
         class="onboarding-image"
       ></v-col>
-      <v-col cols="12" md="6" class="d-flex align-center">
-        <v-card width="300" flat style="margin: 0 auto">
-          <v-card-subtitle class="caps text-center pb-0 grey--text">
+      <v-col cols="12" md="6" lg="4" class="d-flex align-center">
+        <v-card width="320" flat style="margin: 0 auto" class="mt-lg-n4">
+          <!-- <v-card-subtitle class="caps text-center pb-0 grey--text">
             MTMPRO
-          </v-card-subtitle>
-          <v-card-title class="pt-0 pb-6 d-flex justify-center">
-            Login to your account
-          </v-card-title>
+          </v-card-subtitle> -->
+
+          <!-- <v-card-subtitle class="caps pt-0 pb-6 d-flex justify-center">
+            Sign in
+          </v-card-subtitle> -->
           <v-card-text>
-            <v-form autoComplete="nope" ref="form">
-              <v-row class="pt-4 pb-0">
-                <v-col class="col-md-12 py-0">
-                  <v-text-field
-                    data-private
-                    tabindex="1"
-                    v-model="email"
-                    label="Email"
-                    class="mt-0"
-                    :rules="[rules.required]"
-                    @keyup.enter="handleSignIn"
-                  />
-                  <v-text-field
-                    data-private
-                    tabindex="2"
-                    v-model="password"
-                    :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-                    :type="showPassword ? 'text' : 'password'"
-                    label="Password"
-                    :rules="[rules.required]"
-                    class="mt-0"
-                    @click:append="showPassword = !showPassword"
-                    @keyup.enter="handleSignIn"
-                  />
-                </v-col>
-              </v-row>
-            </v-form>
-            <div class="mt-4">
-              <a href="/forgot-password"> Forgot password? </a>
+            <div class="text-center mb-4">
+              <img
+                src="/favico.png"
+                width="54"
+                style="image-rendering: -webkit-optimize-contrast"
+              />
             </div>
+            <!-- data fields -->
+            <div>
+              <v-form autoComplete="nope" ref="form">
+                <v-text-field
+                  data-private
+                  tabindex="1"
+                  v-model="email"
+                  label="Email"
+                  class="mt-0"
+                  :rules="[rules.required]"
+                  @keyup.enter="handleSignIn"
+                />
+                <v-text-field
+                  data-private
+                  tabindex="2"
+                  v-model="password"
+                  :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+                  :type="showPassword ? 'text' : 'password'"
+                  label="Password"
+                  :rules="[rules.required]"
+                  class="mt-0"
+                  @click:append="showPassword = !showPassword"
+                  @keyup.enter="handleSignIn"
+                />
+              </v-form>
+            </div>
+
             <v-btn
               :loading="loading"
               :disabled="loading || !email || !password"
@@ -54,10 +60,14 @@
               class="mt-4"
               color="primary"
               block
-              large
             >
               Sign In
             </v-btn>
+            <div class="mt-4">
+              <a href="/forgot-password" class="underline">
+                Forgot password?
+              </a>
+            </div>
           </v-card-text>
         </v-card>
       </v-col>
@@ -151,10 +161,12 @@ export default {
   background-size: cover;
   background-position: center center;
 }
+
 .container::v-deep {
   max-width: -webkit-fill-available;
   height: -webkit-fill-available;
 }
+
 .onboarding-image {
   background-size: cover;
   background-position: center center;

@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
+  <v-dialog v-model="dialog" persistent :activator="activator" max-width="1000">
     <v-card class="pa-2">
       <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <!-- <v-btn
@@ -377,6 +377,7 @@ export default {
   .v-stepper__step--active {
     padding-bottom: 12px;
   }
+
   .v-stepper__content {
     padding-top: 0;
   }
@@ -393,6 +394,7 @@ export default {
 .v-input--checkbox::v-deep {
   margin-top: 1px;
   padding-top: 0;
+
   .v-input--selection-controls__ripple:before {
     display: none;
   }
