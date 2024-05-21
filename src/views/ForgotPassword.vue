@@ -5,31 +5,31 @@
         v-if="$vuetify.breakpoint.mdAndUp"
         cols="12"
         md="6"
+        lg="4"
         class="onboarding-image"
       ></v-col>
-      <v-col cols="12" md="6" class="d-flex align-center">
-        <v-card width="300" flat style="margin: 0 auto">
-          <v-card-subtitle class="caps text-center pb-0 grey--text">
-            MTMPRO
-          </v-card-subtitle>
-          <v-card-title class="pt-0 pb-6 d-flex justify-center">
-            Forgot Your Password?
+      <v-col cols="12" md="6" lg="4" class="d-flex align-center">
+        <v-card width="320" flat style="margin: 0 auto" class="mt-lg-n4">
+          <v-card-title class="pt-0 pb-2 d-flex justify-center">
+            Forgot Password
           </v-card-title>
-          <v-card-text>
-            <v-form autoComplete="nope" ref="form" v-model="isValid">
-              <v-row class="pt-4 pb-0">
-                <v-col class="col-md-12 py-0">
-                  <v-text-field
-                    data-private
-                    tabindex="1"
-                    v-model="email"
-                    label="Email"
-                    :rules="[rules.required, rules.email]"
-                    class="mt-0"
-                  />
-                </v-col>
-              </v-row>
-            </v-form>
+          <v-card-text class="mt-0">
+            <div class="text-center">
+              Please enter your account email address to receive password reset
+              instructions.
+            </div>
+            <div class="mt-4">
+              <v-form autoComplete="nope" ref="form" v-model="isValid">
+                <v-text-field
+                  data-private
+                  tabindex="1"
+                  v-model="email"
+                  label="Email"
+                  :rules="[rules.required, rules.email]"
+                  class="mt-0"
+                />
+              </v-form>
+            </div>
             <v-btn
               :loading="loading"
               :disabled="loading || !isValid || isSent"
@@ -38,12 +38,13 @@
               class="mt-4"
               color="primary"
               block
-              large
             >
               Continue
             </v-btn>
-            <div class="d-flex justify-center">
-              <v-btn class="mt-4" text to="/signin"> Back to signin </v-btn>
+            <div class="mt-4">
+              <router-link class="mt-4 underline" to="/signin">
+                Back to signin
+              </router-link>
             </div>
           </v-card-text>
         </v-card>
@@ -137,10 +138,12 @@ export default {
   background-size: cover;
   background-position: center center;
 }
+
 .container::v-deep {
   max-width: -webkit-fill-available;
   height: -webkit-fill-available;
 }
+
 .onboarding-image {
   background-size: cover;
   background-position: center center;
