@@ -43,7 +43,7 @@
             </v-btn>
             <div class="mt-4">
               <router-link class="mt-4 underline" to="/signin">
-                Back to signin
+                Back to Sign In
               </router-link>
             </div>
           </v-card-text>
