@@ -1241,7 +1241,6 @@ import EditDesignAlterationField from "@/components/store/edit-form/child-fields
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import MeasurementProfileChip from "@/components/store/order/measurement-profiles/MeasurementProfileChip.vue";
-import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
@@ -1325,7 +1324,6 @@ export default {
     EditDesignSelectNumericTryOn,
     EditDesignAlterationField,
     MeasurementProfileChip,
-    ConnectedMeasurementsChildFieldInfo,
   },
   data() {
     return {

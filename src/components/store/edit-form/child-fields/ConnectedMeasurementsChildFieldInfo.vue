@@ -20,7 +20,7 @@
       </div>
       <div>
         <a @click.stop="handleClickOverwrite" class="underline"
-          >View and Update
+          >Manage '{{ linkedItem && linkedItem.name }}' measurements
         </a>
       </div>
     </v-card-text>
