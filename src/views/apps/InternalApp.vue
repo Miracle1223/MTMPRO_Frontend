@@ -382,14 +382,14 @@
                     color="grey darken-4"
                     >mdi-star</v-icon
                   >
-                  <v-scale-transition :appear="false"
-                    ><div
+                  <v-scale-transition :appear="false">
+                    <div
                       v-if="pinnedOrders.length"
                       class="notify-badge pin-color d-flex align-center justify-center"
                     >
                       {{ pinnedOrders.length }}
-                    </div></v-scale-transition
-                  >
+                    </div>
+                  </v-scale-transition>
                 </v-btn></template
               >
               <span>Favorites</span>
@@ -424,14 +424,14 @@
               <v-icon size="17" style="margin-top: 0.1em" color="grey darken-4"
                 >mdi-bell</v-icon
               >
-              <v-scale-transition :appear="false"
-                ><div
+              <v-scale-transition :appear="false">
+                <div
                   class="notify-badge unread-color d-flex align-center justify-center"
                   v-if="hasUnreadNotifications"
                 >
                   {{ numberOfUnreadNotifications }}
-                </div></v-scale-transition
-              >
+                </div>
+              </v-scale-transition>
             </v-btn>
           </template>
           <Notifications v-if="notificationMenu" ref="notifications" />
@@ -843,6 +843,11 @@ export default Vue.extend({
       // },
     ],
     manufacturerLinks: [
+      // {
+      //   title: "dashboard",
+      //   path: "/m/dashboard",
+      //   icon: "mdi-view-dashboard",
+      // },
       {
         title: "Processing",
         path: "/m/processing",
@@ -1367,6 +1372,7 @@ export default Vue.extend({
     left: 12px;
     top: 10px;
   }
+
   .v-list-item__title {
     padding-left: 14px;
   }
@@ -1374,6 +1380,7 @@ export default Vue.extend({
   * {
     transition: all 0.3s ease !important;
   }
+
   // give slide right animation on open by reducing right icon margin
   &.v-navigation-drawer--open-on-hover {
     &:not(.v-navigation-drawer--is-mouseover) {
@@ -1383,21 +1390,25 @@ export default Vue.extend({
     }
   }
 }
+
 .trial-timer::v-deep .v-progress-circular__underlay {
   stroke: rgba(158, 158, 158, 0.2);
 }
 
 .pin-container {
   .custom-list-container {
-    max-height: 300px; /* Adjust the value as needed */
+    max-height: 300px;
+    /* Adjust the value as needed */
     overflow: auto;
   }
+
   // .v-list-item__title {
   //   &.font-weight-bold {
   //     font-weight: 600 !important;
   //   }
   // }
 }
+
 .img-loader::v-deep {
   .v-image__image {
     background-size: contain;
@@ -1406,17 +1417,21 @@ export default Vue.extend({
     image-rendering: -webkit-optimize-contrast;
   }
 }
+
 .toolbar-btn::v-deep {
   i {
     opacity: 0.7;
   }
+
   &:hover i {
     opacity: 1;
   }
+
   &.v-btn--active i {
     opacity: 1;
   }
 }
+
 .toolbar-logo-container {
   width: -webkit-fill-available;
   height: 32px;
@@ -1435,12 +1450,14 @@ export default Vue.extend({
   font-weight: 400;
   // text-shadow: 1px 3px 1px rgba(0, 0, 0, 1);
 }
+
 .load-ico {
   // position: absolute;
   margin-top: -4px;
   // margin-left: 21px;
   opacity: 0.7;
 }
+
 @media only screen and (max-width: 600px) {
   .store-name::v-deep {
     font-size: 1rem;
@@ -1450,6 +1467,7 @@ export default Vue.extend({
 .iconRotate {
   transform: rotate(180deg);
 }
+
 .main-menu-list::v-deep {
   .theme--dark.v-list-item {
     padding: 0 16px 0 12px !important;
