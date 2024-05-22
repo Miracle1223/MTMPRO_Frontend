@@ -183,6 +183,12 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Master Measurement Form"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -194,7 +200,8 @@
           @save="editing ? saveStore() : createStore()"
           :saveText="editing ? 'Update Account' : 'Create Account'"
           :loading="crudStore"
-      /></v-card-actions>
+        />
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>

@@ -221,8 +221,8 @@
                         to. This information is sent to the manufacturer, and is
                         included on each garment PDF in this order.
                       </v-tooltip>
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content class="cursor-pointer">
                     <v-select
                       v-model="storeLocationId"
@@ -263,8 +263,8 @@
                         >Applies to all Rochester Tailoring Company garments on
                         this order.
                       </v-tooltip>
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content class="cursor-pointer">
                     <v-select
                       v-model="saleType"
@@ -325,8 +325,8 @@
                         >For internal reference only. This is the location where
                         the order was created.</v-tooltip
                       >
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content>
                     <div
                       v-if="$auth.isStoreUser"
@@ -372,8 +372,8 @@
                         to. This information is sent to the manufacturer, and is
                         included on each garment PDF in this order.
                       </v-tooltip>
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content>
                     <v-select
                       v-model="storeLocationId"
@@ -414,8 +414,8 @@
                         >Applies to all Rochester Tailoring Company garments on
                         this order.
                       </v-tooltip>
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content>
                     <v-select
                       v-model="saleType"
@@ -564,8 +564,24 @@
                 "
               >
                 <v-icon left size="16">mdi-calculator</v-icon>
-                Measure All
+                Measure Garments
               </v-btn>
+              <!-- master measurement form -->
+              <v-btn
+                :class="
+                  $vuetify.breakpoint.xs
+                    ? 'd-block mb-3 w-100'
+                    : $vuetify.breakpoint.sm
+                    ? 'mr-2'
+                    : 'mr-3'
+                "
+              >
+                <v-icon left size="19" color="grey lighten-1" class="ml-0 mr-2"
+                  >mdi-plus-circle-outline</v-icon
+                >
+                Master Measurements
+              </v-btn>
+
               <!--Delete Button-->
               <v-btn
                 v-if="!garmentCards.length"
@@ -2414,6 +2430,7 @@ export default {
     color: var(--v-primary-base);
     transition: all 0s;
   }
+
   // div {
   //   color: #999;
   // }
@@ -2426,6 +2443,7 @@ export default {
     .v-icon {
       color: var(--v-primary-base);
     }
+
     // div {
     //   color: #888;
     // }

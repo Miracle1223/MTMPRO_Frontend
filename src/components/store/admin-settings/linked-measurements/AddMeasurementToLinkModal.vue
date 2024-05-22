@@ -21,6 +21,20 @@
             "
           >
             <div class="pt-4 px-6" style="padding: 0 1px">
+              <v-list dense class="select-list">
+                <v-list-item active-class="selected">
+                  <v-list-item-icon
+                    ><v-icon color="grey darken-3"
+                      >mdi-table-star</v-icon
+                    ></v-list-item-icon
+                  >
+                  <v-list-item-content>
+                    <v-list-item-title>
+                      Master Measurment Form
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
               <v-card-subtitle class="caps pa-0 pb-2"
                 >Manufacturer</v-card-subtitle
               >
@@ -56,6 +70,12 @@
               <v-card-subtitle class="caps pa-0 pb-2"
                 >Garment Type</v-card-subtitle
               >
+              <!-- if master form seelected-->
+              <v-card-text class="grey--text px-0">
+                The master measurement form is not associated with any garment
+                type. Select a field to add it to the connection.
+              </v-card-text>
+
               <v-list
                 dense
                 class="select-list custom-scroll"
@@ -378,13 +398,16 @@ export default {
 .select-list::v-deep {
   .v-list-item {
     border-radius: 3px !important;
+
     &::before {
       border-radius: 3px !important;
     }
   }
+
   i {
     color: #bdbdbd;
   }
+
   .selected {
     background: $highlight-background-color !important;
     // border-left: 6px solid var(--v-primary-base);
@@ -394,6 +417,7 @@ export default {
       background: transparent !important;
       opacity: 0 !important;
     }
+
     i {
       opacity: 0.8 !important;
       color: #000;
