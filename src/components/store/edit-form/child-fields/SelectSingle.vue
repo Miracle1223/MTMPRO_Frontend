@@ -634,6 +634,7 @@ export default {
     },
     async applyToLinked() {
       const vm = this;
+      if (!vm.isLinkedEnabled) return;
       if (vm.applying) {
         return;
       }
