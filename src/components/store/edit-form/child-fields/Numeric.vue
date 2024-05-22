@@ -83,7 +83,7 @@
     </div>
     <v-fade-transition>
       <div
-        v-if="isLinkedField && !bTemplate && numeric"
+        v-if="isLinkedEnabled && isLinkedField && !bTemplate && numeric"
         class="connected-measurement-wrapper"
         :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
       >
@@ -356,7 +356,7 @@ export default {
     },
     async applyToLinked(ids = []) {
       const vm = this;
-      if (vm.applying) {
+      if (!vm.isLinkedEnabled || vm.applying) {
         return;
       }
       vm.applying = true;
