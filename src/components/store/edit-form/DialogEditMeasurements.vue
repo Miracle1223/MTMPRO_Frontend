@@ -2159,7 +2159,7 @@ export default {
           this.heightWeightFieldStatus = true;
           this.timer = 0;
           const tHandle = setInterval(() => {
-            this.timer += 2.5;
+            this.timer += 2.1;
             if (this.timer > 100) {
               clearInterval(tHandle);
             }
@@ -2174,7 +2174,7 @@ export default {
               }
             }
             this.isCompleting = false;
-          }, 2500);
+          }, 5000);
           return;
         }
 
