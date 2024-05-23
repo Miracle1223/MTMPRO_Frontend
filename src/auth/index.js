@@ -66,9 +66,9 @@ export const useAuth0 = ({
         });
       },
       /** Returns the access token. If the token is invalid or missing, a new one is retrieved */
-      getTokenSilently(o) {
+      getTokenSilently() {
         return new Promise((resolve, reject) => {
-          this.auth0Client.checkSession(o, (err, authResult) => {
+          this.auth0Client.checkSession({}, (err, authResult) => {
             if (err) {
               reject(err);
             } else {
