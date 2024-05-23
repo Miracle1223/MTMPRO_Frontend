@@ -702,11 +702,13 @@ export default {
         };
         await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
         vm.$emit("linked-applied");
-        const obj = {
-          message: "Connected measurement applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (vm.fields.some((item) => !item.value)) {
+          const obj = {
+            message: "Connected measurement applied",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
         vm.applied = true;
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
