@@ -437,11 +437,13 @@ export default {
         } else {
           vm.$emit("linked-applied", { list: resp.data, item: vm.item });
         }
-        const obj = {
-          message: "Connected measurement applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (vm.fields.some((item) => !item.value)) {
+          const obj = {
+            message: "Connected measurement applied",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
         vm.applied = true;
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
