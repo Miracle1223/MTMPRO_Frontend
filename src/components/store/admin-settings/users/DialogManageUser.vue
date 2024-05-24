@@ -167,7 +167,7 @@
 import DeactivateUserConfirmModal from "@/components/store/admin-settings/users/DeactivateUserConfirmModal";
 import heic2any from "heic2any";
 import ImageCropperModal from "@/components/ImageCropper.vue";
-import { mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 
 export default {
   components: {
@@ -175,6 +175,7 @@ export default {
     DeactivateUserConfirmModal,
   },
   computed: {
+    ...mapGetters(["storeId"]),
     // canDeactivated() {
     //   if (!this.data) {
     //     return false;

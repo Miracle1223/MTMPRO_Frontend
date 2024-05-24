@@ -114,7 +114,7 @@
     </div>
     <v-fade-transition>
       <div
-        v-if="isLinkedField && !bTemplate && numeric1"
+        v-if="isLinkedEnabled && isLinkedField && !bTemplate && numeric1"
         class="connected-measurement-wrapper"
         :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
       >
@@ -403,7 +403,7 @@ export default {
     },
     async applyToLinked() {
       const vm = this;
-      if (vm.applying) {
+      if (!vm.isLinkedEnabled || vm.applying) {
         return;
       }
       vm.applying = true;
@@ -478,11 +478,13 @@ export default {
         } else {
           vm.$emit("linked-applied");
         }
-        const obj = {
-          message: "Connected measurement applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (vm.fields.some((item) => !item.value)) {
+          const obj = {
+            message: "Connected measurement applied",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
         vm.applied = true;
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
