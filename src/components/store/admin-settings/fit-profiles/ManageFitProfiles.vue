@@ -258,7 +258,7 @@ export default {
             el.showName = el.name;
           }
         });
-        vm.manufacturers = resp.data;
+        vm.manufacturers = resp.data.filter((item) => item.active);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

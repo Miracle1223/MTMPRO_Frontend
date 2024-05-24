@@ -234,7 +234,8 @@ export default {
               field,
               option: item.fieldOption,
               manuName,
-              garmentTypeName: field.parentGarmentType.name,
+              garmentTypeName:
+                field.parentGarmentType && field.parentGarmentType.name,
               fieldName: field.name,
               optionName: "",
               active,

@@ -108,6 +108,7 @@
           depressed
           @click="saveLinkedMeasurement"
           :loading="saving"
+          :disabled="!linkName || !dataforTable.length"
         >
           Save
         </v-btn>

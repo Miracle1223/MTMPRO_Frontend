@@ -39,7 +39,7 @@
             </template>
           </template>
           <template v-slot:[`item.newValue`]="{ item }">
-            {{ item.selected ? curVal : "" }}
+            {{ getCurrentValue(item) }}
           </template>
           <template v-slot:[`item.profileName`]="{ item }">
             {{
@@ -86,6 +86,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    linkedItem: {
+      type: Object,
+      default: null,
+    },
     curVal: String,
   },
   filters,
@@ -96,7 +100,7 @@ export default {
         { text: "Manufacturer", value: "showName" },
         { text: "Garment", value: "garmentType" },
         { text: "Fit Profile", value: "profileName" },
-        // { text: "Field", value: "fieldName", width: "25%" },
+        { text: "Field", value: "fieldName", width: "25%" },
         { text: "Current Value", value: "value" },
         { text: "New Value", value: "newValue" },
         {
@@ -132,8 +136,17 @@ export default {
     cancel() {
       this.isOpen = false;
     },
-    applyToEmptyFields() {
-      this.$emit("apply-to-empty");
+    getCurrentValue(item) {
+      if (!this.linkedItem) {
+        return item.selected ? this.curVal : "";
+      }
+      const fields = this.linkedItem.fields;
+      const field = fields.find((el) => el.field.id === item.fieldId);
+      if (field && field.fieldOption) {
+        return field.fieldOption.value;
+      } else {
+        return "";
+      }
     },
     getBaseValue(v) {
       const value = (v || "").split("#");

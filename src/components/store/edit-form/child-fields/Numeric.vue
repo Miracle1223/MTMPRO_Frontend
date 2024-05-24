@@ -83,7 +83,7 @@
     </div>
     <v-fade-transition>
       <div
-        v-if="isLinkedField && !bTemplate && numeric"
+        v-if="isLinkedEnabled && isLinkedField && !bTemplate && numeric"
         class="connected-measurement-wrapper"
         :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
       >
@@ -292,7 +292,8 @@ export default {
           if (!item.showName) {
             item.showName = manu.name;
           }
-          item.garmentType = item.field.parentGarmentType.name;
+          item.garmentType =
+            item.field.parentGarmentType && item.field.parentGarmentType.name;
           item.selected = false;
           item.fieldName = item.field.name;
           item.profileName =
@@ -355,7 +356,7 @@ export default {
     },
     async applyToLinked(ids = []) {
       const vm = this;
-      if (vm.applying) {
+      if (!vm.isLinkedEnabled || vm.applying) {
         return;
       }
       vm.applying = true;
@@ -436,11 +437,13 @@ export default {
         } else {
           vm.$emit("linked-applied", { list: resp.data, item: vm.item });
         }
-        const obj = {
-          message: "Connected measurement applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (vm.fields.some((item) => !item.value)) {
+          const obj = {
+            message: "Connected measurement applied",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
         vm.applied = true;
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {

@@ -162,8 +162,10 @@ export default {
       forms: [],
       manufacturers: [],
       fields: [],
+      postureFields: [],
       fieldIds: [],
       search: "",
+      isLoadingPosture: false,
     };
   },
   watch: {
@@ -174,10 +176,20 @@ export default {
       if (isNullish(val)) {
         return;
       }
+      const curGarmentTypeId =
+        this.curForms[this.curGarmentTypeIndex].garmentType.id;
+      if (curGarmentTypeId === "posture") {
+        this.fields = [...this.postureFields];
+        return;
+      }
       this.getFields();
     },
     curManuIndex(val) {
       this.curGarmentTypeIndex = null;
+      if (this.curManuIndex >= 0) {
+        this.isLoadingPosture = true;
+        this.getPostureFields();
+      }
     },
   },
   computed: {
@@ -190,9 +202,22 @@ export default {
       if (!curManu) {
         return [];
       }
-      return this.forms.filter((form) => {
+      let formData = this.forms.filter((form) => {
         return form.manufacturer.id == curManu.id;
       });
+      if (this.isLoadingPosture) {
+        return [];
+      }
+      if (this.postureFields.length) {
+        const topSection = {
+          garmentType: {
+            id: "posture",
+            name: "Body Profile",
+          },
+        };
+        return [topSection, ...formData];
+      }
+      return formData;
     },
     curFields() {
       if (!this.search) {
@@ -266,6 +291,32 @@ export default {
             el.showName = el.name;
           }
         });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getPostureFields() {
+      const vm = this;
+      try {
+        if (isNullish(vm.curManuIndex)) {
+          return;
+        }
+        const curManuId = vm.manufacturers[vm.curManuIndex].id;
+        const resp = await vm.$http.get(
+          `/field?parentManufacturerId=${curManuId}&storeId=${vm.storeId}`
+        );
+        vm.postureFields = resp.data.filter(
+          (f) =>
+            f.type === "MEASUREMENT" &&
+            (f.inputType == "NUMERIC" || f.inputType == "NUMERIC_ALLOWANCE") &&
+            !f.parentGarmentType
+        );
+        vm.postureFields.sort((a, b) => a.sortOrder - b.sortOrder);
+        vm.isLoadingPosture = false;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

@@ -1241,7 +1241,6 @@ import EditDesignAlterationField from "@/components/store/edit-form/child-fields
 import DialogApplyTemplate from "@/components/store/order/DialogApplyTemplate.vue";
 import DialogGallery from "@/components/store/edit-form/child-fields/DialogGallery.vue";
 import MeasurementProfileChip from "@/components/store/order/measurement-profiles/MeasurementProfileChip.vue";
-import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
 import mixin from "@/utils/mixin";
 import checkApp from "@/utils/checkApp";
@@ -1325,7 +1324,6 @@ export default {
     EditDesignSelectNumericTryOn,
     EditDesignAlterationField,
     MeasurementProfileChip,
-    ConnectedMeasurementsChildFieldInfo,
   },
   data() {
     return {
@@ -1625,8 +1623,10 @@ export default {
             const nonTopFields = data.form.filter((el) => !el.isTopField);
             if (vm.isDisplayPostureField) {
               if (topFields.length) {
-                topFieldsPart.showName =
-                  measurementData[i].manufacturer.showName;
+                if (measurementData[i].manufacturer) {
+                  topFieldsPart.showName =
+                    measurementData[i].manufacturer.showName;
+                }
                 topFieldsPart.form.push(...topFields);
                 topFieldsParts.unshift({
                   index: i,
@@ -2159,7 +2159,7 @@ export default {
           this.heightWeightFieldStatus = true;
           this.timer = 0;
           const tHandle = setInterval(() => {
-            this.timer += 2.5;
+            this.timer += 2.1;
             if (this.timer > 100) {
               clearInterval(tHandle);
             }
@@ -2174,7 +2174,7 @@ export default {
               }
             }
             this.isCompleting = false;
-          }, 2500);
+          }, 5000);
           return;
         }
 
@@ -2238,7 +2238,17 @@ export default {
         if (this.hasCompletedField) {
           if (this.childFields.length > 1 && this.childFields[1].form.length) {
             this.selectedChildElement = this.childFields[1].form[0];
-            this.item = this.selectedChildElement.tid;
+            const selElement = this.childFields[1].form.find(
+              (el) => el.tid !== -1
+            );
+
+            if (selElement) {
+              this.selectedChildElement = selElement;
+              this.item = selElement.tid;
+            } else {
+              this.selectedChildElement = this.childFields[0].form[0];
+              this.item = 0;
+            }
           }
         } else {
           this.selectedChildElement = this.childFields[0].form[0];

@@ -160,9 +160,11 @@ export default {
 <style scoped lang="scss">
 .v-dialog__content::v-deep .v-dialog {
   width: 25% !important;
+
   @media screen and (max-width: 1200px) {
     width: 45% !important;
   }
+
   @media screen and (max-width: 600px) {
     width: 90% !important;
   }

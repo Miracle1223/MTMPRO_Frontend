@@ -650,10 +650,20 @@
                 @click="$refs.addGarmentModal.open()"
                 :ripple="{ class: 'primary--text text-lighten-2' }"
               >
-                <div class="d-block text-center">
+                <div class="d-block text-center mt-4">
                   <v-icon size="40">mdi-plus</v-icon>
                   <v-card-text class="pt-0 primary--text"
-                    >Add Garments</v-card-text
+                    ><div class="primary--text">Add Garments</div>
+                    <v-chip
+                      v-if="$vuetify.breakpoint.mdAndUp && !isIos && !isMobile"
+                      class="mt-2 keyboard-hint"
+                      style="background-color: rgba(0, 0, 0, 0.04) !important"
+                      x-small
+                      label
+                      ><span style="color: rgba(0, 0, 0, 0.5)"
+                        >CTRL + G</span
+                      ></v-chip
+                    ></v-card-text
                   >
                 </div>
               </v-card>

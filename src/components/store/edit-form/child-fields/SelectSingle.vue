@@ -245,6 +245,7 @@
       @overwrite="applyToLinked"
       :curVal="optionName"
       :items="fields"
+      :linkedItem="linkedItem"
     ></overwrite-modal>
   </div>
 </template>
@@ -511,7 +512,8 @@ export default {
           if (!item.showName) {
             item.showName = manu.name;
           }
-          item.garmentType = item.field.parentGarmentType.name;
+          item.garmentType =
+            item.field.parentGarmentType && item.field.parentGarmentType.name;
           item.fieldName = item.field.name;
         });
         vm.fields = resp.data;
@@ -568,7 +570,8 @@ export default {
           if (!item.showName) {
             item.showName = manu.name;
           }
-          item.garmentType = item.field.parentGarmentType.name;
+          item.garmentType =
+            item.field.parentGarmentType && item.field.parentGarmentType.name;
           item.selected = false;
           item.fieldName = item.field.name;
           item.profileName =
@@ -631,7 +634,7 @@ export default {
     },
     async applyToLinked() {
       const vm = this;
-      if (vm.applying) {
+      if (!vm.isLinkedEnabled || vm.applying) {
         return;
       }
       vm.applying = true;
@@ -699,11 +702,13 @@ export default {
         };
         await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
         vm.$emit("linked-applied");
-        const obj = {
-          message: "Connected measurement applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        if (vm.fields.some((item) => !item.value)) {
+          const obj = {
+            message: "Connected measurement applied",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        }
         vm.applied = true;
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
