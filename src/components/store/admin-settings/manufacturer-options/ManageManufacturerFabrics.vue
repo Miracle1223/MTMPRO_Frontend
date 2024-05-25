@@ -472,8 +472,8 @@
                       class="mt-0"
                       hide-details
                     ></v-checkbox>
-                    <v-slide-x-transition>
-                      <div v-if="fabLength">
+                    <v-slide-y-transition>
+                      <div v-if="fabLength && hasManufacturerOrderedFabrics">
                         <v-radio-group
                           dense
                           hide-details
@@ -482,19 +482,19 @@
                         >
                           <v-radio
                             :value="0"
-                            label="Show Length for CMT Fabrics Only"
+                            label="Show Length for 'Purchase Order Required'  only"
                             color="primary"
                           >
                           </v-radio>
                           <v-radio
                             :value="1"
-                            label="Show Length for Manufacturer Ordered and CMT Fabrics"
+                            label="Show Length for both 'Manufacturer Ordered' and 'Purchase Order Required'"
                             color="primary"
                           >
                           </v-radio>
                         </v-radio-group>
                       </div>
-                    </v-slide-x-transition>
+                    </v-slide-y-transition>
                   </v-list-item-content>
                   <v-list-item-content class="d-flex align-self-start">
                     <v-slide-x-transition>
@@ -509,6 +509,7 @@
                     ><v-slide-y-transition>
                       <div
                         v-if="
+                          fabLength &&
                           fabLengthDisplayType &&
                           fabLengthRequired &&
                           hasCMTFabrics &&
@@ -524,13 +525,13 @@
                         >
                           <v-radio
                             :value="0"
-                            label="CMT Fabrics Only"
+                            label="Make required for 'Purchase Order Required' only"
                             color="error"
                           >
                           </v-radio>
                           <v-radio
                             :value="1"
-                            label="Manufacturer Ordered and CMT Fabrics"
+                            label="Make required for both 'Manufacturer Ordered' and 'Purchase Order Required'"
                             color="error"
                           >
                           </v-radio>
