@@ -49,7 +49,7 @@
 
         <div
           class="scrollable custom-scroll"
-          style="height: calc(100vh - 150px)"
+          style="height: calc(100vh - 195px)"
         >
           <v-stepper-items>
             <v-stepper-content step="1">
