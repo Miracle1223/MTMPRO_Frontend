@@ -185,6 +185,7 @@
               ></v-switch>
               <v-switch
                 label="Master Measurement Form"
+                v-model="form.isMasterMeasurementFormEnabled"
                 hide-details
                 dense
                 inset
@@ -237,6 +238,7 @@ export default {
       isMeasurementBoundary: false,
       hasAllStatuses: false,
       isMeasurementProfileEnabled: false,
+      isMasterMeasurementFormEnabled: false,
     });
     return {
       isOpen: false,
@@ -297,6 +299,7 @@ export default {
         this.form.isMeasurementBoundary = false;
         this.form.hasAllStatuses = false;
         this.form.isMeasurementProfileEnabled = false;
+        this.form.isMasterMeasurementFormEnabled = false;
       }
       this.isOpen = true;
     },
@@ -379,6 +382,8 @@ export default {
             isMeasurementBoundary: vm.form.isMeasurementBoundary,
             hasAllStatuses: vm.form.hasAllStatuses,
             isMeasurementProfileEnabled: vm.form.isMeasurementProfileEnabled,
+            isMasterMeasurementFormEnabled:
+              vm.form.isMasterMeasurementFormEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {
