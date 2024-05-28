@@ -9,7 +9,8 @@ export const authGuard = (to, from, next) => {
     }
 
     // Otherwise, log in
-    return next("/signin");
+    authService.loginWithRedirect({ appState: { targetUrl: to.fullPath } });
+    // return next("/signin");
   };
 
   // If loading has already finished, check our auth state using `fn()`
