@@ -19,6 +19,7 @@
           <v-card-text class="pb-10">
             <v-switch
               v-model="active"
+              @change="updateMMForEnabledOptionForStore"
               dense
               inset
               color="success"
@@ -53,7 +54,7 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 
 export default {
@@ -66,9 +67,42 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters([
+      "storeId",
+      "isMasterMeasurementFormEnabled",
+      "isMasterMeasurementFormEnabledForStore",
+    ]),
   },
-  methods: {},
+  watch: {
+    isMasterMeasurementFormEnabledForStore(v) {
+      this.active = v;
+    },
+  },
+  methods: {
+    ...mapActions(["setMMForEnabledOptionForStore"]),
+    async updateMMForEnabledOptionForStore() {
+      const vm = this;
+      try {
+        await vm.$http.put(`/stores/mm-option-for-store/${vm.storeId}`, {
+          isMasterMeasurementFormEnabledForStore: vm.active,
+        });
+        const obj = {
+          message: `Master measurement form ${
+            vm.active ? "enabled" : "disabled"
+          }`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.setMMForEnabledOptionForStore(vm.active);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+  },
 };
 </script>
 
