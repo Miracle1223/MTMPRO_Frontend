@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card flat>
+    <v-card flat :disabled="!isMasterMeasurementFormEnabled">
       <v-card-title class="headline pb-2">Master Measurement Form</v-card-title>
       <v-card-text>
         Here is some information. It can be used with Connected Measurements. It
@@ -41,7 +41,10 @@
           <v-col class="col-md-7">
             <v-card-text class="pb-10">
               <div class="d-flex align-center pt-2 pb-7">
-                <v-btn color="primary" class="ml-3"
+                <v-btn
+                  color="primary"
+                  class="ml-3"
+                  @click="handleOpenFormBuilder"
                   ><v-icon size="16" left>mdi-pencil</v-icon> Edit Form</v-btn
                 >
               </div>
@@ -50,17 +53,21 @@
         </v-row>
       </v-card>
     </v-card>
+    <master-measurement-form-builder ref="formBuilder" />
   </div>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
+import MasterMeasurementFormBuilder from "@/components/store/admin-settings/master-form/MasterMeasurementFormBuilder.vue";
 
 export default {
   name: "MasterMeasurementForm",
   mixins: [mixin],
-  components: {},
+  components: {
+    MasterMeasurementFormBuilder,
+  },
   data() {
     return {
       active: false,
@@ -77,6 +84,9 @@ export default {
     isMasterMeasurementFormEnabledForStore(v) {
       this.active = v;
     },
+  },
+  mounted() {
+    this.active = this.isMasterMeasurementFormEnabledForStore;
   },
   methods: {
     ...mapActions(["setMMForEnabledOptionForStore"]),
@@ -101,6 +111,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleOpenFormBuilder() {
+      this.$refs.formBuilder.open();
     },
   },
 };

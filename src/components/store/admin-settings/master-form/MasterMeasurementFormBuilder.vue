@@ -1,0 +1,398 @@
+<template>
+  <v-dialog
+    v-model="dialog"
+    persistent
+    fullscreen
+    no-click-animation
+    transition="dialog-bottom-transition"
+    content-class="overflow-scroll"
+    ><v-card tile>
+      <v-container>
+        <v-row>
+          <v-col class="col-12 col-md-8" style="margin: 0 auto">
+            <v-card flat class="pt-4 d-flex flex-row">
+              <div class="d-flex flex-column">
+                <v-card-title class="px-0 pt-0 pb-2 headline">
+                  Customize Form
+                </v-card-title>
+                <v-card-text class="explainer pa-0" style="margin-bottom: -2px">
+                  {{ manufacturer ? manufacturer.name : null }}
+                </v-card-text>
+                <v-card-title class="pa-0">
+                  {{ garmentType }}
+                </v-card-title>
+              </div>
+              <div class="d-flex ml-auto">
+                <v-btn
+                  @click="saveAndExit"
+                  color="primary"
+                  class="mr-2"
+                  :block="$vuetify.breakpoint.xs"
+                  elevation="0"
+                >
+                  Save and Exit
+                </v-btn>
+              </div>
+            </v-card>
+          </v-col>
+        </v-row>
+      </v-container>
+      <div class="mt-4">
+        <v-container>
+          <v-row v-if="isReady">
+            <!-- Selected Field Card -->
+            <field-list-for-master-measurement
+              ref="mfcMeasurement"
+              :newFieldObject="newMsmntFieldObject"
+              @deletefield="dfMeasurement"
+              @updateSortOrder="updateMeasurementOrder"
+              @updatedSortOrder="save"
+              @enable-preview="activePreviewMode"
+              @fetch-fields="fetchFields"
+              :fields="measurementFields"
+              :showManuCode="showManuCode"
+              :formId="formId"
+              :isDisplayPostureFieldValue="isDisplayPostureField"
+              :garment-type="garmentType"
+              :manufacturer-name="manufacturer ? manufacturer.name : ''"
+            ></field-list-for-master-measurement>
+          </v-row>
+          <v-row v-else>
+            <div
+              class="w-100 d-flex justify-center align-center"
+              style="height: 80px"
+            >
+              <v-progress-circular
+                indeterminate
+                color="grey lighten-2"
+                size="30"
+                width="2"
+              ></v-progress-circular>
+            </div>
+          </v-row>
+        </v-container>
+      </div>
+
+      <!-- full screen dialog for editing Master Measurements -->
+      <edit-measurement-modal
+        :garment="garment"
+        :previewMode="previewMode"
+        @closePreviewMode="closePreviewMode"
+        ref="editMeasurements"
+      />
+    </v-card>
+  </v-dialog>
+</template>
+
+<script>
+import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
+import bookendMeasurement from "@/utils/bookendMeasurment.json";
+import { mapActions, mapGetters } from "vuex";
+import FieldListForMasterMeasurement from "@/components/store/admin-settings/master-form/FieldListForMasterMeasurement.vue";
+
+export default {
+  components: {
+    FieldListForMasterMeasurement,
+    EditMeasurementModal,
+  },
+  props: {
+    manufacturer: {
+      type: Object,
+      default: () => {},
+    },
+    garmentType: {
+      type: String,
+      default: null,
+    },
+    showManuCode: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  data() {
+    return {
+      garmentTypeId: null,
+      garmentTypeTemplateId: null,
+      newMsmntFieldObject: null,
+      topFields: null,
+      measurementFields: null,
+      isLoading: false,
+      dialog: false,
+      savingData: false,
+      previewMode: false,
+      fields: null,
+      garment: null,
+      hideFieldHint: false,
+      prevGt: null,
+      prevItem: null,
+    };
+  },
+
+  computed: {
+    ...mapGetters(["storeId"]),
+    isReady() {
+      return (
+        !this.isLoading && this.newMsmntFieldObject && this.measurementFields
+      );
+    },
+    formId() {
+      return this.prevItem ? this.prevItem.id : null;
+    },
+    isDisplayPostureField() {
+      return this.prevItem ? this.prevItem.isDisplayPostureField : true;
+    },
+  },
+  watch: {
+    dialog(v) {
+      if (!v) {
+        this.$emit("closed");
+      }
+    },
+  },
+  methods: {
+    close() {
+      this.dialog = false;
+    },
+    async open() {
+      const vm = this;
+      vm.dialog = true;
+      vm.newMsmntFieldObject = {
+        name: "field0",
+        inputType: "NUMERIC",
+        options: [],
+        isGlobal: true,
+        type: "MEASUREMENT",
+        parentGarmentTypeId: null,
+        isTopField: false,
+        isHideEmpty: false,
+        logic: "",
+      };
+
+      await vm.fetchMasterMeasurementFormFields();
+
+      // const measurementFields = [];
+      // for (let i = 0; i < 5; i++) {
+      //   measurementFields.push({
+      //     id: i + 1,
+      //     ...vm.newMsmntFieldObject,
+      //     name: `field${i}`,
+      //   });
+      // }
+      // vm.measurementFields = measurementFields;
+      // const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+      // let apiUrl = "";
+      // let gttfbody = { parentGarmentTypeId: vm.garmentTypeId };
+      // if (vm.$route.name === "admin-settings") {
+      //   apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}&storeId=${vm.storeId}`;
+      //   gttfbody["parentManufacturerId"] = item.manufacturer.id;
+      //   gttfbody["storeId"] = vm.storeId;
+      // } else if (vm.$route.name === "garment-types") {
+      //   apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
+      // } else {
+      //   apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}`;
+      // }
+      // try {
+      //   const gtReq = await vm.$http.get(apiUrl);
+      //   const gtFields = gtReq.data;
+      //
+      //   // const gttReq = await vm.$http.post(
+      //   //   `/garment-type-templates/fields`,
+      //   //   gttfbody
+      //   // );
+      //   // const gttFields = gttReq.data;
+      //   // const gttFieldIds = gttFields.map(f => f.fieldId);
+      //   // gtFields.forEach(f => {
+      //   //   if (gttFieldIds.includes(f.id)) {
+      //   //     vm.$set(f, "isSelected", true);
+      //   //     vm.$set(
+      //   //       f,
+      //   //       "displayOrder",
+      //   //       gttFields.find(field => field.fieldId === f.id).displayOrder
+      //   //     );
+      //   //   } else {
+      //   //     vm.$set(f, "isSelected", false);
+      //   //   }
+      //   // });
+      //   const measurementFields = gtFields.filter(
+      //     (f) => f.type === "MEASUREMENT" && !f.isTopField
+      //   );
+      //   const topFields = gtFields.filter(
+      //     (f) => f.type === "MEASUREMENT" && f.isTopField
+      //   );
+      //   const designOptionFields = gtFields.filter(
+      //     (f) => f.type === "DESIGN_OPTION"
+      //   );
+      //
+      //   this.measurementFields = measurementFields;
+      //   this.designOptionFields = designOptionFields;
+      //   this.topFields = topFields;
+      //
+      //   this.isLoading = false;
+      //   // get selected fields, set fields and selected arrays as props to modals
+      // } catch (error) {
+      //   const obj = {
+      //     message: `${error.response.statusText}`,
+      //     color: "error",
+      //   };
+      //   vm.$root.openSnackbar(obj);
+      // }
+    },
+    async fetchMasterMeasurementFormFields() {
+      const vm = this;
+
+      vm.isLoading = true;
+      try {
+        const resp = await vm.$http.get(`/stores/mm-form-fields/${vm.storeId}`);
+        vm.measurementFields = resp.data;
+        vm.isLoading = false;
+        console.log(vm.measurementFields);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async save() {
+      const vm = this;
+      vm.savingData = true;
+      const options = {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      };
+      const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+      const gttToFields = vm.measurementFields.map((f, i) => {
+        const obj = {};
+        obj.fieldId = f.id;
+        obj.displayOrder = i + 1;
+        return obj;
+      });
+      let payload = {
+        fields: gttToFields,
+      };
+      if (vm.$route.name === "admin-settings") {
+        payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
+        payload["storeId"] = vm.storeId;
+      }
+      try {
+        await vm.$http.put(
+          "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
+          payload,
+          options
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.savingData = false;
+    },
+    saveAndExit() {
+      this.dialog = false;
+    },
+    async dfMeasurement(field) {
+      const res = await this.deleteFormField(field.id);
+      if (res) {
+        this.measurementFields = this.measurementFields.filter(
+          (f) => f.id !== field.id
+        );
+        this.measurementFields.forEach((el) => {
+          if (el.sortOrder > field.sortOrder) {
+            el.sortOrder = el.sortOrder - 1;
+          }
+        });
+      }
+      this.$refs.mfcMeasurement.resetRemovePrompt();
+    },
+    async deleteFormField(id) {
+      const vm = this;
+      try {
+        await vm.$http.delete("/field/" + id);
+        const obj = {
+          message: "Field deleted",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        return true;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        return false;
+      }
+    },
+    updateMeasurementOrder(val) {
+      this.measurementFields.forEach((el) => {
+        if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+          el.sortOrder = el.sortOrder + 1;
+        }
+      });
+      this.save();
+    },
+    activePreviewMode() {
+      const vm = this;
+      vm.previewMode = true;
+      vm.fields = {};
+      vm.garment = [];
+      this.garment = bookendMeasurement;
+      if (this.garment[1].emFor === "master-set") {
+        this.garment[1].form = [...this.topFields, ...this.measurementFields];
+        this.garment[1].name = vm.garmentType;
+      }
+      setTimeout(() => {
+        vm.$refs.editMeasurements.open(
+          false,
+          vm.manufacturer ? vm.manufacturer.id : null
+        );
+      }, 0);
+    },
+    closePreviewMode() {
+      this.previewMode = false;
+    },
+    fetchFields() {
+      this.open(this.prevGt, this.prevItem);
+    },
+  },
+};
+</script>
+
+<style scoped lang="scss">
+::v-deep .overflow-scroll {
+  overflow: scroll !important;
+}
+.v-item-group::v-deep {
+  overflow: visible !important; //must be visible to display sticky
+
+  &::after {
+    //hack to hide content at bottom of screen when set to visible
+    content: "";
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    height: 24px;
+    width: 100%;
+    bottom: -22px;
+    background: white;
+  }
+}
+
+.v-tab::v-deep {
+  max-width: 408px;
+}
+.v-tabs::v-deep {
+  .v-slide-group__content {
+    margin-left: 0 !important;
+  }
+  .v-tabs-bar__content {
+    max-width: calc(66.666667% + 12px);
+    margin: 0 auto !important;
+  }
+}
+</style>
