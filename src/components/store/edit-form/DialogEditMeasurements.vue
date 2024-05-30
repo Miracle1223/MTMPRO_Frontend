@@ -1943,7 +1943,7 @@ export default {
           vm.nextItem();
         }
       }
-      if (event.key === "Enter") {
+      if (event.key === "Enter" && !vm.istaf) {
         event.preventDefault();
       }
       // }
