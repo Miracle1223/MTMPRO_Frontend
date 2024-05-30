@@ -1982,9 +1982,6 @@ export default {
           }
         }
       }
-      if (event.key === "Enter" && !vm.istaf) {
-        event.preventDefault();
-      }
     },
     focusSearch(e) {
       if (!this.$refs.searchFields) return;
