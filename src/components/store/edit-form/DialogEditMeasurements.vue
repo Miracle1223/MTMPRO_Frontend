@@ -1943,9 +1943,6 @@ export default {
           vm.nextItem();
         }
       }
-      if (event.key === "Enter") {
-        event.preventDefault();
-      }
       // }
     },
     selectedTemplate(param, index) {
