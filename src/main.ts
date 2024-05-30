@@ -60,7 +60,7 @@ Vue.use(Auth0Plugin, {
   //       }
   //     } else if ($auth.isManufAdmin || $auth.isManufRep) {
   //       if (targetUrl === "/") {
-  //         return router.push({ name: "home-manufacturer" });
+  //         return router.push({ name: "dashboard-manufacturer" });
   //       }
   //     }
   //   }
@@ -91,7 +91,7 @@ Vue.use(Auth0Plugin, {
           }
         } else if ($auth.isManufAdmin || $auth.isManufRep) {
           if (appState && appState.targetUrl && appState.targetUrl === "/") {
-            return router.push({ name: "home-manufacturer" });
+            return router.push({ name: "dashboard-manufacturer" });
           }
         }
         return router.push(appState.targetUrl);
