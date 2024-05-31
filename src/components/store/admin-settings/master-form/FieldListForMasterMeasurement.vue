@@ -55,7 +55,6 @@
     <div class="text-right mt-2 mb-n2">
       <v-btn
         depressed
-        disabled
         @click="$refs.addMeasurementFieldModal.open(false)"
         :block="$vuetify.breakpoint.xs"
         v-if="!isGarmentTypePage"
@@ -295,7 +294,7 @@
               <!-- Add Field Icon Between -->
               <div
                 class="add-field-target"
-                @click="addFieldInbetween(field)"
+                @click="addFieldInBetween(field)"
                 @mouseover="
                   hoverAddField = field.id;
                   highlightHint = true;
@@ -330,10 +329,6 @@
         </draggable>
       </v-list>
       <v-overlay v-model="fieldModalOpened"></v-overlay>
-      <copy-measurement-field-modal
-        ref="copyFieldModal"
-        @apply-measurement="applyMeasurementFields"
-      ></copy-measurement-field-modal>
       <add-measurement-field-modal
         ref="addMeasurementFieldModal"
         @apply-measurement-field="applyMeasurementField"
@@ -375,7 +370,6 @@ export default {
     draggable,
     DialogDeleteItem,
     AddMeasurementFieldModal,
-    CopyMeasurementFieldModal,
   },
   props: {
     fields: {
@@ -447,7 +441,7 @@ export default {
       this.$emit("enable-preview");
     },
     editField(field) {
-      this.$refs.fieldModal.open(field, true);
+      this.$refs.fieldModal.open(field, 2);
     },
     copyField(val) {
       this.addFieldAfter = val;
@@ -460,7 +454,7 @@ export default {
     fieldUpdate(field, changes) {
       let fields = field.isTopField ? [...this.topFields] : [...this.fields];
       fields.forEach((el) => {
-        if (el.id == field.id) {
+        if (el.id === field.id) {
           el.name = field.name;
           el.inputType = field.inputType;
           el.options = field.options;
@@ -489,18 +483,10 @@ export default {
       } else {
         this.$set(field, "createdBy", "mtmproStoreUser");
       }
-      if (field.isTopField) {
-        if (this.addFieldAfter) {
-          this.topFields.splice(this.addFieldAfter.sortOrder, 0, field);
-        } else {
-          this.topFields.unshift(field);
-        }
+      if (this.addFieldAfter) {
+        this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
       } else {
-        if (this.addFieldAfter) {
-          this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
-        } else {
-          this.fields.unshift(field);
-        }
+        this.fields.unshift(field);
       }
       this.$emit("updateSortOrder", field);
       this.addFieldAfter = null;
@@ -520,70 +506,20 @@ export default {
     createNewField() {
       const field = { ...this.newFieldObject };
       field.options = [...field.options];
-      this.$refs.fieldModal.open(field);
+      this.$refs.fieldModal.open(field, 2);
     },
-    addFieldInbetween(val) {
+    addFieldInBetween(val) {
       this.addFieldAfter = val;
       const field = { ...this.newFieldObject };
       field.options = [...field.options];
       field["sortOrder"] = val.sortOrder + 1;
-      this.$refs.fieldModal.open(field);
+      this.$refs.fieldModal.open(field, 2);
     },
     updateDragSortOrder() {
       this.fields.forEach((el, index) => {
         el.sortOrder = index + 1;
       });
       this.$emit("updatedSortOrder");
-    },
-    updateDragSortOrderTopFields() {
-      this.topFields.forEach((el, index) => {
-        el.sortOrder = index + 1;
-      });
-      this.$emit("updatedSortOrder");
-    },
-    async applyMeasurementFields(formId, isCopyTopFields) {
-      const vm = this;
-      try {
-        const ids = vm.fields.map((field) => field.id);
-        if (isCopyTopFields) {
-          ids.push(...vm.topFields.map((field) => field.id));
-        }
-        let globalStatus = true;
-        if (vm.$route.name === "admin-settings") {
-          globalStatus = false;
-        }
-        const payload = {
-          ids,
-          formId,
-          storeId: vm.storeId,
-          manufacturerId: vm.parentGarInfo.manufacturer.id,
-          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
-          globalStatus,
-          isCopyTopFields,
-        };
-        await vm.$http.post("/forms/apply-measurement", payload);
-        vm.$emit("fetch-fields");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async handleToggleSection() {
-      const vm = this;
-      try {
-        await vm.$http.post(`/forms/display-posture-section/${vm.formId}`, {
-          isDisplayPostureField: vm.isDisplayPostureField,
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
     },
     async applyMeasurementField(fieldId) {
       const vm = this;
@@ -597,7 +533,9 @@ export default {
           fieldId,
           ids,
           storeId: vm.storeId,
-          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          manufacturerId: vm.parentGarInfo
+            ? vm.parentGarInfo.manufacturer.id
+            : null,
           garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
           globalStatus,
         };
@@ -623,7 +561,9 @@ export default {
           fieldIds: fieldIds.map((el) => el.id),
           ids,
           storeId: vm.storeId,
-          manufacturerId: vm.parentGarInfo.manufacturer.id,
+          manufacturerId: vm.parentGarInfo
+            ? vm.parentGarInfo.manufacturer.id
+            : null,
           garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
           globalStatus,
         };
@@ -637,9 +577,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    // resetHideField() {
-    //   this.hint.hideFieldHint = false;
-    // }
   },
   filters: {
     inputType(v) {
@@ -651,15 +588,6 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
-.posture-switch::v-deep {
-  .v-input__slot {
-    align-items: flex-start;
-    .v-input--selection-controls__input {
-      margin-top: 3px;
-    }
-  }
-}
-
 .slide-element {
   //for posture section animation
   // overflow: hidden;

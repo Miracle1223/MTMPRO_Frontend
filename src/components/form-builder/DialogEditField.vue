@@ -1209,8 +1209,6 @@ export default {
         this.editing = true;
       }
       if (this.editing && !isGlobalEdit && field.isGlobal) {
-        this.editingGlobal = true;
-        field.globalFieldId === field.id;
         field.id = null;
       }
       field.options.forEach((opt) => {
@@ -1312,7 +1310,9 @@ export default {
           : null;
         if (vm.$route.name === "admin-settings") {
           vm.field.storeId = vm.storeId;
-          vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+          vm.field.parentManufacturerId = vm.parentGarInfo
+            ? vm.parentGarInfo.manufacturer.id
+            : null;
         }
         try {
           const resp = await vm.$http.put(
@@ -1341,14 +1341,15 @@ export default {
           o.displayOrder = i;
           return o;
         });
-        const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
         vm.field.globalStatus = true;
         if (vm.parentGarInfo) {
           vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
         }
         if (vm.$route.name === "admin-settings") {
           vm.field.storeId = vm.storeId;
-          vm.field.parentManufacturerId = vm.parentGarInfo.manufacturer.id;
+          vm.field.parentManufacturerId = vm.parentGarInfo
+            ? vm.parentGarInfo.manufacturer.id
+            : null;
           vm.field.globalStatus = false;
         }
         if (vm.field.isTopField) {

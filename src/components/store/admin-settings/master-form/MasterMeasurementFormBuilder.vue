@@ -87,7 +87,7 @@
 <script>
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import bookendMeasurement from "@/utils/bookendMeasurment.json";
-import { mapActions, mapGetters } from "vuex";
+import { mapGetters } from "vuex";
 import FieldListForMasterMeasurement from "@/components/store/admin-settings/master-form/FieldListForMasterMeasurement.vue";
 
 export default {
@@ -112,9 +112,8 @@ export default {
   data() {
     return {
       garmentTypeId: null,
-      garmentTypeTemplateId: null,
+      garmentTypeTemplateId: 0,
       newMsmntFieldObject: null,
-      topFields: null,
       measurementFields: null,
       isLoading: false,
       dialog: false,
@@ -157,7 +156,7 @@ export default {
       const vm = this;
       vm.dialog = true;
       vm.newMsmntFieldObject = {
-        name: "field0",
+        name: "",
         inputType: "NUMERIC",
         options: [],
         isGlobal: true,
@@ -245,7 +244,6 @@ export default {
         const resp = await vm.$http.get(`/stores/mm-form-fields/${vm.storeId}`);
         vm.measurementFields = resp.data;
         vm.isLoading = false;
-        console.log(vm.measurementFields);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -262,7 +260,6 @@ export default {
           "Content-Type": "application/json",
         },
       };
-      const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       const gttToFields = vm.measurementFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
@@ -273,12 +270,14 @@ export default {
         fields: gttToFields,
       };
       if (vm.$route.name === "admin-settings") {
-        payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
+        payload["parentManufacturerId"] = vm.parentGarInfo
+          ? vm.parentGarInfo.manufacturer.id
+          : null;
         payload["storeId"] = vm.storeId;
       }
       try {
         await vm.$http.put(
-          "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
+          "/garment-type-templates/save-fields/" + vm.garmentTypeTemplateId,
           payload,
           options
         );
@@ -340,10 +339,10 @@ export default {
       vm.previewMode = true;
       vm.fields = {};
       vm.garment = [];
-      this.garment = bookendMeasurement;
-      if (this.garment[1].emFor === "master-set") {
-        this.garment[1].form = [...this.topFields, ...this.measurementFields];
-        this.garment[1].name = vm.garmentType;
+      vm.garment = bookendMeasurement;
+      if (vm.garment[1].emFor === "master-set") {
+        vm.garment[1].form = [...vm.measurementFields];
+        vm.garment[1].name = "Master Measurement";
       }
       setTimeout(() => {
         vm.$refs.editMeasurements.open(
