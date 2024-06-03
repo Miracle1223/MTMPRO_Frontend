@@ -3,12 +3,45 @@
     <v-card flat>
       <v-card-title class="headline pb-8"> Dashboard </v-card-title>
       <v-card-text>
-        <apexchart
-          type="bar"
-          :options="options"
-          :series="series"
-          :height="500"
-        ></apexchart>
+        <v-row no-gutters>
+          <v-col cols="12">
+            <v-card outlined>
+              <apexchart
+                type="bar"
+                :options="mainChartOptions"
+                :series="mainChartSeries"
+                :height="500"
+              ></apexchart>
+            </v-card>
+          </v-col>
+          <v-col cols="12" md="6" class="mt-5">
+            <v-card outlined>
+              <v-row>
+                <v-col cols="8">
+                  <v-card-title class="py-2"> By Retailer </v-card-title>
+                </v-col>
+                <v-col cols="4" class="d-flex align-center">
+                  <v-select
+                    solo
+                    flat
+                    dense
+                    v-model="retailerChartRange"
+                    item-text="text"
+                    item-value="value"
+                    :items="retailerChartRanges"
+                    hide-details
+                  ></v-select>
+                </v-col>
+              </v-row>
+              <apexchart
+                type="bar"
+                :options="retailerChartOptions"
+                :series="retailerChartSeries"
+                :height="500"
+              ></apexchart>
+            </v-card>
+          </v-col>
+        </v-row>
       </v-card-text>
     </v-card>
   </v-container>
@@ -17,21 +50,32 @@
 <script>
 import { mapGetters } from "vuex";
 import { orderStatuses, convertOrderStatus } from "@/utils/statusUtils";
+import moment from "moment";
 
 export default {
   data() {
     return {
       isLoading: true,
-      series: [],
-      options: {
+      retailerChartRange: "last-6",
+      retailerChartRanges: [
+        { text: "Past 6 Months", value: "last-6" },
+        { text: "Current Year", value: "this-year" },
+        { text: "Previous Year", value: "last-year" },
+      ],
+      mainChartSeries: [],
+      mainChartOptions: {},
+      retailerChartSeries: [],
+      retailerChartOptions: {},
+      data: [],
+      commonOptions: {
         colors: [
-          "#1cfcb5",
-          "#b1fc77",
-          "#e3ff42",
-          "#ffde59",
-          "#ffa200",
-          "#ed5900",
           "#ac0800",
+          "#ed5900",
+          "#ffa200",
+          "#ffde59",
+          "#e3ff42",
+          "#b1fc77",
+          "#1cfcb5",
         ],
         chart: {
           type: "bar",
@@ -75,9 +119,18 @@ export default {
         xaxis: {
           categories: [],
         },
+        yaxis: {
+          labels: {
+            formatter: function (value) {
+              if (Math.ceil(value) === Number(value)) return Math.ceil(value);
+              return "";
+            },
+          },
+        },
         legend: {
           position: "right",
           offsetY: 40,
+          showForSingleSeries: true,
         },
         fill: {
           opacity: 1,
@@ -88,6 +141,11 @@ export default {
   computed: {
     ...mapGetters(["portalId"]),
   },
+  watch: {
+    retailerChartRange() {
+      this.initializeRetailerChart();
+    },
+  },
   methods: {
     diffDate(arg0) {
       if (!arg0) {
@@ -97,23 +155,49 @@ export default {
       const secondDate = new Date();
       return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
     },
-    initializeChart(data) {
+    getMonths() {
+      let months = [];
+      switch (this.retailerChartRange) {
+        case "last-6":
+          for (let i = 5; i >= 0; i--) {
+            const month = moment().subtract(i, "months");
+            months.push(`${month.format("YYYY MMM")}`);
+          }
+          break;
+        case "this-year":
+          for (let i = 0; i <= moment().month(); i++) {
+            const month = moment().month(i);
+            months.push(`${month.format("YYYY MMM")}`);
+          }
+          break;
+        case "last-year":
+          for (let i = 0; i < 12; i++) {
+            const month = moment().subtract(1, "years").month(i);
+            months.push(`${month.format("YYYY MMM")}`);
+          }
+          break;
+      }
+
+      return months;
+    },
+    initializeMainChart() {
       const vm = this;
-      const series = [];
+      const data = vm.data;
+
       const filteredStatuses = orderStatuses
         .map((item) => item.name)
         .filter((name) => name !== "Cancelled" && name !== "Shipped");
 
-      const dateRanges = [5, 10, 20, 25, 30, Infinity];
+      const dateRanges = [Infinity, 30, 25, 20, 15, 10, 5];
 
-      vm.options = {
-        ...vm.options,
+      vm.mainChartOptions = {
+        ...vm.commonOptions,
         xaxis: {
-          ...vm.options.xaxis,
+          ...vm.commonOptions.xaxis,
           categories: filteredStatuses,
         },
       };
-      vm.series = dateRanges.map((range) => {
+      vm.mainChartSeries = dateRanges.map((range) => {
         const filteredData = data.filter((item) => {
           const diffDate = this.diffDate(item.status_time);
           const min = range === Infinity ? 30 : range === 5 ? 0 : range - 4;
@@ -134,6 +218,55 @@ export default {
         };
       });
     },
+    initializeRetailerChart() {
+      const vm = this;
+      const data = vm.data.filter(
+        (item) =>
+          item.statusWorkflow !== convertOrderStatus("Cancelled") &&
+          item.statusWorkflow !== convertOrderStatus("Shipped")
+      );
+
+      const months = this.getMonths();
+      const monthStart = moment(months[0], "YYYY MMM").startOf("month");
+      const monthEnd = moment(months[months.length - 1], "YYYY MMM").endOf(
+        "month"
+      );
+
+      const filteredData = data.filter((item) => {
+        const statusTime = moment(item.status_time);
+        return statusTime.isBetween(monthStart, monthEnd);
+      });
+      const filteredRetailers = filteredData.map((item) => item.storeName);
+      const retailers = [...new Set(filteredRetailers)];
+
+      vm.retailerChartOptions = {
+        ...vm.commonOptions,
+        xaxis: {
+          ...vm.commonOptions.xaxis,
+          categories: months,
+        },
+      };
+      vm.retailerChartSeries = retailers.map((retailer) => {
+        const seriesData = months.map((month) => {
+          const monthStart = moment(month, "YYYY MMM").startOf("month");
+          const monthEnd = moment(month, "YYYY MMM").endOf("month");
+
+          const retailersInMonth = data.filter((item) => {
+            const statusTime = moment(item.status_time);
+            return (
+              statusTime.isBetween(monthStart, monthEnd) &&
+              item.storeName === retailer
+            );
+          });
+
+          return retailersInMonth.length;
+        });
+        return {
+          name: retailer,
+          data: seriesData,
+        };
+      });
+    },
     async fetchOrdersForChart() {
       const vm = this;
       try {
@@ -141,9 +274,9 @@ export default {
         const resp = await vm.$http.get(
           `/garment/portal/${parseInt(vm.portalId)}/chart`
         );
-        const data = resp.data;
-
-        this.initializeChart(data);
+        this.data = resp.data;
+        this.initializeMainChart();
+        this.initializeRetailerChart();
       } catch (error) {
         const obj = {
           message: `${error.response?.statusText || error}`,
