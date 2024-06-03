@@ -222,10 +222,9 @@ export default {
 
             const manu = field.parentManufacturer;
             let active = true;
-            let manuName = manu.name;
-            const manuShow = respShows.data.find(
-              (show) => show.manu.id == manu.id
-            );
+            let manuName = manu ? manu.name : "Master Form";
+            const manuShow =
+              manu && respShows.data.find((show) => show.manu.id == manu.id);
             if (manuShow) {
               active = manuShow.isShow;
             }
@@ -234,8 +233,9 @@ export default {
               field,
               option: item.fieldOption,
               manuName,
-              garmentTypeName:
-                field.parentGarmentType && field.parentGarmentType.name,
+              garmentTypeName: field.parentGarmentType
+                ? field.parentGarmentType.name
+                : "NA",
               fieldName: field.name,
               optionName: "",
               active,
