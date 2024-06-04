@@ -2111,7 +2111,9 @@ export default {
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
       if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
-        this.fetchTryonFields();
+        if (manuId && manuId.length) {
+          this.fetchTryonFields();
+        }
         await this.getDefaultProfileNamesByFilter();
         await this.getCustomerProfilesByFilter();
         await this.getDefaultCustomerProfilesByFilter();

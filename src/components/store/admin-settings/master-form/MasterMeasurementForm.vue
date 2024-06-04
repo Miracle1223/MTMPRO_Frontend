@@ -45,7 +45,7 @@
                   color="primary"
                   class="ml-3"
                   @click="handleOpenFormBuilder"
-                  ><v-icon size="16" left>mdi-pencil</v-icon> Edit Form</v-btn
+                  ><v-icon size="16" left>mdi-pencil</v-icon>Edit Form</v-btn
                 >
               </div>
             </v-card-text>

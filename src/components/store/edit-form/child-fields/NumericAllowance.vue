@@ -187,6 +187,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    previewMode: {
+      type: Boolean,
+      default: false,
+    },
     isMobile: {
       type: Boolean,
       default: false,
@@ -215,7 +219,9 @@ export default {
   },
   mounted() {
     this.setDefault();
-    this.checkLinkedFields();
+    if (!this.bTemplate && !this.previewMode) {
+      this.checkLinkedFields();
+    }
   },
   beforeDestroy() {
     // if (
@@ -328,19 +334,25 @@ export default {
         });
         resp.data.forEach((item) => {
           const manu = item.field.parentManufacturer;
-          if (manu.displayName && manu.displayName.length) {
-            manu.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                item["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
+          if (manu) {
+            if (manu.displayName && manu.displayName.length) {
+              manu.displayName.forEach((ele) => {
+                if (ele.storeId === this.storeId) {
+                  item["showName"] = ele.displayName ? ele.displayName : null;
+                }
+              });
+            } else {
+              item["showName"] = manu.name;
+            }
+            if (!item.showName) {
+              item.showName = manu.name;
+            }
           } else {
-            item["showName"] = manu.name;
+            item["showName"] = "Master Form";
           }
-          if (!item.showName) {
-            item.showName = manu.name;
-          }
-          item.garmentType = item.field.parentGarmentType.name;
+          item.garmentType = item.field.parentGarmentType
+            ? item.field.parentGarmentType.name
+            : "NA";
           item.selected = false;
           item.fieldName = item.field.name;
           item.profileName =
@@ -472,11 +484,13 @@ export default {
           customerId: vm.ongoingCustomer.id,
           bAutoLink,
         };
-        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
+        const resp = await vm.$http.post("/linked-measurement/apply-to-empty", {
+          payload,
+        });
         if (vm._isDestroyed) {
-          vm.$listeners["linked-applied"]();
+          vm.$listeners["linked-applied"]({ list: resp.data, item: vm.item });
         } else {
-          vm.$emit("linked-applied");
+          vm.$emit("linked-applied", { list: resp.data, item: vm.item });
         }
         const obj = {
           message: "Connected measurement applied",
