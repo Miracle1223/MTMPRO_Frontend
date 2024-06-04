@@ -3,7 +3,7 @@
     <v-card flat>
       <v-card-title class="headline pb-8"> Dashboard </v-card-title>
       <v-card-text>
-        <v-row no-gutters>
+        <v-row>
           <v-col cols="12">
             <v-card outlined>
               <apexchart
@@ -14,7 +14,7 @@
               ></apexchart>
             </v-card>
           </v-col>
-          <v-col cols="12" md="6" class="mt-5">
+          <v-col cols="12" md="6">
             <v-card outlined>
               <v-row>
                 <v-col cols="8">
@@ -38,7 +38,39 @@
                 :options="retailerChartOptions"
                 :series="retailerChartSeries"
                 :height="500"
-              ></apexchart>
+              >
+              </apexchart>
+            </v-card>
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-card outlined>
+              <v-row>
+                <v-col cols="8">
+                  <v-card-title class="py-2"> By Garment </v-card-title>
+                </v-col>
+                <v-col cols="4" class="d-flex align-center">
+                  <v-select
+                    solo
+                    flat
+                    dense
+                    v-model="garmentChartRange"
+                    item-text="text"
+                    item-value="value"
+                    :items="garmentChartRanges"
+                    hide-details
+                  ></v-select>
+                </v-col>
+              </v-row>
+              <template v-if="garmentChartSeries.length">
+                <apexchart
+                  type="pie"
+                  :options="garmentChartOptions"
+                  :series="garmentChartSeries"
+                ></apexchart>
+              </template>
+              <template v-else>
+                <v-card-text class="text-center">No data available</v-card-text>
+              </template>
             </v-card>
           </v-col>
         </v-row>
@@ -58,14 +90,23 @@ export default {
       isLoading: true,
       retailerChartRange: "last-6",
       retailerChartRanges: [
-        { text: "Past 6 Months", value: "last-6" },
+        { text: "Last 6 Months", value: "last-6" },
         { text: "Current Year", value: "this-year" },
-        { text: "Previous Year", value: "last-year" },
+        { text: "Last Year", value: "last-year" },
+      ],
+      garmentChartRange: "last-30-days",
+      garmentChartRanges: [
+        { text: "Last 30 Days", value: "last-30-days" },
+        { text: "Last 6 Months", value: "last-6-months" },
+        { text: "Current Year", value: "this-year" },
+        { text: "Last Year", value: "last-year" },
       ],
       mainChartSeries: [],
       mainChartOptions: {},
       retailerChartSeries: [],
       retailerChartOptions: {},
+      garmentChartSeries: [],
+      garmentChartOptions: {},
       data: [],
       commonOptions: {
         colors: [
@@ -136,6 +177,26 @@ export default {
           opacity: 1,
         },
       },
+      pieChartOptions: {
+        chart: {
+          height: 500,
+          type: "pie",
+        },
+        labels: [],
+        responsive: [
+          {
+            breakpoint: 480,
+            options: {
+              chart: {
+                width: 200,
+              },
+              legend: {
+                position: "bottom",
+              },
+            },
+          },
+        ],
+      },
     };
   },
   computed: {
@@ -144,6 +205,9 @@ export default {
   watch: {
     retailerChartRange() {
       this.initializeRetailerChart();
+    },
+    garmentChartRange() {
+      this.initializeGarmentChart();
     },
   },
   methods: {
@@ -179,6 +243,31 @@ export default {
       }
 
       return months;
+    },
+    getGarmentChartFromDate() {
+      let fromDate,
+        toDate = moment();
+
+      switch (this.garmentChartRange) {
+        case "last-30-days":
+          fromDate = moment().subtract(30, "days");
+          break;
+        case "last-6-months":
+          fromDate = moment().subtract(6, "months");
+          break;
+        case "this-year":
+          fromDate = moment().startOf("year");
+          break;
+        case "last-year":
+          fromDate = moment().subtract(1, "years").startOf("year");
+          toDate = moment().subtract(1, "years").endOf("year");
+          break;
+        default:
+          fromDate = moment();
+          break;
+      }
+
+      return { fromDate, toDate };
     },
     initializeMainChart() {
       const vm = this;
@@ -220,11 +309,7 @@ export default {
     },
     initializeRetailerChart() {
       const vm = this;
-      const data = vm.data.filter(
-        (item) =>
-          item.statusWorkflow !== convertOrderStatus("Cancelled") &&
-          item.statusWorkflow !== convertOrderStatus("Shipped")
-      );
+      const data = vm.data;
 
       const months = this.getMonths();
       const monthStart = moment(months[0], "YYYY MMM").startOf("month");
@@ -233,7 +318,7 @@ export default {
       );
 
       const filteredData = data.filter((item) => {
-        const statusTime = moment(item.status_time);
+        const statusTime = moment(item.dateSubmitted);
         return statusTime.isBetween(monthStart, monthEnd);
       });
       const filteredRetailers = filteredData.map((item) => item.storeName);
@@ -252,7 +337,7 @@ export default {
           const monthEnd = moment(month, "YYYY MMM").endOf("month");
 
           const retailersInMonth = data.filter((item) => {
-            const statusTime = moment(item.status_time);
+            const statusTime = moment(item.dateSubmitted);
             return (
               statusTime.isBetween(monthStart, monthEnd) &&
               item.storeName === retailer
@@ -267,6 +352,37 @@ export default {
         };
       });
     },
+    initializeGarmentChart() {
+      const vm = this;
+      const data = vm.data;
+      const { fromDate, toDate } = this.getGarmentChartFromDate();
+
+      const filteredData = data.filter(
+        (item) =>
+          moment(item.dateSubmitted).isAfter(fromDate) &&
+          moment(item.dateSubmitted).isBefore(toDate)
+      );
+      const garmentTypes = [
+        ...new Set(
+          filteredData.map(
+            (item) => item.garmentTypeName || item.compositeGarmentTypeName
+          )
+        ),
+      ];
+
+      vm.garmentChartOptions = {
+        ...vm.pieChartOptions,
+        labels: garmentTypes,
+      };
+      vm.garmentChartSeries = garmentTypes.map((type) => {
+        const filteredGarments = filteredData.filter(
+          (item) =>
+            item.garmentTypeName === type ||
+            item.compositeGarmentTypeName === type
+        );
+        return filteredGarments.length;
+      });
+    },
     async fetchOrdersForChart() {
       const vm = this;
       try {
@@ -277,6 +393,7 @@ export default {
         this.data = resp.data;
         this.initializeMainChart();
         this.initializeRetailerChart();
+        this.initializeGarmentChart();
       } catch (error) {
         const obj = {
           message: `${error.response?.statusText || error}`,
