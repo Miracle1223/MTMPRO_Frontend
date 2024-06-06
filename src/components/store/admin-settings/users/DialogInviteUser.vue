@@ -105,8 +105,43 @@
                 </v-radio>
               </div>
             </v-radio-group>
-          </v-col></v-row
-        >
+            <div v-if="accountTypePermission === 'nonAdmin'">
+              <v-card-text class="py-1">
+                <div class="pb-0 grey--text text--darken-2 font-weight-bold">
+                  Customer Access
+                </div>
+                <v-radio-group v-model="hasFullAccess" dense class="mt-2">
+                  <v-radio
+                    label="Full access to all customers"
+                    color="accent"
+                    :value="true"
+                    class="mb-4"
+                  >
+                  </v-radio>
+                  <v-radio
+                    label="Restricted access to assigned customers and new customers added by this user"
+                    color="accent"
+                    :value="false"
+                  >
+                  </v-radio>
+                </v-radio-group>
+              </v-card-text>
+              <v-card-text class="py-1">
+                <div class="pb-0 grey--text text--darken-2 font-weight-bold">
+                  Order Submission
+                </div>
+                <v-switch
+                  dense
+                  inset
+                  hide-details
+                  label="User can submit orders to manufacturers through MTMPRO"
+                  color="grey darken-4"
+                  v-model="isOrderSubmission"
+                ></v-switch>
+              </v-card-text>
+            </div>
+          </v-col>
+        </v-row>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -147,6 +182,8 @@ export default {
         { text: "Admin", value: "admin" },
         { text: "Associate", value: "nonAdmin" },
       ],
+      hasFullAccess: true,
+      isOrderSubmission: false,
       locations: [],
       locationId: null,
       sending: false,
@@ -180,6 +217,8 @@ export default {
           lastName: vm.userLastName,
           email: vm.userEmail,
           role: vm.accountTypePermission,
+          hasFullAccess: vm.hasFullAccess,
+          isOrderSubmission: vm.isOrderSubmission,
           locationId: vm.locationId,
         });
         const obj = {
