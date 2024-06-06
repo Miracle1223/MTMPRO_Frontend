@@ -2302,7 +2302,7 @@ export default {
       const vm = this;
       vm.mmMeasureLoading = true;
       try {
-        await this.fetchMasterMeasurementFormFields();
+        await vm.fetchMasterMeasurementFormFields();
         const payload = {
           id: 99999,
           form: this.measurementFields,
@@ -2311,7 +2311,7 @@ export default {
           garmentType: null,
           name: "Master Form",
         };
-        this.openEMModalForMasterMeasurementForm([payload]);
+        vm.openEMModalForMasterMeasurementForm([payload]);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

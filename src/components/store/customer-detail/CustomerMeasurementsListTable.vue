@@ -9,21 +9,13 @@
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Measurements
     </v-btn>
-    <v-btn
-      :class="
-        $vuetify.breakpoint.xs
-          ? 'd-block mb-3 w-100'
-          : $vuetify.breakpoint.sm
-          ? 'mr-2'
-          : 'mr-3'
-      "
-      @click="handleOpenMasterMeasurementForm"
-    >
-      <v-icon left size="19" color="grey lighten-1" class="ml-0 mr-2"
-        >mdi-plus-circle-outline</v-icon
-      >
-      Master Measurements
-    </v-btn>
+
+    <!-- master measurement form -->
+    <customer-master-measurement-button
+      :mmMeasureLoading="mmMeasureLoading"
+      @open-mm-form="handleOpenMasterMeasurementForm"
+    />
+
     <!-- Current Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
       <!-- Customer Photos Component -->
@@ -150,6 +142,7 @@ import { convertMeasurementTemplates } from "@/utils/utils";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
 import _ from "lodash";
+import CustomerMasterMeasurementButton from "@/components/store/customer-detail/CustomerMasterMeasurementButton.vue";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -163,6 +156,7 @@ export default {
   name: "customerMeasurementsListTable",
   mixins: [mixin],
   components: {
+    CustomerMasterMeasurementButton,
     SelectProfileName,
     AddOrderMeasurementsModal,
     EditMeasurementModal,
@@ -216,6 +210,7 @@ export default {
       customerProfileId: null,
       isDefault: false,
       activeProfileIds: [],
+      mmMeasureLoading: false,
     };
   },
   mounted() {
@@ -1087,16 +1082,28 @@ export default {
       }
     },
     async handleOpenMasterMeasurementForm() {
-      await this.fetchMasterMeasurementFormFields();
-      const payload = {
-        id: 99999,
-        form: this.measurementFields,
-        showName: "",
-        manufacturer: null,
-        garmentType: null,
-        name: "Master Form",
-      };
-      this.openEMModalForMasterMeasurementForm([payload]);
+      const vm = this;
+      vm.mmMeasureLoading = true;
+      try {
+        await vm.fetchMasterMeasurementFormFields();
+        const payload = {
+          id: 99999,
+          form: vm.measurementFields,
+          showName: "",
+          manufacturer: null,
+          garmentType: null,
+          name: "Master Form",
+        };
+        vm.openEMModalForMasterMeasurementForm([payload]);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        vm.mmMeasureLoading = false;
+      }
     },
     async openEMModalForMasterMeasurementForm(item, bLinked = false) {
       const vm = this;
