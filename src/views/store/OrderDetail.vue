@@ -221,8 +221,8 @@
                         to. This information is sent to the manufacturer, and is
                         included on each garment PDF in this order.
                       </v-tooltip>
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content class="cursor-pointer">
                     <v-select
                       v-model="storeLocationId"
@@ -263,8 +263,8 @@
                         >Applies to all Rochester Tailoring Company garments on
                         this order.
                       </v-tooltip>
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content class="cursor-pointer">
                     <v-select
                       v-model="saleType"
@@ -325,8 +325,8 @@
                         >For internal reference only. This is the location where
                         the order was created.</v-tooltip
                       >
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content>
                     <div
                       v-if="$auth.isStoreUser"
@@ -372,8 +372,8 @@
                         to. This information is sent to the manufacturer, and is
                         included on each garment PDF in this order.
                       </v-tooltip>
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content>
                     <v-select
                       v-model="storeLocationId"
@@ -414,8 +414,8 @@
                         >Applies to all Rochester Tailoring Company garments on
                         this order.
                       </v-tooltip>
-                    </div></v-list-item-content
-                  >
+                    </div>
+                  </v-list-item-content>
                   <v-list-item-content>
                     <v-select
                       v-model="saleType"
@@ -564,8 +564,14 @@
                 "
               >
                 <v-icon left size="16">mdi-calculator</v-icon>
-                Measure All
+                Measure Garments
               </v-btn>
+              <!-- master measurement form -->
+              <customer-master-measurement-button
+                :mmMeasureLoading="mmMeasureLoading"
+                @open-mm-form="handleOpenMasterMeasurementForm"
+              />
+
               <!--Delete Button-->
               <v-btn
                 v-if="!garmentCards.length"
@@ -810,6 +816,7 @@ import {
   HorizontalRule,
   History,
 } from "tiptap-vuetify";
+import CustomerMasterMeasurementButton from "@/components/store/customer-detail/CustomerMasterMeasurementButton.vue";
 
 export default {
   name: "OrderDetail",
@@ -826,6 +833,7 @@ export default {
     TiptapVuetify,
     AlertIncompleteOrdersModal,
     CustomerPhotos,
+    CustomerMasterMeasurementButton,
     // StoreLocationModal,
   },
   data() {
@@ -880,6 +888,8 @@ export default {
       mBookendTop: _.cloneDeep(mBookendTop),
       // mBookendBottom: _.cloneDeep(mBookendBottom),
       activeProfileIds: [],
+      measurementFields: [],
+      mmMeasureLoading: false,
     };
   },
   created() {
@@ -1549,7 +1559,6 @@ export default {
           }
         }
       } catch (error) {
-        console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
@@ -2285,6 +2294,124 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async fetchMasterMeasurementFormFields() {
+      const vm = this;
+
+      try {
+        const resp = await vm.$http.get(`/stores/mm-form-fields/${vm.storeId}`);
+        vm.measurementFields = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleOpenMasterMeasurementForm() {
+      const vm = this;
+      vm.mmMeasureLoading = true;
+      try {
+        await vm.fetchMasterMeasurementFormFields();
+        const payload = {
+          id: 99999,
+          form: this.measurementFields,
+          showName: "",
+          manufacturer: null,
+          garmentType: null,
+          name: "Master Form",
+        };
+        vm.openEMModalForMasterMeasurementForm([payload]);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        vm.mmMeasureLoading = false;
+      }
+    },
+    async openEMModalForMasterMeasurementForm(item, bLinked = false) {
+      const vm = this;
+      let manuIds = [];
+      if (bLinked) {
+        item = vm.curSel;
+      }
+      vm.curSel = _.cloneDeep(item);
+      try {
+        const resp = await vm.$http.post(
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`,
+          { customerProfileIds: [] }
+        );
+        if (!bLinked) {
+          vm.activeProfileIds = [0];
+        }
+        const mastermeasurement = resp.data;
+        if (item && item.length) {
+          item.forEach((element) => {
+            element.form = element.form
+              .filter((el) => el.type === "MEASUREMENT")
+              .map((ele) => {
+                const item = mastermeasurement.find(
+                  (elem) =>
+                    elem.gtfs.fieldId === ele.id &&
+                    elem.manufacturer === null &&
+                    elem.parentGarmentType === null
+                );
+                if (item) {
+                  const { inputType } = item.field;
+                  if (inputType === "MULTI_SELECT") {
+                    ele.selected = vm.setValueMultiselect(item);
+                    ele.gtfsId = item.gtfs.id;
+                  } else if (inputType === "SINGLE_SELECT") {
+                    ele.selected = vm.setValueSingleselect(item);
+                    ele.gtfsId = item.gtfs.id;
+                  } else {
+                    ele.selected = item.gtfs.value;
+                    ele.gtfsId = item.gtfs.id;
+                  }
+                  ele.isReadonlyField = item.gtfs.isReadonlyField;
+                }
+                return ele;
+              });
+          });
+          vm.childFields = item.filter((el) => el); // removes any empty value
+          vm.mBookendTop.forEach((el) => {
+            el.form.map((mapel) => {
+              const { type, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                (elem) =>
+                  elem.field.type === type &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
+              if (item) {
+                mapel.selected = item.gtfs.value;
+                mapel["gtfsId"] = item.gtfs.id;
+                mapel["fieldId"] = item.field.id;
+                mapel["garmentType"] = item.garmentType;
+              } else {
+                mapel.selected = "";
+              }
+              return mapel;
+            });
+          });
+          vm.childFields = vm.mBookendTop.concat(vm.childFields);
+          manuIds = [...new Set(manuIds)];
+          await vm.fetchMeasurementTemplatesByManuIds(manuIds);
+          if (!bLinked) {
+            vm.$refs.addMeasurementsModal.open(true, manuIds);
+          }
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
   filters,
 };
@@ -2424,6 +2551,7 @@ export default {
     color: var(--v-primary-base);
     transition: all 0s;
   }
+
   // div {
   //   color: #999;
   // }
@@ -2436,6 +2564,7 @@ export default {
     .v-icon {
       color: var(--v-primary-base);
     }
+
     // div {
     //   color: #888;
     // }

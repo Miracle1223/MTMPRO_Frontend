@@ -131,6 +131,13 @@ export default new Vuex.Store({
     setAutoUpdatePO(state, isAutoUpdateFabricPO) {
       state.store.isAutoUpdateFabricPO = isAutoUpdateFabricPO;
     },
+    setMMForEnabledOptionForStore(
+      state,
+      isMasterMeasurementFormEnabledForStore
+    ) {
+      state.store.isMasterMeasurementFormEnabledForStore =
+        isMasterMeasurementFormEnabledForStore;
+    },
     setAppVersion(state, appVersion) {
       if (appVersion !== state.appVersion && state.appVersion) {
         state.isReloadRequired = true;
@@ -216,6 +223,15 @@ export default new Vuex.Store({
     },
     setOpenMeasurement(context, isOpenMeasurement) {
       context.commit("setOpenMeasurement", isOpenMeasurement);
+    },
+    setMMForEnabledOptionForStore(
+      context,
+      isMasterMeasurementFormEnabledForStore
+    ) {
+      context.commit(
+        "setMMForEnabledOptionForStore",
+        isMasterMeasurementFormEnabledForStore
+      );
     },
     async getPinnedOrders(context, userId) {
       const { commit } = context;
@@ -460,6 +476,10 @@ export default new Vuex.Store({
     hasAllStatuses: (state) => state.store && state.store.hasAllStatuses,
     isMeasurementProfileEnabled: (state) =>
       state.store && state.store.isMeasurementProfileEnabled,
+    isMasterMeasurementFormEnabled: (state) =>
+      state.store && state.store.isMasterMeasurementFormEnabled,
+    isMasterMeasurementFormEnabledForStore: (state) =>
+      state.store && state.store.isMasterMeasurementFormEnabledForStore,
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
     defaultCamera: (state) => state.defaultCamera,

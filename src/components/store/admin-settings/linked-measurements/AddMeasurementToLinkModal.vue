@@ -21,6 +21,32 @@
             "
           >
             <div class="pt-4 px-6" style="padding: 0 1px">
+              <v-list
+                dense
+                class="select-list"
+                :disabled="
+                  !isMasterMeasurementFormEnabled ||
+                  !isMasterMeasurementFormEnabledForStore
+                "
+              >
+                <v-list-item-group v-model="curManuIndex1">
+                  <v-list-item
+                    active-class="selected"
+                    @click="handleClickManufacturer"
+                  >
+                    <v-list-item-icon
+                      ><v-icon color="grey darken-3"
+                        >mdi-table-star</v-icon
+                      ></v-list-item-icon
+                    >
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        Master Measurment Form
+                      </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-list-item-group>
+              </v-list>
               <v-card-subtitle class="caps pa-0 pb-2"
                 >Manufacturer</v-card-subtitle
               >
@@ -56,6 +82,12 @@
               <v-card-subtitle class="caps pa-0 pb-2"
                 >Garment Type</v-card-subtitle
               >
+              <!-- if master form seelected-->
+              <v-card-text v-if="curManuIndex1 >= 0" class="grey--text px-0">
+                The master measurement form is not associated with any garment
+                type. Select a field to add it to the connection.
+              </v-card-text>
+
               <v-list
                 dense
                 class="select-list custom-scroll"
@@ -157,6 +189,7 @@ export default {
     return {
       dialog: false,
       curManuIndex: null,
+      curManuIndex1: null,
       curGarmentTypeIndex: null,
       curFieldIndex: null,
       forms: [],
@@ -172,7 +205,9 @@ export default {
     curGarmentTypeIndex(val) {
       this.search = "";
       this.curFieldIndex = null;
-      this.fields = [];
+      if (typeof this.curManuIndex === "number" && this.curManuIndex >= 0) {
+        this.fields = [];
+      }
       if (isNullish(val)) {
         return;
       }
@@ -188,12 +223,25 @@ export default {
       this.curGarmentTypeIndex = null;
       if (this.curManuIndex >= 0) {
         this.isLoadingPosture = true;
+        this.curManuIndex1 = -1;
         this.getPostureFields();
+      }
+    },
+    curManuIndex1(val) {
+      this.curGarmentTypeIndex = null;
+      if (this.curManuIndex1 >= 0) {
+        this.isLoadingPosture = true;
+        this.curManuIndex = -1;
+        this.fetchMasterMeasurementFormFields();
       }
     },
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters([
+      "storeId",
+      "isMasterMeasurementFormEnabled",
+      "isMasterMeasurementFormEnabledForStore",
+    ]),
     curForms() {
       if (this.isNullish(this.curManuIndex)) {
         return [];
@@ -353,6 +401,25 @@ export default {
       }
       this.$nextTick(this.$refs.searchFields.focus);
     },
+    async fetchMasterMeasurementFormFields() {
+      const vm = this;
+
+      try {
+        const resp = await vm.$http.get(`/stores/mm-form-fields/${vm.storeId}`);
+        vm.fields = resp.data.filter(
+          (f) =>
+            f.type === "MEASUREMENT" &&
+            (f.inputType == "NUMERIC" || f.inputType == "NUMERIC_ALLOWANCE")
+        );
+        vm.fields.sort((a, b) => a.sortOrder - b.sortOrder);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     addMeasurement() {
       if (isNullish(this.curFieldIndex)) {
         return;
@@ -360,13 +427,26 @@ export default {
       const curManu = this.manufacturers[this.curManuIndex];
       const curGarmentType = this.curForms[this.curGarmentTypeIndex];
       const curField = this.curFields[this.curFieldIndex];
-      if (!curManu || !curGarmentType || !curField) {
-        return;
+      if (!curManu) {
+        if (
+          !(
+            typeof this.curManuIndex1 === "number" && this.curManuIndex1 >= 0
+          ) ||
+          !curField
+        ) {
+          return;
+        }
+      } else {
+        if (!curManu || !curGarmentType || !curField) {
+          return;
+        }
       }
       this.$emit("add-measurement", {
         field: curField,
-        manuName: curManu.name,
-        garmentTypeName: curGarmentType.garmentType.name,
+        manuName: curManu ? curManu.name : "Master Form",
+        garmentTypeName: curGarmentType
+          ? curGarmentType.garmentType.name
+          : "NA",
         fieldName: curField.name,
       });
       this.dialog = false;
@@ -378,13 +458,16 @@ export default {
 .select-list::v-deep {
   .v-list-item {
     border-radius: 3px !important;
+
     &::before {
       border-radius: 3px !important;
     }
   }
+
   i {
     color: #bdbdbd;
   }
+
   .selected {
     background: $highlight-background-color !important;
     // border-left: 6px solid var(--v-primary-base);
@@ -394,6 +477,7 @@ export default {
       background: transparent !important;
       opacity: 0 !important;
     }
+
     i {
       opacity: 0.8 !important;
       color: #000;
