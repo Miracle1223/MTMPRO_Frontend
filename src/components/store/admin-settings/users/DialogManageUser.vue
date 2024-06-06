@@ -176,6 +176,9 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    userTypeAdmin() {
+      return this.permissionType !== "Associate";
+    },
     // canDeactivated() {
     //   if (!this.data) {
     //     return false;
@@ -201,7 +204,6 @@ export default {
       data: null,
       hasFullAccess: true,
       isOrderSubmission: false,
-      userTypeAdmin: true,
       avatar: "",
       firstName: "",
       lastName: "",
@@ -219,11 +221,6 @@ export default {
     open(param) {
       this.isOpen = true;
       this.data = param;
-      if (param.type === "Associate") {
-        this.userTypeAdmin = false;
-      } else {
-        this.userTypeAdmin = true;
-      }
       if (param.isActive) {
         this.value = true;
       } else {
