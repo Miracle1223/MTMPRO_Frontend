@@ -13,7 +13,7 @@
             <v-card flat class="pt-4 d-flex flex-row">
               <div class="d-flex flex-column">
                 <v-card-title class="px-0 pt-0 pb-2 headline">
-                  Customize Form
+                  Customize Master Measurement Form
                 </v-card-title>
                 <v-card-text class="explainer pa-0" style="margin-bottom: -2px">
                   {{ manufacturer ? manufacturer.name : null }}
@@ -342,7 +342,7 @@ export default {
       vm.garment = bookendMeasurement;
       if (vm.garment[1].emFor === "master-set") {
         vm.garment[1].form = [...vm.measurementFields];
-        vm.garment[1].name = "Master Measurement";
+        vm.garment[1].name = "Master Measurements";
       }
       setTimeout(() => {
         vm.$refs.editMeasurements.open(

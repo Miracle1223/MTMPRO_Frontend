@@ -43,14 +43,14 @@
     </div>
 
     <!-- Form Notice -->
-    <v-card-text class="py-0 pl-1 mt-8 d-flex align-start">
+    <!-- <v-card-text class="py-0 pl-1 mt-8 d-flex align-start">
       <v-icon size="18" class="mr-2 mt-1">mdi-information-outline</v-icon>
       <div>
         This part of the form contains measurements that are specific to the
         customer. Height and weight fields can be managed in the manufacturer
         order form settings.
       </div></v-card-text
-    >
+    > -->
     <!-- Add field from another form btn -->
     <div class="text-right mt-2 mb-n2">
       <v-btn
