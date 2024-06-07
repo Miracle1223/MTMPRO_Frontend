@@ -28,6 +28,10 @@
                         !(
                           menuItem.title === 'Review Process' &&
                           !isReviewProcess
+                        ) &&
+                        !(
+                          menuItem.title === 'Master Form' &&
+                          !isMasterMeasurementFormEnabled
                         )
                       "
                       :key="menuItem.title"
@@ -342,6 +346,7 @@ export default {
       "isMultiStoreEnabled",
       "isReviewProcess",
       "isMeasurementBoundary",
+      "isMasterMeasurementFormEnabled",
     ]),
     tab() {
       return this.$route.query.tab;
