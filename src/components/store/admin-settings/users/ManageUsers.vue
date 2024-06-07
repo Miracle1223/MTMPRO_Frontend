@@ -87,7 +87,7 @@
           <v-chip small label color="grey lighten-4">{{ item.type }}</v-chip>
         </template>
         <template v-slot:[`item.access`]="{ item }">
-          <span v-if="item.isActive && item.type === 'Associate'"
+          <span v-if="!item.hasFullAccess && item.type === 'Associate'"
             >Restricted</span
           >
           <span v-else>Full</span>
