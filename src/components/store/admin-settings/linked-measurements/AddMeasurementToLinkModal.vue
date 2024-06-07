@@ -24,10 +24,7 @@
               <v-list
                 dense
                 class="select-list"
-                :disabled="
-                  !isMasterMeasurementFormEnabled ||
-                  !isMasterMeasurementFormEnabledForStore
-                "
+                :disabled="!isMasterMeasurementFormEnabled"
               >
                 <v-list-item-group v-model="curManuIndex1">
                   <v-list-item
@@ -237,11 +234,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters([
-      "storeId",
-      "isMasterMeasurementFormEnabled",
-      "isMasterMeasurementFormEnabledForStore",
-    ]),
+    ...mapGetters(["storeId", "isMasterMeasurementFormEnabled"]),
     curForms() {
       if (this.isNullish(this.curManuIndex)) {
         return [];
