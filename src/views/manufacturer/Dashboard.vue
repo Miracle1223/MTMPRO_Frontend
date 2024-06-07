@@ -1,81 +1,140 @@
 <template>
-  <v-container class="px-0 pb-0" style="max-width: 1600px">
-    <v-card flat>
-      <v-card-title class="headline pb-8"> Dashboard </v-card-title>
-      <v-card-text>
-        <v-row>
-          <v-col cols="12">
-            <v-card outlined>
-              <apexchart
-                type="bar"
-                :options="mainChartOptions"
-                :series="mainChartSeries"
-                :height="500"
-              ></apexchart>
-            </v-card>
-          </v-col>
-          <v-col cols="12" md="6">
-            <v-card outlined>
-              <v-row>
-                <v-col cols="8">
-                  <v-card-title class="py-2"> By Retailer </v-card-title>
-                </v-col>
-                <v-col cols="4" class="d-flex align-center">
-                  <v-select
-                    solo
-                    flat
-                    dense
-                    v-model="retailerChartRange"
-                    item-text="text"
-                    item-value="value"
-                    :items="retailerChartRanges"
-                    hide-details
-                  ></v-select>
-                </v-col>
-              </v-row>
-              <apexchart
-                type="bar"
-                :options="retailerChartOptions"
-                :series="retailerChartSeries"
-                :height="500"
+  <v-container class="pt-4 pb-8">
+    <!-- <v-card-title class="headline pb-8"> Dashboard </v-card-title> -->
+
+    <v-row>
+      <v-col cols="12" md="6">
+        <v-card outlined>
+          <v-card-title
+            >Garment Time in Status
+            <v-tooltip bottom max-width="200">
+              <template v-slot:activator="{ on }">
+                <v-icon
+                  size="15"
+                  color="grey"
+                  class="ml-2"
+                  style="margin-top: 3px"
+                  v-on="on"
+                  >mdi-information-outline</v-icon
+                >
+              </template>
+              <span
+                >Shows how long garments have been in each status by quantity
+                and color coded by duration</span
               >
-              </apexchart>
-            </v-card>
-          </v-col>
-          <v-col cols="12" md="6">
-            <v-card outlined>
-              <v-row>
-                <v-col cols="8">
-                  <v-card-title class="py-2"> By Garment </v-card-title>
-                </v-col>
-                <v-col cols="4" class="d-flex align-center">
-                  <v-select
-                    solo
-                    flat
-                    dense
-                    v-model="garmentChartRange"
-                    item-text="text"
-                    item-value="value"
-                    :items="garmentChartRanges"
-                    hide-details
-                  ></v-select>
-                </v-col>
-              </v-row>
-              <template v-if="garmentChartSeries.length">
-                <apexchart
-                  type="pie"
-                  :options="garmentChartOptions"
-                  :series="garmentChartSeries"
-                ></apexchart>
-              </template>
-              <template v-else>
-                <v-card-text class="text-center">No data available</v-card-text>
-              </template>
-            </v-card>
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
+            </v-tooltip>
+          </v-card-title>
+          <v-card-text class="pt-0 px-0">
+            <apexchart
+              type="bar"
+              :options="mainChartOptions"
+              :series="mainChartSeries"
+              :height="400"
+            ></apexchart>
+          </v-card-text>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-card outlined>
+          <v-row no-gutters>
+            <v-col md="8" sm="8">
+              <v-card-title
+                >Volume by Retailer
+                <v-tooltip bottom max-width="200">
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      size="15"
+                      color="grey"
+                      class="ml-2"
+                      style="margin-top: 3px"
+                      v-on="on"
+                      >mdi-information-outline</v-icon
+                    >
+                  </template>
+                  <span>Shows total volume each month by retail account</span>
+                </v-tooltip>
+              </v-card-title>
+            </v-col>
+            <v-col md="4" sm="4">
+              <v-select
+                solo
+                flat
+                dense
+                v-model="retailerChartRange"
+                item-text="text"
+                item-value="value"
+                :items="retailerChartRanges"
+                hide-details
+                class="pad-selector pr-3 pl-6"
+              ></v-select>
+            </v-col>
+          </v-row>
+          <v-card-text class="pt-0 px-0">
+            <apexchart
+              type="bar"
+              :options="retailerChartOptions"
+              :series="retailerChartSeries"
+              :height="500"
+            >
+            </apexchart>
+          </v-card-text>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-card outlined>
+          <v-row no-gutters>
+            <v-col md="8" sm="8">
+              <v-card-title
+                >Product Mix
+                <v-tooltip bottom max-width="200">
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      size="15"
+                      color="grey"
+                      class="ml-2"
+                      style="margin-top: 3px"
+                      v-on="on"
+                      >mdi-information-outline</v-icon
+                    >
+                  </template>
+                  <span
+                    >Shows total volume for the selected time span by garment
+                    type</span
+                  >
+                </v-tooltip>
+              </v-card-title>
+            </v-col>
+            <v-col md="4" sm="4">
+              <v-select
+                solo
+                flat
+                dense
+                v-model="garmentChartRange"
+                item-text="text"
+                item-value="value"
+                :items="garmentChartRanges"
+                hide-details
+                class="pad-selector pr-3 pl-6"
+              ></v-select>
+            </v-col>
+          </v-row>
+          <v-card-text class="pt-0 px-0">
+            <template v-if="garmentChartSeries.length">
+              <apexchart
+                type="pie"
+                :options="garmentChartOptions"
+                :series="garmentChartSeries"
+              ></apexchart>
+            </template>
+            <template v-else>
+              <v-card-text class="text-center" style="height: 400px"
+                >No data available</v-card-text
+              >
+            </template>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 
@@ -120,7 +179,7 @@ export default {
         ],
         chart: {
           type: "bar",
-          height: 500,
+          height: 400,
           stacked: true,
           toolbar: {
             show: true,
@@ -179,7 +238,7 @@ export default {
       },
       pieChartOptions: {
         chart: {
-          height: 500,
+          height: 400,
           type: "pie",
         },
         labels: [],
@@ -225,19 +284,19 @@ export default {
         case "last-6":
           for (let i = 5; i >= 0; i--) {
             const month = moment().subtract(i, "months");
-            months.push(`${month.format("YYYY MMM")}`);
+            months.push(`${month.format("MMM")}`);
           }
           break;
         case "this-year":
           for (let i = 0; i <= moment().month(); i++) {
             const month = moment().month(i);
-            months.push(`${month.format("YYYY MMM")}`);
+            months.push(`${month.format("MMM")}`);
           }
           break;
         case "last-year":
           for (let i = 0; i < 12; i++) {
             const month = moment().subtract(1, "years").month(i);
-            months.push(`${month.format("YYYY MMM")}`);
+            months.push(`${month.format("MMM")}`);
           }
           break;
       }
@@ -409,3 +468,8 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+.pad-selector {
+  padding-top: 14px !important;
+}
+</style>
