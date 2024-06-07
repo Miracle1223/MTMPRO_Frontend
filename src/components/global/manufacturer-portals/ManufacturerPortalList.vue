@@ -125,7 +125,7 @@ export default {
       this.setPortalId(portal.id);
       localStorage.removeItem("storeIdLocal");
       localStorage.setItem("portalIdLocal", portal.id);
-      this.$router.push("/m/processing");
+      this.$router.push("/m/dashboard");
     },
     handleClickSetting(item) {
       this.$refs.modal.open(item);

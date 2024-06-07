@@ -843,11 +843,11 @@ export default Vue.extend({
       // },
     ],
     manufacturerLinks: [
-      // {
-      //   title: "dashboard",
-      //   path: "/m/dashboard",
-      //   icon: "mdi-view-dashboard",
-      // },
+      {
+        title: "Dashboard",
+        path: "/m/dashboard",
+        icon: "mdi-view-dashboard",
+      },
       {
         title: "Processing",
         path: "/m/processing",

@@ -3,12 +3,20 @@
     <v-btn
       color="primary"
       @click="$refs.addOrderMeasurements.open(true)"
-      class="btn-xs-100"
+      class="btn-xs-100 mr-3"
       style="z-index: 2"
     >
       <v-icon size="16" dark left>mdi-plus</v-icon>
       Add Measurements
     </v-btn>
+
+    <!-- master measurement form -->
+    <customer-master-measurement-button
+      v-if="isMasterMeasurementFormEnabled"
+      :mmMeasureLoading="mmMeasureLoading"
+      @open-mm-form="handleOpenMasterMeasurementForm"
+    />
+
     <!-- Current Customer Photos -->
     <div class="mt-10 d-flex flex-row relative" style="z-index: 1">
       <!-- Customer Photos Component -->
@@ -135,6 +143,7 @@ import { convertMeasurementTemplates } from "@/utils/utils";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
 import _ from "lodash";
+import CustomerMasterMeasurementButton from "@/components/store/customer-detail/CustomerMasterMeasurementButton.vue";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -148,6 +157,7 @@ export default {
   name: "customerMeasurementsListTable",
   mixins: [mixin],
   components: {
+    CustomerMasterMeasurementButton,
     SelectProfileName,
     AddOrderMeasurementsModal,
     EditMeasurementModal,
@@ -201,6 +211,7 @@ export default {
       customerProfileId: null,
       isDefault: false,
       activeProfileIds: [],
+      mmMeasureLoading: false,
     };
   },
   mounted() {
@@ -217,6 +228,7 @@ export default {
       "storeId",
       "isOpenMeasurement",
       "isMeasurementProfileEnabled",
+      "isMasterMeasurementFormEnabled",
     ]),
     customerFullName() {
       if (!this.ongoingCustomer) {
@@ -1056,6 +1068,124 @@ export default {
     async handleUpdate() {
       await this.getDefaultProfileNames();
       this.$emit("updateOngoingCustomer");
+    },
+    async fetchMasterMeasurementFormFields() {
+      const vm = this;
+
+      try {
+        const resp = await vm.$http.get(`/stores/mm-form-fields/${vm.storeId}`);
+        vm.measurementFields = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleOpenMasterMeasurementForm() {
+      const vm = this;
+      vm.mmMeasureLoading = true;
+      try {
+        await vm.fetchMasterMeasurementFormFields();
+        const payload = {
+          id: 99999,
+          form: vm.measurementFields,
+          showName: "",
+          manufacturer: null,
+          garmentType: null,
+          name: "Master Form",
+        };
+        vm.openEMModalForMasterMeasurementForm([payload]);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      } finally {
+        vm.mmMeasureLoading = false;
+      }
+    },
+    async openEMModalForMasterMeasurementForm(item, bLinked = false) {
+      const vm = this;
+      let manuIds = [];
+      if (bLinked) {
+        item = vm.curSel;
+      }
+      vm.curSel = _.cloneDeep(item);
+      try {
+        const resp = await vm.$http.post(
+          `measurement/master/${vm.ongoingCustomer.id}/${vm.storeId}`,
+          { customerProfileIds: [] }
+        );
+        if (!bLinked) {
+          vm.activeProfileIds = [0];
+        }
+        const mastermeasurement = resp.data;
+        if (item && item.length) {
+          item.forEach((element) => {
+            element.form = element.form
+              .filter((el) => el.type === "MEASUREMENT")
+              .map((ele) => {
+                const item = mastermeasurement.find(
+                  (elem) =>
+                    elem.gtfs.fieldId === ele.id &&
+                    elem.manufacturer === null &&
+                    elem.parentGarmentType === null
+                );
+                if (item) {
+                  const { inputType } = item.field;
+                  if (inputType === "MULTI_SELECT") {
+                    ele.selected = vm.setValueMultiselect(item);
+                    ele.gtfsId = item.gtfs.id;
+                  } else if (inputType === "SINGLE_SELECT") {
+                    ele.selected = vm.setValueSingleselect(item);
+                    ele.gtfsId = item.gtfs.id;
+                  } else {
+                    ele.selected = item.gtfs.value;
+                    ele.gtfsId = item.gtfs.id;
+                  }
+                  ele.isReadonlyField = item.gtfs.isReadonlyField;
+                }
+                return ele;
+              });
+          });
+          vm.childFields = item.filter((el) => el); // removes any empty value
+          vm.mBookendTop.forEach((el) => {
+            el.form.map((mapel) => {
+              const { type, inputType, name } = mapel;
+              const item = mastermeasurement.find(
+                (elem) =>
+                  elem.field.type === type &&
+                  elem.field.inputType === inputType &&
+                  elem.field.name === name
+              );
+              if (item) {
+                mapel.selected = item.gtfs.value;
+                mapel["gtfsId"] = item.gtfs.id;
+                mapel["fieldId"] = item.field.id;
+                mapel["garmentType"] = item.garmentType;
+              } else {
+                mapel.selected = "";
+              }
+              return mapel;
+            });
+          });
+          vm.childFields = vm.mBookendTop.concat(vm.childFields);
+          manuIds = [...new Set(manuIds)];
+          await vm.fetchMeasurementTemplatesByManuIds(manuIds);
+          if (!bLinked) {
+            vm.$refs.addMeasurementsModal.open(true, manuIds);
+          }
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };
