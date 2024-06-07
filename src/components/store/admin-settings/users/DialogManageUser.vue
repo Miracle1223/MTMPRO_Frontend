@@ -89,14 +89,14 @@
           <v-radio-group v-model="hasFullAccess" dense class="mt-2">
             <v-radio
               label="Full access to all customers"
-              color="accent"
+              color="primary"
               :value="true"
               class="mb-4"
             >
             </v-radio>
             <v-radio
               label="Restricted access to assigned customers and new customers added by this user"
-              color="accent"
+              color="primary"
               :value="false"
             >
             </v-radio>
@@ -104,7 +104,7 @@
         </div>
       </v-card-text>
 
-      <v-card-text>
+      <v-card-text class="py-0">
         <div class="pb-0 grey--text text--darken-2 font-weight-bold">
           Order Submission
         </div>
@@ -112,13 +112,11 @@
           Administrator accounts have access to orders sending.
         </div>
         <div v-else>
-          <v-switch
-            dense
-            inset
-            label="User can submit orders to manufacturers through MTMPRO"
-            color="grey darken-4"
+          <v-checkbox
+            label="User can submit orders"
+            color="primary"
             v-model="isOrderSubmission"
-          ></v-switch></div
+          ></v-checkbox></div
       ></v-card-text>
 
       <v-card-text>
