@@ -568,10 +568,7 @@
               </v-btn>
               <!-- master measurement form -->
               <customer-master-measurement-button
-                v-if="
-                  isMasterMeasurementFormEnabled &&
-                  isMasterMeasurementFormEnabledForStore
-                "
+                v-if="isMasterMeasurementFormEnabled"
                 :mmMeasureLoading="mmMeasureLoading"
                 @open-mm-form="handleOpenMasterMeasurementForm"
               />
@@ -933,7 +930,6 @@ export default {
       "pinnedOrders",
       "hasAllStatuses",
       "isMasterMeasurementFormEnabled",
-      "isMasterMeasurementFormEnabledForStore",
     ]),
     originalStoreLocationName() {
       if (!this.originStoreLocationId) {
