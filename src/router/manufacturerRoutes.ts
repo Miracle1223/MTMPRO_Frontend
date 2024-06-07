@@ -4,6 +4,16 @@ import { nullManufacturerGuard } from "../auth/nullManufacturerGuard";
 import { multiguard } from "../auth/multiguard";
 export const manufacturerRoutes = [
   {
+    path: "/m/dashboard",
+    name: "dashboard-manufacturer",
+    component: () => import("../views/manufacturer/Dashboard.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      manufacturerAdminGuard,
+      nullManufacturerGuard,
+    ]),
+  },
+  {
     path: "/m/processing",
     name: "home-manufacturer",
     component: () => import("../views/manufacturer/Processing.vue"),

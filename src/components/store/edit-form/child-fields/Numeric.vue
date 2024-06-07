@@ -280,20 +280,25 @@ export default {
         });
         resp.data.forEach((item) => {
           const manu = item.field.parentManufacturer;
-          if (manu.displayName && manu.displayName.length) {
-            manu.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                item["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
+          if (manu) {
+            if (manu.displayName && manu.displayName.length) {
+              manu.displayName.forEach((ele) => {
+                if (ele.storeId === this.storeId) {
+                  item["showName"] = ele.displayName ? ele.displayName : null;
+                }
+              });
+            } else {
+              item["showName"] = manu.name;
+            }
+            if (!item.showName) {
+              item.showName = manu.name;
+            }
           } else {
-            item["showName"] = manu.name;
+            item["showName"] = "Master Form";
           }
-          if (!item.showName) {
-            item.showName = manu.name;
-          }
-          item.garmentType =
-            item.field.parentGarmentType && item.field.parentGarmentType.name;
+          item.garmentType = item.field.parentGarmentType
+            ? item.field.parentGarmentType.name
+            : "NA";
           item.selected = false;
           item.fieldName = item.field.name;
           item.profileName =

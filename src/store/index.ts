@@ -460,6 +460,8 @@ export default new Vuex.Store({
     hasAllStatuses: (state) => state.store && state.store.hasAllStatuses,
     isMeasurementProfileEnabled: (state) =>
       state.store && state.store.isMeasurementProfileEnabled,
+    isMasterMeasurementFormEnabled: (state) =>
+      state.store && state.store.isMasterMeasurementFormEnabled,
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
     defaultCamera: (state) => state.defaultCamera,

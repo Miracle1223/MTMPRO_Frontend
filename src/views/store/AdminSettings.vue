@@ -56,12 +56,14 @@
               @back="curManu = null"
               v-if="curManu"
               :manu="curManu"
-            ></ManageManufacturerSetting>
+            >
+            </ManageManufacturerSetting>
             <ManageStoreManufacturers
               ref="storeManufacturers"
               @manage-manu="showManuDetailSetting"
               v-else
-            ></ManageStoreManufacturers>
+            >
+            </ManageStoreManufacturers>
           </div>
           <div v-if="selectedItem === 'connectedMeasurements'" class="mb-10">
             <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
@@ -76,6 +78,13 @@
               ref="boundaries"
             ></ManageMeasurementBoundaries>
           </div>
+          <!-- master form -->
+          <div v-if="selectedItem === 'masterform'" class="mb-10">
+            <MasterMeasurementForm
+              ref="masterMeasurementForm"
+            ></MasterMeasurementForm>
+          </div>
+          <!-- alterations -->
           <div v-if="selectedItem === 'alterations'" class="mb-10">
             <Alterations ref="alterations"></Alterations>
           </div>
@@ -186,6 +195,7 @@ import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/Ma
 import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
 import ManageMeasurementBoundaries from "@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries";
 import ManageFitProfiles from "@/components/store/admin-settings/fit-profiles/ManageFitProfiles";
+import MasterMeasurementForm from "@/components/store/admin-settings/master-form/MasterMeasurementForm";
 
 export default {
   name: "AdminSettings",
@@ -207,6 +217,8 @@ export default {
     ManageMeasurementBoundaries,
     AdminSettingsDash,
     ManageFitProfiles,
+    MasterMeasurementForm,
+
     // ManageNotifications,
   },
   data() {
@@ -240,6 +252,11 @@ export default {
           title: "Boundaries",
           path: "boundaries",
           icon: "mdi-arrow-expand-horizontal",
+        },
+        {
+          title: "Master Form",
+          path: "masterform",
+          icon: "mdi-table-star",
         },
         // {
         //   title: "Measurement Migration",
