@@ -1470,94 +1470,96 @@ export default {
           storeId: JSON.stringify(this.storeId),
           formIds: formIds,
         };
-        childfieldsData = await vm.$http.post("forms/particular", payload);
-        childfieldsData.data.forEach((el) => {
-          for (const data of item) {
-            if (
-              el.garmentType.id == data.id &&
-              data.manufacturer.id == el.manufacturer.id
-            ) {
-              data.form = el.garmentType.childFields;
+        if (formIds.length) {
+          childfieldsData = await vm.$http.post("forms/particular", payload);
+          childfieldsData.data.forEach((el) => {
+            for (const data of item) {
+              if (
+                el.garmentType.id == data.id &&
+                data.manufacturer.id == el.manufacturer.id
+              ) {
+                data.form = el.garmentType.childFields;
+              }
             }
-          }
-        });
-        const mastermeasurement = resp.data;
-        if (item && item.length) {
-          item.forEach((element) => {
-            element.form = element.form
-              .filter((el) => el.type === "MEASUREMENT")
-              .map((ele) => {
+          });
+          const mastermeasurement = resp.data;
+          if (item && item.length) {
+            item.forEach((element) => {
+              element.form = element.form
+                .filter((el) => el.type === "MEASUREMENT")
+                .map((ele) => {
+                  const item = mastermeasurement.find(
+                    (elem) =>
+                      elem.gtfs.fieldId === ele.id &&
+                      elem.manufacturer.name === element.manufacturer.name
+                  );
+                  if (item) {
+                    const { inputType } = item.field;
+                    if (inputType === "MULTI_SELECT") {
+                      ele.selected = vm.setValueMultiselect(item);
+                      ele.gtfsId = item.gtfs.id;
+                    } else if (inputType === "SINGLE_SELECT") {
+                      ele.selected = vm.setValueSingleselect(item);
+                      ele.gtfsId = item.gtfs.id;
+                    } else {
+                      ele.selected = item.gtfs.value;
+                      ele.gtfsId = item.gtfs.id;
+                    }
+                    ele.isReadonlyField = item.gtfs.isReadonlyField;
+                  }
+                  return ele;
+                });
+            });
+            vm.childFields = item.filter((el) => el); // removes any empty value
+            vm.mBookendTop.forEach((el) => {
+              el.form.map((mapel) => {
+                const { type, inputType, name } = mapel;
                 const item = mastermeasurement.find(
                   (elem) =>
-                    elem.gtfs.fieldId === ele.id &&
-                    elem.manufacturer.name === element.manufacturer.name
+                    elem.field.type === type &&
+                    elem.field.inputType === inputType &&
+                    elem.field.name === name
                 );
                 if (item) {
-                  const { inputType } = item.field;
-                  if (inputType === "MULTI_SELECT") {
-                    ele.selected = vm.setValueMultiselect(item);
-                    ele.gtfsId = item.gtfs.id;
-                  } else if (inputType === "SINGLE_SELECT") {
-                    ele.selected = vm.setValueSingleselect(item);
-                    ele.gtfsId = item.gtfs.id;
-                  } else {
-                    ele.selected = item.gtfs.value;
-                    ele.gtfsId = item.gtfs.id;
-                  }
-                  ele.isReadonlyField = item.gtfs.isReadonlyField;
+                  mapel.selected = item.gtfs.value;
+                  mapel["gtfsId"] = item.gtfs.id;
+                  mapel["fieldId"] = item.field.id;
+                  mapel["garmentType"] = item.garmentType;
+                } else {
+                  mapel.selected = "";
                 }
-                return ele;
+                return mapel;
               });
-          });
-          vm.childFields = item.filter((el) => el); // removes any empty value
-          vm.mBookendTop.forEach((el) => {
-            el.form.map((mapel) => {
-              const { type, inputType, name } = mapel;
-              const item = mastermeasurement.find(
-                (elem) =>
-                  elem.field.type === type &&
-                  elem.field.inputType === inputType &&
-                  elem.field.name === name
-              );
-              if (item) {
-                mapel.selected = item.gtfs.value;
-                mapel["gtfsId"] = item.gtfs.id;
-                mapel["fieldId"] = item.field.id;
-                mapel["garmentType"] = item.garmentType;
-              } else {
-                mapel.selected = "";
-              }
-              return mapel;
             });
-          });
-          // vm.mBookendBottom.forEach((el) => {
-          //   el.form.map((mapel) => {
-          //     const { type, inputType, name } = mapel;
-          //     const item = mastermeasurement.find(
-          //       (elem) =>
-          //         elem.field.type === type &&
-          //         elem.field.inputType === inputType &&
-          //         elem.field.name === name
-          //     );
-          //     if (item) {
-          //       mapel.selected = item.gtfs.value;
-          //       mapel["gtfsId"] = item.gtfs.id;
-          //       mapel["fieldId"] = item.field.id;
-          //       mapel["garmentType"] = item.garmentType;
-          //     } else {
-          //       mapel.selected = "";
-          //     }
-          //     return mapel;
-          //   });
-          // });
-          vm.childFields = vm.mBookendTop.concat(
-            vm.childFields
-            // vm.mBookendBottom
-          );
-          manuIds = [...new Set(manuIds)];
-          await vm.fetchMeasurementTemplatesByManuIds(manuIds);
-          if (!bLinked) {
-            vm.$refs.addMeasurementsModal.open(true, manuIds);
+            // vm.mBookendBottom.forEach((el) => {
+            //   el.form.map((mapel) => {
+            //     const { type, inputType, name } = mapel;
+            //     const item = mastermeasurement.find(
+            //       (elem) =>
+            //         elem.field.type === type &&
+            //         elem.field.inputType === inputType &&
+            //         elem.field.name === name
+            //     );
+            //     if (item) {
+            //       mapel.selected = item.gtfs.value;
+            //       mapel["gtfsId"] = item.gtfs.id;
+            //       mapel["fieldId"] = item.field.id;
+            //       mapel["garmentType"] = item.garmentType;
+            //     } else {
+            //       mapel.selected = "";
+            //     }
+            //     return mapel;
+            //   });
+            // });
+            vm.childFields = vm.mBookendTop.concat(
+              vm.childFields
+              // vm.mBookendBottom
+            );
+            manuIds = [...new Set(manuIds)];
+            await vm.fetchMeasurementTemplatesByManuIds(manuIds);
+            if (!bLinked) {
+              vm.$refs.addMeasurementsModal.open(true, manuIds);
+            }
           }
         }
       } catch (error) {
