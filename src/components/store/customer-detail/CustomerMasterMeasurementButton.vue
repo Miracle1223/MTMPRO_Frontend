@@ -83,14 +83,11 @@ export default {
 </script>
 <style scoped lang="scss">
 .edit-btn::v-deep {
-  // border-color: #dadada;
-  outline: 1px solid rgba(0, 0, 0, 0.09);
-
-  &:hover {
-    &::before {
-      opacity: 0.04 !important;
-    }
-  }
+  //&:hover {
+  //&::before {
+  //opacity: 0.04 !important;
+  //}
+  // }
   > .v-btn__content {
     justify-content: flex-start;
     align-content: center;
