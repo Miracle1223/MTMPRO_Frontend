@@ -338,6 +338,7 @@
         ref="fieldModal"
         :fields="fields"
         :topFields="topFields"
+        isMMField
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
       >
@@ -355,7 +356,6 @@
 <script>
 import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
-import CopyMeasurementFieldModal from "@/components/form-builder/CopyMeasurementFieldModal";
 import AddMeasurementFieldModal from "@/components/form-builder/AddMeasurementFieldModal";
 import { inputTypeMap } from "@/utils/utils";
 import draggable from "vuedraggable";
