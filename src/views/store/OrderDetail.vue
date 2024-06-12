@@ -2612,7 +2612,7 @@ export default {
           manuIds = [...new Set(manuIds)];
           await vm.fetchMeasurementTemplatesByManuIds(manuIds);
           if (!bLinked) {
-            vm.$refs.addMeasurementsModal.open(true, manuIds);
+            vm.$refs.addMeasurementsModal.open(true, manuIds, true);
           }
         }
       } catch (error) {

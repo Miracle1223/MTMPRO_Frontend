@@ -294,6 +294,7 @@
             "
           >
             <v-switch
+              v-if="!isMMField"
               class="ma-0"
               color="primary darken-1"
               dense
@@ -1051,6 +1052,10 @@ export default {
     topFields: {
       type: Array,
       default: () => [],
+    },
+    isMMField: {
+      type: Boolean,
+      default: false,
     },
   },
   mixins: [checkApp],

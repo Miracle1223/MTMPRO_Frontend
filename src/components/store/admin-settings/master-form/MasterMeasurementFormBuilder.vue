@@ -347,7 +347,8 @@ export default {
       setTimeout(() => {
         vm.$refs.editMeasurements.open(
           false,
-          vm.manufacturer ? vm.manufacturer.id : null
+          vm.manufacturer ? vm.manufacturer.id : null,
+          true
         );
       }, 0);
     },
