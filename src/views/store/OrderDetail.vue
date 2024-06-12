@@ -729,14 +729,16 @@
                 </v-card>
                 <!-- Shortcut Card -->
                 <v-card v-else outlined class="mx-2 mt-2 px-2" min-height="284">
+                  <v-card-subtitle
+                    class="caps text-center pb-1"
+                    :class="!pinnedGarments.length ? 'pt-6' : ''"
+                    ><div>
+                      <v-icon class="mr-2" size="16" color="grey darken-1"
+                        >mdi-pin</v-icon
+                      >Quick Add
+                    </div></v-card-subtitle
+                  >
                   <template v-if="pinnedGarments.length">
-                    <v-card-subtitle class="caps text-center pb-1"
-                      ><div>
-                        <v-icon class="mr-2" size="16" color="grey darken-1"
-                          >mdi-pin</v-icon
-                        >Quick Add
-                      </div></v-card-subtitle
-                    >
                     <v-row no-gutters>
                       <v-col
                         :cols="
@@ -801,6 +803,32 @@
                         </v-list>
                       </v-col>
                     </v-row>
+                  </template>
+                  <template v-else>
+                    <v-card-text class="pt-2 grey--text"
+                      >Add shortcuts to your most frequently used garments by
+                      clicking the pin icons in the 'Add Garments' menu.
+                      <div
+                        class="mt-4"
+                        v-if="
+                          $vuetify.breakpoint.mdAndUp && !isIos && !isMobile
+                        "
+                      >
+                        Open the menu any time by pressing
+                        <v-chip
+                          class="keyboard-hint"
+                          style="
+                            background-color: rgba(0, 0, 0, 0.04) !important;
+                          "
+                          x-small
+                          label
+                          ><span style="color: rgba(0, 0, 0, 0.7)"
+                            >CTRL + G</span
+                          ></v-chip
+                        >
+                        on your keyboard.
+                      </div></v-card-text
+                    >
                   </template>
                 </v-card>
               </v-col>
