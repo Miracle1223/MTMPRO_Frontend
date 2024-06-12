@@ -88,6 +88,20 @@
                         {{ manu.manufacturer }}
                       </div>
                       <div class="d-flex align-center">
+                        <template v-if="isGarmentShortcutEnabled">
+                          <v-btn
+                            class="mr-4"
+                            small
+                            icon
+                            :loading="manu.isPinLoading"
+                            :disabled="manu.isPinLoading"
+                            @click="handleChangePinStatus(manu, index)"
+                          >
+                            <v-icon size="20">{{
+                              manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
+                            }}</v-icon>
+                          </v-btn>
+                        </template>
                         <v-btn
                           small
                           icon
@@ -303,7 +317,7 @@ export default {
     document.addEventListener("keydown", this.toggleExpandWithNumber);
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer"]),
+    ...mapGetters(["storeId", "isGarmentShortcutEnabled", "ongoingCustomer"]),
     disableAddButton() {
       if (this.selectedItems === 0) {
         return true;
@@ -369,6 +383,35 @@ export default {
       ].join("");
       return output;
     },
+    async handleChangePinStatus(item, index) {
+      const vm = this;
+      try {
+        const isPinned = !item.isPinned;
+        item.isPinLoading = true;
+        vm.items.splice(index, 1, vm.items[index]);
+        await vm.$http.post(`/forms/pin/${item.formId}`, {
+          isPinned,
+        });
+        item.isPinned = isPinned;
+        item.isPinLoading = false;
+        vm.items.splice(index, 1, vm.items[index]);
+
+        if (isPinned) {
+          vm.$root.openSnackbar({
+            message: "Garment pinned successfully",
+            color: "success",
+          });
+        }
+
+        vm.$emit("pinGarment");
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async getGarments() {
       const vm = this;
       try {
@@ -419,12 +462,14 @@ export default {
           el.manufacturer = manus[0];
         });
         resp.data.forEach((element) => {
+          element.manufacturer.isPinned = element.isPinned;
           if (element.garmentType) {
             let obj = {};
             obj["garmentType"] = element.garmentType.name;
             obj["manufacturer"] = element.manufacturer.showName;
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
+            obj["isPinned"] = element.isPinned;
             singleGarment.push(obj);
           } else {
             element.manufacturer["manufacturer"] =
@@ -436,6 +481,7 @@ export default {
             obj["manufacturer"] = [element.manufacturer];
             obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
             obj["formId"] = element.id;
+            obj["isPinned"] = element.isPinned;
             compositeGarment.push(JSON.parse(JSON.stringify(obj)));
           }
         });
@@ -451,6 +497,7 @@ export default {
             ].manufacturer.concat({
               manufacturer: item.manufacturer,
               formId: item.formId,
+              isPinned: item.isPinned,
               isGlobal: item.manufacturerIsGlobal,
               quantity: 0,
             });
@@ -460,11 +507,13 @@ export default {
                 {
                   manufacturer: item.manufacturer,
                   formId: item.formId,
+                  isPinned: item.isPinned,
                   isGlobal: item.manufacturerIsGlobal,
                   quantity: 0,
                 },
               ];
             delete item.formId;
+            delete item.isPinned;
             delete item.manufacturerIsGlobal;
             output.push(item);
           }

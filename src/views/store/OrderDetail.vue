@@ -645,36 +645,6 @@
         <div style="padding-top: 34px; padding-left: 18px; padding-right: 18px">
           <div class="card-container">
             <!-- Empty card -->
-            <v-col
-              class=""
-              sm="6"
-              md="4"
-              v-if="!loadCards && !garmentCards.length"
-            >
-              <v-card
-                flat
-                class="empty-card d-flex align-center justify-center"
-                @click="$refs.addGarmentModal.open()"
-                :ripple="{ class: 'primary--text text-lighten-2' }"
-              >
-                <div class="d-block text-center mt-4">
-                  <v-icon size="40">mdi-plus</v-icon>
-                  <v-card-text class="pt-0 primary--text"
-                    ><div class="primary--text">Add Garments</div>
-                    <v-chip
-                      v-if="$vuetify.breakpoint.mdAndUp && !isIos && !isMobile"
-                      class="mt-2 keyboard-hint"
-                      style="background-color: rgba(0, 0, 0, 0.04) !important"
-                      x-small
-                      label
-                      ><span style="color: rgba(0, 0, 0, 0.5)"
-                        >CTRL + G</span
-                      ></v-chip
-                    ></v-card-text
-                  >
-                </div>
-              </v-card>
-            </v-col>
             <draggable
               v-model="garmentCards"
               class="row wrap"
@@ -685,6 +655,7 @@
               @end="drag = false"
               handle=".handle"
               force-fallback="true"
+              :move="checkMove"
             >
               <v-col
                 class="col-md-4 col-sm-6 col-xs-12"
@@ -711,6 +682,76 @@
                 />
                 <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
               </v-col>
+              <v-col
+                class="not-droppable"
+                sm="6"
+                md="4"
+                @dragover.prevent
+                v-if="
+                  (!loadCards && !garmentCards.length) ||
+                  isGarmentShortcutEnabled
+                "
+              >
+                <v-card
+                  flat
+                  class="empty-card d-flex align-center justify-center"
+                  @click="$refs.addGarmentModal.open()"
+                  :ripple="{ class: 'primary--text text-lighten-2' }"
+                >
+                  <div
+                    class="d-flex flex-column justify-center grow"
+                    style="height: 100%"
+                  >
+                    <div class="d-block text-center mt-4">
+                      <v-icon size="40">mdi-plus</v-icon>
+                      <v-card-text class="pt-0 primary--text"
+                        ><div class="primary--text">Add Garments</div>
+                        <v-chip
+                          v-if="
+                            $vuetify.breakpoint.mdAndUp && !isIos && !isMobile
+                          "
+                          class="mt-2 keyboard-hint"
+                          style="
+                            background-color: rgba(0, 0, 0, 0.04) !important;
+                          "
+                          x-small
+                          label
+                          ><span style="color: rgba(0, 0, 0, 0.5)"
+                            >CTRL + G</span
+                          ></v-chip
+                        ></v-card-text
+                      >
+                    </div>
+                    <template
+                      v-if="isGarmentShortcutEnabled && pinnedGarments.length"
+                    >
+                      <div
+                        @mousedown.stop
+                        @click.stop
+                        class="garment-shortcuts"
+                      >
+                        <v-card-text
+                          v-for="(item, index) in pinnedGarments"
+                          :key="index"
+                          class="garment-shortcut"
+                          :class="{ disabled: isAddingGarment }"
+                          @click="!isAddingGarment && handleAddGarment(item)"
+                        >
+                          <div>
+                            <div class="shortcut-manu">
+                              {{ item.manufacturer }}
+                            </div>
+                            <div class="shortcut-garment">
+                              {{ item.garmentType }}
+                            </div>
+                          </div>
+                          <v-icon>mdi-pin</v-icon>
+                        </v-card-text>
+                      </div>
+                    </template>
+                  </div>
+                </v-card>
+              </v-col>
               <!-- <v-col class="d-flex justify-center" v-if="loadCards">
                   <v-progress-circular
                     :size="50"
@@ -732,6 +773,7 @@
       />
       <AddGarmentModal
         @garments="addToGarments"
+        @pinGarment="fetchPinnedGarments"
         ref="addGarmentModal"
         :order="order"
       />
@@ -891,6 +933,8 @@ export default {
       activeProfileIds: [],
       measurementFields: [],
       mmMeasureLoading: false,
+      pinnedGarments: [],
+      isAddingGarment: false,
     };
   },
   created() {
@@ -927,6 +971,7 @@ export default {
       "isMultiStoreEnabled",
       "isUseReviewProcess",
       "isReviewProcess",
+      "isGarmentShortcutEnabled",
       "pinnedOrders",
       "hasAllStatuses",
       "isMasterMeasurementFormEnabled",
@@ -1001,6 +1046,9 @@ export default {
         e.preventDefault();
         this.$refs.addGarmentModal.open();
       }
+    },
+    checkMove(event) {
+      return event.related.className.indexOf("not-droppable") === -1;
     },
     async fetchStatuses() {
       const vm = this;
@@ -1104,6 +1152,32 @@ export default {
         if (garmentCard) {
           garmentCard.activeProfileIds = resp.data.activeProfileIds;
         }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleAddGarment(item) {
+      const vm = this;
+      const formObj = {
+        orderId: vm.orderId,
+        priority: "STANDARD",
+        status: "NEW",
+        customId: vm.order.customId,
+        storeId: vm.storeId,
+        createdBy: vm.$auth.user.picture,
+        quantity: [1],
+        garmentFormId: [item.formId],
+        cardOrder: vm.garmentCards.length,
+      };
+      try {
+        vm.isAddingGarment = true;
+        await vm.$http.post("/garment", formObj);
+        vm.addToGarments(true);
+        vm.isAddingGarment = false;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -1260,6 +1334,9 @@ export default {
       await this.fetchMeasurementSavedData();
       if (shouldContinue) {
         await this.fetchGarmentCards();
+      }
+      if (this.isGarmentShortcutEnabled) {
+        await this.fetchPinnedGarments();
       }
       await this.getStoreLocations();
       await this.fetchCustomerWithNoLoading({
@@ -2163,6 +2240,53 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    async fetchPinnedGarments() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+
+        const filteredForms = resp.data.filter((form) => {
+          const manuShow = respShows.data?.find(
+            (item) => item.manu.id == form.manufacturer.id
+          );
+          if (!manuShow) {
+            return true;
+          }
+          return manuShow.isShow;
+        });
+
+        vm.pinnedGarments = filteredForms
+          .filter((form) => form.isPinned)
+          .map((form) => {
+            const garmentType =
+              form.garmentType?.name || form.compositeGarmentType?.name;
+            let manufacturer = form.manufacturer.name;
+            form.manufacturer.displayName.forEach((el) => {
+              if (el.storeId === vm.storeId) {
+                manufacturer = el.displayName;
+              }
+            });
+
+            return {
+              formId: form.id,
+              manufacturer,
+              garmentType,
+            };
+          });
+        vm.pinnedGarments.sort((a, b) =>
+          a.garmentType.localeCompare(b.garmentType)
+        );
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        this.$root.openSnackbar(obj);
+      }
+    },
     async fetchMeasurementSavedData() {
       try {
         const resp = await this.$http.get(
@@ -2542,7 +2666,6 @@ export default {
 
 .empty-card {
   height: 286px;
-  max-width: 330px;
   border: 1px dashed;
   border-color: var(--v-primary-base);
   stroke-dashoffset: 2px;
@@ -2550,12 +2673,38 @@ export default {
   cursor: pointer;
   background: rgba(0, 0, 0, 0.022);
   transition: all 0s;
+  padding: 16px 24px;
 
   .v-icon {
     color: var(--v-primary-base);
     transition: all 0s;
   }
 
+  .garment-shortcuts {
+    position: relative;
+    flex-grow: 1;
+    height: 1px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    .garment-shortcut {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: #d8dfed;
+      border-radius: 6px;
+      &.disabled {
+        cursor: initial;
+      }
+      .shortcut-manu {
+        font-size: 0.75rem;
+        line-height: 110%;
+        color: var(--v-primary-base);
+      }
+    }
+  }
   // div {
   //   color: #999;
   // }
