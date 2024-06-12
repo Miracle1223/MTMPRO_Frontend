@@ -680,8 +680,10 @@
                   @updateOngoingCustomer="handleUpdateOngoingCustomer()"
                   @softreset="softreset"
                 />
+
                 <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
               </v-col>
+
               <v-col
                 class="not-droppable"
                 sm="6"
@@ -697,6 +699,7 @@
                   class="empty-card d-flex align-center justify-center"
                   @click="$refs.addGarmentModal.open()"
                   :ripple="{ class: 'primary--text text-lighten-2' }"
+                  v-if="!isGarmentShortcutEnabled"
                 >
                   <div
                     class="d-flex flex-column justify-center grow"
@@ -722,34 +725,111 @@
                         ></v-card-text
                       >
                     </div>
-                    <template
-                      v-if="isGarmentShortcutEnabled && pinnedGarments.length"
-                    >
-                      <div
-                        @mousedown.stop
-                        @click.stop
-                        class="garment-shortcuts"
-                      >
-                        <v-card-text
-                          v-for="(item, index) in pinnedGarments"
-                          :key="index"
-                          class="garment-shortcut"
-                          :class="{ disabled: isAddingGarment }"
-                          @click="!isAddingGarment && handleAddGarment(item)"
-                        >
-                          <div>
-                            <div class="shortcut-manu">
-                              {{ item.manufacturer }}
-                            </div>
-                            <div class="shortcut-garment">
-                              {{ item.garmentType }}
-                            </div>
-                          </div>
-                          <v-icon>mdi-pin</v-icon>
-                        </v-card-text>
-                      </div>
-                    </template>
                   </div>
+                </v-card>
+                <!-- Shortcut Card -->
+                <v-card v-else outlined class="mx-2 mt-2 px-2" min-height="284">
+                  <v-card-subtitle
+                    class="caps text-center pb-1"
+                    :class="!pinnedGarments.length ? 'pt-6' : ''"
+                    ><div>
+                      <v-icon class="mr-2" size="16" color="grey darken-1"
+                        >mdi-pin</v-icon
+                      >Quick Add
+                    </div></v-card-subtitle
+                  >
+                  <template v-if="pinnedGarments.length">
+                    <v-row no-gutters>
+                      <v-col
+                        :cols="
+                          pinnedGarments.length > 4 &&
+                          $vuetify.breakpoint.smAndUp
+                            ? 6
+                            : 12
+                        "
+                      >
+                        <v-list class="padded py-0 mx-1">
+                          <v-list-item
+                            v-for="(item, index) in pinnedGarments.slice(0, 4)"
+                            :key="index"
+                            class="garment-shortcut"
+                            :class="{ disabled: isAddingGarment }"
+                            @click="!isAddingGarment && handleAddGarment(item)"
+                          >
+                            <v-list-item-content>
+                              <div class="d-flex flex-column">
+                                <div class="caption">
+                                  {{ item.manufacturer }}
+                                </div>
+                                <div class="pinned-garment-type">
+                                  {{ item.garmentType }}
+                                </div>
+                              </div>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </v-list>
+                      </v-col>
+                      <v-col
+                        v-if="pinnedGarments.length > 4"
+                        :cols="
+                          pinnedGarments.length > 4 &&
+                          $vuetify.breakpoint.smAndUp
+                            ? 6
+                            : 12
+                        "
+                      >
+                        <v-list
+                          v-if="pinnedGarments.length > 4"
+                          class="padded py-0 mx-1"
+                        >
+                          <v-list-item
+                            v-for="(item, index) in pinnedGarments.slice(4)"
+                            :key="index"
+                            class="garment-shortcut"
+                            :class="{ disabled: isAddingGarment }"
+                            @click="!isAddingGarment && handleAddGarment(item)"
+                          >
+                            <v-list-item-content>
+                              <div class="d-flex flex-column">
+                                <div class="caption">
+                                  {{ item.manufacturer }}
+                                </div>
+                                <div class="pinned-garment-type">
+                                  {{ item.garmentType }}
+                                </div>
+                              </div>
+                            </v-list-item-content>
+                          </v-list-item>
+                        </v-list>
+                      </v-col>
+                    </v-row>
+                  </template>
+                  <template v-else>
+                    <v-card-text class="pt-2 grey--text"
+                      >Add shortcuts to your most frequently used garments by
+                      clicking the pin icons in the 'Add Garments' menu.
+                      <div
+                        class="mt-4"
+                        v-if="
+                          $vuetify.breakpoint.mdAndUp && !isIos && !isMobile
+                        "
+                      >
+                        Open the menu any time by pressing
+                        <v-chip
+                          class="keyboard-hint"
+                          style="
+                            background-color: rgba(0, 0, 0, 0.04) !important;
+                          "
+                          x-small
+                          label
+                          ><span style="color: rgba(0, 0, 0, 0.7)"
+                            >CTRL + G</span
+                          ></v-chip
+                        >
+                        on your keyboard.
+                      </div></v-card-text
+                    >
+                  </template>
                 </v-card>
               </v-col>
               <!-- <v-col class="d-flex justify-center" v-if="loadCards">
@@ -976,6 +1056,9 @@ export default {
       "hasAllStatuses",
       "isMasterMeasurementFormEnabled",
     ]),
+    pinnedCols() {
+      return this.pinnedGarments.length <= 4 ? 12 : 6;
+    },
     originalStoreLocationName() {
       if (!this.originStoreLocationId) {
         return "";
@@ -2546,6 +2629,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+::v-deep .pinned-garment-type {
+  font-size: 0.875rem;
+}
+
 .pin-active {
   background: #c8a73c !important;
 }
@@ -2663,7 +2750,14 @@ export default {
     background-size: 9.9px 9.9px;
   }
 }
-
+.garment-shortcut {
+  min-height: 56px;
+  height: 56px;
+  // padding: 0 12px 2px;
+  &.disabled {
+    cursor: initial;
+  }
+}
 .empty-card {
   height: 286px;
   border: 1px dashed;
@@ -2680,31 +2774,6 @@ export default {
     transition: all 0s;
   }
 
-  .garment-shortcuts {
-    position: relative;
-    flex-grow: 1;
-    height: 1px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    .garment-shortcut {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 12px;
-      background: #d8dfed;
-      border-radius: 6px;
-      &.disabled {
-        cursor: initial;
-      }
-      .shortcut-manu {
-        font-size: 0.75rem;
-        line-height: 110%;
-        color: var(--v-primary-base);
-      }
-    }
-  }
   // div {
   //   color: #999;
   // }
