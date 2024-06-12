@@ -22,9 +22,9 @@
           >
             <div class="pt-4 px-6" style="padding: 0 1px">
               <v-list
+                v-if="isMasterMeasurementFormEnabled"
                 dense
                 class="select-list"
-                :disabled="!isMasterMeasurementFormEnabled"
               >
                 <v-list-item-group v-model="curManuIndex1">
                   <v-list-item
@@ -38,7 +38,7 @@
                     >
                     <v-list-item-content>
                       <v-list-item-title>
-                        Master Measurment Form
+                        Master Measurement Form
                       </v-list-item-title>
                     </v-list-item-content>
                   </v-list-item>
@@ -186,7 +186,7 @@ export default {
     return {
       dialog: false,
       curManuIndex: null,
-      curManuIndex1: null,
+      curManuIndex1: -1,
       curGarmentTypeIndex: null,
       curFieldIndex: null,
       forms: [],
@@ -221,6 +221,7 @@ export default {
       if (this.curManuIndex >= 0) {
         this.isLoadingPosture = true;
         this.curManuIndex1 = -1;
+        this.fields = [];
         this.getPostureFields();
       }
     },
