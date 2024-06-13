@@ -805,6 +805,7 @@
               large
               @click="continueSending()"
               :disabled="!selectedCount && !selectedCountPO"
+              :loading="isSubmitting"
               color="primary"
               class="mt-6 px-4"
               block
@@ -1044,14 +1045,15 @@ export default {
     },
     async continueSending() {
       try {
+        this.isSubmitting = true;
         if (this.selectedCountPO) {
           await this.sendToFabricPO();
           this.cancel();
         }
         if (!this.selectedCount) {
+          this.isSubmitting = false;
           return;
         }
-        this.isSubmitting = true;
         this.$refs.orderConfirmation.open();
         this.cancel();
         const filteredArray = this.submitOrderData.filter((el) => el.action);
