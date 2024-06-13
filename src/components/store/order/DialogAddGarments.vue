@@ -389,12 +389,10 @@ export default {
         const isPinned = !item.isPinned;
         item.isPinLoading = true;
         vm.items.splice(index, 1, vm.items[index]);
-        await vm.$http.post(`/forms/pin/${item.formId}`, {
+        await vm.$http.post(`/forms/pin/${vm.storeId}/${item.formId}`, {
           isPinned,
         });
         item.isPinned = isPinned;
-        item.isPinLoading = false;
-        vm.items.splice(index, 1, vm.items[index]);
 
         if (isPinned) {
           vm.$root.openSnackbar({
@@ -406,11 +404,16 @@ export default {
         vm.$emit("pinGarment");
       } catch (error) {
         const obj = {
-          message: `${error.response.statusText}`,
+          message: `${
+            error.response.data?.message || error.response.statusText
+          }`,
           color: "error",
         };
         vm.$root.openSnackbar(obj);
       }
+
+      item.isPinLoading = false;
+      vm.items.splice(index, 1, vm.items[index]);
     },
     async getGarments() {
       const vm = this;

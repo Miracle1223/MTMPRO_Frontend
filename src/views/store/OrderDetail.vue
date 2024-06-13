@@ -657,32 +657,36 @@
               force-fallback="true"
               :move="checkMove"
             >
-              <v-col
-                class="col-md-4 col-sm-6 col-xs-12"
-                style="padding: 22px"
+              <v-fade-transition
                 v-for="garment in garmentCards"
                 :key="garment.id"
               >
-                <order-card
-                  :garment="garment"
-                  :order="order"
-                  :customerName="customerFullName"
-                  :fabricSources="fabricSources"
-                  :manufacturerFabricSources="manufacturerFabricSources"
-                  :measurementSavedData="measurementSavedData"
-                  :statuses="statuses"
-                  @delete="deleteCard"
-                  @closeEditDesign="fetchAllDetails(false)"
-                  @updateCard="updateCard(false)"
-                  @updateCards="fetchAllDetails(false)"
-                  @updateActiveProfileIds="updateActiveProfileIds"
-                  @reviewed="handleReviewed"
-                  @updateOngoingCustomer="handleUpdateOngoingCustomer()"
-                  @softreset="softreset"
-                />
+                <v-col
+                  class="col-md-4 col-sm-6 col-xs-12"
+                  style="padding: 22px"
+                  v-show="garment.show"
+                >
+                  <order-card
+                    :garment="garment"
+                    :order="order"
+                    :customerName="customerFullName"
+                    :fabricSources="fabricSources"
+                    :manufacturerFabricSources="manufacturerFabricSources"
+                    :measurementSavedData="measurementSavedData"
+                    :statuses="statuses"
+                    @delete="deleteCard"
+                    @closeEditDesign="fetchAllDetails(false)"
+                    @updateCard="updateCard(false)"
+                    @updateCards="fetchAllDetails(false)"
+                    @updateActiveProfileIds="updateActiveProfileIds"
+                    @reviewed="handleReviewed"
+                    @updateOngoingCustomer="handleUpdateOngoingCustomer()"
+                    @softreset="softreset"
+                  />
 
-                <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
-              </v-col>
+                  <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
+                </v-col>
+              </v-fade-transition>
 
               <v-col
                 class="not-droppable"
@@ -1332,8 +1336,15 @@ export default {
         const resp = await vm.$http.get(
           `/garment/details/${vm.storeId}/${vm.order.id}`
         );
+        const originalCards = vm.garmentCards;
         vm.garmentCards = resp.data;
         vm.garmentCards.forEach((el) => {
+          const originalCard = originalCards.find((card) => card.id === el.id);
+          el.show = originalCard?.show || false;
+          setTimeout(() => {
+            el.show = true;
+            vm.garmentCards = [...vm.garmentCards];
+          }, 50);
           el.status = el.statusWorkflow;
           el.garmentId = el.id;
           el.statuses = this.getStatus(el.statusWorkflow);
@@ -2795,5 +2806,12 @@ export default {
   // &:hover i {
   //   transform: scale(1.2);
   // }
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.5s ease;
+}
+.fade-enter, .fade-leave-to /* .fade-leave-active in <2.1.8 */ {
+  opacity: 0;
 }
 </style>
