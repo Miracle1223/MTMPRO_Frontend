@@ -167,16 +167,16 @@ export default {
       garmentChartSeries: [],
       garmentChartOptions: {},
       data: [],
+      customColors: [
+        "#ac0800",
+        "#ed5900",
+        "#ffa200",
+        "#ffde59",
+        "#e3ff42",
+        "#b1fc77",
+        "#1cfcb5",
+      ],
       commonOptions: {
-        colors: [
-          "#ac0800",
-          "#ed5900",
-          "#ffa200",
-          "#ffde59",
-          "#e3ff42",
-          "#b1fc77",
-          "#1cfcb5",
-        ],
         chart: {
           type: "bar",
           height: 400,
@@ -284,19 +284,28 @@ export default {
         case "last-6":
           for (let i = 5; i >= 0; i--) {
             const month = moment().subtract(i, "months");
-            months.push(`${month.format("MMM")}`);
+            months.push({
+              label: `${month.format("MMM")}`,
+              value: month,
+            });
           }
           break;
         case "this-year":
           for (let i = 0; i <= moment().month(); i++) {
             const month = moment().month(i);
-            months.push(`${month.format("MMM")}`);
+            months.push({
+              label: `${month.format("MMM")}`,
+              value: month,
+            });
           }
           break;
         case "last-year":
           for (let i = 0; i < 12; i++) {
             const month = moment().subtract(1, "years").month(i);
-            months.push(`${month.format("MMM")}`);
+            months.push({
+              label: `${month.format("MMM")}`,
+              value: month,
+            });
           }
           break;
       }
@@ -340,6 +349,7 @@ export default {
 
       vm.mainChartOptions = {
         ...vm.commonOptions,
+        colors: vm.customColors,
         xaxis: {
           ...vm.commonOptions.xaxis,
           categories: filteredStatuses,
@@ -371,10 +381,8 @@ export default {
       const data = vm.data;
 
       const months = this.getMonths();
-      const monthStart = moment(months[0], "YYYY MMM").startOf("month");
-      const monthEnd = moment(months[months.length - 1], "YYYY MMM").endOf(
-        "month"
-      );
+      const monthStart = moment(months[0].value).startOf("month");
+      const monthEnd = moment(months[months.length - 1].value).endOf("month");
 
       const filteredData = data.filter((item) => {
         const statusTime = moment(item.dateSubmitted);
@@ -387,13 +395,13 @@ export default {
         ...vm.commonOptions,
         xaxis: {
           ...vm.commonOptions.xaxis,
-          categories: months,
+          categories: months.map((itm) => itm.label),
         },
       };
       vm.retailerChartSeries = retailers.map((retailer) => {
         const seriesData = months.map((month) => {
-          const monthStart = moment(month, "YYYY MMM").startOf("month");
-          const monthEnd = moment(month, "YYYY MMM").endOf("month");
+          const monthStart = moment(month.value).startOf("month");
+          const monthEnd = moment(month.value).endOf("month");
 
           const retailersInMonth = data.filter((item) => {
             const statusTime = moment(item.dateSubmitted);
