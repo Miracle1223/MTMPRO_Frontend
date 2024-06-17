@@ -53,7 +53,16 @@
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="8" sm="8">
-                <v-card-title>Volume by User</v-card-title>
+                <v-card-title class="pb-0"
+                  >Volume by User (Beta)
+                  <v-chip
+                    small
+                    color="grey lighten-4 ml-2"
+                    label
+                    style="font-family: Roboto"
+                    >Admin</v-chip
+                  ></v-card-title
+                >
               </v-col>
               <v-col md="4" sm="4">
                 <v-select
