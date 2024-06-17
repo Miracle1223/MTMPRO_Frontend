@@ -801,6 +801,12 @@
                                 <div class="pinned-garment-type">
                                   {{ item.garmentType }}
                                 </div>
+                                <!-- <v-progress-circular
+                                  size="20"
+                                  color="primary"
+                                  width="2"
+                                  indeterminate
+                                ></v-progress-circular> -->
                               </div>
                             </v-list-item-content>
                           </v-list-item>
