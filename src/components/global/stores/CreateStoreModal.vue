@@ -190,6 +190,13 @@
                 dense
                 inset
               ></v-switch>
+              <v-switch
+                label="Garment Shortcuts"
+                v-model="form.isGarmentShortcutEnabled"
+                hide-details
+                dense
+                inset
+              ></v-switch>
             </v-col>
           </v-row>
         </v-form>
@@ -239,6 +246,7 @@ export default {
       hasAllStatuses: false,
       isMeasurementProfileEnabled: false,
       isMasterMeasurementFormEnabled: false,
+      isGarmentShortcutEnabled: false,
     });
     return {
       isOpen: false,
@@ -300,6 +308,7 @@ export default {
         this.form.hasAllStatuses = false;
         this.form.isMeasurementProfileEnabled = false;
         this.form.isMasterMeasurementFormEnabled = false;
+        this.form.isGarmentShortcutEnabled = false;
       }
       this.isOpen = true;
     },
@@ -384,6 +393,7 @@ export default {
             isMeasurementProfileEnabled: vm.form.isMeasurementProfileEnabled,
             isMasterMeasurementFormEnabled:
               vm.form.isMasterMeasurementFormEnabled,
+            isGarmentShortcutEnabled: vm.form.isGarmentShortcutEnabled,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

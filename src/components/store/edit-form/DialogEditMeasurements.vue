@@ -1331,6 +1331,7 @@ export default {
       checkFormChanged: false,
       requiredShake: false,
       isOpen: false,
+      isMasterMeasurementForm: false,
       item: 0,
       selectedChildElement: null,
       isComponent: null,
@@ -1433,6 +1434,7 @@ export default {
   computed: {
     ...mapGetters([
       "storeId",
+      "mmUnit",
       "isLinkedEnabled",
       "isLogicField",
       "ongoingCustomer",
@@ -1593,6 +1595,14 @@ export default {
           measurementData[0] &&
           measurementData[0].name === "Height & Weight"
         ) {
+          // check master form
+          if (this.isMasterMeasurementForm) {
+            const form = measurementData[0].form;
+            for (const field of form) {
+              field.isMMItem = true;
+              field.mmUnit = this.mmUnit;
+            }
+          }
           for (let i = 1; i < measurementData.length; i++) {
             const topFieldsPart = {
               emFor: "master-set",
@@ -2066,7 +2076,7 @@ export default {
       this.$refs.searchFields.focus();
       if (this.$refs.searchFields) inputText.select();
     },
-    async open(showManuCode = true, manuId) {
+    async open(showManuCode = true, manuId, isMasterMeasurementForm) {
       this.isOpen = true;
       this.dataChanged = false;
       this.profileChanged = false;
@@ -2092,6 +2102,11 @@ export default {
       this.isLoadedManuInfo = false;
       this.isCompleting = false;
       this.timer = 0;
+      if (isMasterMeasurementForm) {
+        this.isMasterMeasurementForm = true;
+      } else {
+        this.isMasterMeasurementForm = false;
+      }
 
       if (manuId && this.storeId) {
         const manuIds = [];
@@ -2795,6 +2810,9 @@ export default {
       }
     },
     measurementUnit(curItem) {
+      if (this.isMasterMeasurementForm) {
+        return this.mmUnit;
+      }
       const headerItem = this.childFields.find((el) => {
         if (el.form.indexOf(curItem) >= 0) {
           return true;
