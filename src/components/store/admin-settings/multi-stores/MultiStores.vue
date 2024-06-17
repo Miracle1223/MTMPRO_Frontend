@@ -27,25 +27,26 @@
       <v-card-title>Locations</v-card-title>
       <v-card-text class="pt-3 pb-10">
         <!-- <div>Add locations to track customers, garments, and shipments.</div> -->
-        <v-btn
-          @click="$refs.addStoreLocationModal.open()"
-          :disabled="remainLocations < 1"
-          :block="$vuetify.breakpoint.xs"
-          elevation="1"
-          class="mb-5"
-        >
-          <v-icon left size="17" dark>mdi-plus</v-icon>Add Location
-        </v-btn>
-        <div class="grey--text ml-3 font-italic">
-          There
-          {{ remainLocations === 1 && hasAvailableLocations ? "is" : "are" }}
-          {{ !hasAvailableLocations ? "no" : remainLocations }} available
-          {{
-            remainLocations === 1 && hasAvailableLocations
-              ? "location"
-              : "locations"
-          }}
-          remaining
+        <div class="d-flex align-center mb-6">
+          <v-btn
+            @click="$refs.addStoreLocationModal.open()"
+            :disabled="remainLocations < 1"
+            :block="$vuetify.breakpoint.xs"
+            elevation="1"
+          >
+            <v-icon left size="17" dark>mdi-plus</v-icon>Add Location
+          </v-btn>
+          <div class="grey--text ml-3 font-italic">
+            There
+            {{ remainLocations === 1 && hasAvailableLocations ? "is" : "are" }}
+            {{ !hasAvailableLocations ? "no" : remainLocations }} available
+            {{
+              remainLocations === 1 && hasAvailableLocations
+                ? "location"
+                : "locations"
+            }}
+            remaining
+          </div>
         </div>
         <v-data-table
           :headers="headers"

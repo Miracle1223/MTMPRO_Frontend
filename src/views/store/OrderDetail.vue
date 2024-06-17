@@ -657,7 +657,7 @@
               force-fallback="true"
               :move="checkMove"
             >
-              <v-fade-transition
+              <v-slide-y-reverse-transition
                 v-for="garment in garmentCards"
                 :key="garment.id"
               >
@@ -686,7 +686,7 @@
 
                   <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
                 </v-col>
-              </v-fade-transition>
+              </v-slide-y-reverse-transition>
 
               <v-col
                 class="not-droppable"
@@ -762,7 +762,7 @@
                           >
                             <v-list-item-content>
                               <div class="d-flex flex-column">
-                                <div class="caption">
+                                <div class="caption grey--text">
                                   {{ item.manufacturer }}
                                 </div>
                                 <div class="pinned-garment-type">
@@ -795,7 +795,7 @@
                           >
                             <v-list-item-content>
                               <div class="d-flex flex-column">
-                                <div class="caption">
+                                <div class="caption grey--text">
                                   {{ item.manufacturer }}
                                 </div>
                                 <div class="pinned-garment-type">
