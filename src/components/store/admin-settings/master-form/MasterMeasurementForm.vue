@@ -48,10 +48,10 @@
       </v-row>
       <!-- Vlad-this divider fails to display when card below is present. Can you fix? -->
       <v-divider class="ml-6"></v-divider>
-      <v-row class="pt-5 pb-7">
+      <v-row class="pt-5 pb-4">
         <v-col class="col-md-5">
           <v-card-title class="pb-2">Edit Form</v-card-title>
-          <v-card-text class="pt-0"> Some info about editing </v-card-text>
+          <!--      <v-card-text class="pt-0"> Some info about editing </v-card-text>-->
         </v-col>
         <v-col class="col-md-7">
           <v-card-text class="pb-10">
@@ -63,13 +63,29 @@
           </v-card-text>
         </v-col>
       </v-row>
+      <v-divider class="ml-6"></v-divider>
+      <v-card-title class="pt-5 pb-4">Enter measurements as</v-card-title>
+      <v-card-text>
+        <v-radio-group v-model="unit" dense hide-details class="pt-0 mt-2">
+          <v-radio :value="0" label="Imperial" color="primary"></v-radio>
+          <v-radio :value="1" label="Metric" color="primary"></v-radio>
+        </v-radio-group>
+        <v-btn
+          class="mt-5"
+          depressed
+          @click="updateUnit()"
+          :loading="updatingUnit"
+        >
+          Save
+        </v-btn>
+      </v-card-text>
     </v-card>
     <master-measurement-form-builder ref="formBuilder" />
   </div>
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import MasterMeasurementFormBuilder from "@/components/store/admin-settings/master-form/MasterMeasurementFormBuilder.vue";
 
@@ -80,14 +96,54 @@ export default {
     MasterMeasurementFormBuilder,
   },
   data() {
-    return {};
+    return {
+      unit: 0,
+      updatingUnit: false,
+    };
   },
   computed: {
-    ...mapGetters(["storeId", "isMasterMeasurementFormEnabled"]),
+    ...mapGetters(["storeId", "isMasterMeasurementFormEnabled", "mmUnit"]),
+  },
+  watch: {
+    mmUnit() {
+      this.unit = this.mmUnit;
+    },
+  },
+  mounted() {
+    this.unit = this.mmUnit;
   },
   methods: {
+    ...mapActions(["setStore"]),
     handleOpenFormBuilder() {
       this.$refs.formBuilder.open();
+    },
+    async fetchStore() {
+      try {
+        const resp = await this.$http.get("/stores/" + this.storeId);
+        return resp.data;
+      } catch (error) {
+        return null;
+      }
+    },
+    async updateUnit() {
+      const vm = this;
+      try {
+        await vm.$http.put(`/stores/mm-unit/${vm.storeId}`, {
+          mmUnit: vm.unit,
+        });
+        vm.setStore(await vm.fetchStore());
+        const obj = {
+          message: "Unit updated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
   },
 };

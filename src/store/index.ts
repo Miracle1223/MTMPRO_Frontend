@@ -418,6 +418,7 @@ export default new Vuex.Store({
     isPOEnabled: (state) => state.store && state.store.isPOEnabled,
     isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
+    isGarmentShortcutEnabled: (state) => state.store?.isGarmentShortcutEnabled,
     isAltsEnabled: (state) => state.store && state.store.isAltsEnabled,
     isCalendarEnabled: (state) => state.store && state.store.isCalendarEnabled,
     isLogicField: (state) =>
@@ -462,6 +463,7 @@ export default new Vuex.Store({
       state.store && state.store.isMeasurementProfileEnabled,
     isMasterMeasurementFormEnabled: (state) =>
       state.store && state.store.isMasterMeasurementFormEnabled,
+    mmUnit: (state) => state.store && state.store.mmUnit,
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
     defaultCamera: (state) => state.defaultCamera,

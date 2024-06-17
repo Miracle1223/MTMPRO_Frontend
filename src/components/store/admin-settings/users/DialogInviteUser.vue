@@ -48,7 +48,8 @@
             ></v-select>
           </v-col>
           <v-col class="col-12">
-            <!-- <v-select
+            <div class="scrollable custom-scroll" style="max-height: 350px">
+              <!-- <v-select
               v-model="accountTypePermission"
               :items="accountType"
               label="Account Type"
@@ -60,53 +61,95 @@
               "
               persistent-hint
             ></v-select> -->
-            <v-radio-group
-              dense
-              hide-details
-              class="pt-0 mt-2 ml-n1"
-              v-model="accountTypePermission"
-            >
-              <div v-for="(item, i) in accountType" :key="i">
-                <v-radio :value="item.value" class="permission-label">
-                  <template v-slot:label>
-                    <v-card-text class="pa-0 mb-4" v-if="item.value == 'owner'">
-                      <div class="font-weight-bold mb-1">{{ item.text }}</div>
-                      <div class="explainer">
-                        Has access to all administrative settings and account
-                        settings, including billing, and the ability to add or
-                        remove other users.
-                      </div>
-                    </v-card-text>
-                    <v-card-text
-                      class="pa-0 mb-4"
-                      v-else-if="item.value === 'admin'"
+              <v-radio-group
+                dense
+                hide-details
+                class="pt-0 mt-2 ml-n1"
+                v-model="accountTypePermission"
+              >
+                <div v-for="(item, i) in accountType" :key="i">
+                  <v-radio :value="item.value" class="permission-label">
+                    <template v-slot:label>
+                      <v-card-text
+                        class="pa-0 mb-4"
+                        v-if="item.value == 'owner'"
+                      >
+                        <div class="font-weight-bold mb-1">{{ item.text }}</div>
+                        <div class="explainer">
+                          Has access to all administrative settings and account
+                          settings, including billing, and the ability to add or
+                          remove other users.
+                        </div>
+                      </v-card-text>
+                      <v-card-text
+                        class="pa-0 mb-4"
+                        v-else-if="item.value === 'admin'"
+                      >
+                        <div class="font-weight-bold mb-1">{{ item.text }}</div>
+                        <div class="explainer">
+                          Has access to all customers, administrative settings,
+                          and CMT fabric ordering. Does not have access to
+                          account settings.
+                        </div>
+                      </v-card-text>
+                      <v-card-text
+                        class="pa-0 mb-4"
+                        v-if="item.value == 'nonAdmin'"
+                      >
+                        <div class="font-weight-bold mb-1">{{ item.text }}</div>
+                        <div class="explainer">
+                          Has access to customers and orders with optional
+                          permissions to view only their own customers or
+                          prevent order submissions. Does not have access to
+                          administrative settings, CMT fabric ordering, or
+                          account settings.
+                        </div>
+                      </v-card-text>
+                    </template>
+                  </v-radio>
+                </div>
+              </v-radio-group>
+              <div v-if="accountTypePermission === 'nonAdmin'">
+                <v-card-subtitle class="caps pt-0"
+                  >Select Permissions</v-card-subtitle
+                >
+                <v-card-text class="py-1">
+                  <div class="pb-0 grey--text text--darken-2 font-weight-bold">
+                    Customer Access
+                  </div>
+                  <v-radio-group v-model="hasFullAccess" dense class="mt-2">
+                    <v-radio
+                      label="Full access to all customers"
+                      color="accent"
+                      :value="true"
+                      class="mb-4"
                     >
-                      <div class="font-weight-bold mb-1">{{ item.text }}</div>
-                      <div class="explainer">
-                        Has access to all customers, administrative settings,
-                        and CMT fabric ordering. Does not have access to account
-                        settings.
-                      </div>
-                    </v-card-text>
-                    <v-card-text
-                      class="pa-0 mb-4"
-                      v-if="item.value == 'nonAdmin'"
+                    </v-radio>
+                    <v-radio
+                      label="Restricted access to assigned customers and new customers added by this user"
+                      color="accent"
+                      :value="false"
                     >
-                      <div class="font-weight-bold mb-1">{{ item.text }}</div>
-                      <div class="explainer">
-                        Has access to customers and orders with optional
-                        permissions to view only their own customers or prevent
-                        order submissions. Does not have access to
-                        administrative settings, CMT fabric ordering, or account
-                        settings.
-                      </div>
-                    </v-card-text>
-                  </template>
-                </v-radio>
+                    </v-radio>
+                  </v-radio-group>
+                </v-card-text>
+                <v-card-text class="py-1">
+                  <div class="pb-0 grey--text text--darken-2 font-weight-bold">
+                    Order Submission
+                  </div>
+                  <v-switch
+                    dense
+                    inset
+                    hide-details
+                    label="User can submit orders"
+                    color="grey darken-4"
+                    v-model="isOrderSubmission"
+                  ></v-switch>
+                </v-card-text>
               </div>
-            </v-radio-group>
-          </v-col></v-row
-        >
+            </div>
+          </v-col>
+        </v-row>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -147,6 +190,8 @@ export default {
         { text: "Admin", value: "admin" },
         { text: "Associate", value: "nonAdmin" },
       ],
+      hasFullAccess: true,
+      isOrderSubmission: false,
       locations: [],
       locationId: null,
       sending: false,
@@ -180,6 +225,8 @@ export default {
           lastName: vm.userLastName,
           email: vm.userEmail,
           role: vm.accountTypePermission,
+          hasFullAccess: vm.hasFullAccess,
+          isOrderSubmission: vm.isOrderSubmission,
           locationId: vm.locationId,
         });
         const obj = {

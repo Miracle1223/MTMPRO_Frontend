@@ -62,8 +62,11 @@ const getNewHeightValue = function (v) {
   const value = v.selected;
   const arr = (value || "").split(SEP_HEIGHT);
   const num = arr[1] || "";
-  const { manufacturerData } = v;
+  let { manufacturerData } = v;
   let result = num;
+  if (v.isMMItem) {
+    manufacturerData = { unit: v.mmUnit, heightUnit: 0 };
+  }
   if (manufacturerData) {
     const { unit, heightUnit } = manufacturerData;
     if (unit) {
@@ -83,8 +86,11 @@ const getNewWeightValue = function (v) {
   const value = v.selected;
   const arr = (value || "").split(SEP_WEIGHT);
   const num = arr[1] || "";
-  const { manufacturerData } = v;
+  let { manufacturerData } = v;
   let result = num;
+  if (v.isMMItem) {
+    manufacturerData = { unit: v.mmUnit };
+  }
   if (manufacturerData) {
     const { unit } = manufacturerData;
     if (unit) {
