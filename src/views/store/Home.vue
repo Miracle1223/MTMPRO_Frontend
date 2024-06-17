@@ -48,6 +48,40 @@
         >
       </div>
 
+      <v-row class="mt-3" v-if="!$auth.isStoreUser">
+        <v-col cols="12" md="12">
+          <v-card outlined>
+            <v-row no-gutters>
+              <v-col md="8" sm="8">
+                <v-card-title>Volume by User</v-card-title>
+              </v-col>
+              <v-col md="4" sm="4">
+                <v-select
+                  solo
+                  flat
+                  dense
+                  v-model="userChartRange"
+                  item-text="text"
+                  item-value="value"
+                  :items="userChartRanges"
+                  hide-details
+                  class="pad-selector pr-3 pl-6"
+                ></v-select>
+              </v-col>
+            </v-row>
+            <v-card-text class="pt-0 px-0">
+              <apexchart
+                type="bar"
+                :options="userChartOptions"
+                :series="userChartSeries"
+                :height="500"
+              >
+              </apexchart>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+
       <v-row class="mt-3">
         <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
@@ -340,6 +374,8 @@ import { filters } from "@/utils/filters";
 import { garmentStatuses } from "@/utils/statusUtils";
 import checkApp from "@/utils/checkApp";
 import { mapGetters, mapActions } from "vuex";
+import moment from "moment";
+
 export default {
   components: {
     DialogCustomerInfo,
@@ -491,11 +527,81 @@ export default {
       unSubmittedTotal: 0,
       issuedGarments: [],
       // rushArrivals: [],
+
+      commonOptions: {
+        chart: {
+          type: "bar",
+          height: 400,
+          toolbar: {
+            show: true,
+          },
+          zoom: {
+            enabled: true,
+          },
+        },
+        responsive: [
+          {
+            breakpoint: 480,
+            options: {
+              legend: {
+                position: "bottom",
+                offsetX: -10,
+                offsetY: 0,
+              },
+            },
+          },
+        ],
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: "85%",
+            endingShape: "rounded",
+          },
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ["transparent"],
+        },
+        xaxis: {
+          categories: [],
+        },
+        yaxis: {
+          labels: {
+            formatter: function (value) {
+              if (Math.ceil(value) === Number(value)) return Math.ceil(value);
+              return "";
+            },
+          },
+        },
+        legend: {
+          position: "right",
+          offsetY: 40,
+          showForSingleSeries: true,
+        },
+        fill: {
+          opacity: 1,
+        },
+      },
+
+      userChartRange: "last-6",
+      userChartRanges: [
+        { text: "Last 6 Months", value: "last-6" },
+        { text: "Current Year", value: "this-year" },
+        { text: "Last Year", value: "last-year" },
+      ],
+
+      data: [],
+      userChartSeries: [],
+      userChartOptions: {},
     };
   },
   watch: {
     unSubmittedOptions() {
       this.getUnSubmittedGarments();
+    },
+    userChartRange() {
+      this.initializeUserChart();
     },
   },
   async mounted() {
@@ -505,6 +611,7 @@ export default {
     // }
     this.calcTimeOfDay();
     this.getIssuedGarments();
+    this.fetchOrdersForChart();
     // this.displayAppNotice();
     // await this.getUnSubmittedGarments();
   },
@@ -668,6 +775,100 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
+    getMonths() {
+      let months = [];
+      switch (this.userChartRange) {
+        case "last-6":
+          for (let i = 5; i >= 0; i--) {
+            const month = moment().subtract(i, "months");
+            months.push({
+              label: `${month.format("MMM")}`,
+              value: month,
+            });
+          }
+          break;
+        case "this-year":
+          for (let i = 0; i <= moment().month(); i++) {
+            const month = moment().month(i);
+            months.push({
+              label: `${month.format("MMM")}`,
+              value: month,
+            });
+          }
+          break;
+        case "last-year":
+          for (let i = 0; i < 12; i++) {
+            const month = moment().subtract(1, "years").month(i);
+            months.push({
+              label: `${month.format("MMM")}`,
+              value: month,
+            });
+          }
+          break;
+      }
+
+      return months;
+    },
+    initializeUserChart() {
+      const vm = this;
+      const data = vm.data;
+
+      const months = this.getMonths();
+      const monthStart = moment(months[0].value).startOf("month");
+      const monthEnd = moment(months[months.length - 1].value).endOf("month");
+
+      const filteredData = data.filter((item) => {
+        if (!item.storeUserName) return false;
+        const createdDate = moment(item.createdDate);
+        return createdDate.isBetween(monthStart, monthEnd);
+      });
+      const filteredUsers = filteredData.map((item) => item.storeUserName);
+      const users = [...new Set(filteredUsers)];
+
+      vm.userChartOptions = {
+        ...vm.commonOptions,
+        xaxis: {
+          ...vm.commonOptions.xaxis,
+          categories: months.map((itm) => itm.label),
+        },
+      };
+      vm.userChartSeries = users.map((user) => {
+        const seriesData = months.map((month) => {
+          const monthStart = moment(month.value).startOf("month");
+          const monthEnd = moment(month.value).endOf("month");
+
+          const usersInMonth = data.filter((item) => {
+            const statusTime = moment(item.createdDate);
+            return (
+              statusTime.isBetween(monthStart, monthEnd) &&
+              item.storeUserName === user
+            );
+          });
+
+          return usersInMonth.length;
+        });
+        return {
+          name: user,
+          data: seriesData,
+        };
+      });
+    },
+    async fetchOrdersForChart() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/store/${parseInt(vm.storeId)}/chart`
+        );
+        this.data = resp.data;
+        this.initializeUserChart();
+      } catch (error) {
+        const obj = {
+          message: `${error.response?.statusText || error}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
   },
   beforeDestroy() {
     // Clean up the interval to avoid memory leaks
@@ -681,9 +882,11 @@ export default {
 .pad-selector {
   padding-top: 14px !important;
 }
+
 .notice {
   border-left: #333 solid 8px;
 }
+
 .v-application .blue--text {
   color: #248bdc !important;
 }
@@ -692,9 +895,11 @@ export default {
   .v-data-footer {
     justify-content: flex-end;
   }
+
   .v-data-footer__select {
     display: none !important;
   }
+
   .v-data-table__wrapper {
     min-height: 248px;
 
@@ -702,6 +907,7 @@ export default {
       color: var(--v-error-base);
       background: #fff6f6;
     }
+
     .highlightRow:hover {
       background: #fcefef !important;
     }
@@ -711,6 +917,7 @@ export default {
     margin: 0;
   }
 }
+
 .v-input::v-deep .v-select__selection--comma {
   overflow: visible;
 }
