@@ -728,10 +728,19 @@
                     >Internal Reference Only</v-card-subtitle
                   >
                   <v-checkbox
+                    class="mt-0 pb-0"
+                    color="primary"
+                    label="Remake"
+                    tabindex="4"
+                    style="width: max-content"
+                    hide-details
+                    dense
+                  ></v-checkbox>
+                  <v-checkbox
                     v-model="shipToClient"
                     class="mt-0 pb-0"
-                    color="grey darken-4"
-                    label="Ship to Client"
+                    color="primary"
+                    label="Ship to Customer"
                     tabindex="4"
                     style="width: max-content"
                     hide-details
@@ -1495,7 +1504,7 @@
     </v-card-title>
 
     <!-- Status Chip -->
-    <v-card-text style="padding-top: 12px; padding-bottom: 12px">
+    <v-card-text class="py-3 d-flex flex-row align-center">
       <RetailerStatusChip
         :item="garment"
         :garmentStatusTimeline="$refs.garmentStatusTimeline"
@@ -1503,31 +1512,16 @@
         @fetch-data="fetchData"
         @prompt="handleStatusChange"
       />
-      <!-- Rush Status -->
+      <!-- Need By and Status Icons -->
       <v-chip
-        v-if="garment.expected_by"
         small
         label
         color="grey lighten-4"
         class="ml-1 px-2 grey--text text--darken-2"
+        style="height: 26px"
         >Need {{ garment.expected_by | twoformatyear }}
       </v-chip>
-      <v-icon
-        v-if="garment.priority === 'rush'"
-        color="error"
-        size="18"
-        class="ml-2"
-      >
-        mdi-timer-alert
-      </v-icon>
-      <v-icon
-        color="grey darken-2"
-        size="18"
-        class="ml-2"
-        v-if="garment.shipToClient"
-      >
-        mdi-truck
-      </v-icon>
+      <StatusIcons :garment="garment" />
     </v-card-text>
     <v-card-text class="pt-0" style="padding-bottom: 22px">
       <v-row no-gutters class="mx-n2" id="edit-form-buttons">
@@ -1782,6 +1776,7 @@ import mixin from "@/utils/mixin";
 import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
 import SubmitPromptModal from "@/components/store/status/SubmitPromptModal.vue";
 import RetailerStatusChip from "@/components/store/RetailerStatusChip";
+import StatusIcons from "@/components/store/status/StatusIcons.vue";
 
 const defaultForm = Object.freeze({
   id: null,
@@ -1808,6 +1803,7 @@ export default {
     // GarmentStatusList,
     SubmitPromptModal,
     RetailerStatusChip,
+    StatusIcons,
   },
   props: {
     garment: {
