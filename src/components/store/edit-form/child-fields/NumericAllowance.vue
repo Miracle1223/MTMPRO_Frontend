@@ -256,6 +256,9 @@ export default {
     curValue() {
       const v1 = this.numeric1 || "";
       const v2 = this.numeric2 || "";
+      if (v1 === "" && v2 === "") {
+        return "";
+      }
       return `${v1}#${v2}`;
     },
   },
