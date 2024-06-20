@@ -1514,6 +1514,7 @@
       />
       <!-- Need By and Status Icons -->
       <v-chip
+        v-if="garment.expected_by"
         small
         label
         color="grey lighten-4"
