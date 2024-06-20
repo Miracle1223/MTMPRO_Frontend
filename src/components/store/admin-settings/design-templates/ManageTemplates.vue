@@ -158,7 +158,8 @@
       <!-- dialogue / modal for selecting garment-type -->
       <AddTemplateModal
         @continue="AddTemplate"
-        :itemsforTemplate="itemsforTemplate"
+        :forms="forms"
+        :manufacturers="manufacturers"
         ref="addTemplateModal"
       />
       <edit-template-name
@@ -223,6 +224,7 @@ export default {
       ],
       loadingModal: false,
       forms: [],
+      manufacturers: [],
       items: [],
       search: "",
       fields: null,
@@ -235,6 +237,7 @@ export default {
   },
   created() {
     this.fetchForms();
+    this.getManufacturers();
     this.fetchTemplates();
   },
   mounted() {
@@ -245,12 +248,6 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId", "isOpenModalInSettings"]),
-    itemsforTemplate() {
-      this.forms.forEach((el) => {
-        el.garmentName = el.garmentType.name;
-      });
-      return this.forms.filter((form) => form.manufacturer.active);
-    },
     dataforTable() {
       this.items.forEach((el) => {
         el.garmentName = el.garmentType.name;
@@ -289,6 +286,47 @@ export default {
       });
       this.items = val.response.filter((el) => el.manufacturer.active);
       this.EditTemplate(newTemplate);
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        resp.data.forEach((manu) => {
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id === manu.id
+          );
+          if (manuShow) {
+            manu.active = manuShow.isShow;
+          } else {
+            manu.active = true;
+          }
+          manu.isUseFitProfiles = true;
+        });
+        resp.data.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === vm.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+        vm.manufacturers = resp.data.filter((item) => item.active);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     async EditTemplate(val) {
       const vm = this;
