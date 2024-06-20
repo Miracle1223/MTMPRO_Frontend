@@ -727,7 +727,7 @@
                   <v-card-subtitle class="caps px-0 pt-8 pb-2"
                     >Internal Reference Only</v-card-subtitle
                   >
-                  <v-checkbox
+                  <!-- <v-checkbox
                     class="mt-0 pb-0"
                     color="primary"
                     label="Remake"
@@ -735,7 +735,7 @@
                     style="width: max-content"
                     hide-details
                     dense
-                  ></v-checkbox>
+                  ></v-checkbox> -->
                   <v-checkbox
                     v-model="shipToClient"
                     class="mt-0 pb-0"
