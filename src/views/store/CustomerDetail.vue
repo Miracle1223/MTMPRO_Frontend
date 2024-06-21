@@ -180,6 +180,8 @@
                           :label="assignLabel"
                           :items="users"
                           item-text="name"
+                          item-value="id"
+                          return-object
                           :menu-props="{
                             offsetY: true,
                             transition: 'slide-y-transition',
@@ -913,7 +915,7 @@ export default {
             obj["role"] = el.app_metadata.roles[0];
             filteredData.push(obj);
             if (el.checked) {
-              this.selectedAssignee.push(obj.name);
+              this.selectedAssignee.push(obj);
             }
           }
         });
@@ -1159,13 +1161,15 @@ export default {
         this.assignLabel = "Unassigned";
       }
       if (newVal.length < oldVal.length) {
-        const removedAssignee = oldVal.filter((i) => !newVal.includes(i));
-        const getID = this.users.filter((i) => i.name === removedAssignee[0]);
-        this.deleteAsignee(getID[0].id);
+        const removedAssignee = oldVal.filter(
+          (o) => !newVal.find((n) => n.id === o.id)
+        );
+        this.deleteAsignee(removedAssignee[0].id);
       } else if (newVal.length > oldVal.length) {
-        const addedAssignee = newVal.filter((i) => !oldVal.includes(i));
-        const getID = this.users.filter((i) => i.name === addedAssignee[0]);
-        this.putAssignee(getID[0].id);
+        const addedAssignee = newVal.filter(
+          (n) => !oldVal.find((o) => n.id === o.id)
+        );
+        this.putAssignee(addedAssignee[0].id);
       }
     },
     async "$route.params.id"() {
