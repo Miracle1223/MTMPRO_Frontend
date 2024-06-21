@@ -11,44 +11,40 @@
       <v-card-title>Add Style Template</v-card-title>
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
-          <v-row class="px-3">
-            <v-select
-              :items="manufacturers"
-              item-text="name"
-              item-value="id"
-              label="Select Manufacturer"
-              v-model="manufacturerId"
-              outlined
-              @keydown.enter.prevent
-              :rules="[rules.required]"
-              ref="selectInput1"
-              :menu-props="{ offsetY: true }"
-            />
-            <v-select
-              :items="garmentTypes"
-              item-text="name"
-              item-value="id"
-              label="Select Garment"
-              v-model="garmentTypeId"
-              outlined
-              @keydown.enter.prevent
-              :rules="[rules.required]"
-              ref="selectInput2"
-              :disabled="!manufacturerId"
-              :menu-props="{ offsetY: true }"
-            />
-          </v-row>
-          <v-row class="px-3">
-            <v-text-field
-              v-model="templateName"
-              :rules="[rules.required]"
-              outlined
-              label="Template Name"
-              class="mb-3"
-              :disabled="!garmentTypeId"
-              ref="selectInput3"
-            />
-          </v-row>
+          <v-select
+            :items="sortedManufacturers"
+            item-text="name"
+            item-value="id"
+            label="Select Manufacturer"
+            v-model="manufacturerId"
+            outlined
+            @keydown.enter.prevent
+            :rules="[rules.required]"
+            ref="selectInput1"
+            :menu-props="{ offsetY: true }"
+          />
+          <v-select
+            :items="garmentTypes"
+            item-text="name"
+            item-value="id"
+            label="Select Garment"
+            v-model="garmentTypeId"
+            outlined
+            @keydown.enter.prevent
+            :rules="[rules.required]"
+            ref="selectInput2"
+            :disabled="!manufacturerId"
+            :menu-props="{ offsetY: true }"
+          />
+          <v-text-field
+            v-model="templateName"
+            :rules="[rules.required]"
+            outlined
+            label="Template Name"
+            class="mb-3"
+            :disabled="!garmentTypeId"
+            ref="selectInput3"
+          />
         </v-form>
       </v-card-text>
       <v-card-actions class="pt-0">
@@ -96,15 +92,28 @@ export default {
       isLoading: false,
     };
   },
+  watch: {
+    garmentTypeId(val) {
+      if (val) {
+        this.$nextTick(() => {
+          this.$refs.selectInput3.focus();
+        });
+      }
+    },
+  },
   computed: {
     ...mapGetters(["storeId"]),
+    sortedManufacturers() {
+      return this.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
+    },
     garmentTypes() {
       if (!this.manufacturerId) {
         return [];
       }
       return this.forms
         .filter((el) => el.manufacturer.id === this.manufacturerId)
-        .map((el) => el.garmentType);
+        .map((el) => el.garmentType)
+        .sort((a, b) => a.name.localeCompare(b.name));
     },
   },
   methods: {
