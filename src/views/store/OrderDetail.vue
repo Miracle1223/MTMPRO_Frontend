@@ -662,6 +662,7 @@
                 :key="garment.id"
               >
                 <v-col
+                  :key="garment.id"
                   class="col-md-4 col-sm-6 col-xs-12"
                   style="padding: 22px"
                   v-show="garment.show"
