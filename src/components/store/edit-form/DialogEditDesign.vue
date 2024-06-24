@@ -1144,6 +1144,12 @@ export default {
           ) {
             return true;
           }
+          if (
+            field.inputType === "NUMERIC_ALLOWANCE" &&
+            field.selected?.split("#")?.some((num) => !num.length)
+          ) {
+            return true;
+          }
           return false;
         });
       });

@@ -662,6 +662,7 @@
                 :key="garment.id"
               >
                 <v-col
+                  :key="garment.id"
                   class="col-md-4 col-sm-6 col-xs-12"
                   style="padding: 22px"
                   v-show="garment.show"
@@ -757,11 +758,14 @@
                             v-for="(item, index) in pinnedGarments.slice(0, 4)"
                             :key="index"
                             class="garment-shortcut"
-                            :class="{ disabled: isAddingGarment }"
-                            @click="!isAddingGarment && handleAddGarment(item)"
+                            :class="{ disabled: !!addingGarmentId }"
+                            @click="!addingGarmentId && handleAddGarment(item)"
                           >
                             <v-list-item-content>
-                              <div class="d-flex flex-column">
+                              <div
+                                class="d-flex flex-column"
+                                v-if="addingGarmentId !== item.formId"
+                              >
                                 <div class="caption grey--text">
                                   {{ item.manufacturer }}
                                 </div>
@@ -769,6 +773,13 @@
                                   {{ item.garmentType }}
                                 </div>
                               </div>
+                              <v-progress-circular
+                                v-else
+                                size="20"
+                                color="primary"
+                                width="2"
+                                indeterminate
+                              ></v-progress-circular>
                             </v-list-item-content>
                           </v-list-item>
                         </v-list>
@@ -790,11 +801,14 @@
                             v-for="(item, index) in pinnedGarments.slice(4)"
                             :key="index"
                             class="garment-shortcut"
-                            :class="{ disabled: isAddingGarment }"
-                            @click="!isAddingGarment && handleAddGarment(item)"
+                            :class="{ disabled: !!addingGarmentId }"
+                            @click="!addingGarmentId && handleAddGarment(item)"
                           >
                             <v-list-item-content>
-                              <div class="d-flex flex-column">
+                              <div
+                                class="d-flex flex-column"
+                                v-if="addingGarmentId !== item.formId"
+                              >
                                 <div class="caption grey--text">
                                   {{ item.manufacturer }}
                                 </div>
@@ -802,6 +816,13 @@
                                   {{ item.garmentType }}
                                 </div>
                               </div>
+                              <v-progress-circular
+                                v-else
+                                size="20"
+                                color="primary"
+                                width="2"
+                                indeterminate
+                              ></v-progress-circular>
                             </v-list-item-content>
                           </v-list-item>
                         </v-list>
@@ -1018,7 +1039,7 @@ export default {
       measurementFields: [],
       mmMeasureLoading: false,
       pinnedGarments: [],
-      isAddingGarment: false,
+      addingGarmentId: null,
     };
   },
   created() {
@@ -1261,10 +1282,10 @@ export default {
         cardOrder: vm.garmentCards.length,
       };
       try {
-        vm.isAddingGarment = true;
+        vm.addingGarmentId = item.formId;
         await vm.$http.post("/garment", formObj);
         vm.addToGarments(true);
-        vm.isAddingGarment = false;
+        vm.addingGarmentId = null;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

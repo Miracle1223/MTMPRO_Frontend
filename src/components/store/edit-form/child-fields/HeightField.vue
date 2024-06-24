@@ -23,7 +23,7 @@
           pattern="[0-9]*"
           @focus="setFocus"
           virtualkeyboardpolicy="manual"
-          :readonly="isIos"
+          :readonly="isIos || isApplying"
           :suffix="suffix"
         />
         <template v-else>
@@ -48,7 +48,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
               virtualkeyboardpolicy="manual"
-              :readonly="isIos"
+              :readonly="isIos || isApplying"
               suffix="&#39;"
               style="max-width: 36px"
             />
@@ -71,7 +71,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               virtualkeyboardpolicy="manual"
-              :readonly="isIos"
+              :readonly="isIos || isApplying"
               suffix='"'
               style="max-width: 54px"
             />
@@ -191,7 +191,12 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "ongoingCustomer",
+      "isLinkedEnabled",
+      "isApplying",
+    ]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);

@@ -26,7 +26,7 @@
               @focus="curInput = $refs.textField1"
               @blur="checkLinkedMeasurement"
               virtualkeyboardpolicy="manual"
-              :readonly="isIos"
+              :readonly="isIos || isApplying"
             />
             <!-- <v-tooltip bottom max-width="250">
               <template v-slot:activator="{ on }">
@@ -73,7 +73,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
-              :readonly="isReadonly || isIos"
+              :readonly="isReadonly || isIos || isApplying"
               :class="
                 isIos && curInput == $refs.textField2
                   ? 'v-input--is-focused'
@@ -148,7 +148,7 @@
 
 <script>
 import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { fractions, getValues } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
@@ -220,7 +220,7 @@ export default {
   mounted() {
     this.setDefault();
     if (!this.bTemplate && !this.previewMode) {
-      this.checkLinkedFields();
+      this.setLinkedItem();
     }
   },
   beforeDestroy() {
@@ -239,7 +239,12 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "ongoingCustomer",
+      "isLinkedEnabled",
+      "isApplying",
+    ]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id === this.item.id);
@@ -256,10 +261,14 @@ export default {
     curValue() {
       const v1 = this.numeric1 || "";
       const v2 = this.numeric2 || "";
+      if (v1 === "" && v2 === "") {
+        return "";
+      }
       return `${v1}#${v2}`;
     },
   },
   methods: {
+    ...mapActions(["setIsApplying"]),
     isNumber(evt) {
       if (this._isDestroyed) {
         return;
@@ -290,22 +299,33 @@ export default {
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
     },
-    async handleApply() {
-      const vm = this;
-      try {
-        await vm.checkLinkedFields();
-        if (vm.fields.length) {
-          vm.handleShowOverwriteModal();
-        } else {
-          vm.applyToLinked();
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.message}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+    // async handleApply() {
+    //   const vm = this;
+    //   try {
+    //     await vm.checkLinkedFields();
+    //     if (vm.fields.length) {
+    //       vm.handleShowOverwriteModal();
+    //     } else {
+    //       vm.applyToLinked();
+    //     }
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.message}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    setLinkedItem() {
+      let linkedField = null;
+      let linked = this.linked.find((data) => {
+        linkedField = data.fields.find((f) => f.field.id === this.item.id);
+        return linkedField;
+      });
+      if (!linked || !linkedField) {
+        return;
       }
+      this.linkedItem = linked;
     },
     async checkLinkedFields() {
       const vm = this;
@@ -411,6 +431,7 @@ export default {
         }
         return 0;
       });
+      this.checkLinkedFields();
       this.$refs.overwriteModal.open(this.linkedItem);
     },
     async applyToLinked() {
@@ -448,6 +469,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
+        vm.checkLinkedFields();
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {
@@ -464,6 +486,7 @@ export default {
         return;
       }
       vm.applying = true;
+      vm.setIsApplying(true);
 
       try {
         let linkedField = null;
@@ -473,6 +496,7 @@ export default {
         });
         if (!linked || !linkedField) {
           vm.applying = false;
+          vm.setIsApplying(false);
           return;
         }
         const payload = {
@@ -510,6 +534,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.applying = false;
+      vm.setIsApplying(false);
     },
     handleKeyPad(key) {
       let numeric = "";

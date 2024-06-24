@@ -22,7 +22,7 @@
           pattern="[0-9]*"
           @blur="setFocus"
           virtualkeyboardpolicy="manual"
-          :readonly="isIos"
+          :readonly="isIos || isApplying"
         />
         <!-- <v-btn
           style="position: absolute; right: 0; margin-top: -42px"
@@ -106,7 +106,7 @@
 
 <script>
 import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { formatFabricLengthForAttrs, fractions } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
@@ -176,7 +176,7 @@ export default {
   mounted() {
     this.setDefault();
     if (!this.bTemplate && !this.previewMode) {
-      this.checkLinkedFields();
+      this.setLinkedItem();
     }
   },
   beforeDestroy() {
@@ -195,7 +195,12 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "ongoingCustomer",
+      "isLinkedEnabled",
+      "isApplying",
+    ]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id === this.item.id);
@@ -203,6 +208,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions(["setIsApplying"]),
     setFocus(e) {
       if (this.$el.contains(e.relatedTarget)) {
         this.$refs.textField.$refs.input.focus();
@@ -236,22 +242,33 @@ export default {
         this.initialVal = this.item.selected ? this.item.selected : -1;
       }
     },
-    async handleApply() {
-      const vm = this;
-      try {
-        await vm.checkLinkedFields();
-        if (vm.fields.length) {
-          vm.handleShowOverwriteModal();
-        } else {
-          vm.applyToLinked();
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.message}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+    // async handleApply() {
+    //   const vm = this;
+    //   try {
+    //     await vm.checkLinkedFields();
+    //     if (vm.fields.length) {
+    //       vm.handleShowOverwriteModal();
+    //     } else {
+    //       vm.applyToLinked();
+    //     }
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.message}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    setLinkedItem() {
+      let linkedField = null;
+      let linked = this.linked.find((data) => {
+        linkedField = data.fields.find((f) => f.field.id === this.item.id);
+        return linkedField;
+      });
+      if (!linked || !linkedField) {
+        return;
       }
+      this.linkedItem = linked;
     },
     async checkLinkedFields() {
       const vm = this;
@@ -357,6 +374,7 @@ export default {
         }
         return 0;
       });
+      this.checkLinkedFields();
       this.$refs.overwriteModal.open(this.linkedItem);
     },
     async applyToLinked(ids = []) {
@@ -413,6 +431,7 @@ export default {
         return;
       }
       vm.applying = true;
+      vm.setIsApplying(true);
 
       try {
         let linkedField = null;
@@ -422,6 +441,7 @@ export default {
         });
         if (!linked || !linkedField) {
           vm.applying = false;
+          vm.setIsApplying(false);
           return;
         }
         vm.linkedItem = linked;
@@ -460,6 +480,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.applying = false;
+      vm.setIsApplying(false);
     },
     handleKeyPad(key) {
       if (key === "enter") {
