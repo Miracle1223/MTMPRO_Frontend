@@ -50,7 +50,7 @@
                   pattern="[0-9]*"
                   @focus="curInput = $refs.textField2"
                   style="max-width: 120px"
-                  :readonly="isIos"
+                  :readonly="isIos || isApplying"
                   clearable
                   @blur="setFocus"
                   @click:clear="resetField"
@@ -193,7 +193,12 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "ongoingCustomer",
+      "isLinkedEnabled",
+      "isApplying",
+    ]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);
