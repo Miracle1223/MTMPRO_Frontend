@@ -9,6 +9,7 @@
         spellcheck="false"
         v-model="singleLine"
         :suffix="unit ? 'meters' : 'yards'"
+        :readonly="isApplying"
         solo
         flat
         hide-details
@@ -53,6 +54,7 @@
 <script>
 import mixin from "@/utils/mixin";
 import { formatFabricLength } from "@/utils/utils";
+import { mapGetters } from "vuex";
 
 export default {
   name: "EditDesignSingleLineTextFieldUnit",
@@ -76,6 +78,9 @@ export default {
       singleLine: "",
       initialVal: null,
     };
+  },
+  computed: {
+    ...mapGetters(["isApplying"]),
   },
   mounted() {
     this.setDefault();

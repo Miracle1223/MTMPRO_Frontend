@@ -253,7 +253,7 @@
 <script>
 import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
 import mixin from "@/utils/mixin";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import { isNullish } from "@/utils/utils";
 import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
 
@@ -370,6 +370,7 @@ export default {
       isLinkedEnabled: "isLinkedEnabled",
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
+      isApplying: "isApplying",
     }),
     rProgress() {
       return this.progress <= 180 ? this.progress : 180 - this.progress;
@@ -392,6 +393,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions(["setIsApplying"]),
     update() {
       let updatedVal = this.item;
       updatedVal["selected"] = this.settings;
@@ -704,6 +706,7 @@ export default {
         return;
       }
       vm.applying = true;
+      vm.setIsApplying(true);
 
       try {
         let linkedField = null;
@@ -713,6 +716,7 @@ export default {
         });
         if (!linked || !linkedField) {
           vm.applying = false;
+          vm.setIsApplying(false);
           return;
         }
         const payload = {
@@ -742,6 +746,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.applying = false;
+      vm.setIsApplying(false);
     },
   },
 };

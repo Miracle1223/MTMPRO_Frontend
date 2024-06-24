@@ -7,6 +7,7 @@
         @keydown.tab.prevent
         spellcheck="false"
         v-model="singleLine"
+        :readonly="isApplying"
         solo
         flat
         hide-details
@@ -31,6 +32,7 @@
 
 <script>
 import mixin from "@/utils/mixin";
+import { mapGetters } from "vuex";
 export default {
   name: "EditDesignSingleLineTextField",
   mixins: [mixin],
@@ -49,6 +51,9 @@ export default {
       singleLine: "",
       initialVal: null,
     };
+  },
+  computed: {
+    ...mapGetters(["isApplying"]),
   },
   mounted() {
     this.setDefault();

@@ -26,7 +26,7 @@
               @focus="curInput = $refs.textField1"
               @blur="checkLinkedMeasurement"
               virtualkeyboardpolicy="manual"
-              :readonly="isIos"
+              :readonly="isIos || isApplying"
             />
             <!-- <v-tooltip bottom max-width="250">
               <template v-slot:activator="{ on }">
@@ -73,7 +73,7 @@
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
               :style="isReadonly ? 'border-bottom: none; opacity: 0.54;' : ''"
-              :readonly="isReadonly || isIos"
+              :readonly="isReadonly || isIos || isApplying"
               :class="
                 isIos && curInput == $refs.textField2
                   ? 'v-input--is-focused'
@@ -148,7 +148,7 @@
 
 <script>
 import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import mixin from "@/utils/mixin";
 import { fractions, getValues } from "@/utils/utils";
 import Keypad from "@/components/store/Keypad.vue";
@@ -239,7 +239,12 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "ongoingCustomer",
+      "isLinkedEnabled",
+      "isApplying",
+    ]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id === this.item.id);
@@ -263,6 +268,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions(["setIsApplying"]),
     isNumber(evt) {
       if (this._isDestroyed) {
         return;
@@ -480,6 +486,7 @@ export default {
         return;
       }
       vm.applying = true;
+      vm.setIsApplying(true);
 
       try {
         let linkedField = null;
@@ -489,6 +496,7 @@ export default {
         });
         if (!linked || !linkedField) {
           vm.applying = false;
+          vm.setIsApplying(false);
           return;
         }
         const payload = {
@@ -526,6 +534,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
       vm.applying = false;
+      vm.setIsApplying(false);
     },
     handleKeyPad(key) {
       let numeric = "";
