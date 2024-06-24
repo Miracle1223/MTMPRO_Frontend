@@ -220,7 +220,7 @@ export default {
   mounted() {
     this.setDefault();
     if (!this.bTemplate && !this.previewMode) {
-      this.checkLinkedFields();
+      this.setLinkedItem();
     }
   },
   beforeDestroy() {
@@ -293,22 +293,33 @@ export default {
         this.initialVal = this.item.selected ? this.item.selected : "";
       }
     },
-    async handleApply() {
-      const vm = this;
-      try {
-        await vm.checkLinkedFields();
-        if (vm.fields.length) {
-          vm.handleShowOverwriteModal();
-        } else {
-          vm.applyToLinked();
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.message}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+    // async handleApply() {
+    //   const vm = this;
+    //   try {
+    //     await vm.checkLinkedFields();
+    //     if (vm.fields.length) {
+    //       vm.handleShowOverwriteModal();
+    //     } else {
+    //       vm.applyToLinked();
+    //     }
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.message}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    setLinkedItem() {
+      let linkedField = null;
+      let linked = this.linked.find((data) => {
+        linkedField = data.fields.find((f) => f.field.id === this.item.id);
+        return linkedField;
+      });
+      if (!linked || !linkedField) {
+        return;
       }
+      this.linkedItem = linked;
     },
     async checkLinkedFields() {
       const vm = this;
@@ -414,6 +425,7 @@ export default {
         }
         return 0;
       });
+      this.checkLinkedFields();
       this.$refs.overwriteModal.open(this.linkedItem);
     },
     async applyToLinked() {
@@ -451,6 +463,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
+        vm.checkLinkedFields();
         vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
       } catch (error) {
         const obj = {

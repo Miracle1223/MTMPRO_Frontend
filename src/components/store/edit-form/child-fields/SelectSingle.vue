@@ -327,7 +327,7 @@ export default {
   mounted() {
     this.setDefault();
     if (!this.bTemplate && !this.previewMode) {
-      this.checkLinkedFields();
+      this.setLinkedItem();
     }
     //TIMER
     this.timer = setInterval(() => {
@@ -477,65 +477,76 @@ export default {
       const mfCode = opt.mfCode || "";
       return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
     },
-    async checkLinked() {
-      const vm = this;
-      if (vm.applying) {
+    // async checkLinked() {
+    //   const vm = this;
+    //   if (vm.applying) {
+    //     return;
+    //   }
+    //
+    //   try {
+    //     let linkedField = null;
+    //     let linked = vm.linked.find((data) => {
+    //       linkedField = data.fields.find((f) => f.field.id === vm.item.id);
+    //       return linkedField;
+    //     });
+    //     if (!linked || !linkedField) {
+    //       return;
+    //     }
+    //     const payload = {
+    //       linkedId: linked.id,
+    //       linkedFieldId: linkedField.id,
+    //       garmentId: vm.garmentId,
+    //       storeId: vm.storeId,
+    //       value: vm.settings,
+    //       gtfsId: vm.item.gtfsId,
+    //       customerId: vm.ongoingCustomer.id,
+    //     };
+    //     const resp = await vm.$http.post("/linked-measurement/check", {
+    //       payload,
+    //     });
+    //     resp.data.forEach((item) => {
+    //       const manu = item.field.parentManufacturer;
+    //       if (manu.displayName && manu.displayName.length) {
+    //         manu.displayName.forEach((ele) => {
+    //           if (ele.storeId === this.storeId) {
+    //             item["showName"] = ele.displayName ? ele.displayName : null;
+    //           }
+    //         });
+    //       } else {
+    //         item["showName"] = manu.name;
+    //       }
+    //       if (!item.showName) {
+    //         item.showName = manu.name;
+    //       }
+    //       item.garmentType =
+    //         item.field.parentGarmentType && item.field.parentGarmentType.name;
+    //       item.fieldName = item.field.name;
+    //     });
+    //     vm.fields = resp.data;
+    //
+    //     if (vm.fields.length) {
+    //       vm.$refs.overwriteModal.open();
+    //     } else {
+    //       vm.applyToLinked();
+    //     }
+    //   } catch (error) {
+    //     const obj = {
+    //       message: `${error.response.statusText}`,
+    //       color: "error",
+    //     };
+    //     vm.$root.openSnackbar(obj);
+    //   }
+    // },
+    setLinkedItem() {
+      let linkedField = null;
+      let linked = this.linked.find((data) => {
+        linkedField = data.fields.find((f) => f.field.id === this.item.id);
+        return linkedField;
+      });
+      if (!linked || !linkedField) {
         return;
       }
-
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id === vm.item.id);
-          return linkedField;
-        });
-        if (!linked || !linkedField) {
-          return;
-        }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.settings,
-          gtfsId: vm.item.gtfsId,
-          customerId: vm.ongoingCustomer.id,
-        };
-        const resp = await vm.$http.post("/linked-measurement/check", {
-          payload,
-        });
-        resp.data.forEach((item) => {
-          const manu = item.field.parentManufacturer;
-          if (manu.displayName && manu.displayName.length) {
-            manu.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                item["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
-          } else {
-            item["showName"] = manu.name;
-          }
-          if (!item.showName) {
-            item.showName = manu.name;
-          }
-          item.garmentType =
-            item.field.parentGarmentType && item.field.parentGarmentType.name;
-          item.fieldName = item.field.name;
-        });
-        vm.fields = resp.data;
-
-        if (vm.fields.length) {
-          vm.$refs.overwriteModal.open();
-        } else {
-          vm.applyToLinked();
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+      this.linkedItem = linked;
     },
     async checkLinkedFields() {
       const vm = this;
@@ -641,6 +652,7 @@ export default {
         }
         return 0;
       });
+      this.checkLinkedFields();
       this.$refs.overwriteModal.open(this.linkedItem);
     },
     async applyToLinked() {
