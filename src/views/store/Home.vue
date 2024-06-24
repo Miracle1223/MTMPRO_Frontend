@@ -83,7 +83,7 @@
                 type="bar"
                 :options="userChartOptions"
                 :series="userChartSeries"
-                :height="500"
+                :height="350"
               >
               </apexchart>
             </v-card-text>
@@ -540,7 +540,7 @@ export default {
       commonOptions: {
         chart: {
           type: "bar",
-          height: 400,
+          height: 350,
           toolbar: {
             show: true,
           },

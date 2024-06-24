@@ -3,217 +3,138 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="600"
+    max-width="400"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
-    <v-card class="pt-3 pl-3 pr-5 pb-5">
-      <!-- <template v-if="itemsforTemplate.length !== 0"> -->
-      <v-btn
-        style="position: absolute; z-index: 1; top: 12px; right: 12px"
-        class="d-flex"
-        icon
-        small
-        @click="cancel()"
-      >
-        <v-icon>mdi-close</v-icon>
-      </v-btn>
-      <v-stepper
-        class="pb-5"
-        v-model="formStep"
-        vertical
-        style="box-shadow: none"
-      >
-        <v-stepper-step dark step="1" :complete="formStep > 1">
-          <v-fade-transition>
-            <div v-if="formStep > 1">
-              {{ selectedManfGarment.manufacturer }}
-              {{ selectedManfGarment.garment }}
-            </div>
-            <div v-else>Select a Garment</div>
-          </v-fade-transition>
-        </v-stepper-step>
-        <v-stepper-content step="1">
-          <v-card-text class="px-0 pt-0"
-            >Which garment would you like to create a template for?</v-card-text
-          >
-          <v-data-table
-            :search="search"
-            :headers="headers"
-            :items="itemsforTemplate"
-            item-key="name+manufacturer.name"
-            :sort-by="'manufacturer.name'"
-            :sort-asc="true"
-            :loading="false"
-            no-data-text="No garments available"
-            :items-per-page="5"
-            @click:row="(item) => selectItem(item)"
-          >
-            <template v-slot:top>
-              <v-text-field
-                class="mt-2 mb-3"
-                outlined
-                prepend-inner-icon="mdi-magnify"
-                v-model="search"
-                placeholder="Search Garments"
-                clear-icon="pb-10"
-                hide-details
-                style="max-width: 200px"
-                dense
-              ></v-text-field>
-            </template>
-            <template v-slot:[`item.action`]="{ item }">
-              <v-radio-group
-                dense
-                v-model="item.action"
-                hide-details
-                style="width: min-content"
-                class="mr-0"
-              >
-                <v-radio @click="selectItem(item)" :value="true" />
-              </v-radio-group>
-            </template>
-          </v-data-table>
-          <div class="mt-0 mb-5">
-            <v-btn
-              color="primary"
-              @click="formStep = 2"
-              class="mr-2"
-              :disabled="disableBtn"
-              elevation="0"
-            >
-              Next
-            </v-btn>
-            <v-btn text @click="cancel()"> Cancel </v-btn>
-          </div>
-        </v-stepper-content>
-        <v-stepper-step step="2" :complete="formStep > 2">
-          <v-fade-transition>
-            <div v-if="formStep > 2">
-              {{ templateName }}
-            </div>
-            <div v-else>Name Template</div>
-          </v-fade-transition>
-        </v-stepper-step>
-        <v-stepper-content step="2">
-          <v-card-text class="pa-0"
-            >What is the name of this template?<span></span
-          ></v-card-text>
-          <div class="mt-10 mb-5" style="max-width: 400px">
-            <v-text-field
-              autofocus
-              hide-details
-              dense
-              outlined
-              placeholder="My Awesome Template"
-              v-model="templateName"
-            ></v-text-field>
-          </div>
-          <div class="mb-5">
-            <v-btn
-              color="primary"
-              elevation="0"
-              class="mr-2"
-              @click="formStep = 3"
-              :disabled="templateName == ''"
-            >
-              Next
-            </v-btn>
-            <v-btn text @click="formStep = 1"> Back </v-btn>
-          </div>
-        </v-stepper-content>
-        <v-stepper-step step="3"> Add Measurements</v-stepper-step>
-        <v-stepper-content step="3">
-          <v-card-text class="px-0 pt-0 pb-5"
-            >Click below to add measurements for this template.</v-card-text
-          >
-          <div>
-            <v-btn
-              color="primary"
-              elevation="0"
-              class="mr-2"
-              @click="continueAddTemplate()"
-              large
-            >
-              Continue<v-icon right size="16">mdi-arrow-right</v-icon>
-            </v-btn>
-            <v-btn text @click="formStep = 2"> Back </v-btn>
-          </div>
-        </v-stepper-content>
-      </v-stepper>
+    <v-card>
+      <v-card-title>Add Measurement Template</v-card-title>
+      <v-card-text>
+        <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+          <v-select
+            :items="sortedManufacturers"
+            item-text="name"
+            item-value="id"
+            label="Select Manufacturer"
+            v-model="manufacturerId"
+            outlined
+            @keydown.enter.prevent
+            :rules="[rules.required]"
+            ref="selectInput1"
+            :menu-props="{ offsetY: true }"
+          />
+          <v-select
+            :items="garmentTypes"
+            item-text="name"
+            item-value="id"
+            label="Select Garment"
+            v-model="garmentTypeId"
+            outlined
+            @keydown.enter.prevent
+            :rules="[rules.required]"
+            ref="selectInput2"
+            :disabled="!manufacturerId"
+            :menu-props="{ offsetY: true }"
+          />
+          <v-text-field
+            v-model="templateName"
+            :rules="[rules.required]"
+            outlined
+            label="Template Name"
+            class="mb-3"
+            :disabled="!garmentTypeId"
+            ref="selectInput3"
+          />
+        </v-form>
+      </v-card-text>
+      <v-card-actions class="pt-0">
+        <v-spacer></v-spacer>
+        <v-btn
+          color="primary"
+          depressed
+          @click="continueAddTemplate()"
+          :loading="isLoading"
+          :disabled="!templateName"
+        >
+          Continue<v-icon right size="16">mdi-arrow-right</v-icon>
+        </v-btn>
+        <v-btn text @click="cancel()"> Cancel </v-btn>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
+import { mapGetters } from "vuex";
+import { formInputRules } from "@/utils/utils";
+
 export default {
   components: {},
   props: {
     activator: String,
-    itemsforTemplate: {
+    manufacturers: {
+      type: Array,
+      default: () => [],
+    },
+    forms: {
       type: Array,
       default: () => [],
     },
   },
   data() {
     return {
-      search: "",
-      formStep: 1,
-      steps: 3,
+      manufacturerId: null,
+      garmentTypeId: null,
+      valid: false,
+      rules: formInputRules,
       templateName: "",
       isOpen: false,
-      isLoading: true,
-      allowSpaces: [],
-      disableBtn: false,
-      selectedManfGarment: {},
-      headers: [
-        { text: "Manufacturer", value: "manufacturer.name", width: "50%" },
-        { text: "Garments", value: "garmentName", width: "50%" },
-        {
-          text: "",
-          value: "action",
-          sortable: false,
-          align: "right",
-          width: "50px",
-        },
-      ],
+      isLoading: false,
     };
   },
   watch: {
-    allowSpaces(val) {
-      if (val && val.length) {
-        this.disableBtn = false;
-      } else {
-        this.disableBtn = true;
+    garmentTypeId(val) {
+      if (val) {
+        this.$nextTick(() => {
+          this.$refs.selectInput3.focus();
+        });
       }
+    },
+  },
+  computed: {
+    ...mapGetters(["storeId"]),
+    sortedManufacturers() {
+      return this.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
+    },
+    garmentTypes() {
+      if (!this.manufacturerId) {
+        return [];
+      }
+      return this.forms
+        .filter((el) => el.manufacturer.id === this.manufacturerId)
+        .map((el) => el.garmentType)
+        .sort((a, b) => a.name.localeCompare(b.name));
     },
   },
   methods: {
     open() {
       this.isOpen = true;
-      this.disableBtn = true;
-      this.itemsforTemplate.forEach((el) => {
-        if (el.action) {
-          el.action = false;
-        }
-      });
     },
     cancel() {
       this.isOpen = false;
-      this.allowSpaces = [];
-      this.disableBtn = false;
-      this.formStep = 1;
       this.templateName = "";
+      this.manufacturerId = null;
+      this.garmentTypeId = null;
+      this.$refs.form.reset();
     },
     async continueAddTemplate() {
       const vm = this;
-      vm.disableBtn = true;
-      const item = vm.allowSpaces[0];
+      vm.isLoading = true;
       const payload = {
         name: vm.templateName,
-        storeId: item.store.id,
-        manufacturerId: item.manufacturer.id,
-        garmentTypeId: item.garmentType.id,
+        storeId: vm.storeId,
+        manufacturerId: vm.manufacturerId,
+        garmentTypeId: vm.garmentTypeId,
       };
       try {
         const resp = await vm.$http.post("/measurement-template", payload);
@@ -230,65 +151,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.isLoading = false;
       vm.cancel();
-    },
-    selectItem(val) {
-      this.selectedManfGarment.manufacturer = val.manufacturer.name;
-      this.selectedManfGarment.garment = val.garmentName;
-      this.itemsforTemplate.forEach((el) => {
-        if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
-          el.action = true;
-        } else {
-          el.action = false;
-        }
-      });
-      this.allowSpaces = [];
-      this.allowSpaces.push(val);
-      this.$forceUpdate();
     },
   },
 };
 </script>
-
-<style scoped lang="scss">
-.v-input.v-input--radio-group {
-  margin-top: 0;
-  padding-top: 0;
-}
-.v-stepper::v-deep {
-  .v-stepper__step--active {
-    padding-bottom: 12px;
-  }
-  .v-stepper__content {
-    padding-top: 0;
-  }
-}
-.v-data-table::v-deep {
-  td:first-of-type,
-  th:first-of-type {
-    width: 50px;
-  }
-  td:nth-of-type(2),
-  th:nth-of-type(2) {
-    width: 190px;
-  }
-  .v-data-table__wrapper {
-    min-height: 200px;
-  }
-  .v-data-footer {
-    justify-content: right;
-    padding-top: 3px;
-
-    .v-data-footer__select {
-      display: none; //hides optional number of rows to display
-    }
-  }
-  tr {
-    cursor: pointer;
-    i {
-      font-size: 18px;
-    }
-  }
-}
-// }
-</style>

@@ -970,6 +970,7 @@
             <v-fade-transition hide-on-leave>
               <v-card
                 id="child-card-wrapper"
+                :disabled="isApplying"
                 style="height: 100%"
                 :key="selectedChildElement.name"
                 flat
@@ -1255,7 +1256,7 @@ import {
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 
 export default {
   name: "EditMeasurementModal",
@@ -1423,20 +1424,13 @@ export default {
     window.addEventListener("keydown", this.focusSearch);
     document.addEventListener("keydown", this.keyNav);
   },
-  beforeDestroy() {
-    this.resetDocScroll();
-    window.removeEventListener("keyup", null);
-    window.removeEventListener("keydown", this.focusSearch);
-  },
-  // created() {
-  // window.addEventListener("keydown", this.keyNav);
-  // },
   computed: {
     ...mapGetters([
       "storeId",
       "mmUnit",
-      "isLinkedEnabled",
+      "isApplying",
       "isLogicField",
+      "isLinkedEnabled",
       "ongoingCustomer",
       "isGalleryEnabled",
       "isMeasurementBoundary",
@@ -1911,7 +1905,16 @@ export default {
       return false;
     },
   },
+  // created() {
+  // window.addEventListener("keydown", this.keyNav);
+  // },
+  beforeDestroy() {
+    this.resetDocScroll();
+    window.removeEventListener("keyup", null);
+    window.removeEventListener("keydown", this.focusSearch);
+  },
   methods: {
+    ...mapActions(["setIsApplying"]),
     openGallery() {
       this.$refs.dialoggallery.open(this.selectedChildElement);
     },
@@ -2102,6 +2105,7 @@ export default {
       this.isLoadedManuInfo = false;
       this.isCompleting = false;
       this.timer = 0;
+      this.setIsApplying(false);
       if (isMasterMeasurementForm) {
         this.isMasterMeasurementForm = true;
       } else {

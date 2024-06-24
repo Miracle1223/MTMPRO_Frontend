@@ -35,6 +35,7 @@ export default new Vuex.Store({
     defaultCameraForMobile: "",
     isOpenMeasurement: false,
     isOpenModalInSettings: false,
+    isApplying: false,
   },
   mutations: {
     setLoading(state, isLoading) {
@@ -158,6 +159,9 @@ export default new Vuex.Store({
     setOpenModalInSettings(state, isOpenModalInSettings) {
       state.isOpenModalInSettings = isOpenModalInSettings;
     },
+    setIsApplying(state, isApplying) {
+      state.isApplying = isApplying;
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -216,6 +220,9 @@ export default new Vuex.Store({
     },
     setOpenMeasurement(context, isOpenMeasurement) {
       context.commit("setOpenMeasurement", isOpenMeasurement);
+    },
+    setIsApplying(context, isApplying) {
+      context.commit("setIsApplying", isApplying);
     },
     async getPinnedOrders(context, userId) {
       const { commit } = context;
@@ -468,6 +475,7 @@ export default new Vuex.Store({
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,
     defaultCamera: (state) => state.defaultCamera,
     defaultCameraForMobile: (state) => state.defaultCameraForMobile,
+    isApplying: (state) => state.isApplying,
   },
   modules: {
     customer,

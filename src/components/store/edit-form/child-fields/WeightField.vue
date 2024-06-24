@@ -22,7 +22,7 @@
           pattern="[0-9]*"
           @blur="setFocus"
           virtualkeyboardpolicy="manual"
-          :readonly="isIos"
+          :readonly="isIos || isApplying"
           :suffix="measurementUnit == 1 ? 'kg' : 'lbs'"
         />
         <div v-if="previousData" class="mt-2">
@@ -123,7 +123,12 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "ongoingCustomer", "isLinkedEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "ongoingCustomer",
+      "isLinkedEnabled",
+      "isApplying",
+    ]),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);

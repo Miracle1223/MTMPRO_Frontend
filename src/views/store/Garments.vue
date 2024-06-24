@@ -639,10 +639,11 @@
             :search="search"
             :options.sync="options"
             :server-items-length="total"
-            :loading="isLoading"
             no-data-text="No Data"
             :item-class="itemRowBackground"
+            :loading="isLoading"
           >
+            <!--  :loading="isLoading" -->
             <!-- :loading="isLoading" :custom-sort="customSort"            
                  :items-per-page="25"
                  :footer-props="{
@@ -847,22 +848,8 @@
                   @fetch-data="fetchGarment"
                   @prompt="handleStatusChange"
                 />
-                <v-icon
-                  v-if="item.priority == 'rush'"
-                  color="error"
-                  size="16"
-                  class="ml-1"
-                >
-                  mdi-timer-alert
-                </v-icon>
-                <v-icon
-                  v-if="item.shipToClient"
-                  color="#585858"
-                  size="16"
-                  class="ml-1"
-                >
-                  mdi-truck
-                </v-icon>
+                <!-- Need By and Status Icons -->
+                <StatusIcons :garment="item" />
               </div>
             </template>
             <!-- Customer Need By -->
@@ -1112,6 +1099,7 @@ import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal.
 import RetailerStatusChip from "@/components/store/RetailerStatusChip";
 import EditTableCellText from "@/components/editable/EditTableCellText.vue";
 import EditTableCellDate from "@/components/editable/EditTableCellDate.vue";
+import StatusIcons from "@/components/store/status/StatusIcons.vue";
 
 export default {
   mixins: [mixin, checkApp],
@@ -1136,6 +1124,7 @@ export default {
     SubmitPromptModal,
     LockPromptModal,
     RetailerStatusChip,
+    StatusIcons,
   },
   filters,
   async created() {
@@ -1339,7 +1328,7 @@ export default {
       options: {
         groupBy: [],
         groupDesc: [],
-        itemsPerPage: 80,
+        itemsPerPage: 100,
         multiSort: false,
         mustSort: false,
         page: 1,
@@ -3464,7 +3453,15 @@ export default {
     width: fit-content;
     white-space: nowrap;
   }
-
+  // sticky loader
+  thead:nth-of-type(2) {
+    position: sticky;
+    top: 36px;
+    left: 0px;
+    right: 20px;
+    height: 1px;
+    z-index: 999;
+  }
   //prevent sort icon from wrapping
   > .v-data-table__wrapper > table > thead > tr > th {
     white-space: nowrap;
