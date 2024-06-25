@@ -24,7 +24,7 @@
         >
           <v-icon color="warning" size="19"> mdi-reload-alert </v-icon>
         </v-chip></template
-      ><span>Rush Order</span></v-tooltip
+      ><span>Remake</span></v-tooltip
     >
 
     <v-tooltip bottom
