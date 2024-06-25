@@ -4091,6 +4091,9 @@ export default {
     align-content: center;
   }
 }
+.garment-card {
+  transition-duration: 800ms !important;
+}
 .v-card.garment-card::v-deep {
   transition: 0.1s outline ease;
   // outline: thin solid rgba(0, 0, 0, 0.058);
