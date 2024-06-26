@@ -48,13 +48,13 @@
         >
       </div>
 
-      <v-row class="mt-3" v-if="!$auth.isStoreUser">
-        <v-col cols="12" md="12">
+      <v-row class="mt-3">
+        <v-col v-if="!$auth.isStoreUser" cols="12" md="12">
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="8" sm="8">
                 <v-card-title class="pb-0"
-                  >Volume by User (Beta)
+                  >Volume by User
                   <v-chip
                     small
                     color="grey lighten-4 ml-2"
@@ -78,7 +78,7 @@
                 ></v-select>
               </v-col>
             </v-row>
-            <v-card-text class="pt-0 px-0">
+            <v-card-text class="pa-0">
               <apexchart
                 type="bar"
                 :options="userChartOptions"
@@ -89,9 +89,46 @@
             </v-card-text>
           </v-card>
         </v-col>
-      </v-row>
-
-      <v-row class="mt-3">
+        <v-col v-if="!$auth.isStoreUser" cols="12" md="6">
+          <v-card outlined>
+            <v-row no-gutters>
+              <v-col md="8" sm="8">
+                <v-card-title class="pb-0"
+                  >Volume by Manufacturer
+                  <v-chip
+                    small
+                    color="grey lighten-4 ml-2"
+                    label
+                    style="font-family: Roboto"
+                    >Admin</v-chip
+                  ></v-card-title
+                >
+              </v-col>
+              <v-col md="4" sm="4">
+                <v-select
+                  solo
+                  flat
+                  dense
+                  v-model="manuChartRange"
+                  item-text="text"
+                  item-value="value"
+                  :items="userChartRanges"
+                  hide-details
+                  class="pad-selector pr-3 pl-6"
+                ></v-select>
+              </v-col>
+            </v-row>
+            <v-card-text class="pa-0">
+              <apexchart
+                type="bar"
+                :options="manuChartOptions"
+                :series="manuChartSeries"
+                :height="350"
+              >
+              </apexchart>
+            </v-card-text>
+          </v-card>
+        </v-col>
         <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
             <v-card-title>
@@ -540,7 +577,7 @@ export default {
       commonOptions: {
         chart: {
           type: "bar",
-          height: 350,
+          height: 290,
           toolbar: {
             show: true,
           },
@@ -592,6 +629,66 @@ export default {
           opacity: 1,
         },
       },
+      commonBarOptions: {
+        chart: {
+          type: "bar",
+          height: 290,
+          stacked: true,
+          toolbar: {
+            show: true,
+          },
+          zoom: {
+            enabled: true,
+          },
+        },
+        responsive: [
+          {
+            breakpoint: 480,
+            options: {
+              legend: {
+                position: "bottom",
+                offsetX: -10,
+                offsetY: 0,
+              },
+            },
+          },
+        ],
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            borderRadiusApplication: "end",
+            borderRadiusWhenStacked: "last",
+            dataLabels: {
+              total: {
+                enabled: true,
+                style: {
+                  fontSize: "13px",
+                  fontWeight: 900,
+                },
+              },
+            },
+          },
+        },
+        xaxis: {
+          categories: [],
+        },
+        yaxis: {
+          labels: {
+            formatter: function (value) {
+              if (Math.ceil(value) === Number(value)) return Math.ceil(value);
+              return "";
+            },
+          },
+        },
+        legend: {
+          position: "right",
+          offsetY: 40,
+          showForSingleSeries: true,
+        },
+        fill: {
+          opacity: 1,
+        },
+      },
 
       userChartRange: "last-6",
       userChartRanges: [
@@ -599,10 +696,13 @@ export default {
         { text: "Current Year", value: "this-year" },
         { text: "Last Year", value: "last-year" },
       ],
+      manuChartRange: "last-6",
 
       data: [],
       userChartSeries: [],
       userChartOptions: {},
+      manuChartSeries: [],
+      manuChartOptions: {},
     };
   },
   watch: {
@@ -611,6 +711,9 @@ export default {
     },
     userChartRange() {
       this.initializeUserChart();
+    },
+    manuChartRange() {
+      this.initializeManuChart();
     },
   },
   async mounted() {
@@ -784,9 +887,9 @@ export default {
         this.$root.openSnackbar(obj);
       }
     },
-    getMonths() {
+    getMonths(range) {
       let months = [];
-      switch (this.userChartRange) {
+      switch (range) {
         case "last-6":
           for (let i = 5; i >= 0; i--) {
             const month = moment().subtract(i, "months");
@@ -822,7 +925,7 @@ export default {
       const vm = this;
       const data = vm.data;
 
-      const months = this.getMonths();
+      const months = this.getMonths(this.userChartRange);
       const monthStart = moment(months[0].value).startOf("month");
       const monthEnd = moment(months[months.length - 1].value).endOf("month");
 
@@ -862,6 +965,53 @@ export default {
         };
       });
     },
+    initializeManuChart() {
+      const vm = this;
+      const data = vm.data;
+
+      const months = this.getMonths(this.manuChartRange);
+      const monthStart = moment(months[0].value).startOf("month");
+      const monthEnd = moment(months[months.length - 1].value).endOf("month");
+
+      const filteredData = data.filter((item) => {
+        if (!item.storeUserName) return false;
+        const createdDate = moment(item.createdDate);
+        return createdDate.isBetween(monthStart, monthEnd);
+      });
+
+      const filteredManufacturers = filteredData.map(
+        (item) => item.manufacturer
+      );
+      const manufacturers = [...new Set(filteredManufacturers)];
+
+      vm.manuChartOptions = {
+        ...vm.commonBarOptions,
+        xaxis: {
+          ...vm.commonBarOptions.xaxis,
+          categories: months.map((itm) => itm.label),
+        },
+      };
+      vm.manuChartSeries = manufacturers.map((manu) => {
+        const seriesData = months.map((month) => {
+          const monthStart = moment(month.value).startOf("month");
+          const monthEnd = moment(month.value).endOf("month");
+
+          const manufacturersInMonth = data.filter((item) => {
+            const statusTime = moment(item.createdDate);
+            return (
+              statusTime.isBetween(monthStart, monthEnd) &&
+              item.manufacturer === manu
+            );
+          });
+
+          return manufacturersInMonth.length;
+        });
+        return {
+          name: manu,
+          data: seriesData,
+        };
+      });
+    },
     async fetchOrdersForChart() {
       const vm = this;
       try {
@@ -870,6 +1020,7 @@ export default {
         );
         this.data = resp.data;
         this.initializeUserChart();
+        this.initializeManuChart();
       } catch (error) {
         const obj = {
           message: `${error.response?.statusText || error}`,
