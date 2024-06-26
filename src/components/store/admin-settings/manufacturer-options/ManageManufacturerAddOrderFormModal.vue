@@ -64,7 +64,17 @@
         ><v-card outlined>
           <v-card-text class="d-flex align-center">
             <v-icon color="orange darken-2" class="mr-4">mdi-earth</v-icon>
-            <v-autocomplete outlined hide-details></v-autocomplete>
+            <v-autocomplete
+              v-model="garmentTypeId"
+              :items="garmentTypes"
+              item-text="name"
+              item-value="id"
+              outlined
+              hide-details
+              chips
+              closable-chips
+              multiple
+            ></v-autocomplete>
           </v-card-text> </v-card
       ></v-card-text>
 
