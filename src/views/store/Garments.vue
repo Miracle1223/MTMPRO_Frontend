@@ -479,6 +479,17 @@
                           color="grey darken-4"
                           inset
                           hide-details
+                          label="Remake"
+                          value="Remake"
+                          class="mt-0 pt-0 mb-1 ml-n1 status-check"
+                        ></v-checkbox>
+                        <v-checkbox
+                          v-model="selected"
+                          dense
+                          flat
+                          color="grey darken-4"
+                          inset
+                          hide-details
                           label="Ship To Client"
                           value="Ship To Client"
                           class="mt-0 pt-0 mb-1 ml-n1 status-check"
