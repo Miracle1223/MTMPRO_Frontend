@@ -657,17 +657,15 @@
               force-fallback="true"
               :move="checkMove"
             >
-              <v-slide-y-reverse-transition
+              <v-col
                 v-for="garment in garmentCards"
                 :key="garment.id"
+                class="col-md-4 col-sm-6 col-xs-12"
+                style="padding: 22px"
               >
-                <v-col
-                  :key="garment.id"
-                  class="col-md-4 col-sm-6 col-xs-12"
-                  style="padding: 22px"
-                  v-show="garment.show"
-                >
+                <v-slide-y-reverse-transition>
                   <order-card
+                    v-show="garment.show"
                     :garment="garment"
                     :order="order"
                     :customerName="customerFullName"
@@ -684,10 +682,10 @@
                     @updateOngoingCustomer="handleUpdateOngoingCustomer()"
                     @softreset="softreset"
                   />
+                </v-slide-y-reverse-transition>
 
-                  <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
-                </v-col>
-              </v-slide-y-reverse-transition>
+                <div class="ghost-bg" style="height: calc(100% - 10px)"></div>
+              </v-col>
 
               <v-col
                 class="not-droppable"

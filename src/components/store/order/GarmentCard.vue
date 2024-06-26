@@ -727,15 +727,6 @@
                   <v-card-subtitle class="caps px-0 pt-8 pb-2"
                     >Internal Reference Only</v-card-subtitle
                   >
-                  <!-- <v-checkbox
-                    class="mt-0 pb-0"
-                    color="primary"
-                    label="Remake"
-                    tabindex="4"
-                    style="width: max-content"
-                    hide-details
-                    dense
-                  ></v-checkbox> -->
                   <v-checkbox
                     v-model="shipToClient"
                     class="mt-0 pb-0"
@@ -746,6 +737,15 @@
                     hide-details
                     dense
                   ></v-checkbox>
+                  <!-- <v-checkbox
+                    class="mt-0 pb-0"
+                    color="primary"
+                    label="Remake"
+                    tabindex="4"
+                    style="width: max-content"
+                    hide-details
+                    dense
+                  ></v-checkbox> -->
                   <v-text-field
                     v-model="mfrRef"
                     label="Mfr Ref #"
@@ -4090,6 +4090,9 @@ export default {
     justify-content: flex-start;
     align-content: center;
   }
+}
+.garment-card {
+  transition-duration: 800ms !important;
 }
 .v-card.garment-card::v-deep {
   transition: 0.1s outline ease;
