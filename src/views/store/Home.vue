@@ -78,7 +78,7 @@
                 ></v-select>
               </v-col>
             </v-row>
-            <v-card-text class="pt-0 px-0">
+            <v-card-text class="pa-0">
               <apexchart
                 type="bar"
                 :options="userChartOptions"
@@ -118,7 +118,7 @@
                 ></v-select>
               </v-col>
             </v-row>
-            <v-card-text class="pt-0 px-0">
+            <v-card-text class="pa-0">
               <apexchart
                 type="bar"
                 :options="manuChartOptions"
@@ -577,7 +577,7 @@ export default {
       commonOptions: {
         chart: {
           type: "bar",
-          height: 300,
+          height: 290,
           toolbar: {
             show: true,
           },
@@ -632,7 +632,7 @@ export default {
       commonBarOptions: {
         chart: {
           type: "bar",
-          height: 300,
+          height: 290,
           stacked: true,
           toolbar: {
             show: true,
