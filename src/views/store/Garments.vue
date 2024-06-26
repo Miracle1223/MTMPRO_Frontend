@@ -2324,6 +2324,7 @@ export default {
       obj.editEstShippingDateActive = false;
 
       obj.shipToClient = item.shipToClient;
+      obj.remake = item.remake;
 
       // Getting the garment type name
       obj.garmentType = item.form
