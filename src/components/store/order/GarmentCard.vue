@@ -727,20 +727,21 @@
                   <v-card-subtitle class="caps px-0 pt-8 pb-2"
                     >Internal Reference Only</v-card-subtitle
                   >
-                  <!-- <v-checkbox
-                    class="mt-0 pb-0"
-                    color="primary"
-                    label="Remake"
-                    tabindex="4"
-                    style="width: max-content"
-                    hide-details
-                    dense
-                  ></v-checkbox> -->
                   <v-checkbox
                     v-model="shipToClient"
                     class="mt-0 pb-0"
                     color="primary"
                     label="Ship to Customer"
+                    tabindex="4"
+                    style="width: max-content"
+                    hide-details
+                    dense
+                  ></v-checkbox>
+                  <v-checkbox
+                    v-model="remake"
+                    class="mt-0 pb-0"
+                    color="primary"
+                    label="Remake"
                     tabindex="4"
                     style="width: max-content"
                     hide-details
@@ -1881,6 +1882,7 @@ export default {
       orderConfirmDate: "",
       orderConfirmDateMenu: false,
       priority: false,
+      remake: false,
       shipToClient: false,
       hoverFabric: false,
       fabric: {
@@ -2619,6 +2621,11 @@ export default {
         value: this.orderConfirmDate,
         garmentId: this.garment.id,
       });
+      payload.data.push({
+        id: -6,
+        value: this.remake,
+        garmentId: this.garment.id,
+      });
 
       try {
         await this.$http.post("/garment/designFields/add", payload);
@@ -2635,6 +2642,7 @@ export default {
         this.garment.expected_by = this.expectedBy;
         this.garment.last_order = this.previousOrder;
         this.garment.shipToClient = this.shipToClient;
+        this.garment.remake = this.remake;
         this.garment.estShippingDate = this.estShippingDate;
         this.garment.mfrRef = this.mfrRef;
         this.garment.orderConfirmNumber = this.orderConfirmNumber;
@@ -3701,6 +3709,7 @@ export default {
       vm.priority = vm.garment.priority === "rush" ? true : false;
       vm.estShippingDate = vm.garment.estShippingDate;
       vm.shipToClient = vm.garment.shipToClient;
+      vm.remake = vm.garment.remake;
       vm.mfrRef = vm.garment.mfrRef;
       vm.orderConfirmNumber = vm.garment.orderConfirmNumber;
       vm.orderConfirmDate = vm.garment.orderConfirmDate;
