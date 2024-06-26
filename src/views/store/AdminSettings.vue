@@ -326,7 +326,7 @@ export default {
   mounted() {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
-    this.selectedItem = this.$route.query.tab || "manufacturers";
+    this.selectedItem = this.$route.query.tab;
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;

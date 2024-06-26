@@ -60,6 +60,23 @@
           </v-col>
         </v-row>
       </v-card-text>
+      <v-card-text v-if="$auth.isGlobalAdmin"
+        ><v-card outlined>
+          <v-card-text class="d-flex align-center">
+            <v-icon color="orange darken-2" class="mr-4">mdi-earth</v-icon>
+            <v-autocomplete
+              v-model="garmentTypeId"
+              :items="garmentTypes"
+              item-text="name"
+              item-value="id"
+              outlined
+              hide-details
+              chips
+              closable-chips
+              multiple
+            ></v-autocomplete>
+          </v-card-text> </v-card
+      ></v-card-text>
 
       <v-card-actions>
         <v-spacer></v-spacer>

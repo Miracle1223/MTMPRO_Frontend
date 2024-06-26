@@ -48,13 +48,13 @@
         >
       </div>
 
-      <v-row class="mt-3" v-if="!$auth.isStoreUser">
-        <v-col cols="12" md="12">
+      <v-row class="mt-3">
+        <v-col v-if="!$auth.isStoreUser" cols="12" md="12">
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="8" sm="8">
                 <v-card-title class="pb-0"
-                  >Volume by User (Beta)
+                  >Volume by User
                   <v-chip
                     small
                     color="grey lighten-4 ml-2"
@@ -78,7 +78,7 @@
                 ></v-select>
               </v-col>
             </v-row>
-            <v-card-text class="pt-0 px-0">
+            <v-card-text class="pa-0">
               <apexchart
                 type="bar"
                 :options="userChartOptions"
@@ -89,12 +89,12 @@
             </v-card-text>
           </v-card>
         </v-col>
-        <v-col cols="12" md="12">
+        <v-col v-if="!$auth.isStoreUser" cols="12" md="6">
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="8" sm="8">
                 <v-card-title class="pb-0"
-                  >Volume by Manufacturer (Beta)
+                  >Volume by Manufacturer
                   <v-chip
                     small
                     color="grey lighten-4 ml-2"
@@ -118,7 +118,7 @@
                 ></v-select>
               </v-col>
             </v-row>
-            <v-card-text class="pt-0 px-0">
+            <v-card-text class="pa-0">
               <apexchart
                 type="bar"
                 :options="manuChartOptions"
@@ -129,9 +129,6 @@
             </v-card-text>
           </v-card>
         </v-col>
-      </v-row>
-
-      <v-row class="mt-3">
         <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
             <v-card-title>
@@ -580,7 +577,7 @@ export default {
       commonOptions: {
         chart: {
           type: "bar",
-          height: 350,
+          height: 290,
           toolbar: {
             show: true,
           },
@@ -635,7 +632,7 @@ export default {
       commonBarOptions: {
         chart: {
           type: "bar",
-          height: 350,
+          height: 290,
           stacked: true,
           toolbar: {
             show: true,
