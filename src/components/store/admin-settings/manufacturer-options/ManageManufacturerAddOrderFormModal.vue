@@ -60,6 +60,13 @@
           </v-col>
         </v-row>
       </v-card-text>
+      <v-card-text v-if="$auth.isGlobalAdmin"
+        ><v-card outlined>
+          <v-card-text class="d-flex align-center">
+            <v-icon color="orange darken-2" class="mr-4">mdi-earth</v-icon>
+            <v-autocomplete outlined hide-details></v-autocomplete>
+          </v-card-text> </v-card
+      ></v-card-text>
 
       <v-card-actions>
         <v-spacer></v-spacer>
