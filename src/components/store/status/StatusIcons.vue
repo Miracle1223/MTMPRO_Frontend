@@ -59,7 +59,7 @@ export default {
       return this.garment.priority === "rush";
     },
     isRemake() {
-      return this.garment.isRemake;
+      return this.garment.remake;
     },
     shipToClient() {
       return this.garment.shipToClient;
