@@ -8,7 +8,6 @@
     :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card class="pt-5 pl-5 pr-7 pb-7">
-      <!-- <template v-if="itemsforTemplate.length !== 0"> -->
       <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
         class="d-flex"
@@ -27,8 +26,7 @@
         <v-stepper-step dark step="1" :complete="formStep > 1">
           <v-fade-transition>
             <div v-if="formStep > 1">
-              {{ selectedManfGarment.manufacturer }}
-              {{ selectedManfGarment.garment }}
+              {{ selectedManufacturerGarmentLabel }}
             </div>
             <div v-else>Select a Garment</div>
           </v-fade-transition>
@@ -38,49 +36,37 @@
             >Which garment would you like to create a try-on size
             for?</v-card-text
           >
-          <v-data-table
-            :search="search"
-            :headers="headers"
-            :items="itemsforTemplate"
-            item-key="name+manufacturer.name"
-            :sort-by="'manufacturer.name'"
-            :sort-asc="true"
-            :loading="false"
-            no-data-text="No garments available"
-            :items-per-page="5"
-            @click:row="(item) => selectItem(item)"
-          >
-            <template v-slot:top>
-              <v-text-field
-                class="mt-2 mb-3"
-                outlined
-                prepend-inner-icon="mdi-magnify"
-                v-model="search"
-                placeholder="Search Garments"
-                clear-icon="pb-10"
-                hide-details
-                style="max-width: 200px"
-                dense
-              ></v-text-field>
-            </template>
-            <template v-slot:[`item.action`]="{ item }">
-              <v-radio-group
-                dense
-                v-model="item.action"
-                hide-details
-                style="width: min-content"
-                class="mr-0"
-              >
-                <v-radio @click="selectItem(item)" :value="true" />
-              </v-radio-group>
-            </template>
-          </v-data-table>
+          <v-select
+            :items="sortedManufacturers"
+            item-text="name"
+            item-value="id"
+            label="Select Manufacturer"
+            v-model="manufacturerId"
+            outlined
+            @keydown.enter.prevent
+            :rules="[rules.required]"
+            ref="selectInput1"
+            :menu-props="{ offsetY: true }"
+          />
+          <v-select
+            :items="garmentTypes"
+            item-text="name"
+            item-value="id"
+            label="Select Garment"
+            v-model="garmentTypeId"
+            outlined
+            @keydown.enter.prevent
+            :rules="[rules.required]"
+            ref="selectInput2"
+            :disabled="!manufacturerId"
+            :menu-props="{ offsetY: true }"
+          />
           <div class="mt-0 mb-5">
             <v-btn
               color="primary"
               @click="formStep = 2"
               class="mr-2"
-              :disabled="disableBtn"
+              :disabled="!garmentTypeId || !manufacturerId"
               elevation="0"
             >
               Next
@@ -91,43 +77,79 @@
         <v-stepper-step step="2" :complete="formStep > 2">
           <v-fade-transition>
             <div v-if="formStep > 2">
-              {{ size }}
-              {{ length }}
+              {{ sizeLabel }}
             </div>
             <div v-else>Select Try-on Size</div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="2">
-          <v-card-text class="pa-0"
-            >What is the size and length? <br /><span
-              >Example: '42 Reg'</span
-            ></v-card-text
+          <v-radio-group
+            v-model="sizeMode"
+            dense
+            hide-details
+            class="pt-0 mt-2 mb-4"
           >
-          <div class="mt-6 mb-5 d-flex align-center">
-            <v-text-field
-              autofocus
-              hide-details
-              dense
-              outlined
-              v-on:keypress="isNumber($event)"
-              inputmode="decimal"
-              pattern="[0-9]*"
-              placeholder="Number"
-              v-model="size"
-              style="max-width: 200px"
-            ></v-text-field>
-            <v-select
-              class="text-capitalize ml-4"
-              placeholder="Length"
-              :items="filteredLengths"
-              v-model="length"
-              required
-              outlined
-              dense
-              hide-details
-              :menu-props="{ offsetY: true }"
-              style="max-width: 200px"
-            ></v-select>
+            <v-radio
+              value="size-length"
+              label="Size and Length"
+              color="primary"
+              :disabled="staticSizeMode === 'custom'"
+            >
+            </v-radio>
+            <v-radio
+              value="custom"
+              label="Custom"
+              color="primary"
+              :disabled="staticSizeMode === 'size-length'"
+            >
+            </v-radio>
+          </v-radio-group>
+          <div v-if="sizeMode === 'size-length'">
+            <v-card-text class="pa-0"
+              >What is the size and length? <br /><span
+                >Example: '42 Reg'</span
+              ></v-card-text
+            >
+            <div class="mt-4 mb-5 d-flex align-center">
+              <v-text-field
+                autofocus
+                hide-details
+                dense
+                outlined
+                v-on:keypress="isNumber($event)"
+                inputmode="decimal"
+                pattern="[0-9]*"
+                placeholder="Number"
+                v-model="size"
+                style="max-width: 200px"
+              ></v-text-field>
+              <v-select
+                class="text-capitalize ml-4"
+                placeholder="Length"
+                :items="filteredLengths"
+                v-model="length"
+                required
+                outlined
+                dense
+                hide-details
+                :menu-props="{ offsetY: true }"
+                style="max-width: 200px"
+              ></v-select>
+            </div>
+          </div>
+          <div v-else>
+            <v-card-text class="pa-0"> What is the custom size? </v-card-text>
+            <div class="mt-4 mb-5 d-flex align-center">
+              <v-text-field
+                autofocus
+                dense
+                outlined
+                placeholder="Custom"
+                v-model="customSize"
+                style="max-width: 400px"
+                :rules="[() => isValidCustomSize || 'Already exists!']"
+              ></v-text-field>
+            </div>
           </div>
           <div class="mb-5">
             <v-btn
@@ -135,7 +157,7 @@
               elevation="0"
               class="mr-2"
               @click="formStep = 3"
-              :disabled="!size || !length"
+              :disabled="!isValidSize || !isValidCustomSize"
             >
               Next
             </v-btn>
@@ -167,12 +189,17 @@
 
 <script lang="ts">
 import { mapGetters } from "vuex";
+import { formInputRules } from "@/utils/utils";
 
 export default {
   components: {},
   props: {
     activator: String,
-    itemsforTemplate: {
+    manufacturers: {
+      type: Array,
+      default: () => [],
+    },
+    forms: {
       type: Array,
       default: () => [],
     },
@@ -183,24 +210,16 @@ export default {
   },
   data() {
     return {
-      search: "",
       formStep: 1,
       steps: 3,
-      templateName: "",
+      rules: formInputRules,
       isOpen: false,
-      isLoading: true,
-      allowSpaces: [],
-      disableBtn: false,
-      selectedManfGarment: {},
-      headers: [
-        {
-          text: "",
-          value: "action",
-          sortable: false,
-        },
-        { text: "Manufacturer", value: "manufacturer.name" },
-        { text: "Garment", value: "garmentName" },
-      ],
+      isLoading: false,
+      manufacturerId: null,
+      garmentTypeId: null,
+      allowedSizeMode: "",
+      sizeMode: "size-length",
+      customSize: "",
       size: "",
       length: null,
       lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
@@ -208,8 +227,68 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    staticSizeMode() {
+      if (!this.garmentTypeId || !this.manufacturerId) return "";
+      const templates = this.templates.filter(
+        (item) =>
+          item.garmentType.id === this.garmentTypeId &&
+          item.manufacturer.id === this.manufacturerId
+      );
+      if (!templates.length) return "";
+      if (templates[0].length) {
+        return "size-length";
+      }
+      return "custom";
+    },
+    isValidSize() {
+      if (this.sizeMode === "size-length") {
+        return this.size && this.length;
+      }
+      return !!this.customSize;
+    },
+    isValidCustomSize() {
+      if (this.sizeMode === "size-length") return true;
+      if (!this.garmentTypeId || !this.manufacturerId) return false;
+      const templates = this.templates.filter(
+        (item) =>
+          item.garmentType.id === this.garmentTypeId &&
+          item.manufacturer.id === this.manufacturerId
+      );
+      return (
+        templates.findIndex((item) => item.size === this.customSize) === -1
+      );
+    },
+    sortedManufacturers() {
+      return this.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
+    },
+    selectedManufacturerGarmentLabel() {
+      if (!this.garmentTypeId || !this.manufacturerId) return "";
+      const manufacturer = this.manufacturers.find(
+        (item) => item.id === this.manufacturerId
+      );
+      const garment = this.garmentTypes.find(
+        (item) => item.id === this.garmentTypeId
+      );
+
+      return `${manufacturer.name} ${garment.name}`;
+    },
+    sizeLabel() {
+      if (this.sizeMode === "size-length") {
+        return `${this.size} ${this.length}`;
+      }
+      return this.customSize;
+    },
+    garmentTypes() {
+      if (!this.manufacturerId) {
+        return [];
+      }
+      return this.forms
+        .filter((el) => el.manufacturer.id === this.manufacturerId)
+        .map((el) => el.garmentType)
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
     filteredLengths() {
-      if (!this.allowSpaces.length) {
+      if (!this.garmentTypeId && !this.manufacturerId) {
         return this.lengths.map((item) => {
           return {
             text: item,
@@ -217,8 +296,8 @@ export default {
           };
         });
       }
-      const garmentTypeId = this.allowSpaces[0].garmentType.id;
-      const manufacturerId = this.allowSpaces[0].manufacturer.id;
+      const garmentTypeId = this.garmentTypeId;
+      const manufacturerId = this.manufacturerId;
       if (!this.size) {
         return this.lengths.map((item) => {
           return {
@@ -248,19 +327,12 @@ export default {
     },
   },
   watch: {
-    allowSpaces(val) {
-      if (val && val.length) {
-        this.disableBtn = false;
-      } else {
-        this.disableBtn = true;
-      }
+    staticSizeMode(newMode) {
+      if (!newMode) return;
+      this.sizeMode = newMode;
     },
   },
   methods: {
-    checkDisabled(item) {
-      console.log(item);
-      return true;
-    },
     isNumber(evt) {
       if (this._isDestroyed) {
         return;
@@ -280,31 +352,29 @@ export default {
     },
     open() {
       this.isOpen = true;
-      this.disableBtn = true;
-      this.itemsforTemplate.forEach((el) => {
-        if (el.action) {
-          el.action = false;
-        }
-      });
     },
     cancel() {
       this.isOpen = false;
-      this.allowSpaces = [];
-      this.disableBtn = false;
       this.formStep = 1;
-      this.templateName = "";
+      this.manufacturerId = null;
+      this.garmentTypeId = null;
     },
     async continueAddTemplate() {
       const vm = this;
-      vm.disableBtn = true;
-      const item = vm.allowSpaces[0];
+      vm.isLoading = true;
       const payload = {
-        size: vm.size,
-        length: vm.length,
-        storeId: item.store.id,
-        manufacturerId: item.manufacturer.id,
-        garmentTypeId: item.garmentType.id,
+        size: "",
+        length: "",
+        storeId: vm.storeId,
+        manufacturerId: vm.manufacturerId,
+        garmentTypeId: vm.garmentTypeId,
       };
+      if (this.sizeMode === "size-length") {
+        payload.size = vm.size;
+        payload.length = vm.length;
+      } else {
+        payload.size = vm.customSize;
+      }
       try {
         const resp = await vm.$http.post("/tryon-size-template", payload);
         if (resp.data && resp.data.length) {
@@ -324,31 +394,14 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.isLoading = false;
       vm.cancel();
-    },
-    selectItem(val) {
-      this.selectedManfGarment.manufacturer = val.manufacturer.name;
-      this.selectedManfGarment.garment = val.garmentName;
-      this.itemsforTemplate.forEach((el) => {
-        if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
-          el.action = true;
-        } else {
-          el.action = false;
-        }
-      });
-      this.allowSpaces = [];
-      this.allowSpaces.push(val);
-      this.$forceUpdate();
     },
   },
 };
 </script>
 
 <style scoped lang="scss">
-.v-input.v-input--radio-group {
-  margin-top: 0;
-  padding-top: 0;
-}
 .v-stepper::v-deep {
   .v-stepper__step--active {
     padding-bottom: 12px;
@@ -357,32 +410,4 @@ export default {
     padding-top: 0;
   }
 }
-.v-data-table::v-deep {
-  td:first-of-type,
-  th:first-of-type {
-    width: 50px;
-  }
-  td:nth-of-type(2),
-  th:nth-of-type(2) {
-    width: 190px;
-  }
-  .v-data-table__wrapper {
-    min-height: 200px;
-  }
-  .v-data-footer {
-    justify-content: right;
-    padding-top: 3px;
-
-    .v-data-footer__select {
-      display: none; //hides optional number of rows to display
-    }
-  }
-  tr {
-    cursor: pointer;
-    i {
-      font-size: 18px;
-    }
-  }
-}
-// }
 </style>

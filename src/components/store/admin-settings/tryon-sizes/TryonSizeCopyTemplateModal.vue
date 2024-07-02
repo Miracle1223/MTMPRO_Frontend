@@ -8,18 +8,29 @@
     :fullscreen="$vuetify.breakpoint.xs"
   >
     <v-card flat>
-      <!-- <template v-if="itemsforTemplate.length !== 0"> -->
-      <!-- <v-btn
-        style="position: absolute; z-index: 1; top: 12px; right: 12px"
-        class="d-flex"
-        icon
-        small
-        @click="cancel()"
-      >
-        <v-icon>mdi-close</v-icon>
-      </v-btn> -->
       <v-card-title>Clone Try-On Size</v-card-title>
-      <v-card-text class="pt-0 mb-5">
+      <v-radio-group
+        :value="sizeMode"
+        dense
+        hide-details
+        class="pt-0 mt-2 mb-4 ml-4"
+      >
+        <v-radio
+          value="size-length"
+          label="Size and Length"
+          color="primary"
+          :disabled="sizeMode === 'custom'"
+        >
+        </v-radio>
+        <v-radio
+          value="custom"
+          label="Custom"
+          color="primary"
+          :disabled="sizeMode === 'size-length'"
+        >
+        </v-radio>
+      </v-radio-group>
+      <v-card-text class="pt-0" v-if="sizeMode === 'size-length'">
         <div class="mb-3">Please enter the new size and length.</div>
 
         <div class="d-flex align-center">
@@ -50,13 +61,28 @@
           </v-select>
         </div>
       </v-card-text>
+      <v-card-text class="py-0" v-else>
+        <div class="mb-3">Please enter the new custom size.</div>
+
+        <div class="d-flex align-center">
+          <v-text-field
+            autofocus
+            dense
+            outlined
+            placeholder="Custom"
+            v-model="customSize"
+            style="max-width: 400px"
+            :rules="[() => isValidCustomSize || 'Already exists!']"
+          ></v-text-field>
+        </div>
+      </v-card-text>
       <v-card-actions class="text-right">
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
           depressed
           @click="copyTemplate"
-          :disabled="!size || !length"
+          :disabled="!isValidSize || !isValidCustomSize"
         >
           Clone and Edit
         </v-btn>
@@ -73,10 +99,6 @@ export default {
   components: {},
   props: {
     activator: String,
-    itemsforTemplate: {
-      type: Array,
-      default: () => [],
-    },
     templates: {
       type: Array,
       default: () => [],
@@ -84,16 +106,11 @@ export default {
   },
   data() {
     return {
-      search: "",
-      formStep: 1,
-      steps: 3,
-      templateName: "",
       isOpen: false,
       isLoading: true,
-      allowSpaces: [],
-      disableBtn: false,
       item: null,
-      selectedManfGarment: {},
+      sizeMode: "size-length",
+      customSize: "",
       size: "",
       length: null,
       lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
@@ -101,6 +118,26 @@ export default {
   },
   computed: {
     ...mapGetters(["storeId"]),
+    isValidSize() {
+      if (this.sizeMode === "size-length") {
+        return this.size && this.length;
+      }
+      return !!this.customSize;
+    },
+    isValidCustomSize() {
+      if (this.sizeMode === "size-length") return true;
+      const garmentTypeId = this.item.garmentType.id;
+      const manufacturerId = this.item.manufacturer.id;
+      if (!garmentTypeId || !manufacturerId) return false;
+      const templates = this.templates.filter(
+        (item) =>
+          item.garmentType.id === garmentTypeId &&
+          item.manufacturer.id === manufacturerId
+      );
+      return (
+        templates.findIndex((item) => item.size === this.customSize) === -1
+      );
+    },
     filteredLengths() {
       if (!this.item || !this.size) {
         return this.lengths.map((item) => {
@@ -132,15 +169,6 @@ export default {
       });
     },
   },
-  watch: {
-    allowSpaces(val) {
-      if (val && val.length) {
-        this.disableBtn = false;
-      } else {
-        this.disableBtn = true;
-      }
-    },
-  },
   methods: {
     isNumber(evt) {
       if (this._isDestroyed) {
@@ -162,28 +190,28 @@ export default {
     open(item) {
       this.isOpen = true;
       this.item = item;
-      this.itemsforTemplate.forEach((el) => {
-        if (el.action) {
-          el.action = false;
-        }
-      });
+      this.sizeMode = item.length ? "size-length" : "custom";
     },
     cancel() {
       this.isOpen = false;
-      this.allowSpaces = [];
-      this.disableBtn = false;
-      this.formStep = 1;
-      this.templateName = "";
       this.size = "";
+      this.customSize = "";
       this.length = null;
     },
     async copyTemplate() {
       const vm = this;
       try {
-        await vm.$http.post(`/tryon-size-template/copy/${vm.item.id}`, {
-          size: vm.size,
-          length: vm.length,
-        });
+        const payload = {
+          size: "",
+          length: "",
+        };
+        if (this.sizeMode === "size-length") {
+          payload.size = vm.size;
+          payload.length = vm.length;
+        } else {
+          payload.size = vm.customSize;
+        }
+        await vm.$http.post(`/tryon-size-template/copy/${vm.item.id}`, payload);
         vm.$emit("copied");
       } catch (error) {
         const obj = {
@@ -194,66 +222,6 @@ export default {
       }
       vm.cancel();
     },
-    selectItem(val) {
-      this.selectedManfGarment.manufacturer = val.manufacturer.name;
-      this.selectedManfGarment.garment = val.garmentName;
-      this.itemsforTemplate.forEach((el) => {
-        if (el.id === val.id && el.manufacturer.id === val.manufacturer.id) {
-          el.action = true;
-        } else {
-          el.action = false;
-        }
-      });
-      this.allowSpaces = [];
-      this.allowSpaces.push(val);
-      this.$forceUpdate();
-    },
   },
 };
 </script>
-
-<style scoped lang="scss">
-.v-input.v-input--radio-group {
-  margin-top: 0;
-  padding-top: 0;
-}
-.v-stepper::v-deep {
-  .v-stepper__step--active {
-    padding-bottom: 12px;
-  }
-  .v-stepper__content {
-    padding-top: 0;
-  }
-}
-.v-data-table::v-deep {
-  td:last-of-type,
-  th:last-of-type {
-    width: 30px;
-  }
-
-  thead th span,
-  thead th i {
-    visibility: visible;
-    position: absolute;
-    background: blue;
-  }
-  .v-data-table__wrapper {
-    min-height: 200px;
-  }
-  .v-data-footer {
-    justify-content: right;
-    padding-top: 3px;
-
-    .v-data-footer__select {
-      display: none; //hides optional number of rows to display
-    }
-  }
-  tr {
-    cursor: pointer;
-    i {
-      font-size: 18px;
-    }
-  }
-}
-// }
-</style>
