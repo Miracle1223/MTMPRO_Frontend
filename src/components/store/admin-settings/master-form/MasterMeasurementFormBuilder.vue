@@ -87,7 +87,7 @@
 <script>
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import bookendMeasurement from "@/utils/bookendMeasurment.json";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import FieldListForMasterMeasurement from "@/components/store/admin-settings/master-form/FieldListForMasterMeasurement.vue";
 
 export default {
@@ -149,6 +149,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions(["setParentGarInfo"]),
     close() {
       this.dialog = false;
     },
@@ -166,6 +167,7 @@ export default {
         isHideEmpty: false,
         logic: "",
       };
+      this.setParentGarInfo(null);
 
       await vm.fetchMasterMeasurementFormFields();
 
