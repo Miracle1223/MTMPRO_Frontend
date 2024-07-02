@@ -423,7 +423,32 @@
       </div></v-card-text
     >
     <!-- Add field from another form btn -->
-    <div class="text-right mt-2 mb-n2">
+    <div class="d-flex justify-space-between mt-4 mb-n2">
+      <div class="d-flex" style="gap: 8px">
+        <v-btn
+          depressed
+          class="mt-1"
+          @click="$refs.addMeasurementFieldModal.open(false)"
+          :block="$vuetify.breakpoint.xs"
+          v-if="!isGarmentTypePage"
+        >
+          <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
+            mdi-plus
+          </v-icon>
+          Add Section
+        </v-btn>
+        <v-select
+          v-model="sectionId"
+          :items="sections"
+          item-text="name"
+          item-value="id"
+          outlined
+          hide-details
+          label="Template Name"
+          class="mb-3"
+          ref="sectionInput"
+        />
+      </div>
       <v-btn
         depressed
         @click="$refs.addMeasurementFieldModal.open(false)"
@@ -760,6 +785,10 @@ export default {
       type: Object,
       default: () => {},
     },
+    form: {
+      type: Object,
+      default: () => {},
+    },
     formId: Number,
     isDisplayPostureFieldValue: {
       type: Boolean,
@@ -784,6 +813,8 @@ export default {
       hoverTopField: false,
       hoverTopField1: false,
       clonedField: null,
+      sectionId: null,
+      sections: [],
     };
   },
   mounted() {
@@ -803,7 +834,7 @@ export default {
   computed: {
     ...mapGetters(["isLogicField", "storeId", "parentGarInfo"]),
     isGarmentTypePage() {
-      return this.$route.name == "garment-types";
+      return this.$route.name === "garment-types";
     },
   },
   // computed: {

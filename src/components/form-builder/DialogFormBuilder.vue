@@ -111,6 +111,7 @@
                     :fields="measurementFields"
                     :topFields="topFields"
                     :showManuCode="showManuCode"
+                    :form="prevItem"
                     :formId="formId"
                     :isDisplayPostureFieldValue="isDisplayPostureField"
                     :garment-type="garmentType"
