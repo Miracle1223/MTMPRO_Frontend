@@ -358,6 +358,9 @@ export default {
       this.formStep = 1;
       this.manufacturerId = null;
       this.garmentTypeId = null;
+      this.customSize = "";
+      this.size = "";
+      this.length = null;
     },
     async continueAddTemplate() {
       const vm = this;
@@ -382,8 +385,8 @@ export default {
             el.name = `${el.size} ${el.length}`;
           });
           vm.$emit("continue", {
-            size: vm.size,
-            length: vm.length,
+            size: payload.size,
+            length: payload.length,
             response: resp.data,
           });
         }

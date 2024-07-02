@@ -219,7 +219,10 @@ export default {
         if (!el.manufacturer.showName) {
           el.manufacturer["showName"] = el.manufacturer.name;
         }
-        if (el.size == val.size && el.length == val.length) {
+        if (
+          el.size == val.size &&
+          (el.length == val.length || (!el.length && !val.length))
+        ) {
           newTemplate = JSON.parse(JSON.stringify(el));
         }
 
