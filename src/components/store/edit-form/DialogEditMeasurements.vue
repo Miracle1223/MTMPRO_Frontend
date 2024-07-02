@@ -504,7 +504,12 @@
                               >
                             </div>
                             <v-divider></v-divider>
-                            <div class="d-flex flex-row">
+                            <div
+                              class="d-flex flex-row"
+                              v-if="
+                                getTryonSizeMode(cf, index) === 'size-length'
+                              "
+                            >
                               <div
                                 class="d-flex"
                                 style="
@@ -563,6 +568,30 @@
                                   </v-list-item-group>
                                 </v-list>
                               </div>
+                            </div>
+                            <div v-else>
+                              <v-list
+                                dense
+                                class="py-0 scrollable custom-scroll select-list"
+                                style="max-height: 298px; width: 100%"
+                              >
+                                <v-list-item-group v-model="customSizeIndex">
+                                  <v-list-item
+                                    active-class="selected"
+                                    class="pl-4 pr-10"
+                                    v-for="(
+                                      size, index1
+                                    ) in getTryonSizeTemplateForManu(cf, index)"
+                                    :key="'tryon' + index1"
+                                    @click="selectCustomSize(size, index, cf)"
+                                    style="border-radius: 0"
+                                  >
+                                    <v-list-item-title>{{
+                                      size
+                                    }}</v-list-item-title>
+                                  </v-list-item>
+                                </v-list-item-group>
+                              </v-list>
                             </div>
                           </v-sheet>
                           <v-sheet v-else class="py-1">
@@ -1369,6 +1398,7 @@ export default {
       length: "",
       sizeIndex: -1,
       lengthIndex: -1,
+      customSizeIndex: -1,
       manuId: null,
       tryonSizeFields: [],
       isClearAll: false,
@@ -1414,6 +1444,7 @@ export default {
     },
     showTryonSize(v) {
       if (v) {
+        this.customSizeIndex = null;
         this.sizeIndex = null;
         this.lengthIndex = null;
       }
@@ -2093,6 +2124,7 @@ export default {
       this.curTryonSize = null;
       this.curTryonLength = null;
       this.curGarmentTypeId = null;
+      this.customSizeIndex = null;
       this.sizeIndex = null;
       this.lengthIndex = null;
       this.manufacturerData = [];
@@ -2575,6 +2607,17 @@ export default {
       }
       return filteredArray.slice().sort(compare);
     },
+    getTryonSizeMode(cf, index) {
+      const arr = this.sortedTryonSizeTemplates(index).filter((template) => {
+        return (
+          template.garmentType.id === cf.garmentType.id &&
+          template.manufacturer.id == cf.manufacturer.id
+        );
+      });
+      if (!arr.length) return "size-length";
+      if (arr[0].length) return "size-length";
+      return "custom";
+    },
     getTryonSizeTemplateForManu(cf, index) {
       const arr = this.sortedTryonSizeTemplates(index)
         .filter((template) => {
@@ -2737,6 +2780,18 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    selectCustomSize(template, index, cf) {
+      const tryonTemplate = this.tryonSizeTemplates.find((el) => {
+        return (
+          el.size == template &&
+          !el.length &&
+          el.garmentType.id == cf.garmentType.id &&
+          el.manufacturer.id === cf.manufacturer.id
+        );
+      });
+      this.showTryonSize[index] = false;
+      this.$refs.dialogapplytemplate.open(tryonTemplate, true);
     },
     selectSize(template, curGarmentTypeId) {
       this.curTryonSize = template;
