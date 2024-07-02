@@ -86,7 +86,7 @@
         >
           Clone and Edit
         </v-btn>
-        <v-btn @click="isOpen = false" class="ml-2" text>Cancel</v-btn>
+        <v-btn @click="cancel()" class="ml-2" text>Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
