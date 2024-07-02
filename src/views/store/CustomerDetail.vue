@@ -165,9 +165,8 @@
                               > </template
                             >Select the users that are assigned to this
                             customer.<span>
-                              Permissions can be set for associates display
-                              customers that are assigned to a specific
-                              user.</span
+                              Permissions can be set so that Associates can only
+                              view customers they are assigned to.</span
                             >
                           </v-tooltip>
                         </div>
@@ -193,7 +192,6 @@
                           flat
                           hide-details
                         >
-                          <!-- append-icon="" -->
                           <template v-slot:selection="{ item, index }">
                             <div style="display: block; width: 100%">
                               {{ item.name }}
@@ -250,9 +248,8 @@
                             "
                             hide-details
                           >
-                            <!-- append-icon="" -->
-                          </v-select></v-list-item-title
-                        >
+                          </v-select
+                        ></v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
