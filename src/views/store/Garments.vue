@@ -3472,7 +3472,7 @@ export default {
     left: 0px;
     right: 20px;
     height: 1px;
-    z-index: 999;
+    z-index: 7;
   }
   //prevent sort icon from wrapping
   > .v-data-table__wrapper > table > thead > tr > th {
