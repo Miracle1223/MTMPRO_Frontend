@@ -192,7 +192,6 @@
                           flat
                           hide-details
                         >
-                          <!-- append-icon="" -->
                           <template v-slot:selection="{ item, index }">
                             <div style="display: block; width: 100%">
                               {{ item.name }}
@@ -249,9 +248,8 @@
                             "
                             hide-details
                           >
-                            <!-- append-icon="" -->
-                          </v-select></v-list-item-title
-                        >
+                          </v-select
+                        ></v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>

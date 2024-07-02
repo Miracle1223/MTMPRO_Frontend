@@ -328,11 +328,11 @@
                     </div>
                   </v-list-item-content>
                   <v-list-item-content>
-                    <div
+                    <!-- <div
                       v-if="$auth.isStoreUser"
                       v-html="originalStoreLocationName"
-                    ></div>
-                    <div v-else>
+                    ></div> -->
+                    <div>
                       <v-select
                         v-model="originStoreLocationId"
                         @change="changeOriginLocation"
@@ -393,7 +393,6 @@
                       flat
                       hide-details
                     >
-                      <!-- append-icon="" -->
                     </v-select>
                   </v-list-item-content>
                 </v-list-item>
@@ -568,7 +567,10 @@
               </v-btn>
               <!-- master measurement form -->
               <customer-master-measurement-button
-                v-if="isMasterMeasurementFormEnabled"
+                v-if="
+                  isMasterMeasurementFormEnabled &&
+                  isMasterMeasurementFormEnabledForStore
+                "
                 :mmMeasureLoading="mmMeasureLoading"
                 @open-mm-form="handleOpenMasterMeasurementForm"
               />
@@ -1081,6 +1083,7 @@ export default {
       "pinnedOrders",
       "hasAllStatuses",
       "isMasterMeasurementFormEnabled",
+      "isMasterMeasurementFormEnabledForStore",
     ]),
     pinnedCols() {
       return this.pinnedGarments.length <= 4 ? 12 : 6;

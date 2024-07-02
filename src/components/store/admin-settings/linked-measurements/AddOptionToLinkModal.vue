@@ -22,7 +22,10 @@
           >
             <div class="pt-4 px-6" style="padding: 0 1px">
               <v-list
-                v-if="isMasterMeasurementFormEnabled"
+                v-if="
+                  isMasterMeasurementFormEnabled &&
+                  isMasterMeasurementFormEnabledForStore
+                "
                 dense
                 class="select-list"
               >
@@ -252,7 +255,11 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(["storeId", "isMasterMeasurementFormEnabled"]),
+    ...mapGetters([
+      "storeId",
+      "isMasterMeasurementFormEnabled",
+      "isMasterMeasurementFormEnabledForStore",
+    ]),
     curForms() {
       if (this.isNullish(this.curManuIndex)) {
         return [];
