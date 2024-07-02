@@ -162,6 +162,13 @@ export default new Vuex.Store({
     setIsApplying(state, isApplying) {
       state.isApplying = isApplying;
     },
+    setMMForEnabledOptionForStore(
+      state,
+      isMasterMeasurementFormEnabledForStore
+    ) {
+      state.store.isMasterMeasurementFormEnabledForStore =
+        isMasterMeasurementFormEnabledForStore;
+    },
   },
   actions: {
     setLoading(context, isLoading) {
@@ -223,6 +230,15 @@ export default new Vuex.Store({
     },
     setIsApplying(context, isApplying) {
       context.commit("setIsApplying", isApplying);
+    },
+    setMMForEnabledOptionForStore(
+      context,
+      isMasterMeasurementFormEnabledForStore
+    ) {
+      context.commit(
+        "setMMForEnabledOptionForStore",
+        isMasterMeasurementFormEnabledForStore
+      );
     },
     async getPinnedOrders(context, userId) {
       const { commit } = context;
@@ -470,6 +486,8 @@ export default new Vuex.Store({
       state.store && state.store.isMeasurementProfileEnabled,
     isMasterMeasurementFormEnabled: (state) =>
       state.store && state.store.isMasterMeasurementFormEnabled,
+    isMasterMeasurementFormEnabledForStore: (state) =>
+      state.store && state.store.isMasterMeasurementFormEnabledForStore,
     mmUnit: (state) => state.store && state.store.mmUnit,
 
     isOpenModalInSettings: (state) => state.isOpenModalInSettings,

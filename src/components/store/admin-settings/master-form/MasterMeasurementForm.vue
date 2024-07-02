@@ -35,8 +35,8 @@
         <v-col class="col-md-7">
           <v-card-text class="pb-10">
             <v-switch
-              v-model="isMasterMeasurementFormEnabled"
-              readonly
+              v-model="active"
+              @change="updateMMForEnabledOptionForStore"
               dense
               inset
               color="success"
@@ -99,21 +99,31 @@ export default {
     return {
       unit: 0,
       updatingUnit: false,
+      active: true,
     };
   },
   computed: {
-    ...mapGetters(["storeId", "isMasterMeasurementFormEnabled", "mmUnit"]),
+    ...mapGetters([
+      "storeId",
+      "isMasterMeasurementFormEnabled",
+      "isMasterMeasurementFormEnabledForStore",
+      "mmUnit",
+    ]),
   },
   watch: {
     mmUnit() {
       this.unit = this.mmUnit;
     },
+    isMasterMeasurementFormEnabledForStore(v) {
+      this.active = v;
+    },
   },
   mounted() {
     this.unit = this.mmUnit;
+    this.active = this.isMasterMeasurementFormEnabledForStore;
   },
   methods: {
-    ...mapActions(["setStore"]),
+    ...mapActions(["setStore", "setMMForEnabledOptionForStore"]),
     handleOpenFormBuilder() {
       this.$refs.formBuilder.open();
     },
@@ -137,6 +147,28 @@ export default {
           color: "info",
         };
         vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateMMForEnabledOptionForStore() {
+      const vm = this;
+      try {
+        await vm.$http.put(`/stores/mm-option-for-store/${vm.storeId}`, {
+          isMasterMeasurementFormEnabledForStore: vm.active,
+        });
+        const obj = {
+          message: `Master measurement form ${
+            vm.active ? "enabled" : "disabled"
+          }`,
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.setMMForEnabledOptionForStore(vm.active);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
