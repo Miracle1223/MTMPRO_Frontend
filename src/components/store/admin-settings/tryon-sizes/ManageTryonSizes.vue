@@ -4,9 +4,10 @@
       <v-card-title class="headline pb-2">Try-On Sizes</v-card-title>
       <v-card-text>
         Create try-on sizes to apply preselected measurements on any garment.
-        For sizes that do not meet the standard size and length format (such as
-        Small, Medium, Large), please use
-        <router-link to="?tab=measurementTemplate" class="hover-link"
+        When a try-on size is applied, the name of the size will be added to the
+        final order. For sizes with internal specifications like allowances,
+        consider using
+        <router-link to="?tab=measurementTemplate" class="underline"
           >Measurement Templates</router-link
         >
         <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->
@@ -106,13 +107,13 @@
         <!-- dialogue / modal for selecting garment-type -->
         <tryon-size-add-template-modal
           @continue="AddTemplate"
-          :itemsforTemplate="itemsforTemplate"
+          :forms="forms"
+          :manufacturers="manufacturers"
           :templates="items"
           ref="addTemplateModal"
         />
         <tryon-size-copy-template-modal
           @copied="fetchTemplates"
-          :itemsforTemplate="itemsforTemplate"
           :templates="items"
           ref="copyTemplateModal"
         />
@@ -178,6 +179,7 @@ export default {
       ],
       loadingModal: false,
       forms: [],
+      manufacturers: [],
       items: [],
       search: "",
       garment: null,
@@ -190,16 +192,11 @@ export default {
   },
   created() {
     this.fetchForms();
+    this.getManufacturers();
     this.fetchTemplates();
   },
   computed: {
     ...mapGetters(["storeId"]),
-    itemsforTemplate() {
-      this.forms.forEach((el) => {
-        el.garmentName = el.garmentType.name;
-      });
-      return this.forms.filter((form) => form.manufacturer.active);
-    },
     dataforTable() {
       this.items.forEach((el) => {
         el.garmentName = el.garmentType.name;
@@ -223,7 +220,10 @@ export default {
         if (!el.manufacturer.showName) {
           el.manufacturer["showName"] = el.manufacturer.name;
         }
-        if (el.size == val.size && el.length == val.length) {
+        if (
+          el.size == val.size &&
+          (el.length == val.length || (!el.length && !val.length))
+        ) {
           newTemplate = JSON.parse(JSON.stringify(el));
         }
 
@@ -346,6 +346,47 @@ export default {
     },
     RenameTemplate(param) {
       this.$refs.editTemplateNameModal.open(param);
+    },
+    async getManufacturers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
+        const respShows = await vm.$http.get(
+          `/manufacturers/show/${vm.storeId}`
+        );
+        resp.data.forEach((manu) => {
+          const manuShow = respShows.data.find(
+            (show) => show.manu.id === manu.id
+          );
+          if (manuShow) {
+            manu.active = manuShow.isShow;
+          } else {
+            manu.active = true;
+          }
+          manu.isUseFitProfiles = true;
+        });
+        resp.data.forEach((el) => {
+          if (el.displayName && el.displayName.length) {
+            el.displayName.forEach((ele) => {
+              if (ele.storeId === vm.storeId) {
+                el["showName"] = ele.displayName ? ele.displayName : null;
+              }
+            });
+          } else {
+            el["showName"] = el.name;
+          }
+          if (!el.showName) {
+            el.showName = el.name;
+          }
+        });
+        vm.manufacturers = resp.data.filter((item) => item.active);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     async fetchTemplates() {
       const vm = this;
