@@ -2352,6 +2352,7 @@ export default {
       obj.status_date = item.status_date;
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
+      obj.isUseFitProfiles = item.isUseFitProfiles;
     },
 
     viewForm(param) {
@@ -2517,7 +2518,7 @@ export default {
         }
         const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
-        vm.fields = [];
+        vm.fields = {};
         vm.gtfsData = [];
       } else {
         const data = await vm.getFieldsData(item.form.manufacturer);
@@ -3472,7 +3473,7 @@ export default {
     left: 0px;
     right: 20px;
     height: 1px;
-    z-index: 999;
+    z-index: 7;
   }
   //prevent sort icon from wrapping
   > .v-data-table__wrapper > table > thead > tr > th {

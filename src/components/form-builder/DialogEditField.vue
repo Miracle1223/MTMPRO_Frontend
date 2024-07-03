@@ -1220,9 +1220,12 @@ export default {
         opt.image_url = "";
       });
       if (!this.editing) {
+        this.field = Object.assign({}, field);
+        this.field.inputType = null;
         this.showInputTypes = true;
+      } else {
+        this.field = Object.assign({}, field);
       }
-      this.field = Object.assign({}, field);
       this.isOpen = true;
     },
     openForSave(field) {

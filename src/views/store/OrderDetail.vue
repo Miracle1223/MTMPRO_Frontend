@@ -328,11 +328,11 @@
                     </div>
                   </v-list-item-content>
                   <v-list-item-content>
-                    <div
+                    <!-- <div
                       v-if="$auth.isStoreUser"
                       v-html="originalStoreLocationName"
-                    ></div>
-                    <div v-else>
+                    ></div> -->
+                    <div>
                       <v-select
                         v-model="originStoreLocationId"
                         @change="changeOriginLocation"
@@ -393,7 +393,6 @@
                       flat
                       hide-details
                     >
-                      <!-- append-icon="" -->
                     </v-select>
                   </v-list-item-content>
                 </v-list-item>
@@ -568,7 +567,10 @@
               </v-btn>
               <!-- master measurement form -->
               <customer-master-measurement-button
-                v-if="isMasterMeasurementFormEnabled"
+                v-if="
+                  isMasterMeasurementFormEnabled &&
+                  isMasterMeasurementFormEnabledForStore
+                "
                 :mmMeasureLoading="mmMeasureLoading"
                 @open-mm-form="handleOpenMasterMeasurementForm"
               />
@@ -736,7 +738,10 @@
                     class="caps text-center pb-1"
                     :class="!pinnedGarments.length ? 'pt-6' : ''"
                     ><div>
-                      <v-icon class="mr-2" size="16" color="grey darken-1"
+                      <v-icon
+                        style="margin-right: 6px"
+                        size="16"
+                        color="grey darken-1"
                         >mdi-pin</v-icon
                       >Quick Add
                     </div></v-card-subtitle
@@ -1078,6 +1083,7 @@ export default {
       "pinnedOrders",
       "hasAllStatuses",
       "isMasterMeasurementFormEnabled",
+      "isMasterMeasurementFormEnabledForStore",
     ]),
     pinnedCols() {
       return this.pinnedGarments.length <= 4 ? 12 : 6;

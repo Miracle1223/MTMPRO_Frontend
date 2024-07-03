@@ -12,7 +12,9 @@
 
     <!-- master measurement form -->
     <customer-master-measurement-button
-      v-if="isMasterMeasurementFormEnabled"
+      v-if="
+        isMasterMeasurementFormEnabled && isMasterMeasurementFormEnabledForStore
+      "
       :mmMeasureLoading="mmMeasureLoading"
       @open-mm-form="handleOpenMasterMeasurementForm"
     />
@@ -229,6 +231,7 @@ export default {
       "isOpenMeasurement",
       "isMeasurementProfileEnabled",
       "isMasterMeasurementFormEnabled",
+      "isMasterMeasurementFormEnabledForStore",
     ]),
     customerFullName() {
       if (!this.ongoingCustomer) {
