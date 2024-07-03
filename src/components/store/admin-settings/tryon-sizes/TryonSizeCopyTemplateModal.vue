@@ -7,48 +7,24 @@
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
-    <v-card flat>
-      <v-card-title>Clone Try-On Size</v-card-title>
-      <v-radio-group
-        :value="sizeMode"
-        dense
-        hide-details
-        class="pt-0 mt-2 mb-4 ml-4"
-      >
-        <v-radio
-          value="size-length"
-          label="Size and Length"
-          color="primary"
-          :disabled="sizeMode === 'custom'"
-        >
-        </v-radio>
-        <v-radio
-          value="custom"
-          label="Custom"
-          color="primary"
-          :disabled="sizeMode === 'size-length'"
-        >
-        </v-radio>
-      </v-radio-group>
+    <v-card flat class="pa-1">
+      <v-card-title>Clone Try-on Size</v-card-title>
       <v-card-text class="pt-0" v-if="sizeMode === 'size-length'">
-        <div class="mb-3">Please enter the new size and length.</div>
-
+        <div class="mb-3">Please enter the new number and length</div>
         <div class="d-flex align-center">
           <v-text-field
             autofocus
             hide-details
-            dense
             outlined
             v-on:keypress="isNumber($event)"
             inputmode="decimal"
             pattern="[0-9]*"
-            placeholder="Size"
+            placeholder="Number"
             v-model="size"
-            style="max-width: 100px"
+            style="max-width: 46%"
           ></v-text-field>
           <v-select
             outlined
-            dense
             hide-details
             class="text-capitalize ml-4"
             placeholder="Length"
@@ -56,27 +32,28 @@
             v-model="length"
             required
             :menu-props="{ offsetY: true }"
-            style="max-width: 180px"
+            style="max-width: 46%"
           >
           </v-select>
         </div>
       </v-card-text>
-      <v-card-text class="py-0" v-else>
-        <div class="mb-3">Please enter the new custom size.</div>
-
-        <div class="d-flex align-center">
-          <v-text-field
-            autofocus
-            dense
-            outlined
-            placeholder="Custom"
-            v-model="customSize"
-            style="max-width: 400px"
-            :rules="[() => isValidCustomSize || 'Already exists!']"
-          ></v-text-field>
+      <v-card-text class="pt-0" v-else>
+        <div class="mb-3">Please enter the name of the new size</div>
+        <v-text-field
+          autofocus
+          outlined
+          placeholder="Custom Name"
+          v-model="customSize"
+          style="max-width: 400px"
+          :rules="[() => isValidCustomSize]"
+          hide-details
+        ></v-text-field>
+        <div class="mt-4 notice-error py-2 px-4 mb-4" v-if="!isValidCustomSize">
+          Size name already exists for
+          {{ item.manufacturer.name }} {{ item.garmentType.name }}
         </div>
       </v-card-text>
-      <v-card-actions class="text-right">
+      <v-card-actions class="text-right pt-6">
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
@@ -84,8 +61,9 @@
           @click="copyTemplate"
           :disabled="!isValidSize || !isValidCustomSize"
         >
-          Clone and Edit
-        </v-btn>
+          Modify Size
+          <v-icon right size="16">mdi-arrow-right</v-icon></v-btn
+        >
         <v-btn @click="cancel()" class="ml-2" text>Cancel</v-btn>
       </v-card-actions>
     </v-card>
