@@ -3,11 +3,11 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="600"
+    max-width="550"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
-    <v-card class="pt-5 pl-5 pr-7 pb-7">
+    <v-card class="pa-2">
       <v-btn
         style="position: absolute; z-index: 1; top: 12px; right: 12px"
         class="d-flex"
@@ -95,14 +95,14 @@
             >
               <v-radio
                 value="size-length"
-                label="Size and Length"
+                label="Number and Length"
                 color="primary"
                 :disabled="staticSizeMode === 'custom'"
               >
               </v-radio>
               <v-radio
                 value="custom"
-                label="Custom"
+                label="Custom Name"
                 color="primary"
                 :disabled="staticSizeMode === 'size-length'"
               >
