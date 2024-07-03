@@ -3,7 +3,7 @@
     v-model="isOpen"
     persistent
     :activator="activator"
-    max-width="800"
+    max-width="600"
     scrollable
     :fullscreen="$vuetify.breakpoint.xs"
   >
@@ -32,155 +32,153 @@
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="1">
-          <v-card-text class="px-0 pt-0"
-            >Which garment would you like to create a try-on size
-            for?</v-card-text
-          >
-          <v-select
-            :items="sortedManufacturers"
-            item-text="name"
-            item-value="id"
-            label="Select Manufacturer"
-            v-model="manufacturerId"
-            outlined
-            @keydown.enter.prevent
-            :rules="[rules.required]"
-            ref="selectInput1"
-            :menu-props="{ offsetY: true }"
-          />
-          <v-select
-            :items="garmentTypes"
-            item-text="name"
-            item-value="id"
-            label="Select Garment"
-            v-model="garmentTypeId"
-            outlined
-            @keydown.enter.prevent
-            :rules="[rules.required]"
-            ref="selectInput2"
-            :disabled="!manufacturerId"
-            :menu-props="{ offsetY: true }"
-          />
-          <div class="mt-0 mb-5">
-            <v-btn
-              color="primary"
-              @click="formStep = 2"
-              class="mr-2"
-              :disabled="!garmentTypeId || !manufacturerId"
-              elevation="0"
-            >
-              Next
-            </v-btn>
-            <v-btn text @click="cancel()"> Cancel </v-btn>
-          </div>
+          <v-card-text class="px-0 mx-1">
+            <div class="mb-6">
+              Which garment would you like to create a try-on size for?
+            </div>
+
+            <v-select
+              :items="sortedManufacturers"
+              item-text="name"
+              item-value="id"
+              label="Select Manufacturer"
+              v-model="manufacturerId"
+              outlined
+              @keydown.enter.prevent
+              ref="selectInput1"
+              :menu-props="{ offsetY: true }"
+              style="width: calc(100% - 8px)"
+            />
+            <v-select
+              :items="garmentTypes"
+              item-text="name"
+              item-value="id"
+              label="Select Garment"
+              v-model="garmentTypeId"
+              outlined
+              @keydown.enter.prevent
+              ref="selectInput2"
+              :disabled="!manufacturerId"
+              :menu-props="{ offsetY: true }"
+              style="width: calc(100% - 8px)"
+              @change="formStep = 2"
+            />
+            <div class="mt-0 mb-5">
+              <v-btn
+                color="primary"
+                @click="formStep = 2"
+                class="mr-2"
+                :disabled="!garmentTypeId || !manufacturerId"
+                elevation="0"
+              >
+                Next
+              </v-btn>
+              <v-btn text @click="cancel()"> Cancel </v-btn>
+            </div>
+          </v-card-text>
         </v-stepper-content>
         <v-stepper-step step="2" :complete="formStep > 2">
           <v-fade-transition>
             <div v-if="formStep > 2">
               {{ sizeLabel }}
             </div>
-            <div v-else>Select Try-on Size</div>
+            <div v-else>Name Try-on Size</div>
           </v-fade-transition>
         </v-stepper-step>
         <v-stepper-content step="2">
-          <v-radio-group
-            v-model="sizeMode"
-            dense
-            hide-details
-            class="pt-0 mt-2 mb-4"
-          >
-            <v-radio
-              value="size-length"
-              label="Size and Length"
-              color="primary"
-              :disabled="staticSizeMode === 'custom'"
+          <v-card-text class="px-0 mx-1">
+            <v-radio-group
+              v-model="sizeMode"
+              dense
+              hide-details
+              class="pt-0 mt-2 mb-4"
             >
-            </v-radio>
-            <v-radio
-              value="custom"
-              label="Custom"
-              color="primary"
-              :disabled="staticSizeMode === 'size-length'"
-            >
-            </v-radio>
-          </v-radio-group>
-          <div v-if="sizeMode === 'size-length'">
-            <v-card-text class="pa-0"
-              >What is the size and length? <br /><span
-                >Example: '42 Reg'</span
-              ></v-card-text
-            >
-            <div class="mt-4 mb-5 d-flex align-center">
-              <v-text-field
-                autofocus
-                hide-details
-                dense
-                outlined
-                v-on:keypress="isNumber($event)"
-                inputmode="decimal"
-                pattern="[0-9]*"
-                placeholder="Number"
-                v-model="size"
-                style="max-width: 200px"
-              ></v-text-field>
-              <v-select
-                class="text-capitalize ml-4"
-                placeholder="Length"
-                :items="filteredLengths"
-                v-model="length"
-                required
-                outlined
-                dense
-                hide-details
-                :menu-props="{ offsetY: true }"
-                style="max-width: 200px"
-              ></v-select>
+              <v-radio
+                value="size-length"
+                label="Size and Length"
+                color="primary"
+                :disabled="staticSizeMode === 'custom'"
+              >
+              </v-radio>
+              <v-radio
+                value="custom"
+                label="Custom"
+                color="primary"
+                :disabled="staticSizeMode === 'size-length'"
+              >
+              </v-radio>
+            </v-radio-group>
+            <div v-if="sizeMode === 'size-length'">
+              <v-card-text class="pa-0"
+                >What is the size and length? <br /><span
+                  >Example: '42 Reg'</span
+                ></v-card-text
+              >
+              <div class="mt-4 mb-5 d-flex align-center">
+                <v-text-field
+                  autofocus
+                  hide-details
+                  dense
+                  outlined
+                  v-on:keypress="isNumber($event)"
+                  inputmode="decimal"
+                  pattern="[0-9]*"
+                  placeholder="Number"
+                  v-model="size"
+                  style="max-width: 200px"
+                ></v-text-field>
+                <v-select
+                  class="text-capitalize ml-4"
+                  placeholder="Length"
+                  :items="filteredLengths"
+                  v-model="length"
+                  required
+                  outlined
+                  dense
+                  hide-details
+                  :menu-props="{ offsetY: true }"
+                  style="max-width: 200px"
+                ></v-select>
+              </div>
             </div>
-          </div>
-          <div v-else>
-            <v-card-text class="pa-0"> What is the custom size? </v-card-text>
-            <div class="mt-4 mb-5 d-flex align-center">
-              <v-text-field
-                autofocus
-                dense
-                outlined
-                placeholder="Custom"
-                v-model="customSize"
-                style="max-width: 400px"
-                :rules="[() => isValidCustomSize || 'Already exists!']"
-              ></v-text-field>
+            <div v-else>
+              <v-card-text class="pa-0"> What is the custom size? </v-card-text>
+              <div class="mt-4 mb-5 d-flex align-center">
+                <v-text-field
+                  autofocus
+                  dense
+                  outlined
+                  placeholder="Custom"
+                  v-model="customSize"
+                  style="max-width: 400px"
+                  :rules="[() => isValidCustomSize || 'Already exists!']"
+                ></v-text-field>
+              </div>
             </div>
-          </div>
-          <div class="mb-5">
-            <v-btn
-              color="primary"
-              elevation="0"
-              class="mr-2"
-              @click="formStep = 3"
-              :disabled="!isValidSize || !isValidCustomSize"
-            >
-              Next
-            </v-btn>
-            <v-btn text @click="formStep = 1"> Back </v-btn>
-          </div>
-        </v-stepper-content>
-        <v-stepper-step step="3"> Add Dimensions </v-stepper-step>
-        <v-stepper-content step="3">
-          <v-card-text class="px-0 pt-0 pb-5"
-            >Click below to add dimensions for this try-on size.</v-card-text
-          >
-          <div>
-            <v-btn
-              color="primary"
-              elevation="0"
-              class="mr-2"
-              @click="continueAddTemplate()"
-              large
-            >
-              Continue<v-icon right size="16">mdi-arrow-right</v-icon>
-            </v-btn>
-            <v-btn text @click="formStep = 2"> Back </v-btn>
-          </div>
+            <div class="mb-5">
+              <!-- <v-btn
+                color="primary"
+                elevation="0"
+                class="mr-2"
+                @click="formStep = 3"
+                :disabled="!isValidSize || !isValidCustomSize"
+              >
+                Next
+              </v-btn> -->
+
+              <v-btn
+                color="primary"
+                elevation="0"
+                class="mr-2"
+                @click="continueAddTemplate()"
+                :disabled="!isValidSize || !isValidCustomSize"
+              >
+                Continue<v-icon right size="16">mdi-arrow-right</v-icon>
+              </v-btn>
+
+              <v-btn text @click="formStep = 1"> Back </v-btn>
+            </div>
+          </v-card-text>
         </v-stepper-content>
       </v-stepper>
     </v-card>
@@ -211,7 +209,7 @@ export default {
   data() {
     return {
       formStep: 1,
-      steps: 3,
+      steps: 2,
       rules: formInputRules,
       isOpen: false,
       isLoading: false,
@@ -408,9 +406,15 @@ export default {
 .v-stepper::v-deep {
   .v-stepper__step--active {
     padding-bottom: 12px;
+    .v-stepper__wrapper {
+      overflow: visible;
+    }
   }
   .v-stepper__content {
     padding-top: 0;
+  }
+  .v-stepper__label {
+    margin-top: 5px;
   }
 }
 </style>
