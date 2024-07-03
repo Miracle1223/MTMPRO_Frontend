@@ -738,7 +738,10 @@
                     class="caps text-center pb-1"
                     :class="!pinnedGarments.length ? 'pt-6' : ''"
                     ><div>
-                      <v-icon class="mr-2" size="16" color="grey darken-1"
+                      <v-icon
+                        style="margin-right: 6px"
+                        size="16"
+                        color="grey darken-1"
                         >mdi-pin</v-icon
                       >Quick Add
                     </div></v-card-subtitle
