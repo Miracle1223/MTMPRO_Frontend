@@ -2352,6 +2352,7 @@ export default {
       obj.status_date = item.status_date;
       obj.showName = item.showName;
       obj.storeUserFirstName = item.storeUserFirstName;
+      obj.isUseFitProfiles = item.isUseFitProfiles;
     },
 
     viewForm(param) {
@@ -2517,7 +2518,7 @@ export default {
         }
         const data = await vm.getFieldsData(manufacturerID);
         vm.viewReport = data;
-        vm.fields = [];
+        vm.fields = {};
         vm.gtfsData = [];
       } else {
         const data = await vm.getFieldsData(item.form.manufacturer);
