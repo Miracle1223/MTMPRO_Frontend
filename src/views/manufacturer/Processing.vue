@@ -187,39 +187,34 @@
         ></v-card-text>
         <!-- Div for horizontal status chips -->
         <div class="d-flex">
-          <div>
-            <v-tabs>
-              <!-- <v-tab @click="selectedTab = ''">
+          <v-tabs>
+            <!-- <v-tab @click="selectedTab = ''">
                 All {{ selectedTab ? total : "" }}
               </v-tab> -->
-              <v-tab
-                v-for="(status, i) in filteredTabs"
-                :key="i"
-                @click="handleClickStatus(status)"
-                :class="{ active: selected.includes(status) }"
-              >
-                <!-- :ripple="{ style: 'red--text' }" -->
+            <v-tab
+              v-for="(status, i) in filteredTabs"
+              :key="i"
+              @click="handleClickStatus(status)"
+              :class="{ active: selected.includes(status) }"
+            >
+              <!-- :ripple="{ style: 'red--text' }" -->
 
-                <div
-                  class="garment-count"
-                  :style="'background:' + status.color"
+              <div class="garment-count" :style="'background:' + status.color">
+                <v-scroll-y-transition mode="out-in">
+                  <div :key="getNumberOfGarments(status)">
+                    {{ getNumberOfGarments(status) }}
+                  </div></v-scroll-y-transition
                 >
-                  <v-scroll-y-transition mode="out-in">
-                    <div :key="getNumberOfGarments(status)">
-                      {{ getNumberOfGarments(status) }}
-                    </div></v-scroll-y-transition
-                  >
-                </div>
+              </div>
 
-                {{ status.name }}
-                <div
-                  v-if="selectedTab == status.name"
-                  :style="'background-color:' + status.color"
-                  class="tab-bg-color"
-                ></div>
-              </v-tab>
-            </v-tabs>
-          </div>
+              {{ status.name }}
+              <div
+                v-if="selectedTab == status.name"
+                :style="'background-color:' + status.color"
+                class="tab-bg-color"
+              ></div>
+            </v-tab>
+          </v-tabs>
         </div>
         <v-card-text class="pa-0">
           <v-data-table
@@ -2407,6 +2402,9 @@ export default {
   .v-tab.v-tab--active:before {
     opacity: 0 !important;
   }
+  .v-item-group {
+    margin-bottom: 0;
+  }
 }
 
 .status-chip::v-deep {
@@ -2537,12 +2535,14 @@ export default {
   .v-data-table-header th.sortable .v-data-table-header__icon {
     margin-left: 0;
   }
-  .v-data-table__progress {
+  // sticky loader
+  thead:nth-of-type(2) {
     position: sticky;
-    width: 100%;
-    left: 0;
-    right: 0;
     top: 36px;
+    left: 0px;
+    right: 20px;
+    height: 1px;
+    z-index: 7;
   }
   tr {
     td:not(:last-child) {
