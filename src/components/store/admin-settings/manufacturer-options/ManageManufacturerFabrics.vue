@@ -473,7 +473,13 @@
                       hide-details
                     ></v-checkbox>
                     <v-slide-y-transition>
-                      <div v-if="fabLength && hasManufacturerOrderedFabrics">
+                      <div
+                        v-if="
+                          fabLength &&
+                          hasManufacturerOrderedFabrics &&
+                          hasCMTFabrics
+                        "
+                      >
                         <v-radio-group
                           dense
                           hide-details

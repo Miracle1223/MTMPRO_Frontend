@@ -183,12 +183,13 @@ const formInputRules = {
   website: (value) => {
     if (value === "" || !value) return true;
     //eslint-disable-next-line
-    const pattern = /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
+    const pattern =
+      /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
     return pattern.test(value) || "Invalid url";
   },
   minpwd: (value) => {
     if (value === "" || !value) return true;
-    return (value && value.length >= 6) || "Min 6 characters";
+    return (value && value.length >= 7) || "Min 7 characters";
   },
 };
 
