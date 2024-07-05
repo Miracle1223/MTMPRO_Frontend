@@ -193,7 +193,7 @@
                     :type="show2 ? 'text' : 'password'"
                     :rules="[rules.required, confirmPwd]"
                     label="Retype New Password"
-                    hint="At least 6 characters"
+                    hint="At least 7 characters"
                     @click:append="show2 = !show2"
                   ></v-text-field
                 ></v-col>
