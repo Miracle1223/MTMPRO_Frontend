@@ -47,7 +47,7 @@
               @keydown.enter.prevent
               ref="selectInput1"
               :menu-props="{ offsetY: true }"
-              style="width: calc(100% - 8px)"
+              style="width: calc(100% - 24px)"
             />
             <v-select
               :items="garmentTypes"
@@ -60,7 +60,7 @@
               ref="selectInput2"
               :disabled="!manufacturerId"
               :menu-props="{ offsetY: true }"
-              style="width: calc(100% - 8px)"
+              style="width: calc(100% - 24px)"
               @change="formStep = 2"
             />
             <div class="mt-0 mb-5">
@@ -87,75 +87,91 @@
         </v-stepper-step>
         <v-stepper-content step="2">
           <v-card-text class="px-0 mx-1">
-            <v-radio-group
-              v-model="sizeMode"
-              dense
-              hide-details
-              class="pt-0 mt-2 mb-4"
+            <div
+              v-if="
+                staticSizeMode !== 'size-length' && staticSizeMode !== 'custom'
+              "
+              class="mb-8"
             >
-              <v-radio
-                value="size-length"
-                label="Number and Length"
-                color="primary"
-                :disabled="staticSizeMode === 'custom'"
+              <v-card-subtitle class="caps pa-0">Format</v-card-subtitle>
+              Once a format is selected, all other try-on sizes for
+              {{ selectedManufacturerGarmentLabel }} will use the same format.
+              <v-radio-group
+                v-model="sizeMode"
+                dense
+                hide-details
+                class="pt-0 mt-2 mb-4"
               >
-              </v-radio>
-              <v-radio
-                value="custom"
-                label="Custom Name"
-                color="primary"
-                :disabled="staticSizeMode === 'size-length'"
-              >
-              </v-radio>
-            </v-radio-group>
-            <div v-if="sizeMode === 'size-length'">
-              <v-card-text class="pa-0"
-                >What is the size and length? <br /><span
-                  >Example: '42 Reg'</span
-                ></v-card-text
-              >
-              <div class="mt-4 mb-5 d-flex align-center">
-                <v-text-field
-                  autofocus
-                  hide-details
-                  dense
-                  outlined
-                  v-on:keypress="isNumber($event)"
-                  inputmode="decimal"
-                  pattern="[0-9]*"
-                  placeholder="Number"
-                  v-model="size"
-                  style="max-width: 200px"
-                ></v-text-field>
-                <v-select
-                  class="text-capitalize ml-4"
-                  placeholder="Length"
-                  :items="filteredLengths"
-                  v-model="length"
-                  required
-                  outlined
-                  dense
-                  hide-details
-                  :menu-props="{ offsetY: true }"
-                  style="max-width: 200px"
-                ></v-select>
-              </div>
+                <v-radio
+                  value="size-length"
+                  label="Number and Length"
+                  color="primary"
+                  :disabled="staticSizeMode === 'custom'"
+                >
+                </v-radio>
+                <v-radio
+                  value="custom"
+                  label="Custom Name"
+                  color="primary"
+                  :disabled="staticSizeMode === 'size-length'"
+                >
+                </v-radio>
+              </v-radio-group>
             </div>
-            <div v-else>
-              <v-card-text class="pa-0"> What is the custom size? </v-card-text>
-              <div class="mt-4 mb-5 d-flex align-center">
-                <v-text-field
-                  autofocus
-                  dense
-                  outlined
-                  placeholder="Custom"
-                  v-model="customSize"
-                  style="max-width: 400px"
-                  :rules="[() => isValidCustomSize || 'Already exists!']"
-                ></v-text-field>
+            <v-fade-transition mode="out-in">
+              <div v-if="sizeMode === 'size-length'" key="1">
+                <div>
+                  What is the number and length for this size? Example: '42 Reg'
+                </div>
+                <div class="mt-4 mb-5 d-flex align-center">
+                  <v-text-field
+                    autofocus
+                    hide-details
+                    outlined
+                    v-on:keypress="isNumber($event)"
+                    inputmode="decimal"
+                    pattern="[0-9]*"
+                    placeholder="Number"
+                    v-model="size"
+                    style="max-width: 200px"
+                  ></v-text-field>
+                  <v-select
+                    class="text-capitalize ml-4"
+                    placeholder="Length"
+                    :items="filteredLengths"
+                    v-model="length"
+                    required
+                    outlined
+                    hide-details
+                    :menu-props="{ offsetY: true }"
+                    style="max-width: 200px"
+                  ></v-select>
+                </div>
               </div>
-            </div>
-            <div class="mb-5">
+              <div v-else key="2">
+                <div>What is the custom name for this size?</div>
+                <div class="mt-4 mb-5 d-flex align-center">
+                  <v-text-field
+                    autofocus
+                    outlined
+                    placeholder="Custom Name"
+                    v-model="customSize"
+                    style="max-width: calc(100% - 24px)"
+                    :rules="[() => isValidCustomSize]"
+                    hide-details
+                  ></v-text-field>
+                </div>
+                <div
+                  class="mt-n2 notice-error py-2 px-4"
+                  style="max-width: calc(100% - 24px)"
+                  v-if="!isValidCustomSize"
+                >
+                  Size name already exists for
+                  {{ selectedManufacturerGarmentLabel }}
+                </div>
+              </div>
+            </v-fade-transition>
+            <div class="mt-10">
               <!-- <v-btn
                 color="primary"
                 elevation="0"

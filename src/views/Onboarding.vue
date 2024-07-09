@@ -31,7 +31,7 @@
                     label="Create Password"
                     @click:append="show1 = !show1"
                     :rules="[rules.required, rules.minpwd]"
-                    hint="Must be at least 6 characters"
+                    hint="Must be at least 7 characters"
                     class="mt-0"
                   ></v-text-field>
 
@@ -166,7 +166,7 @@
                     label="Create Password"
                     @click:append="show1 = !show1"
                     :rules="[rules.required, rules.minpwd]"
-                    hint="Must be at least 6 characters"
+                    hint="Must be at least 7 characters"
                     class="mt-0"
                   ></v-text-field>
 

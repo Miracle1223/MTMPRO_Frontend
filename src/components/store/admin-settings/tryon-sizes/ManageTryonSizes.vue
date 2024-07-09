@@ -4,9 +4,10 @@
       <v-card-title class="headline pb-2">Try-On Sizes</v-card-title>
       <v-card-text>
         Create try-on sizes to apply preselected measurements on any garment.
-        For sizes that do not meet the standard size and length format (such as
-        Small, Medium, Large), please use
-        <router-link to="?tab=measurementTemplate" class="hover-link"
+        When a try-on size is applied, the name of the size will be added to the
+        final order. For sizes with internal specifications like allowances,
+        consider using
+        <router-link to="?tab=measurementTemplate" class="underline"
           >Measurement Templates</router-link
         >
         <!-- <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon> -->

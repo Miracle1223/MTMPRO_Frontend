@@ -1786,7 +1786,11 @@ export default {
                 ? el.selectedItem.split("->")
                 : "";
               const letterNumber = /^[0-9]+$/;
-              if (getValue[0] && getValue[0].match(letterNumber)) {
+              if (
+                getValue[0] &&
+                getValue[0].match(letterNumber) &&
+                el.options.length > +getValue[0]
+              ) {
                 obj.value = el.options[getValue[0]].mfCode
                   ? `${el.options[getValue[0]].value}->${
                       el.options[getValue[0]].mfCode
@@ -1859,7 +1863,11 @@ export default {
                 ? el.selectedItem.split("->")
                 : "";
               const letterNumber = /^[0-9]+$/;
-              if (getValue[0] && getValue[0].match(letterNumber)) {
+              if (
+                getValue[0] &&
+                getValue[0].match(letterNumber) &&
+                el.options.length > +getValue[0]
+              ) {
                 obj.value = el.options[getValue[0]].mfCode
                   ? `${el.options[getValue[0]].value}->${
                       el.options[getValue[0]].mfCode

@@ -811,7 +811,8 @@ export default {
     },
     isCustomProfile() {
       return (
-        this.isMeasurementProfileEnabled &&
+        (this.isMeasurementProfileEnabled ||
+          this.garment.order.store.isMeasurementProfileEnabled) &&
         this.garment.isUseFitProfiles &&
         this.customerProfiles.some(
           (el) => el.parentGarmentType.name === this.garmentType
