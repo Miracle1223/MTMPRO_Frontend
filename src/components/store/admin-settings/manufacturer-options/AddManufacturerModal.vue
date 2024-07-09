@@ -753,6 +753,7 @@
         <div v-else-if="formStep === 4">
           <v-btn
             :disabled="!canAddManufacturer"
+            :loading="addingManufacturer"
             elevation="0"
             color="primary"
             class="mr-2"
@@ -805,6 +806,7 @@ export default {
       hasManufacturerFabrics: false,
       hasManufacturerOrderedFabrics: false,
       automaticNumbering: true,
+      addingManufacturer: false,
       customName: "",
       prefix: "",
       shippingAddress: "",
@@ -1052,6 +1054,7 @@ export default {
     },
     open() {
       this.dialog = true;
+      this.addingManufacturer = false;
       this.init();
       this.existingforms.forEach((element) => {
         if (
@@ -1227,6 +1230,7 @@ export default {
         fabricSourceIds: vm.manuFabrics.map((el) => el.id),
         hasManagedForms: vm.isVerified,
       };
+      vm.addingManufacturer = true;
       try {
         await vm.$http.post(`/stores/add-form/${vm.storeId}`, payload);
         vm.reset();
@@ -1238,6 +1242,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.addingManufacturer = false;
     },
     async fetchFabricSources() {
       const vm = this;

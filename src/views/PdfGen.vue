@@ -144,6 +144,81 @@
 
             <v-divider class="ml-3 grey"></v-divider>
           </v-card-title>
+          <v-row>
+            <!-- FABRIC INFO -->
+            <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0">
+              <v-list class="py-0">
+                <v-list-item
+                  v-for="(f, index) in bookend_design_top_garment_details"
+                  :key="index"
+                >
+                  <!--Field Name-->
+
+                  <v-list-item-content
+                    class="field-name"
+                    style="text-transform: capitalize"
+                  >
+                    {{ f.name | updateFabricName }}
+                  </v-list-item-content>
+
+                  <!--Field Value-->
+
+                  <v-list-item-content
+                    v-if="
+                      f.name === 'source' &&
+                      f.value &&
+                      f.value !== 'Manufacturer' &&
+                      f.value !== 'In-Stock' &&
+                      garment.isStockFabric &&
+                      garment.hasManufacturerOrderedFabrics
+                    "
+                    class="field-value"
+                  >
+                    <div>
+                      <v-chip
+                        x-small
+                        label
+                        color="yellow darken-4"
+                        dark
+                        class="px-2"
+                        style="
+                          letter-spacing: 0.02rem;
+                          height: 20px !important;
+                          margin-bottom: 4px;
+                        "
+                        >Please Order Fabric</v-chip
+                      >
+                    </div>
+                    <div>{{ f.value }}</div>
+                  </v-list-item-content>
+                  <v-list-item-content v-else class="field-value">
+                    {{ f.value }}
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+            </v-col>
+            <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
+              <div class="d-none">
+                {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
+              </div>
+              <div
+                v-if="fabricImage"
+                class="photo-container fabric d-flex justify-center align-center"
+              >
+                <img
+                  :class="{ rotate: fabricRotate }"
+                  :src="fabricImage"
+                  class="photo img-optimize fabric pdffabric"
+                />
+              </div>
+              <!-- <div
+                v-else
+                class="photo-container fabric d-flex justify-center align-center"
+              >
+                <div style="font-size: 0.94rem; color: #999">No fabric image</div>
+              </div> -->
+            </v-col>
+          </v-row>
         </template>
 
         <template v-else>
@@ -164,258 +239,265 @@
               </v-card-title>
             </v-col>
           </v-row>
-        </template>
-        <v-row>
-          <!-- FABRIC INFO -->
+          <v-row>
+            <!-- FABRIC INFO -->
 
-          <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0">
-            <v-list class="py-0">
-              <v-list-item
-                v-for="(f, index) in bookend_design_top_garment_details"
-                :key="index"
-              >
-                <!--Field Name-->
-
-                <v-list-item-content
-                  class="field-name"
-                  style="text-transform: capitalize"
+            <v-col class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0">
+              <v-list class="py-0">
+                <v-list-item
+                  v-for="(f, index) in bookend_design_top_garment_details"
+                  :key="index"
                 >
-                  {{ f.name | updateFabricName }}
-                </v-list-item-content>
+                  <!--Field Name-->
 
-                <!--Field Value-->
+                  <v-list-item-content
+                    class="field-name"
+                    style="text-transform: capitalize"
+                  >
+                    {{ f.name | updateFabricName }}
+                  </v-list-item-content>
 
-                <v-list-item-content
-                  v-if="
-                    f.name === 'source' &&
-                    f.value !== 'Manufacturer' &&
-                    f.value !== 'In-Stock' &&
-                    garment.isStockFabric &&
-                    garment.hasManufacturerOrderedFabrics
-                  "
-                  class="field-value"
-                >
-                  <div>
-                    <v-chip
-                      x-small
-                      label
-                      color="yellow darken-4"
-                      dark
-                      class="px-2"
-                      style="
-                        letter-spacing: 0.02rem;
-                        height: 20px !important;
-                        margin-bottom: 4px;
-                      "
-                      >Please Order Fabric</v-chip
-                    >
-                  </div>
-                  <div>{{ f.value }}</div>
-                </v-list-item-content>
-                <v-list-item-content v-else class="field-value">
-                  {{ f.value }}
-                </v-list-item-content>
-              </v-list-item>
-            </v-list>
-          </v-col>
+                  <!--Field Value-->
 
-          <!-- second fabric -->
-          <v-col
-            class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0"
-            v-if="garment.fabric_source2"
-          >
-            <v-list class="py-0">
-              <v-list-item
-                v-for="(f, index) in secondFabricFields"
-                :key="index"
-              >
-                <!--Field Name-->
+                  <v-list-item-content
+                    v-if="
+                      f.name === 'source' &&
+                      f.value &&
+                      f.value !== 'Manufacturer' &&
+                      f.value !== 'In-Stock' &&
+                      garment.isStockFabric &&
+                      garment.hasManufacturerOrderedFabrics
+                    "
+                    class="field-value"
+                  >
+                    <div>
+                      <v-chip
+                        x-small
+                        label
+                        color="yellow darken-4"
+                        dark
+                        class="px-2"
+                        style="
+                          letter-spacing: 0.02rem;
+                          height: 20px !important;
+                          margin-bottom: 4px;
+                        "
+                        >Please Order Fabric</v-chip
+                      >
+                    </div>
+                    <div>{{ f.value }}</div>
+                  </v-list-item-content>
+                  <v-list-item-content v-else class="field-value">
+                    {{ f.value }}
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+            </v-col>
 
-                <v-list-item-content
-                  class="field-name"
-                  style="text-transform: capitalize"
-                >
-                  {{ f.name | updateFabricName }}
-                </v-list-item-content>
-
-                <!--Field Value-->
-
-                <v-list-item-content
-                  v-if="
-                    f.name === 'source' &&
-                    f.value &&
-                    garment.isStockFabric2 &&
-                    garment.hasManufacturerOrderedFabrics
-                  "
-                  class="field-value"
-                >
-                  <div>
-                    <v-chip
-                      x-small
-                      label
-                      color="grey darken-1"
-                      dark
-                      class="px-2"
-                      style="
-                        letter-spacing: 0.05rem;
-                        height: 20px !important;
-                        margin-bottom: 4px;
-                      "
-                      >Manufacturer Order</v-chip
-                    >
-                  </div>
-                  <div>{{ f.value }}</div>
-                </v-list-item-content>
-                <v-list-item-content v-else class="field-value">
-                  {{ f.value }}
-                </v-list-item-content>
-              </v-list-item>
-            </v-list>
-          </v-col>
-        </v-row>
-
-        <!-- FABRIC PHOTO FOR TWO FABRICS -->
-        <v-row>
-          <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
-            <div class="d-none">
-              {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
-            </div>
-            <div
-              v-if="fabricImage"
-              class="photo-container fabric d-flex justify-center align-center"
+            <!-- second fabric -->
+            <v-col
+              class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0"
+              v-if="garment.fabric_source2"
             >
-              <img
-                :class="{ rotate: fabricRotate }"
-                :src="fabricImage"
-                class="photo img-optimize fabric pdffabric"
-              />
-            </div>
-            <!-- <div
-              v-else
-              class="photo-container fabric d-flex justify-center align-center"
-            >
-              <div style="font-size: 0.94rem; color: #999">No fabric image</div>
-            </div> -->
-          </v-col>
-          <v-col
-            class="col-md-6 col-sm-6 col-xs-12"
-            v-if="garment.fabric_image2"
-          >
-            <div class="d-none">
-              {{ fitFabricImage2(garment.fabric_image2) }} {{ fabricRotate2 }}
-            </div>
+              <v-list class="py-0">
+                <v-list-item
+                  v-for="(f, index) in secondFabricFields"
+                  :key="index"
+                >
+                  <!--Field Name-->
 
-            <div
+                  <v-list-item-content
+                    class="field-name"
+                    style="text-transform: capitalize"
+                  >
+                    {{ f.name | updateFabricName }}
+                  </v-list-item-content>
+
+                  <!--Field Value-->
+
+                  <v-list-item-content
+                    v-if="
+                      f.name === 'source' &&
+                      f.value &&
+                      f.value !== 'Manufacturer' &&
+                      f.value !== 'In-Stock' &&
+                      garment.isStockFabric2 &&
+                      garment.hasManufacturerOrderedFabrics
+                    "
+                    class="field-value"
+                  >
+                    <div>
+                      <v-chip
+                        x-small
+                        label
+                        color="yellow darken-4"
+                        dark
+                        class="px-2"
+                        style="
+                          letter-spacing: 0.05rem;
+                          height: 20px !important;
+                          margin-bottom: 4px;
+                        "
+                        >Please Order Fabric</v-chip
+                      >
+                    </div>
+                    <div>{{ f.value }}</div>
+                  </v-list-item-content>
+                  <v-list-item-content v-else class="field-value">
+                    {{ f.value }}
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+            </v-col>
+          </v-row>
+          <!-- FABRIC PHOTO FOR TWO FABRICS -->
+          <v-row>
+            <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
+              <div class="d-none">
+                {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
+              </div>
+              <div
+                v-if="fabricImage"
+                class="photo-container fabric d-flex justify-center align-center"
+              >
+                <img
+                  :class="{ rotate: fabricRotate }"
+                  :src="fabricImage"
+                  class="photo img-optimize fabric pdffabric"
+                />
+              </div>
+              <!-- <div
+                v-else
+                class="photo-container fabric d-flex justify-center align-center"
+              >
+                <div style="font-size: 0.94rem; color: #999">No fabric image</div>
+              </div> -->
+            </v-col>
+            <v-col
+              class="col-md-6 col-sm-6 col-xs-12"
               v-if="garment.fabric_image2"
-              class="photo-container fabric d-flex justify-center align-center"
             >
-              <img
-                :class="{ rotate: fabricRotate2 }"
-                :src="garment.fabric_image2"
-                class="photo img-optimize fabric pdffabric"
-              />
-            </div>
+              <div class="d-none">
+                {{ fitFabricImage2(garment.fabric_image2) }} {{ fabricRotate2 }}
+              </div>
 
-            <!-- <div
-              v-else
-              class="photo-container fabric d-flex justify-center align-center"
+              <div
+                v-if="garment.fabric_image2"
+                class="photo-container fabric d-flex justify-center align-center"
+              >
+                <img
+                  :class="{ rotate: fabricRotate2 }"
+                  :src="garment.fabric_image2"
+                  class="photo img-optimize fabric pdffabric"
+                />
+              </div>
+
+              <!-- <div
+                v-else
+                class="photo-container fabric d-flex justify-center align-center"
+              >
+                <div style="font-size: 0.94rem; color: #999">No fabric image</div>
+              </div> -->
+            </v-col>
+          </v-row>
+          <!-- THIRD FABRIC -->
+          <v-row>
+            <v-col
+              v-if="garment.fabric_source3"
+              class="col-md-6 col-sm-6 col-xs-12 pb-0"
             >
-              <div style="font-size: 0.94rem; color: #999">No fabric image</div>
-            </div> -->
-          </v-col>
-        </v-row>
-        <!-- THIRD FABRIC -->
-        <v-row>
-          <v-col
-            v-if="garment.fabric_source3"
-            class="col-md-6 col-sm-6 col-xs-12 pb-0"
-          >
-            <v-card-title class="px-0 pt-0 pb-3">
-              Fabric 3
-              <v-divider class="ml-3 grey"></v-divider>
-            </v-card-title>
-          </v-col>
-        </v-row>
-        <v-row>
-          <v-col
-            class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0"
-            v-if="garment.fabric_source3"
-          >
-            <v-list class="py-0">
-              <v-list-item v-for="(f, index) in thirdFabricFields" :key="index">
-                <!--Field Name-->
-
-                <v-list-item-content
-                  class="field-name"
-                  style="text-transform: capitalize"
+              <v-card-title class="px-0 pt-0 pb-3">
+                Fabric 3
+                <v-divider class="ml-3 grey"></v-divider>
+              </v-card-title>
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col
+              class="col-md-6 col-sm-6 col-xs-12 pb-1 pt-0"
+              v-if="garment.fabric_source3"
+            >
+              <v-list class="py-0">
+                <v-list-item
+                  v-for="(f, index) in thirdFabricFields"
+                  :key="index"
                 >
-                  {{ f.name | updateFabricName }}
-                </v-list-item-content>
+                  <!--Field Name-->
 
-                <!--Field Value-->
+                  <v-list-item-content
+                    class="field-name"
+                    style="text-transform: capitalize"
+                  >
+                    {{ f.name | updateFabricName }}
+                  </v-list-item-content>
 
-                <v-list-item-content
-                  v-if="
-                    f.name === 'source' &&
-                    f.value &&
-                    garment.isStockFabric3 &&
-                    garment.hasManufacturerOrderedFabrics
-                  "
-                  class="field-value"
-                >
-                  <div>
-                    <v-chip
-                      x-small
-                      label
-                      color="grey darken-1"
-                      dark
-                      class="px-2"
-                      style="
-                        letter-spacing: 0.05rem;
-                        height: 20px !important;
-                        margin-bottom: 4px;
-                      "
-                      >Manufacturer Order</v-chip
-                    >
-                  </div>
-                  <div>{{ f.value }}</div>
-                </v-list-item-content>
-                <v-list-item-content v-else class="field-value">
-                  {{ f.value }}
-                </v-list-item-content>
-              </v-list-item>
-            </v-list>
-          </v-col>
-        </v-row>
-        <!-- FABRIC PHOTO FOR THIRD FABRICS -->
-        <v-row>
-          <v-col
-            class="col-md-6 col-sm-6 col-xs-12"
-            v-if="garment.fabric_image3"
-          >
-            <div class="d-none">
-              {{ fitFabricImage3(garment.fabric_image3) }} {{ fabricRotate3 }}
-            </div>
+                  <!--Field Value-->
 
-            <div
+                  <v-list-item-content
+                    v-if="
+                      f.name === 'source' &&
+                      f.value &&
+                      f.value !== 'Manufacturer' &&
+                      f.value !== 'In-Stock' &&
+                      garment.isStockFabric3 &&
+                      garment.hasManufacturerOrderedFabrics
+                    "
+                    class="field-value"
+                  >
+                    <div>
+                      <v-chip
+                        x-small
+                        label
+                        color="yellow darken-4"
+                        dark
+                        class="px-2"
+                        style="
+                          letter-spacing: 0.05rem;
+                          height: 20px !important;
+                          margin-bottom: 4px;
+                        "
+                        >Please Order Fabric</v-chip
+                      >
+                    </div>
+                    <div>{{ f.value }}</div>
+                  </v-list-item-content>
+                  <v-list-item-content v-else class="field-value">
+                    {{ f.value }}
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+            </v-col>
+          </v-row>
+          <!-- FABRIC PHOTO FOR THIRD FABRICS -->
+          <v-row>
+            <v-col
+              class="col-md-6 col-sm-6 col-xs-12"
               v-if="garment.fabric_image3"
-              class="photo-container fabric d-flex justify-center align-center"
             >
-              <img
-                :class="{ rotate: fabricRotate3 }"
-                :src="garment.fabric_image3"
-                class="photo img-optimize fabric pdffabric"
-              />
-            </div>
+              <div class="d-none">
+                {{ fitFabricImage3(garment.fabric_image3) }} {{ fabricRotate3 }}
+              </div>
 
-            <!-- <div
-              v-else
-              class="photo-container fabric d-flex justify-center align-center"
-            >
-              <div style="font-size: 0.94rem; color: #999">No fabric image</div>
-            </div> -->
-          </v-col>
-        </v-row>
+              <div
+                v-if="garment.fabric_image3"
+                class="photo-container fabric d-flex justify-center align-center"
+              >
+                <img
+                  :class="{ rotate: fabricRotate3 }"
+                  :src="garment.fabric_image3"
+                  class="photo img-optimize fabric pdffabric"
+                />
+              </div>
+
+              <!-- <div
+                v-else
+                class="photo-container fabric d-flex justify-center align-center"
+              >
+                <div style="font-size: 0.94rem; color: #999">No fabric image</div>
+              </div> -->
+            </v-col>
+          </v-row>
+        </template>
       </v-col>
     </v-row>
 
