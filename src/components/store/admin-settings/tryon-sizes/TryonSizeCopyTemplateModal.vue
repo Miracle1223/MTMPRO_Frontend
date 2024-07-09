@@ -190,7 +190,7 @@ export default {
           payload.size = vm.customSize;
         }
         await vm.$http.post(`/tryon-size-template/copy/${vm.item.id}`, payload);
-        vm.$emit("copied");
+        vm.$emit("copied", payload);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

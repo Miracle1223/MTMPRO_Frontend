@@ -113,7 +113,7 @@
           ref="addTemplateModal"
         />
         <tryon-size-copy-template-modal
-          @copied="fetchTemplates"
+          @copied="fetchAndEditTemplate"
           :templates="items"
           ref="copyTemplateModal"
         />
@@ -238,6 +238,24 @@ export default {
       });
       this.items = val.response.filter((el) => el.manufacturer.active);
       this.EditTemplate(newTemplate);
+    },
+    async fetchAndEditTemplate(val) {
+      const vm = this;
+      await vm.fetchTemplates();
+
+      let newTemplate;
+      for (const item of vm.items) {
+        if (
+          item.size === val.size &&
+          (item.length === val.length || (!item.length && !val.length))
+        ) {
+          newTemplate = JSON.parse(JSON.stringify(item));
+        }
+      }
+
+      if (newTemplate) {
+        vm.EditTemplate(newTemplate);
+      }
     },
     async EditTemplate(val) {
       const vm = this;
