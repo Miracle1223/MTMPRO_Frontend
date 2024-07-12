@@ -801,9 +801,14 @@ nav.v-navigation-drawer {
   }
 }
 
+.v-expansion-panel--active:not(:first-child),
+.v-expansion-panel--active+.v-expansion-panel {
+  margin-top: 24px !important;
+}
+
 .v-expansion-panels:not(.v-expansion-panels--accordion):not(.v-expansion-panels--tile)>.v-expansion-panel--next-active .v-expansion-panel-header {
-  border-bottom-left-radius: 0px;
-  border-bottom-right-radius: 0px;
+  border-bottom-left-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
 }
 
 .theme--light.v-expansion-panels .v-expansion-panel:not(:first-child)::after {
