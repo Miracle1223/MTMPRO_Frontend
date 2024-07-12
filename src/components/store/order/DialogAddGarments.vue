@@ -45,6 +45,35 @@
       </v-tabs>
     </template>
 
+    <div v-if="tab === 'new'" class="d-flex justify-end">
+      <v-menu offset-y>
+        <template v-slot:activator="{ on, attrs }">
+          <v-btn icon v-bind="attrs" v-on="on">
+            <v-icon>mdi-sort-ascending</v-icon>
+          </v-btn>
+        </template>
+        <v-list>
+          <v-list-item
+            v-for="(item, index) in sortOptions"
+            :key="index"
+            class="mx-0"
+            @click="updateSortByOption(item.value)"
+          >
+            <v-list-item-icon
+              v-if="sortBy === item.value"
+              class="my-0 align-self-center"
+            >
+              <v-icon v-text="'mdi-check'"></v-icon>
+            </v-list-item-icon>
+            <div v-else style="margin-right: 14px; width: 19px"></div>
+            <v-list-item-content>
+              <v-list-item-title>{{ item.label }}</v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
+        </v-list>
+      </v-menu>
+    </div>
+
     <v-card flat class="pa-0">
       <!-- If garments are available -->
       <template v-if="items.length !== 0">
@@ -54,87 +83,146 @@
             <v-card-text class="pt-4 pl-8 pr-4">
               <!-- Expansion Panels -->
               <v-expansion-panels v-model="expandedPanels" focusable multiple>
-                <v-expansion-panel v-for="(item, index) in items" :key="index">
-                  <v-expansion-panel-header @click="togglePanel(item)">
-                    <div>
-                      <!-- <span
-                        :style="
-                          index + 1 >= 10
-                            ? 'visibility:hidden; margin-right: -8px'
-                            : ''
-                        "
-                      >
-                        <v-chip
-                          v-if="$vuetify.breakpoint.mdAndUp"
-                          class="keyboard-hint mr-5 ml-n2"
-                          :class="!isExpanded(index) ? 'hint-light' : ''"
-                          x-small
-                          label
-                          >{{ index + 1 }}</v-chip
-                        >
-                      </span> -->
-                      <span>{{ item.garmentType }}</span>
-                    </div>
-                  </v-expansion-panel-header>
-
-                  <v-expansion-panel-content class="mx-0 manf-panel">
-                    <!-- Mfr List -->
-                    <div
-                      v-for="(manu, manuIndex) in item.manufacturer"
-                      :key="manuIndex"
-                      class="d-flex justify-space-between pl-6 pr-5 py-1 manf-row"
-                    >
-                      <div class="d-flex align-center">
-                        {{ manu.manufacturer }}
+                <template v-if="sortBy === 'garment-type'">
+                  <v-expansion-panel
+                    v-for="(item, index) in itemsByGarmentType"
+                    :key="index"
+                  >
+                    <v-expansion-panel-header @click="togglePanel(item)">
+                      <div>
+                        <span>{{ item.garmentType }}</span>
                       </div>
-                      <div class="d-flex align-center">
-                        <template v-if="isGarmentShortcutEnabled">
+                    </v-expansion-panel-header>
+
+                    <v-expansion-panel-content class="mx-0 manf-panel">
+                      <!-- Mfr List -->
+                      <div
+                        v-for="(manu, manuIndex) in item.manufacturer"
+                        :key="manuIndex"
+                        class="d-flex justify-space-between pl-6 pr-5 py-1 manf-row"
+                      >
+                        <div class="d-flex align-center">
+                          {{ manu.manufacturer }}
+                        </div>
+                        <div class="d-flex align-center">
+                          <template v-if="isGarmentShortcutEnabled">
+                            <v-btn
+                              class="mr-4"
+                              small
+                              icon
+                              :loading="manu.isPinLoading"
+                              :disabled="manu.isPinLoading"
+                              @click="handleChangePinStatus(manu, index)"
+                            >
+                              <v-icon size="20">{{
+                                manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
+                              }}</v-icon>
+                            </v-btn>
+                          </template>
                           <v-btn
-                            class="mr-4"
                             small
                             icon
-                            :loading="manu.isPinLoading"
-                            :disabled="manu.isPinLoading"
-                            @click="handleChangePinStatus(manu, index)"
+                            @click="
+                              manu.quantity > 0
+                                ? (manu.quantity--, selectedItems--)
+                                : null
+                            "
+                            :disabled="
+                              manu.quantity === 0 || manu.quantity == null
+                            "
                           >
-                            <v-icon size="20">{{
-                              manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
-                            }}</v-icon>
+                            <v-icon size="20">mdi-minus</v-icon>
                           </v-btn>
-                        </template>
-                        <v-btn
-                          small
-                          icon
-                          @click="
-                            manu.quantity > 0
-                              ? (manu.quantity--, selectedItems--)
-                              : null
-                          "
-                          :disabled="
-                            manu.quantity === 0 || manu.quantity == null
-                          "
-                        >
-                          <v-icon size="20">mdi-minus</v-icon>
-                        </v-btn>
-                        <v-btn
-                          small
-                          icon
-                          class="ml-2"
-                          @click="manu.quantity++, selectedItems++"
-                        >
-                          <v-icon size="20">mdi-plus</v-icon>
-                        </v-btn>
+                          <v-btn
+                            small
+                            icon
+                            class="ml-2"
+                            @click="manu.quantity++, selectedItems++"
+                          >
+                            <v-icon size="20">mdi-plus</v-icon>
+                          </v-btn>
 
-                        <input
-                          style=""
-                          class="custom-text-field ml-3 text-center grey--text text--darken-4"
-                          v-model="manu.quantity"
-                          type="text"
-                        />
+                          <input
+                            style=""
+                            class="custom-text-field ml-3 text-center grey--text text--darken-4"
+                            v-model="manu.quantity"
+                            type="text"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  </v-expansion-panel-content>
-                </v-expansion-panel>
+                    </v-expansion-panel-content>
+                  </v-expansion-panel>
+                </template>
+                <template v-else>
+                  <v-expansion-panel
+                    v-for="(item, index) in itemsByManufacturer"
+                    :key="index"
+                  >
+                    <v-expansion-panel-header @click="togglePanel(item)">
+                      <div>
+                        <span>{{ item.manufacturer }}</span>
+                      </div>
+                    </v-expansion-panel-header>
+
+                    <v-expansion-panel-content class="mx-0 manf-panel">
+                      <!-- Mfr List -->
+                      <div
+                        v-for="(manu, manuIndex) in item.items"
+                        :key="manuIndex"
+                        class="d-flex justify-space-between pl-6 pr-5 py-1 manf-row"
+                      >
+                        <div class="d-flex align-center">
+                          {{ manu.garmentType }}
+                        </div>
+                        <div class="d-flex align-center">
+                          <template v-if="isGarmentShortcutEnabled">
+                            <v-btn
+                              class="mr-4"
+                              small
+                              icon
+                              :loading="manu.isPinLoading"
+                              :disabled="manu.isPinLoading"
+                              @click="handleChangePinStatus(manu, index)"
+                            >
+                              <v-icon size="20">{{
+                                manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
+                              }}</v-icon>
+                            </v-btn>
+                          </template>
+                          <v-btn
+                            small
+                            icon
+                            @click="
+                              manu.quantity > 0
+                                ? (manu.quantity--, selectedItems--)
+                                : null
+                            "
+                            :disabled="
+                              manu.quantity === 0 || manu.quantity == null
+                            "
+                          >
+                            <v-icon size="20">mdi-minus</v-icon>
+                          </v-btn>
+                          <v-btn
+                            small
+                            icon
+                            class="ml-2"
+                            @click="manu.quantity++, selectedItems++"
+                          >
+                            <v-icon size="20">mdi-plus</v-icon>
+                          </v-btn>
+
+                          <input
+                            style=""
+                            class="custom-text-field ml-3 text-center grey--text text--darken-4"
+                            v-model="manu.quantity"
+                            type="text"
+                          />
+                        </div>
+                      </div>
+                    </v-expansion-panel-content>
+                  </v-expansion-panel>
+                </template>
               </v-expansion-panels>
             </v-card-text>
           </v-tab-item>
@@ -305,9 +393,15 @@ export default {
       manufacturers: null,
       tab: null,
       expandedPanels: [],
+      sortOptions: [
+        { label: "Sort by Garment Type", value: "garment-type" },
+        { label: "Sort by Make", value: "manufacturer" },
+      ],
+      sortBy: "garment-type",
     };
   },
   mounted() {
+    this.getSortByOption();
     this.getGarments();
     document.addEventListener("keydown", this.addToOrderKey);
     document.addEventListener("keydown", this.toggleExpandWithNumber);
@@ -324,6 +418,43 @@ export default {
       } else {
         return false;
       }
+    },
+    itemsByGarmentType() {
+      const retItems = [];
+      this.items.forEach((item) => {
+        const existingItem = retItems.find(
+          (r) => r.garmentType === item.garmentType
+        );
+        if (existingItem) {
+          existingItem.manufacturer.push(item);
+        } else {
+          retItems.push({
+            garmentType: item.garmentType,
+            manufacturer: [item],
+          });
+        }
+      });
+      retItems.sort((a, b) => a.garmentType.localeCompare(b.garmentType));
+      return retItems;
+    },
+    itemsByManufacturer() {
+      const retItems = [];
+      this.items.sort((a, b) => a.garmentType.localeCompare(b.garmentType));
+      this.items.forEach((item) => {
+        const existingItem = retItems.find(
+          (r) => r.manufacturer === item.manufacturer
+        );
+        if (existingItem) {
+          existingItem.items.push(item);
+        } else {
+          retItems.push({
+            manufacturer: item.manufacturer,
+            items: [item],
+          });
+        }
+      });
+      retItems.sort((a, b) => a.manufacturer.localeCompare(b.manufacturer));
+      return retItems;
     },
   },
   methods: {
@@ -415,6 +546,41 @@ export default {
       item.isPinLoading = false;
       vm.items.splice(index, 1, vm.items[index]);
     },
+    async getSortByOption() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/garment-sort-by/${vm.$auth.user.sub}`
+        );
+        if (resp.data.garmentSortBy) {
+          vm.sortBy = resp.data.garmentSortBy;
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateSortByOption(sortBy) {
+      const vm = this;
+      try {
+        vm.sortBy = sortBy;
+        vm.expandedPanels = [];
+        await vm.$http.post(`/stores/garment-sort-by/${vm.$auth.user.sub}`, {
+          garmentSortBy: sortBy,
+        });
+
+        vm.$root.openSnackbar({ message: "Sort preference saved" });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async getGarments() {
       const vm = this;
       try {
@@ -440,8 +606,7 @@ export default {
           }
           return manuShow.isShow;
         });
-        let singleGarment = [];
-        let compositeGarment = [];
+
         vm.manufacturers.forEach((el) => {
           el["showName"] = "";
           if (el.displayName && el.displayName.length) {
@@ -464,95 +629,20 @@ export default {
           );
           el.manufacturer = manus[0];
         });
+        const forms = [];
         resp.data.forEach((element) => {
-          element.manufacturer.isPinned = element.isPinned;
-          if (element.garmentType) {
-            let obj = {};
-            obj["garmentType"] = element.garmentType.name;
-            obj["manufacturer"] = element.manufacturer.showName;
-            obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
-            obj["formId"] = element.id;
-            obj["isPinned"] = element.isPinned;
-            singleGarment.push(obj);
-          } else {
-            element.manufacturer["manufacturer"] =
-              element.manufacturer.showName;
-            element.manufacturer["formId"] = element.id;
-            element.manufacturer["quantity"] = 0;
-            let obj = {};
-            obj["garmentType"] = element.compositeGarmentType.name;
-            obj["manufacturer"] = [element.manufacturer];
-            obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
-            obj["formId"] = element.id;
-            obj["isPinned"] = element.isPinned;
-            compositeGarment.push(JSON.parse(JSON.stringify(obj)));
-          }
-        });
-        let output = [];
-        singleGarment.forEach(function (item) {
-          let existing = output.filter(function (v, i) {
-            return v.garmentType == item.garmentType;
-          });
-          if (existing.length) {
-            let existingIndex = output.indexOf(existing[0]);
-            output[existingIndex].manufacturer = output[
-              existingIndex
-            ].manufacturer.concat({
-              manufacturer: item.manufacturer,
-              formId: item.formId,
-              isPinned: item.isPinned,
-              isGlobal: item.manufacturerIsGlobal,
-              quantity: 0,
-            });
-          } else {
-            if (typeof item.manufacturer == "string")
-              item.manufacturer = [
-                {
-                  manufacturer: item.manufacturer,
-                  formId: item.formId,
-                  isPinned: item.isPinned,
-                  isGlobal: item.manufacturerIsGlobal,
-                  quantity: 0,
-                },
-              ];
-            delete item.formId;
-            delete item.isPinned;
-            delete item.manufacturerIsGlobal;
-            output.push(item);
-          }
-        });
-        compositeGarment = compositeGarment.reduce((acc, curr) => {
-          const te = acc.findIndex((el) => el.garmentType === curr.garmentType);
-          if (te > -1) {
-            acc[te].manufacturer.push(...curr.manufacturer);
-            return acc;
-          }
-          acc.push(curr);
-          return acc;
-        }, []);
-        vm.items = output;
-        vm.items = [...vm.items, ...compositeGarment];
-        vm.items.sort(function (a, b) {
-          if (a.garmentType < b.garmentType) {
-            return -1;
-          }
-          if (a.garmentType > b.garmentType) {
-            return 1;
-          }
-          return 0;
-        });
-        vm.items.forEach((el) => {
-          el.manufacturer.sort((a, b) => {
-            const n1 = a.manufacturer.toLowerCase();
-            const n2 = b.manufacturer.toLowerCase();
-            if (n1 < n2) {
-              return -1;
-            } else if (n1 > n2) {
-              return 1;
-            }
-            return 0;
+          forms.push({
+            garmentType:
+              element.garmentType?.name || element.compositeGarmentType?.name,
+            manufacturer: element.manufacturer.showName,
+            manufacturerIsGlobal: element.manufacturer.isGlobal,
+            formId: element.id,
+            quantity: 0,
+            isPinned: element.isPinned,
           });
         });
+
+        vm.items = forms;
       } catch (error) {
         console.log(error);
         const obj = {
@@ -672,10 +762,10 @@ export default {
       FormObj["storeId"] = vm.storeId;
       FormObj["createdBy"] = vm.$auth.user.picture;
       vm.items.forEach((item) => {
-        item.manufacturer.forEach((element) => {
-          if (element.quantity !== 0) arr_quantity.push(element.quantity);
-          if (element.quantity !== 0) arr_formId.push(element.formId);
-        });
+        if (item.quantity) {
+          arr_quantity.push(item.quantity);
+          arr_formId.push(item.formId);
+        }
         FormObj["quantity"] = arr_quantity;
         FormObj["garmentFormId"] = arr_formId;
       });
