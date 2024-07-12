@@ -281,7 +281,7 @@ export default {
         };
         vm.$refs.confirmModal.close();
         vm.$root.openSnackbar(obj);
-        location.reload();
+        vm.$emit("updateData");
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

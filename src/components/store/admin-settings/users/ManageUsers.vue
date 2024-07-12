@@ -183,7 +183,9 @@ export default {
     async getStoreUsers() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
+        const resp = await vm.$http.get(
+          `/stores/users/${vm.storeId}?includeDisabledUsers=true`
+        );
         let filteredData = [];
 
         resp.data.forEach((el) => {
@@ -282,7 +284,7 @@ export default {
           color: "error",
         };
         vm.$root.openSnackbar(obj);
-        location.reload();
+        vm.getStoreUsers();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
