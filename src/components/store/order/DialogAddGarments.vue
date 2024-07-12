@@ -45,18 +45,18 @@
       </v-tabs>
     </template>
 
-    <div v-if="tab === 'new'" class="d-flex justify-end">
-      <v-menu offset-y>
+    <div v-if="tab === 'new'" class="d-flex justify-end pr-3">
+      <v-menu offset-y left>
         <template v-slot:activator="{ on, attrs }">
-          <v-btn icon v-bind="attrs" v-on="on">
-            <v-icon>mdi-sort-ascending</v-icon>
+          <v-btn icon small v-bind="attrs" v-on="on">
+            <v-icon size="19">mdi-sort-ascending</v-icon>
           </v-btn>
         </template>
-        <v-list>
+        <v-list class="padded">
           <v-list-item
             v-for="(item, index) in sortOptions"
             :key="index"
-            class="mx-0"
+            class="mx-0 pl-2"
             @click="updateSortByOption(item.value)"
           >
             <v-list-item-icon
@@ -80,7 +80,7 @@
         <v-tabs-items :value="tab">
           <!-- New Garment Tab -->
           <v-tab-item value="new">
-            <v-card-text class="pt-4 pl-8 pr-4">
+            <v-card-text class="pt-2 pl-8 pr-4">
               <!-- Expansion Panels -->
               <v-expansion-panels v-model="expandedPanels" focusable multiple>
                 <template v-if="sortBy === 'garment-type'">
@@ -99,26 +99,26 @@
                       <div
                         v-for="(manu, manuIndex) in item.manufacturer"
                         :key="manuIndex"
-                        class="d-flex justify-space-between pl-6 pr-5 py-1 manf-row"
+                        class="d-flex align-center pl-3 pr-5 py-1 manf-row"
                       >
+                        <template v-if="isGarmentShortcutEnabled">
+                          <v-btn
+                            small
+                            icon
+                            :loading="manu.isPinLoading"
+                            :disabled="manu.isPinLoading"
+                            @click="handleChangePinStatus(manu, index)"
+                            class="mr-3"
+                          >
+                            <v-icon size="18">{{
+                              manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
+                            }}</v-icon>
+                          </v-btn>
+                        </template>
                         <div class="d-flex align-center">
                           {{ manu.manufacturer }}
                         </div>
-                        <div class="d-flex align-center">
-                          <template v-if="isGarmentShortcutEnabled">
-                            <v-btn
-                              class="mr-4"
-                              small
-                              icon
-                              :loading="manu.isPinLoading"
-                              :disabled="manu.isPinLoading"
-                              @click="handleChangePinStatus(manu, index)"
-                            >
-                              <v-icon size="20">{{
-                                manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
-                              }}</v-icon>
-                            </v-btn>
-                          </template>
+                        <div class="d-flex align-center ml-auto">
                           <v-btn
                             small
                             icon
@@ -169,26 +169,26 @@
                       <div
                         v-for="(manu, manuIndex) in item.items"
                         :key="manuIndex"
-                        class="d-flex justify-space-between pl-6 pr-5 py-1 manf-row"
+                        class="d-flex align-center pl-3 pr-5 py-1 manf-row"
                       >
+                        <template v-if="isGarmentShortcutEnabled">
+                          <v-btn
+                            small
+                            icon
+                            :loading="manu.isPinLoading"
+                            :disabled="manu.isPinLoading"
+                            @click="handleChangePinStatus(manu, index)"
+                            class="mr-3"
+                          >
+                            <v-icon size="17">{{
+                              manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
+                            }}</v-icon>
+                          </v-btn>
+                        </template>
                         <div class="d-flex align-center">
                           {{ manu.garmentType }}
                         </div>
-                        <div class="d-flex align-center">
-                          <template v-if="isGarmentShortcutEnabled">
-                            <v-btn
-                              class="mr-4"
-                              small
-                              icon
-                              :loading="manu.isPinLoading"
-                              :disabled="manu.isPinLoading"
-                              @click="handleChangePinStatus(manu, index)"
-                            >
-                              <v-icon size="20">{{
-                                manu.isPinned ? "mdi-pin" : "mdi-pin-outline"
-                              }}</v-icon>
-                            </v-btn>
-                          </template>
+                        <div class="d-flex align-center ml-auto">
                           <v-btn
                             small
                             icon
@@ -493,9 +493,12 @@ export default {
       // reset quantity
       if (this.items && this.items.length) {
         this.items.forEach((element) => {
-          element.manufacturer.forEach((el) => {
-            el.quantity = 0;
-          });
+          // Ensure manufacturer is an array before calling forEach
+          if (Array.isArray(element.manufacturer)) {
+            element.manufacturer.forEach((el) => {
+              el.quantity = 0;
+            });
+          }
         });
       }
       this.selectedItems = 0;
