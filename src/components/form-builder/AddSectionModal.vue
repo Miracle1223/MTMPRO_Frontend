@@ -21,7 +21,8 @@
         <v-btn
           color="primary"
           depressed
-          @click="createTag()"
+          :disabled="!name"
+          @click="createSection()"
           :loading="savingName"
         >
           Save
@@ -46,6 +47,7 @@ import { mapGetters } from "vuex";
 export default {
   props: {
     activator: String,
+    formId: Number,
   },
   data() {
     return {
@@ -67,44 +69,42 @@ export default {
       this.savingName = false;
       this.name = "";
     },
-    async createTag() {
+    async createSection() {
       const vm = this;
-      // if (this.tag_name) {
-      //   const payload = {
-      //     tag_name: this.tag_name,
-      //   };
-      //   try {
-      //     this.savingTag = true;
-      //     const resp = await vm.$http.post(
-      //       `/stores/tags/${this.storeId}`,
-      //       payload
-      //     );
-      //     if (resp.data == "failed") {
-      //       const obj = {
-      //         message: "Cannot create tag",
-      //         color: "error",
-      //       };
-      //       vm.$root.openSnackbar(obj);
-      //       return;
-      //     }
-      //     const obj = {
-      //       message: "Tag created!",
-      //       color: "success",
-      //     };
-      //     vm.$root.openSnackbar(obj);
-      //     vm.resetForm();
-      //     this.$emit("updated");
-      //     vm.dialog = false;
-      //   } catch (error) {
-      //     const obj = {
-      //       message: `${error.response.statusText}`,
-      //       color: "error",
-      //     };
-      //     vm.$root.openSnackbar(obj);
-      //   }
-      //
-      //   vm.savingTag = false;
-      // }
+      const payload = {
+        name: vm.name,
+      };
+      try {
+        vm.savingName = true;
+        const resp = await vm.$http.post(
+          `/forms/measurement-toggle/${vm.formId}`,
+          payload
+        );
+        if (resp.data == "failed") {
+          const obj = {
+            message: "Cannot create section",
+            color: "error",
+          };
+          vm.$root.openSnackbar(obj);
+          return;
+        }
+        const obj = {
+          message: "Section created!",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.resetForm();
+        vm.$emit("update-section", resp.data);
+        vm.dialog = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+
+      vm.savingName = false;
     },
     handleEnter() {
       // this.createTag();

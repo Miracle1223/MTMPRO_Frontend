@@ -462,6 +462,25 @@
       </v-btn>
     </div>
     <v-card outlined class="mt-8 mb-12">
+      <v-card-title class="d-flex justify-space-between">
+        {{ sectionName }}
+        <div class="text-right">
+          <v-btn class="mr-2" @click="$refs.addSectionModal.open()" small>
+            <v-icon left size="14">mdi-pencil</v-icon>
+            Edit
+          </v-btn>
+          <v-btn
+            class="mr-2"
+            @click="deleteSection"
+            color="error"
+            outlined
+            small
+          >
+            <v-icon left size="14" color="error">mdi-trash-can-outline</v-icon>
+            Delete
+          </v-btn>
+        </div>
+      </v-card-title>
       <!-- Empty State -->
       <v-card flat v-if="curSectionFields.length === 0">
         <v-card-text>
@@ -524,7 +543,7 @@
           "
           handle=".handle"
           force-fallback="true"
-          @change="updateDragSortOrderTopFields"
+          @change="updateDragSortOrderToggleFields"
         >
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
@@ -1003,7 +1022,11 @@
         @fieldUpdated="fieldUpdate"
       >
       </field-modal>
-      <add-section-modal ref="addSectionModal" />
+      <add-section-modal
+        ref="addSectionModal"
+        :formId="formId"
+        @update-section="handleUpdateSection"
+      />
       <dialog-delete-item
         :isLoading="loadingRemove"
         :item="'field'"
@@ -1085,6 +1108,7 @@ export default {
   mounted() {
     const vm = this;
     this.isDisplayPostureField = this.isDisplayPostureFieldValue;
+    this.updateSection(this.form.toggleSection);
     // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
     this.$watch(
       () => {
@@ -1100,6 +1124,10 @@ export default {
     ...mapGetters(["isLogicField", "storeId", "parentGarInfo"]),
     isGarmentTypePage() {
       return this.$route.name === "garment-types";
+    },
+    sectionName() {
+      const curSection = this.sections.find((el) => el.id === this.sectionId);
+      return curSection ? curSection.name : "";
     },
   },
   // computed: {
@@ -1241,6 +1269,7 @@ export default {
       this.fields.forEach((el, index) => {
         el.sortOrder = index + 1;
       });
+      console.log("updateDragSortOrder");
       this.$emit("updatedSortOrder");
     },
     updateDragSortOrderTopFields() {
@@ -1248,6 +1277,13 @@ export default {
         el.sortOrder = index + 1;
       });
       this.$emit("updatedSortOrder");
+    },
+    updateDragSortOrderToggleFields() {
+      this.curSectionFields.forEach((el, index) => {
+        el.sortOrder = index + 1;
+      });
+      console.log("updateDragSortOrderToggleFields");
+      // this.$emit("updatedSortOrder");
     },
     async applyMeasurementFields(formId, isCopyTopFields) {
       const vm = this;
@@ -1344,6 +1380,21 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    deleteSection() {},
+    handleUpdateSection(formData) {
+      this.updateSection(formData.toggleSection);
+    },
+    updateSection(toggleSection) {
+      let sections = [];
+      try {
+        sections = JSON.parse(toggleSection);
+      } catch (error) {
+        console.error(error);
+      }
+      this.sections = sections;
+      const selectedSection = sections.find((el) => el.selected);
+      this.sectionId = selectedSection ? selectedSection.id : null;
     },
     // resetHideField() {
     //   this.hint.hideFieldHint = false;
