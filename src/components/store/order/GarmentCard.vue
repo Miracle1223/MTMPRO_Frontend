@@ -967,6 +967,8 @@
                         hide-details
                         tabindex="3"
                         v-model="fabric.fabric_number"
+                        ref="fabric1Number"
+                        @input="(value) => handleFabricNumberInput(value, 1)"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
@@ -1135,6 +1137,8 @@
                         hide-details
                         tabindex="12"
                         v-model="fabric2.fabric_number"
+                        ref="fabric2Number"
+                        @input="(value) => handleFabricNumberInput(value, 2)"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
@@ -1297,6 +1301,8 @@
                         hide-details
                         tabindex="12"
                         v-model="fabric3.fabric_number"
+                        ref="fabric3Number"
+                        @input="(value) => handleFabricNumberInput(value, 3)"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
@@ -2517,6 +2523,22 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    handleFabricNumberInput(value, index) {
+      const el = this.$refs[`fabric${index}Number`].$refs.input;
+      const sel = el.selectionStart;
+      const upperValue = value.toUpperCase();
+
+      if (index === 1) {
+        this.fabric.fabric_number = upperValue;
+      } else if (index === 2) {
+        this.fabric2.fabric_number = upperValue;
+      } else if (index === 3) {
+        this.fabric3.fabric_number = upperValue;
+      }
+      this.$nextTick(() => {
+        el.setSelectionRange(sel, sel);
+      });
+    },
     openGarmentStatusTimeline() {
       const { garment, order } = this;
 
