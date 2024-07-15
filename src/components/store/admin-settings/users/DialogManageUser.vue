@@ -139,6 +139,7 @@
     </v-sheet>
     <deactivate-user-confirm-modal
       ref="confirmModal"
+      :loading="isDeactivating"
       @deactivate="deactivateUser"
     ></deactivate-user-confirm-modal>
     <image-cropper-modal
@@ -210,6 +211,7 @@ export default {
       permissionTypes: ["Admin", "Owner", "Associate"],
       uploadedImg: null,
       updating: false,
+      isDeactivating: false,
     };
   },
   methods: {
@@ -272,6 +274,7 @@ export default {
     async deactivateUser() {
       const vm = this;
       try {
+        vm.isDeactivating = true;
         const resp = await vm.$http.put(
           `/stores/users/deactivate/${vm.data.id}`
         );
@@ -282,6 +285,7 @@ export default {
         vm.$refs.confirmModal.close();
         vm.$root.openSnackbar(obj);
         vm.$emit("updateData");
+        vm.close();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -289,6 +293,7 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+      vm.isDeactivating = false;
     },
     onFileChange(fieldName, file) {
       const imageFile = file[0];
