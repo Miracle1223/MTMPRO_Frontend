@@ -440,6 +440,7 @@
         <v-select
           v-model="sectionId"
           :items="sections"
+          @change="handleChangeSection"
           item-text="name"
           item-value="id"
           outlined
@@ -461,17 +462,17 @@
         Copy fields from another form
       </v-btn>
     </div>
-    <v-card outlined class="mt-8 mb-12">
+    <v-card v-if="curSection" outlined class="mt-8 mb-12">
       <v-card-title class="d-flex justify-space-between">
         {{ sectionName }}
         <div class="text-right">
-          <v-btn class="mr-2" @click="$refs.addSectionModal.open()" small>
+          <v-btn class="mr-2" @click="handleEditSection" small>
             <v-icon left size="14">mdi-pencil</v-icon>
             Edit
           </v-btn>
           <v-btn
             class="mr-2"
-            @click="deleteSection"
+            @click="handleDeleteSection"
             color="error"
             outlined
             small
@@ -510,7 +511,7 @@
         ></div>
         <div
           class="add-field-show"
-          v-show="!hideFieldHint && !dragItem && topFields.length !== 0"
+          v-show="!hideFieldHint && !dragItem && curSectionFields.length !== 0"
         >
           <v-icon
             :color="
@@ -1103,12 +1104,14 @@ export default {
       sectionId: null,
       sections: [],
       curSectionFields: [],
+      isDeleting: false,
+      toggleSection: "",
     };
   },
   mounted() {
     const vm = this;
     this.isDisplayPostureField = this.isDisplayPostureFieldValue;
-    this.updateSection(this.form.toggleSection);
+    this.fetchFormById();
     // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
     this.$watch(
       () => {
@@ -1125,9 +1128,11 @@ export default {
     isGarmentTypePage() {
       return this.$route.name === "garment-types";
     },
+    curSection() {
+      return this.sections.find((el) => el.id === this.sectionId);
+    },
     sectionName() {
-      const curSection = this.sections.find((el) => el.id === this.sectionId);
-      return curSection ? curSection.name : "";
+      return this.curSection ? this.curSection.name : "";
     },
   },
   // computed: {
@@ -1381,8 +1386,11 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    deleteSection() {},
+    handleDeleteSection() {
+      this.deleteSection();
+    },
     handleUpdateSection(formData) {
+      this.toggleSection = formData.toggleSection;
       this.updateSection(formData.toggleSection);
     },
     updateSection(toggleSection) {
@@ -1395,6 +1403,60 @@ export default {
       this.sections = sections;
       const selectedSection = sections.find((el) => el.selected);
       this.sectionId = selectedSection ? selectedSection.id : null;
+      this.isDeleting = false;
+    },
+    handleEditSection() {
+      this.$refs.addSectionModal.open(this.curSection.id, this.sectionName);
+    },
+    async deleteSection() {
+      const vm = this;
+      try {
+        vm.isDeleting = true;
+        const resp = await vm.$http.delete(
+          `/forms/measurement-toggle/${vm.formId}/${vm.curSection.id}`
+        );
+        const obj = {
+          message: "Section deleted!",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.isDeleting = false;
+        vm.handleUpdateSection(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchFormById() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/forms/${vm.formId}`);
+        vm.handleUpdateSection(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async handleChangeSection() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.put(
+          `/forms/measurement-toggle/${vm.formId}/${vm.sectionId}`
+        );
+        vm.handleUpdateSection(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     // resetHideField() {
     //   this.hint.hideFieldHint = false;

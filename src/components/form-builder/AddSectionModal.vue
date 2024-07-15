@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title>Add Section</v-card-title>
+      <v-card-title>{{ sectionId ? "Edit" : "Add" }} Section</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -22,7 +22,7 @@
           color="primary"
           depressed
           :disabled="!name"
-          @click="createSection()"
+          @click="sectionId ? updateSection() : createSection()"
           :loading="savingName"
         >
           Save
@@ -55,15 +55,20 @@ export default {
       valid: false,
       savingName: false,
       name: "",
+      sectionId: null,
     };
   },
   computed: {
     ...mapGetters(["storeId"]),
   },
   methods: {
-    open() {
+    open(sectionId, sectionName) {
       this.dialog = true;
       this.resetForm();
+      this.sectionId = sectionId ? sectionId : null;
+      if (this.sectionId) {
+        this.name = sectionName;
+      }
     },
     resetForm() {
       this.savingName = false;
@@ -80,16 +85,38 @@ export default {
           `/forms/measurement-toggle/${vm.formId}`,
           payload
         );
-        if (resp.data == "failed") {
-          const obj = {
-            message: "Cannot create section",
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
-          return;
-        }
         const obj = {
           message: "Section created!",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.resetForm();
+        vm.$emit("update-section", resp.data);
+        vm.dialog = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+
+      vm.savingName = false;
+    },
+    async updateSection() {
+      const vm = this;
+      const payload = {
+        sectionId: vm.sectionId,
+        name: vm.name,
+      };
+      try {
+        vm.savingName = true;
+        const resp = await vm.$http.put(
+          `/forms/measurement-toggle/${vm.formId}`,
+          payload
+        );
+        const obj = {
+          message: "Section updated!",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
