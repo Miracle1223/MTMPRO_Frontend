@@ -18,7 +18,12 @@
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn text @click="close()">Go Back</v-btn>
-        <v-btn color="error" dark depressed @click="deactivate()"
+        <v-btn
+          color="error"
+          dark
+          depressed
+          :loading="loading"
+          @click="deactivate()"
           >Confirm Deactivation</v-btn
         >
       </v-card-actions>
@@ -28,6 +33,12 @@
 
 <script>
 export default {
+  props: {
+    loading: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       dialog: false,

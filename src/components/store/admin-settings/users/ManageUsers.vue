@@ -107,6 +107,7 @@
             v-else
             small
             elevation="1"
+            :loading="item.isActivating"
             :disabled="!hasAvailableSeats"
             @click="handleActivate(item)"
           >
@@ -278,11 +279,14 @@ export default {
     async handleActivate(user) {
       const vm = this;
       try {
+        user.isActivating = true;
+        vm.users = [...vm.users];
         await vm.$http.put(`/stores/users/activate/${user.id}`);
         const obj = {
           message: `The user has activated.`,
           color: "error",
         };
+        user.isActivating = false;
         vm.$root.openSnackbar(obj);
         vm.getStoreUsers();
       } catch (error) {
