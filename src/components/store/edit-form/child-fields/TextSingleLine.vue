@@ -16,8 +16,9 @@
         ref="singleLine"
         @input="handleInput"
       ></v-text-field>
-      <div v-if="isCapsLockOn" class="mt-2 warning--text">
-        <b>※</b> Caps Lock is on
+      <div v-if="isCapsLockOn" class="mt-2 grey--text">
+        <v-icon color="grey" class="mr-1">mdi-keyboard-caps</v-icon>Caps lock is
+        on
       </div>
     </form>
     <v-spacer></v-spacer>
