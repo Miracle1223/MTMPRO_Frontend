@@ -31,7 +31,9 @@
       class="preview-sticky"
       v-if="
         $vuetify.breakpoint.smAndUp &&
-        (topFields.length !== 0 || fields.length !== 0)
+        (topFields.length !== 0 ||
+          mainFields.length !== 0 ||
+          curSectionFields.length !== 0)
       "
     >
       <div class="relative">
@@ -747,7 +749,7 @@
       :style="hideFieldHint ? 'overflow: hidden' : ''"
     >
       <!-- Empty State -->
-      <v-card flat v-if="fields.length === 0">
+      <v-card flat v-if="mainFields.length === 0">
         <v-card-text>
           <div class="mb-4">
             This measurement form is empty. Add a field to get started.
@@ -760,12 +762,12 @@
       <v-list
         class="py-0 field-list"
         @mouseenter="highlightHint = false"
-        v-if="fields.length !== 0"
+        v-if="mainFields.length !== 0"
         :class="{ 'hide-last-border': drag }"
       >
         <!-- Add Field Between (top) -->
         <div
-          v-if="fields.length !== 0"
+          v-if="mainFields.length !== 0"
           class="add-field-target"
           @mouseenter="
             hoverTopField1 = true;
@@ -779,7 +781,7 @@
         ></div>
         <div
           class="add-field-show"
-          v-show="!hideFieldHint && !dragItem && fields.length !== 0"
+          v-show="!hideFieldHint && !dragItem && mainFields.length !== 0"
         >
           <v-icon
             :color="
@@ -798,7 +800,7 @@
           ></v-fade-transition>
         </div>
         <draggable
-          :list="fields"
+          :list="mainFields"
           animation="200"
           :options="{ animation: 200, scroll: true }"
           group="fields"
@@ -816,7 +818,7 @@
         >
           <transition-group name="field" tag="div">
             <!-- Form Fields -->
-            <div v-for="field in fields" :key="field.id" class="field">
+            <div v-for="field in mainFields" :key="field.id" class="field">
               <!-- Field Item -->
               <v-list-item class="form-item">
                 <v-list-item-icon
@@ -1065,6 +1067,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    mainFields: {
+      type: Array,
+      default: () => [],
+    },
     topFields: {
       type: Array,
       default: () => [],
@@ -1135,42 +1141,6 @@ export default {
       return this.curSection ? this.curSection.name : "";
     },
   },
-  // computed: {
-  //   topFields: {
-  //     get() {
-  //       return this.fields.filter((field) => field.isTopField);
-  //     },
-  //     set(newValue) {
-  //       const newFieldIds = newValue.map((field) => field.id);
-  //       const tmpFields = [];
-  //       for (const fieldId of newFieldIds) {
-  //         const field = this.fields.find((field) => field.id == fieldId);
-  //         if (field) {
-  //           tmpFields.push(field);
-  //         }
-  //       }
-  //       tmpFields.push(...this.generalFields);
-  //       this.$emit("changeSortOrder", tmpFields);
-  //     },
-  //   },
-  //   generalFields: {
-  //     get() {
-  //       return this.fields.filter((field) => !field.isTopField);
-  //     },
-  //     set(newValue) {
-  //       const newFieldIds = newValue.map((field) => field.id);
-  //       const tmpFields = [...this.topFields];
-  //       for (const fieldId of newFieldIds) {
-  //         const field = this.fields.find((field) => field.id == fieldId);
-  //         if (field) {
-  //           tmpFields.push(field);
-  //         }
-  //       }
-  //       this.$emit("changeSortOrder", tmpFields);
-  //     },
-  //   },
-  // },
-
   methods: {
     setOverflowOnVWindow() {
       const vWindowElement = document.querySelector(".v-window");
@@ -1238,9 +1208,9 @@ export default {
         }
       } else {
         if (this.addFieldAfter) {
-          this.fields.splice(this.addFieldAfter.sortOrder, 0, field);
+          this.mainFields.splice(this.addFieldAfter.sortOrder, 0, field);
         } else {
-          this.fields.unshift(field);
+          this.mainFields.unshift(field);
         }
       }
       this.$emit("updateSortOrder", field);
@@ -1271,8 +1241,9 @@ export default {
       this.$refs.fieldModal.open(field);
     },
     updateDragSortOrder() {
-      this.fields.forEach((el, index) => {
+      this.mainFields.forEach((el, index) => {
         el.sortOrder = index + 1;
+        el.sectionId = null;
       });
       console.log("updateDragSortOrder");
       this.$emit("updatedSortOrder");
@@ -1284,8 +1255,12 @@ export default {
       this.$emit("updatedSortOrder");
     },
     updateDragSortOrderToggleFields() {
+      if (!this.curSection || !this.curSection.id) {
+        return;
+      }
       this.curSectionFields.forEach((el, index) => {
         el.sortOrder = index + 1;
+        el.sectionId = this.curSection.id;
       });
       console.log("updateDragSortOrderToggleFields");
       // this.$emit("updatedSortOrder");

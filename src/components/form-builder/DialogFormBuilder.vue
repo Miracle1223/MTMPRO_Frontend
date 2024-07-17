@@ -109,6 +109,7 @@
                     @enable-preview="activePreviewMode"
                     @fetch-fields="fetchFields"
                     :fields="measurementFields"
+                    :mainFields="measurementFields"
                     :topFields="topFields"
                     :showManuCode="showManuCode"
                     :form="prevItem"
