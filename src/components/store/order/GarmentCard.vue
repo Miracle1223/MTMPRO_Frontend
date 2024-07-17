@@ -1383,6 +1383,7 @@
               @click.prevent="viewForm(garment)"
               v-on="{ ...onTooltip }"
               class="mr-1"
+              :loading="isPreviewLoading"
             >
               <v-icon size="19" style="margin-top: 0px"
                 >mdi-file-eye-outline</v-icon
@@ -1929,6 +1930,7 @@ export default {
       },
       curStatusRef: null,
       mBookendTop: _.cloneDeep(mBookendTop),
+      isPreviewLoading: false,
       // mBookendBottom: _.cloneDeep(mBookendBottom),
     };
   },
@@ -2815,9 +2817,12 @@ export default {
       }
 
       if (vm.ReviewLockParam.openModal) {
-        setTimeout(() => {
-          vm.$refs.reviewAndLock.open();
-        }, 0);
+        await new Promise((resolve) => {
+          setTimeout(async () => {
+            await vm.$refs.reviewAndLock.open();
+            resolve();
+          }, 0);
+        });
       } else {
         if (vm.ReviewLockParam.action === "download") {
           vm.$refs.downloadPdfSnack.open();
@@ -2832,9 +2837,12 @@ export default {
           await reviewAndLock.setUserGeneratedFormFields();
           await reviewAndLock.setBackBookendMeasurements();
 
-          setTimeout(() => {
-            reviewAndLock.lockGarment("orderCard");
-          }, 0);
+          await new Promise((resolve) => {
+            setTimeout(async () => {
+              await reviewAndLock.lockGarment("orderCard");
+              resolve();
+            }, 0);
+          });
         }
       }
     },
@@ -3658,12 +3666,14 @@ export default {
       }, 1000);
     },
     async viewForm(param) {
+      this.isPreviewLoading = true;
       await this.fetchFabricSourceInfo();
       this.ReviewLockParam = {
         openModal: true,
         action: "viewForm",
       };
-      this.openReviewLock(param);
+      await this.openReviewLock(param);
+      this.isPreviewLoading = false;
     },
     //set customer avatar using measurement first image
     async setCustomerImage(imageUrl) {
