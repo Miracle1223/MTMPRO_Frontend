@@ -109,7 +109,8 @@
                     @enable-preview="activePreviewMode"
                     @fetch-fields="fetchFields"
                     :fields="measurementFields"
-                    :mainFields="measurementFields"
+                    :mainFields="mainFields"
+                    :sectionFields="sectionFields"
                     :topFields="topFields"
                     :showManuCode="showManuCode"
                     :form="prevItem"
@@ -198,6 +199,8 @@ export default {
       topFields: null,
       newDesignFieldObject: null,
       measurementFields: null,
+      sectionFields: null,
+      mainFields: null,
       designOptionFields: null,
       isLoading: false,
       tab: 0,
@@ -287,6 +290,7 @@ export default {
         isTopField: false,
         isHideEmpty: false,
         logic: "",
+        sectionId: null,
       };
       vm.newDesignFieldObject = {
         name: "",
@@ -298,6 +302,7 @@ export default {
         isTopField: false,
         isHideEmpty: false,
         logic: "",
+        sectionId: null,
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
       let apiUrl = "";
@@ -344,6 +349,8 @@ export default {
         );
 
         this.measurementFields = measurementFields;
+        this.mainFields = measurementFields.filter((el) => !el.sectionId);
+        this.sectionFields = measurementFields.filter((el) => el.sectionId);
         this.designOptionFields = designOptionFields;
         this.topFields = topFields;
 
@@ -366,26 +373,37 @@ export default {
         },
       };
       const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
-      const msmntGttToFields = vm.measurementFields.map((f, i) => {
+      const msmntGttToFields = vm.mainFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
         obj.displayOrder = i + 1;
+        obj.sectionId = null;
+        return obj;
+      });
+      const sectionGttToFields = vm.sectionFields.map((f, i) => {
+        const obj = {};
+        obj.fieldId = f.id;
+        obj.displayOrder = f.sortOrder;
+        obj.sectionId = f.sectionId;
         return obj;
       });
       const topGttToFields = vm.topFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
         obj.displayOrder = i + 1;
+        obj.sectionId = null;
         return obj;
       });
       const designGttToFields = vm.designOptionFields.map((f, i) => {
         const obj = {};
         obj.fieldId = f.id;
         obj.displayOrder = i + 1;
+        obj.sectionId = null;
         return obj;
       });
 
       const gttToFields = msmntGttToFields.concat(
+        sectionGttToFields,
         topGttToFields,
         designGttToFields
       );
@@ -437,11 +455,18 @@ export default {
           this.measurementFields = this.measurementFields.filter(
             (f) => f.id !== field.id
           );
-          this.measurementFields.forEach((el) => {
-            if (el.sortOrder > field.sortOrder) {
-              el.sortOrder = el.sortOrder - 1;
-            }
-          });
+          if (!field.sectionId) {
+            this.mainFields = this.mainFields.filter((f) => f.id !== field.id);
+            this.mainFields.forEach((el) => {
+              if (el.sortOrder > field.sortOrder) {
+                el.sortOrder = el.sortOrder - 1;
+              }
+            });
+          } else {
+            this.sectionFields = this.sectionFields.filter(
+              (f) => f.id !== field.id
+            );
+          }
         }
       }
       this.$refs.mfcMeasurement.resetRemovePrompt();
@@ -495,11 +520,19 @@ export default {
           }
         });
       } else {
-        this.measurementFields.forEach((el) => {
-          if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
-            el.sortOrder = el.sortOrder + 1;
-          }
-        });
+        if (!val.sectionId) {
+          this.mainFields.forEach((el) => {
+            if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+              el.sortOrder = el.sortOrder + 1;
+            }
+          });
+        } else {
+          this.sectionFields.forEach((el) => {
+            if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+              el.sortOrder = el.sortOrder + 1;
+            }
+          });
+        }
       }
       this.save();
     },
@@ -519,7 +552,7 @@ export default {
       if (vm.tab === "measurements") {
         this.garment = bookendMeasurement;
         if (this.garment[1].emFor === "master-set") {
-          this.garment[1].form = [...this.topFields, ...this.measurementFields];
+          this.garment[1].form = [...this.topFields, ...this.mainFields];
           this.garment[1].name = vm.garmentType;
         }
         setTimeout(() => {

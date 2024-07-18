@@ -487,8 +487,8 @@
       <!-- Empty State -->
       <v-card flat v-if="curSectionFields.length === 0">
         <v-card-text>
-          <v-btn color="primary" outlined @click="createNewField(true)">
-            <v-icon left size="16">mdi-plus</v-icon>Add Field
+          <v-btn color="primary" outlined @click="createNewSectionField()">
+            <v-icon left size="16">mdi-plus</v-icon>Add Section Field
           </v-btn>
         </v-card-text>
       </v-card>
@@ -502,14 +502,14 @@
           v-if="curSectionFields.length !== 0"
           class="add-field-target"
           @mouseenter="
-            hoverTopField = true;
+            hoverSectionField = true;
             highlightHint = true;
           "
           @mouseleave="
-            hoverTopField = false;
+            hoverSectionField = false;
             highlightHint = false;
           "
-          @click="createNewField(true)"
+          @click="createNewSectionField()"
         ></div>
         <div
           class="add-field-show"
@@ -519,7 +519,7 @@
             :color="
               !highlightHint
                 ? 'grey lighten-3'
-                : highlightHint && hoverTopField
+                : highlightHint && hoverSectionField
                 ? 'primary darken-1'
                 : 'grey lighten-1'
             "
@@ -528,7 +528,7 @@
             >mdi-plus-box</v-icon
           >
           <v-fade-transition
-            ><div class="divider" v-show="hoverTopField"></div
+            ><div class="divider" v-show="hoverSectionField"></div
           ></v-fade-transition>
         </div>
         <draggable
@@ -708,7 +708,7 @@
               <!-- Add Field Icon -->
               <div
                 class="add-field-target"
-                @click="addFieldInbetween(field, true)"
+                @click="addSectionFieldInbetween(field)"
                 @mouseover="
                   hoverAddField = field.id;
                   highlightHint = true;
@@ -1071,6 +1071,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    sectionFields: {
+      type: Array,
+      default: () => [],
+    },
     topFields: {
       type: Array,
       default: () => [],
@@ -1106,6 +1110,7 @@ export default {
       hideFieldHint: false,
       hoverTopField: false,
       hoverTopField1: false,
+      hoverSectionField: false,
       clonedField: null,
       sectionId: null,
       sections: [],
@@ -1207,10 +1212,29 @@ export default {
           this.topFields.unshift(field);
         }
       } else {
-        if (this.addFieldAfter) {
-          this.mainFields.splice(this.addFieldAfter.sortOrder, 0, field);
+        if (!field.sectionId) {
+          if (this.addFieldAfter) {
+            this.mainFields.splice(this.addFieldAfter.sortOrder, 0, field);
+          } else {
+            this.mainFields.unshift(field);
+          }
         } else {
-          this.mainFields.unshift(field);
+          if (this.addFieldAfter) {
+            this.curSectionFields.splice(
+              this.addFieldAfter.sortOrder,
+              0,
+              field
+            );
+            const index = this.sectionFields.indexOf(this.addFieldAfter);
+            if (index !== -1) {
+              this.sectionFields.splice(index, 0, field);
+            } else {
+              this.sectionFields.unshift(field);
+            }
+          } else {
+            this.curSectionFields.unshift(field);
+            this.sectionFields.unshift(field);
+          }
         }
       }
       this.$emit("updateSortOrder", field);
@@ -1233,9 +1257,37 @@ export default {
       field.options = [...field.options];
       this.$refs.fieldModal.open(field);
     },
+    createNewSectionField() {
+      if (!this.sectionId) {
+        return;
+      }
+
+      const field = {
+        ...this.newFieldObject,
+        isTopField: false,
+        sectionId: this.sectionId,
+      };
+      field.options = [...field.options];
+      this.$refs.fieldModal.open(field);
+    },
     addFieldInbetween(val, isTopField = false) {
       this.addFieldAfter = val;
       const field = { ...this.newFieldObject, isTopField };
+      field.options = [...field.options];
+      field["sortOrder"] = val.sortOrder + 1;
+      this.$refs.fieldModal.open(field);
+    },
+    addSectionFieldInbetween(val) {
+      if (!this.sectionId) {
+        return;
+      }
+
+      this.addFieldAfter = val;
+      const field = {
+        ...this.newFieldObject,
+        isTopField: false,
+        sectionId: this.sectionId,
+      };
       field.options = [...field.options];
       field["sortOrder"] = val.sortOrder + 1;
       this.$refs.fieldModal.open(field);
@@ -1245,7 +1297,6 @@ export default {
         el.sortOrder = index + 1;
         el.sectionId = null;
       });
-      console.log("updateDragSortOrder");
       this.$emit("updatedSortOrder");
     },
     updateDragSortOrderTopFields() {
@@ -1255,15 +1306,22 @@ export default {
       this.$emit("updatedSortOrder");
     },
     updateDragSortOrderToggleFields() {
-      if (!this.curSection || !this.curSection.id) {
+      if (!this.sectionId) {
         return;
       }
       this.curSectionFields.forEach((el, index) => {
         el.sortOrder = index + 1;
-        el.sectionId = this.curSection.id;
+        el.sectionId = this.sectionId;
       });
-      console.log("updateDragSortOrderToggleFields");
-      // this.$emit("updatedSortOrder");
+      const filteredSectionFields = this.sectionFields.filter(
+        (el) => el.sectionId !== this.sectionId
+      );
+      this.sectionFields.splice(0, this.sectionFields.length);
+      this.sectionFields.push(
+        ...filteredSectionFields,
+        ...this.curSectionFields
+      );
+      this.$emit("updatedSortOrder");
     },
     async applyMeasurementFields(formId, isCopyTopFields) {
       const vm = this;
@@ -1378,6 +1436,9 @@ export default {
       this.sections = sections;
       const selectedSection = sections.find((el) => el.selected);
       this.sectionId = selectedSection ? selectedSection.id : null;
+      this.curSectionFields = this.sectionFields.filter(
+        (el) => el.sectionId === this.sectionId
+      );
       this.isDeleting = false;
     },
     handleEditSection() {
@@ -1420,6 +1481,14 @@ export default {
     },
     async handleChangeSection() {
       const vm = this;
+
+      if (!vm.sectionId) {
+        return;
+      }
+
+      vm.curSectionFields = vm.sectionFields.filter(
+        (el) => el.sectionId === vm.sectionId
+      );
       try {
         const resp = await vm.$http.put(
           `/forms/measurement-toggle/${vm.formId}/${vm.sectionId}`
