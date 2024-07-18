@@ -107,6 +107,7 @@
             v-else
             small
             elevation="1"
+            :loading="item.isActivating"
             :disabled="!hasAvailableSeats"
             @click="handleActivate(item)"
           >
@@ -183,7 +184,9 @@ export default {
     async getStoreUsers() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
+        const resp = await vm.$http.get(
+          `/stores/users/${vm.storeId}?includeDisabledUsers=true`
+        );
         let filteredData = [];
 
         resp.data.forEach((el) => {
@@ -276,13 +279,16 @@ export default {
     async handleActivate(user) {
       const vm = this;
       try {
+        user.isActivating = true;
+        vm.users = [...vm.users];
         await vm.$http.put(`/stores/users/activate/${user.id}`);
         const obj = {
           message: `The user has activated.`,
           color: "error",
         };
+        user.isActivating = false;
         vm.$root.openSnackbar(obj);
-        location.reload();
+        vm.getStoreUsers();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
