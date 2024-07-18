@@ -386,7 +386,10 @@ export default {
 
       const filteredData = data.filter((item) => {
         const statusTime = moment(item.dateSubmitted);
-        return statusTime.isBetween(monthStart, monthEnd);
+        return (
+          item.statusWorkflow !== "Cancelled" &&
+          statusTime.isBetween(monthStart, monthEnd)
+        );
       });
       const filteredRetailers = filteredData.map((item) => item.storeName);
       const retailers = [...new Set(filteredRetailers)];
@@ -406,6 +409,7 @@ export default {
           const retailersInMonth = data.filter((item) => {
             const statusTime = moment(item.dateSubmitted);
             return (
+              item.statusWorkflow !== "Cancelled" &&
               statusTime.isBetween(monthStart, monthEnd) &&
               item.storeName === retailer
             );
@@ -426,6 +430,7 @@ export default {
 
       const filteredData = data.filter(
         (item) =>
+          item.statusWorkflow !== "Cancelled" &&
           moment(item.dateSubmitted).isAfter(fromDate) &&
           moment(item.dateSubmitted).isBefore(toDate)
       );

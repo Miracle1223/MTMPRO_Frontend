@@ -967,6 +967,8 @@
                         hide-details
                         tabindex="3"
                         v-model="fabric.fabric_number"
+                        ref="fabric1Number"
+                        @input="(value) => handleFabricNumberInput(value, 1)"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
@@ -1135,6 +1137,8 @@
                         hide-details
                         tabindex="12"
                         v-model="fabric2.fabric_number"
+                        ref="fabric2Number"
+                        @input="(value) => handleFabricNumberInput(value, 2)"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
@@ -1297,6 +1301,8 @@
                         hide-details
                         tabindex="12"
                         v-model="fabric3.fabric_number"
+                        ref="fabric3Number"
+                        @input="(value) => handleFabricNumberInput(value, 3)"
                       ></v-text-field>
                       <v-text-field
                         v-if="hasDescriptionField"
@@ -1377,6 +1383,7 @@
               @click.prevent="viewForm(garment)"
               v-on="{ ...onTooltip }"
               class="mr-1"
+              :loading="isPreviewLoading"
             >
               <v-icon size="19" style="margin-top: 0px"
                 >mdi-file-eye-outline</v-icon
@@ -1923,6 +1930,7 @@ export default {
       },
       curStatusRef: null,
       mBookendTop: _.cloneDeep(mBookendTop),
+      isPreviewLoading: false,
       // mBookendBottom: _.cloneDeep(mBookendBottom),
     };
   },
@@ -2517,6 +2525,22 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    handleFabricNumberInput(value, index) {
+      const el = this.$refs[`fabric${index}Number`].$refs.input;
+      const sel = el.selectionStart;
+      const upperValue = value.toUpperCase();
+
+      if (index === 1) {
+        this.fabric.fabric_number = upperValue;
+      } else if (index === 2) {
+        this.fabric2.fabric_number = upperValue;
+      } else if (index === 3) {
+        this.fabric3.fabric_number = upperValue;
+      }
+      this.$nextTick(() => {
+        el.setSelectionRange(sel, sel);
+      });
+    },
     openGarmentStatusTimeline() {
       const { garment, order } = this;
 
@@ -2793,9 +2817,12 @@ export default {
       }
 
       if (vm.ReviewLockParam.openModal) {
-        setTimeout(() => {
-          vm.$refs.reviewAndLock.open();
-        }, 0);
+        await new Promise((resolve) => {
+          setTimeout(async () => {
+            await vm.$refs.reviewAndLock.open();
+            resolve();
+          }, 0);
+        });
       } else {
         if (vm.ReviewLockParam.action === "download") {
           vm.$refs.downloadPdfSnack.open();
@@ -2810,9 +2837,12 @@ export default {
           await reviewAndLock.setUserGeneratedFormFields();
           await reviewAndLock.setBackBookendMeasurements();
 
-          setTimeout(() => {
-            reviewAndLock.lockGarment("orderCard");
-          }, 0);
+          await new Promise((resolve) => {
+            setTimeout(async () => {
+              await reviewAndLock.lockGarment("orderCard");
+              resolve();
+            }, 0);
+          });
         }
       }
     },
@@ -3636,12 +3666,14 @@ export default {
       }, 1000);
     },
     async viewForm(param) {
+      this.isPreviewLoading = true;
       await this.fetchFabricSourceInfo();
       this.ReviewLockParam = {
         openModal: true,
         action: "viewForm",
       };
-      this.openReviewLock(param);
+      await this.openReviewLock(param);
+      this.isPreviewLoading = false;
     },
     //set customer avatar using measurement first image
     async setCustomerImage(imageUrl) {

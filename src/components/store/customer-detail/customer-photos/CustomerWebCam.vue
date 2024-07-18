@@ -150,8 +150,8 @@ export default {
       const canvas = this.$refs.canvas;
       const context = this.$refs.canvas.getContext("2d");
       // let ratio = 1.777777778;
-      let height = 337.5;
-      let width = 450;
+      let height = 600;
+      let width = 800;
       try {
         const setting = stream.getVideoTracks()[0].getSettings();
         this.ratio = setting.aspectRatio;

@@ -13,7 +13,13 @@
         hide-details
         class="input-border show-focus"
         clearable
+        ref="singleLine"
+        @input="handleInput"
       ></v-text-field>
+      <div v-if="isCapsLockOn" class="mt-2 grey--text">
+        <v-icon color="grey" class="mr-1">mdi-keyboard-caps</v-icon>Caps lock is
+        on
+      </div>
     </form>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right" style="margin-top: -40px">
@@ -54,6 +60,9 @@ export default {
   },
   computed: {
     ...mapGetters(["isApplying"]),
+    isCapsLockOn() {
+      return this.item.name === "fabric number";
+    },
   },
   mounted() {
     this.setDefault();
@@ -64,6 +73,16 @@ export default {
     },
   },
   methods: {
+    handleInput(value) {
+      const el = this.$refs.singleLine.$refs.input;
+      const sel = el.selectionStart;
+      const upperValue = value.toUpperCase();
+
+      this.singleLine = upperValue;
+      this.$nextTick(() => {
+        el.setSelectionRange(sel, sel);
+      });
+    },
     update() {
       let updatedVal = this.item;
       updatedVal["selected"] = this.singleLine;
