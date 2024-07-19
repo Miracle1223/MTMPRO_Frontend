@@ -74,6 +74,9 @@ export default {
   },
   methods: {
     handleInput(value) {
+      if (!this.isCapsLockOn) {
+        return;
+      }
       const el = this.$refs.singleLine.$refs.input;
       const sel = el.selectionStart;
       const upperValue = value.toUpperCase();
