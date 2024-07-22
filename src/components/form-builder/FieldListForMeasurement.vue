@@ -1448,8 +1448,11 @@ export default {
       const vm = this;
       try {
         vm.isDeleting = true;
-        const resp = await vm.$http.delete(
-          `/forms/measurement-toggle/${vm.formId}/${vm.curSection.id}`
+        const resp = await vm.$http.post(
+          `/forms/measurement-toggle/delete/${vm.formId}/${vm.curSection.id}`,
+          {
+            fieldIds: vm.curSectionFields.map((el) => el.id),
+          }
         );
         const obj = {
           message: "Section deleted!",
