@@ -725,7 +725,7 @@
                           x-small
                           label
                           ><span style="color: rgba(0, 0, 0, 0.5)"
-                            >CTRL + G</span
+                            >{{ isMac ? "⌘" : "CTRL" }} + G</span
                           ></v-chip
                         ></v-card-text
                       >
