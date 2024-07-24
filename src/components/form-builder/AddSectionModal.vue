@@ -82,7 +82,7 @@ export default {
       try {
         vm.savingName = true;
         const resp = await vm.$http.post(
-          `/forms/measurement-toggle/${vm.formId}`,
+          `/forms/measurement-section/${vm.formId}`,
           payload
         );
         const obj = {
@@ -112,7 +112,7 @@ export default {
       try {
         vm.savingName = true;
         const resp = await vm.$http.put(
-          `/forms/measurement-toggle/${vm.formId}`,
+          `/forms/measurement-section/${vm.formId}`,
           payload
         );
         const obj = {

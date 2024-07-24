@@ -3424,6 +3424,12 @@ export default {
         const resp = await vm.$http.get(
           `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
         );
+        const respMeasureSection = await vm.$http.post(
+          `/customers/measurement-section/${vm.ongoingCustomer.id}`,
+          {
+            garmentId: item.id,
+          }
+        );
         const mastermeasurement = resp.data;
         if (item && Object.keys(item).length && data && data.garmentType) {
           const { manufacturer } = item.form;
@@ -3460,6 +3466,7 @@ export default {
           obj["garmentId"] = item.id;
           obj["emFor"] = emFor;
           obj["garmentType"] = data.garmentType;
+          obj["formObj"] = item.form;
           cfArray.push(obj);
           vm.childFields = cfArray;
           if (emFor === "master-set") {
@@ -3564,6 +3571,7 @@ export default {
             obj["garmentId"] = item.id;
             obj["emFor"] = emFor;
             obj["garmentType"] = element;
+            obj["formObj"] = item.form;
             cfArray.push(obj);
           });
           vm.childFields = cfArray;

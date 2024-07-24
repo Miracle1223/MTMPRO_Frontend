@@ -431,6 +431,14 @@ export default {
             }
           });
         }
+
+        const respMeasureSection = await vm.$http.post(
+          `/customers/measurement-section/${vm.ongoingCustomer.id}`,
+          {
+            formIds,
+          }
+        );
+
         const mastermeasurement = resp.data;
         if (item && item.length) {
           item.forEach((element) => {

@@ -1449,7 +1449,7 @@ export default {
       try {
         vm.isDeleting = true;
         const resp = await vm.$http.post(
-          `/forms/measurement-toggle/delete/${vm.formId}/${vm.curSection.id}`,
+          `/forms/measurement-section/delete/${vm.formId}/${vm.curSection.id}`,
           {
             fieldIds: vm.curSectionFields.map((el) => el.id),
           }
@@ -1494,7 +1494,7 @@ export default {
       );
       try {
         const resp = await vm.$http.put(
-          `/forms/measurement-toggle/${vm.formId}/${vm.sectionId}`
+          `/forms/measurement-section/${vm.formId}/${vm.sectionId}`
         );
         vm.handleUpdateSection(resp.data);
       } catch (error) {
