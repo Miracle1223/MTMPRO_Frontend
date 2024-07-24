@@ -47,6 +47,11 @@
             v-html="item.notes"
             class="explainer notes custom-scroll pa-0"
             style="max-height: 38px; overflow: hidden; background: transparent"
+            :style="
+              $vuetify.breakpoint.smAndUp
+                ? 'max-width: 300px'
+                : 'max-width: 240px'
+            "
           ></v-card-text>
           <v-menu
             max-width="380px"
