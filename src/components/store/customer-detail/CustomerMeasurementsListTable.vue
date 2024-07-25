@@ -439,6 +439,7 @@ export default {
           }
         );
 
+        const { forms, customerMeasurementSections } = respMeasureSection.data;
         const mastermeasurement = resp.data;
         if (item && item.length) {
           item.forEach((element) => {
@@ -466,6 +467,17 @@ export default {
                 }
                 return ele;
               });
+            element["sections"] = [];
+            element["formObj"] = forms.find(
+              (form) =>
+                form.garmentType.id === element.garmentType.id &&
+                form.manufacturer.id === element.manufacturer.id
+            );
+            element["measurementSection"] = customerMeasurementSections.find(
+              (mSection) =>
+                mSection.parentGarmentType.id === element.garmentType.id &&
+                mSection.manufacturer.id === element.manufacturer.id
+            );
           });
           const bRet = await vm.createMMFields(item);
           if (bRet) {
