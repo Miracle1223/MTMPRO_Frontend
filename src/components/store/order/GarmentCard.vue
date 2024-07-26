@@ -927,8 +927,8 @@
                             class="flex-wra mt-1 mb-n1"
                             v-if="item.id < 0"
                           >
-                            <v-card-text class="caption pa-0">
-                              {{ item.name }}</v-card-text
+                            <v-card-subtitle class="caps px-0 pt-3 pb-1">
+                              {{ item.name }}</v-card-subtitle
                             >
                           </v-list-item>
                           <v-list-item
