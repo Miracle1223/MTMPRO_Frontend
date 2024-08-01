@@ -104,8 +104,10 @@
               <p
                 v-if="
                   isPOEnabled &&
-                  !submitOrderData.every((item) =>
-                    hasShippingInfo(item.manufacturer.id)
+                  !submitOrderData.every(
+                    (item) =>
+                      !item.hasCMTFabrics ||
+                      hasShippingInfo(item.manufacturer.id)
                   )
                 "
               >
@@ -510,6 +512,7 @@
                 <!-- Setting - Missing Manuf Shipping Info -->
                 <div
                   v-else-if="
+                    item.hasCMTFabrics &&
                     !hasShippingInfo(item.manufacturer.id) &&
                     isPOEnabled &&
                     (!isInStock(item) || !hasFabricInfo(item))
@@ -595,7 +598,8 @@
                     :disabled="
                       !companyMails ||
                       !availableManufMails.includes(item.manufacturer.name) ||
-                      !hasShippingInfo(item.manufacturer.id)
+                      (item.hasCMTFabrics &&
+                        !hasShippingInfo(item.manufacturer.id))
                     "
                   ></v-simple-checkbox>
                 </div>
@@ -1536,7 +1540,7 @@ export default {
       return total;
     },
     getPOEnabled(item) {
-      if (!this.hasShippingInfo(item.manufacturer.id)) {
+      if (item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)) {
         return false;
       }
 
@@ -1547,7 +1551,7 @@ export default {
       if (
         !this.companyMails ||
         !this.availableManufMails.includes(item.manufacturer.name) ||
-        !this.hasShippingInfo(item.manufacturer.id) ||
+        (item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)) ||
         !this.storeReplyEmail ||
         !this.hasFabricInfo(item)
       ) {
@@ -1663,7 +1667,10 @@ export default {
     },
     missingShippingInformationManufs() {
       const v = this.submitOrderData
-        .filter((item) => !this.hasShippingInfo(item.manufacturer.id))
+        .filter(
+          (item) =>
+            item.hasCMTFabrics && !this.hasShippingInfo(item.manufacturer.id)
+        )
         .map(
           (item) => item.manufacturer.showDisplayName || item.manufacturer.name
         );
@@ -1731,8 +1738,9 @@ export default {
       }
       if (
         this.isPOEnabled &&
-        !this.submitOrderData.every((item) =>
-          this.hasShippingInfo(item.manufacturer.id)
+        !this.submitOrderData.every(
+          (item) =>
+            !item.hasCMTFabrics || this.hasShippingInfo(item.manufacturer.id)
         )
       ) {
         return true;
@@ -1760,8 +1768,9 @@ export default {
       }
       if (
         this.isPOEnabled &&
-        !this.submitOrderData.every((item) =>
-          this.hasShippingInfo(item.manufacturer.id)
+        !this.submitOrderData.every(
+          (item) =>
+            !item.hasCMTFabrics || this.hasShippingInfo(item.manufacturer.id)
         )
       ) {
         return true;
