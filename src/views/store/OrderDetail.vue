@@ -2212,6 +2212,7 @@ export default {
           }
           obj["id"] = el.id;
           obj["garmentNumber"] = el.garmentNumber;
+          obj["hasCMTFabrics"] = el.hasCMTFabrics;
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_source_id"] = el.fabric_source_id;
           obj["fabric_number"] = el.fabric_number;
