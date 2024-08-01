@@ -3527,6 +3527,10 @@ export default {
                 vm.manuId
               );
             }, 0);
+          } else {
+            setTimeout(() => {
+              vm.$refs.addMeasurementsModal.checkMeasurementSections();
+            }, 0);
           }
         }
         if (
@@ -3639,6 +3643,10 @@ export default {
           if (!bLinked) {
             setTimeout(() => {
               vm.$refs.addMeasurementsModal.open(true, vm.manuId);
+            }, 0);
+          } else {
+            setTimeout(() => {
+              vm.$refs.addMeasurementsModal.checkMeasurementSections();
             }, 0);
           }
         }
