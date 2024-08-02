@@ -6,6 +6,7 @@ module.exports = {
     manifestOptions: {
       background_color: "#ffffff",
     },
+    appleMobileWebAppCapable: "Yes",
     // workboxOptions: {
     //   skipWaiting: true
     // }
