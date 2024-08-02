@@ -118,6 +118,7 @@ export default {
         .catch((error) => {
           this.isLoading = false;
           alert("Maybe the browser didn't support or there is some errors.");
+          console.error("media", error);
         });
     },
     stopCameraStream() {
@@ -272,6 +273,7 @@ export default {
             color: "error",
           };
           this.$root.openSnackbar(obj);
+          console.error("media", error);
         });
     },
 
@@ -295,6 +297,7 @@ export default {
             color: "error",
           };
           this.$root.openSnackbar(obj);
+          console.error("media", error);
         });
     },
 
