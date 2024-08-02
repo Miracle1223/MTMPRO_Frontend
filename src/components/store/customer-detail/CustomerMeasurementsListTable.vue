@@ -436,6 +436,7 @@ export default {
           `/customers/measurement-section/${vm.ongoingCustomer.id}`,
           {
             formIds,
+            activeProfileIds: customerProfileIds,
           }
         );
 
@@ -479,7 +480,7 @@ export default {
                 mSection.manufacturer.id === element.manufacturer.id
             );
           });
-          const bRet = await vm.createMMFields(item);
+          const bRet = await vm.createMMFields(item, customerProfileIds);
           if (bRet) {
             vm.openEMModal(item, emFor, bLinked);
             return;
@@ -538,6 +539,10 @@ export default {
           }
           if (!bLinked) {
             vm.$refs.addMeasurementsModal.open(true, manuIds[0]);
+          } else {
+            setTimeout(() => {
+              vm.$refs.addMeasurementsModal.checkMeasurementSections();
+            }, 0);
           }
         }
       } catch (error) {
@@ -553,7 +558,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async createMMFields(items) {
+    async createMMFields(items, customerProfileIds) {
       const vm = this;
       try {
         const param = {
@@ -575,6 +580,9 @@ export default {
                 ? field.parentGarmentType.id
                 : null,
               fieldId: field.id,
+              customerProfileId: customerProfileIds.length
+                ? customerProfileIds[0]
+                : null,
               value: "",
             });
           });

@@ -1771,6 +1771,10 @@ export default {
             await vm.fetchMeasurementTemplatesByManuIds(manuIds);
             if (!bLinked) {
               vm.$refs.addMeasurementsModal.open(true, manuIds);
+            } else {
+              setTimeout(() => {
+                vm.$refs.addMeasurementsModal.checkMeasurementSections();
+              }, 0);
             }
           }
         }

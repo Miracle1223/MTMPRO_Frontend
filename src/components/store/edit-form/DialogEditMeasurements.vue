@@ -1646,6 +1646,17 @@ export default {
               });
             }
             const nonTopFields = data.form.filter((el) => !el.isTopField);
+            let sectionFields = [];
+            if (
+              data.sections &&
+              data.sections.length &&
+              typeof data.activeSectionId === "number"
+            ) {
+              sectionFields = data.form.filter(
+                (el) => el.sectionId === data.activeSectionId
+              );
+            }
+            const mainFields = nonTopFields.filter((el) => !el.sectionId);
             if (vm.isDisplayPostureField) {
               if (topFields.length) {
                 if (measurementData[i].manufacturer) {
@@ -1658,9 +1669,9 @@ export default {
                   topFieldsPart,
                 });
               }
-              data.form = [...nonTopFields];
+              data.form = [...sectionFields, ...mainFields];
             } else {
-              data.form = [...nonTopFields];
+              data.form = [...sectionFields, ...mainFields];
             }
           }
 
@@ -3118,13 +3129,24 @@ export default {
             sectionId: section.id,
           }
         );
-        cf.measurementSection = resp.data;
-        cf.activeSectionId = section.id;
-        const obj = {
-          message: "Section is switched",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        const curCf = vm.garment.find(
+          (el) =>
+            el.garmentType &&
+            el.manufacturer &&
+            el.garmentType.id === cf.garmentType.id &&
+            el.manufacturer.id === cf.manufacturer.id
+        );
+        if (curCf) {
+          curCf.measurementSection = resp.data;
+          curCf.activeSectionId = section.id;
+          const obj = {
+            message: "Section is switched",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.refreshRequired = !vm.refreshRequired;
+          vm.$forceUpdate();
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
