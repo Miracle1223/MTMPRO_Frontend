@@ -176,6 +176,16 @@ export default {
       //   context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
       // }
     },
+    legacyGetUserMediaSupport() {
+      // Check for vendor-prefixed versions of getUserMedia
+      return (
+        navigator.mediaDevices.getUserMedia ||
+        navigator.webkitGetUserMedia ||
+        navigator.mozGetUserMedia ||
+        navigator.msGetUserMedia ||
+        navigator.oGetUserMedia
+      );
+    },
     setupMedia() {
       if (navigator.mediaDevices === undefined) {
         navigator.mediaDevices = {};
