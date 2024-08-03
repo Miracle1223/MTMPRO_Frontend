@@ -39,6 +39,18 @@ export const globalRoutes = [
     ]),
   },
   {
+    path: "/manufacturers/:id",
+    name: "manufacturer",
+    component: () => import("@/views/global/ManageManufacturer.vue"),
+    beforeEnter: multiguard([
+      authGuard,
+      globalAdminGuard,
+      resetStoreIdGuard,
+      resetPortalIdGuard,
+    ]),
+    alias: ["/manufacturers/:id/edit", "/manufacturers/:id/edit/field"],
+  },
+  {
     path: "/garment-types",
     name: "garment-types",
     component: () => import("@/views/global/ManageGarmentTypes.vue"),
