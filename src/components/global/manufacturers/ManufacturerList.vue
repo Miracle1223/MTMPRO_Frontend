@@ -114,7 +114,7 @@ export default {
       headers: [
         { text: "Name", value: "name" },
         { text: "Searchable", value: "isSearchable", align: "center" },
-        { text: "Manage Forms", value: "hasManagedForms", align: "center" },
+        { text: "Managed Forms", value: "hasManagedForms", align: "center" },
         { text: "Portal", value: "portalName", align: "center" },
         { text: "", value: "action", align: "right" },
       ],
