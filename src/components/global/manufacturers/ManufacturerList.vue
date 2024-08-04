@@ -54,6 +54,16 @@
           </v-icon>
         </template>
 
+        <template v-slot:[`item.hasManagedForms`]="{ item }">
+          <v-icon
+            class="pr-2"
+            size="20"
+            color="grey lighten-1"
+            v-if="item.hasManagedForms"
+            >mdi-check-circle
+          </v-icon>
+        </template>
+
         <template
           v-slot:[`item.action`]="{ item }"
           v-if="this.$auth.isGlobalAdmin"
@@ -68,7 +78,11 @@
           <v-icon size="20" v-else color="success" class="pr-2"
             >mdi-checkbox-blank-circle-outline
           </v-icon>
-          <v-btn @click="editManu(item)" small depressed>
+          <v-btn
+            @click="$router.push(`/manufacturers/${item.id}`)"
+            small
+            depressed
+          >
             <v-icon left> mdi-pencil </v-icon>
             Edit
           </v-btn>
@@ -100,6 +114,7 @@ export default {
       headers: [
         { text: "Name", value: "name" },
         { text: "Searchable", value: "isSearchable", align: "center" },
+        { text: "Managed Forms", value: "hasManagedForms", align: "center" },
         { text: "Portal", value: "portalName", align: "center" },
         { text: "", value: "action", align: "right" },
       ],

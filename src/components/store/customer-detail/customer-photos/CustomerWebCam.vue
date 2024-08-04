@@ -118,6 +118,7 @@ export default {
         .catch((error) => {
           this.isLoading = false;
           alert("Maybe the browser didn't support or there is some errors.");
+          console.error("media", error);
         });
     },
     stopCameraStream() {
@@ -175,6 +176,16 @@ export default {
       // } else {
       //   context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
       // }
+    },
+    legacyGetUserMediaSupport() {
+      // Check for vendor-prefixed versions of getUserMedia
+      return (
+        navigator.mediaDevices.getUserMedia ||
+        navigator.webkitGetUserMedia ||
+        navigator.mozGetUserMedia ||
+        navigator.msGetUserMedia ||
+        navigator.oGetUserMedia
+      );
     },
     setupMedia() {
       if (navigator.mediaDevices === undefined) {
@@ -262,6 +273,7 @@ export default {
             color: "error",
           };
           this.$root.openSnackbar(obj);
+          console.error("media", error);
         });
     },
 
@@ -285,6 +297,7 @@ export default {
             color: "error",
           };
           this.$root.openSnackbar(obj);
+          console.error("media", error);
         });
     },
 

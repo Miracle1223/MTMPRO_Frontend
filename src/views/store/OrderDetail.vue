@@ -725,7 +725,7 @@
                           x-small
                           label
                           ><span style="color: rgba(0, 0, 0, 0.5)"
-                            >CTRL + G</span
+                            >{{ isMac ? "⌘" : "CTRL" }} + G</span
                           ></v-chip
                         ></v-card-text
                       >
@@ -2212,6 +2212,7 @@ export default {
           }
           obj["id"] = el.id;
           obj["garmentNumber"] = el.garmentNumber;
+          obj["hasCMTFabrics"] = el.hasCMTFabrics;
           obj["fabric_source"] = el.fabric_source;
           obj["fabric_source_id"] = el.fabric_source_id;
           obj["fabric_number"] = el.fabric_number;

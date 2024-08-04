@@ -374,7 +374,11 @@
               </v-card>
             </v-col>
 
-            <v-col cols="12" class="col-md-8 pl-10">
+            <v-col
+              cols="12"
+              class="col-md-8"
+              :class="$vuetify.breakpoint.smAndUp ? 'pl-10' : ''"
+            >
               <v-tabs
                 ref="tabs"
                 v-model="tab"

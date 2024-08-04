@@ -1,5 +1,5 @@
 <template>
-  <div id="app" class="web-camera-container mb-3">
+  <div class="web-camera-container mb-3">
     <div
       v-if="isCameraOpen && isLoading"
       class="camera-loading d-flex align-center"
@@ -131,6 +131,7 @@ export default {
         .catch((error) => {
           this.isLoading = false;
           alert("Maybe the browser didn't support or there is some errors.");
+          console.error("media", error);
         });
     },
     stopCameraStream() {
@@ -189,6 +190,16 @@ export default {
       // } else {
       //   context.drawImage(this.$refs.camera, 0, 0, 450, 337.5);
       // }
+    },
+    legacyGetUserMediaSupport() {
+      // Check for vendor-prefixed versions of getUserMedia
+      return (
+        navigator.mediaDevices.getUserMedia ||
+        navigator.webkitGetUserMedia ||
+        navigator.mozGetUserMedia ||
+        navigator.msGetUserMedia ||
+        navigator.oGetUserMedia
+      );
     },
     setupMedia() {
       if (navigator.mediaDevices === undefined) {
@@ -276,6 +287,7 @@ export default {
             color: "error",
           };
           this.$root.openSnackbar(obj);
+          console.error("media", error);
         });
     },
 
@@ -294,6 +306,7 @@ export default {
         .getUserMedia(constraints)
         .then((stream) => this.loadSrcStream(stream))
         .catch((error) => {
+          console.error("media", error);
           const obj = {
             message: "error",
             color: "error",
