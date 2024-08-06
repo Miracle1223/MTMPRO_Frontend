@@ -595,6 +595,10 @@ export default {
       type: String,
       default: "",
     },
+    garmentTypeId: {
+      type: Number,
+      default: 0,
+    },
     whFields: {
       type: Array,
       default: () => [],
@@ -635,6 +639,14 @@ export default {
       type: Array,
       default: () => [],
     },
+    customerMeasurementSections: {
+      type: Array,
+      default: () => [],
+    },
+    forms: {
+      type: Array,
+      default: () => [],
+    },
   },
   // components: {
   // 	EditPopupReviewLock,
@@ -650,9 +662,52 @@ export default {
         return true;
       } else return false;
     },
+    activeSectionId() {
+      if (this.garment.garmentStatus === "locked") {
+        const measurementSection = this.customerMeasurementSections.find(
+          (el) => el.gId === this.garmentTypeId
+        );
+        if (measurementSection) {
+          return measurementSection.sId;
+        }
+        return null;
+      }
+      const measurementSection = this.customerMeasurementSections.find(
+        (el) => el.parentGarmentType.name === this.garmentType
+      );
+      if (measurementSection) {
+        return measurementSection.sectionId;
+      }
+
+      const form = this.forms.find(
+        (el) =>
+          el.parentGarmentType && el.parentGarmentType.name === this.garmentType
+      );
+
+      if (!form || !form.toggleSection) {
+        return null;
+      }
+
+      let sections = [];
+
+      try {
+        sections = JSON.parse(form.toggleSection);
+      } catch (error) {
+        console.error("getMeasurementSections =>", form.toggleSection);
+      }
+      const activeSection = sections.find((el) => el.selected);
+      if (activeSection) {
+        return activeSection.id;
+      }
+      return null;
+    },
     columns() {
       let columns = [];
       this.childField.forEach((field) => {
+        // in case of locked garment
+        if (field.field) {
+          field.sectionId = field.field.sectionId;
+        }
         let selectedArray = [];
         if (
           field.selectedItem &&
@@ -738,6 +793,14 @@ export default {
       });
       const topFields = this.childField.filter((field) => field.isTopField);
       const nonTopFields = this.childField.filter((field) => !field.isTopField);
+      const mainFields = nonTopFields.filter((el) => !el.sectionId);
+      let sectionFields = [];
+      if (this.activeSectionId !== null) {
+        sectionFields = nonTopFields.filter(
+          (el) => el.sectionId === this.activeSectionId
+        );
+      }
+
       if (topFields.length === 1) {
         topFields[0].topIndex = "one";
       } else {
@@ -754,9 +817,9 @@ export default {
       }
       let childFields = [];
       if (this.isDisplayPostureField) {
-        childFields = [...topFields, ...nonTopFields];
+        childFields = [...topFields, ...sectionFields, ...mainFields];
       } else {
-        childFields = [...nonTopFields];
+        childFields = [...sectionFields, ...mainFields];
       }
       if (this.isLogicField) {
         let fields = [...childFields];

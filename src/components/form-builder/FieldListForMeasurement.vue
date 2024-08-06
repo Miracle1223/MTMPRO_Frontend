@@ -1237,6 +1237,7 @@ export default {
           }
         }
       }
+      this.fields.unshift(field);
       this.$emit("updateSortOrder", field);
       this.addFieldAfter = null;
     },

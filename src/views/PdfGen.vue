@@ -2219,6 +2219,8 @@ export default {
       fabricSources: [],
       customerProfiles: [],
       defaultProfileFields: [],
+      forms: [],
+      customerMeasurementSections: [],
     };
   },
   created() {
@@ -2762,6 +2764,10 @@ export default {
           });
         }
         UMT.forEach((el) => {
+          // in case of locked garment
+          if (el.field) {
+            el.sectionId = el.field.sectionId;
+          }
           if (
             el.inputType === "MULTI_SELECT" &&
             el.value &&
@@ -2880,6 +2886,10 @@ export default {
             el.inputType !== "IMAGE"
         );
         UMT.forEach((el) => {
+          // in case of locked garment
+          if (el.field) {
+            el.sectionId = el.field.sectionId;
+          }
           if (
             el.inputType === "MULTI_SELECT" &&
             el.value &&
@@ -3062,7 +3072,7 @@ export default {
         });
         garmentType.forEach((el) => {
           let columns = [];
-          el.childField = this.checkTopFields(el.childField);
+          el.childField = this.checkTopFields(el.childField, true, el.id);
           let mid = Math.ceil(el.childField.length / this.cols);
           for (let col = 0; col < this.cols; col++) {
             columns.push(el.childField.slice(col * mid, col * mid + mid));
@@ -3296,6 +3306,18 @@ export default {
     showHeightWeightField() {
       return this.showHeight || this.showWeight;
     },
+    // active section id for single garments
+    activeSectionId() {
+      if (
+        !this.garment ||
+        !this.garment.form ||
+        !this.garment.form.garmentType
+      ) {
+        return null;
+      }
+
+      return this.getActiveSectionId(this.garment.form.garmentType.id);
+    },
   },
   methods: {
     getNumericConv,
@@ -3439,6 +3461,8 @@ export default {
         vm.lockedFields = resp.data.lastLockedData;
         vm.tryonSizeFields = resp.data.tryonSizeFields;
         vm.isPOEnabled = vm.store.isPOEnabled;
+        vm.forms = resp.data.forms;
+        vm.customerMeasurementSections = resp.data.customerMeasurementSections;
 
         vm.secondFabricObj.form[0].value = vm.garment.fabric_source2;
         vm.secondFabricObj.form[1].value = vm.garment.fabric_collection2;
@@ -3860,7 +3884,7 @@ export default {
       }
       return curLockedField.value;
     },
-    checkTopFields(fields) {
+    checkTopFields(fields, isComposite = false, garmentTypeId) {
       const nonTopFields = fields.filter((field) => !field.isTopField);
       const topFields = fields.filter((field) => field.isTopField);
       if (this.isDisplayPostureField) {
@@ -3889,11 +3913,27 @@ export default {
         });
       }
 
+      const mainFields = nonTopFields.filter((el) => !el.sectionId);
+      let sectionFields = [];
+      if (!isComposite && this.activeSectionId !== null) {
+        sectionFields = nonTopFields.filter(
+          (el) => el.sectionId === this.activeSectionId
+        );
+      } else if (isComposite) {
+        const activeSectionId = this.getActiveSectionId(garmentTypeId);
+
+        if (activeSectionId !== null) {
+          sectionFields = nonTopFields.filter(
+            (el) => el.sectionId === activeSectionId
+          );
+        }
+      }
+
       let childFields = [];
       if (this.isDisplayPostureField) {
-        childFields = [...topFields, ...nonTopFields];
+        childFields = [...topFields, ...sectionFields, ...mainFields];
       } else {
-        childFields = [...nonTopFields];
+        childFields = [...sectionFields, ...mainFields];
       }
       if (this.store.isLogicField) {
         let fields = [...childFields];
@@ -3920,6 +3960,45 @@ export default {
       // return [...topFields, ...nonTopFields].filter((field, index, _self) =>
       //   isVisibleField(this.store.isLogicField, field, _self)
       // );
+    },
+    // active section id for composite garments
+    getActiveSectionId(garmentTypeId) {
+      if (this.garment.garmentStatus === "locked") {
+        const measurementSection = this.customerMeasurementSections.find(
+          (el) => el.gId === garmentTypeId
+        );
+        if (measurementSection) {
+          return measurementSection.sId;
+        }
+        return null;
+      }
+      const measurementSection = this.customerMeasurementSections.find(
+        (el) => el.parentGarmentType.id === garmentTypeId
+      );
+      if (measurementSection) {
+        return measurementSection.sectionId;
+      }
+
+      const form = this.forms.find(
+        (el) =>
+          el.parentGarmentType && el.parentGarmentType.id === garmentTypeId
+      );
+      if (!form || !form.toggleSection) {
+        return null;
+      }
+
+      let sections = [];
+
+      try {
+        sections = JSON.parse(form.toggleSection);
+      } catch (error) {
+        console.error("getActiveSectionId =>", form.toggleSection);
+      }
+      const activeSection = sections.find((el) => el.selected);
+      if (activeSection) {
+        return activeSection.id;
+      }
+      return null;
     },
   },
 };

@@ -1652,7 +1652,7 @@ export default {
               data.sections.length &&
               typeof data.activeSectionId === "number"
             ) {
-              sectionFields = data.form.filter(
+              sectionFields = nonTopFields.filter(
                 (el) => el.sectionId === data.activeSectionId
               );
             }

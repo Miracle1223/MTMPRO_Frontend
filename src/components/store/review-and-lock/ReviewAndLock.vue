@@ -426,6 +426,7 @@
                   :garment="garment"
                   :childField="userGeneratedFormFieldsMeasurement"
                   :garmentType="garment.form.garmentType.name"
+                  :garmentTypeId="garment.form.garmentType.id"
                   :status="garment.garmentStatus"
                   :section="section.measurements"
                   :whFields="measurementsBookendBasicInfo"
@@ -435,6 +436,8 @@
                   :isShowConversions="isShowConversions"
                   :customerProfiles="customerProfiles"
                   :defaultProfileFields="defaultProfileFields"
+                  :customerMeasurementSections="customerMeasurementSections"
+                  :forms="forms"
                 />
               </v-col>
             </v-row>
@@ -469,6 +472,7 @@
                     :key="'b' + i"
                     :childField="n.form"
                     :garmentType="n.gType"
+                    :garmentTypeId="n.gTypeId"
                     :status="garment.garmentStatus"
                     :section="section.measurements"
                     :whFields="indx === 0 ? measurementsBookendBasicInfo : []"
@@ -478,6 +482,8 @@
                     :isShowConversions="isShowConversions"
                     :customerProfiles="customerProfiles"
                     :defaultProfileFields="defaultProfileFields"
+                    :customerMeasurementSections="customerMeasurementSections"
+                    :forms="forms"
                   />
                 </template>
               </v-col>
@@ -654,6 +660,8 @@ export default {
       isMultiStoreEnabledForPortal: false,
       customerProfiles: [],
       defaultProfileFields: [],
+      forms: [],
+      customerMeasurementSections: [],
     };
   },
   mounted() {
@@ -910,6 +918,7 @@ export default {
         await this.getManufacturerData(this.garment.form.manufacturer.id);
       }
       await this.fetchTryonFields();
+      await this.getMeasurementSectionsData();
       if (this.garment.garmentStatus === "locked") {
         this.edit = false;
         this.showReport();
@@ -2208,6 +2217,27 @@ export default {
           garmentTypeIds,
         });
         vm.tryonSizeFields = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getMeasurementSectionsData() {
+      const vm = this;
+      try {
+        const respMeasureSection = await vm.$http.post(
+          `/customers/measurement-section/${vm.ongoingCustomer.id}`,
+          {
+            garmentId: vm.garment.id,
+          }
+        );
+
+        const { forms, customerMeasurementSections } = respMeasureSection.data;
+        vm.forms = forms;
+        vm.customerMeasurementSections = customerMeasurementSections;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
