@@ -657,6 +657,26 @@
                         :activeProfileIds="activeProfileIds"
                       />
                     </div>
+                    <!-- Measurement Section -->
+                    <div v-if="hasMeasurementSections(cf)" class="mt-3">
+                      <v-chip
+                        v-for="section in cf.sections"
+                        @click="handleClickMeasurementSection(cf, section)"
+                        class="ml-0 mr-2"
+                        color="#4295E7"
+                        :disabled="switchingSection"
+                        :style="
+                          section.id === cf.activeSectionId
+                            ? { color: '#ffffff' }
+                            : {}
+                        "
+                        :key="section.id"
+                        :flat="section.id === cf.activeSectionId"
+                        :outlined="section.id !== cf.activeSectionId"
+                      >
+                        {{ section.name }}
+                      </v-chip>
+                    </div>
                   </div>
 
                   <!-- LIST ITEM -->
@@ -1416,6 +1436,7 @@ export default {
       customerProfiles: [],
       defaultProfileFields: [],
       profileChanged: false,
+      switchingSection: false,
     };
   },
   watch: {
@@ -1662,6 +1683,17 @@ export default {
               });
             }
             const nonTopFields = data.form.filter((el) => !el.isTopField);
+            let sectionFields = [];
+            if (
+              data.sections &&
+              data.sections.length &&
+              typeof data.activeSectionId === "number"
+            ) {
+              sectionFields = nonTopFields.filter(
+                (el) => el.sectionId === data.activeSectionId
+              );
+            }
+            const mainFields = nonTopFields.filter((el) => !el.sectionId);
             if (vm.isDisplayPostureField) {
               if (topFields.length) {
                 if (measurementData[i].manufacturer) {
@@ -1674,9 +1706,9 @@ export default {
                   topFieldsPart,
                 });
               }
-              data.form = [...nonTopFields];
+              data.form = [...sectionFields, ...mainFields];
             } else {
-              data.form = [...nonTopFields];
+              data.form = [...sectionFields, ...mainFields];
             }
           }
 
@@ -2144,6 +2176,8 @@ export default {
       this.isCompleting = false;
       this.timer = 0;
       this.setIsApplying(false);
+      this.switchingSection = false;
+      this.checkMeasurementSections();
       if (isMasterMeasurementForm) {
         this.isMasterMeasurementForm = true;
       } else {
@@ -3107,15 +3141,81 @@ export default {
           el.parentGarmentType.id === garmentType.id
       );
     },
-    hasCustomProfile(garmentTypeId) {
-      return this.activeProfileIds.some((profileId) => {
-        return this.customerProfiles.some((profile) => {
-          return (
-            profile.id === profileId &&
-            profile.parentGarmentType.id === garmentTypeId
-          );
-        });
-      });
+    checkMeasurementSections() {
+      for (const item of this.garment) {
+        const form = item.formObj;
+
+        if (!form || !form.toggleSection) {
+          continue;
+        }
+
+        let sections = [];
+
+        try {
+          sections = JSON.parse(form.toggleSection);
+        } catch (error) {
+          console.error("getMeasurementSections =>", form.toggleSection);
+        }
+        item.sections = sections;
+        if (item.measurementSection) {
+          item.activeSectionId = item.measurementSection.sectionId;
+        } else if (item.sections.length) {
+          const activeSection = item.sections.find((el) => el.selected);
+          if (activeSection) {
+            item.activeSectionId = activeSection.id;
+          }
+        }
+      }
+    },
+    hasMeasurementSections(item) {
+      return item.sections && item.sections.length;
+    },
+    handleClickMeasurementSection(cf, section) {
+      if (section.id === cf.activeSectionId) {
+        return;
+      }
+      this.handleUpdateSelectedMeasurementSection(cf, section);
+    },
+    async handleUpdateSelectedMeasurementSection(cf, section) {
+      const vm = this;
+      if (vm.switchingSection) {
+        return false;
+      }
+      vm.switchingSection = true;
+      try {
+        const measurementSectionId = cf.measurementSection.id;
+        const resp = await vm.$http.put(
+          `/customers/measurement-section/${vm.ongoingCustomer.id}/update/${measurementSectionId}`,
+          {
+            sectionId: section.id,
+          }
+        );
+        const curCf = vm.garment.find(
+          (el) =>
+            el.garmentType &&
+            el.manufacturer &&
+            el.garmentType.id === cf.garmentType.id &&
+            el.manufacturer.id === cf.manufacturer.id
+        );
+        if (curCf) {
+          curCf.measurementSection = resp.data;
+          curCf.activeSectionId = section.id;
+          const obj = {
+            message: "Section is switched",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.refreshRequired = !vm.refreshRequired;
+          vm.$forceUpdate();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.switchingSection = false;
     },
   },
   filters,

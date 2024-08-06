@@ -1678,6 +1678,16 @@ export default {
               }
             }
           });
+
+          const respMeasureSection = await vm.$http.post(
+            `/customers/measurement-section/${vm.ongoingCustomer.id}`,
+            {
+              formIds,
+            }
+          );
+
+          const { forms, customerMeasurementSections } =
+            respMeasureSection.data;
           const mastermeasurement = resp.data;
           if (item && item.length) {
             item.forEach((element) => {
@@ -1705,6 +1715,18 @@ export default {
                   }
                   return ele;
                 });
+
+              element["sections"] = [];
+              element["formObj"] = forms.find(
+                (form) =>
+                  form.garmentType.id === element.garmentType.id &&
+                  form.manufacturer.id === element.manufacturer.id
+              );
+              element["measurementSection"] = customerMeasurementSections.find(
+                (mSection) =>
+                  mSection.parentGarmentType.id === element.garmentType.id &&
+                  mSection.manufacturer.id === element.manufacturer.id
+              );
             });
             vm.childFields = item.filter((el) => el); // removes any empty value
             vm.mBookendTop.forEach((el) => {
@@ -1755,6 +1777,10 @@ export default {
             await vm.fetchMeasurementTemplatesByManuIds(manuIds);
             if (!bLinked) {
               vm.$refs.addMeasurementsModal.open(true, manuIds);
+            } else {
+              setTimeout(() => {
+                vm.$refs.addMeasurementsModal.checkMeasurementSections();
+              }, 0);
             }
           }
         }

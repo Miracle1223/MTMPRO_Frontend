@@ -3462,6 +3462,14 @@ export default {
         const resp = await vm.$http.get(
           `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
         );
+        const respMeasureSection = await vm.$http.post(
+          `/customers/measurement-section/${vm.ongoingCustomer.id}`,
+          {
+            garmentId: item.id,
+          }
+        );
+
+        const { forms, customerMeasurementSections } = respMeasureSection.data;
         const mastermeasurement = resp.data;
         if (item && Object.keys(item).length && data && data.garmentType) {
           const { manufacturer } = item.form;
@@ -3498,6 +3506,13 @@ export default {
           obj["garmentId"] = item.id;
           obj["emFor"] = emFor;
           obj["garmentType"] = data.garmentType;
+          obj["sections"] = [];
+          obj["formObj"] = forms.find((form) => form.id === item.form.id);
+          obj["measurementSection"] = customerMeasurementSections.find(
+            (mSection) =>
+              mSection.parentGarmentType.id === data.garmentType.id &&
+              mSection.manufacturer.id === item.form.manufacturer.id
+          );
           cfArray.push(obj);
           vm.childFields = cfArray;
           if (emFor === "master-set") {
@@ -3549,6 +3564,10 @@ export default {
                 vm.garment.showManuCode,
                 vm.manuId
               );
+            }, 0);
+          } else {
+            setTimeout(() => {
+              vm.$refs.addMeasurementsModal.checkMeasurementSections();
             }, 0);
           }
         }
@@ -3602,6 +3621,17 @@ export default {
             obj["garmentId"] = item.id;
             obj["emFor"] = emFor;
             obj["garmentType"] = element;
+            obj["sections"] = [];
+            obj["formObj"] = forms.find(
+              (form) =>
+                form.garmentType.id === element.id &&
+                form.manufacturer.id === item.form.manufacturer.id
+            );
+            obj["measurementSection"] = customerMeasurementSections.find(
+              (mSection) =>
+                mSection.parentGarmentType.id === element.id &&
+                mSection.manufacturer.id === item.form.manufacturer.id
+            );
             cfArray.push(obj);
           });
           vm.childFields = cfArray;
@@ -3651,6 +3681,10 @@ export default {
           if (!bLinked) {
             setTimeout(() => {
               vm.$refs.addMeasurementsModal.open(true, vm.manuId);
+            }, 0);
+          } else {
+            setTimeout(() => {
+              vm.$refs.addMeasurementsModal.checkMeasurementSections();
             }, 0);
           }
         }
