@@ -299,6 +299,15 @@ export default {
       } catch (error) {
         console.error("sections =>", this.curFormObj.toggleSection);
       }
+
+      sections.sort((a, b) => {
+        if (a.name > b.name) {
+          return 1;
+        } else if (a.name < b.name) {
+          return -1;
+        }
+        return 0;
+      });
       return sections;
     },
   },
@@ -397,6 +406,14 @@ export default {
       try {
         const resp = await vm.$http.get("/stores");
         vm.stores = resp.data;
+        vm.stores.sort((a, b) => {
+          if (a.name > b.name) {
+            return 1;
+          } else if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -424,6 +441,15 @@ export default {
           const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
           vm.manufacturers = resp.data;
         }
+
+        vm.manufacturers.sort((a, b) => {
+          if (a.name > b.name) {
+            return 1;
+          } else if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -448,6 +474,15 @@ export default {
             (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
           );
         }
+
+        vm.forms.sort((a, b) => {
+          if (a.garmentType.name > b.garmentType.name) {
+            return 1;
+          } else if (a.garmentType.name < b.garmentType.name) {
+            return -1;
+          }
+          return 0;
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
