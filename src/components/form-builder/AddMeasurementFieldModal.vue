@@ -78,6 +78,26 @@
               </v-list-item>
             </template>
           </v-autocomplete>
+          <!-- Sections -->
+          <v-autocomplete
+            v-if="sections.length > 0"
+            label="Section"
+            :items="sections"
+            item-text="name"
+            item-value="id"
+            v-model="curSection"
+            hide-details
+            clearable
+            tabindex="3"
+            class="mb-6"
+            outlined
+          >
+            <template v-slot:no-data>
+              <v-list-item>
+                <v-list-item-title>No Sections</v-list-item-title>
+              </v-list-item>
+            </template>
+          </v-autocomplete>
           <!-- Field -->
           <v-card
             outlined
@@ -242,10 +262,11 @@ export default {
       curManufacturer: null,
       forms: [],
       curForm: null,
-      fields: [
-        // { id: 1, name: "dafsf" },
-        // { id: 2, name: "4444" },
-      ],
+      curSection: null,
+      fields: [],
+      sectionFields: [],
+      allFields: [],
+      mainFields: [],
       curFields: [],
       curFieldIndices: [],
       isFirstOpen: true,
@@ -262,6 +283,23 @@ export default {
           item.name.toLowerCase().includes(search) &&
           item.isTopField == this.isTopField
       );
+    },
+    curFormObj() {
+      return this.forms.find((form) => form.id === this.curForm);
+    },
+    sections() {
+      if (!this.curFormObj || !this.curFormObj.toggleSection) {
+        return [];
+      }
+
+      let sections = [];
+
+      try {
+        sections = JSON.parse(this.curFormObj.toggleSection);
+      } catch (error) {
+        console.error("sections =>", this.curFormObj.toggleSection);
+      }
+      return sections;
     },
   },
   watch: {
@@ -294,6 +332,13 @@ export default {
         this.fields = [];
         this.curFields = [];
         this.curFieldIndices = [];
+      }
+    },
+    curSection(v) {
+      if (v) {
+        this.fields = this.sectionFields.filter((el) => el.sectionId === v);
+      } else {
+        this.fields = this.mainFields;
       }
     },
     search() {
@@ -415,7 +460,7 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get(`/forms/style-fields/${vm.curForm}`);
-        vm.fields = resp.data.garmentType.childFields
+        vm.allFields = resp.data.garmentType.childFields
           .filter((field) => field.type == "MEASUREMENT")
           .map((field) => ({
             id: field.id,
@@ -423,7 +468,11 @@ export default {
             selected: false,
             inputType: field.inputType,
             isTopField: field.isTopField,
+            sectionId: field.sectionId,
           }));
+        vm.mainFields = vm.allFields.filter((el) => !el.sectionId);
+        vm.sectionFields = vm.allFields.filter((el) => el.sectionId);
+        vm.fields = vm.mainFields;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

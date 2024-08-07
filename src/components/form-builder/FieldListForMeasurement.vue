@@ -440,6 +440,7 @@
           Add Section
         </v-btn>
         <v-select
+          v-if="sections.length"
           v-model="sectionId"
           :items="sections"
           @change="handleChangeSection"
@@ -1338,6 +1339,7 @@ export default {
         const payload = {
           ids,
           formId,
+          curFormId: vm.formId,
           storeId: vm.storeId,
           manufacturerId: vm.parentGarInfo.manufacturer.id,
           garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
