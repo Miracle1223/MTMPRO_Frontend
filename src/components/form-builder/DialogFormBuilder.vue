@@ -553,11 +553,17 @@ export default {
       vm.fields = {};
       vm.garment = [];
       if (vm.tab === "measurements") {
-        this.garment = bookendMeasurement;
-        if (this.garment[1].emFor === "master-set") {
-          this.garment[1].form = [...this.topFields, ...this.mainFields];
-          this.garment[1].name = vm.garmentType;
+        vm.garment = bookendMeasurement;
+        if (vm.garment[1].emFor === "master-set") {
+          vm.garment[1].form = [...vm.topFields, ...vm.mainFields];
+          vm.garment[1].name = vm.garmentType;
+          vm.garment[1].sections = [];
+          vm.garment[1].formObj = vm.prevItem;
+          vm.garment[1].measurementSection = null;
+          vm.garment[1].garmentType = vm.prevItem.garmentType;
+          vm.garment[1].manufacturer = vm.prevItem.manufacturer;
         }
+        this.checkMeasurementSections();
         setTimeout(() => {
           vm.$refs.editMeasurements.open(
             false,
@@ -583,6 +589,32 @@ export default {
         setTimeout(() => {
           vm.$refs.editDesign.open(vm.manufacturer ? vm.manufacturer.id : null);
         }, 0);
+      }
+    },
+    checkMeasurementSections() {
+      for (const item of this.garment) {
+        const form = item.formObj;
+
+        if (!form || !form.toggleSection) {
+          continue;
+        }
+
+        let sections = [];
+
+        try {
+          sections = JSON.parse(form.toggleSection);
+        } catch (error) {
+          console.error("checkMeasurementSections =>", form.toggleSection);
+        }
+        item.sections = sections;
+        if (item.measurementSection) {
+          item.activeSectionId = item.measurementSection.sectionId;
+        } else if (item.sections.length) {
+          const activeSection = item.sections.find((el) => el.selected);
+          if (activeSection) {
+            item.activeSectionId = activeSection.id;
+          }
+        }
       }
     },
     closePreviewMode() {

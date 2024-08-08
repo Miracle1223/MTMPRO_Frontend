@@ -409,7 +409,7 @@
                                   template, index1
                                 ) in getMeasurementTemplateForManu(cf, index)"
                                 :key="'template' + index1"
-                                @click="selectedTemplate(template, index)"
+                                @click="selectedTemplate(template, index, cf)"
                               >
                                 <v-list-item-title>{{
                                   template.name
@@ -620,6 +620,7 @@
                     <!-- Fit Profile -->
                     <div
                       v-if="
+                        !templateMode &&
                         cf.manufacturer &&
                         cf.garmentType &&
                         isUseFitProfiles(cf.manufacturer)
@@ -1437,6 +1438,8 @@ export default {
       defaultProfileFields: [],
       profileChanged: false,
       switchingSection: false,
+      curTemplate: null,
+      curSelectedGarmentGroup: null,
     };
   },
   watch: {
@@ -1726,6 +1729,24 @@ export default {
           if (!data.form.length) {
             measurementData = measurementData.slice(1);
           }
+        } else if (vm.templateMode) {
+          for (let i = 0; i < measurementData.length; i++) {
+            const data = measurementData[i];
+
+            const nonTopFields = data.form.filter((el) => !el.isTopField);
+            let sectionFields = [];
+            if (
+              data.sections &&
+              data.sections.length &&
+              typeof data.activeSectionId === "number"
+            ) {
+              sectionFields = nonTopFields.filter(
+                (el) => el.sectionId === data.activeSectionId
+              );
+            }
+            const mainFields = nonTopFields.filter((el) => !el.sectionId);
+            data.form = [...sectionFields, ...mainFields];
+          }
         }
 
         if (!vm.templateMode && !vm.previewMode) {
@@ -1755,7 +1776,15 @@ export default {
           : null;
         let tcounter = 0;
 
-        if (this.useTemplate) {
+        if (vm.useTemplate) {
+          if (vm.curTemplate && vm.curTemplate.activeSectionId) {
+            vm.handleUpdateSelectedMeasurementSection(
+              vm.curSelectedGarmentGroup,
+              {
+                id: vm.curTemplate.activeSectionId,
+              }
+            );
+          }
           measurementData.forEach((el) => {
             if (el.name != this.templateGarmentName) {
               return;
@@ -2027,7 +2056,9 @@ export default {
       }
       // }
     },
-    selectedTemplate(param, index) {
+    selectedTemplate(param, index, cf) {
+      this.curTemplate = param;
+      this.curSelectedGarmentGroup = cf;
       setTimeout(() => {
         this.$refs.dialogapplytemplate.open(param);
       }, 0);
@@ -2177,7 +2208,9 @@ export default {
       this.timer = 0;
       this.setIsApplying(false);
       this.switchingSection = false;
-      this.checkMeasurementSections();
+      if (!this.templateMode) {
+        this.checkMeasurementSections();
+      }
       if (isMasterMeasurementForm) {
         this.isMasterMeasurementForm = true;
       } else {
@@ -3174,6 +3207,24 @@ export default {
       if (section.id === cf.activeSectionId) {
         return;
       }
+      if (this.previewMode) {
+        const curCf = this.garment.find(
+          (el) =>
+            el.garmentType &&
+            el.manufacturer &&
+            el.garmentType.id === cf.garmentType.id &&
+            el.manufacturer.id === cf.manufacturer.id
+        );
+        if (curCf) {
+          curCf.activeSectionId = section.id;
+        }
+        this.refreshRequired = !this.refreshRequired;
+        this.$forceUpdate();
+        return;
+      } else if (this.templateMode) {
+        this.handleUpdateSelectedMeasurementForTemplate(cf, section);
+        return;
+      }
       this.handleUpdateSelectedMeasurementSection(cf, section);
     },
     async handleUpdateSelectedMeasurementSection(cf, section) {
@@ -3208,6 +3259,36 @@ export default {
           vm.refreshRequired = !vm.refreshRequired;
           vm.$forceUpdate();
         }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.switchingSection = false;
+    },
+    async handleUpdateSelectedMeasurementForTemplate(cf, section) {
+      const vm = this;
+      if (vm.switchingSection) {
+        return false;
+      }
+      vm.switchingSection = true;
+      try {
+        const templateId = vm.templateDetail.id;
+        await vm.$http.put(`/measurement-template/section/${templateId}`, {
+          activeSectionId: section.id,
+        });
+
+        vm.garment[0].activeSectionId = section.id;
+        vm.templateDetail.activeSectionId = section.id;
+        const obj = {
+          message: "Section is switched",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.refreshRequired = !vm.refreshRequired;
+        vm.$forceUpdate();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
