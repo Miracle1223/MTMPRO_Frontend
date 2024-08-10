@@ -94,7 +94,7 @@
         <!-- Autosave Icon -->
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">
-            <v-fade-transition>
+            <v-fade-transition mode="out-in">
               <v-icon
                 v-if="
                   !templateMode && !previewMode && $vuetify.breakpoint.smAndUp
@@ -664,7 +664,7 @@
                         v-for="section in cf.sections"
                         @click="handleClickMeasurementSection(cf, section)"
                         class="ml-0 mr-2"
-                        color="#4295E7"
+                        color="#517898"
                         :disabled="switchingSection"
                         :style="
                           section.id === cf.activeSectionId
@@ -3252,7 +3252,7 @@ export default {
           curCf.measurementSection = resp.data;
           curCf.activeSectionId = section.id;
           const obj = {
-            message: "Section is switched",
+            message: `${cf.manufacturer.showName} ${cf.garmentType.name} updated to '${section.name}'`,
             color: "success",
           };
           vm.$root.openSnackbar(obj);
