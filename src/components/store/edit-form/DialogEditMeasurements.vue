@@ -557,7 +557,7 @@
                                       class="pl-4 pr-10"
                                       v-for="obj in filteredLengths"
                                       :key="'length' + obj.text"
-                                      @click="selectLength(obj.text, index)"
+                                      @click="selectLength(obj.text, index, cf)"
                                       active-class="selected"
                                       :disabled="obj.disabled"
                                     >
@@ -1749,6 +1749,58 @@ export default {
           }
         }
 
+        measurementData.forEach((el) => {
+          if (
+            !this.previewMode &&
+            !this.templateMode &&
+            this.ongoingCustomer &&
+            el.manufacturer &&
+            el.garmentType &&
+            el.garmentType.id &&
+            el.manufacturer.id
+          ) {
+            const tryonSizeField = this.tryonSizeFields.find((field) => {
+              return (
+                field.customerId == this.ongoingCustomer.id &&
+                field.garmentTypeId == el.garmentType.id &&
+                field.manufacturerId == el.manufacturer.id
+              );
+            });
+            if (tryonSizeField) {
+              el.form.unshift({
+                adminSnapshot: true,
+                createdBy: "managedForm",
+                extra: "list,md,none,none",
+                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                globalField: null,
+                globalStatus: true,
+                header: "Custom form",
+                hint: "",
+                id: 0,
+                inputType: "TRY_ON_SIZE",
+                tryonSizeField: true,
+                isGlobal: true,
+                isTopField: false,
+                isVisible: true,
+                logic: "",
+                mfCode: null,
+                name: "Try-on Size",
+                options: [],
+                parentGarmentType: {},
+                parentManufacturer: {},
+                required: false,
+                selectStatus: true,
+                selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                sortOrder: 0,
+                store: null,
+                tid: -1,
+                toShow: true,
+                type: "MEASUREMENT",
+              });
+            }
+          }
+        });
+
         if (!vm.templateMode && !vm.previewMode) {
           // check try-on size field is existing
           measurementData.forEach((el) => {
@@ -2232,7 +2284,10 @@ export default {
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
       if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
-        if (manuId && manuId.length) {
+        if (
+          (manuId && manuId.length) ||
+          (typeof manuId === "number" && +manuId)
+        ) {
           this.fetchTryonFields();
         }
         await this.getDefaultProfileNamesByFilter();
@@ -2864,13 +2919,15 @@ export default {
         );
       });
       this.showTryonSize[index] = false;
+      this.curTemplate = template;
+      this.curSelectedGarmentGroup = cf;
       this.$refs.dialogapplytemplate.open(tryonTemplate, true);
     },
     selectSize(template, curGarmentTypeId) {
       this.curTryonSize = template;
       this.curGarmentTypeId = curGarmentTypeId;
     },
-    selectLength(length, index) {
+    selectLength(length, index, cf) {
       const tryonTemplate = this.tryonSizeTemplates.find((el) => {
         return (
           el.size == this.curTryonSize &&
@@ -2879,6 +2936,8 @@ export default {
         );
       });
       this.showTryonSize[index] = false;
+      this.curTemplate = tryonTemplate;
+      this.curSelectedGarmentGroup = cf;
       this.$refs.dialogapplytemplate.open(tryonTemplate, true);
     },
     async removeTryonSize(cf, index) {
@@ -3221,6 +3280,9 @@ export default {
         this.refreshRequired = !this.refreshRequired;
         this.$forceUpdate();
         return;
+      } else if (this.tryonTemplate) {
+        this.handleUpdateSelectedMeasurementForTryonSize(cf, section);
+        return;
       } else if (this.templateMode) {
         this.handleUpdateSelectedMeasurementForTemplate(cf, section);
         return;
@@ -3259,6 +3321,36 @@ export default {
           vm.refreshRequired = !vm.refreshRequired;
           vm.$forceUpdate();
         }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.switchingSection = false;
+    },
+    async handleUpdateSelectedMeasurementForTryonSize(cf, section) {
+      const vm = this;
+      if (vm.switchingSection) {
+        return false;
+      }
+      vm.switchingSection = true;
+      try {
+        const templateId = vm.templateDetail.id;
+        await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
+          activeSectionId: section.id,
+        });
+
+        vm.garment[0].activeSectionId = section.id;
+        vm.templateDetail.activeSectionId = section.id;
+        const obj = {
+          message: "Section is switched",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.refreshRequired = !vm.refreshRequired;
+        vm.$forceUpdate();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

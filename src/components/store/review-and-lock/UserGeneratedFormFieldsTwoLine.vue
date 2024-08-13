@@ -793,7 +793,12 @@ export default {
       });
       const topFields = this.childField.filter((field) => field.isTopField);
       const nonTopFields = this.childField.filter((field) => !field.isTopField);
-      const mainFields = nonTopFields.filter((el) => !el.sectionId);
+      const tryOnSizeFields = this.childField.filter(
+        (field) => field.inputType === "TRY_ON_SIZE"
+      );
+      const mainFields = nonTopFields.filter(
+        (el) => !el.sectionId && el.inputType !== "TRY_ON_SIZE"
+      );
       let sectionFields = [];
       if (this.activeSectionId !== null) {
         sectionFields = nonTopFields.filter(
@@ -817,9 +822,14 @@ export default {
       }
       let childFields = [];
       if (this.isDisplayPostureField) {
-        childFields = [...topFields, ...sectionFields, ...mainFields];
+        childFields = [
+          ...tryOnSizeFields,
+          ...topFields,
+          ...sectionFields,
+          ...mainFields,
+        ];
       } else {
-        childFields = [...sectionFields, ...mainFields];
+        childFields = [...tryOnSizeFields, ...sectionFields, ...mainFields];
       }
       if (this.isLogicField) {
         let fields = [...childFields];

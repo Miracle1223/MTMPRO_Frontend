@@ -261,10 +261,24 @@ export default {
       const vm = this;
       vm.btnloader = val.id;
       vm.templateMode = true;
+
+      const formObj = vm.forms.find(
+        (el) =>
+          el.garmentType &&
+          el.manufacturer &&
+          el.garmentType.id === val.garmentType.id &&
+          el.manufacturer.id === val.manufacturer.id
+      );
       const obj = {
         emFor: "master-set",
         name: val.garmentName,
         form: [],
+        sections: [],
+        measurementSection: null,
+        formObj,
+        garmentType: formObj.garmentType,
+        manufacturer: formObj.manufacturer,
+        activeSectionId: val.activeSectionId,
       };
       vm.templateDetail = val;
       try {
@@ -315,6 +329,7 @@ export default {
         }
         obj.form = childFields;
         vm.garment = [obj];
+        vm.checkMeasurementSections();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -329,6 +344,29 @@ export default {
           val.manufacturer && val.manufacturer.id
         );
       }, 0);
+    },
+    checkMeasurementSections() {
+      for (const item of this.garment) {
+        const form = item.formObj;
+
+        if (!form || !form.toggleSection) {
+          continue;
+        }
+
+        let sections = [];
+        try {
+          sections = JSON.parse(form.toggleSection);
+        } catch (error) {
+          console.error("checkMeasurementSections =>", form.toggleSection);
+        }
+        item.sections = sections;
+        if (!item.activeSectionId && item.sections.length) {
+          const activeSection = item.sections.find((el) => el.selected);
+          if (activeSection) {
+            item.activeSectionId = activeSection.id;
+          }
+        }
+      }
     },
     updateData() {
       this.items = [];
