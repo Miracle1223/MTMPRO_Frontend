@@ -3995,7 +3995,12 @@ export default {
         });
       }
 
-      const mainFields = nonTopFields.filter((el) => !el.sectionId);
+      const tryOnSizeFields = nonTopFields.filter(
+        (field) => field.inputType === "TRY_ON_SIZE"
+      );
+      const mainFields = nonTopFields.filter(
+        (el) => !el.sectionId && el.inputType !== "TRY_ON_SIZE"
+      );
       let sectionFields = [];
       if (!isComposite && this.activeSectionId !== null) {
         sectionFields = nonTopFields.filter(
@@ -4013,9 +4018,14 @@ export default {
 
       let childFields = [];
       if (this.isDisplayPostureField) {
-        childFields = [...topFields, ...sectionFields, ...mainFields];
+        childFields = [
+          ...tryOnSizeFields,
+          ...topFields,
+          ...sectionFields,
+          ...mainFields,
+        ];
       } else {
-        childFields = [...sectionFields, ...mainFields];
+        childFields = [...tryOnSizeFields, ...sectionFields, ...mainFields];
       }
       if (this.store.isLogicField) {
         let fields = [...childFields];
