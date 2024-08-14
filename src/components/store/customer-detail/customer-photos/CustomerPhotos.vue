@@ -137,7 +137,7 @@ export default {
       ],
       image: "",
       option: null,
-      count: 6,
+      count: 8,
       showError: false,
       selectedIndex: -1,
       measurementImages: [],
@@ -337,14 +337,14 @@ export default {
       try {
         const resp = await vm.$http.get(`/customers/images/${vm.id}`);
 
-        const arr = new Array(6).fill("");
-        const ids = new Array(6).fill(0);
+        const arr = new Array(8).fill("");
+        const ids = new Array(8).fill(0);
         for (const obj of resp.data) {
           if (!obj.gtfs || !obj.field) {
             return;
           }
           const index = obj.field.name.replace(/\D/g, "");
-          if (index <= 6) {
+          if (index <= 8) {
             arr[index - 1] = obj.gtfs.value;
             ids[index - 1] = obj.gtfs.id;
           }
