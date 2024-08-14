@@ -536,6 +536,17 @@
 
       <!-- MAIN CONTENT -->
       <v-main class="white mb-5">
+        <!-- Notification banner -->
+        <div class="notification-banner">
+          <v-card elevation="4">
+            <v-card-text class="d-flex align-center px-4 py-3"
+              ><img src="notification.png" class="mr-3" height="24" />You have
+              new notifications<v-btn icon small class="ml-1">
+                <v-icon size="18">mdi-close</v-icon>
+              </v-btn></v-card-text
+            >
+          </v-card>
+        </div>
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <!-- Reload Notification -->
         <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
@@ -1486,5 +1497,11 @@ export default Vue.extend({
   .theme--dark.v-list-item {
     padding: 0 16px 0 12px !important;
   }
+}
+.notification-banner {
+  position: absolute;
+  right: 67px;
+  top: 4px;
+  z-index: 1;
 }
 </style>
