@@ -551,7 +551,9 @@
         </v-slide-y-reverse-transition>
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <!-- Reload Notification -->
-        <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
+        <v-expand-transition>
+          <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
+        </v-expand-transition>
         <!-- Main Route -->
         <router-view
           v-show="!$store.getters.isLoading"
