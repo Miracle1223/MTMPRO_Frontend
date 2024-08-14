@@ -537,16 +537,18 @@
       <!-- MAIN CONTENT -->
       <v-main class="white mb-5">
         <!-- Notification banner -->
-        <div class="notification-banner">
-          <v-card elevation="4">
-            <v-card-text class="d-flex align-center px-4 py-3"
-              ><img src="notification.png" class="mr-3" height="24" />You have
-              new notifications<v-btn icon small class="ml-1">
-                <v-icon size="18">mdi-close</v-icon>
-              </v-btn></v-card-text
-            >
-          </v-card>
-        </div>
+        <v-slide-y-reverse-transition>
+          <div class="notification-banner">
+            <v-card elevation="4">
+              <v-card-text class="d-flex align-center px-4 py-3"
+                ><img src="notification.png" class="mr-3" height="24" />You have
+                new notifications<v-btn icon small class="ml-1">
+                  <v-icon size="18">mdi-close</v-icon>
+                </v-btn></v-card-text
+              >
+            </v-card>
+          </div>
+        </v-slide-y-reverse-transition>
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <!-- Reload Notification -->
         <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
