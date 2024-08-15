@@ -216,15 +216,15 @@ export default {
           this.cameras.sort((a, b) => {
             const aStatus =
               a.label.search(/back/i) >= 0
-                ? 1
-                : a.label.search(/front/i) >= 0
                 ? -1
+                : a.label.search(/front/i) >= 0
+                ? 1
                 : 0;
             const bStatus =
               b.label.search(/back/i) >= 0
-                ? 1
-                : b.label.search(/front/i) >= 0
                 ? -1
+                : b.label.search(/front/i) >= 0
+                ? 1
                 : 0;
             return aStatus - bStatus;
           });
