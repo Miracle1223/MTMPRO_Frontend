@@ -537,12 +537,17 @@
       <!-- MAIN CONTENT -->
       <v-main class="white mb-5">
         <!-- Notification banner -->
-        <v-slide-y-reverse-transition>
+        <v-slide-y-reverse-transition v-if="showNewNotificationAlert">
           <div class="notification-banner">
             <v-card elevation="4">
               <v-card-text class="d-flex align-center px-4 py-3"
-                ><img src="notification.png" class="mr-3" height="24" />You have
-                new notifications<v-btn icon small class="ml-1">
+                ><img src="/notification.png" class="mr-3" height="24" />You
+                have new notifications<v-btn
+                  icon
+                  small
+                  class="ml-1"
+                  @click="showNewNotificationAlert = false"
+                >
                   <v-icon size="18">mdi-close</v-icon>
                 </v-btn></v-card-text
               >
@@ -753,6 +758,7 @@ export default Vue.extend({
     promptTitle: null,
     snackbarCloseButton: false,
     hasManuPortal: false,
+    showNewNotificationAlert: false,
     globalLinks: [
       // {
       //   title: "Dashboard",
@@ -1005,6 +1011,7 @@ export default Vue.extend({
         // })
         privateChannel.bind("review_requested", (data) => {
           this.addNotification(data);
+          this.showNewNotificationAlert = true;
         });
         privateChannel.bind("read_updated", (data) => {
           this.setNotificationRead(data);
@@ -1386,6 +1393,11 @@ export default Vue.extend({
         this.setPortal(null);
       } else {
         this.setPortal(await this.fetchPortal());
+      }
+    },
+    async notificationMenu(v) {
+      if (v) {
+        this.showNewNotificationAlert = false;
       }
     },
   },
