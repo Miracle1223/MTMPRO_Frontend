@@ -2,11 +2,12 @@
   <div>
     <v-container>
       <v-card flat class="mt-4 mx-6" color="#fbf8e9">
-        <v-card-text class="notice-text d-flex flex-row align-center"
-          >MTMPRO has recently been updated. Please update the application and
-          ensure proper functionality. The page will refresh when updating.
+        <v-card-text
+          class="notice-text d-flex flex-row align-center py-5 warning--text text--darken-1"
+          >MTMPRO has pending updates. Please update the application to avoid
+          any errors. The page will refresh when updating.
           <v-spacer></v-spacer>
-          <v-btn elevation="3" dark color="warning" @click="reload()"
+          <v-btn dark color="warning" @click="reload()" class="reload-btn"
             ><v-icon color="white" left>mdi-refresh</v-icon>Update</v-btn
           >
         </v-card-text>
@@ -26,4 +27,10 @@ export default {
   },
 };
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.reload-btn {
+  box-shadow:
+    rgba(50, 50, 93, 0.16) 0px 2px 5px -1px,
+    rgba(0, 0, 0, 0.5) 0px 1px 3px -2px !important;
+}
+</style>
