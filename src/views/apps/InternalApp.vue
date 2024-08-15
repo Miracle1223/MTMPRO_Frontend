@@ -537,12 +537,16 @@
       <!-- MAIN CONTENT -->
       <v-main class="white mb-5">
         <!-- Notification banner -->
-        <v-slide-y-reverse-transition v-if="showNewNotificationAlert">
-          <div class="notification-banner">
+        <v-slide-y-reverse-transition>
+          <div class="notification-banner" v-if="showNewNotificationAlert">
             <v-card elevation="4">
               <v-card-text class="d-flex align-center px-4 py-3"
-                ><img src="/notification.png" class="mr-3" height="24" />You
-                have new notifications<v-btn
+                ><img
+                  src="/notification.png"
+                  class="mr-3"
+                  height="22"
+                  style="transform: rotate(-22deg)"
+                />You have new notifications<v-btn
                   icon
                   small
                   class="ml-1"
