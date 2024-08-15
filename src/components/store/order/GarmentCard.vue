@@ -782,7 +782,6 @@
                       ></v-text-field>
                     </template>
                     <v-date-picker
-                      :min="new Date().toISOString().slice(0, 10)"
                       v-model="defaultFormatDate2"
                       ref="picker2"
                       color="accent"
