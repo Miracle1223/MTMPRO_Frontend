@@ -693,11 +693,8 @@
                             cfsubitem.inputType !== 'FIXED_VALUE'
                               ? 'active-form-item'
                               : '',
-                            (!cfsubitem.selected ||
-                              (Array.isArray(cfsubitem.selected) &&
-                                !cfsubitem.selected.length)) &&
+                            !isValidField(cfsubitem) &&
                             cfsubitem.required &&
-                            cfsubitem.selected !== 0 &&
                             checkForm === true
                               ? 'missing-field-background'
                               : '',
@@ -739,11 +736,8 @@
                             <v-slide-x-transition>
                               <div
                                 v-if="
-                                  (!cfsubitem.selected ||
-                                    (Array.isArray(cfsubitem.selected) &&
-                                      !cfsubitem.selected.length)) &&
+                                  !isValidField(cfsubitem) &&
                                   cfsubitem.required &&
-                                  cfsubitem.selected !== 0 &&
                                   checkForm === true
                                 "
                                 class="check-error-block"
@@ -773,11 +767,8 @@
                                       cfsubitem.inputType === 'FIXED_VALUE' ||
                                       cfsubitem.isReadonlyField
                                     ? 'grey--text'
-                                    : (!cfsubitem.selected ||
-                                        (Array.isArray(cfsubitem.selected) &&
-                                          !cfsubitem.selected.length)) &&
+                                    : !isValidField(cfsubitem) &&
                                       cfsubitem.required &&
-                                      cfsubitem.selected !== 0 &&
                                       checkForm === true
                                     ? 'error--text'
                                     : ''
@@ -1554,20 +1545,7 @@ export default {
           if (!field.required) {
             return false;
           }
-          if (
-            (field.selected === "#" &&
-              (field.inputType === "NUMERIC_ALLOWANCE" ||
-                field.inputType === "TRY_ON_ADJUSTMENT" ||
-                field.inputType === "ALTERATION_TYPE")) ||
-            (!field.selected && field.selected !== 0) ||
-            (field.selected && field.selected.length === 0)
-          ) {
-            return true;
-          }
-          if (
-            field.inputType === "NUMERIC_ALLOWANCE" &&
-            field.selected?.split("#")?.some((num) => !num.length)
-          ) {
+          if (!this.isValidField(field)) {
             return true;
           }
           return false;
@@ -1903,14 +1881,7 @@ export default {
           if (vm.searchFields) {
             el.form.forEach((field) => {
               field.toShow = field.name.toLowerCase().includes(lowerSearch);
-              if (
-                vm.checkForm &&
-                (field.selected || field.selected === 0) &&
-                ((field.inputType !== "NUMERIC_ALLOWANCE" &&
-                  field.inputType !== "TRY_ON_ADJUSTMENT" &&
-                  field.inputType !== "ALTERATION_TYPE") ||
-                  field.selected !== "#")
-              ) {
+              if (vm.checkForm && this.isValidField(field)) {
                 field.toShow = false;
               }
               // if (field.toShow) {
@@ -1943,14 +1914,7 @@ export default {
                     field.toShow = false;
                   }
                 }
-              } else if (
-                vm.checkForm &&
-                (field.selected || field.selected === 0) &&
-                ((field.inputType !== "NUMERIC_ALLOWANCE" &&
-                  field.inputType !== "TRY_ON_ADJUSTMENT" &&
-                  field.inputType !== "ALTERATION_TYPE") ||
-                  field.selected !== "#")
-              ) {
+              } else if (vm.checkForm && this.isValidField(field)) {
                 if (vm.checkFormChanged) {
                   field.toShow = false;
                 }
@@ -2065,6 +2029,29 @@ export default {
   },
   methods: {
     ...mapActions(["setIsApplying"]),
+    isValidField(field) {
+      if (
+        (!field.selected && field.selected !== 0) ||
+        (field.selected && field.selected.length === 0)
+      ) {
+        return false;
+      }
+      if (
+        (field.inputType === "NUMERIC_ALLOWANCE" ||
+          field.inputType === "TRY_ON_ADJUSTMENT" ||
+          field.inputType === "ALTERATION_TYPE") &&
+        field.selected === "#"
+      ) {
+        return false;
+      }
+      if (
+        field.inputType === "NUMERIC_ALLOWANCE" &&
+        field.selected.split("#").some((num) => !num.length)
+      ) {
+        return false;
+      }
+      return true;
+    },
     openGallery() {
       this.$refs.dialoggallery.open(this.selectedChildElement);
     },
@@ -3216,14 +3203,7 @@ export default {
         if (!field.required) {
           return false;
         }
-        return (
-          (field.selected === "#" &&
-            (field.inputType === "NUMERIC_ALLOWANCE" ||
-              field.inputType === "TRY_ON_ADJUSTMENT" ||
-              field.inputType === "ALTERATION_TYPE")) ||
-          (!field.selected && field.selected !== 0) ||
-          (field.selected && field.selected.length === 0)
-        );
+        return !this.isValidField(field);
       });
     },
     getFilteredCustomerProfiles(manufacturer, garmentType) {

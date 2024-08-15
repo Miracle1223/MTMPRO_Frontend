@@ -459,11 +459,8 @@
                       class="d-block"
                       :class="[
                         cfsubitem.tid === item ? 'active-form-item' : '',
-                        (!cfsubitem.selected ||
-                          (Array.isArray(cfsubitem.selected) &&
-                            !cfsubitem.selected.length)) &&
+                        !isValidField(cfsubitem) &&
                         cfsubitem.required &&
-                        cfsubitem.selected !== 0 &&
                         checkForm == true
                           ? 'missing-field-background'
                           : '',
@@ -504,11 +501,8 @@
                         <v-slide-x-transition>
                           <div
                             v-if="
-                              (!cfsubitem.selected ||
-                                (Array.isArray(cfsubitem.selected) &&
-                                  !cfsubitem.selected.length)) &&
+                              !isValidField(cfsubitem) &&
                               cfsubitem.required &&
-                              cfsubitem.selected !== 0 &&
                               checkForm == true
                             "
                             class="check-error-block"
@@ -523,9 +517,7 @@
                                 : cfsubitem.inputType == 'FIXED_VALUE' ||
                                   cfsubitem.isReadonlyField
                                 ? 'grey--text'
-                                : (!cfsubitem.selected ||
-                                    (Array.isArray(cfsubitem.selected) &&
-                                      !cfsubitem.selected.length)) &&
+                                : !isValidField(cfsubitem) &&
                                   cfsubitem.required &&
                                   cfsubitem.selected !== 0 &&
                                   checkForm == true
@@ -1136,18 +1128,7 @@ export default {
           if (!field.required) {
             return false;
           }
-          if (
-            (!field.selected &&
-              field.selected !== "0" &&
-              field.selected !== 0) ||
-            (field.selected && field.selected.length === 0)
-          ) {
-            return true;
-          }
-          if (
-            field.inputType === "NUMERIC_ALLOWANCE" &&
-            field.selected?.split("#")?.some((num) => !num.length)
-          ) {
+          if (!this.isValidField(field)) {
             return true;
           }
           return false;
@@ -1301,16 +1282,7 @@ export default {
             if (!field.toShow) {
               return;
             }
-            if (
-              (!field.selected &&
-                field.selected !== "0" &&
-                field.selected !== 0) ||
-              (field.selected && field.selected.length === 0) ||
-              ((field.inputType === "NUMERIC_ALLOWANCE" ||
-                field.inputType === "TRY_ON_ADJUSTMENT" ||
-                field.inputType === "ALTERATION_TYPE") &&
-                field.selected === "#")
-            ) {
+            if (!this.isValidField(field)) {
               field.toShow = true;
             } else {
               if (vm.checkFormChanged) {
@@ -1565,15 +1537,7 @@ export default {
             if (!field.toShow) {
               return;
             }
-            if (
-              (!field.selected &&
-                field.selected !== "0" &&
-                field.selected !== 0) ||
-              ((field.inputType === "NUMERIC_ALLOWANCE" ||
-                field.inputType === "TRY_ON_ADJUSTMENT" ||
-                field.inputType === "ALTERATION_TYPE") &&
-                field.selected === "#")
-            ) {
+            if (!this.isValidField(field)) {
               field.toShow = true;
             } else {
               if (vm.checkFormChanged) {
@@ -1626,16 +1590,7 @@ export default {
               if (!field.toShow) {
                 return;
               }
-              if (
-                (!field.selected &&
-                  field.selected !== "0" &&
-                  field.selected !== 0) ||
-                (field.selected && field.selected.length === 0) ||
-                ((field.inputType === "NUMERIC_ALLOWANCE" ||
-                  field.inputType === "TRY_ON_ADJUSTMENT" ||
-                  field.inputType === "ALTERATION_TYPE") &&
-                  field.selected === "#")
-              ) {
+              if (!this.isValidField(field)) {
                 field.toShow = true;
               } else {
                 if (vm.checkFormChanged) {
@@ -1729,15 +1684,7 @@ export default {
             if (!field.toShow) {
               return false;
             }
-            if (
-              (!field.selected &&
-                field.selected !== "0" &&
-                field.selected !== 0) ||
-              ((field.inputType === "NUMERIC_ALLOWANCE" ||
-                field.inputType === "TRY_ON_ADJUSTMENT" ||
-                field.inputType === "ALTERATION_TYPE") &&
-                field.selected === "#")
-            ) {
+            if (!this.isValidField(field)) {
               field.toShow = true;
             } else {
               if (vm.checkFormChanged) {
@@ -1934,6 +1881,29 @@ export default {
   },
 
   methods: {
+    isValidField(field) {
+      if (
+        (!field.selected && field.selected !== 0) ||
+        (field.selected && field.selected.length === 0)
+      ) {
+        return false;
+      }
+      if (
+        (field.inputType === "NUMERIC_ALLOWANCE" ||
+          field.inputType === "TRY_ON_ADJUSTMENT" ||
+          field.inputType === "ALTERATION_TYPE") &&
+        field.selected === "#"
+      ) {
+        return false;
+      }
+      if (
+        field.inputType === "NUMERIC_ALLOWANCE" &&
+        field.selected.split("#").some((num) => !num.length)
+      ) {
+        return false;
+      }
+      return true;
+    },
     setCurrentComponent(index, fromReadonly = false) {
       if (fromReadonly) {
         if (this.item != index) {
@@ -2319,13 +2289,7 @@ export default {
           element.header !== "design photos"
         ) {
           if (
-            element.form.some(
-              (el) =>
-                el.required &&
-                (!el.selected ||
-                  (Array.isArray(el.selected) && !el.selected.length)) &&
-                el.selected !== 0
-            )
+            element.form.some((el) => el.required && !this.isValidField(el))
           ) {
             return true;
           }
