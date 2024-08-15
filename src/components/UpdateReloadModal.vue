@@ -1,11 +1,11 @@
 <template>
   <div>
     <v-container>
-      <v-card flat class="mt-4 mx-6" color="#fbf8e9">
+      <v-card flat class="mx-6 mt-2 mb-4" color="#fbf8e9">
         <v-card-text
           class="notice-text d-flex flex-row align-center py-5 warning--text text--darken-1"
-          >MTMPRO has pending updates. Please update the application to avoid
-          any errors. The page will refresh when updating.
+          >MTMPRO has pending updates. Please update the application to ensure
+          proper functionality. The page will refresh when updating.
           <v-spacer></v-spacer>
           <v-btn dark color="warning" @click="reload()" class="reload-btn"
             ><v-icon color="white" left>mdi-refresh</v-icon>Update</v-btn
