@@ -266,14 +266,14 @@
                         <div class="d-flex align-center">
                           <div class="pl-3">
                             <div>{{ manu.createdDate | filteredDate }}</div>
-                            <v-card-text class="pa-0"
-                              ><div class="div-overflow">
+                            <v-card-text class="pa-0">
+                              <div class="div-overflow">
                                 {{ manu.manufacturer }}
                               </div>
                               <div class="div-overflow">
                                 {{ manu.garmentNumber }}
-                              </div></v-card-text
-                            >
+                              </div>
+                            </v-card-text>
                           </div>
                         </div>
                         <div class="d-flex align-center ml-auto pr-6">
@@ -493,12 +493,7 @@ export default {
       // reset quantity
       if (this.items && this.items.length) {
         this.items.forEach((element) => {
-          // Ensure manufacturer is an array before calling forEach
-          if (Array.isArray(element.manufacturer)) {
-            element.manufacturer.forEach((el) => {
-              el.quantity = 0;
-            });
-          }
+          element.quantity = 0;
         });
       }
       this.selectedItems = 0;
@@ -827,32 +822,38 @@ export default {
 <style scoped lang="scss">
 .v-chip.v-size--x-small.keyboard-hint::v-deep {
   color: white;
+
   &.hint-light {
     color: inherit;
     background-color: #f0f0f0 !important;
   }
 }
+
 .spinner {
   -webkit-animation: spin 3s ease-out infinite;
   -moz-animation: spin 3s ease-out infinite;
   animation: spin 3s ease-out infinite;
 }
+
 @-moz-keyframes spin {
   100% {
     -moz-transform: rotate(360deg);
   }
 }
+
 @-webkit-keyframes spin {
   100% {
     -webkit-transform: rotate(360deg);
   }
 }
+
 @keyframes spin {
   100% {
     -webkit-transform: rotate(360deg);
     transform: rotate(360deg);
   }
 }
+
 .v-tabs::v-deep {
   .v-tab,
   .v-tabs-bar {
@@ -863,10 +864,12 @@ export default {
     margin-left: 0;
   }
 }
+
 .manf-panel::v-deep {
   > .v-expansion-panel-content__wrap {
     padding: 4px 0 !important;
   }
+
   .manf-row {
     &:hover {
       background: $hover-row-background-color;
@@ -877,22 +880,27 @@ export default {
     }
   }
 }
+
 .dup-panel::v-deep {
   .dup-row:not(:first-of-type) {
     border-top: 1px solid #eee;
   }
+
   .v-expansion-panel-content__wrap {
     padding: 0;
   }
 }
+
 nav::v-deep {
   .v-navigation-drawer__append {
     z-index: 1 !important;
   }
+
   .v-navigation-drawer__content {
     overflow-y: scroll;
   }
 }
+
 .v-expansion-panels:not(.v-expansion-panels--accordion):not(
     .v-expansion-panels--tile
   )
@@ -914,6 +922,7 @@ nav::v-deep {
   background: #d3d3d33d;
   border-radius: 3px;
   border: 1px solid rgba(0, 0, 0, 0.05);
+
   &:focus {
     outline: none;
   }
@@ -925,6 +934,7 @@ nav::v-deep {
   max-width: 134px;
   overflow-x: hidden;
 }
+
 @media only screen and (max-width: 600px) {
   .v-dialog__content::v-deep .v-dialog {
     min-height: 100vh !important;
