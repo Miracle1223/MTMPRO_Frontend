@@ -1,17 +1,13 @@
 <template>
   <v-btn
-    class="edit-btn"
+    :block="$vuetify.breakpoint.xs"
     :class="
-      $vuetify.breakpoint.xs
-        ? 'd-block mb-3 w-100'
-        : $vuetify.breakpoint.sm
-        ? 'mr-2'
-        : 'mr-3'
+      $vuetify.breakpoint.xs ? 'mb-3' : $vuetify.breakpoint.sm ? 'mr-2' : 'mr-3'
     "
     @click="$emit('open-mm-form')"
     :disabled="mmMeasureLoading"
   >
-    <div class="absolute">
+    <div class="d-flex align-center">
       <v-fade-transition leave-absolute>
         <v-scroll-y-reverse-transition mode="out-in">
           <!-- measurements empty -->
@@ -59,8 +55,9 @@
           </div>
         </v-scroll-y-reverse-transition>
       </v-fade-transition>
+
+      <span class="button-text">Master Measurements</span>
     </div>
-    <span class="button-text">Master Measurements</span>
   </v-btn>
 </template>
 <script>
@@ -89,18 +86,7 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-.edit-btn::v-deep {
-  //&:hover {
-  //&::before {
-  //opacity: 0.04 !important;
-  //}
-  // }
-  > .v-btn__content {
-    justify-content: flex-start;
-    align-content: center;
-  }
-}
 .button-text {
-  margin: 0 0 0 26px;
+  margin: 2px 0 0 6px;
 }
 </style>

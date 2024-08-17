@@ -2,12 +2,19 @@
   <div>
     <v-container>
       <v-card flat>
-        <div class="px-6 d-flex flex-row align-center pt-2">
+        <div
+          class="px-6 d-flex pt-2"
+          :class="
+            $vuetify.breakpoint.smAndDown
+              ? 'flex-column align-start'
+              : 'flex-row align-center'
+          "
+        >
           <v-card-title class="pa-0 headline">
             <span v-if="!hideDetails">Order</span
             ><span v-else>{{ customer | name }}</span>
           </v-card-title>
-          <div class="ml-auto">
+          <div :class="{ 'ml-auto': $vuetify.breakpoint.mdAndUp }">
             <v-btn text @click="hideDetails = !hideDetails" class="mr-1"
               ><v-icon left>{{
                 !hideDetails ? "mdi-chevron-up" : "mdi-chevron-down"
@@ -154,8 +161,10 @@
                   v-if="isMultiStoreEnabled && $vuetify.breakpoint.smAndDown"
                 >
                   <v-list-item-content>
-                    <v-list-item-title class="font-weight-bold">
-                      <div class="d-flex flex-row align-center">
+                    <v-list-item-title>
+                      <div
+                        class="d-flex flex-row align-center font-weight-bold"
+                      >
                         Origin Location<v-tooltip bottom max-width="200">
                           <template v-slot:activator="{ on, attrs }">
                             <v-icon
@@ -467,7 +476,11 @@
                     style="height: 100%"
                   >
                     <v-card-text
-                      style="max-height: 198px; overflow: auto"
+                      style="
+                        max-height: 198px;
+                        overflow: auto;
+                        min-height: 106px;
+                      "
                       class="custom-scroll pt-y"
                     >
                       <div v-if="notes" v-html="notes"></div>
@@ -553,7 +566,6 @@
               <v-btn
                 v-if="garForMeasurement.length"
                 @click="$refs.addOrderMeasurements.open()"
-                elevation="1"
                 :class="
                   $vuetify.breakpoint.xs
                     ? 'd-block mb-3 w-100'
@@ -578,7 +590,7 @@
               <!--Delete Button-->
               <v-btn
                 v-if="!garmentCards.length"
-                :small="$vuetify.breakpoint.xs"
+                :block="$vuetify.breakpoint.xs"
                 class="responsive-button error--text"
                 :class="$vuetify.breakpoint.smAndUp ? 'ml-0' : ''"
                 @click="removeItem()"
@@ -597,7 +609,20 @@
                   isReviewProcess && isUseReviewProcess && garmentCards.length
                 "
                 :loading="loadingReviewOrderModal"
-                class="mr-3"
+                :class="
+                  $vuetify.breakpoint.xs &&
+                  garmentCards.length &&
+                  ($auth.isGlobalAdmin ||
+                    $auth.isStoreOwner ||
+                    $auth.isStoreAdmin ||
+                    order.isOrderSubmission)
+                    ? 'd-block w-100 mb-3'
+                    : $vuetify.breakpoint.xs
+                    ? 'd-block w-100'
+                    : $vuetify.breakpoint.sm
+                    ? 'mr-2'
+                    : 'mr-3'
+                "
                 @click="showIncompleteModal(1)"
                 :block="$vuetify.breakpoint.xs"
                 elevation="1"

@@ -7,7 +7,7 @@
           >MTMPRO has pending updates. Please update the application to ensure
           proper functionality. The page will refresh when updating.
           <v-spacer></v-spacer>
-          <v-btn dark color="warning" @click="reload()" class="reload-btn"
+          <v-btn dark color="warning" @click="reload()" class="reload-btn ml-2"
             ><v-icon color="white" left>mdi-refresh</v-icon>Update</v-btn
           >
         </v-card-text>

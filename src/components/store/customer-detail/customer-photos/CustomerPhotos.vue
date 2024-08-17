@@ -4,24 +4,34 @@
     style="width: fit-content"
     :class="{ 'photos-wrapper': !isIos && !isMobile }"
   >
-    <div class="d-flex flex-row">
-      <div v-for="i in count" :key="i">
-        <v-card
-          height="80px"
-          width="50px"
-          :outlined="!measurementImages[i - 1]"
-          class="mr-3 img-card-empty d-flex align-center justify-center"
-          :class="
-            !measurementImages[i - 1] ? 'hover-card-outline' : 'image-displayed'
-          "
-          @click="handleClickUpload(i - 1)"
-          :img="measurementImages[i - 1]"
-          :disabled="shouldDisableCard(i - 1)"
-        >
-          <v-icon v-if="!measurementImages[i - 1]" size="17" class="plus-icon">
-            mdi-plus
-          </v-icon>
-        </v-card>
+    <div
+      :class="{ 'mobile-wrapper custom-scroll': $vuetify.breakpoint.smAndDown }"
+    >
+      <div class="d-flex flex-row">
+        <div v-for="i in count" :key="i">
+          <v-card
+            height="80px"
+            width="50px"
+            :outlined="!measurementImages[i - 1]"
+            class="mr-3 img-card-empty d-flex align-center justify-center"
+            :class="
+              !measurementImages[i - 1]
+                ? 'hover-card-outline'
+                : 'image-displayed'
+            "
+            @click="handleClickUpload(i - 1)"
+            :img="measurementImages[i - 1]"
+            :disabled="shouldDisableCard(i - 1)"
+          >
+            <v-icon
+              v-if="!measurementImages[i - 1]"
+              size="17"
+              class="plus-icon"
+            >
+              mdi-plus
+            </v-icon>
+          </v-card>
+        </div>
       </div>
     </div>
     <div class="mt-1">
@@ -504,5 +514,11 @@ export default {
 
 .selected {
   background: $highlight-background-color !important;
+}
+.mobile-wrapper {
+  max-width: calc(100vw - 48px);
+  overflow-x: scroll;
+  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
 }
 </style>
