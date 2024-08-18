@@ -434,6 +434,16 @@ export default {
             }
           });
         }
+
+        const respMeasureSection = await vm.$http.post(
+          `/customers/measurement-section/${vm.ongoingCustomer.id}`,
+          {
+            formIds,
+            activeProfileIds: customerProfileIds,
+          }
+        );
+
+        const { forms, customerMeasurementSections } = respMeasureSection.data;
         const mastermeasurement = resp.data;
         if (item && item.length) {
           item.forEach((element) => {
@@ -461,8 +471,19 @@ export default {
                 }
                 return ele;
               });
+            element["sections"] = [];
+            element["formObj"] = forms.find(
+              (form) =>
+                form.garmentType.id === element.garmentType.id &&
+                form.manufacturer.id === element.manufacturer.id
+            );
+            element["measurementSection"] = customerMeasurementSections.find(
+              (mSection) =>
+                mSection.parentGarmentType.id === element.garmentType.id &&
+                mSection.manufacturer.id === element.manufacturer.id
+            );
           });
-          const bRet = await vm.createMMFields(item);
+          const bRet = await vm.createMMFields(item, customerProfileIds);
           if (bRet) {
             vm.openEMModal(item, emFor, bLinked);
             return;
@@ -521,6 +542,10 @@ export default {
           }
           if (!bLinked) {
             vm.$refs.addMeasurementsModal.open(true, manuIds[0]);
+          } else {
+            setTimeout(() => {
+              vm.$refs.addMeasurementsModal.checkMeasurementSections();
+            }, 0);
           }
         }
       } catch (error) {
@@ -536,7 +561,7 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    async createMMFields(items) {
+    async createMMFields(items, customerProfileIds) {
       const vm = this;
       try {
         const param = {
@@ -558,6 +583,9 @@ export default {
                 ? field.parentGarmentType.id
                 : null,
               fieldId: field.id,
+              customerProfileId: customerProfileIds.length
+                ? customerProfileIds[0]
+                : null,
               value: "",
             });
           });
