@@ -103,5 +103,21 @@
         "sortOrder": 4,
         "header": "design photos",
         "type": "BOOKEND_DESIGN_BOTTOM"
+    },
+    {
+        "inputType": "IMAGE",
+        "name": "photo 5",
+        "options": [],
+        "sortOrder": 5,
+        "header": "design photos",
+        "type": "BOOKEND_DESIGN_BOTTOM"
+    },
+    {
+        "inputType": "IMAGE",
+        "name": "photo 6",
+        "options": [],
+        "sortOrder": 6,
+        "header": "design photos",
+        "type": "BOOKEND_DESIGN_BOTTOM"
     }
 ]

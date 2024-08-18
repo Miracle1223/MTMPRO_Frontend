@@ -30,7 +30,6 @@
           </v-text-field>
         </template>
         <v-date-picker
-          :min="new Date().toISOString().slice(0, 10)"
           v-model="defaultFormatDate"
           ref="picker1"
           color="accent"
@@ -39,6 +38,7 @@
           @input="$refs.updateDiv.focus()"
         >
         </v-date-picker>
+        <!-- :min="new Date().toISOString().slice(0, 10)" -->
       </v-menu>
     </div>
     <div

@@ -4,24 +4,34 @@
     style="width: fit-content"
     :class="{ 'photos-wrapper': !isIos && !isMobile }"
   >
-    <div class="d-flex flex-row">
-      <div v-for="i in count" :key="i">
-        <v-card
-          height="80px"
-          width="50px"
-          :outlined="!measurementImages[i - 1]"
-          class="mr-3 img-card-empty d-flex align-center justify-center"
-          :class="
-            !measurementImages[i - 1] ? 'hover-card-outline' : 'image-displayed'
-          "
-          @click="handleClickUpload(i - 1)"
-          :img="measurementImages[i - 1]"
-          :disabled="shouldDisableCard(i - 1)"
-        >
-          <v-icon v-if="!measurementImages[i - 1]" size="17" class="plus-icon">
-            mdi-plus
-          </v-icon>
-        </v-card>
+    <div
+      :class="{ 'mobile-wrapper custom-scroll': $vuetify.breakpoint.smAndDown }"
+    >
+      <div class="d-flex flex-row">
+        <div v-for="i in count" :key="i">
+          <v-card
+            height="80px"
+            width="50px"
+            :outlined="!measurementImages[i - 1]"
+            class="mr-3 img-card-empty d-flex align-center justify-center"
+            :class="
+              !measurementImages[i - 1]
+                ? 'hover-card-outline'
+                : 'image-displayed'
+            "
+            @click="handleClickUpload(i - 1)"
+            :img="measurementImages[i - 1]"
+            :disabled="shouldDisableCard(i - 1)"
+          >
+            <v-icon
+              v-if="!measurementImages[i - 1]"
+              size="17"
+              class="plus-icon"
+            >
+              mdi-plus
+            </v-icon>
+          </v-card>
+        </div>
       </div>
     </div>
     <div class="mt-1">
@@ -137,7 +147,7 @@ export default {
       ],
       image: "",
       option: null,
-      count: 6,
+      count: 8,
       showError: false,
       selectedIndex: -1,
       measurementImages: [],
@@ -337,14 +347,14 @@ export default {
       try {
         const resp = await vm.$http.get(`/customers/images/${vm.id}`);
 
-        const arr = new Array(6).fill("");
-        const ids = new Array(6).fill(0);
+        const arr = new Array(8).fill("");
+        const ids = new Array(8).fill(0);
         for (const obj of resp.data) {
           if (!obj.gtfs || !obj.field) {
             return;
           }
           const index = obj.field.name.replace(/\D/g, "");
-          if (index <= 6) {
+          if (index <= 8) {
             arr[index - 1] = obj.gtfs.value;
             ids[index - 1] = obj.gtfs.id;
           }
@@ -504,5 +514,11 @@ export default {
 
 .selected {
   background: $highlight-background-color !important;
+}
+.mobile-wrapper {
+  max-width: calc(100vw - 48px);
+  overflow-x: scroll;
+  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
 }
 </style>

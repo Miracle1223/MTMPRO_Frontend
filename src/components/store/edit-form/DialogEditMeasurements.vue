@@ -94,7 +94,7 @@
         <!-- Autosave Icon -->
         <v-tooltip bottom>
           <template v-slot:activator="{ on }">
-            <v-fade-transition>
+            <v-fade-transition mode="out-in">
               <v-icon
                 v-if="
                   !templateMode && !previewMode && $vuetify.breakpoint.smAndUp
@@ -409,7 +409,7 @@
                                   template, index1
                                 ) in getMeasurementTemplateForManu(cf, index)"
                                 :key="'template' + index1"
-                                @click="selectedTemplate(template, index)"
+                                @click="selectedTemplate(template, index, cf)"
                               >
                                 <v-list-item-title>{{
                                   template.name
@@ -557,7 +557,7 @@
                                       class="pl-4 pr-10"
                                       v-for="obj in filteredLengths"
                                       :key="'length' + obj.text"
-                                      @click="selectLength(obj.text, index)"
+                                      @click="selectLength(obj.text, index, cf)"
                                       active-class="selected"
                                       :disabled="obj.disabled"
                                     >
@@ -620,6 +620,7 @@
                     <!-- Fit Profile -->
                     <div
                       v-if="
+                        !templateMode &&
                         cf.manufacturer &&
                         cf.garmentType &&
                         isUseFitProfiles(cf.manufacturer)
@@ -657,6 +658,26 @@
                         :activeProfileIds="activeProfileIds"
                       />
                     </div>
+                    <!-- Measurement Section -->
+                    <div v-if="hasMeasurementSections(cf)" class="mt-3">
+                      <v-chip
+                        v-for="section in cf.sections"
+                        @click="handleClickMeasurementSection(cf, section)"
+                        class="ml-0 mr-2"
+                        color="#517898"
+                        :disabled="switchingSection"
+                        :style="
+                          section.id === cf.activeSectionId
+                            ? { color: '#ffffff' }
+                            : {}
+                        "
+                        :key="section.id"
+                        :flat="section.id === cf.activeSectionId"
+                        :outlined="section.id !== cf.activeSectionId"
+                      >
+                        {{ section.name }}
+                      </v-chip>
+                    </div>
                   </div>
 
                   <!-- LIST ITEM -->
@@ -672,11 +693,8 @@
                             cfsubitem.inputType !== 'FIXED_VALUE'
                               ? 'active-form-item'
                               : '',
-                            (!cfsubitem.selected ||
-                              (Array.isArray(cfsubitem.selected) &&
-                                !cfsubitem.selected.length)) &&
+                            !isValidField(cfsubitem) &&
                             cfsubitem.required &&
-                            cfsubitem.selected !== 0 &&
                             checkForm === true
                               ? 'missing-field-background'
                               : '',
@@ -718,11 +736,8 @@
                             <v-slide-x-transition>
                               <div
                                 v-if="
-                                  (!cfsubitem.selected ||
-                                    (Array.isArray(cfsubitem.selected) &&
-                                      !cfsubitem.selected.length)) &&
+                                  !isValidField(cfsubitem) &&
                                   cfsubitem.required &&
-                                  cfsubitem.selected !== 0 &&
                                   checkForm === true
                                 "
                                 class="check-error-block"
@@ -752,11 +767,8 @@
                                       cfsubitem.inputType === 'FIXED_VALUE' ||
                                       cfsubitem.isReadonlyField
                                     ? 'grey--text'
-                                    : (!cfsubitem.selected ||
-                                        (Array.isArray(cfsubitem.selected) &&
-                                          !cfsubitem.selected.length)) &&
+                                    : !isValidField(cfsubitem) &&
                                       cfsubitem.required &&
-                                      cfsubitem.selected !== 0 &&
                                       checkForm === true
                                     ? 'error--text'
                                     : ''
@@ -1416,6 +1428,9 @@ export default {
       customerProfiles: [],
       defaultProfileFields: [],
       profileChanged: false,
+      switchingSection: false,
+      curTemplate: null,
+      curSelectedGarmentGroup: null,
     };
   },
   watch: {
@@ -1530,14 +1545,7 @@ export default {
           if (!field.required) {
             return false;
           }
-          if (
-            (field.selected === "#" &&
-              (field.inputType === "NUMERIC_ALLOWANCE" ||
-                field.inputType === "TRY_ON_ADJUSTMENT" ||
-                field.inputType === "ALTERATION_TYPE")) ||
-            (!field.selected && field.selected !== 0) ||
-            (field.selected && field.selected.length === 0)
-          ) {
+          if (!this.isValidField(field)) {
             return true;
           }
           return false;
@@ -1656,6 +1664,17 @@ export default {
               });
             }
             const nonTopFields = data.form.filter((el) => !el.isTopField);
+            let sectionFields = [];
+            if (
+              data.sections &&
+              data.sections.length &&
+              typeof data.activeSectionId === "number"
+            ) {
+              sectionFields = nonTopFields.filter(
+                (el) => el.sectionId === data.activeSectionId
+              );
+            }
+            const mainFields = nonTopFields.filter((el) => !el.sectionId);
             if (vm.isDisplayPostureField) {
               if (topFields.length) {
                 if (measurementData[i].manufacturer) {
@@ -1668,9 +1687,9 @@ export default {
                   topFieldsPart,
                 });
               }
-              data.form = [...nonTopFields];
+              data.form = [...sectionFields, ...mainFields];
             } else {
-              data.form = [...nonTopFields];
+              data.form = [...sectionFields, ...mainFields];
             }
           }
 
@@ -1688,7 +1707,77 @@ export default {
           if (!data.form.length) {
             measurementData = measurementData.slice(1);
           }
+        } else if (vm.templateMode) {
+          for (let i = 0; i < measurementData.length; i++) {
+            const data = measurementData[i];
+
+            const nonTopFields = data.form.filter((el) => !el.isTopField);
+            let sectionFields = [];
+            if (
+              data.sections &&
+              data.sections.length &&
+              typeof data.activeSectionId === "number"
+            ) {
+              sectionFields = nonTopFields.filter(
+                (el) => el.sectionId === data.activeSectionId
+              );
+            }
+            const mainFields = nonTopFields.filter((el) => !el.sectionId);
+            data.form = [...sectionFields, ...mainFields];
+          }
         }
+
+        measurementData.forEach((el) => {
+          if (
+            !this.previewMode &&
+            !this.templateMode &&
+            this.ongoingCustomer &&
+            el.manufacturer &&
+            el.garmentType &&
+            el.garmentType.id &&
+            el.manufacturer.id
+          ) {
+            const tryonSizeField = this.tryonSizeFields.find((field) => {
+              return (
+                field.customerId == this.ongoingCustomer.id &&
+                field.garmentTypeId == el.garmentType.id &&
+                field.manufacturerId == el.manufacturer.id
+              );
+            });
+            if (tryonSizeField) {
+              el.form.unshift({
+                adminSnapshot: true,
+                createdBy: "managedForm",
+                extra: "list,md,none,none",
+                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                globalField: null,
+                globalStatus: true,
+                header: "Custom form",
+                hint: "",
+                id: 0,
+                inputType: "TRY_ON_SIZE",
+                tryonSizeField: true,
+                isGlobal: true,
+                isTopField: false,
+                isVisible: true,
+                logic: "",
+                mfCode: null,
+                name: "Try-on Size",
+                options: [],
+                parentGarmentType: {},
+                parentManufacturer: {},
+                required: false,
+                selectStatus: true,
+                selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                sortOrder: 0,
+                store: null,
+                tid: -1,
+                toShow: true,
+                type: "MEASUREMENT",
+              });
+            }
+          }
+        });
 
         if (!vm.templateMode && !vm.previewMode) {
           // check try-on size field is existing
@@ -1717,7 +1806,15 @@ export default {
           : null;
         let tcounter = 0;
 
-        if (this.useTemplate) {
+        if (vm.useTemplate) {
+          if (vm.curTemplate && vm.curTemplate.activeSectionId) {
+            vm.handleUpdateSelectedMeasurementSection(
+              vm.curSelectedGarmentGroup,
+              {
+                id: vm.curTemplate.activeSectionId,
+              }
+            );
+          }
           measurementData.forEach((el) => {
             if (el.name != this.templateGarmentName) {
               return;
@@ -1784,14 +1881,7 @@ export default {
           if (vm.searchFields) {
             el.form.forEach((field) => {
               field.toShow = field.name.toLowerCase().includes(lowerSearch);
-              if (
-                vm.checkForm &&
-                (field.selected || field.selected === 0) &&
-                ((field.inputType !== "NUMERIC_ALLOWANCE" &&
-                  field.inputType !== "TRY_ON_ADJUSTMENT" &&
-                  field.inputType !== "ALTERATION_TYPE") ||
-                  field.selected !== "#")
-              ) {
+              if (vm.checkForm && this.isValidField(field)) {
                 field.toShow = false;
               }
               // if (field.toShow) {
@@ -1824,14 +1914,7 @@ export default {
                     field.toShow = false;
                   }
                 }
-              } else if (
-                vm.checkForm &&
-                (field.selected || field.selected === 0) &&
-                ((field.inputType !== "NUMERIC_ALLOWANCE" &&
-                  field.inputType !== "TRY_ON_ADJUSTMENT" &&
-                  field.inputType !== "ALTERATION_TYPE") ||
-                  field.selected !== "#")
-              ) {
+              } else if (vm.checkForm && this.isValidField(field)) {
                 if (vm.checkFormChanged) {
                   field.toShow = false;
                 }
@@ -1946,6 +2029,29 @@ export default {
   },
   methods: {
     ...mapActions(["setIsApplying"]),
+    isValidField(field) {
+      if (
+        (!field.selected && field.selected !== 0) ||
+        (field.selected && field.selected.length === 0)
+      ) {
+        return false;
+      }
+      if (
+        (field.inputType === "NUMERIC_ALLOWANCE" ||
+          field.inputType === "TRY_ON_ADJUSTMENT" ||
+          field.inputType === "ALTERATION_TYPE") &&
+        field.selected === "#"
+      ) {
+        return false;
+      }
+      if (
+        field.inputType === "NUMERIC_ALLOWANCE" &&
+        field.selected.split("#").some((num) => !num.length)
+      ) {
+        return false;
+      }
+      return true;
+    },
     openGallery() {
       this.$refs.dialoggallery.open(this.selectedChildElement);
     },
@@ -1989,7 +2095,9 @@ export default {
       }
       // }
     },
-    selectedTemplate(param, index) {
+    selectedTemplate(param, index, cf) {
+      this.curTemplate = param;
+      this.curSelectedGarmentGroup = cf;
       setTimeout(() => {
         this.$refs.dialogapplytemplate.open(param);
       }, 0);
@@ -2138,6 +2246,10 @@ export default {
       this.isCompleting = false;
       this.timer = 0;
       this.setIsApplying(false);
+      this.switchingSection = false;
+      if (!this.templateMode) {
+        this.checkMeasurementSections();
+      }
       if (isMasterMeasurementForm) {
         this.isMasterMeasurementForm = true;
       } else {
@@ -2159,7 +2271,10 @@ export default {
       this.fetchAllLinkedMeasurements();
       this.fetchAutoLinkOption();
       if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
-        if (manuId && manuId.length) {
+        if (
+          (manuId && manuId.length) ||
+          (typeof manuId === "number" && +manuId)
+        ) {
           this.fetchTryonFields();
         }
         await this.getDefaultProfileNamesByFilter();
@@ -2791,13 +2906,15 @@ export default {
         );
       });
       this.showTryonSize[index] = false;
+      this.curTemplate = template;
+      this.curSelectedGarmentGroup = cf;
       this.$refs.dialogapplytemplate.open(tryonTemplate, true);
     },
     selectSize(template, curGarmentTypeId) {
       this.curTryonSize = template;
       this.curGarmentTypeId = curGarmentTypeId;
     },
-    selectLength(length, index) {
+    selectLength(length, index, cf) {
       const tryonTemplate = this.tryonSizeTemplates.find((el) => {
         return (
           el.size == this.curTryonSize &&
@@ -2806,6 +2923,8 @@ export default {
         );
       });
       this.showTryonSize[index] = false;
+      this.curTemplate = tryonTemplate;
+      this.curSelectedGarmentGroup = cf;
       this.$refs.dialogapplytemplate.open(tryonTemplate, true);
     },
     async removeTryonSize(cf, index) {
@@ -3084,14 +3203,7 @@ export default {
         if (!field.required) {
           return false;
         }
-        return (
-          (field.selected === "#" &&
-            (field.inputType === "NUMERIC_ALLOWANCE" ||
-              field.inputType === "TRY_ON_ADJUSTMENT" ||
-              field.inputType === "ALTERATION_TYPE")) ||
-          (!field.selected && field.selected !== 0) ||
-          (field.selected && field.selected.length === 0)
-        );
+        return !this.isValidField(field);
       });
     },
     getFilteredCustomerProfiles(manufacturer, garmentType) {
@@ -3101,15 +3213,162 @@ export default {
           el.parentGarmentType.id === garmentType.id
       );
     },
-    hasCustomProfile(garmentTypeId) {
-      return this.activeProfileIds.some((profileId) => {
-        return this.customerProfiles.some((profile) => {
-          return (
-            profile.id === profileId &&
-            profile.parentGarmentType.id === garmentTypeId
-          );
+    checkMeasurementSections() {
+      for (const item of this.garment) {
+        const form = item.formObj;
+
+        if (!form || !form.toggleSection) {
+          continue;
+        }
+
+        let sections = [];
+
+        try {
+          sections = JSON.parse(form.toggleSection);
+        } catch (error) {
+          console.error("getMeasurementSections =>", form.toggleSection);
+        }
+        item.sections = sections;
+        if (item.measurementSection) {
+          item.activeSectionId = item.measurementSection.sectionId;
+        } else if (item.sections.length) {
+          const activeSection = item.sections.find((el) => el.selected);
+          if (activeSection) {
+            item.activeSectionId = activeSection.id;
+          }
+        }
+      }
+    },
+    hasMeasurementSections(item) {
+      return item.sections && item.sections.length;
+    },
+    handleClickMeasurementSection(cf, section) {
+      if (section.id === cf.activeSectionId) {
+        return;
+      }
+      if (this.previewMode) {
+        const curCf = this.garment.find(
+          (el) =>
+            el.garmentType &&
+            el.manufacturer &&
+            el.garmentType.id === cf.garmentType.id &&
+            el.manufacturer.id === cf.manufacturer.id
+        );
+        if (curCf) {
+          curCf.activeSectionId = section.id;
+        }
+        this.refreshRequired = !this.refreshRequired;
+        this.$forceUpdate();
+        return;
+      } else if (this.tryonTemplate) {
+        this.handleUpdateSelectedMeasurementForTryonSize(cf, section);
+        return;
+      } else if (this.templateMode) {
+        this.handleUpdateSelectedMeasurementForTemplate(cf, section);
+        return;
+      }
+      this.handleUpdateSelectedMeasurementSection(cf, section);
+    },
+    async handleUpdateSelectedMeasurementSection(cf, section) {
+      const vm = this;
+      if (vm.switchingSection) {
+        return false;
+      }
+      vm.switchingSection = true;
+      try {
+        const measurementSectionId = cf.measurementSection.id;
+        const resp = await vm.$http.put(
+          `/customers/measurement-section/${vm.ongoingCustomer.id}/update/${measurementSectionId}`,
+          {
+            sectionId: section.id,
+          }
+        );
+        const curCf = vm.garment.find(
+          (el) =>
+            el.garmentType &&
+            el.manufacturer &&
+            el.garmentType.id === cf.garmentType.id &&
+            el.manufacturer.id === cf.manufacturer.id
+        );
+        if (curCf) {
+          curCf.measurementSection = resp.data;
+          curCf.activeSectionId = section.id;
+          const obj = {
+            message: `${cf.manufacturer.showName} ${cf.garmentType.name} updated to '${section.name}'`,
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+          vm.refreshRequired = !vm.refreshRequired;
+          vm.$forceUpdate();
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.switchingSection = false;
+    },
+    async handleUpdateSelectedMeasurementForTryonSize(cf, section) {
+      const vm = this;
+      if (vm.switchingSection) {
+        return false;
+      }
+      vm.switchingSection = true;
+      try {
+        const templateId = vm.templateDetail.id;
+        await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
+          activeSectionId: section.id,
         });
-      });
+
+        vm.garment[0].activeSectionId = section.id;
+        vm.templateDetail.activeSectionId = section.id;
+        const obj = {
+          message: "Section is switched",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.refreshRequired = !vm.refreshRequired;
+        vm.$forceUpdate();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.switchingSection = false;
+    },
+    async handleUpdateSelectedMeasurementForTemplate(cf, section) {
+      const vm = this;
+      if (vm.switchingSection) {
+        return false;
+      }
+      vm.switchingSection = true;
+      try {
+        const templateId = vm.templateDetail.id;
+        await vm.$http.put(`/measurement-template/section/${templateId}`, {
+          activeSectionId: section.id,
+        });
+
+        vm.garment[0].activeSectionId = section.id;
+        vm.templateDetail.activeSectionId = section.id;
+        const obj = {
+          message: "Section is switched",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.refreshRequired = !vm.refreshRequired;
+        vm.$forceUpdate();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+      vm.switchingSection = false;
     },
   },
   filters,

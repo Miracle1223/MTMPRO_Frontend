@@ -3,7 +3,7 @@
     v-model="show"
     color="rgba(0, 0, 0, 0.75)"
     transition="slide-y-reverse-transition"
-    :timeout="2800"
+    :timeout="3600"
   >
     {{ message }}
     <!-- <v-btn text @click="show = false">Close</v-btn> -->

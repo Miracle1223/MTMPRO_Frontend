@@ -536,9 +536,33 @@
 
       <!-- MAIN CONTENT -->
       <v-main class="white mb-5">
+        <!-- Notification banner -->
+        <v-slide-y-reverse-transition>
+          <div class="notification-banner" v-if="showNewNotificationAlert">
+            <v-card elevation="4">
+              <v-card-text class="d-flex align-center px-4 py-3"
+                ><img
+                  src="/notification.png"
+                  class="mr-3"
+                  height="22"
+                  style="transform: rotate(-22deg)"
+                />You have new notifications<v-btn
+                  icon
+                  small
+                  class="ml-1"
+                  @click="showNewNotificationAlert = false"
+                >
+                  <v-icon size="18">mdi-close</v-icon>
+                </v-btn></v-card-text
+              >
+            </v-card>
+          </div>
+        </v-slide-y-reverse-transition>
         <span v-if="$auth.isGlobalAdmin">{{ setDrawer }}</span>
         <!-- Reload Notification -->
-        <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
+        <v-expand-transition>
+          <UpdateReloadModal v-if="isReloadRequired" ref="UpdateReloadModal" />
+        </v-expand-transition>
         <!-- Main Route -->
         <router-view
           v-show="!$store.getters.isLoading"
@@ -698,12 +722,12 @@ import { mapGetters, mapActions } from "vuex";
 import Snackbar from "@/components/Snackbar.vue";
 import Prompt from "@/components/Prompt.vue";
 import DownloadPopup from "@/components/DownloadPopup.vue";
-import { getSocket } from "@/utils/socket";
 import LogRocket from "logrocket";
 import { detectAnyAdblocker } from "vue-adblock-detector";
 import ADDetector from "a-detector-d";
 import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
 import checkApp from "@/utils/checkApp";
+import Pusher from "pusher-js/with-encryption";
 
 LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(VTooltip, {
@@ -738,6 +762,7 @@ export default Vue.extend({
     promptTitle: null,
     snackbarCloseButton: false,
     hasManuPortal: false,
+    showNewNotificationAlert: false,
     globalLinks: [
       // {
       //   title: "Dashboard",
@@ -874,6 +899,7 @@ export default Vue.extend({
     maxDays: 30,
     minDays: 3,
     warningDays: 10,
+    pusher: null,
   }),
   created() {
     this.resetSnackbar();
@@ -893,10 +919,8 @@ export default Vue.extend({
       await this.getStoreNotifications();
       await this.getPinnedOrders(this.$auth.user.sub);
       await this.fetchExpectedGarments();
-      if (this.isReviewProcess && this.isUseReviewProcess) {
-        this.createSocket();
-      }
     }
+    this.initializePusher(this.$auth.user.sub);
     this.$root.$on("update-default-camera", this.updateDefaultCamera);
     this.getLatestAppVersion();
     if (
@@ -961,24 +985,43 @@ export default Vue.extend({
         }
       }
     },
-    createSocket() {
-      this.$socket = getSocket(this.$auth.user.sub);
-      if (this.$socket) {
-        this.$socket.on("connect", () => {
-          console.log("socket connected");
-        });
-        this.$socket.on("review_requested", (data) => {
-          console.log(data);
+    initializePusher(userId) {
+      if (this.pusher) return;
+
+      this.pusher = new Pusher(process.env.VUE_APP_PUSHER_APP_KEY, {
+        cluster: process.env.VUE_APP_PUSHER_APP_CLUSTER,
+        channelAuthorization: {
+          headers: {
+            Authorization: "Bearer " + this.$auth.accessToken,
+          },
+          endpoint: `${process.env.VUE_APP_BASE_API_URL}/pusher/auth`,
+          transport: "ajax",
+        },
+      });
+
+      const publicChannel = this.pusher.subscribe("global");
+      publicChannel.bind("new_version_deployed", () => {
+        this.getLatestAppVersion();
+      });
+
+      if (this.isReviewProcess && this.isUseReviewProcess) {
+        const privateChannelName = `private-${userId.replace(/\|/g, "-")}`;
+        const privateChannel = this.pusher.subscribe(privateChannelName);
+        // privateChannel.bind('pusher:subscription_succeeded', function(data){
+        //   console.log('success', data);
+        // })
+        // privateChannel.bind('pusher:subscription_error', function(data){
+        //   console.log('error', data);
+        // })
+        privateChannel.bind("review_requested", (data) => {
           this.addNotification(data);
+          this.showNewNotificationAlert = true;
         });
-        this.$socket.on("read_updated", (data) => {
+        privateChannel.bind("read_updated", (data) => {
           this.setNotificationRead(data);
         });
-        this.$socket.on("notification_deleted", (data) => {
+        privateChannel.bind("notification_deleted", (data) => {
           this.removeNotification(data);
-        });
-        this.$socket.on("new_version_deployed", () => {
-          this.getLatestAppVersion();
         });
       }
     },
@@ -1347,9 +1390,6 @@ export default Vue.extend({
         this.getStoreNotifications();
         this.getPinnedOrders(this.$auth.user.sub);
         this.fetchExpectedGarments();
-        if (this.isReviewProcess && this.isUseReviewProcess) {
-          this.createSocket();
-        }
       }
     },
     async portalId(v) {
@@ -1357,6 +1397,11 @@ export default Vue.extend({
         this.setPortal(null);
       } else {
         this.setPortal(await this.fetchPortal());
+      }
+    },
+    async notificationMenu(v) {
+      if (v) {
+        this.showNewNotificationAlert = false;
       }
     },
   },
@@ -1472,5 +1517,11 @@ export default Vue.extend({
   .theme--dark.v-list-item {
     padding: 0 16px 0 12px !important;
   }
+}
+.notification-banner {
+  position: absolute;
+  right: 67px;
+  top: 4px;
+  z-index: 1;
 }
 </style>
