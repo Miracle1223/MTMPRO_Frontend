@@ -7,21 +7,25 @@
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card class="pa-1">
-      <v-card-title class="justify-space-between"
-        >Select Garments for Review
+    <v-card class="pa-1 pb-3">
+      <v-card-title class="justify-space-between">
+        Select Garments for Review
         <v-btn icon @click="cancel" small>
           <v-icon size="22">mdi-close</v-icon>
         </v-btn>
       </v-card-title>
-      <v-card flat class="grey lighten-4 mx-6 mb-3">
-        <v-card-text class="py-4">
+      <!-- Reviewing Info Notice -->
+      <v-card flat class="mx-6 py-2 mb-2 notice-info">
+        <v-card-text class="py-2 text-center">
           <template v-if="reviewers.length">
             <div>
               The following team members will be notified when garments are
-              marked for review
+              marked for review:
             </div>
-            <div class="d-flex align-center mt-3" style="gap: 14px">
+            <div
+              class="d-flex align-center justify-center mt-3"
+              style="gap: 24px"
+            >
               <!-- Reviewers -->
               <div
                 v-for="(reviewer, i) in reviewers"
@@ -36,54 +40,50 @@
                   />
                 </v-avatar>
                 <v-avatar v-else>{{ reviewer.noAvatar }}</v-avatar>
-                <span class="ml-1">{{ reviewer.name }}</span>
+                <span>{{ reviewer.name }}</span>
               </div>
             </div>
           </template>
-          <template
-            v-else-if="
-              !reviewers.length &&
-              ($auth.isStoreOwner || $auth.isStoreAdmin || $auth.isGlobalAdmin)
-            "
-          >
-            <div>
+          <template v-else>
+            <div
+              v-if="
+                $auth.isStoreOwner || $auth.isStoreAdmin || $auth.isGlobalAdmin
+              "
+            >
               Add users to be notified when garments are marked for review.
+              <div class="mt-2">
+                <router-link target="_blank" to="/settings?tab=review"
+                  >Go to review settings</router-link
+                >
+                <v-icon size="16" color="grey" class="ml-1"
+                  >mdi-open-in-new</v-icon
+                >
+              </div>
             </div>
-            <div class="mt-2">
-              <router-link target="_blank" to="/settings?tab=review"
-                >Go to review settings</router-link
-              >
-              <v-icon size="16" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
-              >
-            </div>
-          </template>
-          <template v-else-if="!reviewers.length && $auth.isStoreUser">
-            <div>
+            <div v-else>
               An administrator must update the settings to notify users when
               garments are marked for review.
-            </div>
-            <div class="mt-2">
-              <router-link target="_blank" to="/settings?tab=review"
-                >Review Process settings</router-link
-              >
-              <v-icon size="16" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
-              >
+              <div class="mt-2">
+                <router-link target="_blank" to="/settings?tab=review"
+                  >Review Process settings</router-link
+                >
+                <v-icon size="16" color="grey" class="ml-1"
+                  >mdi-open-in-new</v-icon
+                >
+              </div>
             </div>
           </template>
         </v-card-text>
       </v-card>
-
       <v-card-text
-        class="scrollable pt-0 pl-6 custom-scroll"
+        class="scrollable pl-6 custom-scroll"
         style="max-width: calc(100% - 4px)"
         ref="scrolldiv"
         tabindex="-1"
       >
-        <!-- <div class="absolute" style="right: 0; top: 20px">
-          <v-btn depressed>Select All</v-btn>
-        </div> -->
+        <div style="max-width: 116px" class="mb-n2">
+          <v-btn block @click="selectAll">Select All</v-btn>
+        </div>
         <v-data-table
           hide-default-header
           :mobile-breakpoint="200"
@@ -93,58 +93,40 @@
           :sort-desc="[false, false]"
           :sort-by="['manufacturer.name', 'garmentTypeName']"
           multi-sort
-          :loading="false"
           no-data-text="There are no garments on this order. To get started, click 'Add Garments' on the order."
           :items-per-page="-1"
           hide-default-footer
           group-by="manufacturer.name"
-          :group-desc="false"
-          @click:row="(item) => selectItem(item, 'Table')"
+          @click:row="selectItem"
         >
           <!-- Table Headers -->
+
           <template v-slot:[`group.header`]="{ group, items }">
             <td colspan="7" style="padding: 0 !important">
-              <div class="h-100 d-flex flex-row align-end">
-                <!-- Check All Checkboxes -->
-                <v-checkbox
-                  v-model="headerCheckbox"
-                  color="grey darken-3"
-                  :value="group"
-                  hide-details
-                  :ripple="false"
-                  :on-icon="'mdi-checkbox-multiple-marked'"
-                  :off-icon="'mdi-checkbox-multiple-blank-outline'"
-                  class="w-100 select-all"
-                  style="
-                    padding-left: 6px;
-                    padding-right: 6px;
-                    margin-bottom: 0 !important;
-                  "
+              <div class="d-flex flex-row group-header">
+                <div
+                  id="selector"
+                  class="row-selector d-flex flex-row align-end lighten-3 w-100"
                 >
-                  <template v-slot:label>
-                    <v-card-subtitle class="caps px-0 ml-3 pt-5 pb-2">
-                      <span v-if="items[0].manufacturer.showDisplayName">{{
-                        items[0].manufacturer.showDisplayName
-                      }}</span>
-                      <span v-else>{{ group }}</span>
-                    </v-card-subtitle></template
-                  >
-                </v-checkbox>
+                  <v-card-title class="pa-0 mb-1 group-title">
+                    <span v-if="items[0].manufacturer.showDisplayName">{{
+                      items[0].manufacturer.showDisplayName
+                    }}</span>
+                    <span v-else>{{ group }}</span>
+                  </v-card-title>
+                </div>
               </div>
             </td>
           </template>
           <!-- Check Boxes -->
           <template v-slot:[`item.action`]="{ item }">
-            <div class="d-flex align-center">
-              <v-simple-checkbox
-                v-model="item.action"
-                color="grey darken-3"
-                value
-                hide-details
-                :ripple="false"
-                @click="selectItem(item, 'Checkbox')"
-              ></v-simple-checkbox>
-            </div>
+            <v-simple-checkbox
+              v-model="item.action"
+              color="primary"
+              hide-details
+              :ripple="false"
+              @click="selectItem(item)"
+            ></v-simple-checkbox>
           </template>
           <!-- Garment Number -->
           <template v-slot:[`item.garmentNumber`]="{ item }">
@@ -173,21 +155,23 @@
                 class="my-2 swatch rounded"
               >
                 <img :src="Image(item.fabric_image2)" />
-              </v-avatar></div
-          ></template>
+              </v-avatar>
+            </div>
+          </template>
           <!-- Fabrics Info -->
           <template v-slot:[`item.fabricDetails`]="{ item }">
             <div class="d-flex flex-column">
               <div class="w-100">
-                <span> {{ item.fabric_source }}</span>
+                <span>{{ item.fabric_source }}</span>
                 <span
                   v-if="item.fabric_number"
                   :class="{ 'ml-1': item.fabric_source }"
                   >{{ item.fabric_number }}</span
-                ><span>{{ item.fabric_quantity }}</span>
+                >
+                <span>{{ item.fabric_quantity }}</span>
               </div>
               <div class="w-100">
-                <span> {{ item.fabric_source2 }}</span>
+                <span>{{ item.fabric_source2 }}</span>
                 <span v-if="item.fabric_number2" class="ml-1">{{
                   item.fabric_number2
                 }}</span>
@@ -206,44 +190,34 @@
           </template>
         </v-data-table>
       </v-card-text>
-      <div>
-        <v-card-text
-          class="pt-0 pb-2 text-center grey--text"
-          :class="selectedCount == 0 ? 'text--lighten-1' : 'text--darken-3'"
-          ><span class="font-weight-bold"
-            >{{ selectedCount }} out of {{ submitOrderData.length }}</span
-          >
-          garments selected</v-card-text
-        >
-      </div>
-      <v-card-actions class="pt-0 pb-7">
-        <v-btn
-          class="px-3 submit-button"
-          :class="$vuetify.breakpoint.xsOnly ? 'mobile' : ''"
-          @click="markForReview()"
-          :disabled="!selectedCount"
-          block
-          large
-          depressed
-          color="success"
-        >
-          <div
-            :class="
-              $vuetify.breakpoint.xsOnly
-                ? 'd-flex flex-column'
-                : 'd-flex flex-row'
-            "
-          >
-            <!-- :disabled="disableBtn" -->
-            <div
-              class="d-flex align-center"
-              :class="$vuetify.breakpoint.xsOnly ? 'justify-center' : ''"
-            >
-              Mark for Review
-              <!-- <span class="item-count d-flex">{{ selectedCount }}</span> -->
+      <!-- Counters -->
+      <v-card-actions class="pt-0">
+        <v-card-text class="fit-content d-flex flex-column pa-0">
+          <div class="pr-2">
+            <!-- Count Garments -->
+            <div class="d-flex align-center">
+              <v-icon :color="getIconColor" size="18" class="mr-2">{{
+                getIconName
+              }}</v-icon>
+              <div :class="getIconTextClass">
+                {{ selectedCount }} out of {{ totalGarmentCount }} garments
+              </div>
             </div>
           </div>
-        </v-btn>
+          <div>
+            <v-btn
+              large
+              @click="markForReview"
+              :disabled="!selectedCount"
+              color="primary"
+              class="mt-4 px-4"
+              block
+            >
+              <v-icon left class="mr-2">mdi-clipboard-check-outline</v-icon>
+              Mark for Review
+            </v-btn>
+          </div>
+        </v-card-text>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -251,7 +225,6 @@
 
 <script>
 import { mapGetters } from "vuex";
-import { filters } from "@/utils/filters";
 
 export default {
   props: {
@@ -274,49 +247,18 @@ export default {
       users: [],
       reviewers: [],
       headers: [
-        {
-          text: "",
-          value: "action",
-          sortable: false,
-          width: "1%",
-        },
-        {
-          text: "",
-          value: "garmentTypeName",
-          sortable: false,
-          width: "30%",
-        },
-        {
-          text: "",
-          value: "fabricImage",
-          sortable: false,
-          width: "1%",
-        },
-        {
-          text: "",
-          value: "fabricDetails",
-          sortable: false,
-          width: "300px",
-        },
-        {
-          text: "",
-          value: "garmentNumber",
-          sortable: false,
-          width: "30%",
-        },
+        { text: "", value: "action", sortable: false, width: "1%" },
+        { text: "", value: "garmentTypeName", sortable: false, width: "30%" },
+        { text: "", value: "fabricImage", sortable: false, width: "1%" },
+        { text: "", value: "fabricDetails", sortable: false, width: "300px" },
+        { text: "", value: "garmentNumber", sortable: false, width: "30%" },
       ],
-      headerCheckbox: [],
-      booleanForHeaderWatch: true,
       storeName: localStorage.getItem("storeName") || "",
     };
   },
   methods: {
     async open() {
-      await this.getStoreUsers();
-      await this.getReviewers();
-      this.isOpen = true;
-      this.headerCheckbox = [];
-      this.booleanForHeaderWatch = true;
+      await Promise.all([this.getStoreUsers(), this.getReviewers()]);
       this.isOpen = true;
       setTimeout(() => {
         this.$refs.scrolldiv.focus();
@@ -326,189 +268,114 @@ export default {
       this.isOpen = false;
     },
     Image(val) {
-      let img = require("../../../assets/imgs/fabric_bg.png");
-      if (val) {
-        img = val;
-      }
-      return img;
+      return val || require("../../../assets/imgs/fabric_bg.png");
     },
-    selectItem(param, call) {
-      if (call === "Table") {
-        this.submitOrderData.forEach((el) => {
-          if (el.id === param.id) {
-            el.action = !param.action;
-            this.checkHeaderBox(el);
-          }
-        });
-      } else {
-        this.checkHeaderBox(param);
-      }
+    selectItem(item) {
+      item.action = !item.action;
     },
     async markForReview() {
-      const vm = this;
-      if (!vm.selectedCount) {
-        return;
-      }
+      if (!this.selectedCount) return;
       try {
-        const garmentIds = vm.submitOrderData
+        const garmentIds = this.submitOrderData
           .filter((el) => el.action)
           .map((el) => el.id);
-        await vm.$http.post("/garment/mark-for-review", {
-          storeId: vm.storeId,
-          orderId: vm.orderId,
+        await this.$http.post("/garment/mark-for-review", {
+          storeId: this.storeId,
+          orderId: this.orderId,
           garmentIds,
           createdBy: this.$auth.user.picture,
         });
-        setTimeout(() => {
-          const obj = {
-            message: "Selected garments statuses change to 'READY FOR REVIEW'",
-            color: "info",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.$emit("updateCard");
-          vm.cancel();
-        }, 500);
+        this.$root.openSnackbar({
+          message: "Selected garments statuses change to 'READY FOR REVIEW'",
+          color: "info",
+        });
+        this.$emit("updateCard");
+        this.cancel();
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
+        this.$root.openSnackbar({
+          message: error.response.statusText,
           color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        });
       }
     },
-    checkHeaderBox(param) {
-      this.booleanForHeaderWatch = false;
-      if (param.action) {
-        const filteredArray = this.submitOrderData.filter(
-          (el) => param.manufacturer.id === el.manufacturer.id && !el.action
-        );
-        if (!filteredArray.length) {
-          this.headerCheckbox.push(param.manufacturer.name);
-        }
-      } else {
-        const filteredArray = this.headerCheckbox.filter(
-          (el) => param.manufacturer.name === el
-        );
-        if (filteredArray.length) {
-          const resultArray = this.headerCheckbox.filter(
-            (el) => param.manufacturer.name !== el
-          );
-          this.headerCheckbox = resultArray;
-        }
-      }
-      setTimeout(() => {
-        this.booleanForHeaderWatch = true;
-      }, 1000);
+    selectAll() {
+      this.submitOrderData.forEach((item) => (item.action = true));
     },
     async getStoreUsers() {
-      const vm = this;
       try {
-        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
-        let filteredData = [];
-
-        resp.data.forEach((el) => {
-          let obj = {};
-          obj["name"] =
-            el.user_metadata.firstName + " " + el.user_metadata.lastName;
-          obj["id"] = el.user_id;
-          obj["avatar"] = el.picture;
-          obj["noAvatar"] = el.user_metadata.firstName
-            .substring(0, 2)
-            .toUpperCase();
-          obj["type"] = "";
-          if (
-            el.app_metadata.roles &&
-            (el.app_metadata.roles[0] === "mtmproStoreAdmin" ||
-              el.app_metadata.roles[0] === "mtmproGlobalAdmin")
-          ) {
-            obj.type = "Admin";
-          } else if (
-            el.app_metadata.roles &&
-            el.app_metadata.roles[0] === "mtmproStoreOwner"
-          ) {
-            obj.type = "Account Owner";
-          } else if (
-            el.app_metadata.roles &&
-            el.app_metadata.roles[0] === "mtmproStoreUser"
-          ) {
-            obj.type = "Associate";
-          } else {
-            obj.type = "Other";
-          }
-          obj["isActive"] =
-            obj.type !== "Associate" ? true : el.isActive ? true : false;
-          obj.isOrderSubmission = el.isOrderSubmission;
-          obj.blocked = el.blocked ? true : false;
-          filteredData.push(obj);
-        });
-
-        vm.users = filteredData.filter((el) => !el.blocked);
+        const { data } = await this.$http.get(`/stores/users/${this.storeId}`);
+        this.users = data
+          .filter((el) => !el.blocked)
+          .map((el) => ({
+            name: `${el.user_metadata.firstName} ${el.user_metadata.lastName}`,
+            id: el.user_id,
+            avatar: el.picture,
+            noAvatar: el.user_metadata.firstName.substring(0, 2).toUpperCase(),
+            type:
+              el.app_metadata.roles?.[0] === "mtmproStoreAdmin" ||
+              el.app_metadata.roles?.[0] === "mtmproGlobalAdmin"
+                ? "Admin"
+                : el.app_metadata.roles?.[0] === "mtmproStoreOwner"
+                ? "Account Owner"
+                : el.app_metadata.roles?.[0] === "mtmproStoreUser"
+                ? "Associate"
+                : "Other",
+            isActive: el.app_metadata.roles?.[0] !== "Associate" || el.isActive,
+          }));
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
+        this.$root.openSnackbar({
+          message: error.response.statusText,
           color: "error",
-        };
-        vm.$root.openSnackbar(obj);
+        });
       }
     },
     async getReviewers() {
-      const vm = this;
       try {
-        const resp = await vm.$http.get(`/stores/reviewer/${this.storeId}`);
-        vm.reviewers = resp.data.map((reviewer) => {
-          const user = vm.users.find((el) => el.id === reviewer.userId);
-          if (user) {
-            reviewer.name = user.name;
-            reviewer.avatar = user.avatar;
-            reviewer.noAvatar = user.noAvatar;
-            reviewer.type = user.type;
-          } else {
-            reviewer.name = "";
-            reviewer.avatar = "";
-            reviewer.noAvatar = "";
-            reviewer.type = "";
-          }
-          return reviewer;
+        const { data } = await this.$http.get(
+          `/stores/reviewer/${this.storeId}`
+        );
+        this.reviewers = data.map((reviewer) => {
+          const user = this.users.find((el) => el.id === reviewer.userId);
+          return {
+            name: user?.name || "",
+            avatar: user?.avatar || "",
+            noAvatar: user?.noAvatar || "",
+            type: user?.type || "",
+          };
         });
       } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
+        this.$root.openSnackbar({
+          message: error.response.statusText,
           color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-  },
-  watch: {
-    headerCheckbox(newVal, oldVal) {
-      if (newVal.length < oldVal.length && this.booleanForHeaderWatch) {
-        const removedManuf = oldVal.filter((i) => !newVal.includes(i));
-        this.submitOrderData.forEach((el) => {
-          if (el.manufacturer.name === removedManuf[0]) {
-            el.action = false;
-          }
-        });
-      } else if (newVal.length > oldVal.length && this.booleanForHeaderWatch) {
-        const addedManuf = newVal.filter((i) => !oldVal.includes(i));
-        this.submitOrderData.forEach((el) => {
-          if (el.manufacturer.name === addedManuf[0]) {
-            el.action = true;
-          }
         });
       }
     },
   },
   computed: {
-    ...mapGetters(["storeId", "store"]),
+    ...mapGetters(["storeId"]),
     selectedCount() {
-      let filteredArray = [];
-      if (this.submitOrderData && this.submitOrderData.length) {
-        filteredArray = this.submitOrderData.filter((el) => el.action);
-      }
-      return filteredArray.length;
+      return this.submitOrderData.filter((el) => el.action).length;
+    },
+    totalGarmentCount() {
+      return this.submitOrderData.length;
+    },
+    getIconColor() {
+      if (this.selectedCount === 0) return "grey lighten-2";
+      if (this.selectedCount < this.totalGarmentCount) return "warning";
+      return "success";
+    },
+    getIconName() {
+      if (this.selectedCount === 0) return "mdi-checkbox-blank-outline";
+      if (this.selectedCount < this.totalGarmentCount)
+        return "mdi-checkbox-intermediate-variant";
+      return "mdi-checkbox-marked-outline";
+    },
+    getIconTextClass() {
+      if (this.selectedCount === 0) return "grey--text text--lighten-1";
+      if (this.selectedCount < this.totalGarmentCount) return "warning--text";
+      return "success--text";
     },
   },
-  filters,
 };
 </script>
 
@@ -663,8 +530,21 @@ export default {
 }
 .reviewer-item {
   display: flex;
-  gap: 5px;
+  gap: 8px;
   align-items: center;
   justify-content: center;
+}
+.v-row-group__header {
+  background: none !important;
+  td {
+    height: 72px !important;
+    .group-header {
+      height: 72px !important;
+      .group-title {
+        margin-left: 50px;
+        font-size: 1.04rem !important;
+      }
+    }
+  }
 }
 </style>
