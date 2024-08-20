@@ -398,8 +398,19 @@
               </div>
             </v-slide-y-transition>
           </div> -->
+          <!-- Measurement Type -->
+          <v-select
+            v-if="field.inputType === 'NUMERIC'"
+            v-model="field.measurementType"
+            :items="indicatorTypes"
+            label="Measurement Type*"
+            class="field-type mt-4"
+            tabindex="4"
+            hide-details
+          >
+          </v-select>
           <!-- Logic -->
-          <div class="mt-7">
+          <div class="mt-3">
             <v-card-title class="px-0">Logic </v-card-title>
 
             <div v-if="field.logic">
@@ -1073,6 +1084,7 @@ export default {
       isOpen: false,
       field: { name: "", inputType: null, options: [] },
       showInputTypes: false,
+      indicatorTypes: ["Skin", "Finished", "Other"],
       inputTypes: [
         { separator: true, name: "Format" },
         {
@@ -1283,12 +1295,20 @@ export default {
     },
     async save(bCopy = false, bSaveTemplate = false) {
       const vm = this;
-      vm.loading = true;
       const options = {
         headers: {
           "Content-Type": "application/json",
         },
       };
+      if (vm.field.inputType === "NUMERIC" && !vm.field.measurementType) {
+        const obj = {
+          message: "Please select measurement type",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        return;
+      }
+      vm.loading = true;
       try {
         for (const opt of vm.field.options) {
           if (opt.image instanceof File) {
