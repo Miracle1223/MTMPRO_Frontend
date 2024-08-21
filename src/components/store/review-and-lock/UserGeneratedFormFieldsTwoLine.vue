@@ -125,6 +125,17 @@
                   >mdi-hazard-lights</v-icon
                 >
                 {{ item.name }}
+                <span
+                  v-show="
+                    showMeasurementType &&
+                    item.inputType === 'NUMERIC' &&
+                    item.measurementType &&
+                    item.measurementType !== 'Other'
+                  "
+                  class="mfCode"
+                >
+                  {{ item.measurementType }}
+                </span>
                 <span v-show="item.mfCode" class="mfCode">
                   {{ item.mfCode }}
                 </span>
@@ -878,6 +889,9 @@ export default {
     },
     showWeight() {
       return this.garment.showWeight;
+    },
+    showMeasurementType() {
+      return this.garment.showMeasurementType;
     },
     showHeightWeightField() {
       return this.showHeight || this.showWeight;

@@ -190,6 +190,17 @@
                       <div
                         class="caption"
                         style="margin-top: -2px"
+                        v-if="
+                          field.inputType === 'NUMERIC' &&
+                          field.measurementType &&
+                          field.measurementType !== 'Other'
+                        "
+                      >
+                        {{ field.measurementType }}
+                      </div>
+                      <div
+                        class="caption"
+                        style="margin-top: -2px"
                         v-if="field.mfCode"
                       >
                         {{ field.mfCode }}

@@ -790,6 +790,14 @@
                                   class="asterisk"
                                   >*</span
                                 >
+                                <span
+                                  v-if="
+                                    cfsubitem.inputType === 'NUMERIC' &&
+                                    cfsubitem.measurementType &&
+                                    cfsubitem.measurementType !== 'Other'
+                                  "
+                                  >&nbsp;({{ cfsubitem.measurementType }})</span
+                                >
                               </div>
                             </v-list-item-content>
                             <v-list-item-content
@@ -1054,6 +1062,25 @@
                         {{ selectedChildElement.name }}
                       </div>
                     </v-card-title>
+                    <!-- measurement type -->
+
+                    <v-card-subtitle
+                      v-if="
+                        selectedChildElement.inputType === 'NUMERIC' &&
+                        selectedChildElement.measurementType &&
+                        selectedChildElement.measurementType !== 'Other'
+                      "
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-2 pb-0 px-5'
+                          : 'pt-4 pb-0 px-2'
+                      "
+                      class="manf-code"
+                    >
+                      <div style="margin-left: 3px">
+                        {{ selectedChildElement.measurementType }}
+                      </div>
+                    </v-card-subtitle>
                     <!-- manf code -->
 
                     <v-card-subtitle
