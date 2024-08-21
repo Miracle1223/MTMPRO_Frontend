@@ -208,6 +208,17 @@
                       <div
                         class="caption"
                         style="margin-top: -2px"
+                        v-if="
+                          field.inputType === 'NUMERIC' &&
+                          field.measurementType &&
+                          field.measurementType !== 'Other'
+                        "
+                      >
+                        {{ field.measurementType }}
+                      </div>
+                      <div
+                        class="caption"
+                        style="margin-top: -2px"
                         v-if="field.mfCode"
                       >
                         {{ field.mfCode }}
@@ -471,6 +482,7 @@ export default {
           el.logic = field.logic;
           el.isHideEmpty = field.isHideEmpty;
           el.isDividedByTwo = field.isDividedByTwo;
+          el.measurementType = field.measurementType;
         }
         const change = changes.find((f) => f.fieldId == el.id);
         if (change) {
