@@ -10,8 +10,7 @@
 export default {
   methods: {
     login() {
-      // this.$route.push("/signin");
-      this.$auth.loginWithRedirect();
+      this.$route.push("/signin");
     },
   },
 };
