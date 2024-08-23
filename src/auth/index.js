@@ -30,6 +30,7 @@ export const useAuth0 = ({
       return {
         authLoading: true,
         isAuthenticated: false,
+        isDisabled: false,
         user: {},
         accessToken: null,
         accessTokenClaims: null,
@@ -40,6 +41,38 @@ export const useAuth0 = ({
     },
     methods: {
       ...mapActions(["setStoreId", "setPortalId"]),
+
+      async setData(authResult) {
+        const resp = await fetch(
+          `${process.env.VUE_APP_BASE_API_URL}/stores/check`,
+          {
+            headers: {
+              Authorization: `Bearer ${authResult.accessToken}`,
+            },
+          }
+        );
+        if (resp.ok) {
+          this.error = "";
+          this.user = authResult.idTokenPayload;
+          this.isAuthenticated = true;
+          this.accessToken = authResult.accessToken;
+          this.accessTokenClaims = jwtDecode(this.accessToken);
+          this.authLoading = false;
+          return;
+        }
+        if (resp.status === 403) {
+          this.isDisabled = true;
+          this.clearData("Your account is disabled");
+        }
+      },
+      clearData(err) {
+        this.error = err;
+        this.isAuthenticated = false;
+        this.user = {};
+        this.accessToken = null;
+        this.accessTokenClaims = null;
+        this.authLoading = false;
+      },
 
       /** Authenticates the user using the credential */
       loginWithCredentials(username, password) {
@@ -52,14 +85,11 @@ export const useAuth0 = ({
             },
             (err, authResult) => {
               if (err) {
-                this.error = err;
+                this.clearData(err);
                 reject(err);
                 return;
               }
-              this.user = authResult.idTokenPayload;
-              this.isAuthenticated = true;
-              this.accessToken = authResult.accessToken;
-              this.accessTokenClaims = jwtDecode(this.accessToken);
+              this.setData(authResult);
               resolve(authResult);
             }
           );
@@ -95,40 +125,22 @@ export const useAuth0 = ({
       });
 
       if (window.location.hash.includes("access_token=")) {
-        this.auth0Client.parseHash((err, authResult) => {
+        this.auth0Client.parseHash(async (err, authResult) => {
           if (err) {
-            this.error = err;
-            this.isAuthenticated = false;
-            this.user = {};
-            this.accessToken = null;
-            this.accessTokenClaims = null;
-            this.authLoading = false;
+            this.clearData(err);
             return;
           }
-          this.user = authResult.idTokenPayload;
-          this.isAuthenticated = true;
-          this.accessToken = authResult.accessToken;
-          this.accessTokenClaims = jwtDecode(this.accessToken);
-          this.authLoading = false;
+          await this.setData(authResult);
           onRedirectCallback(authResult, this);
         });
       } else {
-        this.auth0Client.checkSession({}, (err, authResult) => {
+        this.auth0Client.checkSession({}, async (err, authResult) => {
           if (err) {
-            this.error = err;
-            this.isAuthenticated = false;
-            this.user = {};
-            this.accessToken = null;
-            this.accessTokenClaims = null;
-            this.authLoading = false;
+            this.clearData(err);
             return;
           }
           if (authResult && authResult.accessToken && authResult.idToken) {
-            this.user = authResult.idTokenPayload;
-            this.isAuthenticated = true;
-            this.accessToken = authResult.accessToken;
-            this.accessTokenClaims = jwtDecode(this.accessToken);
-            this.authLoading = false;
+            await this.setData(authResult);
             onRedirectCallback(authResult, this);
           }
         });

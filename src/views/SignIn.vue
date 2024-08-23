@@ -110,6 +110,15 @@ export default {
       loading: false,
     };
   },
+  mounted() {
+    if (this.$auth.isDisabled) {
+      const obj = {
+        message: "Your account is disabled",
+        color: "error",
+      };
+      this.$root.openSnackbar(obj);
+    }
+  },
   methods: {
     openSnackbar(obj) {
       const vm = this;
