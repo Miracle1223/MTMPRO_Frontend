@@ -92,6 +92,9 @@ new Vue({
           error.config.baseURL = undefined;
           return Promise.resolve(this.$http.request(error.config));
         }
+        if (status === 403 && this.$auth.isAuthenticated) {
+          return this.$auth.logout();
+        }
         return Promise.reject(error);
       }
     );
