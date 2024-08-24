@@ -69,10 +69,11 @@
               </a>
             </div>
           </v-card-text>
-          <v-card-text class="notice-error error--text">
+          <!-- Place v-if on card-text below, remove snackbar, and remove this comment. -->
+          <!-- <v-card-text class="notice-error error--text">
             This account is suspended. Please contact support or your MTMPRO
             administrator for more information.
-          </v-card-text>
+          </v-card-text> -->
         </v-card>
       </v-col>
     </v-row>
@@ -112,17 +113,15 @@ export default {
       showPassword: false,
       valid_password: false,
       loading: false,
-      disabledMessage: false,
     };
   },
   mounted() {
     if (this.$auth.isDisabled) {
-      // const obj = {
-      //   message: "Your account is disabled",
-      //   color: "error",
-      // };
-      // this.$root.openSnackbar(obj);
-      this.disabledMessage = true;
+      const obj = {
+        message: "Your account is disabled",
+        color: "error",
+      };
+      this.$root.openSnackbar(obj);
     }
   },
   methods: {
