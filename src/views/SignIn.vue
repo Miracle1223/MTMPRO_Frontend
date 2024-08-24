@@ -69,7 +69,7 @@
               </a>
             </div>
           </v-card-text>
-          <v-card-text class="notice-error error--text">
+          <v-card-text v-if="disabledMessage" class="notice-error error--text">
             This account is suspended. Please contact support or your MTMPRO
             administrator for more information.
           </v-card-text>
@@ -117,11 +117,11 @@ export default {
   },
   mounted() {
     if (this.$auth.isDisabled) {
-      // const obj = {
-      //   message: "Your account is disabled",
-      //   color: "error",
-      // };
-      // this.$root.openSnackbar(obj);
+      const obj = {
+        message: "Your account is disabled",
+        color: "error",
+      };
+      this.$root.openSnackbar(obj);
       this.disabledMessage = true;
     }
   },
