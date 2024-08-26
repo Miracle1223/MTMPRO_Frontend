@@ -234,7 +234,7 @@
             <v-row no-gutters>
               <v-col md="12" sm="12">
                 <v-card-title
-                  >Garments Not Submitted
+                  >Garments in Draft
                   <v-tooltip top max-width="200">
                     <template v-slot:activator="{ on }">
                       <v-icon
@@ -266,7 +266,20 @@
                 sort-by="created"
                 :sort-desc="true"
               >
-                <!-- :item-class="itemRowHighlight" -->
+                <template v-slot:[`item.createdBy`]="{ item }">
+                  <v-tooltip bottom>
+                    <template v-slot:activator="{ on }">
+                      <v-avatar size="24" v-on="on">
+                        <img
+                          alt="Avatar"
+                          :src="item.createdByImg"
+                          class="img-optimize user"
+                        />
+                      </v-avatar>
+                    </template>
+                    <span>{{ item.createdByName }}</span>
+                  </v-tooltip>
+                </template>
                 <template v-slot:[`item.created`]="{ item }">
                   <span>{{ item.created | twoformatyear }}</span>
                 </template>
@@ -506,6 +519,7 @@ export default {
       ],
       headersUnsubmitted: [
         { text: "Date", value: "created" },
+        { text: "Sales Rep", value: "createdBy" },
         { text: "Customer", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
@@ -793,6 +807,8 @@ export default {
         const { total, garments } = resp.data;
         this.unSubmittedData = garments.map((el) => ({
           created: filters.filteredDate(el.createdDate),
+          createdByImg: el.storeUserPicture,
+          createdByName: el.storeUserFirstName + " " + el.storeUserLastName,
           Customer: `${el.order.customer.firstName} ${el.order.customer.lastName}`,
           garmentTypeName: el.form.compositeGarmentType
             ? el.form.compositeGarmentType.name
