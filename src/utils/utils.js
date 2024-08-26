@@ -189,7 +189,9 @@ const formInputRules = {
   },
   minpwd: (value) => {
     if (value === "" || !value) return true;
-    return (value && value.length >= 7) || "Min 7 characters";
+    return (
+      (value && value.length >= 8) || "Password must be at least 8 characters"
+    );
   },
 };
 

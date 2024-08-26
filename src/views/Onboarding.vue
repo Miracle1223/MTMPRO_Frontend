@@ -31,7 +31,7 @@
                     label="Create Password"
                     @click:append="show1 = !show1"
                     :rules="[rules.required, rules.minpwd]"
-                    hint="Must be at least 7 characters"
+                    hint="Password must be at least 8 characters"
                     class="mt-0"
                   ></v-text-field>
 
@@ -155,7 +155,6 @@
 
                 <v-col class="col-md-12 py-0">
                   <!--New Password-->
-                  <!-- :rules="[rules.required, rules.minpwd]" -->
                   <v-text-field
                     @input="checkPassword"
                     data-private
@@ -166,7 +165,7 @@
                     label="Create Password"
                     @click:append="show1 = !show1"
                     :rules="[rules.required, rules.minpwd]"
-                    hint="Must be at least 7 characters"
+                    hint="Password must be at least 8 characters"
                     class="mt-0"
                   ></v-text-field>
 
