@@ -159,6 +159,25 @@
             @click="showInputTypes = !showInputTypes"
           >
           </v-select>
+          <!-- Measurement Type -->
+          <template v-if="field.inputType === 'NUMERIC'">
+            <v-radio-group
+              v-model="field.measurementType"
+              class="field-type mt-4"
+              tabindex="4"
+              dense
+              :error="hasError"
+              :error-messages="errorMessages"
+            >
+              <v-radio
+                v-for="item in indicatorTypes"
+                :key="item.value"
+                :label="item.text"
+                :value="item.value"
+                dense
+              ></v-radio>
+            </v-radio-group>
+          </template>
           <!-- Required Switch -->
           <div
             class="mt-7 ml-n1 mb-1"
@@ -398,17 +417,6 @@
               </div>
             </v-slide-y-transition>
           </div> -->
-          <!-- Measurement Type -->
-          <v-select
-            v-if="field.inputType === 'NUMERIC'"
-            v-model="field.measurementType"
-            :items="indicatorTypes"
-            label="Measurement Type*"
-            class="field-type mt-4"
-            tabindex="4"
-            hide-details
-          >
-          </v-select>
           <!-- Logic -->
           <div class="mt-3">
             <v-card-title class="px-0">Logic </v-card-title>
@@ -1084,7 +1092,11 @@ export default {
       isOpen: false,
       field: { name: "", inputType: null, options: [] },
       showInputTypes: false,
-      indicatorTypes: ["Skin", "Finished", "Other"],
+      indicatorTypes: [
+        { text: "Skin", value: "skin" },
+        { text: "Finished", value: "finished" },
+        // { text: "Other", value: "other" },
+      ],
       inputTypes: [
         { separator: true, name: "Format" },
         {
@@ -1135,17 +1147,17 @@ export default {
         {
           name: "Measurement",
           type: "NUMERIC",
-          hint: "A simple positive or negative number",
+          hint: "A simple number for skin or finished dimensions",
           icon: "mdi-numeric",
         },
         {
-          name: "Measurement + Allowance",
+          name: "Skin Measurement + Allowance",
           type: "NUMERIC_ALLOWANCE",
           hint: "Often used for shirts, or to apply a specific fit using a template (e.g. Slim, Loose, etc.)",
           icon: "mdi-numeric",
         },
         {
-          name: "Try-on Size ± Adjustment",
+          name: "Try-On Size ± Adjustment",
           type: "TRY_ON_ADJUSTMENT",
           hint: "Base size with ability to increase or decrease. Only works together with try-on size templates.",
           icon: "mdi-numeric",
@@ -1183,6 +1195,8 @@ export default {
         optionName: "",
       },
       altType: 0,
+      hasError: false,
+      errorMessages: "",
     };
   },
   mounted() {
@@ -1300,13 +1314,14 @@ export default {
           "Content-Type": "application/json",
         },
       };
+      // Validate measurement type
       if (vm.field.inputType === "NUMERIC" && !vm.field.measurementType) {
-        const obj = {
-          message: "Please select measurement type",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
+        vm.errorMessages = "Please select a measurement type";
+        vm.hasError = true;
         return;
+      } else {
+        vm.hasError = false;
+        vm.errorMessages = "";
       }
       vm.loading = true;
       try {
