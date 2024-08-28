@@ -248,16 +248,25 @@
                             >*</span
                           >
                         </div>
+                        <!-- Measurement Type -->
                         <div
-                          class="caption"
+                          class="caption text-capitalize"
                           style="margin-top: -2px"
-                          v-if="
-                            field.inputType === 'NUMERIC' &&
-                            field.measurementType &&
-                            field.measurementType !== 'Other'
-                          "
                         >
-                          {{ field.measurementType }}
+                          <span
+                            v-if="
+                              field.inputType === 'NUMERIC' &&
+                              field.measurementType &&
+                              field.measurementType !== 'Other'
+                            "
+                          >
+                            {{ field.measurementType }}
+                          </span>
+                          <span
+                            v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
+                          >
+                            Skin +
+                          </span>
                         </div>
                         <div
                           class="caption"
@@ -486,7 +495,7 @@
     </div>
     <!-- Main Field List -->
     <v-card class="mt-6 mb-12" :style="hideFieldHint ? 'overflow: hidden' : ''">
-      <v-card-title>Jacket Measurements</v-card-title>
+      <v-card-title>{{ garmentType }} Measurements</v-card-title>
       <v-card-subtitle class="caption grey--text mt-n2">
         For measurements unique to the
         {{ manufacturerName }}
