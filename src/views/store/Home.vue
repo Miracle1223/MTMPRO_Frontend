@@ -228,7 +228,7 @@
             </v-card-text>
           </v-card>
         </v-col>
-        <!-- Unsubmitted Garments -->
+        <!-- In Draft Garments -->
         <v-col class="col-sm-12 col-md-6">
           <v-card outlined>
             <v-row no-gutters>
@@ -246,10 +246,7 @@
                         >mdi-information-outline</v-icon
                       >
                     </template>
-                    <span
-                      >Garments that have not been submitted for production
-                      within the last 30 days.</span
-                    >
+                    <span>Garments in Draft within the last 30 days.</span>
                   </v-tooltip>
                 </v-card-title>
               </v-col>
@@ -282,6 +279,50 @@
                 </template>
                 <template v-slot:[`item.created`]="{ item }">
                   <span>{{ item.created | twoformatyear }}</span>
+                </template>
+
+                <template v-slot:[`item.action`]="{ item }">
+                  <v-btn @click="routeToOrderPage(item)" icon small>
+                    <v-icon size="20">mdi-chevron-right</v-icon>
+                  </v-btn>
+                </template>
+              </v-data-table>
+            </v-card-text>
+          </v-card>
+        </v-col>
+        <!-- Ready for Review -->
+        <v-col class="col-sm-12 col-md-6">
+          <v-card outlined>
+            <v-card-title>
+              Ready for Review
+              <!-- <v-icon size="17" color="grey" class="ml-2" style="margin-top:3px">mdi-information-outline-outline</v-icon> -->
+            </v-card-title>
+            <v-card-text>
+              <v-data-table
+                :headers="headersReadyForReviewOrders"
+                sort-by="created"
+                :sort-desc="true"
+                :items="readyForReviewOrders"
+                :items-per-page="5"
+                no-data-text="No orders"
+                :mobile-breakpoint="200"
+              >
+                <template v-slot:[`item.readyGarments`]="{ item }">
+                  <span>{{ item.readyGarments }}/{{ item.garments }}</span>
+                </template>
+                <template v-slot:[`item.createdBy`]="{ item }">
+                  <v-tooltip bottom>
+                    <template v-slot:activator="{ on }">
+                      <v-avatar size="24" v-on="on">
+                        <img
+                          alt="Avatar"
+                          :src="item.createdByImg"
+                          class="img-optimize user"
+                        />
+                      </v-avatar>
+                    </template>
+                    <span>{{ item.createdByName }}</span>
+                  </v-tooltip>
                 </template>
 
                 <template v-slot:[`item.action`]="{ item }">
@@ -449,9 +490,14 @@ export default {
       const reqOrders = this.$http.get(
         "/orders/store/" + parseInt(this.storeId) + "?limit=14"
       );
-      const [respStore, respOrders] = await Promise.all([reqStore, reqOrders]);
+      const reqReadyForReviewOrders = this.$http.get(
+        "/orders/store/" + parseInt(this.storeId) + "/ready-for-review"
+      );
+      const [respStore, respOrders, respReadyForReviewOrders] =
+        await Promise.all([reqStore, reqOrders, reqReadyForReviewOrders]);
 
       this.orders = respOrders.data;
+      this.fetchedReadyForReviewOrders = respReadyForReviewOrders.data;
       this.expectedData = respStore.data;
       if (respStore.data.storeData) {
         const data = localStorage.getItem("storeName");
@@ -498,6 +544,7 @@ export default {
       expectedData: null,
       unSubmittedData: [],
       orders: null,
+      fetchedReadyForReviewOrders: null,
       defaultdays: [
         { text: "Next 30 days", value: "next" },
         { text: "Last 30 days", value: "last" },
@@ -523,6 +570,19 @@ export default {
         { text: "Customer", value: "Customer" },
         { text: "Type", value: "garmentTypeName" },
         { text: "Garment #", value: "garmentNumber", sortable: false },
+        {
+          text: "",
+          value: "action",
+          align: "right",
+          sortable: false,
+          width: "40px",
+        },
+      ],
+      headersReadyForReviewOrders: [
+        { text: "Date", value: "created" },
+        { text: "Sales Rep", value: "createdBy" },
+        { text: "Customer", value: "user" },
+        { text: "Ready for Review", value: "readyGarments" },
         {
           text: "",
           value: "action",
@@ -751,6 +811,30 @@ export default {
           obj.orderId = item.id;
           obj.created = filters.filteredDate(item.createdDate);
           obj.normalcreated = filters.normalDate(obj.created);
+          obj.garments = item.garments ? item.garments.length : 0;
+          obj.user = filters.name(item.customer);
+          obj.customerId = item.customer.id;
+          obj.createdByImg = item.storeUserPicture;
+          obj.createdByName =
+            item.storeUserFirstName + " " + item.storeUserLastName;
+          obj.aliasId = item.aliasId;
+          items.push(obj);
+        });
+      }
+      return items;
+    },
+    readyForReviewOrders() {
+      let items = [];
+      if (this.fetchedReadyForReviewOrders?.length) {
+        this.fetchedReadyForReviewOrders.forEach((item) => {
+          let obj = {};
+          obj.orderId = item.id;
+          obj.created = filters.filteredDate(item.createdDate);
+          obj.normalcreated = filters.normalDate(obj.created);
+          obj.readyGarments =
+            item.garments?.filter(
+              (g) => g.statusWorkflow === "Ready for Review"
+            )?.length || 0;
           obj.garments = item.garments ? item.garments.length : 0;
           obj.user = filters.name(item.customer);
           obj.customerId = item.customer.id;
