@@ -582,7 +582,7 @@ export default {
         { text: "Date", value: "created" },
         { text: "Sales Rep", value: "createdBy" },
         { text: "Customer", value: "user" },
-        { text: "Ready for Review", value: "readyGarments" },
+        { text: "Garments for Review", value: "readyGarments" },
         {
           text: "",
           value: "action",

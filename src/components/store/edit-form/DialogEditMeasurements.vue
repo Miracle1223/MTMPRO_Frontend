@@ -731,7 +731,7 @@
                           ></div>
 
                           <!-- field content -->
-                          <div class="d-flex">
+                          <div class="d-flex align-center">
                             <!-- Required field error color div -->
                             <v-slide-x-transition>
                               <div
@@ -790,20 +790,25 @@
                                   class="asterisk"
                                   >*</span
                                 >
-                                <span
+                                <!-- measurement type in list -->
+                                <div
+                                  class="caption grey--text list-measurement-type"
                                   v-if="
                                     cfsubitem.inputType === 'NUMERIC' &&
                                     cfsubitem.measurementType &&
                                     cfsubitem.measurementType !== 'Other'
                                   "
-                                  >&nbsp;({{ cfsubitem.measurementType }})</span
                                 >
-                                <span
+                                  {{ cfsubitem.measurementType }}
+                                </div>
+                                <div
                                   v-else-if="
                                     cfsubitem.inputType === 'NUMERIC_ALLOWANCE'
                                   "
-                                  >&nbsp;(Skin +)</span
+                                  class="caption grey--text list-measurement-type"
                                 >
+                                  Skin +
+                                </div>
                               </div>
                             </v-list-item-content>
                             <v-list-item-content
@@ -812,13 +817,14 @@
                                 cfsubitem.inputType !== 'TRY_ON_SIZE' &&
                                 cfsubitem.inputType !== 'FIXED_VALUE'
                               "
-                              class="align-self-start form-value"
+                              class="form-value"
                               :class="
                                 cf.garmentId && enableDeviation
                                   ? 'text-center'
                                   : ''
                               "
                             >
+                              <!-- align-self-start -->
                               <!-- Old Measurement (If profile overwrite) -->
                               <div
                                 v-if="
@@ -1083,7 +1089,7 @@
                       "
                       class="manf-code"
                     >
-                      <div style="margin-left: 3px">
+                      <div style="margin-left: 3px" class="text-capitalize">
                         {{ selectedChildElement.measurementType }}
                       </div>
                     </v-card-subtitle>
@@ -3422,6 +3428,9 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.list-measurement-type::v-deep {
+  margin: 2px 0 -2px 0;
+}
 .manf-name {
   width: fit-content;
   overflow: hidden;

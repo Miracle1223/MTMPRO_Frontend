@@ -132,7 +132,7 @@
                     item.measurementType &&
                     item.measurementType !== 'Other'
                   "
-                  class="mfCode"
+                  class="mfCode text-capitalize"
                 >
                   {{ item.measurementType }}
                 </span>

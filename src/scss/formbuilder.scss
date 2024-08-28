@@ -107,6 +107,10 @@
 
 
 .field {
+	&:first-of-type {
+		border-top: 1px solid rgba(0, 0, 0, 0.07);
+	}
+
 	&:not(:last-of-type) {
 		border-bottom: 1px solid rgba(0, 0, 0, 0.07);
 	}
@@ -117,6 +121,11 @@
 		margin-bottom: 0;
 		padding: 9px 0;
 		margin-right: 0 !important;
+	}
+
+	.logic-icon {
+		transform: rotate(90deg);
+		margin-top: -3px;
 	}
 }
 
@@ -134,11 +143,18 @@
 		}
 	}
 
-	.v-list-item__icon:first-child {
-		margin-right: 16px;
+	.v-list-item__icon {
+		-ms-flex-item-align: inherit;
+		align-self: inherit;
+
+
+
+		&:first-child {
+			margin-right: 16px;
+		}
 	}
 
-	.v-list-item__title {
+	.v-list-item__icon .v-list-item__title {
 		white-space: normal;
 	}
 }

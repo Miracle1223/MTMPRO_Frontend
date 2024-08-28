@@ -775,14 +775,9 @@ export default Vue.extend({
         icon: "mdi-sheep",
       },
       {
-        title: "Retail Accounts",
+        title: "Retailers",
         path: "/stores",
         icon: "mdi-store",
-      },
-      {
-        title: "Mfr Portals",
-        path: "/portals",
-        icon: "mdi-monitor-account",
       },
       {
         title: "Manufacturers",
@@ -790,15 +785,20 @@ export default Vue.extend({
         icon: "mdi-factory",
       },
       {
+        title: "Mfr Portals",
+        path: "/portals",
+        icon: "mdi-monitor-account",
+      },
+      {
         title: "Garments",
         path: "/garment-types",
         icon: "mdi-tshirt-v",
       },
-      {
-        title: "Managed Forms",
-        path: "/managed-forms",
-        icon: "mdi-decagram",
-      },
+      // {
+      //   title: "Managed Forms",
+      //   path: "/managed-forms",
+      //   icon: "mdi-decagram",
+      // },
       {
         title: "Fabric Suppliers",
         path: "/fabric-sources",
