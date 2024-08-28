@@ -201,6 +201,13 @@
                       <div
                         class="caption"
                         style="margin-top: -2px"
+                        v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
+                      >
+                        Skin +
+                      </div>
+                      <div
+                        class="caption"
+                        style="margin-top: -2px"
                         v-if="field.mfCode"
                       >
                         {{ field.mfCode }}
