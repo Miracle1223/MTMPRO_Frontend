@@ -188,7 +188,7 @@
                         </span>
                       </div>
                       <div
-                        class="caption"
+                        class="caption text-capitalize"
                         style="margin-top: -2px"
                         v-if="
                           field.inputType === 'NUMERIC' &&
