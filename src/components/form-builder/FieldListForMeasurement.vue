@@ -486,21 +486,33 @@
     <v-card v-if="curSection" outlined class="mt-8 mb-12">
       <v-card-title class="d-flex justify-space-between">
         {{ sectionName }}
-        <div class="text-right">
+        <div class="d-flex align-center text-right">
           <v-btn class="mr-2" @click="handleEditSection" small>
             <v-icon left size="14">mdi-pencil</v-icon>
             Edit
           </v-btn>
-          <v-btn
-            class="mr-2"
-            @click="handleDeleteSection"
-            color="error"
-            outlined
-            small
-          >
-            <v-icon left size="14" color="error">mdi-trash-can-outline</v-icon>
-            Delete
-          </v-btn>
+          <v-tooltip bottom :disabled="curSectionFields.length === 0">
+            <template v-slot:activator="{ on, attrs }">
+              <div>
+                <v-btn
+                  v-on="on"
+                  v-bind="attrs"
+                  class="mr-2"
+                  @click="handleDeleteSection"
+                  :disabled="curSectionFields.length > 0"
+                  color="error"
+                  outlined
+                  small
+                >
+                  <v-icon left size="14" color="error"
+                    >mdi-trash-can-outline</v-icon
+                  >
+                  Delete
+                </v-btn>
+              </div>
+            </template>
+            This section cannot be deleted until all fields are removed.
+          </v-tooltip>
         </div>
       </v-card-title>
       <!-- Empty State -->
@@ -1482,6 +1494,7 @@ export default {
     },
     handleUpdateSection(formData) {
       this.toggleSection = formData.toggleSection;
+      this.form.toggleSection = formData.toggleSection;
       this.updateSection(formData.toggleSection);
     },
     updateSection(toggleSection) {
