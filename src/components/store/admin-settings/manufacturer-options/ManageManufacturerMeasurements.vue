@@ -41,10 +41,11 @@
     <v-divider class="ml-6"></v-divider>
     <v-row>
       <v-col class="col-md-5">
-        <v-card-title class="pt-6 pb-2">Measurement Type</v-card-title>
-        <!-- <v-card-text class="pt-0 pb-10">
-          Show or hide {{ manu.name }} everywhere in MTMPRO.
-        </v-card-text> -->
+        <v-card-title class="pt-6 pb-2">Print Measurement Types</v-card-title>
+        <v-card-text class="pt-0 pb-10">
+          Print the measurement type (Skin, Finished, and Skin + Allowance) on
+          the finished order forms below each field name.
+        </v-card-text>
       </v-col>
       <v-col class="col-md-7">
         <v-card-text class="pb-10">
@@ -53,8 +54,8 @@
             @click="updateManufacturerShowMeasurementType"
             dense
             inset
-            color="success"
-            label="Show Skin or Finished measurement type on finished orders"
+            color="primary"
+            label="Print Measurement Type"
             class="pt-0"
             hide-details
           ></v-switch>
