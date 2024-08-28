@@ -12,7 +12,7 @@
       v-if="$auth.isGlobalAdmin && !isGarmentTypePage"
       class="mb-7 pa-4"
     >
-      <v-icon class="mr-4" color="grey" size="24">mdi-account-star</v-icon>
+      <v-icon class="mr-4" color="grey" size="20">mdi-earth</v-icon>
       <v-btn
         @click="$refs.copyFieldModal.open()"
         :block="$vuetify.breakpoint.xs"
@@ -61,24 +61,13 @@
     >
       <v-icon left size="16">mdi-plus</v-icon>Add Field</v-btn
     >
-
-    <!-- Form Notice -->
-    <v-card-text class="py-0 pl-1 mt-4 d-flex align-start">
-      <v-icon size="18" class="mr-2 mt-1">mdi-information-outline</v-icon>
-      <div>
-        This is the style form. The form automatically includes fabric
-        information and style photos which are not displayed here. The fabric
-        section of the form can be edited in the manufacturer settings.
-      </div></v-card-text
-    >
-
     <!-- Add field from another form btn -->
-    <div class="text-right mt-2 mb-n2">
+    <div class="text-right mt-3 mb-n2">
       <v-btn
-        depressed
         @click="$refs.addStyleFieldModal.open()"
         :block="$vuetify.breakpoint.xs"
         v-if="!isGarmentTypePage"
+        text
       >
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
           mdi-content-duplicate
@@ -86,12 +75,13 @@
         Copy fields from another form
       </v-btn>
     </div>
-    <v-card
-      outlined
-      class="mt-7 mb-12"
-      style="margin-left: 30px"
-      :style="hideFieldHint ? 'overflow: hidden' : ''"
-    >
+    <v-card class="mt-6 mb-12" :style="hideFieldHint ? 'overflow: hidden' : ''">
+      <v-card-title>Style Form</v-card-title>
+      <v-card-subtitle class="caption grey--text mt-n2">
+        This form automatically includes fabric information and style photos,
+        which are not displayed here. The fabric options can be edited in the
+        Manufacturer Settings.
+      </v-card-subtitle>
       <!-- Empty State -->
       <v-card flat v-if="fields.length === 0">
         <v-card-text>
@@ -180,11 +170,14 @@
                   <div class="d-flex flex-row">
                     <v-tooltip bottom>
                       <template v-slot:activator="{ on }">
-                        <div v-show="field.logic && isLogicField">
+                        <div
+                          v-show="field.logic && isLogicField"
+                          class="align-self-center"
+                        >
                           <v-icon
                             left
                             size="21"
-                            style="transform: rotate(90deg)"
+                            style="transform: rotate(90deg); margin-top: -2px"
                             v-on="on"
                             >mdi-call-merge</v-icon
                           >
@@ -205,23 +198,25 @@
                         >
                         <v-chip label small v-if="isCloned">Cloned</v-chip>
                       </div>
+                      <!-- Measurement Type -->
                       <div
-                        class="caption"
+                        class="caption text-capitalize"
                         style="margin-top: -2px"
-                        v-if="
-                          field.inputType === 'NUMERIC' &&
-                          field.measurementType &&
-                          field.measurementType !== 'Other'
-                        "
                       >
-                        {{ field.measurementType }}
-                      </div>
-                      <div
-                        class="caption"
-                        style="margin-top: -2px"
-                        v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
-                      >
-                        Skin +
+                        <span
+                          v-if="
+                            field.inputType === 'NUMERIC' &&
+                            field.measurementType &&
+                            field.measurementType !== 'Other'
+                          "
+                        >
+                          {{ field.measurementType }}
+                        </span>
+                        <span
+                          v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
+                        >
+                          Skin +
+                        </span>
                       </div>
                       <div
                         class="caption"
