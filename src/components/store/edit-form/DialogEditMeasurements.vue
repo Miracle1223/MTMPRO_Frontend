@@ -664,7 +664,7 @@
                         v-for="section in cf.sections"
                         @click="handleClickMeasurementSection(cf, section)"
                         class="ml-0 mr-2"
-                        color="#517898"
+                        color="section"
                         :disabled="switchingSection"
                         :style="
                           section.id === cf.activeSectionId

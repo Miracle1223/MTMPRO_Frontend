@@ -35,7 +35,7 @@ export default new Vuetify({
         info: "#000000",
         success: "#458a77", //60a58b //3cae7f
         warning: "#ca8a0a", //arange
-
+        section: "#517898",
         upgrade: "#416b6f",
         favorite: "#d6c072",
       },
