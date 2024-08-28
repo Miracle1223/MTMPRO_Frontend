@@ -798,6 +798,12 @@
                                   "
                                   >&nbsp;({{ cfsubitem.measurementType }})</span
                                 >
+                                <span
+                                  v-else-if="
+                                    cfsubitem.inputType === 'NUMERIC_ALLOWANCE'
+                                  "
+                                  >&nbsp;(Skin +)</span
+                                >
                               </div>
                             </v-list-item-content>
                             <v-list-item-content
@@ -1062,8 +1068,8 @@
                         {{ selectedChildElement.name }}
                       </div>
                     </v-card-title>
-                    <!-- measurement type -->
 
+                    <!-- measurement type -->
                     <v-card-subtitle
                       v-if="
                         selectedChildElement.inputType === 'NUMERIC' &&
@@ -1080,6 +1086,19 @@
                       <div style="margin-left: 3px">
                         {{ selectedChildElement.measurementType }}
                       </div>
+                    </v-card-subtitle>
+                    <v-card-subtitle
+                      v-else-if="
+                        selectedChildElement.inputType === 'NUMERIC_ALLOWANCE'
+                      "
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-2 pb-0 px-5'
+                          : 'pt-4 pb-0 px-2'
+                      "
+                      class="manf-code"
+                    >
+                      <div style="margin-left: 3px">Skin +</div>
                     </v-card-subtitle>
                     <!-- manf code -->
 

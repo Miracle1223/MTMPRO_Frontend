@@ -136,6 +136,15 @@
                 >
                   {{ item.measurementType }}
                 </span>
+                <span
+                  v-show="
+                    showMeasurementType &&
+                    item.inputType === 'NUMERIC_ALLOWANCE'
+                  "
+                  class="mfCode"
+                >
+                  Skin +
+                </span>
                 <span v-show="item.mfCode" class="mfCode">
                   {{ item.mfCode }}
                 </span>
