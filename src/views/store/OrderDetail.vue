@@ -1476,6 +1476,9 @@ export default {
       await this.fetchStatuses();
       const shouldContinue = await this.fetchOrders();
       await this.fetchMeasurementSavedData();
+      await this.fetchCustomerWithNoLoading({
+        customerId: this.order.customer.id,
+      });
       if (shouldContinue) {
         await this.fetchGarmentCards();
       }
@@ -1483,9 +1486,6 @@ export default {
         await this.fetchPinnedGarments();
       }
       await this.getStoreLocations();
-      await this.fetchCustomerWithNoLoading({
-        customerId: this.order.customer.id,
-      });
       this.setLoading(false);
     },
     async setAvailableMM() {

@@ -188,6 +188,24 @@
                         </span>
                       </div>
                       <div
+                        class="caption text-capitalize"
+                        style="margin-top: -2px"
+                        v-if="
+                          field.inputType === 'NUMERIC' &&
+                          field.measurementType &&
+                          field.measurementType !== 'Other'
+                        "
+                      >
+                        {{ field.measurementType }}
+                      </div>
+                      <div
+                        class="caption"
+                        style="margin-top: -2px"
+                        v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
+                      >
+                        Skin +
+                      </div>
+                      <div
                         class="caption"
                         style="margin-top: -2px"
                         v-if="field.mfCode"
@@ -466,6 +484,7 @@ export default {
           el.logic = field.logic;
           el.isHideEmpty = field.isHideEmpty;
           el.isDividedByTwo = field.isDividedByTwo;
+          el.measurementType = field.measurementType;
         }
         const change = changes.find((f) => f.fieldId == el.id);
         if (change) {

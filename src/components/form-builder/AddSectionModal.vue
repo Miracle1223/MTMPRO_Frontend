@@ -86,7 +86,7 @@ export default {
           payload
         );
         const obj = {
-          message: "Section created!",
+          message: "Section added",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -116,7 +116,7 @@ export default {
           payload
         );
         const obj = {
-          message: "Section updated!",
+          message: "Section updated",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -134,7 +134,9 @@ export default {
       vm.savingName = false;
     },
     handleEnter() {
-      // this.createTag();
+      if (this.name) {
+        this.sectionId ? this.updateSection() : this.createSection();
+      }
     },
   },
 };

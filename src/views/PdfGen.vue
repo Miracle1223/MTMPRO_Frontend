@@ -548,6 +548,26 @@
                       <span>
                         {{ item.name }}
                       </span>
+                      <span
+                        v-show="
+                          showMeasurementType &&
+                          item.inputType === 'NUMERIC' &&
+                          item.measurementType &&
+                          item.measurementType !== 'Other'
+                        "
+                        class="mfCode text-capitalize"
+                      >
+                        {{ item.measurementType }}
+                      </span>
+                      <span
+                        v-show="
+                          showMeasurementType &&
+                          item.inputType === 'NUMERIC_ALLOWANCE'
+                        "
+                        class="mfCode"
+                      >
+                        Skin +
+                      </span>
                       <span class="mfCode" v-if="item.name && item.mfCode">
                         {{ item.mfCode }}
                       </span>
@@ -856,7 +876,7 @@
                     <!--Field Name-->
 
                     <v-list-item-content
-                      class="align-content-center field-name flex-nowrap"
+                      class="align-content-center field-name"
                     >
                       <v-icon
                         style="flex: unset; margin-top: 2px"
@@ -872,6 +892,26 @@
                         }"
                         >{{ item.name }}</span
                       >
+                      <span
+                        v-show="
+                          showMeasurementType &&
+                          item.inputType === 'NUMERIC' &&
+                          item.measurementType &&
+                          item.measurementType !== 'Other'
+                        "
+                        class="mfCode text-capitalize"
+                      >
+                        {{ item.measurementType }}
+                      </span>
+                      <span
+                        v-show="
+                          showMeasurementType &&
+                          item.inputType === 'NUMERIC_ALLOWANCE'
+                        "
+                        class="mfCode"
+                      >
+                        Skin +
+                      </span>
                       <span class="mfCode" v-if="item.mfCode">
                         {{ item.mfCode }}
                       </span>
@@ -1266,7 +1306,7 @@
                     class="field"
                   >
                     <v-list-item-content
-                      class="field-name align-self-start d-inline flex-nowrap"
+                      class="field-name align-self-start d-inline"
                     >
                       <v-icon
                         style="flex: unset; margin-top: 2px"
@@ -1695,7 +1735,7 @@
                     >
                       <!--Field Name-->
                       <v-list-item-content
-                        class="align-content-center field-name flex-nowrap"
+                        class="align-content-center field-name"
                       >
                         <v-icon
                           style="flex: unset; margin-top: 2px"
@@ -1704,7 +1744,7 @@
                           size="16"
                           >mdi-hazard-lights</v-icon
                         >
-                        <div>
+                        <div class="d-flex flex-column">
                           <span
                             class="d-inline"
                             :class="{
@@ -1712,6 +1752,26 @@
                             }"
                           >
                             {{ item.name }}
+                          </span>
+                          <span
+                            v-show="
+                              showMeasurementType &&
+                              item.inputType === 'NUMERIC' &&
+                              item.measurementType &&
+                              item.measurementType !== 'Other'
+                            "
+                            class="mfCode text-capitalize"
+                          >
+                            {{ item.measurementType }}
+                          </span>
+                          <span
+                            v-show="
+                              showMeasurementType &&
+                              item.inputType === 'NUMERIC_ALLOWANCE'
+                            "
+                            class="mfCode"
+                          >
+                            Skin +
                           </span>
                           <span
                             class="mfCode d-inline-block"
@@ -3385,6 +3445,9 @@ export default {
     showWeight() {
       return this.garment.showWeight;
     },
+    showMeasurementType() {
+      return this.garment.showMeasurementType;
+    },
     showHeightWeightField() {
       return this.showHeight || this.showWeight;
     },
@@ -3534,6 +3597,7 @@ export default {
         });
         vm.lockedData.forEach((el) => {
           if (el.field) {
+            el["measurementType"] = el.field.measurementType;
             el["logic"] = el.field.logic;
             el["fieldId"] = el.field.id;
             el["locked"] = true;

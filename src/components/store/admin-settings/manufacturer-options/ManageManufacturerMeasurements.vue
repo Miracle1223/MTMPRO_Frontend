@@ -39,6 +39,29 @@
       </v-col>
     </v-row>
     <v-divider class="ml-6"></v-divider>
+    <v-row>
+      <v-col class="col-md-5">
+        <v-card-title class="pt-6 pb-2">Print Measurement Types</v-card-title>
+        <v-card-text class="pt-0 pb-10">
+          Print the measurement type (Skin, Finished, and Skin + Allowance) on
+          the finished order forms below each field name.
+        </v-card-text>
+      </v-col>
+      <v-col class="col-md-7">
+        <v-card-text class="pb-10">
+          <v-switch
+            v-model="showMeasurementType"
+            @click="updateManufacturerShowMeasurementType"
+            dense
+            inset
+            color="primary"
+            label="Print Measurement Type"
+            class="pt-0"
+            hide-details
+          ></v-switch>
+        </v-card-text>
+      </v-col>
+    </v-row>
   </v-card>
 </template>
 
@@ -55,11 +78,13 @@ export default {
     return {
       showHeight: true,
       showWeight: true,
+      showMeasurementType: true,
     };
   },
   async mounted() {
     this.showHeight = this.manu.showHeight;
     this.showWeight = this.manu.showWeight;
+    this.showMeasurementType = this.manu.showMeasurementType;
   },
   computed: {
     ...mapGetters(["storeId"]),
@@ -79,6 +104,28 @@ export default {
 
         const obj = {
           message: "Height and weight option updated",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.updateInfo();
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateManufacturerShowMeasurementType() {
+      const vm = this;
+      try {
+        await vm.$http.put(`/manufacturers/measurement-type/${vm.manu.id}`, {
+          storeId: vm.storeId,
+          showMeasurementType: vm.showMeasurementType,
+        });
+
+        const obj = {
+          message: "Measurement type option updated",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
