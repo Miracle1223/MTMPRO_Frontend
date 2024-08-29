@@ -96,6 +96,7 @@
           hide-details
           v-model="isDisplayPostureField"
           class="posture-switch mt-0 pt-0"
+          @click="handleToggleSection(null)"
           ><!-- @click="handleToggleSection" -->
           <template v-slot:label>
             <!-- posture section notice -->
@@ -1466,13 +1467,15 @@ export default {
     async handleToggleSection(isDisplay = null) {
       const vm = this;
       const newDisplayValue =
-        isDisplay !== null ? isDisplay : !vm.isDisplayPostureField;
+        isDisplay !== null ? isDisplay : vm.isDisplayPostureField;
       try {
         await vm.$http.post(`/forms/display-posture-section/${vm.formId}`, {
           isDisplayPostureField: newDisplayValue,
         });
         // Update the local state
-        vm.isDisplayPostureField = newDisplayValue;
+        if (isDisplay !== null) {
+          vm.isDisplayPostureField = newDisplayValue;
+        }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
