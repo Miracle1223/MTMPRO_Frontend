@@ -3298,6 +3298,9 @@ export default {
       if (section.id === cf.activeSectionId) {
         return;
       }
+      if (!this.previewMode) {
+        this.dataChanged = true;
+      }
       if (this.previewMode) {
         const curCf = this.garment.find(
           (el) =>
