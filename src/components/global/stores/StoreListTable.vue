@@ -3,9 +3,13 @@
     <v-card flat>
       <v-card-title class="headline"> Retail Accounts </v-card-title>
       <v-card-text class="pt-5">
+        <v-tabs v-model="tab">
+          <v-tab href="#active">Active Accounts</v-tab>
+          <v-tab href="#disabled">Disabled Accounts</v-tab>
+        </v-tabs>
         <v-data-table
           :headers="headers"
-          :items="stores ? stores : []"
+          :items="storesForTab"
           :items-per-page="-1"
           sort-by="id"
           :sort-desc="true"
@@ -139,7 +143,16 @@ export default {
       showMenu: false,
       dates: [],
       dateRangeText: "",
+      tab: "active",
     };
+  },
+  computed: {
+    storesForTab() {
+      if (!this.stores?.length) return [];
+      return this.stores.filter(
+        (store) => Boolean(store.isDisabled) === (this.tab === "disabled")
+      );
+    },
   },
   watch: {
     dates(v) {

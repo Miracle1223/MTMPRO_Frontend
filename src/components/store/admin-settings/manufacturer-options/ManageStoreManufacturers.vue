@@ -291,6 +291,7 @@ export default {
         fabricCount,
         showHeight,
         showWeight,
+        showMeasurementType,
       } = await this.getManufacturerPrefix(item.id);
       const manufacturerFabrics = await this.getManufacturerFabrics(item.id);
       item.prefix = prefix;
@@ -311,6 +312,7 @@ export default {
       item.fabricCount = fabricCount;
       item.showHeight = showHeight;
       item.showWeight = showWeight;
+      item.showMeasurementType = showMeasurementType;
       // item.portal = item.portal;
       item.created = created;
       this.$emit("manage-manu", item);

@@ -948,6 +948,7 @@ export default {
       let childFields_FAB = [];
       this.viewReport.forEach((el) => {
         if (el.field) {
+          el["measurementType"] = el.field.measurementType;
           el["logic"] = el.field.logic;
           el["fieldId"] = el.field.id;
           el["locked"] = true;

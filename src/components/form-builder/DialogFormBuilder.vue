@@ -555,7 +555,11 @@ export default {
       if (vm.tab === "measurements") {
         vm.garment = bookendMeasurement;
         if (vm.garment[1].emFor === "master-set") {
-          vm.garment[1].form = [...vm.topFields, ...vm.mainFields];
+          vm.garment[1].form = [
+            ...vm.topFields,
+            ...vm.sectionFields,
+            ...vm.mainFields,
+          ];
           vm.garment[1].name = vm.garmentType;
           vm.garment[1].sections = [];
           vm.garment[1].formObj = vm.prevItem;

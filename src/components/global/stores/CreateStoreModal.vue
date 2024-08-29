@@ -95,6 +95,26 @@
                   label="Number of locations"
                 ></v-text-field>
               </div>
+              <div v-if="editing">
+                <v-btn
+                  v-if="!form.isDisabled"
+                  dark
+                  depressed
+                  color="error"
+                  @click="checkDisableAccount"
+                >
+                  Disable Account
+                </v-btn>
+                <v-btn
+                  v-else
+                  dark
+                  color="warning"
+                  depressed
+                  @click="activateStore"
+                >
+                  Reactivate Account
+                </v-btn>
+              </div>
             </v-col>
             <!-- <div><v-divider vertical></v-divider></div> -->
             <v-col cols="12" md="6" sm="6" class="pl-7">
@@ -211,15 +231,18 @@
         />
       </v-card-actions>
     </v-card>
+    <disable-store-modal ref="disableStoreModal" @confirm="disableStore" />
   </v-dialog>
 </template>
 
 <script lang="ts">
 import ModalButtons from "@/components/utility/ModalButtons.vue";
+import DisableStoreModal from "./DisableStoreModal.vue";
 import { formInputRules, stateAbbrs } from "@/utils/utils";
 export default {
   components: {
     ModalButtons,
+    DisableStoreModal,
   },
   props: {
     activator: String,
@@ -247,6 +270,7 @@ export default {
       isMeasurementProfileEnabled: false,
       isMasterMeasurementFormEnabled: false,
       isGarmentShortcutEnabled: false,
+      isDisabled: false,
     });
     return {
       isOpen: false,
@@ -309,6 +333,7 @@ export default {
         this.form.isMeasurementProfileEnabled = false;
         this.form.isMasterMeasurementFormEnabled = false;
         this.form.isGarmentShortcutEnabled = false;
+        this.form.isDisabled = false;
       }
       this.isOpen = true;
     },
@@ -413,6 +438,49 @@ export default {
           vm.$root.openSnackbar(obj);
         }
         vm.crudStore = false;
+      }
+    },
+    checkDisableAccount() {
+      this.$refs.disableStoreModal.open();
+    },
+    async activateStore() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.put(`/stores/${vm.form.id}/activate`);
+        const obj = {
+          message: "Account activated",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.editing = false;
+        vm.isOpen = false;
+        vm.$emit("storeUpdated", resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async disableStore() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.put(`/stores/${vm.form.id}/disable`);
+        const obj = {
+          message: "Account disabled",
+          color: "info",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.editing = false;
+        vm.isOpen = false;
+        vm.$emit("storeUpdated", resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     formatDate(date) {

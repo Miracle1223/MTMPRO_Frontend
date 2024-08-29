@@ -31,72 +31,37 @@ Vue.use(Auth0Plugin, {
   domain: process.env.VUE_APP_DOMAIN,
   clientId: process.env.VUE_APP_CLIENT_ID,
   audience: process.env.VUE_APP_AUDIENCE,
-  // New flow with auth-js
-  // onRedirectCallback: (authResult: any, $auth: any) => {
-  //   const appState = authResult.appState;
-  //   const targetUrl =
-  //     (appState && appState.targetUrl) || window.location.pathname;
-  //   // if trying to nav to support site route, nav to route
+  onRedirectCallback: (authResult: any, $auth: any) => {
+    const appState = authResult.appState;
+    const targetUrl =
+      (appState && appState.targetUrl) || window.location.pathname;
+    // if trying to nav to support site route, nav to route
 
-  //   if (targetUrl.includes("support-site")) {
-  //     return router.push(targetUrl);
-  //   }
-  //   // if authed & not going to support site, determine whether user
-  //   // should be routed to global dash or store customers
-  //   else if ($auth.isAuthenticated) {
-  //     if ($auth.isGlobalAdmin) {
-  //       if (targetUrl === "/") {
-  //         return router.push({ name: "manage-stores" });
-  //       }
-  //     } else if (
-  //       $auth.isStoreOwner ||
-  //       $auth.isStoreAdmin ||
-  //       $auth.isStoreUser
-  //     ) {
-  //       if (targetUrl === "/") {
-  //         // next({ name: "store-dashboard" });
-  //         return router.push({ name: "home-store" });
-  //       }
-  //     } else if ($auth.isManufAdmin || $auth.isManufRep) {
-  //       if (targetUrl === "/") {
-  //         return router.push({ name: "dashboard-manufacturer" });
-  //       }
-  //     }
-  //   }
-  //   // if no appstate, do nothing
-  // },
-  onRedirectCallback: (appState: any, $auth: any) => {
-    // if appState then coming from login
-    if (appState) {
-      // if trying to nav to support site route, nav to route
-      if (appState.targetUrl && appState.targetUrl.includes("support-site")) {
-        return router.push(appState.targetUrl);
-      }
-      // if authed & not going to support site, determine whether user
-      // should be routed to global dash or store customers
-      else if ($auth.isAuthenticated) {
-        if ($auth.isGlobalAdmin) {
-          if (appState && appState.targetUrl && appState.targetUrl === "/") {
-            return router.push({ name: "manage-stores" });
-          }
-        } else if (
-          $auth.isStoreOwner ||
-          $auth.isStoreAdmin ||
-          $auth.isStoreUser
-        ) {
-          if (appState && appState.targetUrl && appState.targetUrl === "/") {
-            // next({ name: "store-dashboard" });
-            return router.push({ name: "home-store" });
-          }
-        } else if ($auth.isManufAdmin || $auth.isManufRep) {
-          if (appState && appState.targetUrl && appState.targetUrl === "/") {
-            return router.push({ name: "dashboard-manufacturer" });
-          }
+    if (targetUrl.includes("support-site")) {
+      return router.push(targetUrl);
+    }
+    // if authed & not going to support site, determine whether user
+    // should be routed to global dash or store customers
+    else if ($auth.isAuthenticated) {
+      if ($auth.isGlobalAdmin) {
+        if (targetUrl === "/") {
+          return router.push({ name: "manage-stores" });
         }
-        return router.push(appState.targetUrl);
+      } else if (
+        $auth.isStoreOwner ||
+        $auth.isStoreAdmin ||
+        $auth.isStoreUser
+      ) {
+        if (targetUrl === "/") {
+          return router.push({ name: "home-store" });
+        }
+      } else if ($auth.isManufAdmin || $auth.isManufRep) {
+        if (targetUrl === "/") {
+          return router.push({ name: "dashboard-manufacturer" });
+        }
       }
     }
-    return router.push(window.location.pathname);
+    // if no appstate, do nothing
   },
 });
 Vue.use(VueApexCharts);
@@ -126,6 +91,9 @@ new Vue({
             "Bearer " + this.$auth.accessToken;
           error.config.baseURL = undefined;
           return Promise.resolve(this.$http.request(error.config));
+        }
+        if (status === 403 && this.$auth.isAuthenticated) {
+          return this.$auth.logout();
         }
         return Promise.reject(error);
       }
