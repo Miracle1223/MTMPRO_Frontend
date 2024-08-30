@@ -1619,55 +1619,55 @@ export default {
         let measurementData = [];
         this.garment.forEach((el) => {
           const arr = [...el.form];
-          if (
-            !this.previewMode &&
-            !this.templateMode &&
-            this.ongoingCustomer &&
-            el.manufacturer &&
-            el.garmentType &&
-            el.garmentType.id &&
-            el.manufacturer.id
-          ) {
-            const tryonSizeField = this.tryonSizeFields.find((field) => {
-              return (
-                field.customerId == this.ongoingCustomer.id &&
-                field.garmentTypeId == el.garmentType.id &&
-                field.manufacturerId == el.manufacturer.id
-              );
-            });
-            if (tryonSizeField) {
-              arr.unshift({
-                adminSnapshot: true,
-                createdBy: "managedForm",
-                extra: "list,md,none,none",
-                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-                globalField: null,
-                globalStatus: true,
-                header: "Custom form",
-                hint: "",
-                id: 0,
-                inputType: "TRY_ON_SIZE",
-                tryonSizeField: true,
-                isGlobal: true,
-                isTopField: false,
-                isVisible: true,
-                logic: "",
-                mfCode: null,
-                name: "Try-on Size",
-                options: [],
-                parentGarmentType: {},
-                parentManufacturer: {},
-                required: false,
-                selectStatus: true,
-                selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-                sortOrder: 0,
-                store: null,
-                tid: -1,
-                toShow: true,
-                type: "MEASUREMENT",
-              });
-            }
-          }
+          // if (
+          //   !this.previewMode &&
+          //   !this.templateMode &&
+          //   this.ongoingCustomer &&
+          //   el.manufacturer &&
+          //   el.garmentType &&
+          //   el.garmentType.id &&
+          //   el.manufacturer.id
+          // ) {
+          //   const tryonSizeField = this.tryonSizeFields.find((field) => {
+          //     return (
+          //       field.customerId == this.ongoingCustomer.id &&
+          //       field.garmentTypeId == el.garmentType.id &&
+          //       field.manufacturerId == el.manufacturer.id
+          //     );
+          //   });
+          //   if (tryonSizeField) {
+          //     arr.unshift({
+          //       adminSnapshot: true,
+          //       createdBy: "managedForm",
+          //       extra: "list,md,none,none",
+          //       // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+          //       globalField: null,
+          //       globalStatus: true,
+          //       header: "Custom form",
+          //       hint: "",
+          //       id: 0,
+          //       inputType: "TRY_ON_SIZE",
+          //       tryonSizeField: true,
+          //       isGlobal: true,
+          //       isTopField: false,
+          //       isVisible: true,
+          //       logic: "",
+          //       mfCode: null,
+          //       name: "Try-on Size",
+          //       options: [],
+          //       parentGarmentType: {},
+          //       parentManufacturer: {},
+          //       required: false,
+          //       selectStatus: true,
+          //       selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+          //       sortOrder: 0,
+          //       store: null,
+          //       tid: -1,
+          //       toShow: true,
+          //       type: "MEASUREMENT",
+          //     });
+          //   }
+          // }
           measurementData.push({
             ...el,
             form: arr,
