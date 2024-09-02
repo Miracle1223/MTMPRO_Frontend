@@ -471,6 +471,7 @@
           class="ml-3"
         >
           <v-chip
+            class="hover"
             v-for="section in sections"
             :key="section.id"
             :value="section.id"
@@ -478,6 +479,7 @@
             :class="{ 'white--text': sectionId === section.id }"
             color="section"
           >
+            <v-icon>mdi-drag-vertical</v-icon>
             {{ section.name }}
           </v-chip>
         </v-chip-group>
