@@ -43,8 +43,6 @@
               inset
               dense
               color="primary"
-              v-model="form.isGlobal"
-              @change="isGlobalSwitched"
               :true-value="true"
               :false-value="false"
               label="Global"
