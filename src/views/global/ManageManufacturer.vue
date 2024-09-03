@@ -1,5 +1,13 @@
 <template>
   <v-container>
+    <v-card-text class="pb-0"
+      ><div class="relative">
+        <router-link to="/manufacturers" class="back-link"
+          ><v-icon>mdi-chevron-left</v-icon
+          ><span>Manufacturers</span></router-link
+        >
+      </div></v-card-text
+    >
     <v-card-title class="headline">Manufacturer Settings</v-card-title>
     <v-card-text class="pt-4">
       <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
@@ -64,7 +72,7 @@
           <v-tab href="#portal">Portal</v-tab>
           <v-tab href="#managed-form"
             >Managed Forms
-            <v-chip small class="grey--text"
+            <v-chip small class="grey--text text--darken-1 ml-1"
               ><span v-if="datafortable.length === 0">None</span
               ><span v-else>{{ datafortable.length }}</span></v-chip
             ></v-tab
