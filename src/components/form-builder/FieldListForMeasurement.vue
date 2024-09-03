@@ -470,18 +470,28 @@
           row
           class="ml-3"
         >
-          <v-chip
-            class="hover"
-            v-for="section in sections"
-            :key="section.id"
-            :value="section.id"
-            :outlined="sectionId !== section.id"
-            :class="{ 'white--text': sectionId === section.id }"
-            color="section"
+          <draggable
+            :list="sections"
+            animation="200"
+            :options="{ animation: 200, scroll: true }"
+            handle=".handle"
+            force-fallback="true"
+            @change="updateSectionSortOrder"
           >
-            <v-icon>mdi-drag-vertical</v-icon>
-            {{ section.name }}
-          </v-chip>
+            <v-chip
+              class="hover"
+              v-for="section in sections"
+              :disabled="isDeleting"
+              :key="section.id"
+              :value="section.id"
+              :outlined="sectionId !== section.id"
+              :class="{ 'white--text': sectionId === section.id }"
+              color="section"
+            >
+              <v-icon class="handle move">mdi-drag-vertical</v-icon>
+              {{ section.name }}
+            </v-chip>
+          </draggable>
         </v-chip-group>
       </div>
       <v-btn
@@ -1435,6 +1445,9 @@ export default {
       );
       this.$emit("updatedSortOrder");
     },
+    updateSectionSortOrder() {
+      this.handleUpdateSectionOrder();
+    },
     async applyMeasurementFields(formId, isCopyTopFields) {
       const vm = this;
       try {
@@ -1540,6 +1553,31 @@ export default {
     },
     handleDeleteSection() {
       this.deleteSection();
+    },
+    async handleUpdateSectionOrder() {
+      const vm = this;
+      try {
+        vm.isDeleting = true;
+        const resp = await vm.$http.put(
+          `/forms/measurement-section/order/${vm.formId}`,
+          {
+            toggleSection: JSON.stringify(vm.sections),
+          }
+        );
+        const obj = {
+          message: "Section order updated!",
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.isDeleting = false;
+        vm.handleUpdateSection(resp.data);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
     handleUpdateSection(formData) {
       this.toggleSection = formData.toggleSection;
