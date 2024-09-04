@@ -106,7 +106,7 @@
               inset
               dense
               color="primary"
-              v-model="form.isRequiredFieldEnabled"
+              v-model="form.showMeasurementType"
               @change="isGlobalSwitched"
               :true-value="true"
               :false-value="false"
@@ -314,6 +314,7 @@ const defaultForm = Object.freeze({
   isSearchable: true,
   isGlobal: true,
   isRequiredFieldEnabled: false,
+  showMeasurementType: false,
   shippingAddress: "",
   storeId: [],
   isUserOption: 1,
@@ -487,6 +488,7 @@ export default {
           formData["isSearchable"] = this.form.isSearchable;
           formData["shippingAddress"] = this.form.shippingAddress;
           formData["isRequiredFieldEnabled"] = this.form.isRequiredFieldEnabled;
+          formData["showMeasurementType"] = this.form.showMeasurementType;
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
         } catch (error) {
           const obj = {
