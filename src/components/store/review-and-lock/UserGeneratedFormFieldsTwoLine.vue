@@ -900,7 +900,9 @@ export default {
       return this.garment.showWeight;
     },
     showMeasurementType() {
-      return this.garment.showMeasurementType;
+      return (
+        this.garment.showMeasurementType || this.garment.showMeasurementType1
+      );
     },
     showHeightWeightField() {
       return this.showHeight || this.showWeight;
