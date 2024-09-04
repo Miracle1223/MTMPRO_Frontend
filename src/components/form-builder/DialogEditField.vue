@@ -795,8 +795,8 @@
                 <v-card-title class="px-0">Add Items</v-card-title>
                 <div @keydown.enter="addOption" class="mt-3">
                   <v-row>
-                    <v-col class="col-12 col-md-12">
-                      <!-- Option Type -->
+                    <!-- Option Type -->
+                    <!-- <v-col class="col-12 col-md-12">
                       <v-select
                         v-model="selectedItemType"
                         :items="itemTypes"
@@ -830,9 +830,9 @@
                           </v-list-item>
                         </template>
                       </v-select>
-                    </v-col>
-                    <v-col class="col-12 col-md-12">
-                      <!-- Position -->
+                    </v-col> -->
+                    <!-- Position -->
+                    <!-- <v-col class="col-12 col-md-12">
                       <v-radio-group v-model="addItemBottom" dense>
                         <v-radio
                           color="primary"
@@ -845,9 +845,9 @@
                           :value="true"
                         ></v-radio>
                       </v-radio-group>
-                    </v-col>
+                    </v-col> -->
+                    <!-- Option Name -->
                     <v-col class="col-12 col-md-7">
-                      <!-- Option Name -->
                       <form autocomplete="off">
                         <v-text-field
                           tabindex="11"
@@ -924,7 +924,7 @@
                     color="primary"
                     :disabled="!option.name"
                     @click="addOption"
-                    >Add Option
+                    >Add Item
                     <v-chip
                       v-if="$vuetify.breakpoint.mdAndUp"
                       class="keyboard-hint ml-2"
