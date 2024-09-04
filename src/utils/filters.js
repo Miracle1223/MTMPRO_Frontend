@@ -165,9 +165,9 @@ const filters = {
     if (isNullish(date)) return "--";
     if (date === "") return "";
     const a = date.split("T")[0];
-    const d = a.split("-")[2];
-    const m = a.split("-")[1];
-    const y = a.split("-")[0];
+    const d = a.split("-")[2].padStart(2, "0");
+    const m = a.split("-")[1].padStart(2, "0");
+    const y = a.split("-")[0].padStart(2, "0");
     const formatedyear = y.toString().substr(-2);
     return `${m}/${d}/${formatedyear}`;
   },
@@ -219,7 +219,10 @@ const filters = {
     try {
       const [month, day, year] = date.split("/");
       const formatedyear = year.toString().substr(-2);
-      return `${parseInt(month)}/${parseInt(day)}/${formatedyear}`;
+      return `${month.padStart(2, "0")}/${day.padStart(
+        2,
+        "0"
+      )}/${formatedyear.padStart(2, "0")}`;
     } catch (e) {
       console.log(e.message);
     }
