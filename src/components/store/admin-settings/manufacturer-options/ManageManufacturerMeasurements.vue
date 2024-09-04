@@ -42,6 +42,21 @@
     <v-row>
       <v-col class="col-md-5">
         <v-card-title class="pt-6 pb-2">Print Measurement Types</v-card-title>
+        <div v-if="manu.showMeasurementType" class="mt-n1 mb-4 ml-6">
+          <v-tooltip bottom max-width="250">
+            <template v-slot:activator="{ on }">
+              <v-chip v-on="on" label class="notice-info notice-info-text"
+                ><v-icon size="15" class="mr-2" style="margin-top: -1px"
+                  >mdi-factory</v-icon
+                >Manufacturer Controlled</v-chip
+              ></template
+            >
+            <span
+              >{{ manu.name }} has control of this setting. Controlled settings
+              settings are disabled (grey).</span
+            >
+          </v-tooltip>
+        </div>
         <v-card-text class="pt-0 pb-10">
           Print the measurement type (Skin, Finished, and Skin + Allowance) on
           the finished order forms below each field name.
@@ -50,6 +65,20 @@
       <v-col class="col-md-7">
         <v-card-text class="pb-10">
           <v-switch
+            v-if="manu.showMeasurementType"
+            dense
+            inset
+            disabled
+            :value="true"
+            :true-value="true"
+            :false-value="false"
+            color="primary"
+            label="Print Measurement Type"
+            class="pt-0"
+            hide-details
+          ></v-switch>
+          <v-switch
+            v-else
             v-model="showMeasurementType"
             @click="updateManufacturerShowMeasurementType"
             dense
@@ -65,7 +94,7 @@
   </v-card>
 </template>
 
-<script lang="ts">
+<script>
 import { mapGetters } from "vuex";
 export default {
   props: {
@@ -84,7 +113,7 @@ export default {
   async mounted() {
     this.showHeight = this.manu.showHeight;
     this.showWeight = this.manu.showWeight;
-    this.showMeasurementType = this.manu.showMeasurementType;
+    this.showMeasurementType = this.manu.showMeasurementType1;
   },
   computed: {
     ...mapGetters(["storeId"]),
