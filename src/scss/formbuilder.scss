@@ -181,15 +181,6 @@
 // }
 //draggable
 
-
-.field-list {
-	border-radius: $card-border-radius;
-}
-
-.field-list .sortable-ghost {
-	margin-bottom: 1px;
-}
-
 .sortable-drag,
 .sortable-chosen {
 	&:before {
@@ -213,7 +204,16 @@
 	}
 }
 
+.field-list {
+	border-radius: $card-border-radius;
+}
+
 .field-list .sortable-ghost {
+	margin-bottom: 1px;
+}
+
+.sortable-ghost {
+
 	border-radius: 0;
 	opacity: 1 !important;
 	box-shadow: none !important;
