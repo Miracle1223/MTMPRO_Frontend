@@ -945,13 +945,17 @@
           </v-col>
           <!-- Column for items -->
           <v-col
+            class="pb-0"
             v-if="
               (field.inputType === 'SINGLE_SELECT' ||
                 field.inputType === 'MULTI_SELECT') &&
               (field.options.length !== 0 || addItemMode)
             "
           >
-            <v-card-text>
+            <v-card-text
+              class="custom-scroll scrollable"
+              style="max-height: calc(100vh - 75px)"
+            >
               <v-card>
                 <v-card-title>Items</v-card-title>
                 <v-list
