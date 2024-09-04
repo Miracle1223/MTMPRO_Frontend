@@ -463,12 +463,13 @@
           </v-icon>
           Add Section
         </v-btn>
+        <!-- Section Chips -->
         <v-chip-group
           v-if="sections.length"
           v-model="sectionId"
           @change="handleChangeSection"
           row
-          class="ml-3"
+          class="ml-3 section-chips"
         >
           <draggable
             :list="sections"
@@ -479,7 +480,6 @@
             @change="updateSectionSortOrder"
           >
             <v-chip
-              class="hover"
               v-for="section in sections"
               :disabled="isDeleting"
               :key="section.id"
@@ -487,8 +487,15 @@
               :outlined="sectionId !== section.id"
               :class="{ 'white--text': sectionId === section.id }"
               color="section"
+              :ripple="false"
             >
-              <v-icon class="handle move">mdi-drag-vertical</v-icon>
+              <v-icon
+                class="handle move"
+                size="18"
+                left
+                :color="sectionId === section.id ? '#b1cadf' : 'grey lighten-1'"
+                >mdi-drag-vertical</v-icon
+              >
               {{ section.name }}
             </v-chip>
           </draggable>
@@ -1565,7 +1572,7 @@ export default {
           }
         );
         const obj = {
-          message: "Section order updated!",
+          message: "Sections updated",
           color: "success",
         };
         vm.$root.openSnackbar(obj);
@@ -1686,6 +1693,33 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
+.section-chips::v-deep {
+  .v-chip {
+    box-shadow: none;
+  }
+  .v-slide-item--active,
+  .sortable-drag,
+  .sortable-chosen,
+  .sortable-ghost {
+    box-shadow: none !important;
+    border: 1px solid var(--v-section-base) !important;
+    border-radius: 20px !important;
+    &:before {
+      background: none;
+    }
+    &.v-chip--active {
+      background-color: var(--v-section-base) !important;
+      color: white !important;
+    }
+  }
+  .move.handle {
+    cursor: ew-resize;
+    margin-right: 4px;
+  }
+}
+.section-card::v-deep {
+  border: 2px solid var(--v-section-base);
+}
 .theme--light.v-chip--active::before {
   opacity: 0;
 }
@@ -1717,8 +1751,5 @@ export default {
   &:hover .hover-toggle {
     visibility: visible;
   }
-}
-.section-card::v-deep {
-  border: 2px solid var(--v-section-base);
 }
 </style>

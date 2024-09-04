@@ -47,9 +47,9 @@
                 @click="updateOrderFormDisableStatus(item)"
                 dense
                 inset
-                color="success"
-                :label="!item.isDisabled ? 'Active' : 'Inactive'"
-                class="pt-0"
+                color="primary"
+                :label="!item.isDisabled ? 'Visible' : 'Hidden'"
+                class="pt-0 mt-0"
                 hide-details
               ></v-switch>
             </template>
