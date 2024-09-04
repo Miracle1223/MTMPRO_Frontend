@@ -259,6 +259,13 @@ export default {
         this.$emit("closed");
       }
     },
+    dialog(value) {
+      if (value) {
+        document.body.style.overflow = "hidden";
+      } else {
+        document.body.style.overflow = "";
+      }
+    },
   },
   methods: {
     ...mapActions({
