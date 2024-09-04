@@ -262,8 +262,10 @@ export default {
     dialog(value) {
       if (value) {
         document.body.style.overflow = "hidden";
+        this.preventDocScroll();
       } else {
         document.body.style.overflow = "";
+        this.resetDocScroll();
       }
     },
   },
