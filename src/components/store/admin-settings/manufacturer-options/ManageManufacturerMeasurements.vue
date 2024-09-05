@@ -66,27 +66,21 @@
         <v-card-text class="pb-10">
           <v-switch
             v-if="manu.showMeasurementType"
-            dense
             inset
+            dense
+            color="primary darken-1"
+            v-model="manu.showMeasurementType"
             disabled
-            :value="true"
-            :true-value="true"
-            :false-value="false"
-            color="primary"
             label="Print Measurement Type"
-            class="pt-0"
-            hide-details
           ></v-switch>
           <v-switch
             v-else
-            v-model="showMeasurementType"
-            @click="updateManufacturerShowMeasurementType"
-            dense
             inset
-            color="primary"
+            color="primary darken-1"
+            dense
+            v-model="showMeasurementType"
             label="Print Measurement Type"
-            class="pt-0"
-            hide-details
+            @click="updateManufacturerShowMeasurementType"
           ></v-switch>
         </v-card-text>
       </v-col>
