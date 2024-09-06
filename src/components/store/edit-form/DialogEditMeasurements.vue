@@ -1489,13 +1489,13 @@ export default {
     item(index) {
       this.setCurrentComponent(index);
     },
-    // garment() {
-    // },
-    isOpen(isOpened) {
-      if (isOpened) {
+    isOpen(value) {
+      if (value) {
         this.setDefault();
+        document.body.style.overflow = "hidden";
         this.preventDocScroll();
       } else {
+        document.body.style.overflow = "";
         this.resetDocScroll();
       }
     },

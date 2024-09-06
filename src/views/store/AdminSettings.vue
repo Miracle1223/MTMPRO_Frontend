@@ -14,9 +14,9 @@
                 <div v-for="(menuItem, i) in menuItems" :key="menuItem.name">
                   <template v-if="menuItem.separator">
                     <v-divider v-if="i !== 0" class="mt-4"></v-divider>
-                    <v-card-subtitle class="pb-2 pt-5 px-4 caps">{{
+                    <v-card-title class="pb-2 pt-5 px-4">{{
                       menuItem.name
-                    }}</v-card-subtitle>
+                    }}</v-card-title>
                   </template>
                   <template v-else>
                     <v-list-item

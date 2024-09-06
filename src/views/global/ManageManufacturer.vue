@@ -1,281 +1,284 @@
 <template>
   <v-container>
-    <v-row>
-      <v-col cols="12">
-        <div class="mx-2 px-2">
-          <v-card-title class="px-0 pt-0 pb-2 headline">
-            Edit Manufacturer</v-card-title
+    <v-card-text class="pb-0"
+      ><div class="relative">
+        <router-link to="/manufacturers" class="back-link"
+          ><v-icon>mdi-chevron-left</v-icon
+          ><span>Manufacturers</span></router-link
+        >
+      </div></v-card-text
+    >
+    <v-card-title class="headline">Manufacturer Settings</v-card-title>
+    <v-card-text class="pt-4">
+      <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
+        <v-row class="mb-4">
+          <v-col
+            ><v-text-field
+              label="Name"
+              :rules="[rules.required]"
+              v-model="form.name"
+              required
+              outlined
+              hide-details
+              class="mt-2"
+              persistent-hint
+              hint="Name as it is displayed in MTMPRO"
+              style="max-width: 280px"
+            ></v-text-field
+          ></v-col>
+          <v-col
+            ><v-switch
+              inset
+              dense
+              color="primary"
+              v-model="form.isSearchable"
+              @change="isGlobalSwitched"
+              :true-value="true"
+              :false-value="false"
+              label="Searchable"
+              hide-details
+              class="mt-0"
+            ></v-switch>
+            <v-switch
+              inset
+              dense
+              color="primary"
+              :true-value="true"
+              :false-value="false"
+              label="Global"
+              hide-details
+              class="mt-0"
+            ></v-switch>
+          </v-col>
+          <v-col v-show="!form.isGlobal" cols="12">
+            <v-autocomplete
+              multiple
+              outlined
+              label="Store"
+              :items="stores"
+              :rules="[rules.conditionallyRequired]"
+              item-text="name"
+              item-value="id"
+              v-model="form.storeId"
+              small-chips
+            ></v-autocomplete>
+          </v-col>
+        </v-row>
+        <v-tabs>
+          <v-tab href="#orders">Orders</v-tab>
+          <v-tab href="#shipping">Shipping Address</v-tab>
+          <v-tab href="#portal">Portal</v-tab>
+          <v-tab href="#managed-form"
+            >Managed Forms
+            <v-chip small class="grey--text text--darken-1 ml-1"
+              ><span v-if="datafortable.length === 0">None</span
+              ><span v-else>{{ datafortable.length }}</span></v-chip
+            ></v-tab
           >
-          <v-card-text>
-            <v-form
-              ref="form"
-              autocomplete="off"
-              v-model="valid"
-              lazy-validation
+          <v-tab-item value="orders" :transition="false">
+            <v-card-subtitle class="caps px-0"
+              >Required Email Recipient</v-card-subtitle
             >
-              <v-row class="mb-4">
-                <v-col
-                  ><v-text-field
-                    label="Name"
-                    :rules="[rules.required]"
-                    v-model="form.name"
-                    required
-                    outlined
-                    hide-details
-                    class="mt-2"
-                    persistent-hint
-                    hint="Name as it is displayed in MTMPRO"
-                  ></v-text-field
-                ></v-col>
-                <v-col
-                  ><v-switch
-                    inset
-                    dense
-                    color="primary"
-                    v-model="form.isSearchable"
-                    @change="isGlobalSwitched"
-                    :true-value="true"
-                    :false-value="false"
-                    label="Searchable"
-                    hide-details
-                    class="mt-0"
-                  ></v-switch>
-                  <v-switch
-                    inset
-                    dense
-                    color="primary"
-                    v-model="form.isGlobal"
-                    @change="isGlobalSwitched"
-                    :true-value="true"
-                    :false-value="false"
-                    label="Global"
-                    hide-details
-                    class="mt-0"
-                  ></v-switch>
-                </v-col>
-                <v-col v-show="!form.isGlobal" cols="12">
-                  <v-autocomplete
-                    multiple
-                    outlined
-                    label="Store"
-                    :items="stores"
-                    :rules="[rules.conditionallyRequired]"
-                    item-text="name"
-                    item-value="id"
-                    v-model="form.storeId"
-                    small-chips
-                  ></v-autocomplete>
-                </v-col>
-              </v-row>
-              <v-tabs>
-                <v-tab href="#orders">Orders</v-tab>
-                <v-tab href="#shipping">Shipping Address</v-tab>
-                <v-tab href="#portal">Portal</v-tab>
-                <v-tab href="#marketing">Marketing</v-tab>
-                <v-tab href="#managed-form">Managed Forms</v-tab>
-                <v-tab-item value="orders" :transition="false">
-                  <v-card-subtitle class="caps px-0"
-                    >Required Email Recipient</v-card-subtitle
-                  >
-                  <v-text-field
-                    placeholder="Email Address"
-                    class="mb-5"
-                    v-model="fixedMail"
-                    outlined
-                    hide-details
-                    style="max-width: 300px"
-                  ></v-text-field>
-                  <v-switch
-                    inset
-                    dense
-                    color="primary"
-                    v-model="form.isRequiredFieldEnabled"
-                    @change="isGlobalSwitched"
-                    :true-value="true"
-                    :false-value="false"
-                    label="Users can not submit garment is required fields are empty"
-                    hide-details
-                    class="mt-0 ml-n1"
-                  ></v-switch>
-                  <v-card-subtitle class="caps px-0 pb-0"
-                    >Conversion</v-card-subtitle
-                  >
-                  <v-radio-group
-                    v-model="form.isUserOption"
-                    dense
-                    hide-details
-                    class="mb-4 mt-2"
-                  >
-                    <v-radio
-                      :value="1"
-                      label="User Selects"
-                      color="black"
-                    ></v-radio>
-                    <v-radio
-                      :value="2"
-                      label="Imperial (feet and Inches)"
-                      color="black"
-                    ></v-radio>
-                    <v-radio
-                      :value="3"
-                      label="Imperial (total inches)"
-                      color="black"
-                    ></v-radio>
-                    <v-radio :value="4" label="Metric" color="black"></v-radio>
-                  </v-radio-group>
-                </v-tab-item>
-                <v-tab-item value="portal" :transition="false">
-                  <v-autocomplete
-                    label="Portal"
-                    :items="portals"
-                    item-text="name"
-                    item-value="id"
-                    v-model="form.portalId"
-                    outlined
-                    style="max-width: 300px"
-                  ></v-autocomplete>
-                </v-tab-item>
-                <v-tab-item value="shipping" :transition="false">
-                  <v-textarea
-                    v-model="form.shippingAddress"
-                    outlined
-                    placeholder="Shipping address"
-                    hide-details
-                  />
-                </v-tab-item>
-                <v-tab-item value="managed-form" :transition="false">
-                  <div>
-                    <v-card-text
-                      :class="
-                        $vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''
-                      "
-                    >
-                      <v-btn
-                        color="primary"
-                        id="new-form"
-                        @click="$refs.addManagedFormsModal.open()"
-                        class="btn-xs-100"
-                        :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
-                      >
-                        <v-icon left size="18" dark class="mr-2"
-                          >mdi-plus</v-icon
-                        >Add Managed Forms
-                      </v-btn>
-                      <v-text-field
-                        placeholder="Search Forms"
-                        v-model="search"
-                        outlined
-                        hide-details
-                        prepend-inner-icon="mdi-magnify"
-                        dense
-                        :style="
-                          $vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''
-                        "
-                      ></v-text-field>
-                    </v-card-text>
-                    <v-card
-                      outlined
-                      class="pa-5 pb-8 mb-3"
-                      style="max-width: 600px"
-                    >
-                      <v-data-table
-                        hide-default-header
-                        :headers="headers"
-                        :items="datafortable"
-                        :loading="false"
-                        no-data-text="'There are currently no forms. Click the 'Add Managed Forms' button to get started.'"
-                        :search="search"
-                        :items-per-page="-1"
-                        hide-default-footer
-                        sort-by="garmentName"
-                      >
-                        <template v-slot:[`item.garmentName`]="{ item }">
-                          <span v-if="item.garmentType">
-                            {{ item.garmentType.name }}</span
-                          >
-                          <span v-else>
-                            {{ item.compositeGarmentType.name }}
-                            <span
-                              >(<span
-                                v-for="(gar, index) in item.compositeGarmentType
-                                  .garmentTypeData"
-                                :key="index"
-                                >{{ gar.name
-                                }}<span
-                                  v-if="
-                                    index !==
-                                    item.compositeGarmentType.garmentTypeData
-                                      .length -
-                                      1
-                                  "
-                                  >,&nbsp;</span
-                                > </span
-                              >)</span
-                            >
-                            <v-tooltip bottom max-width="300">
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  class="ml-2"
-                                  color="grey"
-                                  size="20"
-                                  style="margin-top: -2px"
-                                  v-bind="attrs"
-                                  v-on="on"
-                                  >mdi-information-outline</v-icon
-                                >
-                              </template>
-                              This form is automatically generated by combining
-                              other garment forms for this manufacturer. Any
-                              changes made to individual garment forms will
-                              automatically update this form.
-                            </v-tooltip>
-                          </span>
-                        </template>
-                        <template v-slot:[`item.action`]="{ item }">
-                          <div v-if="item.garmentType">
-                            <v-btn
-                              :small="$vuetify.breakpoint.smAndUp"
-                              elevation="1"
-                              @click.stop="
-                                manageDefaultTemplate(item.garmentType, item)
-                              "
-                              id="customize-form"
-                            >
-                              <v-icon size="14" left dark>mdi-tools</v-icon>
-                              Customize
-                            </v-btn>
-                            <v-btn
-                              small
-                              @click="checkDelete(item)"
-                              id="delete-form"
-                              color="error"
-                              icon
-                              class="ml-3 mr-n1"
-                            >
-                              <v-icon size="15">mdi-trash-can-outline</v-icon>
-                            </v-btn>
-                          </div>
-                        </template>
-                      </v-data-table>
-                    </v-card>
-                  </div>
-                </v-tab-item>
-              </v-tabs>
-            </v-form>
-            <v-card-actions>
-              <v-btn
-                color="primary"
-                @click="saveManufacturer()"
-                :loading="savingManufacturer"
-                depressed
+            <v-text-field
+              placeholder="Email Address"
+              class="mb-5"
+              v-model="fixedMail"
+              outlined
+              hide-details
+              style="max-width: 300px"
+            ></v-text-field>
+            <v-card-subtitle class="caps px-0 pb-0"
+              >Order Options</v-card-subtitle
+            >
+            <v-switch
+              inset
+              dense
+              color="primary"
+              v-model="form.isRequiredFieldEnabled"
+              @change="isGlobalSwitched"
+              :true-value="true"
+              :false-value="false"
+              label="Users can not submit garment is required fields are empty"
+              hide-details
+              class="mt-2 ml-n1"
+            ></v-switch>
+            <v-switch
+              inset
+              dense
+              color="primary"
+              v-model="form.showMeasurementType"
+              @change="isGlobalSwitched"
+              :true-value="true"
+              :false-value="false"
+              label="Always print measurement type on finished"
+              hide-details
+              class="mt-2 ml-n1"
+            ></v-switch>
+            <v-card-subtitle class="caps px-0 pb-0 pt-6"
+              >Conversion</v-card-subtitle
+            >
+            <v-radio-group
+              v-model="form.isUserOption"
+              dense
+              hide-details
+              class="mb-4 mt-2"
+            >
+              <v-radio :value="1" label="User Selects" color="black"></v-radio>
+              <v-radio
+                :value="2"
+                label="Imperial (feet and Inches)"
+                color="black"
+              ></v-radio>
+              <v-radio
+                :value="3"
+                label="Imperial (total inches)"
+                color="black"
+              ></v-radio>
+              <v-radio :value="4" label="Metric" color="black"></v-radio>
+            </v-radio-group>
+          </v-tab-item>
+          <v-tab-item value="portal" :transition="false">
+            <v-autocomplete
+              label="Portal"
+              :items="portals"
+              item-text="name"
+              item-value="id"
+              v-model="form.portalId"
+              outlined
+              style="max-width: 300px"
+            ></v-autocomplete>
+          </v-tab-item>
+          <v-tab-item value="shipping" :transition="false">
+            <v-textarea
+              v-model="form.shippingAddress"
+              outlined
+              placeholder="Shipping address"
+              hide-details
+            />
+          </v-tab-item>
+          <v-tab-item value="managed-form" :transition="false">
+            <div>
+              <v-card-text
+                :class="
+                  $vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''
+                "
               >
-                Save
-              </v-btn>
-            </v-card-actions>
-          </v-card-text>
-        </div>
-      </v-col>
-    </v-row>
+                <v-btn
+                  color="primary"
+                  id="new-form"
+                  @click="$refs.addManagedFormsModal.open()"
+                  class="btn-xs-100"
+                  :class="$vuetify.breakpoint.smAndUp ? 'mr-12' : ''"
+                >
+                  <v-icon left size="18" dark class="mr-2">mdi-plus</v-icon>Add
+                  Managed Forms
+                </v-btn>
+                <v-text-field
+                  placeholder="Search Forms"
+                  v-model="search"
+                  outlined
+                  hide-details
+                  prepend-inner-icon="mdi-magnify"
+                  dense
+                  :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
+                ></v-text-field>
+              </v-card-text>
+              <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 600px">
+                <v-data-table
+                  hide-default-header
+                  :headers="headers"
+                  :items="datafortable"
+                  :loading="false"
+                  no-data-text="'There are currently no forms. Click the 'Add Managed Forms' button to get started.'"
+                  :search="search"
+                  :items-per-page="-1"
+                  hide-default-footer
+                  sort-by="garmentName"
+                >
+                  <template v-slot:[`item.garmentName`]="{ item }">
+                    <span v-if="item.garmentType">
+                      {{ item.garmentType.name }}</span
+                    >
+                    <span v-else>
+                      {{ item.compositeGarmentType.name }}
+                      <span
+                        >(<span
+                          v-for="(gar, index) in item.compositeGarmentType
+                            .garmentTypeData"
+                          :key="index"
+                          >{{ gar.name
+                          }}<span
+                            v-if="
+                              index !==
+                              item.compositeGarmentType.garmentTypeData.length -
+                                1
+                            "
+                            >,&nbsp;</span
+                          > </span
+                        >)</span
+                      >
+                      <v-tooltip bottom max-width="300">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                            class="ml-2"
+                            color="grey"
+                            size="20"
+                            style="margin-top: -2px"
+                            v-bind="attrs"
+                            v-on="on"
+                            >mdi-information-outline</v-icon
+                          >
+                        </template>
+                        This form is automatically generated by combining other
+                        garment forms for this manufacturer. Any changes made to
+                        individual garment forms will automatically update this
+                        form.
+                      </v-tooltip>
+                    </span>
+                  </template>
+                  <template v-slot:[`item.action`]="{ item }">
+                    <div v-if="item.garmentType">
+                      <v-btn
+                        :small="$vuetify.breakpoint.smAndUp"
+                        elevation="1"
+                        @click.stop="
+                          manageDefaultTemplate(item.garmentType, item)
+                        "
+                        id="customize-form"
+                      >
+                        <v-icon size="14" left dark>mdi-tools</v-icon>
+                        Customize
+                      </v-btn>
+                      <v-btn
+                        small
+                        @click="checkDelete(item)"
+                        id="delete-form"
+                        color="error"
+                        icon
+                        class="ml-3 mr-n1"
+                      >
+                        <v-icon size="15">mdi-trash-can-outline</v-icon>
+                      </v-btn>
+                    </div>
+                  </template>
+                </v-data-table>
+              </v-card>
+            </div>
+          </v-tab-item>
+        </v-tabs>
+      </v-form>
+      <v-card-actions>
+        <v-btn
+          color="primary"
+          @click="saveManufacturer()"
+          :loading="savingManufacturer"
+          depressed
+        >
+          Save
+        </v-btn>
+      </v-card-actions>
+    </v-card-text>
+
     <add-managed-forms-with-id-modal
       @newForm="addNewForm"
       ref="addManagedFormsModal"
@@ -311,6 +314,7 @@ const defaultForm = Object.freeze({
   isSearchable: true,
   isGlobal: true,
   isRequiredFieldEnabled: false,
+  showMeasurementType: false,
   shippingAddress: "",
   storeId: [],
   isUserOption: 1,
@@ -484,6 +488,7 @@ export default {
           formData["isSearchable"] = this.form.isSearchable;
           formData["shippingAddress"] = this.form.shippingAddress;
           formData["isRequiredFieldEnabled"] = this.form.isRequiredFieldEnabled;
+          formData["showMeasurementType"] = this.form.showMeasurementType;
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
         } catch (error) {
           const obj = {

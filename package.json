@@ -20,6 +20,7 @@
     "chunk": "0.0.3",
     "core-js": "^3.4.3",
     "eslint-config-prettier": "^8.3.0",
+    "fastclick": "^1.0.6",
     "file-saver": "^2.0.5",
     "heic2any": "^0.0.4",
     "js-cookie": "^2.2.1",

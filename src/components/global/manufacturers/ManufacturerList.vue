@@ -1,104 +1,98 @@
 <template>
-  <v-card>
-    <v-card-title class="headline">
-      <v-row>
-        <v-col> Manufacturers </v-col>
-        <v-spacer></v-spacer>
-        <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
-          <v-btn @click="$refs.modal.open(null)" color="primary"
-            >Add Manufacturer</v-btn
-          >
-        </v-col>
-      </v-row>
-    </v-card-title>
-    <v-card-text>
-      <v-data-table
-        :headers="headers"
-        :items="manufacturers ? manufacturers : []"
-        :items-per-page="-1"
-        sort-by="name"
-        :loading="manufacturers === null"
-        no-data-text="No manufacturers exist"
-        :search="search"
-        :mobile-breakpoint="200"
-      >
-        <template v-slot:top>
-          <v-toolbar flat color="white">
-            <v-col class="pa-0">
-              <v-text-field
-                v-model="search"
-                label="Search"
-                hide-details
-                outlined
-                single-line
-                dense
-              ></v-text-field>
-            </v-col>
-          </v-toolbar>
-        </template>
-
-        <!-- <template v-slot:[`item.name`]="{ item }">
-        <v-avatar size="36px">
-          <img alt="Avatar" :src="item.imgUrl" />
-        </v-avatar>
-        <div class="ml-5 d-inline-block">{{ item.name }}</div>
-      </template> -->
-
-        <template v-slot:[`item.isSearchable`]="{ item }">
-          <v-icon
-            class="pr-2"
-            size="20"
-            color="grey lighten-1"
-            v-if="item.isSearchable"
-            >mdi-check-circle
-          </v-icon>
-        </template>
-
-        <template v-slot:[`item.hasManagedForms`]="{ item }">
-          <v-icon
-            class="pr-2"
-            size="20"
-            color="grey lighten-1"
-            v-if="item.hasManagedForms"
-            >mdi-check-circle
-          </v-icon>
-        </template>
-
-        <template
-          v-slot:[`item.action`]="{ item }"
+  <v-container>
+    <v-card flat>
+      <v-card-title class="headline d-flex align-center">
+        Manufacturers
+        <v-btn
           v-if="this.$auth.isGlobalAdmin"
+          @click="$refs.modal.open(null)"
+          color="primary"
+          class="ml-auto"
+          >Add Manufacturer</v-btn
         >
-          <v-icon
-            class="pr-2"
-            size="20"
-            color="grey lighten-1"
-            v-if="item.ActiveStatus"
-            >mdi-check-circle
-          </v-icon>
-          <v-icon size="20" v-else color="success" class="pr-2"
-            >mdi-checkbox-blank-circle-outline
-          </v-icon>
-          <v-btn
-            @click="$router.push(`/manufacturers/${item.id}`)"
-            small
-            depressed
+      </v-card-title>
+      <v-card-text class="pt-4">
+        <v-data-table
+          :headers="headers"
+          :items="manufacturers ? manufacturers : []"
+          :items-per-page="-1"
+          sort-by="name"
+          :loading="manufacturers === null"
+          no-data-text="No manufacturers exist"
+          :search="search"
+          :mobile-breakpoint="200"
+        >
+          <template v-slot:top>
+            <v-text-field
+              v-model="search"
+              label="Search"
+              outlined
+              single-line
+              dense
+              autofocus
+              style="max-width: 280px"
+              prepend-inner-icon="mdi-magnify"
+            ></v-text-field>
+          </template>
+          <!-- <template v-slot:[`item.name`]="{ item }">
+          <v-avatar size="36px">
+            <img alt="Avatar" :src="item.imgUrl" />
+          </v-avatar>
+          <div class="ml-5 d-inline-block">{{ item.name }}</div>
+        </template> -->
+          <template v-slot:[`item.isSearchable`]="{ item }">
+            <v-icon
+              class="pr-2"
+              size="20"
+              color="grey lighten-1"
+              v-if="item.isSearchable"
+              >mdi-check-circle
+            </v-icon>
+          </template>
+          <template v-slot:[`item.hasManagedForms`]="{ item }">
+            <v-icon
+              class="pr-2"
+              size="20"
+              color="grey lighten-1"
+              v-if="item.hasManagedForms"
+              >mdi-check-circle
+            </v-icon>
+          </template>
+          <template
+            v-slot:[`item.action`]="{ item }"
+            v-if="this.$auth.isGlobalAdmin"
           >
-            <v-icon left> mdi-pencil </v-icon>
-            Edit
-          </v-btn>
-        </template>
-      </v-data-table>
-
-      <manufacturer-modal
-        :editingManu="editingManu"
-        :emails="emails"
-        :selectedStores="allStores"
-        @newManufacturerCreated="newManufacturerCreated"
-        @manufacturerUpdated="manufacturerUpdated"
-        ref="modal"
-      ></manufacturer-modal>
-    </v-card-text>
-  </v-card>
+            <v-icon
+              class="pr-2"
+              size="20"
+              color="grey lighten-1"
+              v-if="item.ActiveStatus"
+              >mdi-check-circle
+            </v-icon>
+            <v-icon size="20" v-else color="success" class="pr-2"
+              >mdi-checkbox-blank-circle-outline
+            </v-icon>
+            <v-btn
+              @click="$router.push(`/manufacturers/${item.id}`)"
+              small
+              depressed
+            >
+              <v-icon left> mdi-pencil </v-icon>
+              Edit
+            </v-btn>
+          </template>
+        </v-data-table>
+        <manufacturer-modal
+          :editingManu="editingManu"
+          :emails="emails"
+          :selectedStores="allStores"
+          @newManufacturerCreated="newManufacturerCreated"
+          @manufacturerUpdated="manufacturerUpdated"
+          ref="modal"
+        ></manufacturer-modal>
+      </v-card-text>
+    </v-card>
+  </v-container>
 </template>
 
 <script lang="ts">

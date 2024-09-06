@@ -480,10 +480,13 @@ $divider: #f1f1f1;
 
   .connected-measurement-wrapper {
     &.smAndUp {
-      position: absolute;
-      left: 32px;
-      right: 32px;
-      bottom: 36px;
+      // position: absolute;
+      // left: 32px;
+      // right: 32px;
+      // bottom: 36px;
+      position: relative;
+      margin: 28px 0 16px;
+      max-width: 380px;
     }
 
     &.xs {
