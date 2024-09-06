@@ -263,47 +263,63 @@
                           size="75"
                           color="grey lighten-4"
                         ></v-avatar>
-                        <div class="d-flex align-center">
-                          <div class="pl-3">
-                            <div>{{ manu.createdDate | filteredDate }}</div>
-                            <v-card-text class="pa-0">
-                              <div class="div-overflow">
-                                {{ manu.manufacturer }}
+                        <div class="dup-row-right">
+                          <div
+                            class="d-flex justify-space-between dup-row-content"
+                          >
+                            <div class="d-flex align-center">
+                              <div class="pl-3">
+                                <div>{{ manu.createdDate | filteredDate }}</div>
+                                <v-card-text class="pa-0">
+                                  <div class="div-overflow">
+                                    {{ manu.manufacturer }}
+                                  </div>
+                                  <div class="div-overflow">
+                                    {{ manu.garmentNumber }}
+                                  </div>
+                                </v-card-text>
                               </div>
-                              <div class="div-overflow">
-                                {{ manu.garmentNumber }}
-                              </div>
-                            </v-card-text>
+                            </div>
+                            <div class="d-flex align-center ml-auto pr-6">
+                              <v-btn
+                                small
+                                @click="
+                                  manu.quantity > 0
+                                    ? (manu.quantity--, selectedItems--)
+                                    : null
+                                "
+                                icon
+                                :disabled="
+                                  manu.quantity === 0 ||
+                                  manu.quantity == null ||
+                                  manu.isDisabled
+                                "
+                              >
+                                <v-icon size="20">mdi-minus</v-icon>
+                              </v-btn>
+                              <v-btn
+                                small
+                                @click="manu.quantity++, selectedItems++"
+                                icon
+                                :disabled="manu.isDisabled"
+                                class="ml-2"
+                              >
+                                <v-icon size="20">mdi-plus</v-icon>
+                              </v-btn>
+                              <input
+                                v-model="manu.quantity"
+                                class="custom-text-field ml-3 text-center"
+                                type="text"
+                                :disabled="manu.isDisabled"
+                              />
+                            </div>
                           </div>
-                        </div>
-                        <div class="d-flex align-center ml-auto pr-6">
-                          <v-btn
-                            small
-                            @click="
-                              manu.quantity > 0
-                                ? (manu.quantity--, selectedItems--)
-                                : null
-                            "
-                            icon
-                            :disabled="
-                              manu.quantity === 0 || manu.quantity == null
-                            "
+                          <span
+                            v-if="manu.isDisabled"
+                            class="pl-3 text--secondary"
                           >
-                            <v-icon size="20">mdi-minus</v-icon>
-                          </v-btn>
-                          <v-btn
-                            small
-                            @click="manu.quantity++, selectedItems++"
-                            icon
-                            class="ml-2"
-                          >
-                            <v-icon size="20">mdi-plus</v-icon>
-                          </v-btn>
-                          <input
-                            v-model="manu.quantity"
-                            class="custom-text-field ml-3 text-center"
-                            type="text"
-                          />
+                            This garment type has been disabled
+                          </span>
                         </div>
                       </div>
                     </v-expansion-panel-content>
@@ -596,6 +612,9 @@ export default {
           return manuShow.isShow;
         });
         resp.data = resp.data.filter((form) => {
+          if (form.isDisabled) {
+            return false;
+          }
           const manuShow = manuShows.find(
             (item) => item.manu.id == form.manufacturer.id
           );
@@ -668,6 +687,7 @@ export default {
             obj["garmentImage"] = ele.garmentImage;
             obj["createdDate"] = ele.createdDate;
             obj["manufacturer"] = ele.form.manufacturer.name;
+            obj["isDisabled"] = ele.form.isDisabled;
             data.push(obj);
           }
         });
@@ -686,6 +706,7 @@ export default {
               garmentImage: item.garmentImage,
               createdDate: item.createdDate,
               manufacturer: item.manufacturer,
+              isDisabled: item.isDisabled,
               quantity: 0,
             });
           } else {
@@ -697,6 +718,7 @@ export default {
                   garmentImage: item.garmentImage,
                   createdDate: item.createdDate,
                   manufacturer: item.manufacturer,
+                  isDisabled: item.isDisabled,
                   quantity: 0,
                 },
               ];
@@ -705,6 +727,7 @@ export default {
             delete item.garmentNumber;
             delete item.garmentImage;
             delete item.createdDate;
+            delete item.isDisabled;
             output.push(item);
           }
         });
@@ -884,6 +907,15 @@ export default {
 .dup-panel::v-deep {
   .dup-row:not(:first-of-type) {
     border-top: 1px solid #eee;
+  }
+
+  .dup-row-right {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    .dup-row-content {
+      flex-grow: 1;
+    }
   }
 
   .v-expansion-panel-content__wrap {

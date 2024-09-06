@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline"> Retail Accounts </v-card-title>
+      <v-card-title class="headline"> Retailers </v-card-title>
       <v-card-text class="pt-5">
         <v-tabs v-model="tab">
           <v-tab href="#active">Active Accounts</v-tab>

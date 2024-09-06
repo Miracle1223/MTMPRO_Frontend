@@ -41,6 +41,18 @@
                 >
               </span>
             </template>
+            <template v-slot:[`item.isDisabled`]="{ item }">
+              <v-switch
+                :input-value="!item.isDisabled"
+                @click="updateOrderFormDisableStatus(item)"
+                dense
+                inset
+                color="primary"
+                :label="!item.isDisabled ? 'Visible' : 'Hidden'"
+                class="pt-0 mt-0"
+                hide-details
+              ></v-switch>
+            </template>
             <template v-slot:[`item.action`]="{ item }">
               <div v-if="!item.garmentType" class="float-right grey--text">
                 Automatically Generated
@@ -295,6 +307,7 @@ export default {
       formsfortable: [],
       headers: [
         { text: "", value: "garmentName", sortable: false, width: "100%" },
+        { text: "", value: "isDisabled", sortable: false, width: "60px" },
         {
           text: "",
           value: "action",
@@ -385,6 +398,31 @@ export default {
       }, []);
       if (dupl && dupl.length) {
         this.fetchForms();
+      }
+    },
+    async updateOrderFormDisableStatus(item) {
+      const vm = this;
+      try {
+        await vm.$http.post(`/forms/disable/${vm.storeId}/${item.id}`, {
+          isDisabled: !item.isDisabled,
+        });
+        item.isDisabled = !item.isDisabled;
+
+        const obj = {
+          message: `Status updated`,
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${
+            error.response?.data?.message ||
+            error?.response?.statusText ||
+            error.message
+          }`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
       }
     },
     manageDefaultTemplate(gt, item) {
