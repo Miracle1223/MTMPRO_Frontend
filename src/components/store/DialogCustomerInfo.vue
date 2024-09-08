@@ -424,7 +424,7 @@
                 color="primary"
                 elevation="0"
                 v-bind="attrs"
-                v-on="{ ...on, touchstart: on.click }"
+                v-on="on"
                 :loading="saving"
                 :disabled="!form.firstName || !form.lastName"
                 id="save-customer"
