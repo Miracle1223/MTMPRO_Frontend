@@ -58,7 +58,8 @@ html {
   overflow-y: auto;
 }
 
-.v-btn {
+.v-btn,
+.v-list-item {
   touch-action: manipulation;
 }
 
