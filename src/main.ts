@@ -72,6 +72,11 @@ new Vue({
   store,
   vuetify,
   render: (h) => h(App),
+  data() {
+    return {
+      failureCount: 0,
+    };
+  },
   created() {
     document.title = "MTMPRO";
     this.$http.interceptors.request.use((config) => {
@@ -80,18 +85,24 @@ new Vue({
     });
     this.$http.interceptors.response.use(
       (response) => {
+        this.failureCount = 0;
         return response;
       },
       async (error) => {
         const status = error.response ? error.response.status : null;
         if (status === 401 && this.$auth.isAuthenticated) {
+          if (this.failureCount >= 3) {
+            window.location.reload();
+          }
           this.$auth.accessToken = await this.$auth.getTokenSilently();
           this.$auth.accessTokenClaims = jwtDecode(this.$auth.accessToken);
           error.config.headers["Authorization"] =
             "Bearer " + this.$auth.accessToken;
           error.config.baseURL = undefined;
+          this.failureCount += 1;
           return Promise.resolve(this.$http.request(error.config));
         }
+        this.failureCount = 0;
         if (status === 403 && this.$auth.isAuthenticated) {
           return this.$auth.logout();
         }
