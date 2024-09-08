@@ -323,7 +323,11 @@
           <!-- open-on-click -->
           <template v-slot:activator="{ on, attrs }">
             <div class="mr-5">
-              <v-btn depressed v-bind="attrs" v-on="on">
+              <v-btn
+                depressed
+                v-bind="attrs"
+                v-on="{ ...on, touchstart: on.click }"
+              >
                 <v-icon left size="17">mdi-plus</v-icon>New
               </v-btn>
             </div>
