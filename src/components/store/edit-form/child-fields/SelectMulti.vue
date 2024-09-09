@@ -91,25 +91,35 @@
         :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8'"
       >
         <v-list-item-group v-model="settings" :multiple="true">
-          <v-list-item
-            v-for="(op, index) in item.options"
-            v-show="isVisible(op)"
-            :key="index"
-            tabindex="-1"
-            class="pl-8"
-          >
-            <template v-slot:default="{ active }">
-              <v-list-item-action style="align-self: center">
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
-              </v-list-item-action>
-              <v-list-item-content>
-                <div>{{ op.value }}</div>
-                <div class="manf-code" v-if="showManuCode">
-                  {{ op.mfCode }}
-                </div>
-              </v-list-item-content>
-            </template>
-          </v-list-item>
+          <div v-for="(op, index) in item.options" :key="'opt' + index">
+            <v-card-subtitle
+              v-if="op.itemType === 'HEADER'"
+              class="caps pl-8 pt-8 pb-2"
+            >
+              {{ op.value }}
+            </v-card-subtitle>
+            <v-list-item
+              v-else
+              v-show="isVisible(op)"
+              tabindex="-1"
+              class="pl-8"
+            >
+              <template v-slot:default="{ active }">
+                <v-list-item-action style="align-self: center">
+                  <v-checkbox
+                    :input-value="active"
+                    color="primary"
+                  ></v-checkbox>
+                </v-list-item-action>
+                <v-list-item-content>
+                  <div>{{ op.value }}</div>
+                  <div class="manf-code" v-if="showManuCode">
+                    {{ op.mfCode }}
+                  </div>
+                </v-list-item-content>
+              </template>
+            </v-list-item>
+          </div>
         </v-list-item-group>
       </v-list>
     </template>

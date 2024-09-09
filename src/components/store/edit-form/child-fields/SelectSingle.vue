@@ -145,71 +145,78 @@
         :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8'"
       >
         <v-list-item-group v-model="settings" :multiple="false" class="options">
-          <v-list-item
-            v-for="(op, index) in item.options"
-            @click="select(index)"
-            :key="index"
-            tabindex="-1"
-            class="pl-8 d-flex align-center"
-            v-ripple="{ class: `primary--text`, center: true }"
-            :style="!isVisible(op) ? 'display: none !important' : ''"
-          >
-            <template v-slot:default="{ active }">
-              <v-list-item-action>
-                <div class="d-flex align-center justify-center">
-                  <v-checkbox
-                    class="d-flex"
-                    :input-value="active"
-                    color="primary"
-                    style="z-index: 2; position: relative"
-                  ></v-checkbox>
-                  <!-- Circular Progress -->
-                  <!-- <div class="d-flex" style="position: absolute">
-                    <v-progress-circular
-                      v-if="index === settings"
-                      class="timer-progress"
-                      size="37"
-                      width="9"
-                      color="custom"
-                      rotate="270"
-                      style="top: 0; margin-top: -1px"
-                      :value="rProgress"
-                    >
-                    </v-progress-circular>
-                  </div> -->
-                </div>
-              </v-list-item-action>
-              <v-list-item-content>
-                <div>{{ op.value }}</div>
-                <div class="manf-code" v-if="showManuCode">
-                  {{ op.mfCode }}
-                </div>
-              </v-list-item-content>
-              <!-- <v-list-item-content
-                class="d-flex align-center"
-                v-if="isLinkedOption(op) && !bTemplate"
-              >
+          <div v-for="(op, index) in item.options" :key="'opt' + index">
+            <v-card-subtitle
+              v-if="op.itemType === 'HEADER'"
+              class="caps pl-8 pt-8 pb-2"
+            >
+              {{ op.value }}
+            </v-card-subtitle>
+            <v-list-item
+              v-else
+              @click="select(index)"
+              tabindex="-1"
+              class="pl-8 d-flex align-center"
+              v-ripple="{ class: `primary--text`, center: true }"
+              :style="!isVisible(op) ? 'display: none !important' : ''"
+            >
+              <template v-slot:default="{ active }">
                 <v-list-item-action>
-                  <v-btn
-                    text
-                    class="link-button list"
-                    @click.stop="handleApply"
-                    v-if="isLinkedOption(op) && isLinkedEnabled"
-                    :disabled="!isLinkedOptionSelected(op)"
-                    large
-                    :color="applied ? 'success' : ''"
-                  >
-                    <span v-if="applied">Applied</span>
-                    <span v-else>Apply Connection</span>
-                    <v-icon v-if="applied" size="24" right
-                      >mdi-checkbox-multiple-marked</v-icon
-                    >
-                    <v-icon v-else size="26" right>mdi-link-box-variant</v-icon>
-                  </v-btn>
+                  <div class="d-flex align-center justify-center">
+                    <v-checkbox
+                      class="d-flex"
+                      :input-value="active"
+                      color="primary"
+                      style="z-index: 2; position: relative"
+                    ></v-checkbox>
+                    <!-- Circular Progress -->
+                    <!-- <div class="d-flex" style="position: absolute">
+                      <v-progress-circular
+                        v-if="index === settings"
+                        class="timer-progress"
+                        size="37"
+                        width="9"
+                        color="custom"
+                        rotate="270"
+                        style="top: 0; margin-top: -1px"
+                        :value="rProgress"
+                      >
+                      </v-progress-circular>
+                    </div> -->
+                  </div>
                 </v-list-item-action>
-              </v-list-item-content> -->
-            </template>
-          </v-list-item>
+                <v-list-item-content>
+                  <div>{{ op.value }}</div>
+                  <div class="manf-code" v-if="showManuCode">
+                    {{ op.mfCode }}
+                  </div>
+                </v-list-item-content>
+                <!-- <v-list-item-content
+                  class="d-flex align-center"
+                  v-if="isLinkedOption(op) && !bTemplate"
+                >
+                  <v-list-item-action>
+                    <v-btn
+                      text
+                      class="link-button list"
+                      @click.stop="handleApply"
+                      v-if="isLinkedOption(op) && isLinkedEnabled"
+                      :disabled="!isLinkedOptionSelected(op)"
+                      large
+                      :color="applied ? 'success' : ''"
+                    >
+                      <span v-if="applied">Applied</span>
+                      <span v-else>Apply Connection</span>
+                      <v-icon v-if="applied" size="24" right
+                        >mdi-checkbox-multiple-marked</v-icon
+                      >
+                      <v-icon v-else size="26" right>mdi-link-box-variant</v-icon>
+                    </v-btn>
+                  </v-list-item-action>
+                </v-list-item-content> -->
+              </template>
+            </v-list-item>
+          </div>
         </v-list-item-group>
       </v-list>
     </template>
