@@ -728,7 +728,7 @@ import ADDetector from "a-detector-d";
 import UpdateReloadModal from "@/components/UpdateReloadModal.vue";
 import checkApp from "@/utils/checkApp";
 import Pusher from "pusher-js/with-encryption";
-import FastClick from "fastclick";
+// import FastClick from "fastclick";
 
 LogRocket.init("tyxmmp/mtmpro");
 // Vue.use(VTooltip, {
@@ -909,7 +909,7 @@ export default Vue.extend({
   },
 
   async mounted() {
-    FastClick.attach(document.body);
+    // FastClick.attach(document.body);
     document.addEventListener("keydown", this.newCustomer);
     // window.addEventListener("storeName-ls", (event) => {
     //   this.storeName = event["detail"].storage;
