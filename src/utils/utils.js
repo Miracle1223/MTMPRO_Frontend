@@ -341,6 +341,45 @@ const formatFabricLengthForAlterations = (cur, dec) => {
   }
 };
 
+const getSelectOptionItems = (options) => {
+  const data = [];
+  const headerIndices = options
+    .filter((el) => el.itemType === "HEADER")
+    .map((el) => options.indexOf(el));
+
+  options.forEach((el, i) => {
+    el.index = i;
+  });
+
+  if (!headerIndices.length) {
+    return [
+      {
+        header: null,
+        options,
+      },
+    ];
+  } else {
+    const firstHeaderIndex = headerIndices[0];
+    if (firstHeaderIndex > 0) {
+      data.push({
+        header: null,
+        options: [...options.slice(0, firstHeaderIndex)],
+      });
+    }
+    headerIndices.forEach((headerIndex, index) => {
+      const nextHeaderIndex =
+        index < headerIndices.length - 1
+          ? headerIndices[index + 1]
+          : options.length;
+      data.push({
+        header: options[headerIndex],
+        options: [...options.slice(headerIndex + 1, nextHeaderIndex)],
+      });
+    });
+  }
+  return data;
+};
+
 const times = [
   { time: "12:00", value: "0" },
   { time: "12:30", value: 30 * 1 },
@@ -775,6 +814,7 @@ export {
   formatFabricLengthForAlterations,
   getValues,
   filterSectionFields,
+  getSelectOptionItems,
   times,
   am_pm,
   timezones,

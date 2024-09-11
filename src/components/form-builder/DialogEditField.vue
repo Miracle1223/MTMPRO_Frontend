@@ -897,7 +897,11 @@
                     >
                     <v-col
                       class="col-12 col-md-12"
-                      v-if="gallery && (isGalleryEnabled || !storeId)"
+                      v-if="
+                        gallery &&
+                        (isGalleryEnabled || !storeId) &&
+                        option.itemType !== 'HEADER'
+                      "
                     >
                       <!-- Add Option Image -->
                       <form autocomplete="off">
@@ -1020,7 +1024,14 @@
                           <!-- Option Name -->
                           <v-list-item-content>
                             <v-card-text class="pa-0 black--text">
+                              <v-card-subtitle
+                                v-if="opt.itemType === 'HEADER'"
+                                class="caps pa-0"
+                              >
+                                {{ opt.value }}
+                              </v-card-subtitle>
                               <div
+                                v-else
                                 :style="
                                   field.mfCode
                                     ? 'margin-top: 2px'
@@ -1373,6 +1384,7 @@ export default {
       } else {
         this.field = Object.assign({}, field);
       }
+      this.addItemMode = false;
       this.isOpen = true;
     },
     openForSave(field) {
