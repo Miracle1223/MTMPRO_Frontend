@@ -36,6 +36,7 @@
                   class="mt-0"
                   :rules="[rules.required]"
                   @keyup.enter="handleSignIn"
+                  autocomplete="username"
                 />
                 <v-text-field
                   data-private
@@ -48,6 +49,7 @@
                   class="mt-0"
                   @click:append="showPassword = !showPassword"
                   @keyup.enter="handleSignIn"
+                  autocomplete="current-password"
                 />
               </v-form>
             </div>
