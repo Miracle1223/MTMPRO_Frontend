@@ -123,6 +123,11 @@
               class="caps pl-8 pt-8 pb-2"
             >
               {{ data.header.value }}
+
+              <!-- manf code -->
+              <div class="header-manf-code" v-if="showManuCode">
+                {{ data.header.mfCode }}
+              </div>
             </v-card-subtitle>
             <v-row class="mt-3 mb-7" :key="'row' + gi">
               <v-col
@@ -235,6 +240,11 @@
               class="caps pl-8 pt-8 pb-2"
             >
               {{ data.header.value }}
+
+              <!-- manf code -->
+              <div class="header-manf-code" v-if="showManuCode">
+                {{ data.header.mfCode }}
+              </div>
             </v-card-subtitle>
             <v-row class="mt-3 mb-7" :key="'row' + gi">
               <v-col

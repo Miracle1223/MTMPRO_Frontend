@@ -799,6 +799,7 @@
                     <v-col class="col-12 col-md-12">
                       <v-select
                         v-model="option.itemType"
+                        @change="handleChangeItemType"
                         :items="itemTypes"
                         label="Item Type"
                         hide-details
@@ -1030,6 +1031,10 @@
                               >
                                 {{ opt.value }}
                               </v-card-subtitle>
+                              <template v-else-if="opt.itemType === 'WRITE_IN'">
+                                <v-chip> Write-In </v-chip>
+                                {{ opt.value }}
+                              </template>
                               <div
                                 v-else
                                 :style="
@@ -1337,6 +1342,13 @@ export default {
   methods: {
     toggleAddItemMode(state) {
       this.addItemMode = state;
+    },
+    handleChangeItemType() {
+      if (this.option.itemType === "WRITE_IN") {
+        this.option.name = "Other Custom Option";
+      } else {
+        this.option.name = "";
+      }
     },
     handleClickInputType() {
       if (isNotNullish(this.curInputTypeIndex)) {
