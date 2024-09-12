@@ -291,7 +291,9 @@
                   </div>
                 </template>
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
-                <template v-else-if="cf.sectionContainsRequiredFields">
+                <template
+                  v-else-if="cf.sectionContainsRequiredFields || !checkForm"
+                >
                   <!--sticky header-->
                   <div
                     class="stickyHeader d-flex flex-column"
