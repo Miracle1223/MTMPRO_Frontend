@@ -1315,6 +1315,7 @@ export default {
       curInputTypeIndex: 1,
       option: {
         itemType: "",
+        writeInContent: "",
         name: "",
         mfCode: "",
         image: null,
@@ -1411,6 +1412,7 @@ export default {
       }
       let newField = {
         itemType: this.option.itemType,
+        writeInContent: this.option.writeInContent,
         value: this.option.name,
         mfCode: this.option.mfCode,
         image: this.option.image,
@@ -1436,6 +1438,7 @@ export default {
       }
       this.option = {
         itemType: "",
+        writeInContent: "",
         name: "",
         mfCode: "",
         image: null,
