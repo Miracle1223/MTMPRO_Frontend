@@ -519,43 +519,18 @@
               </v-col>
             </v-row>
           </template>
-          <!-- MEASUREMENT PHOTOS -->
-          <template
-            v-if="
-              backBookendMeasurements.length &&
-              backBookendMeasurements[0].selectedItem
-            "
-          >
-            <v-row>
-              <v-col
-                class="col-12 col-md-6 col-sm-6"
-                v-for="(n, index) in backBookendMeasurements"
-                :key="index"
-              >
-                <div
-                  v-if="n.selectedItem"
-                  class="photo-container photo-container-full d-flex align-center justify-center"
-                >
-                  <!-- @click="expandMeasurementImg(index)"
-                                :class="{
-                                  expand: activeMeasurementImageIndex.includes(index),
-                                }" -->
-                  <img
-                    :src="imgSrc(n.selectedItem)"
-                    class="photo photo-full d-flex"
-                  />
-                </div>
-              </v-col>
-            </v-row>
-          </template>
         </div>
         <v-overlay
           :value="loading"
           class="custom-overlay"
-          color="primary"
+          color="white"
           opacity="1"
         >
-          <v-progress-circular indeterminate size="64"></v-progress-circular>
+          <v-progress-circular
+            color="grey"
+            indeterminate
+            size="64"
+          ></v-progress-circular>
         </v-overlay>
       </v-card-text>
 
@@ -2581,7 +2556,10 @@ export default {
 <style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped>
 .custom-overlay {
-  top: 45px;
+  top: 90px;
+  &::after {
+    display: none;
+  }
 }
 .v-tabs::v-deep .v-tabs-bar {
   margin-bottom: 0;
