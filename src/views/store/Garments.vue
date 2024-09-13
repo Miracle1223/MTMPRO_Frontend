@@ -1148,6 +1148,7 @@ export default {
       }
       return true;
     });
+    await this.fetchStore();
     this.fetchStatuses();
     // this.fetchAllOrders();
     this.getStoreUsers();
@@ -1789,6 +1790,16 @@ export default {
     // }
     //   return item.isExpired ? "red-bg" : "";
     // },
+    async fetchStore() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/${vm.storeId}`);
+        vm.setStore(resp.data);
+        return resp.data;
+      } catch (error) {
+        return null;
+      }
+    },
     itemRowBackground(item) {
       return item.isExpired ? "red-bg" : "";
     },
@@ -1856,6 +1867,7 @@ export default {
       fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
       getSavedFilters: "getSavedFilters",
       getColumnSetting: "getColumnSetting",
+      setStore: "setStore",
     }),
     normalDate(date) {
       if (!date) return null;
