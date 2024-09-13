@@ -438,9 +438,14 @@ export default {
         }
       }
     },
-    updateData() {
-      this.items = [];
-      this.fetchTemplates();
+    updateData(payload) {
+      const idx = this.items.findIndex((item) => item.id === payload.id);
+      if (idx > -1) {
+        this.items.splice(idx, 1, {
+          ...this.items[idx],
+          name: payload.name,
+        });
+      }
     },
     async removeTemplate() {
       const vm = this;
