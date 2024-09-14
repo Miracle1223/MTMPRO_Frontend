@@ -30,71 +30,81 @@
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
       </v-toolbar>
-      <v-tabs :value="garment.id">
-        <v-tab
-          v-for="garment in garments"
-          :key="garment.id"
-          :tab-value="garment.id"
-          @click="handleSwitchGarment(garment.id)"
-        >
-          {{
-            garment.form
-              ? garment.form.manufacturer.showName
-              : garment.lockedData.manufacturerDisplayName
-              ? garment.lockedData.manufacturerDisplayName
-              : garment.lockedData.manufacturerName
-          }}
-          <span v-if="garment.form && garment.form.garmentType" class="ml-2">
-            {{ garment.form.garmentType.name }}
-          </span>
-          <span
-            v-else-if="garment.form && garment.form.compositeGarmentType"
-            class="ml-2"
+      <template v-if="garments.length > 1">
+        <v-tabs :value="garment.id">
+          <v-tab
+            v-for="garment in garments"
+            :key="garment.id"
+            :tab-value="garment.id"
+            @click="handleSwitchGarment(garment.id)"
           >
-            {{ garment.form.compositeGarmentType.name }}
-          </span>
-          <span v-else class="ml-2">
-            {{ garment.garmentTypeName }}
-          </span>
-
-          <span class="ml-2">{{ garment.garmentNumber }}</span>
-        </v-tab>
-      </v-tabs>
+            <div
+              class="d-flex flex-column align-start justify-start tab-wrapper"
+            >
+              <!-- Garment Type -->
+              <div class="font-weight-bold">
+                <span v-if="garment.form && garment.form.garmentType">
+                  {{ garment.form.garmentType.name }}
+                </span>
+                <span
+                  v-else-if="garment.form && garment.form.compositeGarmentType"
+                >
+                  {{ garment.form.compositeGarmentType.name }}
+                </span>
+                <span v-else>
+                  {{ garment.garmentTypeName }}
+                </span>
+              </div>
+              <!-- Mfr Name -->
+              <div class="grey--text">
+                {{
+                  garment.form
+                    ? garment.form.manufacturer.showName
+                    : garment.lockedData.manufacturerDisplayName
+                    ? garment.lockedData.manufacturerDisplayName
+                    : garment.lockedData.manufacturerName
+                }}
+              </div>
+              <div class="grey--text">{{ garment.garmentNumber }}</div>
+            </div>
+          </v-tab>
+        </v-tabs>
+      </template>
       <v-card-text
         ref="scrolldiv"
-        class="scrollable custom-scroll"
+        class="scrollable custom-scroll pb-12"
         tabindex="-1"
         style="outline: none !important; height: -webkit-fill-available"
       >
-        <div class="d-flex mb-2">
-          <v-spacer></v-spacer>
-          <!-- Conversion Switch -->
-          <v-switch
-            v-if="
-              manufacturerData &&
-              (manufacturerData.unit !== manufacturerData.targetUnit ||
-                (manufacturerData.unit == 0 &&
-                  manufacturerData.heightUnit !==
-                    manufacturerData.targetHeightUnit))
-            "
-            dense
-            class="mr-5 mt-0"
-            color="primary"
-            hide-details
-            v-model="isShowConversions"
-            @change="saveIsShowConversion"
-          >
-            <template v-slot:label>
-              <div>Show Conversions</div>
-            </template>
-          </v-switch>
+        <div style="margin: 0 auto; max-width: 1280px">
           <!-- Download PDF Button -->
-          <v-btn dark depressed @click="print" class="mr-3" color="primary">
-            <v-icon left size="18">mdi-tray-arrow-down</v-icon>
-            Download PDF
-          </v-btn>
-        </div>
-        <div class="pt-6" style="margin: 0 auto; max-width: 1400px">
+          <div class="w-100 d-flex justify-end mb-3">
+            <!-- Conversion Switch -->
+            <v-switch
+              v-if="
+                manufacturerData &&
+                (manufacturerData.unit !== manufacturerData.targetUnit ||
+                  (manufacturerData.unit == 0 &&
+                    manufacturerData.heightUnit !==
+                      manufacturerData.targetHeightUnit))
+              "
+              dense
+              class="mr-8 mt-0 pt-0"
+              color="primary"
+              hide-details
+              v-model="isShowConversions"
+              @change="saveIsShowConversion"
+              inset
+            >
+              <template v-slot:label>
+                <div>Show Conversions</div>
+              </template>
+            </v-switch>
+            <v-btn depressed @click="print">
+              <v-icon left size="18">mdi-tray-arrow-down</v-icon>
+              Download PDF
+            </v-btn>
+          </div>
           <!--TOP CARDS-->
           <v-row class="mb-1">
             <v-col class="col-md-6 col-sm-12 col-xs-12">
@@ -523,13 +533,15 @@
         <v-overlay
           :value="loading"
           class="custom-overlay"
+          :class="{ 'full-height-overlay': garments.length === 1 }"
           color="white"
           opacity="1"
         >
           <v-progress-circular
-            color="grey"
+            color="grey lighten-2"
             indeterminate
-            size="64"
+            size="40"
+            width="2"
           ></v-progress-circular>
         </v-overlay>
       </v-card-text>
@@ -2556,12 +2568,32 @@ export default {
 <style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped>
 .custom-overlay {
-  top: 90px;
+  top: 144px;
+  &.full-height-overlay {
+    top: 46px;
+  }
   &::after {
     display: none;
   }
 }
-.v-tabs::v-deep .v-tabs-bar {
-  margin-bottom: 0;
+.v-tabs::v-deep {
+  margin-top: 16px;
+  .v-slide-group__content {
+    justify-content: center;
+  }
+  .v-tab--active.v-tab:not(:focus)::before {
+    opacity: 0.04 !important;
+  }
+  .v-tabs-bar {
+    margin-bottom: 0;
+    height: 82px !important;
+  }
+  .v-tab {
+    padding: 44px 32px 38px 26px !important;
+
+    .tab-wrapper {
+      height: 60px;
+    }
+  }
 }
 </style>
