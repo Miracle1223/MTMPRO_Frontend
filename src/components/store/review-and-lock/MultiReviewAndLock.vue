@@ -72,7 +72,7 @@
       </template>
       <v-card-text
         ref="scrolldiv"
-        class="scrollable custom-scroll"
+        class="scrollable custom-scroll pb-12"
         tabindex="-1"
         style="outline: none !important; height: -webkit-fill-available"
       >
