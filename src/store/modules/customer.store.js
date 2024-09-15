@@ -3,6 +3,7 @@ import { http } from "@/plugins/http";
 const state = {
   customer: {},
   garmentTypes: [],
+  isGarmentTypesLoading: false,
   isAddModal: false,
 };
 
@@ -12,6 +13,9 @@ const getters = {
   },
   getGarmentTypes(state) {
     return state.garmentTypes;
+  },
+  getIsGarmentTypesLoading(state) {
+    return state.isGarmentTypesLoading;
   },
   isAddModal(state) {
     return state.isAddModal;
@@ -75,8 +79,10 @@ const actions = {
   },
   async fetchGarmentType({ rootState, dispatch, commit }) {
     try {
+      commit("SET_IS_GARMENT_TYPES_LOADING", true);
       const resp = await http.get(`/forms?storeId=${rootState.storeId}`);
       commit("SET_GARMENT_TYPES", resp.data);
+      commit("SET_IS_GARMENT_TYPES_LOADING", false);
       return resp;
     } catch (error) {
       const obj = {
@@ -98,6 +104,9 @@ const mutations = {
   },
   SET_GARMENT_TYPES(state, data) {
     state.garmentTypes = data;
+  },
+  SET_IS_GARMENT_TYPES_LOADING(state, data) {
+    state.isGarmentTypesLoading = data;
   },
   SET_ADD_MODAL(state, data) {
     state.isAddModal = data;
