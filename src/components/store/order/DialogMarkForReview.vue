@@ -258,7 +258,8 @@ export default {
   },
   methods: {
     async open() {
-      await Promise.all([this.getStoreUsers(), this.getReviewers()]);
+      await this.getStoreUsers();
+      await this.getReviewers();
       this.isOpen = true;
       setTimeout(() => {
         this.$refs.scrolldiv.focus();
@@ -271,7 +272,9 @@ export default {
       return val || require("../../../assets/imgs/fabric_bg.png");
     },
     selectItem(item) {
+      const idx = this.submitOrderData.findIndex((d) => d.id === item.id);
       item.action = !item.action;
+      this.submitOrderData.splice(idx, 1, item);
     },
     async markForReview() {
       if (!this.selectedCount) return;
