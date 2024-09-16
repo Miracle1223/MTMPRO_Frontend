@@ -8,7 +8,7 @@
     :fullscreen="$vuetify.breakpoint.xs"
     content-class="modal-max-height"
   >
-    <v-card class="pa-1">
+    <v-card class="pa-1" v-if="!getIsGarmentTypesLoading">
       <template v-if="filteredMeasurements.length !== 0">
         <v-card-title>Measure Multiple Garments</v-card-title>
         <v-card-text>
@@ -129,7 +129,7 @@
           @cancel="cancel"
           @save="continueAddOrder"
           saveText="Continue"
-          :goodLoading="isLoading"
+          :loading="isLoading"
           :disableBtn="!selectedItems.length"
         />
       </template>
@@ -155,6 +155,16 @@
           </v-btn>
         </v-card-actions>
       </template>
+    </v-card>
+    <v-card class="pa-1" v-else>
+      <div class="d-flex justify-center my-12">
+        <v-progress-circular
+          indeterminate
+          color="grey lighten-2"
+          size="40"
+          width="2"
+        ></v-progress-circular>
+      </div>
     </v-card>
   </v-dialog>
 </template>
@@ -182,7 +192,7 @@ export default {
   data() {
     return {
       isOpen: false,
-      isLoading: true,
+      isLoading: false,
       selectedSequence: [],
       measurementsData: [],
       rememberedOption: [],
@@ -210,10 +220,21 @@ export default {
     },
     itemsForMeasurements() {
       this.measurementsData = [...this.itemsForMeasurements];
+      this.measurementsData.forEach((el) => {
+        if (el.action) {
+          el.action = false;
+        }
+        el.disabled = false;
+        el.tid = Math.random();
+      });
     },
   },
   computed: {
-    ...mapGetters(["ongoingCustomer", "storeId"]),
+    ...mapGetters({
+      ongoingCustomer: "ongoingCustomer",
+      storeId: "storeId",
+      getIsGarmentTypesLoading: "customer/getIsGarmentTypesLoading",
+    }),
     sortedManufacturerNames() {
       // Get unique manufacturer names and sort them alphabetically
       return [
@@ -377,14 +398,17 @@ export default {
     },
     async continueAddOrder() {
       const vm = this;
+      vm.isLoading = true;
       // const items = vm.selectedSequence;
       const items = [...vm.selectedItems];
       items.sort((a, b) => a.sortOrder - b.sortOrder);
       if (vm.isRememberMyPreference) {
         await vm.saveCustomerFieldOption();
       }
-      vm.$emit("continue", vm.selectedItems);
-      vm.cancel();
+      vm.$emit("continue", vm.selectedItems, undefined, false, () => {
+        vm.isLoading = false;
+        vm.cancel();
+      });
     },
     // Select Item
     // moveToRightList(item) {
