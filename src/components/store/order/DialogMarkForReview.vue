@@ -125,7 +125,6 @@
               color="primary"
               hide-details
               :ripple="false"
-              @click="selectItem(item)"
             ></v-simple-checkbox>
           </template>
           <!-- Garment Number -->
