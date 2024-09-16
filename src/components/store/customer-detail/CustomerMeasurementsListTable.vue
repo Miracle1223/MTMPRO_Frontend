@@ -485,7 +485,7 @@ export default {
           });
           const bRet = await vm.createMMFields(item, customerProfileIds);
           if (bRet) {
-            vm.openEMModal(item, emFor, bLinked);
+            vm.openEMModal(item, emFor, bLinked, callback);
             return;
           }
           vm.childFields = item.filter((el) => el); // removes any empty value

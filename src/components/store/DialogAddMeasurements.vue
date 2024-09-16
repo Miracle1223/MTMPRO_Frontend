@@ -8,7 +8,7 @@
     :fullscreen="$vuetify.breakpoint.xs"
     content-class="modal-max-height"
   >
-    <v-card class="pa-1" v-if="!getIsGarmentTypesLoading">
+    <v-card class="pa-1">
       <template v-if="filteredMeasurements.length !== 0">
         <v-card-title>Measure Multiple Garments</v-card-title>
         <v-card-text>
@@ -156,16 +156,6 @@
         </v-card-actions>
       </template>
     </v-card>
-    <v-card class="pa-1" v-else>
-      <div class="d-flex justify-center my-12">
-        <v-progress-circular
-          indeterminate
-          color="grey lighten-2"
-          size="40"
-          width="2"
-        ></v-progress-circular>
-      </div>
-    </v-card>
   </v-dialog>
 </template>
 
@@ -233,7 +223,6 @@ export default {
     ...mapGetters({
       ongoingCustomer: "ongoingCustomer",
       storeId: "storeId",
-      getIsGarmentTypesLoading: "customer/getIsGarmentTypesLoading",
     }),
     sortedManufacturerNames() {
       // Get unique manufacturer names and sort them alphabetically
