@@ -209,9 +209,16 @@
                   </div>
                 </v-list-item-action>
                 <v-list-item-content>
-                  <div>{{ op.value }}</div>
-                  <div class="manf-code" v-if="showManuCode">
-                    {{ op.mfCode }}
+                  <div class="d-flex align-center" style="gap: 16px">
+                    <div>
+                      <div>{{ op.value }}</div>
+                      <div class="manf-code" v-if="showManuCode">
+                        {{ op.mfCode }}
+                      </div>
+                    </div>
+                    <div v-if="op.itemType === 'WRITE_IN'">
+                      <write-in-option :option="op" :disabled="!active" />
+                    </div>
                   </div>
                 </v-list-item-content>
                 <!-- <v-list-item-content
@@ -286,12 +293,14 @@ import mixin from "@/utils/mixin";
 import { mapActions, mapGetters } from "vuex";
 import { getSelectOptionItems, isNullish } from "@/utils/utils";
 import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
+import WriteInOption from "@/components/store/edit-form/child-fields/WriteInOption.vue";
 
 export default {
   name: "EditDesignSelectField",
   components: {
     ConnectedMeasurementsChildFieldInfo,
     OverwriteModal,
+    WriteInOption,
   },
   mixins: [mixin],
   props: {

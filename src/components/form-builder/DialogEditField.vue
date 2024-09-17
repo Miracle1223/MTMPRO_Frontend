@@ -901,7 +901,8 @@
                       v-if="
                         gallery &&
                         (isGalleryEnabled || !storeId) &&
-                        option.itemType !== 'HEADER'
+                        option.itemType !== 'HEADER' &&
+                        option.itemType !== 'WRITE_IN'
                       "
                     >
                       <!-- Add Option Image -->
