@@ -1,7 +1,6 @@
 <template>
   <div>
     <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
-      <!-- && (isGalleryEnabled || $auth.isGlobalAdmin) -->
       <v-row class="mt-3 mb-7">
         <v-col
           v-for="(op, index) in item.options"
