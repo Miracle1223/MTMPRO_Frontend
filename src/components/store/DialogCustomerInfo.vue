@@ -620,7 +620,10 @@ export default {
     document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
-    ...mapActions(["setOpenMeasurement"]),
+    ...mapActions({
+      setOpenMeasurement: "setOpenMeasurement",
+      fetchGarmentType: "customer/fetchGarmentType",
+    }),
     updateForm() {
       // This method is called whenever a form field is updatedd
       this.isFormChanged =
@@ -850,6 +853,7 @@ export default {
           },
         };
         vm.form.storeId = vm.storeId;
+        await this.fetchGarmentType();
         if (vm.editing) {
           try {
             const resp = await vm.$http.put(

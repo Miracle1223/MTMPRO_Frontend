@@ -56,7 +56,7 @@ export default {
             message: "Template Name updated",
             color: "success",
           };
-          this.$emit("updateData");
+          this.$emit("updateData", payload);
           this.$root.openSnackbar(obj);
         } catch (error) {
           const obj = {

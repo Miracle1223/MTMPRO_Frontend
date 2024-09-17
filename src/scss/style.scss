@@ -108,13 +108,14 @@ html {
 //container overwrites vuetify.css
 @media (min-width: 960px) {
   .container:not(.container--fluid) {
-    max-width: 1260px;
+    max-width: 1280px;
+
   }
 }
 
 @media (min-width: 1904px) {
   .container:not(.container--fluid) {
-    max-width: 1260px;
+    max-width: 1280px
   }
 }
 
@@ -1550,7 +1551,12 @@ tr {
 
 // inset v-switch
 .v-input--switch.v-input--dense.v-input--switch--inset .v-input--switch__track {
-  box-shadow: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px inset;
+  box-shadow: rgba(0, 0, 0, 1) 0px 2px 4px 0px inset;
+}
+
+.v-application--is-ltr .v-input--selection-controls__input {
+  margin-right: 2px;
+  margin-top: 3px;
 }
 
 // disable checkbox color
