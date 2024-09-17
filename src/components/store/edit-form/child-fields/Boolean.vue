@@ -13,7 +13,6 @@
     ></v-checkbox>
   </div>
 </template>
-
 <script>
 import mixin from "@/utils/mixin";
 export default {
