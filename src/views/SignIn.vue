@@ -36,6 +36,7 @@
                   class="mt-0"
                   :rules="[rules.required]"
                   @keyup.enter="handleSignIn"
+                  autocomplete="username"
                 />
                 <v-text-field
                   data-private
@@ -48,13 +49,18 @@
                   class="mt-0"
                   @click:append="showPassword = !showPassword"
                   @keyup.enter="handleSignIn"
+                  autocomplete="current-password"
                 />
               </v-form>
             </div>
 
             <v-btn
               :loading="loading"
-              :disabled="loading || !email || !password"
+              :disabled="
+                loading ||
+                (!autofilled && (!email || !password)) ||
+                (autofilled && (emailChanged || passwordChanged))
+              "
               @click="handleSignIn()"
               tabindex="5"
               class="mt-4"
@@ -112,7 +118,36 @@ export default {
       showPassword: false,
       valid_password: false,
       loading: false,
+      autofilled: false,
+      emailChanged: false,
+      passwordChanged: false,
     };
+  },
+  mounted() {
+    setTimeout(() => {
+      const els = document.querySelectorAll("input:-webkit-autofill");
+      els.forEach((el) => {
+        const label = el.parentElement.querySelector("label");
+        label.classList.add("v-label--active");
+      });
+      this.autofilled = true;
+    }, 1000);
+  },
+  watch: {
+    email(newVal) {
+      if (this.autofilled && newVal === "") {
+        this.emailChanged = true;
+      } else {
+        this.emailChanged = false;
+      }
+    },
+    password(newVal) {
+      if (this.autofilled && newVal === "") {
+        this.passwordChanged = true;
+      } else {
+        this.passwordChanged = false;
+      }
+    },
   },
   methods: {
     openSnackbar(obj) {

@@ -353,7 +353,7 @@ export default {
         console.log(error);
       }
     },
-    async openEMModal(item, emFor, bLinked = false) {
+    async openEMModal(item, emFor, bLinked = false, callback) {
       const vm = this;
       vm.isDisplayPostureField = true;
       if (emFor === "item") {
@@ -485,7 +485,7 @@ export default {
           });
           const bRet = await vm.createMMFields(item, customerProfileIds);
           if (bRet) {
-            vm.openEMModal(item, emFor, bLinked);
+            vm.openEMModal(item, emFor, bLinked, callback);
             return;
           }
           vm.childFields = item.filter((el) => el); // removes any empty value
@@ -547,6 +547,9 @@ export default {
               vm.$refs.addMeasurementsModal.checkMeasurementSections();
             }, 0);
           }
+        }
+        if (callback) {
+          callback();
         }
       } catch (error) {
         const obj = {
