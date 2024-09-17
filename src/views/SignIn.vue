@@ -131,7 +131,7 @@ export default {
         label.classList.add("v-label--active");
       });
       this.autofilled = true;
-    }, 500);
+    }, 800);
   },
   watch: {
     email(newVal) {
