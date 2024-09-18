@@ -124,14 +124,24 @@ export default {
     };
   },
   mounted() {
-    setTimeout(() => {
-      const els = document.querySelectorAll("input:-webkit-autofill");
-      els.forEach((el) => {
-        const label = el.parentElement.querySelector("label");
-        label.classList.add("v-label--active");
-      });
-      this.autofilled = true;
-    }, 1000);
+    // Function to detect iOS devices
+    const isIOS = () => {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    };
+
+    // Allow Safari on iOS to handle autofill without interference
+    if (!isIOS()) {
+      setTimeout(() => {
+        const els = document.querySelectorAll("input:-webkit-autofill");
+        els.forEach((el) => {
+          const label = el.parentElement.querySelector("label");
+          if (label) {
+            label.classList.add("v-label--active");
+          }
+        });
+        this.autofilled = true;
+      }, 1000); // Adjust the delay if necessary
+    }
   },
   watch: {
     email(newVal) {
