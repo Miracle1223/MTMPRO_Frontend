@@ -124,20 +124,14 @@ export default {
     };
   },
   mounted() {
-    // Function to detect iOS Safari
-    const isSafariOniOS = () => {
-      const ua = navigator.userAgent;
-      // Check if device is iOS
-      const isIOSDevice = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-      // Check if the browser is Safari but not Chrome (Chrome on iOS uses Safari's engine)
-      const isSafari = ua.includes("Safari") && !ua.includes("Chrome");
-
-      return isIOSDevice && isSafari;
+    // Function to detect iOS devices
+    const isIOS = () => {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     };
 
-    setTimeout(() => {
-      // Only proceed if NOT iOS Safari
-      if (!isSafariOniOS()) {
+    // Allow Safari on iOS to handle autofill without interference
+    if (!isIOS()) {
+      setTimeout(() => {
         const els = document.querySelectorAll("input:-webkit-autofill");
         els.forEach((el) => {
           const label = el.parentElement.querySelector("label");
@@ -146,8 +140,8 @@ export default {
           }
         });
         this.autofilled = true;
-      }
-    }, 1000);
+      }, 1000); // Adjust the delay if necessary
+    }
   },
   watch: {
     email(newVal) {
