@@ -124,13 +124,29 @@ export default {
     };
   },
   mounted() {
+    // Function to detect iOS Safari
+    const isSafariOniOS = () => {
+      const ua = navigator.userAgent;
+      // Check if device is iOS
+      const isIOSDevice = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      // Check if the browser is Safari but not Chrome (Chrome on iOS uses Safari's engine)
+      const isSafari = ua.includes("Safari") && !ua.includes("Chrome");
+
+      return isIOSDevice && isSafari;
+    };
+
     setTimeout(() => {
-      const els = document.querySelectorAll("input:-webkit-autofill");
-      els.forEach((el) => {
-        const label = el.parentElement.querySelector("label");
-        label.classList.add("v-label--active");
-      });
-      this.autofilled = true;
+      // Only proceed if NOT iOS Safari
+      if (!isSafariOniOS()) {
+        const els = document.querySelectorAll("input:-webkit-autofill");
+        els.forEach((el) => {
+          const label = el.parentElement.querySelector("label");
+          if (label) {
+            label.classList.add("v-label--active");
+          }
+        });
+        this.autofilled = true;
+      }
     }, 1000);
   },
   watch: {
