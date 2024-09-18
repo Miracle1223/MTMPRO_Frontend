@@ -50,7 +50,7 @@
                 <!-- checkmark -->
                 <!-- <v-slide-y-reverse-transition> -->
                 <div
-                  v-if="index === settings"
+                  v-if="op.index === settings"
                   style="position: absolute; top: 4px; left: 4px; z-index: 2"
                 >
                   <div class="d-flex align-center justify-center">
@@ -95,6 +95,7 @@
                 <!-- </v-slide-y-reverse-transition> -->
                 <!-- Adjust imge height based on sm md lg -->
                 <div
+                  v-if="op.itemType !== 'WRITE_IN'"
                   style="background-size: contain; background-position: center"
                   :style="
                     (gallerySize === 'xs'
@@ -118,6 +119,12 @@
                   <!-- manf code -->
                   <div class="manf-code" v-if="showManuCode">
                     {{ op.mfCode }}
+                  </div>
+                  <div v-if="op.itemType === 'WRITE_IN'">
+                    <write-in-option
+                      :option="op"
+                      :disabled="op.index !== settings"
+                    />
                   </div>
                   <!-- link button -->
                   <div

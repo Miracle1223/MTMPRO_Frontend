@@ -73,6 +73,7 @@
                 </div>
                 <!-- Adjust imge height based on sm md lg -->
                 <div
+                  v-if="op.itemType !== 'WRITE_IN'"
                   style="background-size: contain; background-position: center"
                   :style="
                     (gallerySize == 'xs'
@@ -94,12 +95,18 @@
                   <!-- manf code -->
                   <div class="manf-code" v-if="showManuCode">
                     {{ op.mfCode }}
-                  </div></v-card-text
-                >
+                  </div>
+                  <div v-if="op.itemType === 'WRITE_IN'">
+                    <write-in-option
+                      :option="op"
+                      :disabled="settings.indexOf(op.index) === -1"
+                    />
+                  </div>
+                </v-card-text>
               </div>
             </v-card>
-          </v-col></v-row
-        >
+          </v-col>
+        </v-row>
       </template>
     </template>
     <template v-else>
@@ -122,6 +129,7 @@
               </div>
             </v-card-subtitle>
             <v-list-item
+              :value="index"
               v-else
               v-show="isVisible(op)"
               tabindex="-1"
@@ -135,9 +143,16 @@
                   ></v-checkbox>
                 </v-list-item-action>
                 <v-list-item-content>
-                  <div>{{ op.value }}</div>
-                  <div class="manf-code" v-if="showManuCode">
-                    {{ op.mfCode }}
+                  <div class="d-flex align-center" style="gap: 16px">
+                    <div>
+                      <div>{{ op.value }}</div>
+                      <div class="manf-code" v-if="showManuCode">
+                        {{ op.mfCode }}
+                      </div>
+                    </div>
+                    <div v-if="op.itemType === 'WRITE_IN'">
+                      <write-in-option :option="op" :disabled="!active" />
+                    </div>
                   </div>
                 </v-list-item-content>
               </template>
@@ -175,9 +190,13 @@
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
 import { getSelectOptionItems } from "@/utils/utils";
+import WriteInOption from "@/components/store/edit-form/child-fields/WriteInOption.vue";
 
 export default {
   name: "EditDesignMultipleSelectField",
+  components: {
+    WriteInOption,
+  },
   mixins: [mixin],
   props: {
     item: {
