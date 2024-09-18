@@ -11,8 +11,8 @@
     <v-card class="pa-1">
       <template v-if="filteredMeasurements.length !== 0">
         <v-card-title>Measure Multiple Garments</v-card-title>
-        <v-card-text>
-          <v-row>
+        <v-card-text class="pt-2 pb-0">
+          <v-row class="mb-0">
             <v-col>
               <v-card
                 outlined
@@ -47,10 +47,17 @@
                 :elevation="selectedItems.length ? 5 : 0"
                 height="100%"
               >
-                <v-card-text v-if="!selectedItems.length"
-                  >Select the garments you would like to measure in the list,
-                  then you can sort them in the sequence that you would like
-                  them to be displayed.</v-card-text
+                <v-card-text
+                  v-if="!selectedItems.length"
+                  class="grey--text d-flex align-start pl-2"
+                  ><v-icon size="16" class="mr-2 mt-1" color="grey"
+                    >mdi-information-outline</v-icon
+                  >
+                  <div>
+                    Select the garments that you would like to measure. Once
+                    selected, you can sort them in a sequence that you would
+                    like to measure them by dragging up and down.
+                  </div></v-card-text
                 >
                 <v-list v-else>
                   <draggable
@@ -129,7 +136,7 @@
           @cancel="cancel"
           @save="continueAddOrder"
           saveText="Continue"
-          :goodLoading="isLoading"
+          :loading="isLoading"
           :disableBtn="!selectedItems.length"
         />
       </template>
@@ -182,7 +189,7 @@ export default {
   data() {
     return {
       isOpen: false,
-      isLoading: true,
+      isLoading: false,
       selectedSequence: [],
       measurementsData: [],
       rememberedOption: [],
@@ -210,10 +217,20 @@ export default {
     },
     itemsForMeasurements() {
       this.measurementsData = [...this.itemsForMeasurements];
+      this.measurementsData.forEach((el) => {
+        if (el.action) {
+          el.action = false;
+        }
+        el.disabled = false;
+        el.tid = Math.random();
+      });
     },
   },
   computed: {
-    ...mapGetters(["ongoingCustomer", "storeId"]),
+    ...mapGetters({
+      ongoingCustomer: "ongoingCustomer",
+      storeId: "storeId",
+    }),
     sortedManufacturerNames() {
       // Get unique manufacturer names and sort them alphabetically
       return [
@@ -377,14 +394,17 @@ export default {
     },
     async continueAddOrder() {
       const vm = this;
+      vm.isLoading = true;
       // const items = vm.selectedSequence;
       const items = [...vm.selectedItems];
       items.sort((a, b) => a.sortOrder - b.sortOrder);
       if (vm.isRememberMyPreference) {
         await vm.saveCustomerFieldOption();
       }
-      vm.$emit("continue", vm.selectedItems);
-      vm.cancel();
+      vm.$emit("continue", vm.selectedItems, undefined, false, () => {
+        vm.isLoading = false;
+        vm.cancel();
+      });
     },
     // Select Item
     // moveToRightList(item) {
