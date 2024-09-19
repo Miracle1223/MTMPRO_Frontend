@@ -3,7 +3,7 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width,initial-scale=1.0,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
     />
     <title>MTMPRO</title>
     <meta
@@ -22,27 +22,6 @@
     <meta property="og:image" content="path/to/your/image.jpg" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="favicon.ico" />
-    <script>
-      // Adjust viewport scale for mobile devices
-      function adjustViewportScale() {
-        var viewport = document.querySelector('meta[name="viewport"]');
-        var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
-        if (isMobile) {
-          viewport.setAttribute(
-            "content",
-            "width=device-width, initial-scale=1.2, maximum-scale=1, user-scalable=no"
-          );
-        } else {
-          viewport.setAttribute(
-            "content",
-            "width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"
-          );
-        }
-      }
-
-      window.addEventListener("load", adjustViewportScale);
-    </script>
   </head>
   <body>
     <noscript>
