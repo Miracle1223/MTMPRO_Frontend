@@ -46,18 +46,14 @@ html,
 body,
 .v-application {
   height: -webkit-fill-available !important;
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-top: env(safe-area-inset-top);
 }
 
 html {
   overflow-y: scroll !important;
   overflow-x: hidden !important;
   background: white !important;
-}
-
-// prevents hiding content in mobile browser UI
-body {
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-top: env(safe-area-inset-top);
 }
 
 .scrollable {
