@@ -1,5 +1,5 @@
 <template>
-  <v-container style="width: 100%; height: 100vh" class="pa-0">
+  <v-container class="pa-0">
     <v-row style="width: 100%; height: 100%" class="ma-0">
       <v-col
         v-if="$vuetify.breakpoint.mdAndUp"
