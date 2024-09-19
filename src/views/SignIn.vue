@@ -9,7 +9,7 @@
         class="onboarding-image"
       ></v-col>
       <v-col cols="12" md="6" lg="4" class="d-flex align-center">
-        <v-card width="320" flat style="margin: 0 auto" class="mt-lg-n4">
+        <v-card width="320" flat style="margin: 0 auto" class="mt-n4">
           <!-- <v-card-subtitle class="caps text-center pb-0 grey--text">
             MTMPRO
           </v-card-subtitle> -->
