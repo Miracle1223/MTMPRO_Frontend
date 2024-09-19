@@ -124,7 +124,6 @@ export default {
     };
   },
   mounted() {
-    // Function to detect iOS devices
     const isIOS = () => {
       return (
         /iPad|iPhone|iPod/.test(navigator.userAgent) &&
@@ -132,18 +131,44 @@ export default {
       );
     };
 
+    const checkAutofill = () => {
+      const emailField = document.querySelector(
+        "input[autocomplete='username']"
+      ) as HTMLInputElement;
+      const passwordField = document.querySelector(
+        "input[autocomplete='current-password']"
+      ) as HTMLInputElement;
+
+      // Autofill detection based on value change
+      if (emailField && passwordField) {
+        setTimeout(() => {
+          if (emailField.value && passwordField.value) {
+            this.autofilled = true;
+          } else {
+            this.autofilled = false;
+          }
+        }, 1000); // Delay to allow autofill to complete
+      }
+    };
+
     // Allow Safari on iOS to handle autofill without interference
     if (!isIOS()) {
-      setTimeout(() => {
-        const els = document.querySelectorAll("input:-webkit-autofill");
-        els.forEach((el) => {
-          const label = el.parentElement.querySelector("label");
-          if (label) {
-            label.classList.add("v-label--active");
-          }
+      // Using MutationObserver to detect when the autofill occurs
+      const observer = new MutationObserver(() => {
+        checkAutofill();
+      });
+
+      const form = document.querySelector("form");
+      if (form) {
+        observer.observe(form, {
+          childList: true,
+          subtree: true,
+          attributes: true,
         });
-        this.autofilled = true;
-      }, 1000); // Adjust the delay if necessary
+      }
+
+      // Also run checkAutofill to validate initially
+      checkAutofill();
     }
   },
   watch: {
