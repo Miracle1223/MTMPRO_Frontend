@@ -1,19 +1,56 @@
-<!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1.0,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
     <title>MTMPRO</title>
-    <meta name="description" content="Introducing a world-class software platform for retailers of made-to-measure and bespoke apparel. We provide the tools and resources to streamline and optimize your MTM operation at scale." />
-    <meta name="keywords" content="mtmpro, retailer, measure" />
+    <meta
+      name="description"
+      content="Introducing a world-class software platform for retailers of made-to-measure and bespoke apparel. We provide the tools and resources to streamline and optimize your MTM operation at scale."
+    />
+    <meta
+      name="keywords"
+      content="mtmpro, made-to-measure, bespoke, apparel, software, retailer, optimize, streamline"
+    />
     <meta property="og:title" content="MTMPRO" />
-    <meta property="og:description" content="Introducing a world-class software platform for retailers of made-to-measure and bespoke apparel. We provide the tools and resources to streamline and optimize your MTM operation at scale." />
-    <!-- <meta property="og:image" content={image} /> -->
-</head>
-<body>
+    <meta
+      property="og:description"
+      content="Introducing a world-class software platform for retailers of made-to-measure and bespoke apparel. We provide the tools and resources to streamline and optimize your MTM operation at scale."
+    />
+    <meta property="og:image" content="path/to/your/image.jpg" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="favicon.ico" />
+    <script>
+      // Adjust viewport scale for mobile devices
+      function adjustViewportScale() {
+        var viewport = document.querySelector('meta[name="viewport"]');
+        var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+        if (isMobile) {
+          viewport.setAttribute(
+            "content",
+            "width=device-width, initial-scale=1.1, maximum-scale=1, user-scalable=no,viewport-fit=cover"
+          );
+        } else {
+          viewport.setAttribute(
+            "content",
+            "width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"
+          );
+        }
+      }
+
+      window.addEventListener("load", adjustViewportScale);
+    </script>
+  </head>
+  <body>
     <noscript>
-        <strong>We're sorry but your app doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+      <strong
+        >We're sorry but your app doesn't work properly without JavaScript
+        enabled. Please enable it to continue.</strong
+      >
     </noscript>
     <div id="app"></div>
-</body>
+  </body>
 </html>
