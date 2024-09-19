@@ -5,7 +5,6 @@
       @click="handleClickTextField"
       @keydown.enter.prevent
       outlined
-      style="max-width: 250px"
       class="p-1"
       hide-details
       clearable
@@ -37,6 +36,9 @@ export default {
       if (v) {
         this.writeInContent = "";
       }
+    },
+    writeInContent(v) {
+      this.option.writeInContent = v;
     },
   },
   methods: {

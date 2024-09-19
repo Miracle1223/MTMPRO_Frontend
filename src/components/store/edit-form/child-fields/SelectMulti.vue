@@ -277,6 +277,9 @@ export default {
         this.settings.splice(pos, 1);
       }
     },
+    setValue(value) {
+      this.settings = value;
+    },
     isVisible(opt) {
       const regex = new RegExp(this.search, "i");
       const value = opt.value || "";

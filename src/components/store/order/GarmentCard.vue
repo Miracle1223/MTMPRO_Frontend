@@ -3068,7 +3068,7 @@ export default {
       const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
       const customerId = this.ongoingCustomer.id;
       const typeOF = typeof formEl.selected;
-      let obj = {};
+      let obj = { writeInContent: "" };
       if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();

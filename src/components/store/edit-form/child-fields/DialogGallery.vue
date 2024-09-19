@@ -198,6 +198,7 @@
                     </v-slide-y-reverse-transition>
                     <!-- Adjust imge height based on sm md lg -->
                     <div
+                      v-if="op.itemType !== 'WRITE_IN'"
                       style="
                         background-size: contain;
                         background-position: center;
@@ -224,6 +225,12 @@
                       <!-- manf code -->
                       <div class="manf-code" v-if="showManuCode">
                         {{ op.mfCode }}
+                      </div>
+                      <div v-if="op.itemType === 'WRITE_IN'">
+                        <write-in-option
+                          :option="op"
+                          :disabled="op.index !== settings"
+                        />
                       </div>
                     </v-card-text>
                   </div>
@@ -311,6 +318,7 @@
                     </div>
                     <!-- Adjust imge height based on sm md lg -->
                     <div
+                      v-if="op.itemType !== 'WRITE_IN'"
                       style="
                         background-size: contain;
                         background-position: center;
@@ -335,8 +343,14 @@
                       <!-- manf code -->
                       <div class="manf-code" v-if="showManuCode">
                         {{ op.mfCode }}
-                      </div></v-card-text
-                    >
+                      </div>
+                      <div v-if="op.itemType === 'WRITE_IN'">
+                        <write-in-option
+                          :option="op"
+                          :disabled="settings.indexOf(op.index) === -1"
+                        />
+                      </div>
+                    </v-card-text>
                   </div>
                 </v-card>
               </v-col>
@@ -350,6 +364,8 @@
 
 <script lang="ts">
 import { getSelectOptionItems, isNotNullish } from "@/utils/utils";
+import WriteInOption from "@/components/store/edit-form/child-fields/WriteInOption.vue";
+
 export default {
   props: {
     activator: String,
@@ -357,6 +373,9 @@ export default {
       type: Boolean,
       default: false,
     },
+  },
+  components: {
+    WriteInOption,
   },
   data() {
     return {
