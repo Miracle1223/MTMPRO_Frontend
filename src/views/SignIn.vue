@@ -126,7 +126,10 @@ export default {
   mounted() {
     // Function to detect iOS devices
     const isIOS = () => {
-      return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      return (
+        /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+        typeof (window as any).MSStream === "undefined"
+      );
     };
 
     // Allow Safari on iOS to handle autofill without interference
