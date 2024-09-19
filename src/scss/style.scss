@@ -54,6 +54,12 @@ html {
   background: white !important;
 }
 
+// prevents hiding content in mobile browser UI
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-top: env(safe-area-inset-top);
+}
+
 .scrollable {
   overflow-y: auto;
 }
