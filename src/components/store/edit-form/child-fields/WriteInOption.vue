@@ -1,7 +1,18 @@
 <template>
   <v-card flat :disabled="disabled">
     <v-text-field
+      v-if="!disabled"
       v-model="writeInContent"
+      @click="handleClickTextField"
+      @keydown.enter.prevent
+      @change="$emit('content-changed')"
+      outlined
+      class="p-1"
+      hide-details
+      clearable
+    ></v-text-field>
+    <v-text-field
+      v-else
       @click="handleClickTextField"
       @keydown.enter.prevent
       outlined
@@ -31,12 +42,12 @@ export default {
       writeInContent: "",
     };
   },
+  mounted() {
+    if (!this.disabled) {
+      this.writeInContent = this.option.writeInContent;
+    }
+  },
   watch: {
-    disabled(v) {
-      if (v) {
-        this.writeInContent = "";
-      }
-    },
     writeInContent(v) {
       this.option.writeInContent = v;
     },

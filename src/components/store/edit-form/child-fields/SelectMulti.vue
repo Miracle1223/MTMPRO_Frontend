@@ -254,7 +254,6 @@ export default {
         if (typeOfSelectedVal !== "object") {
           this.initialVal = [-1];
         } else {
-          debugger;
           this.initialVal = this.item.selected ? [...this.item.selected] : [-1];
         }
         this.$forceUpdate();

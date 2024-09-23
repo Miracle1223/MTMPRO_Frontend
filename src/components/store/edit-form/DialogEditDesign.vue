@@ -2206,7 +2206,7 @@ export default {
       if (!vm.isOpen) return;
       if (!vm.previewMode && !vm.templateMode) {
         vm.linearLoading++;
-        let obj = {};
+        let obj = { writeInContent: "", isWriteInContentField: false };
         let value;
         obj["fieldId"] = val.id;
         if (val.inputType === "SINGLE_SELECT") {
@@ -2220,6 +2220,10 @@ export default {
                 : val.options[val.selected].value
                 ? `${val.options[val.selected].value}`
                 : "";
+            obj["writeInContent"] = val.options[val.selected].writeInContent;
+            if (val.options[val.selected].itemType === "WRITE_IN") {
+              obj["isWriteInContentField"] = true;
+            }
           }
         } else if (val.inputType === "MULTI_SELECT") {
           let selectedItem = [];
@@ -2323,6 +2327,7 @@ export default {
             obj["header"] = element.header;
             obj["name"] = element.name;
             obj["type"] = element.type;
+            obj["writeInContent"] = "";
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2362,6 +2367,8 @@ export default {
                     : element.options[element.selected].value
                     ? `${element.options[element.selected].value}`
                     : "";
+                obj["writeInContent"] =
+                  element.options[element.selected].writeInContent;
               } else {
                 obj["value"] = "";
               }
@@ -2386,6 +2393,7 @@ export default {
             obj["header"] = element.header;
             obj["name"] = element.name;
             obj["type"] = element.type;
+            obj["writeInContent"] = "";
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2425,6 +2433,8 @@ export default {
                     : element.options[element.selected].value
                     ? `${element.options[element.selected].value}`
                     : "";
+                obj["writeInContent"] =
+                  element.options[element.selected].writeInContent;
               } else {
                 obj["value"] = "";
               }
@@ -2449,6 +2459,7 @@ export default {
             obj["header"] = element.header;
             obj["name"] = element.name;
             obj["type"] = element.type;
+            obj["writeInContent"] = "";
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2487,6 +2498,8 @@ export default {
                   element.options[element.selected].value === 0)
                   ? element.options[element.selected].value.toString()
                   : "";
+              obj["writeInContent"] =
+                element.options[element.selected].writeInContent;
             } else {
               obj["value"] = element.selected
                 ? element.selected.toString()
@@ -2520,6 +2533,7 @@ export default {
               obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
+              obj["writeInContent"] = "";
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2555,6 +2569,8 @@ export default {
                   obj["value"] = element.options[element.selected]
                     ? element.options[element.selected].value.toString()
                     : "";
+                  obj["writeInContent"] =
+                    element.options[element.selected].writeInContent;
                 } else {
                   obj["value"] = "";
                 }
@@ -2581,6 +2597,7 @@ export default {
               obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
+              obj["writeInContent"] = "";
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2617,6 +2634,8 @@ export default {
                       : element.options[element.selected].value
                       ? `${element.options[element.selected].value}`
                       : "";
+                  obj["writeInContent"] =
+                    element.options[element.selected].writeInContent;
                 } else {
                   obj["value"] = "";
                 }
@@ -2642,6 +2661,7 @@ export default {
               obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
+              obj["writeInContent"] = "";
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2677,6 +2697,8 @@ export default {
                     element.options[element.selected].value === 0)
                     ? element.options[element.selected].value.toString()
                     : "";
+                obj["writeInContent"] =
+                  element.options[element.selected].writeInContent;
               } else {
                 obj["value"] = element.selected
                   ? element.selected.toString()

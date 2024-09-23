@@ -73,7 +73,7 @@ export default {
       if (
         item &&
         item.inputType === "SINGLE_SELECT" &&
-        this.item.selected !== this.initialVal
+        (this.item.selected !== this.initialVal || this.dataChanged)
       ) {
         return true;
       }
@@ -139,7 +139,7 @@ export default {
         this.$emit("beforeExit", this.item);
       } else if (
         typeOfInitialVal === "number" &&
-        this.item.selected !== this.initialVal &&
+        (this.item.selected !== this.initialVal || this.dataChanged) &&
         this.item.selected >= 0 &&
         this.item.selected !== ""
       ) {

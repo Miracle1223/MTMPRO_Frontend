@@ -35,7 +35,7 @@
           >
             <v-card
               :input-value="active"
-              @click="select(op.index)"
+              @click="select(op.index, $event)"
               flat
               style="border: 1px solid transparent"
               class="hover-card-border"
@@ -124,6 +124,7 @@
                     <write-in-option
                       :option="op"
                       :disabled="op.index !== settings"
+                      @content-changed="dataChanged = true"
                     />
                   </div>
                   <!-- link button -->
@@ -184,7 +185,9 @@
             </v-card-subtitle>
             <v-list-item
               v-else
-              @click="select(index)"
+              @click="select(index, $event)"
+              @keydown.enter="handleEnter(index)"
+              :value="index"
               tabindex="-1"
               class="pl-8 d-flex align-center"
               v-ripple="{ class: `primary--text`, center: true }"
@@ -224,7 +227,11 @@
                       </div>
                     </div>
                     <div v-if="op.itemType === 'WRITE_IN'">
-                      <write-in-option :option="op" :disabled="!active" />
+                      <write-in-option
+                        :option="op"
+                        :disabled="!active"
+                        @content-changed="dataChanged = true"
+                      />
                     </div>
                   </div>
                 </v-list-item-content>
@@ -369,6 +376,7 @@ export default {
       startTimer: false,
       linkedItem: null,
       selectOptions: [],
+      dataChanged: false,
     };
   },
   mounted() {
@@ -444,6 +452,9 @@ export default {
   },
   methods: {
     ...mapActions(["setIsApplying"]),
+    handleEnter(index) {
+      this.settings = index;
+    },
     update() {
       let updatedVal = this.item;
       updatedVal["selected"] = this.settings;
@@ -510,7 +521,10 @@ export default {
       this.gallerySize = arr[1] || "md";
       // this.hint = arr[2] == "display";
     },
-    select(index) {
+    select(index, event) {
+      if (event instanceof KeyboardEvent) {
+        return;
+      }
       if (this.settings === index) {
         this.settings = undefined;
         this.startTimer = false;

@@ -333,7 +333,18 @@
                 class="field-value"
                 v-else-if="item.inputType === 'SINGLE_SELECT'"
               >
-                <template v-if="hasLastLockedField(item)">
+                <template v-if="item.itemType === 'WRITE_IN'">
+                  <v-chip
+                    x-small
+                    label
+                    color="error"
+                    dark
+                    class="px-2"
+                    style="letter-spacing: 0.05rem; height: 20px !important"
+                    >{{ item.value }}</v-chip
+                  >
+                </template>
+                <template v-else-if="hasLastLockedField(item)">
                   <span class="highlighted-field">
                     <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
                     <span>{{ item.selectedItem | selectValue }}</span>
