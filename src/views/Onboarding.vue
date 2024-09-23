@@ -227,7 +227,6 @@
 import { formInputRules } from "@/utils/utils";
 import VSnackbars from "v-snackbars";
 import { mapActions } from "vuex";
-import heic2any from "heic2any";
 import ImageCropperModal from "@/components/ImageCropper.vue";
 
 export default {
@@ -409,28 +408,9 @@ export default {
           };
           this.$root.openSnackbar(obj);
         } else {
-          if (imageFile.name.endsWith(".heic")) {
-            const blob = new Blob([imageFile], { type: imageFile.type });
-            heic2any({ blob })
-              .then((result) => {
-                if (Array.isArray(result)) {
-                  this.uploadedImg = URL.createObjectURL(result[0]);
-                  this.imgToUpload = result[0];
-                } else {
-                  this.uploadedImg = URL.createObjectURL(result);
-                  this.imgToUpload = result;
-                }
-                this.$refs.imageCropperModal.open(this.uploadedImg, true);
-              })
-              .catch((e) => {
-                console.log(e);
-              });
-            return;
-          } else {
-            const imageURL = URL.createObjectURL(imageFile);
-            this.uploadedImg = imageURL;
-            this.imgToUpload = imageFile;
-          }
+          const imageURL = URL.createObjectURL(imageFile);
+          this.uploadedImg = imageURL;
+          this.imgToUpload = imageFile;
         }
         this.$refs.imageCropperModal.open(imageFile);
       }

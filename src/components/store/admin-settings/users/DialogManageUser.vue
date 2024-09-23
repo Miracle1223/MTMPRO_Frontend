@@ -164,7 +164,6 @@
 
 <script>
 import DeactivateUserConfirmModal from "@/components/store/admin-settings/users/DeactivateUserConfirmModal";
-import heic2any from "heic2any";
 import ImageCropperModal from "@/components/ImageCropper.vue";
 import { mapActions, mapGetters } from "vuex";
 
@@ -316,24 +315,7 @@ export default {
           };
           this.$root.openSnackbar(obj);
         } else {
-          if (imageFile.name.endsWith(".heic")) {
-            const blob = new Blob([imageFile], { type: imageFile.type });
-            heic2any({ blob })
-              .then((result) => {
-                if (Array.isArray(result)) {
-                  this.uploadedImg = URL.createObjectURL(result[0]);
-                } else {
-                  this.uploadedImg = URL.createObjectURL(result);
-                }
-                this.$refs.imageCropperModal.open(this.uploadedImg, true);
-              })
-              .catch((e) => {
-                console.log(e);
-              });
-            return;
-          } else {
-            this.uploadedImg = URL.createObjectURL(imageFile);
-          }
+          this.uploadedImg = URL.createObjectURL(imageFile);
           // this.$emit('input', { formData, imageURL })
         }
         this.$refs.imageCropperModal.open(imageFile);
