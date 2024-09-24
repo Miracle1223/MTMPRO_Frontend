@@ -1,5 +1,5 @@
 <template>
-  <v-container style="width: 100%; height: 100vh" class="pa-0">
+  <v-container class="pa-0">
     <v-row style="width: 100%; height: 100%" class="ma-0">
       <v-col
         v-if="$vuetify.breakpoint.mdAndUp"
@@ -9,7 +9,7 @@
         class="onboarding-image"
       ></v-col>
       <v-col cols="12" md="6" lg="4" class="d-flex align-center">
-        <v-card width="320" flat style="margin: 0 auto" class="mt-lg-n4">
+        <v-card width="320" flat style="margin: 0 auto" class="mt-n4">
           <!-- <v-card-subtitle class="caps text-center pb-0 grey--text">
             MTMPRO
           </v-card-subtitle> -->
@@ -124,14 +124,27 @@ export default {
     };
   },
   mounted() {
-    setTimeout(() => {
-      const els = document.querySelectorAll("input:-webkit-autofill");
-      els.forEach((el) => {
-        const label = el.parentElement.querySelector("label");
-        label.classList.add("v-label--active");
-      });
-      this.autofilled = true;
-    }, 1000);
+    // Function to detect iOS devices
+    const isIOS = () => {
+      return (
+        /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+        typeof (window as any).MSStream === "undefined"
+      );
+    };
+
+    // Allow Safari on iOS to handle autofill without interference
+    if (!isIOS()) {
+      setTimeout(() => {
+        const els = document.querySelectorAll("input:-webkit-autofill");
+        els.forEach((el) => {
+          const label = el.parentElement.querySelector("label");
+          if (label) {
+            label.classList.add("v-label--active");
+          }
+        });
+        this.autofilled = true;
+      }, 1000); // Adjust the delay if necessary
+    }
   },
   watch: {
     email(newVal) {

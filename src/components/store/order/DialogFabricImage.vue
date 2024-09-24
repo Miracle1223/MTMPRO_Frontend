@@ -216,7 +216,6 @@
 import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
-import heic2any from "heic2any";
 import checkApp from "@/utils/checkApp";
 
 export default {
@@ -321,37 +320,6 @@ export default {
 
       const reader = new FileReader();
 
-      if (files[0].name.endsWith(".heic")) {
-        const blob = new Blob([files[0]], { type: files[0].type });
-        heic2any({ blob })
-          .then((result) => {
-            let url = null;
-            if (Array.isArray(result)) {
-              url = URL.createObjectURL(result[0]);
-            } else {
-              url = URL.createObjectURL(result);
-            }
-            const image = new Image();
-
-            //Set the Base64 string return from FileReader as source.
-            image.src = url;
-
-            //Validate the File Height and Width.
-            image.onload = function () {
-              const height = this.height;
-              const width = this.width;
-
-              const webcam = false;
-              vm.ratio = width / height;
-              vm.processImage(url, webcam, true);
-              return true;
-            };
-          })
-          .catch((e) => {
-            console.log(e);
-          });
-        return;
-      }
       //Read the contents of Image File.
       reader.readAsDataURL(files[0]);
       reader.onload = function (e) {
