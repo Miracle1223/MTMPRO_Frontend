@@ -609,22 +609,22 @@ $divider: #f1f1f1;
   }
 }
 
-@media only screen and (max-width: 1536px) {
+@media only screen and (max-width: 1264px) {
 
   .container-left,
   .container-right {
     height: calc(100vh - 46px);
   }
 
-  .v-dialog__content::v-deep .v-dialog {
-    min-height: 100vh !important;
-    min-width: 100% !important;
-    border-radius: 0px;
-  }
+  // .v-dialog__content::v-deep .v-dialog {
+  //   min-height: 100vh !important;
+  //   min-width: 100% !important;
+  //   border-radius: 0px;
+  // }
 
-  .v-toolbar {
-    border-radius: 0px !important;
-  }
+  // .v-toolbar {
+  //   border-radius: 0px !important;
+  // }
 }
 
 @media only screen and (max-width: 960px) {

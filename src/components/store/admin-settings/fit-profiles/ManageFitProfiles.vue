@@ -9,7 +9,7 @@
         for specific garments. A customer may have multiple profiles for the
         same garment type.
         <a
-          href="https://my.mtmpro.com/support-site#/109"
+          href="https://my.mtmpro.com/help/267"
           target="_blank"
           class="underline"
           >Learn more</a

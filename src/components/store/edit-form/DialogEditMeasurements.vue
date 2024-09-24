@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    :fullscreen="$vuetify.breakpoint.smAndDown"
+    :fullscreen="$vuetify.breakpoint.mdAndDown"
     @keydown.esc="handleDone({ loading: true })"
     no-click-animation
   >

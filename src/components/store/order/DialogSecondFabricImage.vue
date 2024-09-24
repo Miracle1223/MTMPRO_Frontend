@@ -178,7 +178,6 @@
 import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
-import heic2any from "heic2any";
 import checkApp from "@/utils/checkApp";
 
 export default {
@@ -276,25 +275,6 @@ export default {
       const webcam = false;
       const vm = this;
 
-      if (files[0].name.endsWith(".heic")) {
-        const blob = new Blob([files[0]], { type: files[0].type });
-        heic2any({ blob })
-          .then((result) => {
-            let url = null;
-            if (Array.isArray(result)) {
-              url = URL.createObjectURL(result[0]);
-            } else {
-              url = URL.createObjectURL(result);
-            }
-
-            vm.processImage(url, webcam, true);
-            vm.imageFile = result;
-          })
-          .catch((e) => {
-            console.log(e);
-          });
-        return;
-      }
       this.processImage(files[0], webcam);
     },
     async setImgUrlndFile(fr, files) {
