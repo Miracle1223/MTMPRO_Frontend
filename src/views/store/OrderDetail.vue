@@ -2141,6 +2141,10 @@ export default {
             if (formEl.options[formEl.selected]) {
               obj.writeInContent =
                 formEl.options[formEl.selected].writeInContent || "";
+
+              if (formEl.options[formEl.selected].itemType === "WRITE_IN") {
+                obj["isWriteInContentField"] = true;
+              }
             }
           } else if (
             formEl.inputType === "MULTI_SELECT" &&

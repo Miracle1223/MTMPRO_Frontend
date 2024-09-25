@@ -2328,6 +2328,7 @@ export default {
             obj["name"] = element.name;
             obj["type"] = element.type;
             obj["writeInContent"] = "";
+            obj["isWriteInContentField"] = false;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2369,6 +2370,9 @@ export default {
                     : "";
                 obj["writeInContent"] =
                   element.options[element.selected].writeInContent;
+                if (element.options[element.selected].itemType === "WRITE_IN") {
+                  obj["isWriteInContentField"] = true;
+                }
               } else {
                 obj["value"] = "";
               }
@@ -2394,6 +2398,7 @@ export default {
             obj["name"] = element.name;
             obj["type"] = element.type;
             obj["writeInContent"] = "";
+            obj["isWriteInContentField"] = false;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2435,6 +2440,9 @@ export default {
                     : "";
                 obj["writeInContent"] =
                   element.options[element.selected].writeInContent;
+                if (element.options[element.selected].itemType === "WRITE_IN") {
+                  obj["isWriteInContentField"] = true;
+                }
               } else {
                 obj["value"] = "";
               }
@@ -2460,6 +2468,7 @@ export default {
             obj["name"] = element.name;
             obj["type"] = element.type;
             obj["writeInContent"] = "";
+            obj["isWriteInContentField"] = false;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2500,6 +2509,9 @@ export default {
                   : "";
               obj["writeInContent"] =
                 element.options[element.selected].writeInContent;
+              if (element.options[element.selected].itemType === "WRITE_IN") {
+                obj["isWriteInContentField"] = true;
+              }
             } else {
               obj["value"] = element.selected
                 ? element.selected.toString()
@@ -2534,6 +2546,7 @@ export default {
               obj["header"] = element.header;
               obj["type"] = element.type;
               obj["writeInContent"] = "";
+              obj["isWriteInContentField"] = false;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2571,6 +2584,12 @@ export default {
                     : "";
                   obj["writeInContent"] =
                     element.options[element.selected].writeInContent;
+
+                  if (
+                    element.options[element.selected].itemType === "WRITE_IN"
+                  ) {
+                    obj["isWriteInContentField"] = true;
+                  }
                 } else {
                   obj["value"] = "";
                 }
@@ -2598,6 +2617,7 @@ export default {
               obj["header"] = element.header;
               obj["type"] = element.type;
               obj["writeInContent"] = "";
+              obj["isWriteInContentField"] = false;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2636,6 +2656,11 @@ export default {
                       : "";
                   obj["writeInContent"] =
                     element.options[element.selected].writeInContent;
+                  if (
+                    element.options[element.selected].itemType === "WRITE_IN"
+                  ) {
+                    obj["isWriteInContentField"] = true;
+                  }
                 } else {
                   obj["value"] = "";
                 }
@@ -2662,6 +2687,7 @@ export default {
               obj["header"] = element.header;
               obj["type"] = element.type;
               obj["writeInContent"] = "";
+              obj["isWriteInContentField"] = false;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2699,6 +2725,9 @@ export default {
                     : "";
                 obj["writeInContent"] =
                   element.options[element.selected].writeInContent;
+                if (element.options[element.selected].itemType === "WRITE_IN") {
+                  obj["isWriteInContentField"] = true;
+                }
               } else {
                 obj["value"] = element.selected
                   ? element.selected.toString()

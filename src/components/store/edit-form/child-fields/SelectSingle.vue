@@ -530,7 +530,10 @@ export default {
         this.startTimer = false;
         this.progress = 0;
       } else {
-        if (this.bAutoNext) {
+        if (
+          this.bAutoNext &&
+          this.item.options[index].itemType !== "WRITE_IN"
+        ) {
           this.startTimer = true;
         }
         this.settings = index;

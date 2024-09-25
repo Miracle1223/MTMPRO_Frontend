@@ -1245,6 +1245,8 @@ export default {
             });
             el["selected"] =
               selectedArray && selectedArray.length ? selectedArray[0] : "";
+            el["writeInContent"] = found.writeInContent;
+            el["isWriteInContentField"] = found.isWriteInContentField;
           } else {
             el["selected"] = found && found.value ? found.value : "";
           }
@@ -1394,6 +1396,8 @@ export default {
               );
               found["value"] = foundM.gtfs.value;
             }
+            el["writeInContent"] = foundM.gtfs.writeInContent;
+            el["isWriteInContentField"] = foundM.gtfs.isWriteInContentField;
           } else if (foundM && foundM.field.inputType === "MULTI_SELECT") {
             const selected = foundM.gtfs.value.split(",");
             const unmuted = foundM.gtfs.value;
@@ -1425,6 +1429,8 @@ export default {
             el["selected"] = found.field.options.findIndex(
               (el) => el.value === value
             );
+            el["writeInContent"] = found.writeInContent;
+            el["isWriteInContentField"] = found.isWriteInContentField;
           } else if (
             found &&
             found.field.inputType === "MULTI_SELECT" &&
@@ -1776,7 +1782,12 @@ export default {
           if (!foundId) {
             foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
           }
+          let foundItem = foundId || (foundId2 && foundId2.gtfs);
           obj["value"] = "";
+          obj["writeInContent"] = foundItem ? foundItem.writeInContent : "";
+          obj["isWriteInContentField"] = foundItem
+            ? foundItem.isWriteInContentField
+            : false;
           if (el.inputType === "FIXED_VALUE") {
             obj["value"] = el.hint;
           } else if (el.inputType === "MULTI_SELECT") {
@@ -1854,11 +1865,16 @@ export default {
             if (!foundId) {
               foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
             }
+            let foundItem = foundId || (foundId2 && foundId2.gtfs);
             obj["designTopField"] = el.type === "BOOKEND_DESIGN_TOP";
             obj["parentGarmentType"] = el.parentGarmentType;
             obj["parentManufacturer"] = el.parentManufacturer;
             obj["name"] = el.name ? el.name : null;
             obj["value"] = "";
+            obj["writeInContent"] = foundItem ? foundItem.writeInContent : "";
+            obj["isWriteInContentField"] = foundItem
+              ? foundItem.isWriteInContentField
+              : false;
             if (el.inputType === "FIXED_VALUE") {
               obj["value"] = el.hint;
             } else if (el.inputType === "MULTI_SELECT") {
