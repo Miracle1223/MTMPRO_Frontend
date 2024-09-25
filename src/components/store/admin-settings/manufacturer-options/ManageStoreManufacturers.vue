@@ -312,7 +312,7 @@ export default {
       item.fabricCount = fabricCount;
       item.showHeight = showHeight;
       item.showWeight = showWeight;
-      item.showMeasurementType = showMeasurementType;
+      item.showMeasurementType1 = showMeasurementType;
       // item.portal = item.portal;
       item.created = created;
       this.$emit("manage-manu", item);

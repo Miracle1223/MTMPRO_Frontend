@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    :fullscreen="$vuetify.breakpoint.smAndDown"
+    :fullscreen="$vuetify.breakpoint.mdAndDown"
     @keydown.esc="handleDone({ loading: true })"
     no-click-animation
   >
@@ -1082,10 +1082,12 @@ export default {
     item(index) {
       this.setCurrentComponent(index);
     },
-    isOpen(isOpened) {
-      if (isOpened) {
+    isOpen(value) {
+      if (value) {
+        document.body.style.overflow = "hidden";
         this.preventDocScroll();
       } else {
+        document.body.style.overflow = "";
         this.resetDocScroll();
       }
     },

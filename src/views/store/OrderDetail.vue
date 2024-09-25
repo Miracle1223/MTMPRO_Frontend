@@ -708,6 +708,7 @@
                     @reviewed="handleReviewed"
                     @updateOngoingCustomer="handleUpdateOngoingCustomer()"
                     @softreset="softreset"
+                    @preview="previewGarment"
                   />
                 </v-slide-y-reverse-transition>
 
@@ -944,6 +945,13 @@
         :incompleteGarments="incompleteGarments"
         @continue="continueToModal"
       />
+      <multi-review-and-lock
+        ref="multiReviewAndLock"
+        :order="order"
+        :garments="garmentCards"
+        :fabricSourcesForStore="fabricSources"
+        :manufacturerFabricSources="manufacturerFabricSources"
+      />
     </v-container>
   </div>
 </template>
@@ -972,6 +980,7 @@ import SubmitOrderModal from "@/components/store/order/CheckAndSubmitModal.vue";
 import AlertIncompleteOrdersModal from "@/components/store/order/DialogAlertIncompleteOrders.vue";
 import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
 import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
+import MultiReviewAndLock from "@/components/store/review-and-lock/MultiReviewAndLock.vue";
 import checkApp from "@/utils/checkApp";
 
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
@@ -1010,6 +1019,7 @@ export default {
     AlertIncompleteOrdersModal,
     CustomerPhotos,
     CustomerMasterMeasurementButton,
+    MultiReviewAndLock,
     // StoreLocationModal,
   },
   data() {
@@ -2750,6 +2760,9 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    previewGarment(garment) {
+      this.$refs.multiReviewAndLock.open(garment);
     },
   },
   filters,

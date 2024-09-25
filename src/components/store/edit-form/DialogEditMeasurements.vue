@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    :fullscreen="$vuetify.breakpoint.smAndDown"
+    :fullscreen="$vuetify.breakpoint.mdAndDown"
     @keydown.esc="handleDone({ loading: true })"
     no-click-animation
   >
@@ -291,7 +291,9 @@
                   </div>
                 </template>
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
-                <template v-else-if="cf.sectionContainsRequiredFields">
+                <template
+                  v-else-if="cf.sectionContainsRequiredFields || !checkForm"
+                >
                   <!--sticky header-->
                   <div
                     class="stickyHeader d-flex flex-column"
@@ -1489,13 +1491,13 @@ export default {
     item(index) {
       this.setCurrentComponent(index);
     },
-    // garment() {
-    // },
-    isOpen(isOpened) {
-      if (isOpened) {
+    isOpen(value) {
+      if (value) {
         this.setDefault();
+        document.body.style.overflow = "hidden";
         this.preventDocScroll();
       } else {
+        document.body.style.overflow = "";
         this.resetDocScroll();
       }
     },

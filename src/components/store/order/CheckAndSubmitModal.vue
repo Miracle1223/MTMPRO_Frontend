@@ -7,7 +7,7 @@
     scrollable
     :fullscreen="$vuetify.breakpoint.smAndDown"
   >
-    <v-card class="pa-3">
+    <v-card class="pa-2">
       <v-card-title class="justify-space-between pt-3"
         >Check and Submit Garments
         <v-btn icon @click="cancel" small class="ml-3">
@@ -283,7 +283,10 @@
                       ></v-checkbox>
                     </div> -->
                   <!-- </div> -->
-                  <v-card-title class="pa-0 mb-1 group-title">
+                  <v-card-title
+                    class="pa-0 mb-1 group-title"
+                    :class="{ 'title-no-fabric': !isPOEnabled }"
+                  >
                     <span v-if="items[0].manufacturer.showDisplayName">{{
                       items[0].manufacturer.showDisplayName
                     }}</span>
@@ -763,7 +766,7 @@
               </div>
             </div>
             <!-- Count Fabrics -->
-            <div class="d-flex align-center">
+            <div v-if="isPOEnabled" class="d-flex align-center">
               <v-icon
                 :color="
                   selectedCountPO < totalFabricPO && selectedCountPO !== 0
@@ -787,7 +790,6 @@
                 }}</v-icon
               >
               <div
-                v-if="isPOEnabled"
                 class="grey--text"
                 :class="
                   selectedCountPO == 0
@@ -1906,6 +1908,9 @@ export default {
         .group-title {
           margin-left: 140px;
           font-size: 1.04rem !important;
+          &.title-no-fabric {
+            margin-left: 78px;
+          }
         }
       }
     }

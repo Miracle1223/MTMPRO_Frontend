@@ -1,5 +1,5 @@
 <template>
-  <v-container style="width: 100%; height: 100vh" class="pa-0">
+  <v-container class="pa-0">
     <v-row style="width: 100%; height: 100%" class="ma-0">
       <v-col
         v-if="$vuetify.breakpoint.mdAndUp"
@@ -9,7 +9,7 @@
         class="onboarding-image"
       ></v-col>
       <v-col cols="12" md="6" lg="4" class="d-flex align-center">
-        <v-card width="320" flat style="margin: 0 auto" class="mt-lg-n4">
+        <v-card width="320" flat style="margin: 0 auto" class="mt-n4">
           <!-- <v-card-subtitle class="caps text-center pb-0 grey--text">
             MTMPRO
           </v-card-subtitle> -->
@@ -36,6 +36,7 @@
                   class="mt-0"
                   :rules="[rules.required]"
                   @keyup.enter="handleSignIn"
+                  autocomplete="username"
                 />
                 <v-text-field
                   data-private
@@ -48,13 +49,18 @@
                   class="mt-0"
                   @click:append="showPassword = !showPassword"
                   @keyup.enter="handleSignIn"
+                  autocomplete="current-password"
                 />
               </v-form>
             </div>
 
             <v-btn
               :loading="loading"
-              :disabled="loading || !email || !password"
+              :disabled="
+                loading ||
+                (!autofilled && (!email || !password)) ||
+                (autofilled && (emailChanged || passwordChanged))
+              "
               @click="handleSignIn()"
               tabindex="5"
               class="mt-4"
@@ -112,7 +118,49 @@ export default {
       showPassword: false,
       valid_password: false,
       loading: false,
+      autofilled: false,
+      emailChanged: false,
+      passwordChanged: false,
     };
+  },
+  mounted() {
+    // Function to detect iOS devices
+    const isIOS = () => {
+      return (
+        /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+        typeof (window as any).MSStream === "undefined"
+      );
+    };
+
+    // Allow Safari on iOS to handle autofill without interference
+    if (!isIOS()) {
+      setTimeout(() => {
+        const els = document.querySelectorAll("input:-webkit-autofill");
+        els.forEach((el) => {
+          const label = el.parentElement.querySelector("label");
+          if (label) {
+            label.classList.add("v-label--active");
+          }
+        });
+        this.autofilled = true;
+      }, 1000); // Adjust the delay if necessary
+    }
+  },
+  watch: {
+    email(newVal) {
+      if (this.autofilled && newVal === "") {
+        this.emailChanged = true;
+      } else {
+        this.emailChanged = false;
+      }
+    },
+    password(newVal) {
+      if (this.autofilled && newVal === "") {
+        this.passwordChanged = true;
+      } else {
+        this.passwordChanged = false;
+      }
+    },
   },
   methods: {
     openSnackbar(obj) {

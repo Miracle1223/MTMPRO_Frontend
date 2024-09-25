@@ -1379,7 +1379,7 @@
           <template v-slot:activator="{ on: onTooltip }">
             <v-btn
               icon
-              @click.prevent="viewForm(garment)"
+              @click.prevent="$emit('preview', garment)"
               v-on="{ ...onTooltip }"
               class="mr-1"
               :loading="isPreviewLoading"

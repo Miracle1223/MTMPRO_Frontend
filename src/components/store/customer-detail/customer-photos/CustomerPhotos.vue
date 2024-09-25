@@ -120,7 +120,6 @@
 
 <script>
 import checkApp from "@/utils/checkApp";
-import heic2any from "heic2any";
 // import CustomerImageCropperModal from "@/components/store/customer-detail/customer-photos/CustomerImageCropper.vue";
 import CustomerCaptureImageModal from "@/components/store/customer-detail/customer-photos/CustomerCaptureImageModal.vue";
 import CustomerMeasurementPhotosModal from "@/components/store/customer-detail/customer-photos/CustomerMeasurementPhotosModal.vue";
@@ -258,19 +257,6 @@ export default {
       const imageFile = files[0];
 
       this.updateImage(imageFile);
-      // if (imageFile.name.endsWith(".heic")) {
-      //   const blob = new Blob([files[0]], { type: files[0].type });
-      //   heic2any({ blob })
-      //     .then((result) => {
-      //       this.$refs.imageCropperModal.open(result);
-      //     })
-      //     .catch((e) => {
-      //       console.log(e);
-      //     });
-      //   return;
-      // }
-      //
-      // this.$refs.imageCropperModal.open(imageFile);
     },
     async setCustomerImage(imageUrl) {
       const vm = this;

@@ -152,6 +152,24 @@
             <v-col cols="12">
               <v-spacer></v-spacer>
             </v-col>
+            <!--Email-->
+            <template v-if="fields[3].isVisible">
+              <v-col class="py-0" cols="12">
+                <v-text-field
+                  dense
+                  data-private
+                  autoComplete="nope"
+                  prepend-inner-icon="mdi-email-outline"
+                  label="Email"
+                  v-model="form.email"
+                  :rules="[rules.email]"
+                  tabindex="6"
+                  hide-details
+                  class="mb-4"
+                  @input="editing ? updateForm() : null"
+                ></v-text-field>
+              </v-col>
+            </template>
             <!--Primary No.-->
             <template v-if="fields[1].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -182,6 +200,7 @@
                   hide-details
                   class="mb-4"
                   @input="editing ? updateForm() : null"
+                  @touchstart="editing ? updateForm() : null"
                 ></v-select> </v-col
             ></template>
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
@@ -216,29 +235,12 @@
                   hide-details
                   class="mb-4"
                   @input="editing ? updateForm() : null"
+                  @touchstart="editing ? updateForm() : null"
                 ></v-select>
               </v-col>
             </template>
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
-            <!--Email-->
-            <template v-if="fields[3].isVisible">
-              <v-col class="py-0" cols="12">
-                <v-text-field
-                  dense
-                  data-private
-                  autoComplete="nope"
-                  prepend-inner-icon="mdi-email-outline"
-                  label="Email"
-                  v-model="form.email"
-                  :rules="[rules.email]"
-                  tabindex="11"
-                  hide-details
-                  class="mb-4"
-                  @input="editing ? updateForm() : null"
-                ></v-text-field>
-              </v-col>
-            </template>
             <v-col
               cols="12"
               v-if="
@@ -435,7 +437,11 @@
                 >Save and...</v-card-text
               >
               <v-list dense class="save-menu pt-0">
-                <v-list-item selectable @click="saveCustomer()">
+                <v-list-item
+                  selectable
+                  @click="saveCustomer()"
+                  @touchstart="saveCustomer()"
+                >
                   <v-list-item-title> Go to Profile </v-list-item-title>
                   <v-list-item-action-text>
                     <v-chip
@@ -448,7 +454,11 @@
                   >
                 </v-list-item>
                 <v-divider class="my-1"></v-divider>
-                <v-list-item selectable @click="saveCustomerAndOrder()">
+                <v-list-item
+                  selectable
+                  @click="saveCustomerAndOrder()"
+                  @touchstart="saveCustomerAndOrder()"
+                >
                   <v-list-item-title>Add Order</v-list-item-title>
                   <v-list-item-action-text
                     ><v-chip
@@ -460,7 +470,11 @@
                     </v-chip></v-list-item-action-text
                   >
                 </v-list-item>
-                <v-list-item selectable @click="saveCustomerAndMeasurements">
+                <v-list-item
+                  selectable
+                  @click="saveCustomerAndMeasurements"
+                  @touchstart="saveCustomerAndMeasurements"
+                >
                   <v-list-item-title>Add Measurements</v-list-item-title>
                   <v-list-item-action
                     ><v-chip
@@ -606,7 +620,10 @@ export default {
     document.removeEventListener("keydown", this.saveKey);
   },
   methods: {
-    ...mapActions(["setOpenMeasurement"]),
+    ...mapActions({
+      setOpenMeasurement: "setOpenMeasurement",
+      fetchGarmentType: "customer/fetchGarmentType",
+    }),
     updateForm() {
       // This method is called whenever a form field is updatedd
       this.isFormChanged =
@@ -836,6 +853,7 @@ export default {
           },
         };
         vm.form.storeId = vm.storeId;
+        await this.fetchGarmentType();
         if (vm.editing) {
           try {
             const resp = await vm.$http.put(

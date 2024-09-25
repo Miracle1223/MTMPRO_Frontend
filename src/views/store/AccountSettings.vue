@@ -21,7 +21,7 @@
 
             <v-tab href="#users">Users</v-tab>
             <v-tab href="#multi_stores">Locations</v-tab>
-            <v-tab href="#billing"> Billing </v-tab>
+            <!-- <v-tab href="#billing"> Billing </v-tab> -->
             <v-tab href="#account_options">Branding</v-tab>
           </v-card>
 

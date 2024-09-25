@@ -207,6 +207,9 @@ export default {
 };
 </script>
 <style scoped lang="scss">
+.v-card::v-deep {
+  touch-action: manipulation;
+}
 .number-button {
   position: relative;
   width: 62px !important;
