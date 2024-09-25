@@ -2591,6 +2591,7 @@ export default {
           }
         });
         this.dataChanged = true;
+
         setTimeout(() => {
           this.$emit("beforeExit", { val, res });
         }, 0);

@@ -456,7 +456,23 @@
                 class="field-value"
                 v-else-if="item.inputType === 'SINGLE_SELECT'"
               >
-                <template v-if="hasLastLockedField(item)">
+                <template v-if="item.isWriteInContentField">
+                  <div>
+                    <v-chip small dark class="px-2">
+                      {{ item.selectedItem | selectValue }}
+                    </v-chip>
+                  </div>
+                  <div class="mt-1">
+                    <span>{{ item.writeInContent }}</span>
+                    <span
+                      v-show="item.selectedItem && item.selectedItem.mfCode"
+                      class="mfCode"
+                    >
+                      {{ item.selectedItem | selectMfCode }}
+                    </span>
+                  </div>
+                </template>
+                <template v-else-if="hasLastLockedField(item)">
                   <span class="highlighted-field">
                     {{ item.selectedItem | selectValue }}
                     <span class="mfCode">{{

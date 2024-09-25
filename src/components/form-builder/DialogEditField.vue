@@ -796,43 +796,45 @@
                 <div @keydown.enter="addOption" class="mt-3">
                   <v-row>
                     <!-- Option Type -->
-                    <!-- <v-col class="col-12 col-md-12">
+                    <v-col class="col-12 col-md-12">
                       <v-select
-                        v-model="selectedItemType"
+                        v-model="option.itemType"
+                        @change="handleChangeItemType"
                         :items="itemTypes"
                         label="Item Type"
                         hide-details
                         item-value="value"
                         item-text="text"
                       >
-                        <template v-slot:item="data">
+                        <template v-slot:item="{ props, on, item }">
                           <v-list-item
-                            @click="selectItem(data.item)"
+                            v-bind="props"
+                            v-on="on"
                             style="min-height: 56px; height: 56px"
                           >
                             <v-list-item-icon>
-                              <v-icon size="22">{{ data.item.icon }}</v-icon>
+                              <v-icon size="22">{{ item.icon }}</v-icon>
                             </v-list-item-icon>
                             <div class="d-flex flex-column align-start">
                               <v-list-item-content
                                 class="pa-0 align-self-start"
                               >
                                 <v-list-item-title>{{
-                                  data.item.text
+                                  item.text
                                 }}</v-list-item-title>
                               </v-list-item-content>
                               <v-card-text class="pa-0">
                                 <div class="caption">
-                                  {{ data.item.caption }}
+                                  {{ item.caption }}
                                 </div>
                               </v-card-text>
                             </div>
                           </v-list-item>
                         </template>
                       </v-select>
-                    </v-col> -->
+                    </v-col>
                     <!-- Position -->
-                    <!-- <v-col class="col-12 col-md-12">
+                    <v-col class="col-12 col-md-12">
                       <v-radio-group v-model="addItemBottom" dense>
                         <v-radio
                           color="primary"
@@ -845,7 +847,7 @@
                           :value="true"
                         ></v-radio>
                       </v-radio-group>
-                    </v-col> -->
+                    </v-col>
                     <!-- Option Name -->
                     <v-col class="col-12 col-md-7">
                       <form autocomplete="off">
@@ -896,7 +898,12 @@
                     >
                     <v-col
                       class="col-12 col-md-12"
-                      v-if="gallery && (isGalleryEnabled || !storeId)"
+                      v-if="
+                        gallery &&
+                        (isGalleryEnabled || !storeId) &&
+                        option.itemType !== 'HEADER' &&
+                        option.itemType !== 'WRITE_IN'
+                      "
                     >
                       <!-- Add Option Image -->
                       <form autocomplete="off">
@@ -922,7 +929,7 @@
                     elevation="0"
                     primary
                     color="primary"
-                    :disabled="!option.name"
+                    :disabled="!option.name || !option.itemType"
                     @click="addOption"
                     >Add Item
                     <v-chip
@@ -1023,7 +1030,18 @@
                           <!-- Option Name -->
                           <v-list-item-content>
                             <v-card-text class="pa-0 black--text">
+                              <v-card-subtitle
+                                v-if="opt.itemType === 'HEADER'"
+                                class="caps pa-0"
+                              >
+                                {{ opt.value }}
+                              </v-card-subtitle>
+                              <template v-else-if="opt.itemType === 'WRITE_IN'">
+                                <v-chip> Write-In </v-chip>
+                                {{ opt.value }}
+                              </template>
                               <div
+                                v-else
                                 :style="
                                   field.mfCode
                                     ? 'margin-top: 2px'
@@ -1284,23 +1302,25 @@ export default {
           text: "Selectable Option",
           icon: "mdi-checkbox-marked-outline",
           caption: "Standard option to be selected when filling in the form",
-          value: "option1",
+          value: "SELECT",
         },
         {
           text: "Header",
           icon: "mdi-text-shadow",
           caption: "A custom text header to break up the options",
-          value: "option2",
+          value: "HEADER",
         },
         {
           text: "Write-In Option",
           icon: "mdi-form-textbox",
           caption: "An option that opens a text box to fill in a custom value",
-          value: "option3",
+          value: "WRITE_IN",
         },
       ],
       curInputTypeIndex: 1,
       option: {
+        itemType: "",
+        writeInContent: "",
         name: "",
         mfCode: "",
         image: null,
@@ -1328,6 +1348,13 @@ export default {
   methods: {
     toggleAddItemMode(state) {
       this.addItemMode = state;
+    },
+    handleChangeItemType() {
+      if (this.option.itemType === "WRITE_IN") {
+        this.option.name = "Other Custom Option";
+      } else {
+        this.option.name = "";
+      }
     },
     handleClickInputType() {
       if (isNotNullish(this.curInputTypeIndex)) {
@@ -1375,6 +1402,7 @@ export default {
       } else {
         this.field = Object.assign({}, field);
       }
+      this.addItemMode = false;
       this.isOpen = true;
     },
     openForSave(field) {
@@ -1384,10 +1412,12 @@ export default {
       this.save(true);
     },
     addOption() {
-      if (this.option.name === "") {
+      if (this.option.name === "" || !this.option.itemType) {
         return;
       }
       let newField = {
+        itemType: this.option.itemType,
+        writeInContent: this.option.writeInContent,
         value: this.option.name,
         mfCode: this.option.mfCode,
         image: this.option.image,
@@ -1406,8 +1436,14 @@ export default {
       }
     },
     addToOptionList(newField) {
-      this.field.options.push(newField);
+      if (this.addItemBottom) {
+        this.field.options.push(newField);
+      } else {
+        this.field.options.unshift(newField);
+      }
       this.option = {
+        itemType: "",
+        writeInContent: "",
         name: "",
         mfCode: "",
         image: null,

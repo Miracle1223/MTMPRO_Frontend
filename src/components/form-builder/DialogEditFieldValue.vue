@@ -31,7 +31,11 @@
             persistent-hint
             placeholder="Option Image"
             v-model="option.image"
-            v-if="(isGalleryEnabled || !storeId) && gallery"
+            v-if="
+              (isGalleryEnabled || !storeId) &&
+              gallery &&
+              option.itemType !== 'HEADER'
+            "
           ></v-file-input>
         </form>
       </v-card-text>

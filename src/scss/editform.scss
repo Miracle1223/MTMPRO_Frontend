@@ -791,3 +791,11 @@ $divider: #f1f1f1;
 
   }
 }
+
+.header-manf-code {
+  font-size: $manf-code-font-size !important;
+  color: $manf-code-color;
+  margin-top: 4px;
+  font-weight: 400;
+  text-transform: none;
+}
