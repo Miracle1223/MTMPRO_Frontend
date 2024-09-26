@@ -39,11 +39,7 @@
                   }}</v-card-subtitle>
                 </template>
                 <template v-else>
-                  <v-list-item
-                    selectable
-                    class="pl-1 py-0"
-                    style="height: 64px"
-                  >
+                  <v-list-item selectable style="height: 64px" class="pl-2">
                     <v-list-item-icon
                       class="pl-2 pr-1 d-flex justify-center align-self-center"
                     >
@@ -169,9 +165,11 @@
                   item-value="type"
                   label="Field Type*"
                   class="field-type mb-4"
+                  :class="{ 'left-align-label': field.inputType }"
                   tabindex="4"
                   hide-details
                   @click="showInputTypes = !showInputTypes"
+                  :prepend-inner-icon="selectedInputTypeIcon"
                 >
                 </v-select>
                 <!-- Measurement Type -->
@@ -375,7 +373,7 @@
                   >
                     <template v-slot:label>
                       <div>
-                        Enable Logic
+                        Add logic
                         <v-tooltip bottom max-width="250">
                           <template v-slot:activator="{ on }">
                             <v-icon
@@ -388,8 +386,8 @@
                             >
                           </template>
                           <span>
-                            Enables the ability to display or hide the field
-                            based other field conditions.
+                            Show or hide this field based other field
+                            conditions.
                           </span>
                         </v-tooltip>
                       </div>
@@ -600,17 +598,8 @@
                               tabindex="10"
                               :value="true"
                               :disabled="!isGalleryEnabled && storeId"
+                              label="Image Gallery"
                             >
-                              <template v-slot:label>
-                                <span>Image Gallery</span
-                                ><v-chip
-                                  v-if="!isGalleryEnabled && storeId"
-                                  small
-                                  color="success"
-                                  class="ml-2"
-                                  >Upgrade</v-chip
-                                >
-                              </template>
                             </v-radio>
                           </v-radio-group>
                         </v-col>
@@ -678,7 +667,7 @@
                           >Add Items
                           <v-chip
                             v-if="$vuetify.breakpoint.mdAndUp"
-                            class="keyboard-hint-dark ml-2"
+                            class="keyboard-hint hint-light ml-2"
                             x-small
                             label
                             ><span>{{ isMac ? "⌘" : "CTRL" }} + I</span>
@@ -747,34 +736,36 @@
                   ><span>Back to field info</span>
                 </a>
                 <!-- Add Option -->
-                <template v-if="showOptionTypes">
-                  <v-card-title class="px-0">Select Item Type</v-card-title>
-                  <v-list class="padded mx-0">
-                    <v-list-item
-                      v-for="item in itemTypes"
-                      :key="item"
-                      style="min-height: 60px; height: 60px"
-                      selectable
-                      @click="selectOptionType(item)"
-                    >
-                      <v-list-item-icon>
-                        <v-icon size="22">{{ item.icon }}</v-icon>
-                      </v-list-item-icon>
-                      <div class="d-flex flex-column align-start">
-                        <v-list-item-content class="pa-0 align-self-start">
-                          <v-list-item-title class="font-weight-bold">{{
-                            item.text
-                          }}</v-list-item-title>
-                        </v-list-item-content>
-                        <v-card-text class="pa-0">
-                          <div class="caption">{{ item.caption }}</div>
-                        </v-card-text>
-                      </div>
-                    </v-list-item>
-                  </v-list>
-                </template>
+                <v-slide-y-reverse-transition hide-on-leave>
+                  <div v-if="showOptionTypes" key="option-types">
+                    <v-card-title class="px-0">Select Item Type</v-card-title>
+                    <v-list class="padded mx-0">
+                      <v-list-item
+                        v-for="item in itemTypes"
+                        :key="item"
+                        style="min-height: 60px; height: 60px"
+                        selectable
+                        @click="selectOptionType(item)"
+                      >
+                        <v-list-item-icon>
+                          <v-icon size="22">{{ item.icon }}</v-icon>
+                        </v-list-item-icon>
+                        <div class="d-flex flex-column align-start">
+                          <v-list-item-content class="pa-0 align-self-start">
+                            <v-list-item-title>{{
+                              item.text
+                            }}</v-list-item-title>
+                          </v-list-item-content>
+                          <v-card-text class="pa-0">
+                            <div class="caption">{{ item.caption }}</div>
+                          </v-card-text>
+                        </div>
+                      </v-list-item>
+                    </v-list>
+                  </div>
+                </v-slide-y-reverse-transition>
 
-                <template v-else>
+                <template v-if="!showOptionTypes">
                   <v-card-title class="px-0">Add Items</v-card-title>
                   <div @keydown.enter="addOption" class="mt-3">
                     <v-row>
@@ -907,8 +898,7 @@
                         v-if="
                           gallery &&
                           (isGalleryEnabled || !storeId) &&
-                          option.itemType !== 'HEADER' &&
-                          option.itemType !== 'WRITE_IN'
+                          option.itemType == 'SELECT'
                         "
                       >
                         <!-- Add Option Image -->
@@ -931,7 +921,7 @@
                     <!-- Add Option Button -->
                     <v-btn
                       tabindex="14"
-                      class="mt-5"
+                      class="mt-8"
                       elevation="0"
                       primary
                       color="primary"
@@ -1018,6 +1008,7 @@
                           <div
                             v-if="
                               $vuetify.breakpoint.smAndUp &&
+                              gallery &&
                               (isGalleryEnabled || !storeId)
                             "
                             class="mr-2 align-self-center"
@@ -1036,39 +1027,35 @@
                           </div>
                           <!-- Option Name -->
                           <v-list-item-content>
-                            <v-card-text class="pa-0 black--text">
-                              <v-card-subtitle
-                                v-if="opt.itemType === 'HEADER'"
-                                class="caps pa-0"
-                              >
-                                {{ opt.value }}
-                              </v-card-subtitle>
-                              <template v-else-if="opt.itemType === 'WRITE_IN'">
-                                {{ opt.value
-                                }}<v-chip
-                                  small
-                                  class="ml-2"
-                                  color="grey"
-                                  outlined
-                                >
-                                  Custom Write-In
-                                </v-chip>
-                              </template>
+                            <v-list-item-title>
                               <div
-                                v-else
+                                :class="
+                                  opt.itemType === 'HEADER'
+                                    ? 'font-weight-bold'
+                                    : ''
+                                "
                                 :style="
                                   field.mfCode
                                     ? 'margin-top: 2px'
                                     : 'margin-top: -3px'
                                 "
                               >
-                                {{ opt.value }}
+                                <span>{{ opt.value }}</span>
+                                <v-chip
+                                  v-if="opt.itemType === 'WRITE_IN'"
+                                  small
+                                  class="ml-2"
+                                  color="grey"
+                                  outlined
+                                >
+                                  Write-In
+                                </v-chip>
                               </div>
                               <div class="caption" style="margin-top: -2px">
                                 <!-- {{ opt.mfCode ? opt.mfCode : field.mfCode }} -->
                                 {{ opt.mfCode ? opt.mfCode : "" }}
                               </div>
-                            </v-card-text>
+                            </v-list-item-title>
                           </v-list-item-content>
                           <v-list-item-icon
                             class="field-buttons justify-end"
@@ -1287,13 +1274,13 @@ export default {
         {
           name: "Skin Measurement + Allowance",
           type: "NUMERIC_ALLOWANCE",
-          hint: "Often used for shirts, or to apply a specific fit using a template (e.g. Slim, Loose, etc.)",
+          hint: "Often used for more control when calculating finished measurements",
           icon: "mdi-numeric",
         },
         {
           name: "Try-On Size ± Adjustment",
           type: "TRY_ON_ADJUSTMENT",
-          hint: "Base size with ability to increase or decrease. Only works together with try-on size templates.",
+          hint: "Try-on size with increase or decrease increments. Only works together with try-on size templates.",
           icon: "mdi-numeric",
         },
         {
@@ -1356,10 +1343,12 @@ export default {
     };
   },
   mounted() {
-    document.addEventListener("keydown", this.saveKey);
+    document.addEventListener("keydown", this.saveKeyPress);
+    document.addEventListener("keydown", this.itemKeyPress);
   },
   beforeDestroy() {
-    document.removeEventListener("keydown", this.saveKey);
+    document.removeEventListener("keydown", this.saveKeyPress);
+    document.removeEventListener("keydown", this.itemKeyPress);
   },
   methods: {
     selectOptionType(item) {
@@ -1401,25 +1390,66 @@ export default {
         this.$refs.optionName.focus();
       });
     },
-    handleClickInputType() {
-      if (isNotNullish(this.curInputTypeIndex)) {
+    handleClickInputType(newIndex) {
+      if (this.curInputTypeIndex === newIndex) {
+        // Close the modal and prevent further actions if the same item is clicked
         this.showInputTypes = false;
-        const inputType = this.filteredInputTypes[this.curInputTypeIndex].type;
+        return;
+      }
+
+      if (isNotNullish(newIndex)) {
+        this.curInputTypeIndex = newIndex; // Update the selected index
+        const inputType = this.filteredInputTypes[newIndex].type;
+
+        // Check if the new input type supports instructions
+        const typesWithInstructions = [
+          "SINGLE_SELECT",
+          "MULTI_SELECT",
+          "ALPHA_NUM",
+          "TEXT",
+          "NUMERIC",
+        ];
+
+        if (typesWithInstructions.includes(inputType)) {
+          // If switching to a type that supports instructions, retain isShowHint
+          // or leave it unchanged
+          // No action needed, let `isShowHint` stay as it is
+        } else {
+          // If switching to a type that doesn't support instructions, reset isShowHint
+          this.isShowHint = false;
+        }
+
+        // Handle special behavior for fields that should reset required and isHideEmpty
         if (
           this.field.required &&
-          (inputType == "SECTION" ||
-            inputType == "FIXED_VALUE" ||
-            inputType == "BOOLEAN")
+          (inputType === "SECTION" ||
+            inputType === "FIXED_VALUE" ||
+            inputType === "BOOLEAN")
         ) {
           this.field.required = false;
           this.field.isHideEmpty = false;
         }
+
+        // Close the modal after selection
+        this.showInputTypes = false;
       }
     },
-    saveKey(e) {
+
+    saveKeyPress(e) {
       if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.save();
+      } else return;
+    },
+    itemKeyPress(e) {
+      if (
+        e.key === "i" &&
+        (e.ctrlKey || e.metaKey) &&
+        this.isOpen &&
+        !this.addItemMode
+      ) {
+        e.preventDefault();
+        this.toggleAddItemMode(true);
       } else return;
     },
     open(field, isGlobalEdit) {
@@ -1765,6 +1795,15 @@ export default {
       isGalleryEnabled: "isGalleryEnabled",
       // isLogicField: "isLogicField",
     }),
+    selectedInputTypeIcon() {
+      // Find the item in inputTypes that matches the current inputType
+      const selected = this.inputTypes.find(
+        (item) => item.type === this.field.inputType
+      );
+
+      // Return the icon if found, otherwise return a default icon
+      return selected && selected.icon ? selected.icon : "mdi-help-circle"; //
+    },
     isValid() {
       return (
         this.field.name &&
@@ -1829,7 +1868,7 @@ export default {
     padding-left: 0 !important; // Ensure padding for the text
   }
   .v-label {
-    left: -28px !important;
+    left: -27px !important;
   }
 }
 
@@ -1874,18 +1913,6 @@ nav::v-deep {
 }
 .v-card--link:focus:before {
   opacity: 0;
-}
-.keyboard-hint::v-deep {
-  cursor: pointer;
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-.keyboard-hint-dark::v-deep {
-  cursor: pointer;
-  background-color: rgba(0, 0, 0, 0.05) !important;
-  color: var(--v-primary);
-  span {
-    opacity: 0.5;
-  }
 }
 
 //transitions
