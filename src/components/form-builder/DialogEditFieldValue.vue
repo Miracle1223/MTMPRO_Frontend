@@ -9,7 +9,13 @@
             autofocus
             v-model="option.value"
             required
-            label="Option Name*"
+            :label="
+              option.itemType == 'HEADER'
+                ? 'Header Text'
+                : option.itemType == 'WRITE_IN'
+                ? 'Write-In Label'
+                : 'Option Name'
+            "
             hide-details
             class="mb-7"
             dense
@@ -34,7 +40,7 @@
             v-if="
               (isGalleryEnabled || !storeId) &&
               gallery &&
-              option.itemType !== 'HEADER'
+              option.itemType == 'SELECT'
             "
           ></v-file-input>
         </form>
