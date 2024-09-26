@@ -273,6 +273,14 @@ export default {
     ...mapActions({
       setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
+    preventDocScroll() {
+      // Add logic here to prevent document scroll
+      document.body.style.overflow = "hidden";
+    },
+    resetDocScroll() {
+      // Add logic here to allow document scroll again
+      document.body.style.overflow = "";
+    },
     close() {
       this.dialog = false;
     },
