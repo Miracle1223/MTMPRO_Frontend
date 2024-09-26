@@ -119,11 +119,11 @@
         >
           <v-radio
             :value="false"
-            label="Show or hide this field on the PDF depending on the logic"
+            label="Show or hide this field on the final order depending on the logic conditions"
           ></v-radio>
           <v-radio
             :value="true"
-            label="Always show this field on the PDF order (show as blank if hidden)"
+            label="Always show this field on the final order, even when the conditions are false"
           ></v-radio>
         </v-radio-group>
       </v-card-text>
@@ -142,6 +142,7 @@
           @click="
             resetForm();
             dialog = false;
+            $emit('cancelLogic');
           "
         >
           Cancel

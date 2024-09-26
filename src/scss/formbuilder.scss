@@ -58,17 +58,18 @@
 
 	.v-icon {
 		// margin-left: -3px;
-		margin-top: -18px;
+		margin-top: -2px;
 		transition: none;
 	}
 
 	.divider {
 		width: calc(100% - 18px);
 		margin-left: 18px;
-		margin-top: -23px;
-		height: 2px !important;
-		max-height: 2px !important;
-		background: var(--v-primary-darken1);
+		margin-top: -12px;
+		height: 0;
+		border-style: solid;
+		border-width: 1px;
+		border-color: var(--v-primary-darken1);
 		z-index: 999;
 		transition: all 200ms ease !important;
 		position: relative;
@@ -103,8 +104,6 @@
 .v-list-item__title::v-deep {
 	font-size: 0.875rem;
 }
-
-
 
 .field {
 	&:first-of-type {

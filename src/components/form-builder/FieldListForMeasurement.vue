@@ -461,7 +461,7 @@
           <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
             mdi-format-list-group
           </v-icon>
-          Add Section
+          Add Tab Section
         </v-btn>
         <!-- Section Chips -->
         <v-chip-group
@@ -572,7 +572,7 @@
         <v-card flat v-if="curSectionFields.length === 0">
           <v-card-text>
             <v-btn color="primary" outlined @click="createNewSectionField()">
-              <v-icon left size="16">mdi-plus</v-icon>Add Section Field
+              <v-icon left size="16">mdi-plus</v-icon>Add Field to Tab Section
             </v-btn>
           </v-card-text>
         </v-card>
