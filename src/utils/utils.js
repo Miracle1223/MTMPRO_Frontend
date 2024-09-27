@@ -380,6 +380,56 @@ const getSelectOptionItems = (options) => {
   return data;
 };
 
+// Levenshtein Distance Function (Same as before)
+const levenshtein = (a, b) => {
+  const matrix = [];
+  let i, j;
+
+  for (i = 0; i <= b.length; i++) {
+    matrix[i] = [i];
+  }
+
+  for (j = 0; j <= a.length; j++) {
+    matrix[0][j] = j;
+  }
+
+  for (i = 1; i <= b.length; i++) {
+    for (j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1,
+          Math.min(matrix[i][j - 1] + 1, matrix[i - 1][j] + 1)
+        );
+      }
+    }
+  }
+
+  return matrix[b.length][a.length];
+};
+const isNameSimilar = (name, newName) => {
+  const threshold = 3; // Adjust as needed
+
+  const lowerNewName = newName.toLowerCase();
+  const lowerExistingName = name.toLowerCase();
+
+  // Check for Levenshtein distance similarity
+  const levDist = levenshtein(lowerNewName, lowerExistingName);
+
+  // Check for prefix matching (e.g., "Jon" vs "Jonathan")
+  const isPrefix =
+    lowerExistingName.startsWith(lowerNewName) ||
+    lowerNewName.startsWith(lowerExistingName);
+
+  // Check for substring match (e.g., "Jon" vs "Jonathan")
+  const isSubstring =
+    lowerExistingName.includes(lowerNewName) ||
+    lowerNewName.includes(lowerExistingName);
+
+  return levDist <= threshold || isPrefix || isSubstring;
+};
+
 const times = [
   { time: "12:00", value: "0" },
   { time: "12:30", value: 30 * 1 },
@@ -801,6 +851,7 @@ export {
   getParsedJson,
   getAllowance,
   isHideFixed,
+  isNameSimilar,
   inputTypeMap,
   formInputRules,
   // filters,

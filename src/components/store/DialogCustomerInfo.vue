@@ -103,6 +103,25 @@
                 @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
+            <v-col v-if="similarUser" class="pt-0" cols="12" sm="12" md="12">
+              <span v-if="similarUser.hasAccess">
+                This customer name is similar to an existing record for
+                <router-link
+                  :to="`/customers/${similarUser.id}`"
+                  style="border-bottom: none"
+                  target="_blank"
+                  >{{ similarUser.userName }}</router-link
+                >. Please double check that this is not a duplicate record.
+              </span>
+              <span v-else>
+                This customer name is similar to an existing record for
+                {{ similarUser.userName }}. Please double check that this is not
+                a duplicate record.
+                <br />
+                Please ask your administrator to assign you to this customer
+                record in order to access this information.
+              </span>
+            </v-col>
             <!--Company-->
             <template v-if="fields[0].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -508,7 +527,7 @@
 <script>
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
-import { formInputRules } from "@/utils/utils";
+import { formInputRules, isNameSimilar } from "@/utils/utils";
 import CustomerDeletePromptModal from "@/components/store/CustomerDeletePromptModal";
 import {
   TiptapVuetify,
@@ -585,10 +604,21 @@ export default {
     showField: {},
     originalForm: null,
     isFormChanged: false,
+    customers: [],
   }),
   mixins: [checkApp],
   computed: {
     ...mapGetters(["storeId"]),
+    similarUser() {
+      const userName = this.form.firstName + " " + this.form.lastName;
+      const similarUser = this.customers.find((cus) => {
+        if (this.editing && cus.id === this.form.id) {
+          return false;
+        }
+        return isNameSimilar(cus.userName, userName);
+      });
+      return similarUser;
+    },
   },
   isFormChanged() {
     // Check if the current form is different from the original form
@@ -615,6 +645,7 @@ export default {
   mounted() {
     document.addEventListener("keydown", this.saveKey);
     this.originalForm = { ...this.form };
+    this.fetchCustomers();
   },
   beforeDestroy() {
     document.removeEventListener("keydown", this.saveKey);
@@ -624,6 +655,24 @@ export default {
       setOpenMeasurement: "setOpenMeasurement",
       fetchGarmentType: "customer/fetchGarmentType",
     }),
+    async fetchCustomers() {
+      const vm = this;
+      try {
+        const resp = await this.$http.get(
+          `/customers?storeId=${vm.storeId}&all=1`
+        );
+        vm.customers = resp.data;
+        vm.customers.forEach((el) => {
+          el.userName = el.firstName + " " + el.lastName;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     updateForm() {
       // This method is called whenever a form field is updatedd
       this.isFormChanged =
