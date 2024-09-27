@@ -2,6 +2,38 @@ const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
 
+const parseWriteInContentForMultiSelect = (item, gtfsel) => {
+  let wrData = [];
+  try {
+    wrData = JSON.parse(gtfsel.writeInContent);
+  } catch (error) {
+    console.log(error);
+  }
+
+  for (const op of item.options) {
+    const data = wrData.find((el) => el.oId === op.id);
+    if (data) {
+      op.writeInContent = data.writeInContent;
+    }
+  }
+};
+
+const parseWriteInContentForMultiSelectForRL = (item) => {
+  let wrData = [];
+  try {
+    wrData = JSON.parse(item.writeInContent);
+  } catch (error) {
+    console.log(error);
+  }
+
+  for (const op of item.options) {
+    const data = wrData.find((el) => el.oId === op.id);
+    if (data) {
+      op.writeInContent = data.writeInContent;
+    }
+  }
+};
+
 const compareArray = (arr1, arr2) => {
   if (arr1.length !== arr2.length) {
     return false;
@@ -790,6 +822,8 @@ const alterationActions = [
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
+  parseWriteInContentForMultiSelect,
+  parseWriteInContentForMultiSelectForRL,
   compareArray,
   checkLastSectionField,
   convertMeasurementTemplates,

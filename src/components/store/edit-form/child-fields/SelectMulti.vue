@@ -36,6 +36,7 @@
             <v-card
               :input-value="active"
               @click="select(op.index)"
+              @keydown.enter="handleEnter(op.index)"
               flat
               style="border: 1px solid transparent"
               class="hover-card-border"
@@ -100,6 +101,7 @@
                     <write-in-option
                       :option="op"
                       :disabled="settings.indexOf(op.index) === -1"
+                      @content-changed="dataChanged = true"
                     />
                   </div>
                 </v-card-text>
@@ -130,6 +132,7 @@
             </v-card-subtitle>
             <v-list-item
               :value="index"
+              @keydown.enter="handleEnter(index)"
               v-else
               v-show="isVisible(op)"
               tabindex="-1"
@@ -151,7 +154,11 @@
                       </div>
                     </div>
                     <div v-if="op.itemType === 'WRITE_IN'">
-                      <write-in-option :option="op" :disabled="!active" />
+                      <write-in-option
+                        :option="op"
+                        :disabled="!active"
+                        @content-changed="dataChanged = true"
+                      />
                     </div>
                   </div>
                 </v-list-item-content>
@@ -224,6 +231,7 @@ export default {
       initialVal: null,
       active: "",
       selectOptions: [],
+      dataChanged: false,
     };
   },
   mounted() {
@@ -240,6 +248,11 @@ export default {
     }),
   },
   methods: {
+    handleEnter(index) {
+      if (!this.settings.includes(index)) {
+        this.settings.push(index);
+      }
+    },
     update() {
       let updatedVal = this.item;
       updatedVal["selected"] = this.settings;

@@ -77,6 +77,11 @@ export default {
       ) {
         return true;
       }
+
+      if (this.dataChanged) {
+        return true;
+      }
+
       if (item && this.item.selected !== undefined) {
         if (
           typeOfInitialVal === "string" &&
@@ -128,6 +133,10 @@ export default {
       if (this.item.selected !== this.initialVal) {
         this.$emit("beforeExit", this.item);
       }
+      return;
+    }
+    if (this.dataChanged) {
+      this.$emit("beforeExit", this.item);
       return;
     }
     if (item && this.item.selected !== undefined) {
