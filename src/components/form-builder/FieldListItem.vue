@@ -1,10 +1,13 @@
 <template>
-  <v-list-item class="form-item d-flex align-center pr-4">
+  <v-list-item
+    class="form-item d-flex align-center pr-4"
+    :class="{ cursor: dragItem }"
+  >
     <v-list-item-icon
-      :class="{ 'hover-toggle': !isIos && !isMobile }"
-      @mousedown="dragItem = true"
-      @mouseup="dragItem = false"
-      @mouseleave="dragItem = false"
+      :class="{ 'hover-toggle': !isIos && !isMobile, hide: drag }"
+      @mousedown="startDragItem"
+      @mouseup="stopDragItem"
+      @mouseleave="stopDragItem"
     >
       <v-icon class="handle move" size="22" color="grey"
         >mdi-drag-vertical</v-icon
@@ -85,6 +88,7 @@
         'hover-toggle': !isIos && !isMobile,
         hide: drag || dragItem,
       }"
+      class="field-buttons"
     >
       <v-btn class="mr-2" @click="editField(field)" small>
         <v-icon left size="14">mdi-pencil</v-icon> Edit
@@ -125,6 +129,14 @@ export default {
     isLogicField: Boolean,
   },
   methods: {
+    startDragItem() {
+      this.dragItem = true;
+      this.$emit("update-drag-item", true);
+    },
+    stopDragItem() {
+      this.dragItem = false;
+      this.$emit("update-drag-item", false);
+    },
     displayMeasurementType(field) {
       return (
         (field.inputType === "NUMERIC" ||
@@ -165,8 +177,8 @@ export default {
 .field-name-content {
   min-width: 290px;
 }
-.hide {
-  visibility: hidden;
+.hide::v-deep {
+  opacity: 0;
 }
 .v-list-item.form-item {
   min-height: 54px;
@@ -178,7 +190,7 @@ export default {
     visibility: hidden;
   }
 
-  &:hover .hover-toggle {
+  &:not(.hide):hover .hover-toggle {
     visibility: visible;
   }
 }

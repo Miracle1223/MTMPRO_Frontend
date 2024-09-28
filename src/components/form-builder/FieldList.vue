@@ -1,6 +1,6 @@
 <template>
   <v-col col="12" class="col-xs-11 col-md-8 col-sm-10" style="margin: 0 auto">
-    <!-- highlight hint div -->
+    <!-- highlight plus icon div -->
     <div
       class="highlight-hint"
       @mouseenter="highlightHint = true"
@@ -56,8 +56,7 @@
       outlined
       color="primary"
       @click="createNewField"
-      @mouseover="hideFieldHint = false"
-      @mouseout="hideFieldHint = true"
+      block
     >
       <v-icon left size="16">mdi-plus</v-icon>Add Field</v-btn
     >
@@ -75,7 +74,7 @@
         Copy fields from another form
       </v-btn>
     </div>
-    <v-card class="mt-6 mb-12" :style="hideFieldHint ? 'overflow: hidden' : ''">
+    <v-card class="mt-6 mb-12">
       <v-card-title>Style Form</v-card-title>
       <v-card-subtitle class="caption grey--text mt-n2">
         This form automatically includes fabric information and style photos,
@@ -94,8 +93,10 @@
           >
         </v-card-text>
       </v-card>
+      <!-- Main Form List -->
       <v-list
         class="py-0 field-list"
+        :class="{ 'drag-cursor': drag || dragItem }"
         @mouseenter="highlightHint = false"
         v-if="fields.length !== 0"
       >
@@ -114,8 +115,9 @@
           @click="createNewField"
         ></div>
         <div
+          v-if="fields.length !== 0"
           class="add-field-show"
-          v-show="!hideFieldHint && !dragItem && fields.length !== 0"
+          :class="{ hide: dragItem || drag }"
         >
           <v-icon
             :color="
@@ -137,14 +139,8 @@
           :list="fields"
           animation="200"
           :options="{ animation: 200, scroll: true }"
-          @start="
-            drag = true;
-            hideFieldHint = true;
-          "
-          @end="
-            drag = false;
-            hideFieldHint = false;
-          "
+          @start="drag = true"
+          @end="drag = false"
           handle=".handle"
           force-fallback="true"
           @change="updateDragSortOrder"
@@ -156,12 +152,12 @@
               <FieldListItem
                 :field="field"
                 :drag="drag"
-                :dragItem="dragItem"
                 :clonedField="clonedField"
                 :isLogicField="isLogicField"
                 @edit-field="editField"
                 @copy-field="copyField"
                 @remove-field="removeField"
+                @update-drag-item="dragItem = $event"
               />
 
               <!-- Add Field Icon Between -->
@@ -177,7 +173,7 @@
                   highlightHint = false;
                 "
               ></div>
-              <div class="add-field-show" v-show="!hideFieldHint && !dragItem">
+              <div class="add-field-show" :class="{ hide: dragItem || drag }">
                 <v-icon
                   :color="
                     !highlightHint
@@ -187,7 +183,7 @@
                       : 'grey lighten-1'
                   "
                   size="21"
-                  class="hover-icon"
+                  :class="{ 'hover-icon': !dragItem && !drag }"
                   >mdi-plus-box</v-icon
                 >
                 <v-fade-transition>
@@ -275,7 +271,6 @@ export default {
       fieldModalOpened: false,
       hoverAddField: false,
       addFieldAfter: null,
-      hideFieldHint: false,
       hoverTopField: false,
       isCloned: false,
     };
@@ -456,35 +451,6 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
-    // async downloadForm() {
-    //   const vm = this;
-    //   try {
-    //     const resp = await this.$http.get(`/forms/export/${this.formId}`, {
-    //       responseType: "blob",
-    //     });
-    //     FileSaver.saveAs(
-    //       resp.data,
-    //       `${vm.parentGarInfo.manufacturer.name} - ${vm.parentGarInfo.garmentName}.xlsx`
-    //     );
-    //     // const arr = new Uint8Array(resp.data);
-    //     // const blob = new Blob([arr], {
-    //     //   type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    //     // });
-    //     // const a = document.createElement("a");
-    //     // a.style.display = "none";
-    //     // const url = window.URL.createObjectURL(blob);
-
-    //     // a.href = url;
-    //     // a.download = `${vm.parentGarInfo.manufacturer.name} - ${vm.parentGarInfo.garmentName}.xlsx`;
-    //     // a.click();
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   }
-    // },
   },
   filters: {
     inputType(v) {

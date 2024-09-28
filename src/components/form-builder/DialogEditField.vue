@@ -992,7 +992,7 @@
                       <template v-for="(opt, i) in field.options">
                         <v-list-item
                           :key="i"
-                          class="d-flex align-center field form-item"
+                          class="d-flex align-center field form-item pr-2"
                         >
                           <v-list-item-icon
                             :class="{ 'hover-toggle': !isIos && !isMobile }"

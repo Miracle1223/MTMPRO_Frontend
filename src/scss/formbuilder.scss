@@ -1,3 +1,11 @@
+.v-list.drag-cursor {
+	cursor: ns-resize !important;
+}
+
+.field-list {
+	border-radius: $card-border-radius;
+}
+
 .preview-sticky::v-deep {
 	position: sticky;
 	position: -webkit-sticky;
@@ -29,7 +37,7 @@
 	z-index: 0;
 }
 
-// NEED MEDIA QUERY WIDTHS
+// Hover Plus Icons
 
 .add-field-target {
 	height: 30px;
@@ -49,9 +57,13 @@
 	margin-top: -8px;
 	height: 0 !important;
 	overflow: visible;
+	transition: none;
+
+	&.hide {
+		opacity: 0;
+	}
 
 	.v-icon {
-		// margin-left: -3px;
 		margin-top: -2px;
 		transition: none;
 	}
@@ -68,6 +80,15 @@
 		transition: all 200ms ease !important;
 		position: relative;
 		display: block;
+	}
+}
+
+// hides the plus icon on item being dragged
+.sortable-drag {
+
+	.add-field-target,
+	.add-field-show {
+		opacity: 0;
 	}
 }
 
@@ -104,10 +125,6 @@
 
 	&:not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen):hover {
 		background: $hover-row-background-color;
-
-		.field-buttons {
-			opacity: 1;
-		}
 	}
 
 	.v-list-item__icon {
@@ -134,52 +151,55 @@
 // }
 
 //draggable
-
-.sortable-drag,
-.sortable-chosen {
+//sortable-chosen includes item and icon below
+.sortable-chosen::v-deep,
+.sortable-drag {
 	&:before {
 		background: none;
+		display: none !important;
 	}
 
-	// cursor: grabbing !important;
-	// cursor: -moz-grabbing;
-	// cursor: -webkit-grabbing;
-	opacity: 1 !important;
-	background: #f9f9f9 !important;
+	opacity: 1 !important; //draggable default is half opacity
+	background-color: #fff !important;
 	border-radius: $border-radius-root;
 	z-index: 999;
 	-webkit-box-shadow: 0px 3px 8px -1px rgb(0 0 0 / 20%);
 	box-shadow: 0 0 0 1px rgba(0, 0, 0, .8),
 	0px 3px 8px -1px rgb(0 0 0 / 20%);
 
-	// border: thin solid rgba(0,0,0,.8) !important;
 	.field-buttons {
-		opacity: 0 !important;
+		opacity: 0;
 	}
+
+	.handle.move {
+		// opacity: 1
+		visibility: visible;
+		color: black !important;
+	}
+
+
 }
 
-.field-list {
-	border-radius: $card-border-radius;
-}
+
+
+
 
 .sortable-ghost {
 	border-radius: 0;
-	opacity: 1 !important;
 	box-shadow: none !important;
 	border: none !important;
 	background: linear-gradient(135deg, #ddd 7.14%, #fcfcfc 7.14%, #fcfcfc 50%, #ddd 50%, #ddd 57.14%, #fcfcfc 57.14%, #fcfcfc 100%) !important;
 	background-size: 9.90px 9.90px !important;
 
-	.field-buttons {
-		opacity: 0 !important;
-	}
 
-	.v-list-item__content,
-	.v-list-item__action,
-	.v-list-item__icon {
+	* {
 		opacity: 0;
 	}
 }
+
+// .field-buttons {
+// 	transition: all 300ms ease;
+// }
 
 //transitions
 .field-enter-active {

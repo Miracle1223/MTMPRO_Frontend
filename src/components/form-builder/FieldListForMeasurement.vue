@@ -1222,6 +1222,7 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
+// Tab Section
 .section-chips::v-deep {
   .v-chip {
     box-shadow: none;
