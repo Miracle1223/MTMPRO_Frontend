@@ -1029,16 +1029,9 @@
                           <v-list-item-content>
                             <v-list-item-title>
                               <div
-                                :class="
-                                  opt.itemType === 'HEADER'
-                                    ? 'font-weight-bold'
-                                    : ''
-                                "
-                                :style="
-                                  field.mfCode
-                                    ? 'margin-top: 2px'
-                                    : 'margin-top: -3px'
-                                "
+                                :class="{
+                                  'font-weight-bold': opt.itemType === 'HEADER',
+                                }"
                               >
                                 <span>{{ opt.value }}</span>
                                 <v-chip
@@ -1051,9 +1044,17 @@
                                   Write-In
                                 </v-chip>
                               </div>
-                              <div class="caption" style="margin-top: -2px">
-                                <!-- {{ opt.mfCode ? opt.mfCode : field.mfCode }} -->
-                                {{ opt.mfCode ? opt.mfCode : "" }}
+                              <div
+                                v-if="opt.mfCode"
+                                class="caption"
+                                :style="
+                                  opt.itemType === 'WRITE_IN'
+                                    ? 'margin-top: -1px'
+                                    : ''
+                                "
+                                style="margin-top: 1px; margin-bottom: -3px"
+                              >
+                                {{ opt.mfCode }}
                               </div>
                             </v-list-item-title>
                           </v-list-item-content>
@@ -1876,7 +1877,8 @@ export default {
   margin: 3px -14px 0 -1px;
 }
 .caption {
-  margin-top: 2px;
+  margin-top: 1px;
+  margin-bottom: -3px;
   white-space: normal;
 }
 .v-list-item {
