@@ -10,6 +10,7 @@
         >mdi-drag-vertical</v-icon
       >
     </v-list-item-icon>
+
     <v-list-item-content
       class="py-0"
       :class="{ 'field-name-content': $vuetify.breakpoint.mdAndUp }"
@@ -37,8 +38,9 @@
             <div>
               <span
                 :class="{ 'font-weight-bold': field.inputType == 'SECTION' }"
-                >{{ field.name }}</span
               >
+                {{ field.name }}
+              </span>
               <span v-if="field.required" style="margin-left: 1px">*</span>
               <span v-if="clonedField"> (cloned) </span>
             </div>
@@ -57,8 +59,9 @@
                   field.inputType === 'NUMERIC' &&
                   field.measurementType !== 'Other'
                 "
-                >{{ field.measurementType }}</span
               >
+                {{ field.measurementType }}
+              </span>
               <span v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
                 >Skin +</span
               >
@@ -67,16 +70,21 @@
         </v-list-item-title>
       </div>
     </v-list-item-content>
+
     <!-- field type display logic -->
     <v-list-item-content v-if="$vuetify.breakpoint.smAndUp">
       <v-list-item-title class="grey--text">{{
         displayFieldType(field)
       }}</v-list-item-title>
     </v-list-item-content>
+
     <!-- action buttons for desktop -->
     <v-list-item-icon
       v-if="$vuetify.breakpoint.smAndUp"
-      :class="drag || dragItem ? 'hide' : ''"
+      :class="{
+        'hover-toggle': !isIos && !isMobile,
+        hide: drag || dragItem,
+      }"
     >
       <v-btn class="mr-2" @click="editField(field)" small>
         <v-icon left size="14">mdi-pencil</v-icon> Edit
@@ -88,6 +96,7 @@
         <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
       </v-btn>
     </v-list-item-icon>
+
     <!-- action buttons for mobile -->
     <v-list-item-icon v-else-if="$vuetify.breakpoint.xs">
       <v-btn icon small @click="copyField(field)">
@@ -107,18 +116,13 @@
 import checkApp from "@/utils/checkApp";
 
 export default {
-  mixins: [checkApp],
+  mixins: [checkApp], // Bringing in the mixin with isIos and isMobile
   props: {
     field: Object,
     drag: Boolean,
     dragItem: Boolean,
     clonedField: Object,
     isLogicField: Boolean,
-  },
-  data() {
-    return {
-      isIos: null,
-    };
   },
   methods: {
     displayMeasurementType(field) {
@@ -156,10 +160,10 @@ export default {
   },
 };
 </script>
-<style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
+
 <style lang="scss" scoped>
 .field-name-content {
-  min-width: 300px;
+  min-width: 290px;
 }
 .hide {
   visibility: hidden;

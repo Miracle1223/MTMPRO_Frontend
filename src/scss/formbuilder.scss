@@ -1,14 +1,8 @@
-// @media (hover: none) {
-// 	.field-buttons {
-// 		opacity: 1;
-// 	}
-// }
 .preview-sticky::v-deep {
 	position: sticky;
 	position: -webkit-sticky;
 	top: 0; //must be 0 to avoid jumping
 	z-index: 2;
-	// margin-top: -16px;
 
 	.preview-btn-position {
 		position: absolute;
@@ -20,7 +14,6 @@
 		}
 	}
 }
-
 
 .hover-icon {
 	transition: all 300ms ease !important;
@@ -78,12 +71,28 @@
 	}
 }
 
-.v-list-item.form-item {
+.form-item::v-deep {
 	max-height: 54px;
 	height: 54px;
 	padding-left: 20px;
 	padding-right: 20px;
 	border-top: 1px solid rgba(0, 0, 0, 0.07);
+
+	.handle.move {
+		margin-top: 1px;
+		cursor: ns-resize;
+		-moz-cursor: ns-resize;
+		-webkit-cursor: ns-resize;
+		transition: none;
+
+		&:hover {
+			color: black !important;
+		}
+	}
+
+	.logic-icon {
+		transform: rotate(90deg);
+	}
 
 	.hover-toggle {
 		visibility: hidden;
@@ -112,27 +121,10 @@
 		}
 	}
 
-	.v-list-item__icon .v-list-item__title {
-		white-space: normal;
-	}
-
 	.caption {
 		margin-top: 2px;
 		opacity: .7;
 	}
-}
-
-
-
-.handle.move {
-	margin-top: 1px;
-	cursor: ns-resize;
-	-moz-cursor: ns-resize;
-	-webkit-cursor: ns-resize;
-}
-
-.locked {
-	margin: 8px 22px 9px 2px;
 }
 
 // .handle:active {
@@ -141,9 +133,6 @@
 //     cursor: -webkit-grabbing;
 // }
 
-// .v-list-item__icon {
-// 	margin: 10px 0 !important;
-// }
 //draggable
 
 .sortable-drag,
@@ -173,12 +162,7 @@
 	border-radius: $card-border-radius;
 }
 
-// .field-list .sortable-ghost {
-// 	margin-bottom: 1px;
-// }
-
 .sortable-ghost {
-
 	border-radius: 0;
 	opacity: 1 !important;
 	box-shadow: none !important;
