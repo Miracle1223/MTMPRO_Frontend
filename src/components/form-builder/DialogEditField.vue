@@ -26,7 +26,7 @@
           >
             <v-icon>mdi-close</v-icon>
           </v-btn>
-          <v-card-title class="px-2">Select Field Type</v-card-title>
+          <v-card-title class="px-2 pb-0">Select Field Type</v-card-title>
           <v-list class="py-0 mt-n1 padded">
             <v-list-item-group
               v-model="curInputTypeIndex"
@@ -1803,7 +1803,7 @@ export default {
       );
 
       // Return the icon if found, otherwise return a default icon
-      return selected && selected.icon ? selected.icon : "mdi-help-circle"; //
+      return selected && selected.icon ? selected.icon : null; //
     },
     isValid() {
       return (

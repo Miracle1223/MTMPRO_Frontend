@@ -152,47 +152,23 @@
               <FieldListItem
                 :field="field"
                 :drag="drag"
+                :dragItem="dragItem"
                 :clonedField="clonedField"
                 :isLogicField="isLogicField"
                 @edit-field="editField"
                 @copy-field="copyField"
-                @remove-field="removeField"
                 @update-drag-item="dragItem = $event"
+                @open-delete-dialog="openDeleteDialog"
               />
 
-              <!-- Add Field Icon Between -->
-              <div
-                class="add-field-target"
-                @click="addFieldInbetween(field)"
-                @mouseover="
-                  hoverAddField = field.id;
-                  highlightHint = true;
-                "
-                @mouseleave="
-                  hoverAddField = false;
-                  highlightHint = false;
-                "
-              ></div>
-              <div class="add-field-show" :class="{ hide: dragItem || drag }">
-                <v-icon
-                  :color="
-                    !highlightHint
-                      ? 'grey lighten-3'
-                      : highlightHint && hoverAddField === field.id
-                      ? 'primary darken-1'
-                      : 'grey lighten-1'
-                  "
-                  size="21"
-                  :class="{ 'hover-icon': !dragItem && !drag }"
-                  >mdi-plus-box</v-icon
-                >
-                <v-fade-transition>
-                  <div
-                    class="divider"
-                    v-show="hoverAddField === field.id"
-                  ></div>
-                </v-fade-transition>
-              </div>
+              <AddItemBetween
+                :fieldId="field.id"
+                :dragItem="dragItem"
+                :drag="drag"
+                @add-field="addFieldInbetween(field)"
+                :highlightHint.sync="highlightHint"
+                :hoverAddField.sync="hoverAddField"
+              />
             </div>
           </transition-group>
         </draggable>
@@ -214,12 +190,11 @@
         @fieldUpdated="fieldUpdate"
       >
       </field-modal>
-
       <dialog-delete-item
+        ref="removeModal"
         :isLoading="loadingRemove"
         :item="'field'"
-        @remove="removeField()"
-        ref="removeModal"
+        @remove="removeField"
       />
     </v-card>
   </v-col>
@@ -227,6 +202,7 @@
 
 <script>
 import FieldListItem from "./FieldListItem.vue";
+import AddItemBetween from "./AddItemBetween.vue";
 import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import CopyStyleFieldModal from "@/components/form-builder/CopyStyleFieldModal";
@@ -246,6 +222,7 @@ export default {
     CopyStyleFieldModal,
     AddStyleFieldModal,
     FieldListItem,
+    AddItemBetween,
   },
   props: {
     currentStep: Number,
@@ -267,12 +244,13 @@ export default {
       dragItem: false,
       hoverMenu: false,
       loadingRemove: false,
+      clonedField: null,
+      isCloned: false,
       fieldToBeRemoved: null,
       fieldModalOpened: false,
       hoverAddField: false,
       addFieldAfter: null,
       hoverTopField: false,
-      isCloned: false,
     };
   },
   computed: {
@@ -343,12 +321,19 @@ export default {
       this.$emit("updateSortOrder", field);
       this.addFieldAfter = null;
     },
+    openDeleteDialog(field) {
+      // Set the field to be removed
+      this.fieldToBeRemoved = field;
+      // Open the delete modal and pass the field name to show in the dialog
+      this.$refs.removeModal.open(field.name);
+    },
     removeField() {
-      // when clicked remove --removeModal
-      this.loadingRemove = true;
       const field = this.fieldToBeRemoved;
+      this.loadingRemove = true;
       this.$emit("deletefield", field);
+      this.loadingRemove = false;
       this.fieldToBeRemoved = null;
+      this.$refs.removeModal.cancel();
     },
     resetRemovePrompt() {
       // being called via parent ( ManageTemplate.vue )

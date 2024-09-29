@@ -216,44 +216,17 @@
                   :isLogicField="isLogicField"
                   @edit-field="editField"
                   @copy-field="copyField"
-                  @remove-field="removeField"
+                  @update-drag-item="dragItem = $event"
+                  @open-delete-dialog="openDeleteDialog"
                 />
-                <!-- Add Field Icon -->
-                <div
-                  class="add-field-target"
-                  @click="addFieldInbetween(field, true)"
-                  @mouseover="
-                    hoverAddField = field.id;
-                    highlightHint = true;
-                  "
-                  @mouseleave="
-                    hoverAddField = false;
-                    highlightHint = false;
-                  "
-                ></div>
-                <div
-                  class="add-field-show"
-                  v-show="!hideFieldHint && !dragItem"
-                >
-                  <v-icon
-                    :color="
-                      !highlightHint
-                        ? 'grey lighten-3'
-                        : hoverAddField === field.id
-                        ? 'primary darken-1'
-                        : 'grey lighten-1'
-                    "
-                    size="21"
-                    class="hover-icon"
-                    >mdi-plus-box</v-icon
-                  >
-                  <v-fade-transition>
-                    <div
-                      class="divider"
-                      v-show="hoverAddField === field.id"
-                    ></div>
-                  </v-fade-transition>
-                </div>
+                <AddItemBetween
+                  :fieldId="field.id"
+                  :dragItem="dragItem"
+                  :drag="drag"
+                  :highlightHint.sync="highlightHint"
+                  :hoverAddField.sync="hoverAddField"
+                  @add-field="addFieldInbetween(field, true)"
+                />
               </div>
             </transition-group>
           </draggable>
@@ -465,14 +438,8 @@
             animation="200"
             :options="{ animation: 200, scroll: true }"
             group="fields"
-            @start="
-              drag = true;
-              hideFieldHint = true;
-            "
-            @end="
-              drag = false;
-              hideFieldHint = false;
-            "
+            @start="drag = true"
+            @end="drag = false"
             handle=".handle"
             force-fallback="true"
             @change="updateDragSortOrderToggleFields"
@@ -492,44 +459,18 @@
                 :isLogicField="isLogicField"
                 @edit-field="editField"
                 @copy-field="copyField"
-                @remove-field="removeField"
+                @update-drag-item="dragItem = $event"
+                @open-delete-dialog="openDeleteDialog"
               />
-              <!-- Add Field Icon -->
-              <div
-                class="add-field-target"
-                @click="addSectionFieldInbetween(field)"
-                @mouseover="
-                  hoverAddField = field.id;
-                  highlightHint = true;
-                "
-                @mouseleave="
-                  hoverAddField = false;
-                  highlightHint = false;
-                "
-              ></div>
-              <div
-                class="add-field-show"
-                v-show="!hideFieldHint && !dragItem"
-                style="left: -2px"
-              >
-                <v-icon
-                  :color="
-                    !highlightHint
-                      ? 'grey lighten-3'
-                      : hoverAddField === field.id
-                      ? 'primary darken-1'
-                      : 'grey lighten-1'
-                  "
-                  size="21"
-                  class="hover-icon"
-                  >mdi-plus-box</v-icon
-                >
-                <v-fade-transition>
-                  <div
-                    class="divider"
-                    v-show="hoverAddField === field.id"
-                  ></div>
-                </v-fade-transition>
+              <div style="margin-left: -2px">
+                <AddItemBetween
+                  :fieldId="field.id"
+                  :dragItem="dragItem"
+                  :drag="drag"
+                  :highlightHint.sync="highlightHint"
+                  :hoverAddField.sync="hoverAddField"
+                  @add-field="addSectionFieldInbetween(field)"
+                />
               </div>
             </div>
           </draggable>
@@ -622,41 +563,17 @@
                 :isLogicField="isLogicField"
                 @edit-field="editField"
                 @copy-field="copyField"
-                @remove-field="removeField"
+                @update-drag-item="dragItem = $event"
+                @open-delete-dialog="openDeleteDialog"
               />
-              <!-- Add Field Icon Between -->
-              <div
-                class="add-field-target"
-                @click="addFieldInbetween(field)"
-                @mouseover="
-                  hoverAddField = field.id;
-                  highlightHint = true;
-                "
-                @mouseleave="
-                  hoverAddField = false;
-                  highlightHint = false;
-                "
-              ></div>
-              <div class="add-field-show" v-show="!hideFieldHint && !dragItem">
-                <v-icon
-                  :color="
-                    !highlightHint
-                      ? 'grey lighten-3'
-                      : highlightHint && hoverAddField === field.id
-                      ? 'primary darken-1'
-                      : 'grey lighten-1'
-                  "
-                  size="21"
-                  class="hover-icon"
-                  >mdi-plus-box</v-icon
-                >
-                <v-fade-transition>
-                  <div
-                    class="divider"
-                    v-show="hoverAddField === field.id"
-                  ></div>
-                </v-fade-transition>
-              </div>
+              <AddItemBetween
+                :fieldId="field.id"
+                :dragItem="dragItem"
+                :drag="drag"
+                :highlightHint.sync="highlightHint"
+                :hoverAddField.sync="hoverAddField"
+                @add-field="addFieldInbetween(field)"
+              />
             </div>
           </transition-group>
         </draggable>
@@ -685,10 +602,10 @@
         @update-section="handleUpdateSection"
       />
       <dialog-delete-item
+        ref="removeModal"
         :isLoading="loadingRemove"
         :item="'field'"
-        @remove="removeField()"
-        ref="removeModal"
+        @remove="removeField"
       />
     </v-card>
   </v-col>
@@ -696,6 +613,7 @@
 
 <script>
 import FieldListItem from "./FieldListItem.vue";
+import AddItemBetween from "./AddItemBetween.vue";
 import FieldModal from "@/components/form-builder/DialogEditField.vue";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
 import CopyMeasurementFieldModal from "@/components/form-builder/CopyMeasurementFieldModal";
@@ -717,6 +635,7 @@ export default {
     AddMeasurementFieldModal,
     CopyMeasurementFieldModal,
     FieldListItem,
+    AddItemBetween,
   },
   props: {
     fields: {
@@ -768,6 +687,7 @@ export default {
       hoverTopField1: false,
       hoverSectionField: false,
       clonedField: null,
+      isCloned: false,
       sectionId: null,
       sections: [],
       curSectionFields: [],
@@ -898,12 +818,19 @@ export default {
       this.$emit("updateSortOrder", field);
       this.addFieldAfter = null;
     },
+    openDeleteDialog(field) {
+      // Set the field to be removed
+      this.fieldToBeRemoved = field;
+      // Open the delete modal and pass the field name to show in the dialog
+      this.$refs.removeModal.open(field.name);
+    },
     removeField() {
-      // when clicked remove --removeModal
-      this.loadingRemove = true;
       const field = this.fieldToBeRemoved;
+      this.loadingRemove = true;
       this.$emit("deletefield", field);
+      this.loadingRemove = false;
       this.fieldToBeRemoved = null;
+      this.$refs.removeModal.cancel();
     },
     resetRemovePrompt() {
       // being called via parent ( ManageTemplate.vue )
