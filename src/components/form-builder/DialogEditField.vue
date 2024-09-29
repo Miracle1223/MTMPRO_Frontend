@@ -395,7 +395,10 @@
                   </v-switch>
                 </div>
                 <!-- Logic -->
-                <div class="mt-3" v-if="isLogicEnabled && field.logic">
+                <div
+                  class="mt-3"
+                  v-if="(isLogicEnabled && field.logic) || hasLogic"
+                >
                   <v-card-title class="px-0">Logic </v-card-title>
                   <template v-if="field.logic">
                     <div>

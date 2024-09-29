@@ -1,10 +1,13 @@
 <template>
   <v-list-item
     class="form-item d-flex align-center pr-4"
-    :class="{ cursor: dragItem }"
+    :class="{ cursor: dragItem, 'hover-color': !drag }"
   >
     <v-list-item-icon
-      :class="{ 'hover-toggle': !isIos && !isMobile, hide: drag }"
+      :class="{
+        'hover-toggle': !isIos && !isMobile,
+        hide: drag,
+      }"
       @mousedown="startDragItem"
       @mouseup="stopDragItem"
       @mouseleave="stopDragItem"

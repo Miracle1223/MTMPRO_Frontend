@@ -138,7 +138,7 @@
         <draggable
           :list="fields"
           animation="200"
-          :options="{ animation: 200, scroll: true }"
+          v-bind="{ animation: 200, scroll: true }"
           @start="drag = true"
           @end="drag = false"
           handle=".handle"

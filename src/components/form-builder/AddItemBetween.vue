@@ -47,7 +47,7 @@ export default {
       required: true,
     },
     hoverAddField: {
-      type: Boolean,
+      type: [Number, Boolean],
       required: true,
     },
   },

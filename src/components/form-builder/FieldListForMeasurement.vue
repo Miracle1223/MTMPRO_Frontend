@@ -107,26 +107,6 @@
                 {{ manufacturerName }}
                 <span style="text-transform: lowercase">{{ garmentType }}</span>
               </div>
-
-              <!--  The Body Profile section is primarily used for posture and
-                      shoulder assessments. Any changes made to this part of the
-                      form will be updated on all
-                      {{ manufacturerName }} garments that have the section
-                      enabled. When this part of the form is filled in for an
-                      order, the data will automatically be repeated on all
-                      {{ manufacturerName }} garments that have the section
-                      enabled. -->
-              <div>
-                <!-- <router-link
-                @click.prevent
-                to="../help/111"
-                target="_blank"
-                class="underline"
-                >Learn more</router-link
-              ><v-icon size="16" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
-              > -->
-              </div>
             </v-card-text>
           </template>
         </v-switch>
@@ -135,10 +115,6 @@
       <template v-if="isDisplayPostureField">
         <v-card flat v-if="topFields.length === 0">
           <v-card-text>
-            <!-- <div class="mb-4">
-                  There are no fields in the {{ manufacturerName }} posture
-                  section. Add a field to get started.
-                </div> -->
             <v-btn color="primary" outlined @click="createNewField(true)">
               <v-icon left size="16">mdi-plus</v-icon>Add Field
             </v-btn>
@@ -152,9 +128,9 @@
           class="py-0 field-list"
           @mouseenter="highlightHint = false"
           v-if="topFields.length !== 0"
-          :class="{ 'hide-last-border': drag }"
+          :class="{ 'drag-cursor': drag || dragItem }"
         >
-          <!-- Add Field Icon - Top of Main List -->
+          <!-- Add Field Icon - Top of Posture List -->
           <div
             v-if="topFields.length !== 0"
             class="add-field-target"
@@ -169,8 +145,9 @@
             @click="createNewField(true)"
           ></div>
           <div
+            v-if="topFields.length !== 0"
             class="add-field-show"
-            v-show="!hideFieldHint && !dragItem && topFields.length !== 0"
+            :class="{ hide: dragItem || drag }"
           >
             <v-icon
               :color="
@@ -181,17 +158,17 @@
                   : 'grey lighten-1'
               "
               size="21"
-              class="hover-icon"
+              :class="{ 'hover-icon': !dragItem && !drag }"
               >mdi-plus-box</v-icon
             >
-            <v-fade-transition
-              ><div class="divider" v-show="hoverTopField"></div
-            ></v-fade-transition>
+            <v-fade-transition>
+              <div class="divider" v-show="hoverTopField"></div>
+            </v-fade-transition>
           </div>
           <draggable
             :list="topFields"
             animation="200"
-            :options="{ animation: 200, scroll: true }"
+            v-bind="{ animation: 200, scroll: true }"
             @start="
               drag = true;
               hideFieldHint = true;
@@ -289,7 +266,7 @@
           <draggable
             :list="sections"
             animation="200"
-            :options="{ animation: 200, scroll: true }"
+            v-bind="{ animation: 200, scroll: true }"
             handle=".handle"
             force-fallback="true"
             @change="updateSectionSortOrder"
@@ -337,7 +314,7 @@
         {{ garmentType }}. Additional options can be configured in the
         Manufacturer Settings.
       </v-card-subtitle>
-      <!-- Custom Sections -->
+      <!-- Tab Sections -->
       <v-card tile flat v-if="curSection" class="mt-2 section-card">
         <v-card-text dense class="py-1 d-flex align-center section">
           <div class="white--text font-weight-bold">{{ sectionName }}</div>
@@ -394,7 +371,7 @@
         <v-list
           class="py-0 field-list"
           @mouseenter="highlightHint = false"
-          :class="{ 'hide-last-border': drag }"
+          :class="{ 'drag-cursor': drag || dragItem }"
         >
           <!-- Add Field Icon - Top of Main List -->
           <div
@@ -411,11 +388,9 @@
             @click="createNewSectionField()"
           ></div>
           <div
+            v-if="topFields.length !== 0"
             class="add-field-show"
-            style="left: -2px"
-            v-show="
-              !hideFieldHint && !dragItem && curSectionFields.length !== 0
-            "
+            :class="{ hide: dragItem || drag }"
           >
             <v-icon
               :color="
@@ -426,17 +401,18 @@
                   : 'grey lighten-1'
               "
               size="21"
-              class="hover-icon"
+              :class="{ 'hover-icon': !dragItem && !drag }"
+              class=""
               >mdi-plus-box</v-icon
             >
-            <v-fade-transition
-              ><div class="divider" v-show="hoverSectionField"></div
-            ></v-fade-transition>
+            <v-fade-transition>
+              <div class="divider" v-show="hoverSectionField"></div>
+            </v-fade-transition>
           </div>
           <draggable
             :list="curSectionFields"
             animation="200"
-            :options="{ animation: 200, scroll: true }"
+            v-bind="{ animation: 200, scroll: true }"
             group="fields"
             @start="drag = true"
             @end="drag = false"
@@ -444,35 +420,38 @@
             force-fallback="true"
             @change="updateDragSortOrderToggleFields"
           >
-            <!-- Section Fields -->
-            <div
-              v-for="field in curSectionFields"
-              :key="field.id"
-              class="field"
-            >
-              <!-- Field Item - Tab Sections -->
-              <FieldListItem
-                :field="field"
-                :drag="drag"
-                :dragItem="dragItem"
-                :clonedField="clonedField"
-                :isLogicField="isLogicField"
-                @edit-field="editField"
-                @copy-field="copyField"
-                @update-drag-item="dragItem = $event"
-                @open-delete-dialog="openDeleteDialog"
-              />
-              <div style="margin-left: -2px">
-                <AddItemBetween
-                  :fieldId="field.id"
-                  :dragItem="dragItem"
+            <transition-group name="field" tag="div">
+              <!-- Section Fields -->
+              <div
+                v-for="field in curSectionFields"
+                :key="field.id"
+                class="field"
+              >
+                <!-- Field Item - Tab Sections -->
+                <FieldListItem
+                  :field="field"
                   :drag="drag"
-                  :highlightHint.sync="highlightHint"
-                  :hoverAddField.sync="hoverAddField"
-                  @add-field="addSectionFieldInbetween(field)"
+                  :dragItem="dragItem"
+                  :clonedField="clonedField"
+                  :isLogicField="isLogicField"
+                  @edit-field="editField"
+                  @copy-field="copyField"
+                  @update-drag-item="dragItem = $event"
+                  @open-delete-dialog="openDeleteDialog"
                 />
+
+                <div class="nudge-section-icon">
+                  <AddItemBetween
+                    :fieldId="field.id"
+                    :dragItem="dragItem"
+                    :drag="drag"
+                    :highlightHint.sync="highlightHint"
+                    :hoverAddField.sync="hoverAddField"
+                    @add-field="addSectionFieldInbetween(field)"
+                  />
+                </div>
               </div>
-            </div>
+            </transition-group>
           </draggable>
         </v-list>
       </v-card>
@@ -498,7 +477,7 @@
         class="py-0 field-list"
         @mouseenter="highlightHint = false"
         v-if="mainFields.length !== 0"
-        :class="{ 'hide-last-border': drag }"
+        :class="{ 'drag-cursor': drag || dragItem }"
       >
         <!-- Add Field Between (top) -->
         <div
@@ -515,8 +494,9 @@
           @click="createNewField(false)"
         ></div>
         <div
+          v-if="topFields.length !== 0"
           class="add-field-show"
-          v-show="!hideFieldHint && !dragItem && mainFields.length !== 0"
+          :class="{ hide: dragItem || drag }"
         >
           <v-icon
             :color="
@@ -527,17 +507,17 @@
                 : 'grey lighten-1'
             "
             size="21"
-            class="hover-icon"
+            :class="{ 'hover-icon': !dragItem && !drag }"
             >mdi-plus-box</v-icon
           >
-          <v-fade-transition
-            ><div v-show="hoverTopField1" class="divider"></div
-          ></v-fade-transition>
+          <v-fade-transition>
+            <div class="divider" v-show="hoverTopField1"></div>
+          </v-fade-transition>
         </div>
         <draggable
           :list="mainFields"
           animation="200"
-          :options="{ animation: 200, scroll: true }"
+          v-bind="{ animation: 200, scroll: true }"
           group="fields"
           @start="
             drag = true;
@@ -680,6 +660,7 @@ export default {
       loadingRemove: false,
       fieldToBeRemoved: null,
       fieldModalOpened: false,
+      fieldId: null,
       hoverAddField: false,
       addFieldAfter: null,
       hideFieldHint: false,
@@ -1187,5 +1168,8 @@ export default {
       margin-top: 3px;
     }
   }
+}
+.nudge-section-icon {
+  margin-left: -2px !important; // adjusts hover icon on left for border in tab section
 }
 </style>
