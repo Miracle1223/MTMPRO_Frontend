@@ -1,10 +1,13 @@
 <template>
   <v-list-item
     class="form-item d-flex align-center pr-4"
-    :class="{ cursor: dragItem }"
+    :class="{ cursor: dragItem, 'hover-color': !drag }"
   >
     <v-list-item-icon
-      :class="{ 'hover-toggle': !isIos && !isMobile, hide: drag }"
+      :class="{
+        'hover-toggle': !isIos && !isMobile,
+        hide: drag,
+      }"
       @mousedown="startDragItem"
       @mouseup="stopDragItem"
       @mouseleave="stopDragItem"
@@ -96,7 +99,7 @@
       <v-btn class="mr-2" @click="copyField(field)" small>
         <v-icon left size="14">mdi-content-copy</v-icon> Clone
       </v-btn>
-      <v-btn icon small @click="removeField(field)" color="error">
+      <v-btn icon small @click="openDeleteDialog" color="error">
         <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
       </v-btn>
     </v-list-item-icon>
@@ -109,7 +112,7 @@
       <v-btn icon small @click="editField(field)">
         <v-icon size="20">mdi-pencil</v-icon>
       </v-btn>
-      <v-btn icon small @click="removeField(field)" color="error">
+      <v-btn icon small @click="openDeleteDialog" color="error">
         <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
       </v-btn>
     </v-list-item-icon>
@@ -120,22 +123,33 @@
 import checkApp from "@/utils/checkApp";
 
 export default {
-  mixins: [checkApp], // Bringing in the mixin with isIos and isMobile
+  mixins: [checkApp],
   props: {
-    field: Object,
+    field: {
+      type: Object,
+      required: true,
+    },
     drag: Boolean,
-    dragItem: Boolean,
+    dragItem: Boolean, // Pass from parent
     clonedField: Object,
     isLogicField: Boolean,
   },
+  computed: {
+    localDragItem: {
+      get() {
+        return this.dragItem;
+      },
+      set(value) {
+        this.$emit("update-drag-item", value); // Emit event to parent to update dragItem
+      },
+    },
+  },
   methods: {
     startDragItem() {
-      this.dragItem = true;
-      this.$emit("update-drag-item", true);
+      this.localDragItem = true; // Use local computed property
     },
     stopDragItem() {
-      this.dragItem = false;
-      this.$emit("update-drag-item", false);
+      this.localDragItem = false; // Use local computed property
     },
     displayMeasurementType(field) {
       return (
@@ -166,20 +180,22 @@ export default {
     copyField(field) {
       this.$emit("copy-field", field);
     },
-    removeField(field) {
-      this.$emit("remove-field", field);
+    openDeleteDialog() {
+      this.$emit("open-delete-dialog", this.field); // Emit event to parent with field data
     },
   },
 };
 </script>
 
+<style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
+
 <style lang="scss" scoped>
 .field-name-content {
   min-width: 290px;
 }
-.hide::v-deep {
-  opacity: 0;
-}
+// .hide::v-deep {
+//   opacity: 0;
+// }
 .v-list-item.form-item {
   min-height: 54px;
   height: 54px !important;

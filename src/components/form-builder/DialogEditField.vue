@@ -26,7 +26,7 @@
           >
             <v-icon>mdi-close</v-icon>
           </v-btn>
-          <v-card-title class="px-2">Select Field Type</v-card-title>
+          <v-card-title class="px-2 pb-0">Select Field Type</v-card-title>
           <v-list class="py-0 mt-n1 padded">
             <v-list-item-group
               v-model="curInputTypeIndex"
@@ -395,7 +395,10 @@
                   </v-switch>
                 </div>
                 <!-- Logic -->
-                <div class="mt-3" v-if="isLogicEnabled && field.logic">
+                <div
+                  class="mt-3"
+                  v-if="(isLogicEnabled && field.logic) || hasLogic"
+                >
                   <v-card-title class="px-0">Logic </v-card-title>
                   <template v-if="field.logic">
                     <div>
@@ -1803,7 +1806,7 @@ export default {
       );
 
       // Return the icon if found, otherwise return a default icon
-      return selected && selected.icon ? selected.icon : "mdi-help-circle"; //
+      return selected && selected.icon ? selected.icon : null; //
     },
     isValid() {
       return (
