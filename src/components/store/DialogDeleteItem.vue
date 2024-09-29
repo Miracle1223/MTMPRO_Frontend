@@ -1,8 +1,14 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
-    <v-card>
-      <v-card-title class="pb-3">Delete this {{ item }}?</v-card-title>
-      <v-card-text v-if="fieldName" class="pt-0">{{ fieldName }}</v-card-text>
+    <v-card class="pb-1">
+      <v-card-title class="pb-3">Delete {{ item }}?</v-card-title>
+      <v-card-text v-if="fieldName" class="pt-0"
+        ><v-card flat
+          ><v-card-text class="background font-weight-bold">{{
+            fieldName
+          }}</v-card-text></v-card
+        ></v-card-text
+      >
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
       <v-card-text class="pt-0 mt-n2" v-if="hasPurchasedFabrics">
         <div
@@ -22,13 +28,7 @@
       <v-card-actions>
         <v-spacer></v-spacer>
 
-        <v-btn
-          depressed
-          dark
-          color="error"
-          @click="removeItem"
-          :loading="isLoading"
-        >
+        <v-btn dark color="error" @click="removeItem" :loading="isLoading">
           Delete </v-btn
         ><v-btn text @click="cancel"> Go Back </v-btn>
       </v-card-actions>
