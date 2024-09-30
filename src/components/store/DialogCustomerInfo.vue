@@ -107,21 +107,22 @@
               <v-col v-if="similarUser" class="pt-0" cols="12" sm="12" md="12">
                 <v-card-text class="pa-0 explainer">
                   <span v-if="similarUser.hasAccess">
-                    This customer name is similar to an existing record for
+                    A similar customer name already exists for
                     <router-link
                       :to="`/customers/${similarUser.id}`"
                       class="underline"
                       @click.native="cancel"
                       >{{ similarUser.userName }}</router-link
-                    >. Please double check that this is not a duplicate record.
+                    >. Please check that this is not a duplicate.
                   </span>
                   <span v-else>
-                    This customer name is similar to an existing record for
-                    {{ similarUser.userName }}. Please double check that this is
-                    not a duplicate record.
+                    A similar customer name already exists for
+                    {{ similarUser.userName }}. Please check that this is not a
+                    duplicate.
                     <br />
-                    Please ask your administrator to assign you to this customer
-                    record in order to access this information.
+                    <br />
+                    You'll need to ask your administrator to assign you to this
+                    customer to access this customer record.
                   </span>
                 </v-card-text>
               </v-col>
@@ -618,14 +619,14 @@ export default {
       const userName =
         (this.form.firstName || "") + " " + (this.form.lastName || "");
 
-      // Ensure firstName and lastName are not null/undefined and have at least 2 characters
+      // Ensure both firstName and lastName have at least 2 characters each
       if (
         !this.form.firstName ||
+        this.form.firstName.length < 3 ||
         !this.form.lastName ||
-        this.form.firstName.length < 2 ||
-        this.form.lastName.length < 2
+        this.form.lastName.length < 3
       ) {
-        return null;
+        return null; // Skip similarity check if either field is too short
       }
 
       const similarUser = this.customers.find((cus) => {
