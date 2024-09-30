@@ -103,25 +103,29 @@
                 @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
-            <v-col v-if="similarUser" class="pt-0" cols="12" sm="12" md="12">
-              <span v-if="similarUser.hasAccess">
-                This customer name is similar to an existing record for
-                <router-link
-                  :to="`/customers/${similarUser.id}`"
-                  style="border-bottom: none"
-                  target="_blank"
-                  >{{ similarUser.userName }}</router-link
-                >. Please double check that this is not a duplicate record.
-              </span>
-              <span v-else>
-                This customer name is similar to an existing record for
-                {{ similarUser.userName }}. Please double check that this is not
-                a duplicate record.
-                <br />
-                Please ask your administrator to assign you to this customer
-                record in order to access this information.
-              </span>
-            </v-col>
+            <v-fade-transition>
+              <v-col v-if="similarUser" class="pt-0" cols="12" sm="12" md="12">
+                <v-card-text class="pa-0 explainer">
+                  <span v-if="similarUser.hasAccess">
+                    This customer name is similar to an existing record for
+                    <router-link
+                      :to="`/customers/${similarUser.id}`"
+                      class="underline"
+                      @click.native="cancel"
+                      >{{ similarUser.userName }}</router-link
+                    >. Please double check that this is not a duplicate record.
+                  </span>
+                  <span v-else>
+                    This customer name is similar to an existing record for
+                    {{ similarUser.userName }}. Please double check that this is
+                    not a duplicate record.
+                    <br />
+                    Please ask your administrator to assign you to this customer
+                    record in order to access this information.
+                  </span>
+                </v-card-text>
+              </v-col>
+            </v-fade-transition>
             <!--Company-->
             <template v-if="fields[0].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -609,17 +613,32 @@ export default {
   mixins: [checkApp],
   computed: {
     ...mapGetters(["storeId"]),
+
     similarUser() {
-      const userName = this.form.firstName + " " + this.form.lastName;
+      const userName =
+        (this.form.firstName || "") + " " + (this.form.lastName || "");
+
+      // Ensure firstName and lastName are not null/undefined and have at least 2 characters
+      if (
+        !this.form.firstName ||
+        !this.form.lastName ||
+        this.form.firstName.length < 2 ||
+        this.form.lastName.length < 2
+      ) {
+        return null;
+      }
+
       const similarUser = this.customers.find((cus) => {
         if (this.editing && cus.id === this.form.id) {
           return false;
         }
         return isNameSimilar(cus.userName, userName);
       });
+
       return similarUser;
     },
   },
+
   isFormChanged() {
     // Check if the current form is different from the original form
     return JSON.stringify(this.form) !== JSON.stringify(this.originalForm);

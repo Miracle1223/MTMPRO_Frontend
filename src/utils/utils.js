@@ -408,26 +408,112 @@ const levenshtein = (a, b) => {
 
   return matrix[b.length][a.length];
 };
-const isNameSimilar = (name, newName) => {
-  const threshold = 3; // Adjust as needed
 
-  const lowerNewName = newName.toLowerCase();
-  const lowerExistingName = name.toLowerCase();
+// Nickname dictionary (75% male names)
+const nicknames = {
+  jonathan: ["jon", "john"],
+  robert: ["bob", "rob", "bobby"],
+  william: ["bill", "will", "billy"],
+  michael: ["mike", "mickey"],
+  christopher: ["chris", "topher"],
+  thomas: ["tom", "tommy"],
+  edward: ["ed", "eddy", "ned"],
+  richard: ["rick", "rich", "dick"],
+  james: ["jim", "jimmy"],
+  henry: ["hank", "harry"],
+  daniel: ["dan", "danny"],
+  joseph: ["joe", "joey"],
+  benjamin: ["ben", "benny"],
+  nicholas: ["nick", "nicky"],
+  theodore: ["ted", "teddy"],
+  stephen: ["steve", "stevie"],
+  frederick: ["fred", "freddy", "rick"],
+  andrew: ["andy", "drew"],
+  timothy: ["tim", "timmy"],
+  jacob: ["jake", "coby"],
+  lawrence: ["larry", "laurie"],
+  gerald: ["jerry", "gerry"],
+  leonard: ["leo", "lenny"],
+  francis: ["frank", "frankie"],
+  george: ["georgie"],
+  anthony: ["tony"],
+  gregory: ["greg", "gregg"],
+  kenneth: ["ken", "kenny"],
+  ronald: ["ron", "ronnie"],
+  philip: ["phil"],
+  alexander: ["alex", "xander"],
+  patrick: ["pat", "rick"],
+  samuel: ["sam", "sammy"],
 
-  // Check for Levenshtein distance similarity
-  const levDist = levenshtein(lowerNewName, lowerExistingName);
+  // Female names (25%)
+  elizabeth: ["liz", "beth", "lizzy"],
+  margaret: ["maggie", "meg", "peggy"],
+  patricia: ["pat", "trish", "patty"],
+  susan: ["sue", "susie"],
+  alexandra: ["alex", "sandra", "ally"],
+  rebecca: ["becky", "becca"],
+  kimberly: ["kim", "kimmy"],
+  deborah: ["deb", "debbie"],
+  jennifer: ["jen", "jenny"],
+  samantha: ["sam", "sammy"],
+  victoria: ["vicki", "tori"],
+  caroline: ["carol", "carrie"],
+  dorothy: ["dot", "dottie"],
+};
 
-  // Check for prefix matching (e.g., "Jon" vs "Jonathan")
+// Helper to compare first and last names separately
+const compareNamesPart = (existingPart, newPart) => {
+  const lowerNewPart = newPart.toLowerCase();
+  const lowerExistingPart = existingPart.toLowerCase();
+
+  // Check for nickname matches for first names
+  if (
+    (nicknames[lowerExistingPart] &&
+      nicknames[lowerExistingPart].includes(lowerNewPart)) ||
+    (nicknames[lowerNewPart] &&
+      nicknames[lowerNewPart].includes(lowerExistingPart))
+  ) {
+    return true;
+  }
+
+  // Dynamic threshold based on the length of the name part
+  const maxLen = Math.max(lowerNewPart.length, lowerExistingPart.length);
+  const threshold = Math.floor(maxLen * 0.2); // Allow up to 20% differences
+
+  // Levenshtein distance check
+  const levDist = levenshtein(lowerNewPart, lowerExistingPart);
+
+  // Check for prefix or substring match
   const isPrefix =
-    lowerExistingName.startsWith(lowerNewName) ||
-    lowerNewName.startsWith(lowerExistingName);
+    lowerExistingPart.startsWith(lowerNewPart) ||
+    lowerNewPart.startsWith(lowerExistingPart);
 
-  // Check for substring match (e.g., "Jon" vs "Jonathan")
   const isSubstring =
-    lowerExistingName.includes(lowerNewName) ||
-    lowerNewName.includes(lowerExistingName);
+    lowerExistingPart.includes(lowerNewPart) ||
+    lowerNewPart.includes(lowerExistingPart);
 
   return levDist <= threshold || isPrefix || isSubstring;
+};
+
+// Name similarity function
+const isNameSimilar = (name, newName) => {
+  const existingNameParts = name.split(" ");
+  const newNameParts = newName.split(" ");
+
+  // Ensure both names have two parts (first and last name)
+  if (existingNameParts.length !== 2 || newNameParts.length !== 2) {
+    return false;
+  }
+
+  const [existingFirstName, existingLastName] = existingNameParts;
+  const [newFirstName, newLastName] = newNameParts;
+
+  // Compare both first and last names separately
+  const isFirstNameSimilar = compareNamesPart(existingFirstName, newFirstName);
+  const isLastNameSimilar = compareNamesPart(existingLastName, newLastName);
+
+  // Return true if both the first and last names are similar
+  return isFirstNameSimilar && isLastNameSimilar;
 };
 
 const times = [
