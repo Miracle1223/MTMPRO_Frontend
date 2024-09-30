@@ -317,14 +317,29 @@
                       v-for="(val, index1) in item.selectedItem"
                       :key="index1"
                     >
-                      <span style="margin-left: -3px">
-                        <span class="d-inline mr-1">{{
-                          val ? val.value : ""
-                        }}</span>
-                        <span class="mfCode d-inline-block">
-                          {{ val.mfCode }}
+                      <template v-if="val.isWriteInContentField">
+                        <div>
+                          <v-chip small dark class="px-2">
+                            {{ val.value }}
+                          </v-chip>
+                        </div>
+                        <div class="mt-1">
+                          <span>{{ val.writeInContent }}</span>
+                          <span v-show="val.mfCode" class="mfCode">
+                            {{ val.mfCode }}
+                          </span>
+                        </div>
+                      </template>
+                      <template v-else>
+                        <span style="margin-left: -3px">
+                          <span class="d-inline mr-1">{{
+                            val ? val.value : ""
+                          }}</span>
+                          <span class="mfCode d-inline-block">
+                            {{ val.mfCode }}
+                          </span>
                         </span>
-                      </span>
+                      </template>
                     </li>
                   </ul>
                 </template>
@@ -535,11 +550,18 @@ export default {
         ) {
           selectedArray = [];
           field.selectedItem.forEach((element) => {
+            field.options =
+              field.options || (field.field && field.field.options);
             if (!element.value) {
               const selectedVal = element.split("->");
+              const option = field.options.find(
+                (op) => op.value === selectedVal[0]
+              );
               selectedArray.push({
                 value: selectedVal[0],
                 mfCode: selectedVal[1] ? selectedVal[1] : "",
+                isWriteInContentField: option && option.itemType === "WRITE_IN",
+                writeInContent: option ? option.writeInContent : "",
               });
             } else {
               selectedArray.push(element);

@@ -564,7 +564,11 @@ import UserGeneratedFormFieldsTwoLine from "@/components/store/review-and-lock/U
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import { mapGetters } from "vuex";
-import { SECOND_FABRIC, THIRD_FABRIC } from "@/utils/utils";
+import {
+  SECOND_FABRIC,
+  THIRD_FABRIC,
+  parseWriteInContentForMultiSelect,
+} from "@/utils/utils";
 import mixin from "@/utils/mixin";
 import { filters } from "@/utils/filters";
 import _ from "lodash";
@@ -703,7 +707,7 @@ export default {
           const tryonSizeField = this.tryonSizeFields.find(
             (ele) => ele.garmentTypeId == el.parentGarmentType.id
           );
-          if (tryonSizeField) {
+          if (tryonSizeField && findGarmentmatch[0].form) {
             findGarmentmatch[0].form.unshift({
               adminSnapshot: true,
               createdBy: "managedForm",
@@ -1496,7 +1500,8 @@ export default {
               ? foundM.gtfs.value
               : result.toString();
             el["selected"] = unmuted.split(", ");
-            el["writeInContent"] = foundM.writeInContent;
+            el["writeInContent"] = foundM.gtfs.writeInContent;
+            parseWriteInContentForMultiSelect(el, foundM.gtfs);
           } else {
             el["selected"] = foundM ? foundM.gtfs.value : null;
             found["value"] = foundM ? foundM.gtfs.value : null;
@@ -1533,6 +1538,7 @@ export default {
               .filter((el) => el !== undefined);
             el["selected"] = result;
             el["writeInContent"] = found.writeInContent;
+            parseWriteInContentForMultiSelect(el, found);
           } else {
             found["selected"] = found && found.value ? found.value : "";
           }
@@ -1872,6 +1878,7 @@ export default {
           if (!foundId) {
             foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
           }
+          let foundItem = foundId || (foundId2 && foundId2.gtfs);
           obj["value"] = "";
           obj["writeInContent"] = foundItem ? foundItem.writeInContent : "";
           obj["isWriteInContentField"] = foundItem
@@ -1954,6 +1961,7 @@ export default {
             if (!foundId) {
               foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
             }
+            let foundItem = foundId || (foundId2 && foundId2.gtfs);
             obj["designTopField"] = el.type === "BOOKEND_DESIGN_TOP";
             obj["parentGarmentType"] = el.parentGarmentType;
             obj["parentManufacturer"] = el.parentManufacturer;
