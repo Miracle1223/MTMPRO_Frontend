@@ -2229,6 +2229,7 @@ export default {
           }
         } else if (val.inputType === "MULTI_SELECT") {
           let selectedItem = [];
+          let wrData = [];
           if (val.selected) {
             for (let i of val.selected) {
               if (val.options[i].mfCode) {
@@ -2237,8 +2238,15 @@ export default {
                 value = val.options[i].value;
               }
               selectedItem.push(value);
+              if (val.options[i].itemType === "WRITE_IN") {
+                wrData.push({
+                  oId: val.options[i].id,
+                  writeInContent: val.options[i].writeInContent,
+                });
+              }
             }
             obj["value"] = selectedItem.toString();
+            obj["writeInContent"] = JSON.stringify(wrData);
           }
         } else {
           obj["value"] = val.selected ? val.selected.toString() : "";
@@ -2346,6 +2354,7 @@ export default {
               }
             } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
+              let wrData = [];
               if (element.selected) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
@@ -2354,8 +2363,15 @@ export default {
                     value = element.options[i].value;
                   }
                   selectedItem.push(value);
+                  if (element.options[i].itemType === "WRITE_IN") {
+                    wrData.push({
+                      oId: element.options[i].id,
+                      writeInContent: element.options[i].writeInContent,
+                    });
+                  }
                 }
                 obj["value"] = selectedItem.toString();
+                obj["writeInContent"] = JSON.stringify(wrData);
               } else {
                 obj["value"] = "";
               }
@@ -2416,6 +2432,7 @@ export default {
               }
             } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
+              let wrData = [];
               if (element.selected >= 0) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
@@ -2424,8 +2441,15 @@ export default {
                     value = element.options[i].value;
                   }
                   selectedItem.push(value);
+                  if (element.options[i].itemType === "WRITE_IN") {
+                    wrData.push({
+                      oId: element.options[i].id,
+                      writeInContent: element.options[i].writeInContent,
+                    });
+                  }
                 }
                 obj["value"] = selectedItem.toString();
+                obj["writeInContent"] = JSON.stringify(wrData);
               } else {
                 obj["value"] = "";
               }
@@ -2486,6 +2510,7 @@ export default {
               }
             } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
+              let wrData = [];
               if (element.selected && element.selected.length) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
@@ -2494,8 +2519,15 @@ export default {
                     value = element.options[i].value;
                   }
                   selectedItem.push(value);
+                  if (element.options[i].itemType === "WRITE_IN") {
+                    wrData.push({
+                      oId: element.options[i].id,
+                      writeInContent: element.options[i].writeInContent,
+                    });
+                  }
                 }
                 obj["value"] = selectedItem.toString();
+                obj["writeInContent"] = JSON.stringify(wrData);
               } else {
                 obj["value"] = "";
               }
@@ -2566,6 +2598,7 @@ export default {
                 }
               } else if (element.inputType === "MULTI_SELECT") {
                 let selectedItem = [];
+                let wrData = [];
                 if (element.selected) {
                   for (let i of element.selected) {
                     if (element.options[i].mfCode) {
@@ -2574,8 +2607,15 @@ export default {
                       value = element.options[i].value;
                     }
                     selectedItem.push(value);
+                    if (element.options[i].itemType === "WRITE_IN") {
+                      wrData.push({
+                        oId: element.options[i].id,
+                        writeInContent: element.options[i].writeInContent,
+                      });
+                    }
                   }
                   obj["value"] = selectedItem.toString();
+                  obj["writeInContent"] = JSON.stringify(wrData);
                 } else {
                   obj["value"] = "";
                 }
@@ -2637,11 +2677,19 @@ export default {
                 }
               } else if (element.inputType === "MULTI_SELECT") {
                 let selectedItem = [];
+                let wrData = [];
                 if (element.selected >= 0) {
                   for (let i of element.selected) {
                     selectedItem.push(element.options[i].value);
+                    if (element.options[i].itemType === "WRITE_IN") {
+                      wrData.push({
+                        oId: element.options[i].id,
+                        writeInContent: element.options[i].writeInContent,
+                      });
+                    }
                   }
                   obj["value"] = selectedItem.toString();
+                  obj["writeInContent"] = JSON.stringify(wrData);
                 } else {
                   obj["value"] = "";
                 }
@@ -2707,11 +2755,19 @@ export default {
                 }
               } else if (element.inputType === "MULTI_SELECT") {
                 let selectedItem = [];
+                let wrData = [];
                 if (element.selected && element.selected.length) {
                   for (let i of element.selected) {
                     selectedItem.push(element.options[i].value);
+                    if (element.options[i].itemType === "WRITE_IN") {
+                      wrData.push({
+                        oId: element.options[i].id,
+                        writeInContent: element.options[i].writeInContent,
+                      });
+                    }
                   }
                   obj["value"] = selectedItem.toString();
+                  obj["writeInContent"] = JSON.stringify(wrData);
                 } else {
                   obj["value"] = "";
                 }

@@ -442,10 +442,25 @@
                       v-for="(val, index1) in item.selectedItem"
                       :key="index1"
                     >
-                      <span class="d-inline mr-1">{{ val.value }}</span>
-                      <div v-show="val.mfCode" class="mfCode d-inline-block">
-                        {{ val.mfCode }}
-                      </div>
+                      <template v-if="val.isWriteInContentField">
+                        <div>
+                          <v-chip small dark class="px-2">
+                            {{ val.value }}
+                          </v-chip>
+                        </div>
+                        <div class="mt-1">
+                          <span>{{ val.writeInContent }}</span>
+                          <span v-show="val.mfCode" class="mfCode">
+                            {{ val.mfCode }}
+                          </span>
+                        </div>
+                      </template>
+                      <template v-else>
+                        <span class="d-inline mr-1">{{ val.value }}</span>
+                        <div v-show="val.mfCode" class="mfCode d-inline-block">
+                          {{ val.mfCode }}
+                        </div>
+                      </template>
                     </li>
                   </ul>
                 </template>
@@ -708,6 +723,11 @@ export default {
         }
         return null;
       }
+      if (
+        this.customerMeasurementSections.some((el) => !el.parentGarmentType)
+      ) {
+        return null;
+      }
       const measurementSection = this.customerMeasurementSections.find(
         (el) => el.parentGarmentType.name === this.garmentType
       );
@@ -743,6 +763,7 @@ export default {
         // in case of locked garment
         if (field.field) {
           field.sectionId = field.field.sectionId;
+          field.options = field.field.options;
         }
         let selectedArray = [];
         if (
@@ -754,9 +775,14 @@ export default {
           field.selectedItem.forEach((element) => {
             if (!element.value) {
               const selectedVal = element.split("->");
+              const option = field.options.find(
+                (op) => op.value === selectedVal[0]
+              );
               selectedArray.push({
                 value: selectedVal[0],
                 mfCode: selectedVal[1] ? selectedVal[1] : "",
+                isWriteInContentField: option && option.itemType === "WRITE_IN",
+                writeInContent: option ? option.writeInContent : "",
               });
             } else {
               selectedArray.push(element);

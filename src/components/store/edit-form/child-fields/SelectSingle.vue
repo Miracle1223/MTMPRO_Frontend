@@ -36,6 +36,7 @@
             <v-card
               :input-value="active"
               @click="select(op.index, $event)"
+              @keydown.enter="handleEnter(op.index)"
               flat
               style="border: 1px solid transparent"
               class="hover-card-border"

@@ -1771,7 +1771,11 @@ import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 
 // import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
-import { convertMeasurementTemplates, formatFabricLength } from "@/utils/utils";
+import {
+  convertMeasurementTemplates,
+  formatFabricLength,
+  parseWriteInContentForMultiSelect,
+} from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
   convertSpecialStatus,
@@ -2918,6 +2922,7 @@ export default {
                       }
                     });
                     mapel["selected"] = selectedArray;
+                    parseWriteInContentForMultiSelect(mapel, gtfsel);
                   } else if (
                     mapel.inputType === "SINGLE_SELECT" &&
                     gtfsel.value
@@ -2985,6 +2990,7 @@ export default {
                         }
                       });
                       mapel["selected"] = selectedArray;
+                      parseWriteInContentForMultiSelect(mapel, gtfsel);
                     } else if (mapel.inputType === "SINGLE_SELECT") {
                       const gtfselArray = gtfsel.value.split("->");
                       let selectedArray = [];
@@ -3155,6 +3161,7 @@ export default {
       ) {
         let value;
         let selectedItem = [];
+        let wrData = [];
         for (let i of formEl.selected) {
           if (formEl.options[i] && formEl.options[i].mfCode) {
             value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
@@ -3162,8 +3169,15 @@ export default {
             value = formEl.options[i].value;
           }
           selectedItem.push(value);
+          if (formEl.options[i].itemType === "WRITE_IN") {
+            wrData.push({
+              oId: formEl.options[i].id,
+              writeInContent: formEl.options[i].writeInContent,
+            });
+          }
         }
         obj["value"] = selectedItem.toString();
+        obj["writeInContent"] = JSON.stringify(wrData);
       }
       if (Object.keys(obj).length) {
         const pair = {
@@ -3347,6 +3361,7 @@ export default {
           ) {
             let value;
             let selectedItem = [];
+            let wrData = [];
             for (let i of formEl.selected) {
               if (formEl.options[i] && formEl.options[i].mfCode) {
                 value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
@@ -3354,8 +3369,15 @@ export default {
                 value = formEl.options[i].value;
               }
               selectedItem.push(value);
+              if (formEl.options[i].itemType === "WRITE_IN") {
+                wrData.push({
+                  oId: formEl.options[i].id,
+                  writeInContent: formEl.options[i].writeInContent,
+                });
+              }
             }
             obj["value"] = selectedItem.toString();
+            obj["writeInContent"] = JSON.stringify(wrData);
           }
           if (Object.keys(obj).length) {
             const pair = {
@@ -3512,6 +3534,7 @@ export default {
                 if (inputType === "MULTI_SELECT") {
                   ele.selected = vm.setValueMultiselect(item);
                   ele.gtfsId = item.gtfs.id;
+                  parseWriteInContentForMultiSelect(ele, item.gtfs);
                 } else if (inputType === "SINGLE_SELECT") {
                   ele.selected = vm.setValueSingleselect(item);
                   ele.gtfsId = item.gtfs.id;
