@@ -952,7 +952,7 @@
           </v-col>
           <!-- Column for items -->
           <v-col
-            class="pb-0"
+            class="py-0"
             v-if="
               (field.inputType === 'SINGLE_SELECT' ||
                 field.inputType === 'MULTI_SELECT') &&
@@ -960,10 +960,10 @@
             "
           >
             <v-card-text
-              class="custom-scroll scrollable"
-              style="max-height: calc(100vh - 75px)"
+              class="custom-scroll scrollable pt-6"
+              style="max-height: calc(100vh - 63px)"
             >
-              <v-card>
+              <v-card height="fit-content">
                 <v-card-title>Items</v-card-title>
                 <v-list
                   class="mh-100 oh-auto pt-0 pb-0"
