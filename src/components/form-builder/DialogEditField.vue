@@ -1312,7 +1312,7 @@ export default {
       indicatorTypes: [
         { text: "Skin", value: "skin" },
         { text: "Finished", value: "finished" },
-        // { text: "Other", value: "other" },
+        { text: "Other", value: "other" },
       ],
       inputTypes: [
         { separator: true, name: "Format" },

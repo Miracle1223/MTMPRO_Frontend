@@ -1,24 +1,16 @@
 <template>
   <v-card flat :disabled="disabled">
     <v-text-field
-      v-if="!disabled"
       v-model="writeInContent"
       @click="handleClickTextField"
       @keydown.enter.prevent
+      @keydown.space.stop="handleSpaceKey"
       @change="$emit('content-changed')"
       outlined
       class="p-1"
       hide-details
       clearable
-    ></v-text-field>
-    <v-text-field
-      v-else
-      @click="handleClickTextField"
-      @keydown.enter.prevent
-      outlined
-      class="p-1"
-      hide-details
-      clearable
+      ref="writeInField"
     ></v-text-field>
   </v-card>
 </template>
@@ -29,7 +21,7 @@ export default {
   props: {
     option: {
       type: Object,
-      default: () => {},
+      default: () => ({}),
     },
     disabled: {
       type: Boolean,
@@ -44,17 +36,32 @@ export default {
   },
   mounted() {
     if (!this.disabled) {
-      this.writeInContent = this.option.writeInContent;
+      this.writeInContent = this.option.writeInContent || ""; // Initialize with the option content
     }
   },
   watch: {
     writeInContent(v) {
-      this.option.writeInContent = v;
+      this.option.writeInContent = v; // Synchronize writeInContent with the parent option
+    },
+    disabled(newVal) {
+      if (!newVal) {
+        this.focusField(); // Focus the field when it becomes enabled
+      }
     },
   },
   methods: {
     handleClickTextField(e) {
-      e.stopPropagation();
+      e.stopPropagation(); // Prevent click propagation
+    },
+    focusField() {
+      if (!this.disabled) {
+        this.$nextTick(() => {
+          const inputField = this.$refs.writeInField; // Ensure the ref name matches your template
+          if (inputField) {
+            inputField.focus(); // Focus the input field
+          }
+        });
+      }
     },
   },
 };

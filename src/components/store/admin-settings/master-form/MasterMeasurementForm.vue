@@ -11,17 +11,16 @@
         </p>
         <p class="mb-4">
           Measurements from the Master Form can automatically be copied to
-          various garment types and manufacturers using the
+          various garment types from different manufacturers using the
           <router-link to="?tab=connectedMeasurements" class="underline"
             >Connected Measurements</router-link
           >
-          feature. Fields from the Master Form must be added to each connection
-          to work.
+          feature.
         </p>
         <p>
-          When enabled, a button to capture data in the Master Form will appear
-          on the order screen, and in the customer profile, under the
-          'Measurements' tab.
+          When this feature is enabled, a button to capture data using the
+          Master Form will appear on the order screen, as well as the customer
+          profile under the 'Measurements' tab.
         </p>
       </v-card-text>
       <v-row>

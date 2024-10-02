@@ -165,11 +165,11 @@
 	background-color: #fff !important;
 	border-radius: $border-radius-root;
 	z-index: 999;
-	-webkit-box-shadow: 0 0 0 1px var(--v-primary-base),
+	-webkit-box-shadow: 0 0 0 2px var(--v-primary-base),
 		rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
 		rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
 	;
-	box-shadow: 0 0 0 1px var(--v-primary-base),
+	box-shadow: 0 0 0 2px var(--v-primary-base),
 		rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
 		rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
 
