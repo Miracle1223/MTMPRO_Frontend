@@ -53,6 +53,9 @@ export default {
     handleClickTextField(e) {
       e.stopPropagation(); // Prevent click propagation
     },
+    handleSpaceKey(e) {
+      e.stopPropagation();
+    },
     focusField() {
       if (!this.disabled) {
         this.$nextTick(() => {
