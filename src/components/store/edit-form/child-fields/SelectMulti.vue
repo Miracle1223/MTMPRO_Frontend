@@ -104,6 +104,10 @@
                       @content-changed="dataChanged = true"
                     />
                   </div>
+                  <div
+                    v-if="op.itemType === 'SELECT' && op.hasDescription"
+                    v-html="op.description"
+                  ></div>
                 </v-card-text>
               </div>
             </v-card>
@@ -161,6 +165,10 @@
                       />
                     </div>
                   </div>
+                  <div
+                    v-if="op.itemType === 'SELECT' && op.hasDescription"
+                    v-html="op.description"
+                  ></div>
                 </v-list-item-content>
               </template>
             </v-list-item>
