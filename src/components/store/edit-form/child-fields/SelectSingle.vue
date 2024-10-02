@@ -128,6 +128,10 @@
                       @content-changed="dataChanged = true"
                     />
                   </div>
+                  <div
+                    v-if="op.itemType === 'SELECT' && op.hasDescription"
+                    v-html="op.description"
+                  ></div>
                   <!-- link button -->
                   <div
                     v-if="isLinkedOption(op) && isLinkedEnabled && !bTemplate"
@@ -235,6 +239,10 @@
                       />
                     </div>
                   </div>
+                  <div
+                    v-if="op.itemType === 'SELECT' && op.hasDescription"
+                    v-html="op.description"
+                  ></div>
                 </v-list-item-content>
                 <!-- <v-list-item-content
                   class="d-flex align-center"
