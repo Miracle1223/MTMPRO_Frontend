@@ -940,6 +940,7 @@ import {
   SECOND_FABRIC,
   THIRD_FABRIC,
   isHideFixed,
+  clearWriteInCache,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
@@ -1971,6 +1972,7 @@ export default {
       if (this.$refs.searchFields) inputText.select();
     },
     async open(manuId = null) {
+      clearWriteInCache();
       this.secondFabric = false;
       this.thirdFabric = false;
       this.dataChanged = false;

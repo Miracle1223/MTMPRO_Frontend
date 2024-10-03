@@ -1348,6 +1348,7 @@ import {
   isHeightEmpty,
   isWeightEmpty,
   compareArray,
+  clearWriteInCache,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
@@ -2273,6 +2274,7 @@ export default {
       if (this.$refs.searchFields) inputText.select();
     },
     async open(showManuCode = true, manuId, isMasterMeasurementForm) {
+      clearWriteInCache();
       this.isOpen = true;
       this.dataChanged = false;
       this.profileChanged = false;
