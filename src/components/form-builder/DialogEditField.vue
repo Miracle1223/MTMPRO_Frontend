@@ -745,7 +745,7 @@
                     <v-list class="padded mx-0">
                       <v-list-item
                         v-for="item in itemTypes"
-                        :key="item"
+                        :key="item.id"
                         style="min-height: 60px; height: 60px"
                         selectable
                         @click="selectOptionType(item)"
@@ -920,6 +920,54 @@
                           ></v-file-input>
                         </form>
                       </v-col>
+                      <v-col
+                        class="col-12 col-md-12"
+                        v-if="option.itemType == 'SELECT'"
+                      >
+                        <v-switch
+                          class="ma-0"
+                          color="primary darken-1"
+                          dense
+                          inset
+                          hide-details
+                          tabindex="7"
+                          v-model="option.hasDescription"
+                        >
+                          <template v-slot:label>
+                            <div>
+                              Option instructions
+                              <v-tooltip bottom max-width="250">
+                                <template v-slot:activator="{ on }">
+                                  <v-icon
+                                    v-on="on"
+                                    class="ml-1"
+                                    size="15"
+                                    color="grey"
+                                    style="margin-top: -1px"
+                                    >mdi-information-outline</v-icon
+                                  >
+                                </template>
+                                <span
+                                  >Add instructions or reminders to be displayed
+                                  when filling in this field. Instructions are
+                                  not displayed on the finished order
+                                  form.</span
+                                >
+                              </v-tooltip>
+                            </div>
+                          </template>
+                        </v-switch>
+                        <tiptap-vuetify
+                          v-if="option.hasDescription"
+                          ref="tiptap"
+                          v-model="option.description"
+                          @focus="isFocused = true"
+                          @blur="isFocused = false"
+                          class="mt-3"
+                          :class="{ 'tiptap-focus': isFocused }"
+                          :extensions="extensions"
+                        />
+                      </v-col>
                     </v-row>
                     <!-- Add Option Button -->
                     <v-btn
@@ -952,7 +1000,7 @@
           </v-col>
           <!-- Column for items -->
           <v-col
-            class="pb-0"
+            class="py-0"
             v-if="
               (field.inputType === 'SINGLE_SELECT' ||
                 field.inputType === 'MULTI_SELECT') &&
@@ -960,10 +1008,10 @@
             "
           >
             <v-card-text
-              class="custom-scroll scrollable"
-              style="max-height: calc(100vh - 75px)"
+              class="custom-scroll scrollable pt-6"
+              style="max-height: calc(100vh - 63px)"
             >
-              <v-card>
+              <v-card height="fit-content">
                 <v-card-title>Items</v-card-title>
                 <v-list
                   class="mh-100 oh-auto pt-0 pb-0"
@@ -1046,6 +1094,39 @@
                                 >
                                   Write-In
                                 </v-chip>
+                                <v-menu
+                                  v-if="
+                                    opt.itemType === 'SELECT' &&
+                                    opt.hasDescription
+                                  "
+                                  max-width="380px"
+                                  right
+                                  bottom
+                                  nudge-top="55px"
+                                  nudge-left="16px"
+                                >
+                                  <template v-slot:activator="{ on }">
+                                    <v-btn
+                                      x-small
+                                      plain
+                                      v-on="on"
+                                      v-if="
+                                        opt.itemType === 'SELECT' &&
+                                        opt.hasDescription
+                                      "
+                                      style="cursor: default"
+                                      class="ml-1"
+                                    >
+                                      <v-icon left size="15">mdi-text</v-icon
+                                      >View More
+                                    </v-btn>
+                                  </template>
+                                  <v-card>
+                                    <v-card-text class="notes-text explainer">
+                                      <span v-html="opt.description"></span>
+                                    </v-card-text>
+                                  </v-card>
+                                </v-menu>
                               </div>
                               <div
                                 v-if="opt.mfCode"
@@ -1177,12 +1258,21 @@ import { isNotNullish } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { parseLogicString } from "@/utils/logicUtils";
 import checkApp from "@/utils/checkApp";
+import {
+  TiptapVuetify,
+  Bold,
+  ListItem,
+  BulletList,
+  OrderedList,
+  History,
+} from "tiptap-vuetify";
 
 export default {
   components: {
     draggable,
     EditOptionModal,
     EditLogicModal,
+    TiptapVuetify,
   },
   props: {
     editField: Object,
@@ -1214,13 +1304,15 @@ export default {
       drag: false,
       dragItem: false,
       isOpen: false,
+      extensions: [Bold, ListItem, BulletList, OrderedList, History],
+      isFocused: false,
       field: { name: "", inputType: null, options: [] },
       showInputTypes: false,
       showOptionTypes: true,
       indicatorTypes: [
         { text: "Skin", value: "skin" },
         { text: "Finished", value: "finished" },
-        // { text: "Other", value: "other" },
+        { text: "Other", value: "other" },
       ],
       inputTypes: [
         { separator: true, name: "Format" },
@@ -1331,6 +1423,8 @@ export default {
         name: "",
         mfCode: "",
         image: null,
+        hasDescription: false,
+        description: "",
       },
       editing: false,
       loading: false,
@@ -1362,6 +1456,8 @@ export default {
       this.option.itemType = item.value;
       this.option.name = item.name || null;
       this.option.icon = item.icon || null; // Add the icon
+      this.option.hasDescription = false;
+      this.option.description = "";
 
       this.$nextTick(() => {
         if (this.$refs.optionName) {
@@ -1375,11 +1471,13 @@ export default {
 
       if (!state) {
         // Reset option fields only when state is false
-        this.option = {
-          itemType: null,
-          name: null,
-          mfCode: null,
-        };
+        this.option.itemType = "";
+        this.option.writeInContent = "";
+        this.option.name = "";
+        this.option.mfCode = "";
+        this.option.image = null;
+        this.option.hasDescription = false;
+        this.option.description = "";
       }
     },
 
@@ -1502,6 +1600,8 @@ export default {
         mfCode: this.option.mfCode,
         image: this.option.image,
         image_url: "",
+        hasDescription: this.option.hasDescription,
+        description: this.option.description,
       };
       if (newField.image) {
         const fr = new FileReader();
@@ -1521,13 +1621,13 @@ export default {
       } else {
         this.field.options.unshift(newField);
       }
-      this.option = {
-        itemType: this.option.itemType,
-        writeInContent: "",
-        name: "",
-        mfCode: "",
-        image: null,
-      };
+
+      this.option.writeInContent = "";
+      this.option.name = "";
+      this.option.mfCode = "";
+      this.option.image = null;
+      this.option.hasDescription = false;
+      this.option.description = "";
       this.$refs.optionName.focus();
     },
     editOption(param) {

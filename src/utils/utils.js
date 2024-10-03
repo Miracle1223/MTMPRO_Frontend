@@ -2,6 +2,35 @@ const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
 
+const clearWriteInCache = () => {
+  localStorage.removeItem("writeInContentCache");
+};
+
+const getWriteInCache = (optionId) => {
+  const cache = localStorage.getItem("writeInContentCache");
+  let obj = null;
+
+  try {
+    obj = JSON.parse(cache) || {};
+  } catch (error) {
+    console.log("getWriteInCache: JSON parse error", error);
+  }
+  return obj[optionId] || "";
+};
+
+const setWriteInCache = (optionId, writeInContent) => {
+  const cache = localStorage.getItem("writeInContentCache");
+  let obj = null;
+
+  try {
+    obj = JSON.parse(cache) || {};
+  } catch (error) {
+    console.log("setWriteInCache: JSON parse error", error);
+  }
+  obj[optionId] = writeInContent;
+  localStorage.setItem("writeInContentCache", JSON.stringify(obj));
+};
+
 const parseWriteInContentForMultiSelect = (item, gtfsel) => {
   let wrData = [];
   try {
@@ -942,6 +971,9 @@ const alterationActions = [
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
+  clearWriteInCache,
+  getWriteInCache,
+  setWriteInCache,
   parseWriteInContentForMultiSelect,
   compareArray,
   checkLastSectionField,
