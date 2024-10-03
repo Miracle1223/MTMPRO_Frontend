@@ -1310,9 +1310,10 @@ export default {
       showInputTypes: false,
       showOptionTypes: true,
       indicatorTypes: [
-        { text: "Skin", value: "skin" },
-        { text: "Finished", value: "finished" },
-        { text: "Other", value: "other" },
+        { text: "Posture", value: "Posture" },
+        { text: "Skin", value: "Skin" },
+        { text: "Finished", value: "Finished" },
+        { text: "Other", value: "Other" },
       ],
       inputTypes: [
         { separator: true, name: "Format" },

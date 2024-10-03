@@ -130,7 +130,8 @@
                     showMeasurementType &&
                     item.inputType === 'NUMERIC' &&
                     item.measurementType &&
-                    item.measurementType !== 'Other'
+                    item.measurementType !== 'Other' &&
+                    item.measurementType !== 'Posture'
                   "
                   class="mfCode text-capitalize"
                 >
