@@ -16,6 +16,8 @@
 </template>
 
 <script>
+import { getWriteInCache, setWriteInCache } from "@/utils/utils";
+
 export default {
   name: "WriteInOption",
   props: {
@@ -38,10 +40,14 @@ export default {
     if (!this.disabled) {
       this.writeInContent = this.option.writeInContent || ""; // Initialize with the option content
     }
+    if (!this.writeInContent) {
+      this.writeInContent = getWriteInCache(this.option.id);
+    }
   },
   watch: {
     writeInContent(v) {
       this.option.writeInContent = v; // Synchronize writeInContent with the parent option
+      setWriteInCache(this.option.id, v);
     },
     disabled(newVal) {
       if (!newVal) {
