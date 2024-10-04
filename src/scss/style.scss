@@ -63,7 +63,6 @@ html {
   touch-action: manipulation;
 }
 
-
 // .container {
 //   padding-top: 20px;
 //   // &.with-help-bar {
@@ -1633,6 +1632,10 @@ tr {
 .v-menu__content {
   border-radius: $border-radius-root !important;
   background: #fff;
+
+  >.v-card {
+    border-radius: $border-radius-root;
+  }
 
   >.v-list>.v-list-item {
     min-height: 38px;

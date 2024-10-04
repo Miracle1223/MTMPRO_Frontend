@@ -741,7 +741,7 @@
                 <!-- Add Option -->
                 <v-slide-y-reverse-transition hide-on-leave>
                   <div v-if="showOptionTypes" key="option-types">
-                    <v-card-title class="px-0">Select Item Type</v-card-title>
+                    <v-card-title class="px-0">Add New Item</v-card-title>
                     <v-list class="padded mx-0">
                       <v-list-item
                         v-for="item in itemTypes"
@@ -935,7 +935,7 @@
                         >
                           <template v-slot:label>
                             <div>
-                              Option instructions
+                              Add description
                               <v-tooltip bottom max-width="250">
                                 <template v-slot:activator="{ on }">
                                   <v-icon
@@ -948,25 +948,26 @@
                                   >
                                 </template>
                                 <span
-                                  >Add instructions or reminders to be displayed
-                                  when filling in this field. Instructions are
-                                  not displayed on the finished order
-                                  form.</span
+                                  >Add a description of the item to be displayed
+                                  when making a selection. Descriptions are not
+                                  displayed on the finished order form.</span
                                 >
                               </v-tooltip>
                             </div>
                           </template>
                         </v-switch>
-                        <tiptap-vuetify
-                          v-if="option.hasDescription"
-                          ref="tiptap"
-                          v-model="option.description"
-                          @focus="isFocused = true"
-                          @blur="isFocused = false"
-                          class="mt-3"
-                          :class="{ 'tiptap-focus': isFocused }"
-                          :extensions="extensions"
-                        />
+                        <v-slide-y-transition hide-on-leave>
+                          <tiptap-vuetify
+                            v-if="option.hasDescription"
+                            ref="tiptapDesc"
+                            v-model="option.description"
+                            @focus="isTiptapFocused = true"
+                            @blur="isTiptapFocused = false"
+                            class="mt-6"
+                            :class="{ 'tiptap-focus': isTiptapFocused }"
+                            :extensions="extensions"
+                          />
+                        </v-slide-y-transition>
                       </v-col>
                     </v-row>
                     <!-- Add Option Button -->
@@ -976,11 +977,15 @@
                       elevation="0"
                       primary
                       color="primary"
-                      :disabled="!option.name || !option.itemType"
+                      :disabled="
+                        !option.name ||
+                        !option.itemType ||
+                        (option.hasDescription && isDescriptionEmpty)
+                      "
                       @click="addOption"
                       >Add Item
                       <v-chip
-                        v-if="$vuetify.breakpoint.mdAndUp"
+                        v-if="$vuetify.breakpoint.mdAndUp && !isTiptapFocused"
                         class="keyboard-hint ml-2"
                         :class="
                           !option.name
@@ -989,7 +994,6 @@
                         "
                         x-small
                         label
-                        style="padding-left: 8px; padding-right: 8px"
                         >Enter
                       </v-chip>
                     </v-btn>
@@ -1016,13 +1020,12 @@
                 <v-list
                   class="mh-100 oh-auto pt-0 pb-0"
                   style="overflow: visible"
-                  :class="{ 'hide-last-border': drag }"
+                  :class="{ 'drag-cursor': drag }"
                 >
                   <v-list-item
                     v-if="field.options.length === 0"
                     disabled
                     class="option"
-                    style="border-bottom: none"
                   >
                     <v-list-item-content>
                       <v-list-item-title
@@ -1046,7 +1049,10 @@
                           class="d-flex align-center field form-item pr-2"
                         >
                           <v-list-item-icon
-                            :class="{ 'hover-toggle': !isIos && !isMobile }"
+                            :class="{
+                              'hover-toggle': !isIos && !isMobile,
+                              hide: drag,
+                            }"
                             @mousedown="dragItem = true"
                             @mouseup="dragItem = false"
                             @mouseleave="dragItem = false"
@@ -1102,12 +1108,12 @@
                                   max-width="380px"
                                   right
                                   bottom
-                                  nudge-top="55px"
-                                  nudge-left="16px"
+                                  open-on-hover
+                                  offset-y
                                 >
                                   <template v-slot:activator="{ on }">
                                     <v-btn
-                                      x-small
+                                      small
                                       plain
                                       v-on="on"
                                       v-if="
@@ -1118,7 +1124,7 @@
                                       class="ml-1"
                                     >
                                       <v-icon left size="15">mdi-text</v-icon
-                                      >View More
+                                      >Description
                                     </v-btn>
                                   </template>
                                   <v-card>
@@ -1305,7 +1311,7 @@ export default {
       dragItem: false,
       isOpen: false,
       extensions: [Bold, ListItem, BulletList, OrderedList, History],
-      isFocused: false,
+      isTiptapFocused: false,
       field: { name: "", inputType: null, options: [] },
       showInputTypes: false,
       showOptionTypes: true,
@@ -1468,6 +1474,7 @@ export default {
     },
     toggleAddItemMode(state) {
       this.addItemMode = state;
+      this.addItemBottom = !state;
       this.showOptionTypes = !!state; // Only set to true when `state` is true
 
       if (!state) {
@@ -1482,7 +1489,7 @@ export default {
       }
     },
 
-    handleChangeItemType() {
+    handleChangeItemType(val) {
       if (this.option.itemType === "WRITE_IN") {
         this.option.name = "Other Custom Option";
       } else {
@@ -1492,6 +1499,7 @@ export default {
         this.$refs.optionType.blur();
         this.$refs.optionName.focus();
       });
+      this.option.itemType = val;
     },
     handleClickInputType(newIndex) {
       if (this.curInputTypeIndex === newIndex) {
@@ -1556,13 +1564,13 @@ export default {
       } else return;
     },
     open(field, isGlobalEdit) {
-      if (isGlobalEdit != 2) {
-        let path = this.$route.path + "/field";
-        if (this.$route.query.tab) {
-          path += "?tab=manufacturers";
-        }
-        this.$router.push(path);
-      }
+      // if (isGlobalEdit != 2) {
+      //   let path = this.$route.path + "/field";
+      //   if (this.$route.query.tab) {
+      //     path += "?tab=manufacturers";
+      //   }
+      //   this.$router.push(path);
+      // }
       this.parseExtraField(field);
       if (field.id) {
         this.editing = true;
@@ -1590,7 +1598,11 @@ export default {
       // this.isOpen = true;
       this.save(true);
     },
-    addOption() {
+    addOption(event) {
+      if (this.isTiptapFocused) {
+        event.preventDefault(); // Prevent the Enter key from adding an item
+        return;
+      }
       if (this.option.name === "" || !this.option.itemType) {
         return;
       }
@@ -1892,6 +1904,20 @@ export default {
           this.filteredInputTypes[this.curInputTypeIndex].type;
       }
     },
+    "option.hasDescription": function (newVal) {
+      if (newVal) {
+        this.isTiptapFocused = true;
+        setTimeout(() => {
+          if (this.$refs.tiptapDesc) {
+            const editorContent =
+              this.$refs.tiptapDesc.$el.querySelector(".ProseMirror");
+            if (editorContent) {
+              editorContent.focus(); // Programmatically focus the Tiptap content-editable area
+            }
+          }
+        }, 500);
+      }
+    },
   },
   computed: {
     ...mapGetters({
@@ -1952,6 +1978,13 @@ export default {
         }
         this.isLogicEnabled = value;
       },
+    },
+    isDescriptionEmpty() {
+      // Strip all HTML tags and check if the remaining content is empty or whitespace
+      const cleanDescription = this.option.description
+        .replace(/<[^>]*>/g, "")
+        .trim();
+      return cleanDescription.length === 0;
     },
   },
 };

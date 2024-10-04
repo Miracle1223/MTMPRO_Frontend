@@ -169,6 +169,7 @@
         </v-row>
       </template>
     </template>
+    <!-- Standard List -->
     <template v-else>
       <v-list
         flat
@@ -199,29 +200,17 @@
               :style="!isVisible(op) ? 'display: none !important' : ''"
             >
               <template v-slot:default="{ active }">
-                <v-list-item-action>
-                  <div class="d-flex align-center justify-center">
-                    <v-checkbox
-                      class="d-flex"
-                      :input-value="active"
-                      color="primary"
-                      style="z-index: 2; position: relative"
-                    ></v-checkbox>
-                    <!-- Circular Progress -->
-                    <!-- <div class="d-flex" style="position: absolute">
-                      <v-progress-circular
-                        v-if="index === settings"
-                        class="timer-progress"
-                        size="37"
-                        width="9"
-                        color="custom"
-                        rotate="270"
-                        style="top: 0; margin-top: -1px"
-                        :value="rProgress"
-                      >
-                      </v-progress-circular>
-                    </div> -->
-                  </div>
+                <v-list-item-action
+                  :class="{
+                    'align-self-start list-item-has-desc':
+                      op.itemType === 'SELECT' && op.hasDescription,
+                  }"
+                >
+                  <v-checkbox
+                    :input-value="active"
+                    color="primary"
+                    style="z-index: 2; position: relative"
+                  ></v-checkbox>
                 </v-list-item-action>
                 <v-list-item-content>
                   <div class="d-flex align-center" style="gap: 16px">
@@ -239,10 +228,12 @@
                       />
                     </div>
                   </div>
-                  <div
+                  <!-- Description -->
+                  <v-card-text
                     v-if="op.itemType === 'SELECT' && op.hasDescription"
                     v-html="op.description"
-                  ></div>
+                    class="item-description"
+                  ></v-card-text>
                 </v-list-item-content>
                 <!-- <v-list-item-content
                   class="d-flex align-center"
@@ -439,9 +430,9 @@ export default {
       storeId: "storeId",
       isApplying: "isApplying",
     }),
-    rProgress() {
-      return this.progress <= 180 ? this.progress : 180 - this.progress;
-    },
+    // rProgress() {
+    //   return this.progress <= 180 ? this.progress : 180 - this.progress;
+    // },
     optionName() {
       if (typeof this.settings === "number" && this.settings > -1) {
         return this.item.options[this.settings].value;
