@@ -1564,13 +1564,13 @@ export default {
       } else return;
     },
     open(field, isGlobalEdit) {
-      if (isGlobalEdit != 2) {
-        let path = this.$route.path + "/field";
-        if (this.$route.query.tab) {
-          path += "?tab=manufacturers";
-        }
-        this.$router.push(path);
-      }
+      // if (isGlobalEdit != 2) {
+      //   let path = this.$route.path + "/field";
+      //   if (this.$route.query.tab) {
+      //     path += "?tab=manufacturers";
+      //   }
+      //   this.$router.push(path);
+      // }
       this.parseExtraField(field);
       if (field.id) {
         this.editing = true;
