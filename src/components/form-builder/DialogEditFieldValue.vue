@@ -1,8 +1,8 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card>
-      <!-- <v-card-title >Edit Option</v-card-title> -->
-      <v-card-text class="py-7">
+      <v-card-title>Edit Item</v-card-title>
+      <v-card-text>
         <form autocomplete="off">
           <v-text-field
             onfocus="this.value = this.value;"
@@ -45,7 +45,7 @@
           ></v-file-input>
           <template v-if="option.itemType === 'SELECT'">
             <v-switch
-              class="ma-0"
+              class="ma-0 pt-0"
               color="primary darken-1"
               dense
               inset
@@ -55,7 +55,7 @@
             >
               <template v-slot:label>
                 <div>
-                  Option instructions
+                  Add Description
                   <v-tooltip bottom max-width="250">
                     <template v-slot:activator="{ on }">
                       <v-icon
@@ -68,9 +68,9 @@
                       >
                     </template>
                     <span
-                      >Add instructions or reminders to be displayed when
-                      filling in this field. Instructions are not displayed on
-                      the finished order form.</span
+                      >Add a description of the item to be displayed when making
+                      a selection. Descriptions are not displayed on the
+                      finished order form.</span
                     >
                   </v-tooltip>
                 </div>

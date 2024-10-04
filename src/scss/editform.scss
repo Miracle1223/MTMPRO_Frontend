@@ -401,12 +401,31 @@ $divider: #f1f1f1;
     }
 
     .v-list-item__action {
-      margin: 0 18px 0 0;
+      margin: 0 18px 0 0 !important;
+
+      &.list-item-has-desc {
+        margin: 13px 18px 0 0 !important;
+      }
 
       .v-input::v-deep:not(.v-input--is-label-active) {
         .v-icon {
           color: rgba(0, 0, 0, 0.2) !important;
         }
+      }
+    }
+
+    .item-description::v-deep {
+      padding: 0;
+      margin-top: 8px;
+      font-size: .9rem !important;
+      color: rgba(0, 0, 0, 0.5) !important;
+
+      ul {
+        margin-left: -4px;
+      }
+
+      p {
+        margin-bottom: 0 !important;
       }
     }
   }
@@ -720,7 +739,7 @@ $divider: #f1f1f1;
       padding-top: 14px;
     }
 
-    .v-list-item {
+    .v-list-item::v-deep {
       height: 48px;
       padding-left: 26px !important;
       position: relative;
@@ -737,6 +756,14 @@ $divider: #f1f1f1;
           &.v-input--checkbox {
             margin-top: 0px !important;
           }
+        }
+      }
+
+      .item-description {
+        font-size: .9rem !important;
+
+        p {
+          margin-bottom: 0;
         }
       }
     }

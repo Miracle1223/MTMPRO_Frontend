@@ -1,5 +1,5 @@
 <template>
-  <v-card flat :disabled="disabled">
+  <v-card flat tile :disabled="disabled">
     <v-text-field
       v-model="writeInContent"
       @click="handleClickTextField"
@@ -7,7 +7,7 @@
       @keydown.space.stop="handleSpaceKey"
       @change="$emit('content-changed')"
       outlined
-      class="p-1"
+      class="write-in"
       hide-details
       clearable
       ref="writeInField"
@@ -75,3 +75,9 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+::v-deep .write-in {
+  border-radius: $border-radius-root !important;
+  margin-top: -2px;
+}
+</style>
