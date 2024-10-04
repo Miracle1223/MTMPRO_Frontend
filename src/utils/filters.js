@@ -12,7 +12,13 @@ const isSelectedMS = function (v) {
   const result = options
     .filter((f, index) => selected.includes(index))
     .map((el) => el.value);
+  const writeInContents = options
+    .filter((f, index) => selected.includes(index) && f.writeInContent)
+    .map((el) => el.writeInContent);
   if (result && result.length) {
+    if (writeInContents.length) {
+      return `${result.join(", ")}<br/>${writeInContents.join(", ")}`;
+    }
     return result.join(", ");
   } else {
     return "";
@@ -21,9 +27,14 @@ const isSelectedMS = function (v) {
 
 const isSelectedSS = function (v) {
   const { options, selected } = v;
-  if (selected || selected === 0) {
-    return options[selected] ? options[selected].value : "";
+  if ((selected || selected === 0) && options[selected]) {
+    const option = options[selected];
+    if (option.writeInContent) {
+      return option.value + "<br/>" + option.writeInContent;
+    }
+    return option.value ? option.value : "";
   }
+  return "";
 };
 
 const isSelectedMSPDF = function (v) {
