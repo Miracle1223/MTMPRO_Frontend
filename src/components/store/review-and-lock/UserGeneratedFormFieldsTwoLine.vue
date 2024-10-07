@@ -474,7 +474,7 @@
               >
                 <template v-if="item.isWriteInContentField">
                   <div>
-                    <v-chip small dark class="px-2">
+                    <v-chip small label class="write-in-chip">
                       {{ item.selectedItem | selectValue }}
                     </v-chip>
                   </div>
