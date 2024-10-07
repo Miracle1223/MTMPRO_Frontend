@@ -105,6 +105,10 @@
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
+                    <v-divider
+                      class="my-1"
+                      v-if="form.garmentType.id === 'posture'"
+                    />
                   </div>
                 </v-list-item-group>
               </v-list>
@@ -151,6 +155,22 @@
                         <v-list-item-title>
                           {{ field.name }}
                         </v-list-item-title>
+                        <div
+                          class="caption grey--text"
+                          v-if="
+                            field.inputType === 'NUMERIC' &&
+                            field.measurementType &&
+                            field.measurementType !== 'Other'
+                          "
+                        >
+                          {{ field.measurementType }}
+                        </div>
+                        <div
+                          class="caption grey--text"
+                          v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
+                        >
+                          Skin +
+                        </div>
                       </v-list-item-content>
                     </v-list-item>
                   </div>

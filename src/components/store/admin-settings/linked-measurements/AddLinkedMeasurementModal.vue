@@ -198,7 +198,7 @@ export default {
     },
     openAddModal() {
       if (this.option == "options") {
-        this.$refs.addOptionToLinkModal.open(this.getAllFieldIds());
+        this.$refs.addOptionToLinkModal.open(this.getAllOptionIds());
       } else {
         this.$refs.addMeasurementToLinkModal.open(this.getAllFieldIds());
       }
@@ -267,6 +267,21 @@ export default {
     getAllFieldIds() {
       return [
         ...this.getFieldIds(),
+        ...this.dataforTable.map(({ field }) => field.id),
+      ];
+    },
+    getOptionIds() {
+      return this.items.reduce(
+        (optionIds, { fields }) => [
+          ...optionIds,
+          ...fields.map(({ fieldOption }) => fieldOption.id),
+        ],
+        []
+      );
+    },
+    getAllOptionIds() {
+      return [
+        ...this.getOptionIds(),
         ...this.dataforTable.map(({ field }) => field.id),
       ];
     },
