@@ -584,7 +584,7 @@
                     >
                       <template v-if="item.isWriteInContentField">
                         <div>
-                          <v-chip small dark class="px-2">
+                          <v-chip small label class="write-in-chip">
                             {{ item.value.value }}
                           </v-chip>
                         </div>
@@ -623,7 +623,7 @@
                           >
                             <template v-if="item.isWriteInContentField">
                               <div>
-                                <v-chip small dark class="px-2">
+                                <v-chip small label class="write-in-chip">
                                   {{ item.value }}
                                 </v-chip>
                               </div>
@@ -662,7 +662,7 @@
                           >
                             <template v-if="item.isWriteInContentField">
                               <div>
-                                <v-chip small dark class="px-2">
+                                <v-chip small label class="write-in-chip">
                                   {{ item.value }}
                                 </v-chip>
                               </div>
@@ -973,7 +973,7 @@
                     >
                       <template v-if="item.isWriteInContentField">
                         <div>
-                          <v-chip small dark class="px-2">
+                          <v-chip small label class="write-in-chip">
                             {{ item.value.value }}
                           </v-chip>
                         </div>
@@ -1079,7 +1079,7 @@
                             >
                               <template v-if="item.isWriteInContentField">
                                 <div>
-                                  <v-chip small dark class="px-2">
+                                  <v-chip small label class="write-in-chip">
                                     {{ item.value }}
                                   </v-chip>
                                 </div>
@@ -1118,7 +1118,7 @@
                             >
                               <template v-if="item.isWriteInContentField">
                                 <div>
-                                  <v-chip small dark class="px-2">
+                                  <v-chip small label class="write-in-chip">
                                     {{ item.value }}
                                   </v-chip>
                                 </div>
@@ -1522,7 +1522,7 @@
                       >
                         <template v-if="item.isWriteInContentField">
                           <div>
-                            <v-chip small dark class="px-2">
+                            <v-chip small label class="write-in-chip">
                               {{ item.value.value }}
                             </v-chip>
                           </div>
@@ -1558,7 +1558,7 @@
                             >
                               <template v-if="item.isWriteInContentField">
                                 <div>
-                                  <v-chip small dark class="px-2">
+                                  <v-chip small label class="write-in-chip">
                                     {{ item.value }}
                                   </v-chip>
                                 </div>
@@ -1597,7 +1597,7 @@
                             >
                               <template v-if="item.isWriteInContentField">
                                 <div>
-                                  <v-chip small dark class="px-2">
+                                  <v-chip small label class="write-in-chip">
                                     {{ item.value }}
                                   </v-chip>
                                 </div>
@@ -1923,7 +1923,7 @@
                       >
                         <template v-if="item.isWriteInContentField">
                           <div>
-                            <v-chip small dark class="px-2">
+                            <v-chip small label class="write-in-chip">
                               {{ item.value | selectValue }}
                             </v-chip>
                           </div>
@@ -2047,7 +2047,7 @@
                               >
                                 <template v-if="item.isWriteInContentField">
                                   <div>
-                                    <v-chip small dark class="px-2">
+                                    <v-chip small label class="write-in-chip">
                                       {{ item.value }}
                                     </v-chip>
                                   </div>
@@ -2086,7 +2086,7 @@
                               >
                                 <template v-if="item.isWriteInContentField">
                                   <div>
-                                    <v-chip small dark class="px-2">
+                                    <v-chip small label class="write-in-chip">
                                       {{ item.value }}
                                     </v-chip>
                                   </div>
