@@ -40,9 +40,7 @@
         </v-card-text>
         <v-card-actions class="pt-6">
           <v-spacer></v-spacer>
-          <v-btn dark depressed color="error" @click="removeItem">
-            Delete
-          </v-btn>
+          <v-btn dark color="error" @click="removeItem"> Delete </v-btn>
           <v-btn text @click="close"> Go back </v-btn>
         </v-card-actions>
       </template>
