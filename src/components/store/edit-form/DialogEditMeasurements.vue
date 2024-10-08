@@ -1254,6 +1254,10 @@
                     @focus="istaf = true"
                     @blur="istaf = false"
                     @next="nextItem()"
+                    @update-option="
+                      refreshRequired = !refreshRequired;
+                      $forceUpdate();
+                    "
                     :showManuCode="showManuCode"
                     :search="search"
                     :linked="linkedMeasurements"

@@ -126,6 +126,7 @@
                       :option="op"
                       :disabled="op.index !== settings"
                       @content-changed="dataChanged = true"
+                      @update-option="$emit('update-option')"
                     />
                   </div>
                   <div
@@ -225,6 +226,7 @@
                         :option="op"
                         :disabled="!active"
                         @content-changed="dataChanged = true"
+                        @update-option="$emit('update-option')"
                       />
                     </div>
                   </div>

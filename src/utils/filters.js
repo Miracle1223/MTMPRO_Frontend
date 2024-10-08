@@ -17,7 +17,10 @@ const isSelectedMS = function (v) {
     .map((el) => el.writeInContent);
   if (result && result.length) {
     if (writeInContents.length) {
-      return `${result.join(", ")}<br/>${writeInContents.join(", ")}`;
+      return `
+        ${result.join(", ")}<br/>
+        <div style="max-width: 200px">${writeInContents.join(", ")}</div>
+      `;
     }
     return result.join(", ");
   } else {
@@ -30,7 +33,13 @@ const isSelectedSS = function (v) {
   if ((selected || selected === 0) && options[selected]) {
     const option = options[selected];
     if (option.writeInContent) {
-      return option.value + "<br/>" + option.writeInContent;
+      return `
+        <span class="v-chip v-chip--outlined v-size--default mb-1">
+          <span class="v-chip__content">${option.value}</span>
+        </span>
+        <br/>
+        <div style="max-width: 200px">${option.writeInContent}</div>
+      `;
     }
     return option.value ? option.value : "";
   }
