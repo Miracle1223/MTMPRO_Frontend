@@ -48,6 +48,7 @@ export default {
     writeInContent(v) {
       this.option.writeInContent = v; // Synchronize writeInContent with the parent option
       setWriteInCache(this.option.id, v);
+      this.$emit("update-option");
     },
     disabled(newVal) {
       if (!newVal) {

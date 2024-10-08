@@ -854,6 +854,10 @@
                         ? garment.form.manufacturer.showName
                         : ''
                     "
+                    @update-option="
+                      refreshRequired = !refreshRequired;
+                      $forceUpdate();
+                    "
                     :search="search"
                     :bTemplate="templateMode"
                     :bAutoNext="bAutoNextStyle"
