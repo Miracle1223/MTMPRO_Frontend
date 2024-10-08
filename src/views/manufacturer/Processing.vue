@@ -145,6 +145,9 @@
                 dense
                 clearable
                 hide-details
+                prepend-inner-icon="mdi-store"
+                @click:clear="handleClearRetailer"
+                ref="retailerAutocomplete"
               >
                 <template v-slot:no-data>
                   <v-list-item>
@@ -209,10 +212,17 @@
               :key="i"
               @click="handleClickStatus(status)"
               :class="{ active: selected.includes(status) }"
+              :disabled="getNumberOfGarments(status) === 0"
             >
               <!-- :ripple="{ style: 'red--text' }" -->
 
-              <div class="garment-count" :style="'background:' + status.color">
+              <div
+                class="garment-count"
+                :style="
+                  'background:' +
+                  (getNumberOfGarments(status) === 0 ? '#f2f2f2' : status.color)
+                "
+              >
                 <v-scroll-y-transition mode="out-in">
                   <div :key="getNumberOfGarments(status)">
                     {{ getNumberOfGarments(status) }}
@@ -2056,6 +2066,12 @@ export default {
         };
         vm.$root.openSnackbar(obj);
       }
+    },
+    handleClearRetailer() {
+      this.retailer = null; // Clear the retailer value
+      this.$nextTick(() => {
+        this.$refs.retailerAutocomplete.blur(); // Call blur() on the field
+      });
     },
   },
 };

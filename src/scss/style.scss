@@ -1586,6 +1586,14 @@ tr {
   }
 }
 
+.v-text-field--outlined.v-input--dense .v-label {
+  top: 8px !important;
+}
+
+.v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-inner {
+  margin-top: 7px;
+}
+
 // in-line format for dropdown, orderDetail class inline
 .v-text-field.inline-select {
 
@@ -1748,6 +1756,12 @@ tr {
   }
 }
 
+//label for dense outline
+.v-text-field--outlined.v-input--dense .v-label--active {
+  transform: translateY(-14px) scale(0.75) translateX(2px);
+  padding: 0 6px;
+  background: #fff;
+}
 
 .v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
   margin-bottom: 6px;

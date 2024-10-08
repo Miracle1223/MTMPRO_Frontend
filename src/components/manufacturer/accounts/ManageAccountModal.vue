@@ -4,7 +4,7 @@
       <v-card-title>Manage Account</v-card-title>
       <v-card-text>
         <div class="mb-3 d-flex align-center">
-          <span> Hide account from filters </span>
+          <span>Visibility in filters</span>
           <v-switch
             :input-value="!hidden"
             @click="hidden = !hidden"
