@@ -1,8 +1,8 @@
 <template>
-  <v-card flat tile :disabled="disabled">
+  <v-card flat tile :disabled="disabled" @click.stop>
     <v-text-field
       v-model="writeInContent"
-      @click="handleClickTextField"
+      @click.stop="handleClickTextField"
       @keydown.enter.prevent
       @keydown.space.stop="handleSpaceKey"
       @change="$emit('content-changed')"
