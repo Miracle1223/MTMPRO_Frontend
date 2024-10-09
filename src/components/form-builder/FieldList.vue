@@ -71,7 +71,7 @@
         <v-icon size="16" left v-if="$vuetify.breakpoint.smAndUp">
           mdi-content-duplicate
         </v-icon>
-        Copy fields from another form
+        Copy fields from different form
       </v-btn>
     </div>
     <v-card class="mt-6 mb-12">
