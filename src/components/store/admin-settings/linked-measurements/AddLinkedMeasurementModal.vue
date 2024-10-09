@@ -274,7 +274,7 @@ export default {
       return this.items.reduce(
         (optionIds, { fields }) => [
           ...optionIds,
-          ...fields.map(({ fieldOption }) => fieldOption.id),
+          ...fields.map(({ fieldOption }) => fieldOption && fieldOption.id),
         ],
         []
       );
@@ -282,7 +282,9 @@ export default {
     getAllOptionIds() {
       return [
         ...this.getOptionIds(),
-        ...this.dataforTable.map(({ field }) => field.id),
+        ...this.dataforTable.map(
+          ({ fieldOption }) => fieldOption && fieldOption.id
+        ),
       ];
     },
   },
