@@ -29,11 +29,11 @@
   position: relative !important;
 }
 
-.cursor-pointer {
+.cursor-pointer * {
   cursor: pointer !important;
 }
 
-.cursor-default {
+.cursor-default * {
   cursor: default !important;
 }
 
@@ -148,7 +148,7 @@ html {
 }
 
 .caption {
-  color: rgba(0, 0, 0, 0.6) !important;
+  color: rgba(0, 0, 0, 0.48) !important;
   line-height: 1.2rem !important;
 }
 
@@ -1282,8 +1282,9 @@ nav.v-navigation-drawer {
   margin-bottom: 2px !important;
 }
 
-.ProseMirror {
+.tiptap-vuetify-editor .ProseMirror {
   min-height: 150px;
+  margin: 12px 16px !important;
 }
 
 //Draggable
