@@ -9,20 +9,15 @@ import {
 
 const isSelectedMS = function (v) {
   const { options, selected } = v;
-  const result = options
-    .filter((f, index) => selected.includes(index))
-    .map((el) => el.value);
-  const writeInContents = options
-    .filter((f, index) => selected.includes(index) && f.writeInContent)
-    .map((el) => el.writeInContent);
+  const result = options.filter((f, index) => selected.includes(index));
   if (result && result.length) {
-    if (writeInContents.length) {
-      return `
-        ${result.join(", ")}<br/>
-        <div style="max-width: 200px">${writeInContents.join(", ")}</div>
-      `;
-    }
-    return result.join(", ");
+    return `
+      <div style="max-width: 220px">${result
+        .map((el) =>
+          !el.writeInContent ? el.value : `${el.value}:${el.writeInContent}`
+        )
+        .join(",")}</div>
+    `;
   } else {
     return "";
   }
@@ -34,11 +29,7 @@ const isSelectedSS = function (v) {
     const option = options[selected];
     if (option.writeInContent) {
       return `
-        <span class="v-chip v-chip--outlined v-size--default mb-1">
-          <span class="v-chip__content">${option.value}</span>
-        </span>
-        <br/>
-        <div style="max-width: 200px">${option.writeInContent}</div>
+        <div style="max-width: 220px">${option.value}:${option.writeInContent}</div>
       `;
     }
     return option.value ? option.value : "";
