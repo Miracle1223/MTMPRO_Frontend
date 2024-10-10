@@ -79,30 +79,26 @@
               <!-- Gallery Image -->
               <div
                 v-if="op.itemType !== 'WRITE_IN'"
-                :class="
+                :class="[
                   !op.image
                     ? 'no-gallery-image d-flex align-center justify-center'
-                    : ''
-                "
-                style="background-size: contain; background-position: center"
-                :style="
-                  (gallerySize === 'xs'
-                    ? 'height:90px;'
+                    : '',
+                  gallerySize === 'xs'
+                    ? 'xs'
                     : gallerySize === 'sm' && $vuetify.breakpoint.smAndDown
-                    ? 'height:114px;'
+                    ? 'sm-breakpoint-small'
                     : gallerySize === 'sm' && $vuetify.breakpoint.mdAndUp
-                    ? 'height:120px;'
+                    ? 'sm'
                     : gallerySize === 'md'
-                    ? 'height: 220px;'
+                    ? 'md'
                     : gallerySize === 'lg'
-                    ? 'height: 400px;'
-                    : '') +
-                  'background-image: url(' +
-                  op.image +
-                  ')'
-                "
+                    ? 'lg'
+                    : '',
+                ]"
+                class="gallery-image-wrapper"
+                :style="'background-image: url(' + op.image + ')'"
               >
-                <v-icon size="42" color="rgba(0,0,0,.08)"
+                <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
                   >mdi-image-off-outline</v-icon
                 >
               </div>
@@ -436,6 +432,15 @@ export default {
         return this.item.options[this.settings].value;
       }
       return "";
+    },
+    gallerySizeClass() {
+      if (gallerySize === "xs") return "xs";
+      if (gallerySize === "sm") {
+        return $vuetify.breakpoint.smAndDown ? "sm-breakpoint-small" : "sm";
+      }
+      if (gallerySize === "md") return "md";
+      if (gallerySize === "lg") return "lg";
+      return ""; // Fallback in case no size matches
     },
     hasLinkedOption() {
       if (typeof this.settings !== "number" || this.settings === -1) {
@@ -819,9 +824,36 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.gallery-image-wrapper {
+  background-size: contain;
+  background-position: center;
+  align-self: center;
+  border-radius: 12px !important;
+  margin-bottom: 8px;
+  &.xs {
+    height: 90px;
+    min-width: 90px;
+  }
+  &.sm-breakpoint-small {
+    height: 114px;
+    min-width: 114px;
+  }
+  &.sm {
+    height: 120px;
+    min-width: 120px;
+  }
+  &.md {
+    height: 220px;
+    min-width: 220px;
+  }
+  &.lg {
+    height: 400px;
+    min-width: 400px;
+  }
+}
 .no-gallery-image {
   background: var(--v-background-base);
-  border-radius: 0 !important;
+  border-radius: 12px !important;
 }
 .write-in-background {
   background-color: rgba(0, 0, 0, 0.016);

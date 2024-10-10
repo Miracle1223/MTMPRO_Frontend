@@ -5,7 +5,9 @@
       <v-card-text>
         <form autocomplete="off">
           <v-text-field
-            onfocus="this.value = this.value;"
+            ref="autoFocusField"
+            @focus="onFieldFocus"
+            @blur="onFieldBlur"
             autofocus
             v-model="option.value"
             required
@@ -19,38 +21,75 @@
             hide-details
             class="mb-7"
             dense
+            tabindex="1"
           ></v-text-field>
           <v-text-field
             v-model="option.mfCode"
+            @focus="onFieldFocus"
+            @blur="onFieldBlur"
             label="Manufacturer Code"
             class="mb-7"
             hide-details
             dense
+            tabindex="2"
           ></v-text-field>
-          <v-file-input
-            class="pt-0 mt-0"
-            show-size
-            @keydown.enter.prevent
-            prepend-inner-icon="mdi-image"
-            prepend-icon=""
-            hint="File size limit 5mb"
-            persistent-hint
-            placeholder="Option Image"
-            v-model="option.image"
-            v-if="
-              (isGalleryEnabled || !storeId) &&
-              gallery &&
-              option.itemType == 'SELECT'
-            "
-          ></v-file-input>
+
+          <div class="d-flex align-center" style="height: 44px">
+            <v-avatar
+              v-if="option.image_url || option.image"
+              style="border-radius: 6px; margin-left: 1px"
+              size="44"
+            >
+              <v-img
+                :src="option.image_url || option.image"
+                max-width="100"
+                max-height="100"
+                contain
+              ></v-img>
+            </v-avatar>
+            <!-- edit buttons -->
+            <div v-if="option.image" class="ml-4">
+              <v-btn small @click="triggerFileInput" class="mr-2" tabindex="3"
+                >Update Image</v-btn
+              >
+              <v-btn small @click="removeImage" tabindex="4"
+                >Remove Image</v-btn
+              >
+            </div>
+            <div
+              v-else-if="
+                (isGalleryEnabled || !storeId) &&
+                gallery &&
+                option.itemType == 'SELECT' &&
+                !option.image
+              "
+            >
+              <v-btn
+                @click="triggerFileInput"
+                outlined
+                color="primary"
+                tabindex="3"
+                ><v-icon left>mdi-image</v-icon>Upload Image</v-btn
+              >
+            </div>
+            <v-file-input
+              ref="fileInput"
+              class="d-none"
+              @keydown.enter.prevent
+              v-model="option.image"
+              @change="onFileChange"
+            >
+            </v-file-input>
+          </div>
+
           <template v-if="option.itemType === 'SELECT'">
             <v-switch
-              class="ma-0 pt-0"
+              class="mt-6 pt-0"
               color="primary darken-1"
               dense
               inset
               hide-details
-              tabindex="7"
+              tabindex="5"
               v-model="option.hasDescription"
             >
               <template v-slot:label>
@@ -76,16 +115,18 @@
                 </div>
               </template>
             </v-switch>
-            <tiptap-vuetify
-              v-if="option.hasDescription"
-              ref="tiptap"
-              v-model="option.description"
-              @focus="isFocused = true"
-              @blur="isFocused = false"
-              class="mt-3"
-              :class="{ 'tiptap-focus': isFocused }"
-              :extensions="extensions"
-            />
+            <v-slide-y-transition hide-on-leave>
+              <tiptap-vuetify
+                v-if="option.hasDescription"
+                ref="tiptapDesc"
+                v-model="option.description"
+                @focus="focusTiptap()"
+                @blur="onFieldBlur"
+                class="mt-6"
+                :class="{ 'tiptap-focus': isTiptapFocused }"
+                :extensions="extensions"
+              />
+            </v-slide-y-transition>
           </template>
         </form>
       </v-card-text>
@@ -94,27 +135,32 @@
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
-          @click="saveOption()"
+          @click="saveOption"
           :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
-          :disabled="!option.value"
+          :disabled="
+            !option.value || (option.hasDescription && isDescriptionEmpty())
+          "
           depressed
+          tabindex="6"
         >
           Save
           <v-chip
-            v-if="$vuetify.breakpoint.mdAndUp"
+            v-if="$vuetify.breakpoint.mdAndUp && isInputFieldFocused"
             class="keyboard-hint ml-3"
             :class="
               !option.value ? 'grey--text text--lighten-1' : 'white--text'
             "
             x-small
             label
-            >Enter
+          >
+            Enter
           </v-chip>
         </v-btn>
         <v-btn
           text
           @click="resetForm"
           :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
+          tabindex="7"
         >
           Cancel
         </v-btn>
@@ -149,6 +195,7 @@ export default {
   data() {
     const defaultOption = Object.freeze({
       value: "",
+      image: null,
     });
     return {
       isOpen: false,
@@ -159,8 +206,34 @@ export default {
       oldValue: null,
       oldField: null,
       extensions: [Bold, ListItem, BulletList, OrderedList, History],
-      isFocused: false,
+      isInputFieldFocused: false,
+      isTiptapFocused: false,
+      isInitialOpen: true,
     };
+  },
+  watch: {
+    "option.hasDescription": function (newVal, oldVal) {
+      // Only focus when it's not the first time the modal opens
+      if (newVal !== oldVal && this.isOpen && !this.isInitialOpen) {
+        setTimeout(() => {
+          const editorContent =
+            this.$refs.tiptapDesc?.$el.querySelector(".ProseMirror");
+          if (editorContent) {
+            editorContent.focus(); // Programmatically focus the Tiptap content-editable area
+
+            // Move the cursor to the end of the text in ProseMirror
+            if (editorContent.textContent.length > 0) {
+              const range = document.createRange();
+              const sel = window.getSelection();
+              range.selectNodeContents(editorContent);
+              range.collapse(false); // Move cursor to the end
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+          }
+        }, 500);
+      }
+    },
   },
   computed: {
     ...mapGetters({
@@ -176,10 +249,13 @@ export default {
   },
   methods: {
     saveKey(e) {
+      if (this.isTiptapFocused) {
+        return;
+      }
       if (e.key === "Enter" && this.option.value && this.isOpen) {
         e.preventDefault();
         this.saveOption();
-      } else return;
+      }
     },
     open(editOption) {
       if (!editOption.itemType) {
@@ -188,7 +264,38 @@ export default {
       this.option = _.clone(editOption);
       this.oldValue = editOption.value;
       this.oldField = editOption;
+      this.isInitialOpen = true;
       this.isOpen = true;
+
+      this.$nextTick(() => {
+        if (!this.option.hasDescription) {
+          this.moveCursorToEnd();
+        }
+        this.isInitialOpen = false;
+      });
+    },
+
+    moveCursorToEnd() {
+      this.$nextTick(() => {
+        const inputElement =
+          this.$refs.autoFocusField.$el.querySelector("input");
+        if (inputElement) {
+          inputElement.focus();
+          inputElement.setSelectionRange(
+            inputElement.value.length,
+            inputElement.value.length
+          ); // Move cursor to the end
+        }
+      });
+    },
+    focusProseMirror() {
+      this.$nextTick(() => {
+        const editorContent =
+          this.$refs.tiptapDesc?.$el.querySelector(".ProseMirror");
+        if (editorContent) {
+          editorContent.focus();
+        }
+      });
     },
     resetForm() {
       this.isOpen = false;
@@ -197,7 +304,6 @@ export default {
     },
     saveOption() {
       if (this.option && this.option.value) {
-        // this.$emit("optionUpdated", this.option);
         if (this.option.image && this.option.image != this.oldField.image) {
           let oldField = this.oldField;
           const fr = new FileReader();
@@ -207,7 +313,6 @@ export default {
             oldField.image = this.option.image;
             oldField.hasDescription = this.option.hasDescription;
             oldField.description = this.option.description;
-            // @ts-ignore
             oldField.image_url = fr.result;
             this.$emit("optionUpdated", this.option);
           };
@@ -235,7 +340,48 @@ export default {
       }
       this.oldValue = null;
     },
+    isDescriptionEmpty() {
+      const cleanDescription = this.option.description
+        .replace(/<[^>]*>/g, "")
+        .trim();
+      return cleanDescription.length === 0;
+    },
+    focusTiptap() {
+      this.isTiptapFocused = true;
+    },
+    onFieldFocus() {
+      this.isInputFieldFocused = true;
+    },
+    onFieldBlur() {
+      this.isInputFieldFocused = false;
+      this.isTiptapFocused = false;
+    },
+    onFileChange(file) {
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          this.option.image_url = e.target.result; // Set the base64 URL
+        };
+        reader.readAsDataURL(file); // Convert the file to a base64 URL
+      }
+    },
+    removeImage() {
+      this.option.image = null;
+      this.option.image_url = null; // Clear the preview
+    },
+    triggerFileInput() {
+      const fileInput =
+        this.$refs.fileInput.$el.querySelector('input[type="file"]');
+      if (fileInput) {
+        fileInput.click();
+      }
+    },
   },
 };
 </script>
-<style scoped lang="scss"></style>
+
+<style scoped lang="scss">
+::v-deep .proseMirror {
+  min-height: 80px;
+}
+</style>
