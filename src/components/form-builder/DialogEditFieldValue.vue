@@ -21,6 +21,7 @@
             hide-details
             class="mb-7"
             dense
+            tabindex="1"
           ></v-text-field>
           <v-text-field
             v-model="option.mfCode"
@@ -30,9 +31,10 @@
             class="mb-7"
             hide-details
             dense
+            tabindex="2"
           ></v-text-field>
 
-          <div class="d-flex align-center">
+          <div class="d-flex align-center" style="height: 44px">
             <v-avatar
               v-if="option.image_url || option.image"
               style="border-radius: 6px; margin-left: 1px"
@@ -47,28 +49,33 @@
             </v-avatar>
             <!-- edit buttons -->
             <div v-if="option.image" class="ml-4">
-              <v-btn small @click="triggerFileInput" class="mr-2"
+              <v-btn small @click="triggerFileInput" class="mr-2" tabindex="3"
                 >Update Image</v-btn
               >
-              <v-btn small @click="removeImage">Remove Image</v-btn>
+              <v-btn small @click="removeImage" tabindex="4"
+                >Remove Image</v-btn
+              >
             </div>
-
-            <v-file-input
-              ref="fileInput"
-              v-show="
+            <div
+              v-else-if="
                 (isGalleryEnabled || !storeId) &&
                 gallery &&
                 option.itemType == 'SELECT' &&
                 !option.image
               "
-              class="pt-0 mt-0 cursor-pointer"
-              show-size
+            >
+              <v-btn
+                @click="triggerFileInput"
+                outlined
+                color="primary"
+                tabindex="3"
+                ><v-icon left>mdi-image</v-icon>Upload Image</v-btn
+              >
+            </div>
+            <v-file-input
+              ref="fileInput"
+              class="d-none"
               @keydown.enter.prevent
-              prepend-inner-icon="mdi-image"
-              prepend-icon=""
-              hint="File size limit 5mb"
-              persistent-hint
-              :placeholder="option.image ? 'Upload new Image' : 'Option Image'"
               v-model="option.image"
               @change="onFileChange"
             >
@@ -77,12 +84,12 @@
 
           <template v-if="option.itemType === 'SELECT'">
             <v-switch
-              class="mt-7 pt-0"
+              class="mt-6 pt-0"
               color="primary darken-1"
               dense
               inset
               hide-details
-              tabindex="7"
+              tabindex="5"
               v-model="option.hasDescription"
             >
               <template v-slot:label>
@@ -134,6 +141,7 @@
             !option.value || (option.hasDescription && isDescriptionEmpty())
           "
           depressed
+          tabindex="6"
         >
           Save
           <v-chip
@@ -152,6 +160,7 @@
           text
           @click="resetForm"
           :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
+          tabindex="7"
         >
           Cancel
         </v-btn>
@@ -199,30 +208,30 @@ export default {
       extensions: [Bold, ListItem, BulletList, OrderedList, History],
       isInputFieldFocused: false,
       isTiptapFocused: false,
-      hasToggledDescription: false,
+      isInitialOpen: true,
     };
   },
   watch: {
-    "option.hasDescription": function (newVal) {
-      if (newVal && this.isOpen && !this.hasToggledDescription) {
-        // Only focus tiptap if the toggle was manually clicked after the dialog is opened
+    "option.hasDescription": function (newVal, oldVal) {
+      // Only focus when it's not the first time the modal opens
+      if (newVal !== oldVal && this.isOpen && !this.isInitialOpen) {
         setTimeout(() => {
           const editorContent =
             this.$refs.tiptapDesc?.$el.querySelector(".ProseMirror");
           if (editorContent) {
             editorContent.focus(); // Programmatically focus the Tiptap content-editable area
 
-            // Optionally move the cursor to the end of the text in ProseMirror
+            // Move the cursor to the end of the text in ProseMirror
             if (editorContent.textContent.length > 0) {
               const range = document.createRange();
               const sel = window.getSelection();
               range.selectNodeContents(editorContent);
-              range.collapse(false); // Move cursor to the end of the content
+              range.collapse(false); // Move cursor to the end
               sel.removeAllRanges();
               sel.addRange(range);
             }
           }
-        }, 500); // Set the delay to ensure the component is fully rendered
+        }, 500);
       }
     },
   },
@@ -252,21 +261,20 @@ export default {
       if (!editOption.itemType) {
         editOption.itemType = "SELECT";
       }
-      if (this.option.hasDescription) {
-        this.hasToggledDescription = true;
-      }
       this.option = _.clone(editOption);
       this.oldValue = editOption.value;
       this.oldField = editOption;
+      this.isInitialOpen = true;
       this.isOpen = true;
 
-      // Ensure focus on the first input after the dialog is rendered
       this.$nextTick(() => {
         if (!this.option.hasDescription) {
           this.moveCursorToEnd();
         }
+        this.isInitialOpen = false;
       });
     },
+
     moveCursorToEnd() {
       this.$nextTick(() => {
         const inputElement =

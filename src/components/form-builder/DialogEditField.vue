@@ -1163,7 +1163,12 @@
                                 }"
                                 class="d-flex align-center"
                               >
-                                <div class="item-name-container">
+                                <div
+                                  :class="{
+                                    'item-name-wrapper':
+                                      opt.itemType === 'SELECT',
+                                  }"
+                                >
                                   <div class="item-name">{{ opt.value }}</div>
                                   <div
                                     v-if="opt.mfCode"
@@ -2121,13 +2126,13 @@ export default {
 .desc-button::v-deep * {
   transition: color 0.2s ease; //keeps desc btn from jumping on drag
 }
-.item-name-container {
+.item-name-wrapper {
   width: 50%;
-  .item-name {
-    text-wrap: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-  }
+}
+.item-name {
+  text-wrap: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 .left-align-label::v-deep {
   .v-input__prepend-outer,
