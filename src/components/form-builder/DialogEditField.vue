@@ -740,7 +740,7 @@
                 </a>
                 <!-- Add Option -->
                 <v-slide-y-reverse-transition hide-on-leave>
-                  <div v-if="showOptionTypes" key="option-types">
+                  <div v-if="showOptionTypes">
                     <v-card-title class="px-0">Add New Item</v-card-title>
                     <v-list class="padded mx-0">
                       <v-list-item
@@ -1386,7 +1386,7 @@ export default {
       isTiptapFocused: false,
       field: { name: "", inputType: null, options: [] },
       showInputTypes: false,
-      showOptionTypes: true,
+      showOptionTypes: false,
       indicatorTypes: [
         { text: "Posture", value: "Posture" },
         { text: "Skin", value: "Skin" },
@@ -1541,6 +1541,15 @@ export default {
         }
       }
     },
+    addItemMode(newVal) {
+      if (newVal) {
+        this.$nextTick(() => {
+          this.showOptionTypes = true;
+        });
+      } else {
+        this.showOptionTypes = false;
+      }
+    },
     showInputTypes(v) {
       if (v) {
         const index = this.filteredInputTypes.findIndex(
@@ -1659,7 +1668,6 @@ export default {
     toggleAddItemMode(state) {
       this.addItemMode = state;
       this.addItemBottom = !state;
-      this.showOptionTypes = !!state; // Only set to true when `state` is true
 
       if (!state) {
         // Reset option fields only when state is false
@@ -1672,7 +1680,6 @@ export default {
         this.option.description = "";
       }
     },
-
     handleChangeItemType(val) {
       if (this.option.itemType === "WRITE_IN") {
         this.option.name = "Other Custom Option";
@@ -1773,7 +1780,7 @@ export default {
         this.field = Object.assign({}, field);
       }
       this.addItemMode = false;
-      this.showOptionTypes = true;
+      // this.showOptionTypes = true;
       this.isOpen = true;
     },
     openForSave(field) {
