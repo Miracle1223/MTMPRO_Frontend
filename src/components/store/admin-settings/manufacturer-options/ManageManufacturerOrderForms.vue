@@ -8,7 +8,160 @@
           All available garments are displayed below.
         </div>
 
-        <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 600px">
+        <v-expansion-panels max="650">
+          <v-expansion-panel v-for="(item, index) in datafortable" :key="index">
+            <!-- Expansion Panel Header -->
+            <v-expansion-panel-header>
+              <span v-if="item.garmentType">{{ item.garmentType.name }}</span>
+              <span v-else>
+                {{ item.compositeGarmentType.name }}
+                (<span
+                  v-for="(gar, garIndex) in item.compositeGarmentType
+                    .garmentTypeData"
+                  :key="garIndex"
+                >
+                  {{ gar.name
+                  }}<span
+                    v-if="
+                      garIndex !==
+                      item.compositeGarmentType.garmentTypeData.length - 1
+                    "
+                    >,&nbsp;</span
+                  > </span
+                >)
+              </span>
+            </v-expansion-panel-header>
+
+            <!-- Expansion Panel Content -->
+            <v-expansion-panel-content>
+              <v-card-text class="pa-0">
+                <v-row class="my-4">
+                  <v-col>Edit style options and measurements.</v-col>
+                  <v-col
+                    ><v-btn
+                      v-if="
+                        item.garmentType && !item.manufacturer.hasManagedForms
+                      "
+                      @click.stop="
+                        manageDefaultTemplate(item.garmentType, item)
+                      "
+                      :disabled="
+                        item.manufacturer.hasManagedForms ? true : false
+                      "
+                      color="primary"
+                    >
+                      <v-icon size="14" left>mdi-tools</v-icon>
+                      Customize Form
+                    </v-btn>
+                  </v-col>
+                </v-row>
+                <v-divider></v-divider>
+
+                <!-- <v-card
+                  v-if="item.garmentType && !item.manufacturer.hasManagedForms"
+                  class="hover-card-outline"
+                  @click.stop="manageDefaultTemplate(item.garmentType, item)"
+                  :disabled="item.manufacturer.hasManagedForms ? true : false"
+                >
+                  <v-card-text>
+                    Edit order form
+                  </v-card-text>
+                </v-card> -->
+                <!-- Action Buttons -->
+                <div v-if="!item.garmentType" class="grey--text">
+                  Automatically Generated
+                  <v-tooltip bottom max-width="300">
+                    <template v-slot:activator="{ on }">
+                      <v-icon
+                        size="15"
+                        class="ml-1"
+                        style="margin-top: -2px"
+                        v-on="on"
+                        >mdi-information-outline</v-icon
+                      >
+                    </template>
+                    <span>
+                      This form is automatically generated from the individual
+                      garments it uses. For example, a 2 Piece Suit is generated
+                      by combining Jacket and Pants forms.
+                    </span>
+                  </v-tooltip>
+                </div>
+                <div
+                  v-else-if="item.manufacturer.hasManagedForms"
+                  class="grey--text"
+                >
+                  Preloaded
+                </div>
+
+                <!-- Toggle Switch -->
+                <v-row class="my-4">
+                  <v-col
+                    >Show or hide the garment type when creating orders.</v-col
+                  >
+                  <v-col>
+                    <v-switch
+                      :input-value="!item.isDisabled"
+                      @click="updateOrderFormDisableStatus(item)"
+                      dense
+                      inset
+                      color="primary"
+                      class="pt-0 mt-0"
+                      hide-details
+                      :label="!item.isDisabled ? 'Show' : 'Hide'"
+                    ></v-switch>
+
+                    <!-- 
+                      :label="!item.isDisabled ? 'Visible' : 'Hidden'"
+                   -->
+                  </v-col>
+                </v-row>
+                <v-divider></v-divider>
+                <v-row class="my-4">
+                  <v-col>Show an option to request a basted fitting.</v-col>
+                  <v-col
+                    ><v-switch
+                      dense
+                      inset
+                      color="primary"
+                      label="Show basted fitting option"
+                      class="pt-0 mt-0"
+                      hide-details
+                    ></v-switch>
+                    <v-switch
+                      dense
+                      inset
+                      color="primary"
+                      label="Make basted option selected by default"
+                      class="pt-0 mt-2"
+                      hide-details
+                    ></v-switch
+                  ></v-col>
+                </v-row>
+                <v-divider></v-divider>
+
+                <v-row class="mt-4 mb-1">
+                  <v-col></v-col>
+                  <v-col>
+                    <v-btn
+                      v-if="
+                        item.garmentType && !item.manufacturer.hasManagedForms
+                      "
+                      outlined
+                      color="error"
+                      @click="checkDelete(item)"
+                    >
+                      <v-icon size="15" left>mdi-trash-can-outline</v-icon>
+                      Remove Garment
+                    </v-btn></v-col
+                  >
+                </v-row>
+              </v-card-text>
+            </v-expansion-panel-content>
+          </v-expansion-panel>
+        </v-expansion-panels>
+
+        <!-- <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 600px">
           <v-data-table
             hide-default-header
             :headers="headers"
@@ -119,8 +272,55 @@
               <v-icon left size="17" dark>mdi-plus</v-icon>Add More Garments
             </v-btn>
           </div>
-        </v-card>
+        </v-card> -->
       </v-card-text>
+      <v-divider class="ml-6"></v-divider>
+      <!-- Try-on Fitting -->
+      <v-row class="pt-5 pb-1">
+        <v-col class="col-md-5">
+          <v-card-title class="pb-2">Try-On Fittings</v-card-title>
+
+          <div class="mt-n1 mb-4 ml-6">
+            <v-tooltip bottom max-width="250">
+              <template v-slot:activator="{ on }">
+                <v-chip v-on="on" label class="notice-info notice-info-text"
+                  ><v-icon size="15" class="mr-2" style="margin-top: -1px"
+                    >mdi-factory</v-icon
+                  >Manufacturer Controlled</v-chip
+                ></template
+              >
+              <span
+                >{{ manu.name }} has control of this setting. Controlled
+                settings are disabled (grey).</span
+              >
+            </v-tooltip>
+          </div>
+          <v-card-text class="pt-0 pb-8"
+            >Enabling a try-on size in the garment options above. How do you
+            describe the try-on garment?
+          </v-card-text>
+        </v-col>
+        <v-col class="col-md-7">
+          <v-card flat>
+            <v-card-text class="pt-1">
+              <v-radio-group dense hide-details class="pt-0 mt-4">
+                <v-radio :value="true" label="Try-On Fitting" color="primary">
+                </v-radio>
+                <v-radio label="Rag Fitting" color="primary" class="mt-0">
+                </v-radio>
+                <v-radio
+                  label="Basted Fitting"
+                  color="primary"
+                  class="mt-0"
+                ></v-radio>
+              </v-radio-group>
+              <div class="mt-10">
+                <v-btn depressed>Save</v-btn>
+              </div>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
       <v-divider class="ml-6"></v-divider>
       <!-- ShowManuCode Option -->
       <v-row class="pt-5 pb-1">

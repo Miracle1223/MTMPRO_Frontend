@@ -672,6 +672,16 @@
                     tabindex="1"
                     clearable
                   ></v-text-field>
+                  <!-- tryonFitting label is dyamic based on radio preference in settings 'Try-On' or 'Rag' or 'Basted'-->
+                  <v-checkbox
+                    class="mt-4 pb-0"
+                    color="primary"
+                    label="Try-On Fitting Requested"
+                    tabindex="4"
+                    style="width: max-content"
+                    hide-details
+                    dense
+                  ></v-checkbox>
                   <v-text-field
                     clearable
                     hide-details
@@ -1496,6 +1506,10 @@
           {{ garment.garmentNumber }}
         </div></v-slide-y-reverse-transition
       >
+      <!-- Try-On Fitting Indicator -->
+      <div>
+        <v-chip small> Try-On/Rag/Basted Fitting </v-chip>
+      </div>
     </v-card-text>
     <!--Garment Type-->
     <v-card-title style="line-height: 1.3; padding-bottom: 2px" class="pt-0">
