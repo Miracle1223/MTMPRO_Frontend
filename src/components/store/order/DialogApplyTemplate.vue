@@ -10,7 +10,7 @@
       <v-card-title>Apply {{ choosedTemplate.name }}?</v-card-title>
       <v-card-text class="scrollable pt-0 notice"
         >This will apply values for the '{{ choosedTemplate.name }}' template.
-        <div class="mt-3">
+        <div class="mt-3" v-if="!diffCount.isAllEmpty">
           <v-switch
             v-model="isClearAll"
             dense
@@ -108,6 +108,7 @@ export default {
   computed: {
     diffCount() {
       let count = 0;
+      let isAllEmpty = true;
       const fieldNames = [];
       const garmentFields = [];
       for (const data of this.garmentData) {
@@ -142,6 +143,7 @@ export default {
             !isNaN(curField.selected)
           ) {
             count++;
+            isAllEmpty = false;
             fieldNames.push(field.name);
           }
         } else if (field.inputType == "MULTI_SELECT") {
@@ -156,6 +158,7 @@ export default {
             curField.selected.length
           ) {
             count++;
+            isAllEmpty = false;
             fieldNames.push(field.name);
           }
         } else if (field.inputType == "NUMERIC_ALLOWANCE") {
@@ -167,6 +170,7 @@ export default {
           // }
           if ((this.isClearAll || arr1[1]) && arr1[1] != arr2[1] && arr2[1]) {
             count++;
+            isAllEmpty = false;
             fieldNames.push(field.name + " Allowance");
           }
         } else if (field.inputType == "TRY_ON_ADJUSTMENT") {
@@ -174,11 +178,13 @@ export default {
           const arr2 = getAllowance(curField.selected);
           if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
             count++;
+            isAllEmpty = false;
             fieldNames.push(field.name);
           }
         } else {
           if (templateField.value != curField.selected && curField.selected) {
             count++;
+            isAllEmpty = false;
             fieldNames.push(field.name);
           }
         }
@@ -186,6 +192,7 @@ export default {
       return {
         count,
         fieldNames,
+        isAllEmpty,
       };
     },
   },
