@@ -1173,11 +1173,6 @@
                                   <div
                                     v-if="opt.mfCode"
                                     class="caption"
-                                    :style="
-                                      opt.itemType === 'WRITE_IN'
-                                        ? 'margin-top: -1px'
-                                        : ''
-                                    "
                                     style="margin-top: 1px; margin-bottom: -3px"
                                   >
                                     {{ opt.mfCode }}
