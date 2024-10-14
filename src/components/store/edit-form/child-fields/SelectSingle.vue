@@ -22,25 +22,15 @@
             :key="'option' + index"
             tabindex="-1"
             class="d-flex"
-            :class="
-              gallerySize === 'xs'
-                ? 'col-md-3 col-sm-3'
-                : gallerySize === 'sm'
-                ? 'col-md-4 col-sm-4'
-                : gallerySize === 'md'
-                ? 'col-md-6 col-sm-6'
-                : gallerySize === 'lg'
-                ? 'col-md-12'
-                : ''
-            "
+            :class="galleryColumns"
           >
             <v-card
               :input-value="active"
               @click="select(op.index, $event)"
               @keydown.enter="handleEnter(op.index)"
               flat
-              style="border: 1px solid transparent; width: 100%"
-              class="hover-card-border d-flex flex-column align-stretch"
+              style="border: 1px solid transparent"
+              class="hover-card-border d-flex flex-column align-stretch w-100"
               :class="[
                 op.index === settings ? 'gallery-selected' : '',
                 $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
@@ -79,23 +69,8 @@
               <!-- Gallery Image -->
               <div
                 v-if="op.itemType !== 'WRITE_IN'"
-                :class="[
-                  !op.image
-                    ? 'no-gallery-image d-flex align-center justify-center'
-                    : '',
-                  gallerySize === 'xs'
-                    ? 'xs'
-                    : gallerySize === 'sm' && $vuetify.breakpoint.smAndDown
-                    ? 'sm-breakpoint-small'
-                    : gallerySize === 'sm' && $vuetify.breakpoint.mdAndUp
-                    ? 'sm'
-                    : gallerySize === 'md'
-                    ? 'md'
-                    : gallerySize === 'lg'
-                    ? 'lg'
-                    : '',
-                ]"
                 class="gallery-image-wrapper"
+                :class="getGalleryImageClass(op)"
                 :style="'background-image: url(' + op.image + ')'"
               >
                 <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
@@ -103,8 +78,11 @@
                 >
               </div>
               <v-card-text
-                class="py-1 px-0 text-center d-flex justify-center flex-column"
-                :class="op.itemType === 'WRITE_IN' ? 'mt-n4' : ''"
+                class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
+                :class="[
+                  op.itemType === 'WRITE_IN' ? 'mt-n4' : '',
+                  getGalleryTextStyle(op),
+                ]"
               >
                 <div class="black--text" style="font-size: 0.9rem">
                   {{ op.value }}
@@ -114,7 +92,17 @@
                   {{ op.mfCode }}
                 </div>
                 <!-- Write In -->
-                <div v-if="op.itemType === 'WRITE_IN'" class="px-4 mt-2">
+                <div
+                  v-if="op.itemType === 'WRITE_IN'"
+                  class="mt-2"
+                  :class="
+                    gallerySize === 'md'
+                      ? 'px-4'
+                      : gallerySize === 'lg'
+                      ? 'px-10'
+                      : ''
+                  "
+                >
                   <write-in-option
                     :option="op"
                     :disabled="op.index !== settings"
@@ -167,7 +155,7 @@
       <v-list
         flat
         class="pb-0 py-0"
-        :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8'"
+        :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8 mt-6'"
       >
         <v-list-item-group v-model="settings" :multiple="false" class="options">
           <div v-for="(op, index) in item.options" :key="'opt' + index">
@@ -186,11 +174,11 @@
               v-else
               @click="select(index, $event)"
               @keydown.enter="handleEnter(index)"
+              v-show="isVisible(op)"
               :value="index"
               tabindex="-1"
               class="pl-8 d-flex align-center"
               v-ripple="{ class: `primary--text`, center: true }"
-              :style="!isVisible(op) ? 'display: none !important' : ''"
             >
               <template v-slot:default="{ active }">
                 <v-list-item-action
@@ -424,23 +412,25 @@ export default {
       storeId: "storeId",
       isApplying: "isApplying",
     }),
-    // rProgress() {
-    //   return this.progress <= 180 ? this.progress : 180 - this.progress;
-    // },
     optionName() {
       if (typeof this.settings === "number" && this.settings > -1) {
         return this.item.options[this.settings].value;
       }
       return "";
     },
-    gallerySizeClass() {
-      if (gallerySize === "xs") return "xs";
-      if (gallerySize === "sm") {
-        return $vuetify.breakpoint.smAndDown ? "sm-breakpoint-small" : "sm";
+    galleryColumns() {
+      switch (this.gallerySize) {
+        case "xs":
+          return "col-md-3 col-sm-3";
+        case "sm":
+          return "col-md-4 col-sm-4";
+        case "md":
+          return "col-md-6 col-sm-6";
+        case "lg":
+          return "col-md-12";
+        default:
+          return "";
       }
-      if (gallerySize === "md") return "md";
-      if (gallerySize === "lg") return "lg";
-      return ""; // Fallback in case no size matches
     },
     hasLinkedOption() {
       if (typeof this.settings !== "number" || this.settings === -1) {
@@ -455,6 +445,49 @@ export default {
   },
   methods: {
     ...mapActions(["setIsApplying"]),
+    getGalleryImageClass(op) {
+      let classes = "";
+      if (!op.image) {
+        classes += "no-gallery-image d-flex align-center justify-center ";
+      }
+      switch (this.gallerySize) {
+        case "xs":
+          classes += "xs";
+          break;
+        case "sm":
+          classes += this.$vuetify.breakpoint.smAndDown
+            ? "sm-breakpoint-small"
+            : "sm";
+          break;
+        case "md":
+          classes += "md";
+          break;
+        case "lg":
+          classes += "lg";
+          break;
+        default:
+          break;
+      }
+      return classes.trim();
+    },
+    getGalleryTextStyle(op) {
+      if (op.itemType !== "WRITE_IN") return "";
+      let baseClass = "mt-n4";
+      switch (this.gallerySize) {
+        case "xs":
+          return `${baseClass} writeInXs`;
+        case "sm":
+          return this.$vuetify.breakpoint.smAndDown
+            ? `${baseClass} writeInSmBreakpoint-sm`
+            : `${baseClass} writeInSm`;
+        case "md":
+          return `${baseClass} writeInMd`;
+        case "lg":
+          return `${baseClass} writeInLg`;
+        default:
+          return baseClass;
+      }
+    },
     handleEnter(index) {
       this.settings = index;
     },
@@ -824,50 +857,9 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.gallery-image-wrapper {
-  background-size: contain;
-  background-position: center;
-  align-self: center;
-  border-radius: 12px !important;
-  margin-bottom: 8px;
-  &.xs {
-    height: 90px;
-    min-width: 90px;
-  }
-  &.sm-breakpoint-small {
-    height: 114px;
-    min-width: 114px;
-  }
-  &.sm {
-    height: 120px;
-    min-width: 120px;
-  }
-  &.md {
-    height: 220px;
-    min-width: 220px;
-  }
-  &.lg {
-    height: 400px;
-    min-width: 400px;
-  }
-}
-.no-gallery-image {
-  background: var(--v-background-base);
-  border-radius: 12px !important;
-}
-.write-in-background {
-  background-color: rgba(0, 0, 0, 0.016);
-}
 .progress-check {
   position: absolute;
-
   // left: 30px;
-}
-.gallery-selected {
-  border-color: transparent !important;
-}
-.v-card--link:before {
-  display: none;
 }
 .link-button.list::v-deep .v-btn__content {
   margin-top: -2px !important;
