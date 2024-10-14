@@ -105,6 +105,10 @@
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
+                    <v-divider
+                      class="my-1"
+                      v-if="form.garmentType.id === 'posture'"
+                    />
                   </div>
                 </v-list-item-group>
               </v-list>
@@ -127,7 +131,6 @@
                   <div v-for="field in curFields" :key="field.id">
                     <v-list-item
                       @click="handleClickManufacturer"
-                      :disabled="fieldIds.includes(field.id)"
                       active-class="selected"
                     >
                       <v-list-item-content>
@@ -158,6 +161,7 @@
                   <div v-for="option in curOptions" :key="option.id">
                     <v-list-item
                       @click="handleClickManufacturer"
+                      :disabled="optionIds.includes(option.id)"
                       active-class="selected"
                     >
                       <v-list-item-content>
@@ -210,7 +214,7 @@ export default {
       postureFields: [],
       manufacturers: [],
       fields: [],
-      fieldIds: [],
+      optionIds: [],
       search: "",
       isLoadingPosture: false,
     };
@@ -302,9 +306,9 @@ export default {
   },
   methods: {
     isNullish,
-    open(fieldIds) {
+    open(optionIds) {
       this.dialog = true;
-      this.fieldIds = fieldIds;
+      this.optionIds = optionIds;
       this.init();
       this.getManufacturers();
       this.fetchForms();

@@ -912,7 +912,9 @@
                                       'NUMERIC_ALLOWANCE' ||
                                     cfsubitem.inputType ===
                                       'TRY_ON_ADJUSTMENT' ||
-                                    cfsubitem.inputType === 'ALTERATION_TYPE'
+                                    cfsubitem.inputType === 'ALTERATION_TYPE' ||
+                                    cfsubitem.inputType === 'SINGLE_SELECT' ||
+                                    cfsubitem.inputType === 'MULTI_SELECT'
                                   "
                                   v-html="
                                     $options.filters.isSelected(cfsubitem)
@@ -1252,6 +1254,10 @@
                     @focus="istaf = true"
                     @blur="istaf = false"
                     @next="nextItem()"
+                    @update-option="
+                      refreshRequired = !refreshRequired;
+                      $forceUpdate();
+                    "
                     :showManuCode="showManuCode"
                     :search="search"
                     :linked="linkedMeasurements"
@@ -1348,6 +1354,7 @@ import {
   isHeightEmpty,
   isWeightEmpty,
   compareArray,
+  clearWriteInCache,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
@@ -2273,6 +2280,7 @@ export default {
       if (this.$refs.searchFields) inputText.select();
     },
     async open(showManuCode = true, manuId, isMasterMeasurementForm) {
+      clearWriteInCache();
       this.isOpen = true;
       this.dataChanged = false;
       this.profileChanged = false;
@@ -2591,6 +2599,7 @@ export default {
           }
         });
         this.dataChanged = true;
+
         setTimeout(() => {
           this.$emit("beforeExit", { val, res });
         }, 0);

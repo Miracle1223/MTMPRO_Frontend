@@ -5,7 +5,12 @@
       <span v-html="section"></span>
       <v-divider class="ml-3 grey"></v-divider>
     </v-card-title>
-    <v-row class="mb-1">
+    <v-row
+      class="mb-1"
+      :class="{
+        'mt-0': !(section === 'Measurements' && showHeightWeightField),
+      }"
+    >
       <v-col
         v-if="isCustomProfile"
         class="col-12 col-sm-12 col-md-12 mt-3 bg-custom-profile"
@@ -130,7 +135,8 @@
                     showMeasurementType &&
                     item.inputType === 'NUMERIC' &&
                     item.measurementType &&
-                    item.measurementType !== 'Other'
+                    item.measurementType !== 'Other' &&
+                    item.measurementType !== 'Posture'
                   "
                   class="mfCode text-capitalize"
                 >
@@ -417,8 +423,10 @@
                       :key="index1"
                       class="highlighted-field"
                     >
-                      <span class="d-inline mr-1">{{ val.value }}</span>
-                      <span v-show="val.mfCode" class="mfCode d-inline-block">{{
+                      <span class="d-inline" :class="{ 'mr-1': val.mfCode }">{{
+                        val.value
+                      }}</span>
+                      <span v-if="val.mfCode" class="mfCode d-inline-block">{{
                         val.mfCode
                       }}</span>
                     </li>
@@ -429,8 +437,15 @@
                       :key="index1"
                       class="locked-field"
                     >
-                      <span class="d-inline mr-1">{{ val | selectValue }}</span>
-                      <span class="mfCode d-inline-block">
+                      <span
+                        class="d-inline"
+                        :class="{ 'mr-1': selectMfCode(val) }"
+                        >{{ val | selectValue }}</span
+                      >
+                      <span
+                        v-if="selectMfCode(val)"
+                        class="mfCode d-inline-block"
+                      >
                         {{ val | selectMfCode }}
                       </span>
                     </li>
@@ -442,10 +457,25 @@
                       v-for="(val, index1) in item.selectedItem"
                       :key="index1"
                     >
-                      <span class="d-inline mr-1">{{ val.value }}</span>
-                      <div v-show="val.mfCode" class="mfCode d-inline-block">
-                        {{ val.mfCode }}
-                      </div>
+                      <template v-if="val.isWriteInContentField">
+                        <div class="write-in-value">{{ val.value }}:</div>
+                        <div v-if="val.mfCode" class="mfCode">
+                          {{ val.mfCode }}
+                        </div>
+                        <div>
+                          {{ val.writeInContent }}
+                        </div>
+                      </template>
+                      <template v-else>
+                        <span
+                          class="d-inline"
+                          :class="{ 'mr-1': val.mfCode }"
+                          >{{ val.value }}</span
+                        >
+                        <div v-if="val.mfCode" class="mfCode d-inline-block">
+                          {{ val.mfCode }}
+                        </div>
+                      </template>
                     </li>
                   </ul>
                 </template>
@@ -456,7 +486,21 @@
                 class="field-value"
                 v-else-if="item.inputType === 'SINGLE_SELECT'"
               >
-                <template v-if="hasLastLockedField(item)">
+                <template v-if="item.isWriteInContentField">
+                  <div class="write-in-value">
+                    {{ item.selectedItem | selectValue }}:
+                  </div>
+                  <div>
+                    <span>{{ item.writeInContent }}</span>
+                    <span
+                      v-show="item.selectedItem && item.selectedItem.mfCode"
+                      class="mfCode"
+                    >
+                      {{ item.selectedItem | selectMfCode }}
+                    </span>
+                  </div>
+                </template>
+                <template v-else-if="hasLastLockedField(item)">
                   <span class="highlighted-field">
                     {{ item.selectedItem | selectValue }}
                     <span class="mfCode">{{
@@ -692,6 +736,11 @@ export default {
         }
         return null;
       }
+      if (
+        this.customerMeasurementSections.some((el) => !el.parentGarmentType)
+      ) {
+        return null;
+      }
       const measurementSection = this.customerMeasurementSections.find(
         (el) => el.parentGarmentType.name === this.garmentType
       );
@@ -727,6 +776,7 @@ export default {
         // in case of locked garment
         if (field.field) {
           field.sectionId = field.field.sectionId;
+          field.options = field.field.options;
         }
         let selectedArray = [];
         if (
@@ -738,9 +788,14 @@ export default {
           field.selectedItem.forEach((element) => {
             if (!element.value) {
               const selectedVal = element.split("->");
+              const option = field.options.find(
+                (op) => op.value === selectedVal[0]
+              );
               selectedArray.push({
                 value: selectedVal[0],
                 mfCode: selectedVal[1] ? selectedVal[1] : "",
+                isWriteInContentField: option && option.itemType === "WRITE_IN",
+                writeInContent: option ? option.writeInContent : "",
               });
             } else {
               selectedArray.push(element);

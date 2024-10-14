@@ -95,6 +95,23 @@
                   label="Number of locations"
                 ></v-text-field>
               </div>
+              <div>
+                <v-autocomplete
+                  label="Parent Manufacturer"
+                  :items="manufacturers"
+                  item-text="name"
+                  item-value="id"
+                  v-model="form.manufacturerId"
+                  clearable
+                  outlined
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Manufacturers</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
+              </div>
               <div v-if="editing">
                 <v-btn
                   v-if="!form.isDisabled"
@@ -246,6 +263,10 @@ export default {
   },
   props: {
     activator: String,
+    manufacturers: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     const defaultForm = Object.freeze({
@@ -271,6 +292,7 @@ export default {
       isMasterMeasurementFormEnabled: false,
       isGarmentShortcutEnabled: false,
       isDisabled: false,
+      manufacturerId: null,
     });
     return {
       isOpen: false,
@@ -308,6 +330,7 @@ export default {
       if (editingManu) {
         this.editing = true;
         this.form = editingManu;
+        this.form.manufacturerId = editingManu.manufacturer?.id || null;
       } else {
         if (this.$refs.form) {
           this.$refs.form.reset();
@@ -334,6 +357,7 @@ export default {
         this.form.isMasterMeasurementFormEnabled = false;
         this.form.isGarmentShortcutEnabled = false;
         this.form.isDisabled = false;
+        this.form.manufacturerId = null;
       }
       this.isOpen = true;
     },
@@ -419,6 +443,7 @@ export default {
             isMasterMeasurementFormEnabled:
               vm.form.isMasterMeasurementFormEnabled,
             isGarmentShortcutEnabled: vm.form.isGarmentShortcutEnabled,
+            manufacturerId: vm.form.manufacturerId,
           };
           const resp = await vm.$http.patch("/stores", formData, options);
           const obj = {

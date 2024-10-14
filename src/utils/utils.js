@@ -2,6 +2,51 @@ const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
 
+const clearWriteInCache = () => {
+  localStorage.removeItem("writeInContentCache");
+};
+
+const getWriteInCache = (optionId) => {
+  const cache = localStorage.getItem("writeInContentCache");
+  let obj = null;
+
+  try {
+    obj = JSON.parse(cache) || {};
+  } catch (error) {
+    console.log("getWriteInCache: JSON parse error", error);
+  }
+  return obj[optionId] || "";
+};
+
+const setWriteInCache = (optionId, writeInContent) => {
+  const cache = localStorage.getItem("writeInContentCache");
+  let obj = null;
+
+  try {
+    obj = JSON.parse(cache) || {};
+  } catch (error) {
+    console.log("setWriteInCache: JSON parse error", error);
+  }
+  obj[optionId] = writeInContent;
+  localStorage.setItem("writeInContentCache", JSON.stringify(obj));
+};
+
+const parseWriteInContentForMultiSelect = (item, gtfsel) => {
+  let wrData = [];
+  try {
+    wrData = JSON.parse(gtfsel.writeInContent) || [];
+  } catch (error) {
+    console.log(error);
+  }
+
+  for (const op of item.options) {
+    const data = wrData.find((el) => el.oId === op.id);
+    if (data) {
+      op.writeInContent = data.writeInContent;
+    }
+  }
+};
+
 const compareArray = (arr1, arr2) => {
   if (arr1.length !== arr2.length) {
     return false;
@@ -106,7 +151,7 @@ const getParsedJson = function (v) {
     return JSON.parse(v);
   } catch (err) {
     console.log(err.message);
-    return v;
+    return null;
   }
 };
 
@@ -339,6 +384,181 @@ const formatFabricLengthForAlterations = (cur, dec) => {
   } else {
     return newV;
   }
+};
+
+const getSelectOptionItems = (options) => {
+  const data = [];
+  const headerIndices = options
+    .filter((el) => el.itemType === "HEADER")
+    .map((el) => options.indexOf(el));
+
+  options.forEach((el, i) => {
+    el.index = i;
+  });
+
+  if (!headerIndices.length) {
+    return [
+      {
+        header: null,
+        options,
+      },
+    ];
+  } else {
+    const firstHeaderIndex = headerIndices[0];
+    if (firstHeaderIndex > 0) {
+      data.push({
+        header: null,
+        options: [...options.slice(0, firstHeaderIndex)],
+      });
+    }
+    headerIndices.forEach((headerIndex, index) => {
+      const nextHeaderIndex =
+        index < headerIndices.length - 1
+          ? headerIndices[index + 1]
+          : options.length;
+      data.push({
+        header: options[headerIndex],
+        options: [...options.slice(headerIndex + 1, nextHeaderIndex)],
+      });
+    });
+  }
+  return data;
+};
+
+// Levenshtein Distance Function (Same as before)
+const levenshtein = (a, b) => {
+  const matrix = [];
+  let i, j;
+
+  for (i = 0; i <= b.length; i++) {
+    matrix[i] = [i];
+  }
+
+  for (j = 0; j <= a.length; j++) {
+    matrix[0][j] = j;
+  }
+
+  for (i = 1; i <= b.length; i++) {
+    for (j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1,
+          Math.min(matrix[i][j - 1] + 1, matrix[i - 1][j] + 1)
+        );
+      }
+    }
+  }
+
+  return matrix[b.length][a.length];
+};
+
+// Nickname dictionary (75% male names)
+const nicknames = {
+  jonathan: ["jon", "john"],
+  robert: ["bob", "rob", "bobby"],
+  william: ["bill", "will", "billy"],
+  michael: ["mike", "mickey"],
+  christopher: ["chris", "topher"],
+  thomas: ["tom", "tommy"],
+  edward: ["ed", "eddy", "ned"],
+  richard: ["rick", "rich", "dick"],
+  james: ["jim", "jimmy"],
+  henry: ["hank", "harry"],
+  daniel: ["dan", "danny"],
+  joseph: ["joe", "joey"],
+  benjamin: ["ben", "benny"],
+  nicholas: ["nick", "nicky"],
+  theodore: ["ted", "teddy"],
+  stephen: ["steve", "stevie"],
+  frederick: ["fred", "freddy", "rick"],
+  andrew: ["andy", "drew"],
+  timothy: ["tim", "timmy"],
+  jacob: ["jake", "coby"],
+  lawrence: ["larry", "laurie"],
+  gerald: ["jerry", "gerry"],
+  leonard: ["leo", "lenny"],
+  francis: ["frank", "frankie"],
+  george: ["georgie"],
+  anthony: ["tony"],
+  gregory: ["greg", "gregg"],
+  kenneth: ["ken", "kenny"],
+  ronald: ["ron", "ronnie"],
+  philip: ["phil"],
+  alexander: ["alex", "xander"],
+  patrick: ["pat", "rick"],
+  samuel: ["sam", "sammy"],
+
+  // Female names (25%)
+  elizabeth: ["liz", "beth", "lizzy"],
+  margaret: ["maggie", "meg", "peggy"],
+  patricia: ["pat", "trish", "patty"],
+  susan: ["sue", "susie"],
+  alexandra: ["alex", "sandra", "ally"],
+  rebecca: ["becky", "becca"],
+  kimberly: ["kim", "kimmy"],
+  deborah: ["deb", "debbie"],
+  jennifer: ["jen", "jenny"],
+  samantha: ["sam", "sammy"],
+  victoria: ["vicki", "tori"],
+  caroline: ["carol", "carrie"],
+  dorothy: ["dot", "dottie"],
+};
+
+// Helper to compare first and last names separately
+const compareNamesPart = (existingPart, newPart) => {
+  const lowerNewPart = newPart.toLowerCase();
+  const lowerExistingPart = existingPart.toLowerCase();
+
+  // Check for nickname matches for first names
+  if (
+    (nicknames[lowerExistingPart] &&
+      nicknames[lowerExistingPart].includes(lowerNewPart)) ||
+    (nicknames[lowerNewPart] &&
+      nicknames[lowerNewPart].includes(lowerExistingPart))
+  ) {
+    return true;
+  }
+
+  // Dynamic threshold based on the length of the name part
+  const maxLen = Math.max(lowerNewPart.length, lowerExistingPart.length);
+  const threshold = Math.floor(maxLen * 0.2); // Allow up to 20% differences
+
+  // Levenshtein distance check
+  const levDist = levenshtein(lowerNewPart, lowerExistingPart);
+
+  // Check for prefix or substring match
+  const isPrefix =
+    lowerExistingPart.startsWith(lowerNewPart) ||
+    lowerNewPart.startsWith(lowerExistingPart);
+
+  const isSubstring =
+    lowerExistingPart.includes(lowerNewPart) ||
+    lowerNewPart.includes(lowerExistingPart);
+
+  return levDist <= threshold || isPrefix || isSubstring;
+};
+
+// Name similarity function
+const isNameSimilar = (name, newName) => {
+  const existingNameParts = name.split(" ");
+  const newNameParts = newName.split(" ");
+
+  // Ensure both names have two parts (first and last name)
+  if (existingNameParts.length !== 2 || newNameParts.length !== 2) {
+    return false;
+  }
+
+  const [existingFirstName, existingLastName] = existingNameParts;
+  const [newFirstName, newLastName] = newNameParts;
+
+  // Compare both first and last names separately
+  const isFirstNameSimilar = compareNamesPart(existingFirstName, newFirstName);
+  const isLastNameSimilar = compareNamesPart(existingLastName, newLastName);
+
+  // Return true if both the first and last names are similar
+  return isFirstNameSimilar && isLastNameSimilar;
 };
 
 const times = [
@@ -751,6 +971,10 @@ const alterationActions = [
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
+  clearWriteInCache,
+  getWriteInCache,
+  setWriteInCache,
+  parseWriteInContentForMultiSelect,
   compareArray,
   checkLastSectionField,
   convertMeasurementTemplates,
@@ -762,6 +986,7 @@ export {
   getParsedJson,
   getAllowance,
   isHideFixed,
+  isNameSimilar,
   inputTypeMap,
   formInputRules,
   // filters,
@@ -775,6 +1000,7 @@ export {
   formatFabricLengthForAlterations,
   getValues,
   filterSectionFields,
+  getSelectOptionItems,
   times,
   am_pm,
   timezones,

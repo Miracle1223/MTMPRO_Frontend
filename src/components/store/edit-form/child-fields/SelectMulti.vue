@@ -2,114 +2,184 @@
   <div>
     <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
       <!--  && isGalleryEnabled -->
-      <v-row class="mt-3 mb-7">
-        <v-col
-          v-for="(op, index) in item.options"
-          v-show="isVisible(op)"
-          :key="index"
-          tabindex="-1"
-          :class="
-            gallerySize == 'xs'
-              ? 'col-md-3 col-sm-3'
-              : gallerySize == 'sm'
-              ? 'col-md-4 col-sm-4'
-              : gallerySize == 'md'
-              ? 'col-md-6 col-sm-6'
-              : gallerySize == 'lg'
-              ? 'col-md-12'
-              : ''
-          "
+      <template v-for="(data, gi) in selectOptions">
+        <v-card-subtitle
+          v-if="data.header"
+          :key="'header' + gi"
+          class="caps pl-0 pt-8 pb-0"
         >
-          <v-card
-            :input-value="active"
-            @click="select(index)"
-            flat
-            style="border: 1px solid transparent"
-            class="hover-card-border"
-            :class="{ 'gallery-selected': settings.indexOf(index) >= 0 }"
-            :ripple="false"
+          {{ data.header.value }}
+
+          <!-- manf code -->
+          <div class="header-manf-code" v-if="showManuCode">
+            {{ data.header.mfCode }}
+          </div>
+        </v-card-subtitle>
+        <v-row class="mt-3 mb-7" :key="'row' + gi">
+          <v-col
+            v-for="(op, index) in data.options"
+            v-show="isVisible(op)"
+            :key="'option' + index"
+            tabindex="-1"
+            class="d-flex"
+            :class="galleryColumns"
           >
-            <div
-              :class="$vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2'"
+            <v-card
+              :input-value="active"
+              @click="select(op.index)"
+              @keydown.enter="handleEnter(op.index)"
+              flat
+              style="border: 1px solid transparent"
+              class="hover-card-border d-flex flex-column align-stretch w-100"
+              :class="[
+                settings.indexOf(op.index) >= 0 ? 'gallery-selected' : '',
+                $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
+                op.itemType === 'WRITE_IN'
+                  ? 'justify-center write-in-background'
+                  : '',
+              ]"
+              :ripple="false"
             >
               <!-- checkmark -->
-              <div style="position: absolute; top: 4px; left: 4px; z-index: 2">
+              <div class="checkmark-checked">
                 <v-icon
-                  v-if="settings.indexOf(index) >= 0"
+                  v-if="settings.indexOf(op.index) >= 0"
                   size="26"
                   color="primary"
                   style="z-index: 1"
                   >mdi-checkbox-marked
                 </v-icon>
-                <v-icon
-                  size="24"
-                  color="grey lighten-2"
-                  style="position: absolute; left: 1px; top 1px; z-index: 0"
+                <v-icon class="checkmark-empty" size="24" color="grey lighten-2"
                   >mdi-checkbox-blank-outline
                 </v-icon>
-                <v-icon
-                  size="24"
-                  color="white"
-                  style="position: absolute; left: 1px; top 1px; z-index: -1"
+                <v-icon class="checkmark-background" size="24" color="white"
                   >mdi-checkbox-blank
                 </v-icon>
               </div>
-              <!-- Adjust imge height based on sm md lg -->
+              <!-- Gallery Image -->
               <div
-                style="background-size: contain; background-position: center"
-                :style="
-                  (gallerySize == 'xs'
-                    ? 'height:100px;'
-                    : gallerySize == 'sm'
-                    ? 'height:100px;'
-                    : gallerySize == 'md'
-                    ? 'height: 220px;'
-                    : gallerySize == 'lg'
-                    ? 'height: 400px;'
-                    : '') +
-                  'background-image: url(' +
-                  op.image +
-                  ')'
-                "
-              ></div>
-              <v-card-text class="py-1 px-0 text-center">
-                <div>{{ op.value }}</div>
+                v-if="op.itemType !== 'WRITE_IN'"
+                class="gallery-image-wrapper"
+                :class="getGalleryImageClass(op)"
+                :style="'background-image: url(' + op.image + ')'"
+              >
+                <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
+                  >mdi-image-off-outline</v-icon
+                >
+              </div>
+              <v-card-text
+                class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
+                :class="[
+                  op.itemType === 'WRITE_IN' ? 'mt-n4' : '',
+                  getGalleryTextStyle(op),
+                ]"
+              >
+                <div class="black--text" style="font-size: 0.9rem">
+                  {{ op.value }}
+                </div>
                 <!-- manf code -->
                 <div class="manf-code" v-if="showManuCode">
                   {{ op.mfCode }}
-                </div></v-card-text
-              >
-            </div>
-          </v-card>
-        </v-col></v-row
-      >
+                </div>
+                <!-- Write In -->
+                <div
+                  v-if="op.itemType === 'WRITE_IN'"
+                  class="mt-2"
+                  :class="
+                    gallerySize === 'md'
+                      ? 'px-4'
+                      : gallerySize === 'lg'
+                      ? 'px-10'
+                      : ''
+                  "
+                >
+                  <write-in-option
+                    :option="op"
+                    :disabled="settings.indexOf(op.index) === -1"
+                    @content-changed="dataChanged = true"
+                    @update-option="$emit('update-option')"
+                  />
+                </div>
+                <!-- Description -->
+                <div
+                  v-if="op.itemType === 'SELECT' && op.hasDescription"
+                  v-html="op.description"
+                  class="item-description gallery"
+                ></div>
+              </v-card-text>
+            </v-card>
+          </v-col>
+        </v-row>
+      </template>
     </template>
+    <!-- Standard List -->
     <template v-else>
       <v-list
         flat
-        class="pb-0 pt-3"
-        :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8'"
+        class="pb-0 py-0"
+        :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8 mt-6'"
       >
-        <v-list-item-group v-model="settings" :multiple="true">
-          <v-list-item
-            v-for="(op, index) in item.options"
-            v-show="isVisible(op)"
-            :key="index"
-            tabindex="-1"
-            class="pl-8"
-          >
-            <template v-slot:default="{ active }">
-              <v-list-item-action style="align-self: center">
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
-              </v-list-item-action>
-              <v-list-item-content>
-                <div>{{ op.value }}</div>
-                <div class="manf-code" v-if="showManuCode">
-                  {{ op.mfCode }}
-                </div>
-              </v-list-item-content>
-            </template>
-          </v-list-item>
+        <v-list-item-group v-model="settings" :multiple="true" class="options">
+          <div v-for="(op, index) in item.options" :key="'opt' + index">
+            <v-card-subtitle
+              v-if="op.itemType === 'HEADER'"
+              class="caps pl-8 pt-8 pb-2"
+            >
+              {{ op.value }}
+
+              <!-- manf code -->
+              <div class="header-manf-code" v-if="showManuCode">
+                {{ op.mfCode }}
+              </div>
+            </v-card-subtitle>
+            <v-list-item
+              v-else
+              :value="index"
+              @keydown.enter="handleEnter(index)"
+              v-show="isVisible(op)"
+              tabindex="-1"
+              class="pl-8 d-flex align-center"
+              v-ripple="{ class: `primary--text`, center: true }"
+            >
+              <template v-slot:default="{ active }">
+                <v-list-item-action
+                  :class="{
+                    'align-self-start list-item-has-desc':
+                      op.itemType === 'SELECT' && op.hasDescription,
+                  }"
+                >
+                  <v-checkbox
+                    :input-value="active"
+                    color="primary"
+                  ></v-checkbox>
+                </v-list-item-action>
+                <v-list-item-content>
+                  <div class="d-flex align-center" style="gap: 16px">
+                    <div>
+                      <div>{{ op.value }}</div>
+                      <div class="manf-code" v-if="showManuCode">
+                        {{ op.mfCode }}
+                      </div>
+                    </div>
+                    <div v-if="op.itemType === 'WRITE_IN'">
+                      <write-in-option
+                        :option="op"
+                        :disabled="!active"
+                        @content-changed="dataChanged = true"
+                        @update-option="$emit('update-option')"
+                      />
+                    </div>
+                  </div>
+                  <!-- Description -->
+                  <v-card-text
+                    v-if="op.itemType === 'SELECT' && op.hasDescription"
+                    v-html="op.description"
+                    class="item-description"
+                  ></v-card-text>
+                </v-list-item-content>
+              </template>
+            </v-list-item>
+          </div>
         </v-list-item-group>
       </v-list>
     </template>
@@ -141,9 +211,14 @@
 <script>
 import mixin from "@/utils/mixin";
 import { mapGetters } from "vuex";
+import { getSelectOptionItems } from "@/utils/utils";
+import WriteInOption from "@/components/store/edit-form/child-fields/WriteInOption.vue";
 
 export default {
   name: "EditDesignMultipleSelectField",
+  components: {
+    WriteInOption,
+  },
   mixins: [mixin],
   props: {
     item: {
@@ -170,6 +245,8 @@ export default {
       settings: [],
       initialVal: null,
       active: "",
+      selectOptions: [],
+      dataChanged: false,
     };
   },
   mounted() {
@@ -184,8 +261,70 @@ export default {
     ...mapGetters({
       isGalleryEnabled: "isGalleryEnabled",
     }),
+    galleryColumns() {
+      switch (this.gallerySize) {
+        case "xs":
+          return "col-md-3 col-sm-3";
+        case "sm":
+          return "col-md-4 col-sm-4";
+        case "md":
+          return "col-md-6 col-sm-6";
+        case "lg":
+          return "col-md-12";
+        default:
+          return "";
+      }
+    },
   },
   methods: {
+    getGalleryImageClass(op) {
+      let classes = "";
+      if (!op.image) {
+        classes += "no-gallery-image d-flex align-center justify-center ";
+      }
+      switch (this.gallerySize) {
+        case "xs":
+          classes += "xs";
+          break;
+        case "sm":
+          classes += this.$vuetify.breakpoint.smAndDown
+            ? "sm-breakpoint-small"
+            : "sm";
+          break;
+        case "md":
+          classes += "md";
+          break;
+        case "lg":
+          classes += "lg";
+          break;
+        default:
+          break;
+      }
+      return classes.trim();
+    },
+    getGalleryTextStyle(op) {
+      if (op.itemType !== "WRITE_IN") return "";
+      let baseClass = "mt-n4";
+      switch (this.gallerySize) {
+        case "xs":
+          return `${baseClass} writeInXs`;
+        case "sm":
+          return this.$vuetify.breakpoint.smAndDown
+            ? `${baseClass} writeInSmBreakpoint-sm`
+            : `${baseClass} writeInSm`;
+        case "md":
+          return `${baseClass} writeInMd`;
+        case "lg":
+          return `${baseClass} writeInLg`;
+        default:
+          return baseClass;
+      }
+    },
+    handleEnter(index) {
+      if (!this.settings.includes(index)) {
+        this.settings.push(index);
+      }
+    },
     update() {
       let updatedVal = this.item;
       updatedVal["selected"] = this.settings;
@@ -200,9 +339,12 @@ export default {
         if (typeOfSelectedVal !== "object") {
           this.initialVal = [-1];
         } else {
-          this.initialVal = this.item.selected ? this.item.selected : [-1];
+          this.initialVal = this.item.selected ? [...this.item.selected] : [-1];
         }
         this.$forceUpdate();
+      }
+      if (this.galleryView) {
+        this.selectOptions = getSelectOptionItems(this.item.options);
       }
     },
     parseExtraField(field) {
@@ -219,6 +361,9 @@ export default {
         this.settings.splice(pos, 1);
       }
     },
+    setValue(value) {
+      this.settings = value;
+    },
     isVisible(opt) {
       const regex = new RegExp(this.search, "i");
       const value = opt.value || "";
@@ -231,12 +376,25 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.gallery-selected {
-  border-color: transparent !important;
+.checkmark-checked {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 2;
 }
-.v-card--link:before {
-  display: none;
+.checkmark-empty,
+.checkmark-background {
+  position: absolute;
+  left: 1px;
+  top: 1px;
 }
+.checkmark-empty {
+  z-index: 0;
+}
+.checkmark-background {
+  z-index: -1;
+}
+
 .link-button.list::v-deep .v-btn__content {
   margin-top: -2px !important;
 }

@@ -86,7 +86,11 @@
           @click="createForm"
           :loading="creating"
           class="mr-2"
-          :disabled="!manufacturerId || (!isVerified && !garmentTypeId.length)"
+          :disabled="
+            !manufacturerId ||
+            (!isVerified && !garmentTypeId.length) ||
+            !isMfrLimited
+          "
         >
           Add Garments
         </v-btn>

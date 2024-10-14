@@ -729,7 +729,9 @@
             @click="formStep = 3"
             class="mr-2"
             :disabled="
-              !manufacturerId || (!isVerified && !garmentTypeId.length)
+              !manufacturerId ||
+              (!isVerified && !garmentTypeId.length) ||
+              !isMfrLimited
             "
           >
             <!--  ||

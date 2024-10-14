@@ -580,8 +580,10 @@ export default {
   computed: {
     ...mapGetters(["portalId"]),
     filteredStores() {
-      return this.stores.filter((store) =>
-        store.name.toLowerCase().includes(this.searchAccounts.toLowerCase())
+      return this.stores.filter(
+        (store) =>
+          !store.hidden &&
+          store.name.toLowerCase().includes(this.searchAccounts.toLowerCase())
       );
     },
     sortedStores() {

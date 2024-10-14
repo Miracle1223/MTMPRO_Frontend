@@ -3,6 +3,19 @@
     <v-card>
       <v-card-title>Manage Account</v-card-title>
       <v-card-text>
+        <div class="mb-3 d-flex align-center">
+          <span>Visibility in filters</span>
+          <v-switch
+            :input-value="!hidden"
+            @click="hidden = !hidden"
+            dense
+            inset
+            color="primary"
+            :label="!hidden ? 'Visible' : 'Hidden'"
+            class="pt-0 mt-0 ml-5"
+            hide-details
+          ></v-switch>
+        </div>
         <div class="mb-3">
           <v-text-field
             v-model="prefix"
@@ -66,6 +79,7 @@ export default {
       reps: [],
       carriers: Carriers,
       carrier: "",
+      hidden: false,
       storeId: null,
     };
   },
@@ -80,6 +94,7 @@ export default {
       this.storeId = storeId;
       this.selectedAssignee = null;
       this.carrier = "";
+      this.hidden = false;
       this.prefix = "";
       this.dialog = true;
       this.getManufacturerPrefix();
@@ -96,6 +111,7 @@ export default {
         );
         vm.selectedAssignee = resp.data.userId;
         vm.carrier = resp.data.carrier;
+        vm.hidden = resp.data.hidden;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -147,6 +163,7 @@ export default {
           {
             userId: vm.selectedAssignee,
             carrier: vm.carrier,
+            hidden: vm.hidden,
           }
         );
         await vm.$http.post(

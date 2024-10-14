@@ -103,6 +103,30 @@
                 @input="editing ? updateForm() : null"
               ></v-text-field>
             </v-col>
+            <v-fade-transition>
+              <v-col v-if="similarUser" class="pt-0" cols="12" sm="12" md="12">
+                <v-card-text class="pa-0 explainer">
+                  <span v-if="similarUser.hasAccess">
+                    A similar customer name already exists for
+                    <router-link
+                      :to="`/customers/${similarUser.id}`"
+                      class="underline"
+                      @click.native="cancel"
+                      >{{ similarUser.userName }}</router-link
+                    >. Please check that this is not a duplicate.
+                  </span>
+                  <span v-else>
+                    A similar customer name already exists for
+                    {{ similarUser.userName }}. Please check that this is not a
+                    duplicate.
+                    <br />
+                    <br />
+                    You'll need to ask your administrator to assign you to this
+                    customer to access this customer record.
+                  </span>
+                </v-card-text>
+              </v-col>
+            </v-fade-transition>
             <!--Company-->
             <template v-if="fields[0].isVisible">
               <v-col class="py-0" cols="12" md="6" sm="6">
@@ -508,7 +532,7 @@
 <script>
 import { mapGetters, mapActions } from "vuex";
 import _ from "lodash";
-import { formInputRules } from "@/utils/utils";
+import { formInputRules, isNameSimilar } from "@/utils/utils";
 import CustomerDeletePromptModal from "@/components/store/CustomerDeletePromptModal";
 import {
   TiptapVuetify,
@@ -585,11 +609,37 @@ export default {
     showField: {},
     originalForm: null,
     isFormChanged: false,
+    customers: [],
   }),
   mixins: [checkApp],
   computed: {
     ...mapGetters(["storeId"]),
+
+    similarUser() {
+      const userName =
+        (this.form.firstName || "") + " " + (this.form.lastName || "");
+
+      // Ensure both firstName and lastName have at least 2 characters each
+      if (
+        !this.form.firstName ||
+        this.form.firstName.length < 3 ||
+        !this.form.lastName ||
+        this.form.lastName.length < 3
+      ) {
+        return null; // Skip similarity check if either field is too short
+      }
+
+      const similarUser = this.customers.find((cus) => {
+        if (this.editing && cus.id === this.form.id) {
+          return false;
+        }
+        return isNameSimilar(cus.userName, userName);
+      });
+
+      return similarUser;
+    },
   },
+
   isFormChanged() {
     // Check if the current form is different from the original form
     return JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
@@ -615,6 +665,7 @@ export default {
   mounted() {
     document.addEventListener("keydown", this.saveKey);
     this.originalForm = { ...this.form };
+    this.fetchCustomers();
   },
   beforeDestroy() {
     document.removeEventListener("keydown", this.saveKey);
@@ -624,6 +675,27 @@ export default {
       setOpenMeasurement: "setOpenMeasurement",
       fetchGarmentType: "customer/fetchGarmentType",
     }),
+    async fetchCustomers() {
+      const vm = this;
+      if (!vm.storeId) {
+        return;
+      }
+      try {
+        const resp = await this.$http.get(
+          `/customers?storeId=${vm.storeId}&all=1`
+        );
+        vm.customers = resp.data;
+        vm.customers.forEach((el) => {
+          el.userName = el.firstName + " " + el.lastName;
+        });
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     updateForm() {
       // This method is called whenever a form field is updatedd
       this.isFormChanged =
