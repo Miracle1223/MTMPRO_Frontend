@@ -964,7 +964,10 @@ import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
 import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
 import { mapActions, mapGetters } from "vuex";
-import { convertMeasurementTemplates } from "@/utils/utils";
+import {
+  convertMeasurementTemplates,
+  parseWriteInContentForMultiSelect,
+} from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
   invalidStatus,
@@ -1736,12 +1739,22 @@ export default {
                   );
                   if (item) {
                     const { inputType } = item.field;
+                    ele.writeInContent = "";
                     if (inputType === "MULTI_SELECT") {
                       ele.selected = vm.setValueMultiselect(item);
                       ele.gtfsId = item.gtfs.id;
+                      parseWriteInContentForMultiSelect(ele, item.gtfs);
                     } else if (inputType === "SINGLE_SELECT") {
                       ele.selected = vm.setValueSingleselect(item);
                       ele.gtfsId = item.gtfs.id;
+                      ele.writeInContent = item.gtfs.writeInContent;
+                      if (
+                        typeof ele.selected === "number" &&
+                        ele.selected >= 0
+                      ) {
+                        ele.options[ele.selected].writeInContent =
+                          item.gtfs.writeInContent;
+                      }
                     } else {
                       ele.selected = item.gtfs.value;
                       ele.gtfsId = item.gtfs.id;
@@ -1884,7 +1897,11 @@ export default {
       const gtfsId = formEl.gtfsId ? formEl.gtfsId : null;
       const customerId = this.ongoingCustomer.id;
       const typeOF = typeof formEl.selected;
-      let obj = { isReadonlyField: formEl.isReadonlyField };
+      let obj = {
+        isReadonlyField: formEl.isReadonlyField,
+        writeInContent: "",
+        isWriteInContentField: false,
+      };
       if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();
@@ -1912,6 +1929,11 @@ export default {
       if (typeOF == "number" && formEl.selected >= 0 && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = formEl.selected.toString();
+        obj["writeInContent"] =
+          formEl.options[formEl.selected].writeInContent || "";
+        if (formEl.options[formEl.selected].itemType === "WRITE_IN") {
+          obj["isWriteInContentField"] = true;
+        }
       } else if (typeOF == "number" && !formEl.bookendType) {
         obj["fieldId"] = formEl.id;
         obj["value"] = "";
@@ -1943,9 +1965,38 @@ export default {
       if (typeOF == "number" && formEl.selected >= 0 && formEl.bookendType) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = formEl.selected.toString();
+        obj["writeInContent"] =
+          formEl.options[formEl.selected].writeInContent || "";
+        if (formEl.options[formEl.selected].itemType === "WRITE_IN") {
+          obj["isWriteInContentField"] = true;
+        }
       } else if (typeOF == "number" && formEl.bookendType) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
+      } else if (
+        formEl.inputType === "MULTI_SELECT" &&
+        formEl.selected &&
+        formEl.selected.length
+      ) {
+        let value;
+        let selectedItem = [];
+        let wrData = [];
+        for (let i of formEl.selected) {
+          if (formEl.options[i] && formEl.options[i].mfCode) {
+            value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
+          } else if (formEl.options[i] && formEl.options[i].value) {
+            value = formEl.options[i].value;
+          }
+          selectedItem.push(value);
+          if (formEl.options[i].itemType === "WRITE_IN") {
+            wrData.push({
+              oId: formEl.options[i].id,
+              writeInContent: formEl.options[i].writeInContent,
+            });
+          }
+        }
+        obj["value"] = selectedItem.toString();
+        obj["writeInContent"] = JSON.stringify(wrData);
       }
       if (Object.keys(obj).length) {
         const pair = {
@@ -1966,6 +2017,8 @@ export default {
           param.update[0] = {
             gtfsId: payload[0].gtfsId,
             value: payload[0].value,
+            writeInContent: payload[0].writeInContent,
+            isWriteInContentField: payload[0].isWriteInContentField,
           };
         } else {
           param.create[0] = {
@@ -1973,6 +2026,8 @@ export default {
             garmentTypeId: payload[0].garmentTypeId,
             fieldId: payload[0].fieldId,
             value: payload[0].value,
+            writeInContent: payload[0].writeInContent,
+            isWriteInContentField: payload[0].isWriteInContentField,
           };
         }
         try {
@@ -2003,7 +2058,7 @@ export default {
         const customerId = this.ongoingCustomer.id;
         for (const formEl of itemEl.form) {
           const typeOF = typeof formEl.selected;
-          let obj = {};
+          let obj = { writeInContent: "", isWriteInContentField: false };
           if (typeOF !== "number" && formEl.selected && !formEl.bookendType) {
             if (formEl.gtfsId) {
               obj["gtfsId"] = formEl.gtfsId;
@@ -2121,6 +2176,14 @@ export default {
                   formEl.options[formEl.selected].mfCode
                 }`
               : formEl.options[formEl.selected].value.toString();
+            if (formEl.options[formEl.selected]) {
+              obj.writeInContent =
+                formEl.options[formEl.selected].writeInContent || "";
+
+              if (formEl.options[formEl.selected].itemType === "WRITE_IN") {
+                obj["isWriteInContentField"] = true;
+              }
+            }
           } else if (
             formEl.inputType === "MULTI_SELECT" &&
             formEl.selected &&
@@ -2128,6 +2191,7 @@ export default {
           ) {
             let value;
             let selectedItem = [];
+            let wrData = [];
             for (let i of formEl.selected) {
               if (formEl.options[i] && formEl.options[i].mfCode) {
                 value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
@@ -2135,8 +2199,15 @@ export default {
                 value = formEl.options[i] ? formEl.options[i].value : "";
               }
               selectedItem.push(value);
+              if (formEl.options[i].itemType === "WRITE_IN") {
+                wrData.push({
+                  oId: formEl.options[i].id,
+                  writeInContent: formEl.options[i].writeInContent,
+                });
+              }
             }
             obj["value"] = selectedItem.toString();
+            obj["writeInContent"] = JSON.stringify(wrData);
           }
           if (Object.keys(obj).length) {
             const pair = {
@@ -2673,9 +2744,15 @@ export default {
                   if (inputType === "MULTI_SELECT") {
                     ele.selected = vm.setValueMultiselect(item);
                     ele.gtfsId = item.gtfs.id;
+                    parseWriteInContentForMultiSelect(ele, item.gtfs);
                   } else if (inputType === "SINGLE_SELECT") {
                     ele.selected = vm.setValueSingleselect(item);
                     ele.gtfsId = item.gtfs.id;
+                    ele.writeInContent = item.gtfs.writeInContent;
+                    if (typeof ele.selected === "number" && ele.selected >= 0) {
+                      ele.options[ele.selected].writeInContent =
+                        item.gtfs.writeInContent;
+                    }
                   } else {
                     ele.selected = item.gtfs.value;
                     ele.gtfsId = item.gtfs.id;

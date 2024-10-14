@@ -3,10 +3,10 @@
     <v-card flat>
       <v-card-title class="headline pb-2">Try-On Sizes</v-card-title>
       <v-card-text>
-        Create try-on sizes to apply preselected measurements on any garment.
-        When a try-on size is applied, the name of the size will be added to the
-        final order. For sizes with internal specifications like allowances,
-        consider using
+        Create try-on sizes to apply preselected finished measurements a garment
+        that can be easily dialed up or down. When a try-on size is applied, the
+        name of the size will be added to the final order. For finished
+        measurements that use skin plus an allowance, consider using
         <router-link to="?tab=measurementTemplate" class="underline"
           >Measurement Templates</router-link
         >

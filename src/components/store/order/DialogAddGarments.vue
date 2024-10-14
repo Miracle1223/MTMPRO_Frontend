@@ -450,6 +450,11 @@ export default {
           });
         }
       });
+      retItems.forEach((item) => {
+        item.manufacturer.sort((a, b) =>
+          a.manufacturer.localeCompare(b.manufacturer)
+        );
+      });
       retItems.sort((a, b) => a.garmentType.localeCompare(b.garmentType));
       return retItems;
     },

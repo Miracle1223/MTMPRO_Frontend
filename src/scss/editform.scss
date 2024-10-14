@@ -244,11 +244,13 @@ $divider: #f1f1f1;
       font-size: 0.9rem;
       font-weight: 500;
       color: rgba(0, 0, 0, 0.76) !important;
+      line-height: 1.16;
     }
 
     .form-value::v-deep {
       font-size: 0.9rem;
       min-width: 54% !important;
+      line-height: 1.16;
       //default will be 50%
 
       // text-align: right; //tough design decision
@@ -257,6 +259,25 @@ $divider: #f1f1f1;
         margin: 0 6px;
         position: relative;
         line-height: .9rem;
+      }
+
+      .ms-bullet {
+        // list-style-type: square;
+        margin-left: -8px;
+
+        span {
+          position: relative;
+          left: -2px;
+        }
+
+        &:not(:last-of-type) {
+          margin-bottom: 4px;
+        }
+
+        &::marker {
+          color: rgba(0, 0, 0, 0.7);
+          font-size: 12px;
+        }
       }
     }
 
@@ -267,10 +288,6 @@ $divider: #f1f1f1;
     .green-text {
       color: green;
     }
-
-
-
-
 
     .v-list-item__title {
       overflow: visible;
@@ -405,7 +422,11 @@ $divider: #f1f1f1;
     }
 
     .v-list-item__action {
-      margin: 0 18px 0 0;
+      margin: 0 18px 0 0 !important;
+
+      &.list-item-has-desc {
+        margin: 13px 18px 0 0 !important;
+      }
 
       .v-input::v-deep:not(.v-input--is-label-active) {
         .v-icon {
@@ -413,6 +434,103 @@ $divider: #f1f1f1;
         }
       }
     }
+  }
+
+  .item-description::v-deep {
+    padding: 0;
+    margin-top: 8px;
+    font-size: .9rem !important;
+    color: rgba(0, 0, 0, 0.5) !important;
+    line-height: 1.2rem;
+
+    ul {
+      margin-left: -4px;
+    }
+
+    p {
+      margin-bottom: 0 !important;
+    }
+
+    &.gallery {
+      width: fit-content;
+      align-self: center;
+      text-align: left;
+    }
+  }
+
+  //gallery
+  .gallery-image-wrapper {
+    background-size: contain;
+    background-position: center;
+    align-self: center;
+    border-radius: 8px !important;
+    margin-bottom: 8px;
+
+    &.xs {
+      height: 90px;
+      min-width: 90px;
+    }
+
+    &.sm-breakpoint-small {
+      height: 114px;
+      min-width: 114px;
+    }
+
+    &.sm {
+      height: 120px;
+      min-width: 120px;
+    }
+
+    &.md {
+      height: 220px;
+      min-width: 220px;
+    }
+
+    &.lg {
+      height: 400px;
+      min-width: 400px;
+    }
+
+
+  }
+
+  .no-gallery-image {
+    background: var(--v-background-base);
+    border-radius: 8px !important;
+  }
+
+  .write-in-background {
+    background-color: rgba(0, 0, 0, 0.016);
+  }
+
+  .v-card__text.gallery-text {
+    &.writeInXs {
+      min-height: 120px
+    }
+
+    &.writeInSmBreakpoint-sm {
+      min-height: 144px
+    }
+
+    &.writeInSm {
+      min-height: 150px
+    }
+
+    &.writeInMd {
+      min-height: 250px
+    }
+
+    &.writeInLg {
+      min-height: 220px
+    }
+  }
+
+  .gallery-selected {
+    border-color: transparent !important;
+  }
+
+  .v-card--link:before {
+    display: none;
   }
 
   //input border
@@ -724,7 +842,7 @@ $divider: #f1f1f1;
       padding-top: 14px;
     }
 
-    .v-list-item {
+    .v-list-item::v-deep {
       height: 48px;
       padding-left: 26px !important;
       position: relative;
@@ -741,6 +859,14 @@ $divider: #f1f1f1;
           &.v-input--checkbox {
             margin-top: 0px !important;
           }
+        }
+      }
+
+      .item-description {
+        font-size: .9rem !important;
+
+        p {
+          margin-bottom: 0;
         }
       }
     }
@@ -790,4 +916,12 @@ $divider: #f1f1f1;
     bottom: 0;
 
   }
+}
+
+.header-manf-code {
+  font-size: $manf-code-font-size !important;
+  color: $manf-code-color;
+  margin-top: 4px;
+  font-weight: 400;
+  text-transform: none;
 }

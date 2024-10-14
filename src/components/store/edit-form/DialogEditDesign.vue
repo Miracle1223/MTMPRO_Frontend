@@ -575,7 +575,9 @@
                             v-else-if="
                               cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
                               cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
-                              cfsubitem.inputType === 'ALTERATION_TYPE'
+                              cfsubitem.inputType === 'ALTERATION_TYPE' ||
+                              cfsubitem.inputType === 'SINGLE_SELECT' ||
+                              cfsubitem.inputType === 'MULTI_SELECT'
                             "
                             v-html="$options.filters.isSelected(cfsubitem)"
                           ></span>
@@ -852,6 +854,10 @@
                         ? garment.form.manufacturer.showName
                         : ''
                     "
+                    @update-option="
+                      refreshRequired = !refreshRequired;
+                      $forceUpdate();
+                    "
                     :search="search"
                     :bTemplate="templateMode"
                     :bAutoNext="bAutoNextStyle"
@@ -940,6 +946,7 @@ import {
   SECOND_FABRIC,
   THIRD_FABRIC,
   isHideFixed,
+  clearWriteInCache,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { checkVisibleFields, isVisibleFieldForForm } from "@/utils/logicUtils";
@@ -1971,6 +1978,7 @@ export default {
       if (this.$refs.searchFields) inputText.select();
     },
     async open(manuId = null) {
+      clearWriteInCache();
       this.secondFabric = false;
       this.thirdFabric = false;
       this.dataChanged = false;
@@ -2208,7 +2216,7 @@ export default {
       if (!vm.isOpen) return;
       if (!vm.previewMode && !vm.templateMode) {
         vm.linearLoading++;
-        let obj = {};
+        let obj = { writeInContent: "", isWriteInContentField: false };
         let value;
         obj["fieldId"] = val.id;
         if (val.inputType === "SINGLE_SELECT") {
@@ -2222,9 +2230,14 @@ export default {
                 : val.options[val.selected].value
                 ? `${val.options[val.selected].value}`
                 : "";
+            obj["writeInContent"] = val.options[val.selected].writeInContent;
+            if (val.options[val.selected].itemType === "WRITE_IN") {
+              obj["isWriteInContentField"] = true;
+            }
           }
         } else if (val.inputType === "MULTI_SELECT") {
           let selectedItem = [];
+          let wrData = [];
           if (val.selected) {
             for (let i of val.selected) {
               if (val.options[i].mfCode) {
@@ -2233,8 +2246,15 @@ export default {
                 value = val.options[i].value;
               }
               selectedItem.push(value);
+              if (val.options[i].itemType === "WRITE_IN") {
+                wrData.push({
+                  oId: val.options[i].id,
+                  writeInContent: val.options[i].writeInContent,
+                });
+              }
             }
             obj["value"] = selectedItem.toString();
+            obj["writeInContent"] = JSON.stringify(wrData);
           }
         } else {
           obj["value"] = val.selected ? val.selected.toString() : "";
@@ -2325,6 +2345,8 @@ export default {
             obj["header"] = element.header;
             obj["name"] = element.name;
             obj["type"] = element.type;
+            obj["writeInContent"] = "";
+            obj["isWriteInContentField"] = false;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2340,6 +2362,7 @@ export default {
               }
             } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
+              let wrData = [];
               if (element.selected) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
@@ -2348,8 +2371,15 @@ export default {
                     value = element.options[i].value;
                   }
                   selectedItem.push(value);
+                  if (element.options[i].itemType === "WRITE_IN") {
+                    wrData.push({
+                      oId: element.options[i].id,
+                      writeInContent: element.options[i].writeInContent,
+                    });
+                  }
                 }
                 obj["value"] = selectedItem.toString();
+                obj["writeInContent"] = JSON.stringify(wrData);
               } else {
                 obj["value"] = "";
               }
@@ -2364,6 +2394,11 @@ export default {
                     : element.options[element.selected].value
                     ? `${element.options[element.selected].value}`
                     : "";
+                obj["writeInContent"] =
+                  element.options[element.selected].writeInContent;
+                if (element.options[element.selected].itemType === "WRITE_IN") {
+                  obj["isWriteInContentField"] = true;
+                }
               } else {
                 obj["value"] = "";
               }
@@ -2388,6 +2423,8 @@ export default {
             obj["header"] = element.header;
             obj["name"] = element.name;
             obj["type"] = element.type;
+            obj["writeInContent"] = "";
+            obj["isWriteInContentField"] = false;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2403,6 +2440,7 @@ export default {
               }
             } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
+              let wrData = [];
               if (element.selected >= 0) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
@@ -2411,8 +2449,15 @@ export default {
                     value = element.options[i].value;
                   }
                   selectedItem.push(value);
+                  if (element.options[i].itemType === "WRITE_IN") {
+                    wrData.push({
+                      oId: element.options[i].id,
+                      writeInContent: element.options[i].writeInContent,
+                    });
+                  }
                 }
                 obj["value"] = selectedItem.toString();
+                obj["writeInContent"] = JSON.stringify(wrData);
               } else {
                 obj["value"] = "";
               }
@@ -2427,6 +2472,11 @@ export default {
                     : element.options[element.selected].value
                     ? `${element.options[element.selected].value}`
                     : "";
+                obj["writeInContent"] =
+                  element.options[element.selected].writeInContent;
+                if (element.options[element.selected].itemType === "WRITE_IN") {
+                  obj["isWriteInContentField"] = true;
+                }
               } else {
                 obj["value"] = "";
               }
@@ -2451,6 +2501,8 @@ export default {
             obj["header"] = element.header;
             obj["name"] = element.name;
             obj["type"] = element.type;
+            obj["writeInContent"] = "";
+            obj["isWriteInContentField"] = false;
             if (element.inputType === "IMAGE") {
               if (typeof element.selected === "object") {
                 let uploadedImage = await vm.handleImgUpload(element.selected);
@@ -2466,6 +2518,7 @@ export default {
               }
             } else if (element.inputType === "MULTI_SELECT") {
               let selectedItem = [];
+              let wrData = [];
               if (element.selected && element.selected.length) {
                 for (let i of element.selected) {
                   if (element.options[i].mfCode) {
@@ -2474,8 +2527,15 @@ export default {
                     value = element.options[i].value;
                   }
                   selectedItem.push(value);
+                  if (element.options[i].itemType === "WRITE_IN") {
+                    wrData.push({
+                      oId: element.options[i].id,
+                      writeInContent: element.options[i].writeInContent,
+                    });
+                  }
                 }
                 obj["value"] = selectedItem.toString();
+                obj["writeInContent"] = JSON.stringify(wrData);
               } else {
                 obj["value"] = "";
               }
@@ -2489,6 +2549,11 @@ export default {
                   element.options[element.selected].value === 0)
                   ? element.options[element.selected].value.toString()
                   : "";
+              obj["writeInContent"] =
+                element.options[element.selected].writeInContent;
+              if (element.options[element.selected].itemType === "WRITE_IN") {
+                obj["isWriteInContentField"] = true;
+              }
             } else {
               obj["value"] = element.selected
                 ? element.selected.toString()
@@ -2522,6 +2587,8 @@ export default {
               obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
+              obj["writeInContent"] = "";
+              obj["isWriteInContentField"] = false;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2539,6 +2606,7 @@ export default {
                 }
               } else if (element.inputType === "MULTI_SELECT") {
                 let selectedItem = [];
+                let wrData = [];
                 if (element.selected) {
                   for (let i of element.selected) {
                     if (element.options[i].mfCode) {
@@ -2547,8 +2615,15 @@ export default {
                       value = element.options[i].value;
                     }
                     selectedItem.push(value);
+                    if (element.options[i].itemType === "WRITE_IN") {
+                      wrData.push({
+                        oId: element.options[i].id,
+                        writeInContent: element.options[i].writeInContent,
+                      });
+                    }
                   }
                   obj["value"] = selectedItem.toString();
+                  obj["writeInContent"] = JSON.stringify(wrData);
                 } else {
                   obj["value"] = "";
                 }
@@ -2557,6 +2632,14 @@ export default {
                   obj["value"] = element.options[element.selected]
                     ? element.options[element.selected].value.toString()
                     : "";
+                  obj["writeInContent"] =
+                    element.options[element.selected].writeInContent;
+
+                  if (
+                    element.options[element.selected].itemType === "WRITE_IN"
+                  ) {
+                    obj["isWriteInContentField"] = true;
+                  }
                 } else {
                   obj["value"] = "";
                 }
@@ -2583,6 +2666,8 @@ export default {
               obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
+              obj["writeInContent"] = "";
+              obj["isWriteInContentField"] = false;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2600,11 +2685,19 @@ export default {
                 }
               } else if (element.inputType === "MULTI_SELECT") {
                 let selectedItem = [];
+                let wrData = [];
                 if (element.selected >= 0) {
                   for (let i of element.selected) {
                     selectedItem.push(element.options[i].value);
+                    if (element.options[i].itemType === "WRITE_IN") {
+                      wrData.push({
+                        oId: element.options[i].id,
+                        writeInContent: element.options[i].writeInContent,
+                      });
+                    }
                   }
                   obj["value"] = selectedItem.toString();
+                  obj["writeInContent"] = JSON.stringify(wrData);
                 } else {
                   obj["value"] = "";
                 }
@@ -2619,6 +2712,13 @@ export default {
                       : element.options[element.selected].value
                       ? `${element.options[element.selected].value}`
                       : "";
+                  obj["writeInContent"] =
+                    element.options[element.selected].writeInContent;
+                  if (
+                    element.options[element.selected].itemType === "WRITE_IN"
+                  ) {
+                    obj["isWriteInContentField"] = true;
+                  }
                 } else {
                   obj["value"] = "";
                 }
@@ -2644,6 +2744,8 @@ export default {
               obj["garmentTypeId"] = iterator.id;
               obj["header"] = element.header;
               obj["type"] = element.type;
+              obj["writeInContent"] = "";
+              obj["isWriteInContentField"] = false;
               if (element.inputType === "IMAGE") {
                 if (typeof element.selected === "object") {
                   let uploadedImage = await vm.handleImgUpload(
@@ -2661,11 +2763,19 @@ export default {
                 }
               } else if (element.inputType === "MULTI_SELECT") {
                 let selectedItem = [];
+                let wrData = [];
                 if (element.selected && element.selected.length) {
                   for (let i of element.selected) {
                     selectedItem.push(element.options[i].value);
+                    if (element.options[i].itemType === "WRITE_IN") {
+                      wrData.push({
+                        oId: element.options[i].id,
+                        writeInContent: element.options[i].writeInContent,
+                      });
+                    }
                   }
                   obj["value"] = selectedItem.toString();
+                  obj["writeInContent"] = JSON.stringify(wrData);
                 } else {
                   obj["value"] = "";
                 }
@@ -2679,6 +2789,11 @@ export default {
                     element.options[element.selected].value === 0)
                     ? element.options[element.selected].value.toString()
                     : "";
+                obj["writeInContent"] =
+                  element.options[element.selected].writeInContent;
+                if (element.options[element.selected].itemType === "WRITE_IN") {
+                  obj["isWriteInContentField"] = true;
+                }
               } else {
                 obj["value"] = element.selected
                   ? element.selected.toString()

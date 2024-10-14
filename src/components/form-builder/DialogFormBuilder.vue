@@ -254,12 +254,11 @@ export default {
   //   document.removeEventListener("keydown", this.saveKey);
   // },
   watch: {
-    dialog(v) {
-      if (!v) {
-        this.$emit("closed");
-      }
-    },
     dialog(value) {
+      if (!value) {
+        this.$emit("closed"); // Emit the closed event when the dialog is closed
+      }
+
       if (value) {
         document.body.style.overflow = "hidden";
         this.preventDocScroll();
@@ -273,6 +272,14 @@ export default {
     ...mapActions({
       setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
     }),
+    preventDocScroll() {
+      // Add logic here to prevent document scroll
+      document.body.style.overflow = "hidden";
+    },
+    resetDocScroll() {
+      // Add logic here to allow document scroll again
+      document.body.style.overflow = "";
+    },
     close() {
       this.dialog = false;
     },

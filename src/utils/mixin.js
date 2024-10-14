@@ -73,10 +73,15 @@ export default {
       if (
         item &&
         item.inputType === "SINGLE_SELECT" &&
-        this.item.selected !== this.initialVal
+        (this.item.selected !== this.initialVal || this.dataChanged)
       ) {
         return true;
       }
+
+      if (this.dataChanged) {
+        return true;
+      }
+
       if (item && this.item.selected !== undefined) {
         if (
           typeOfInitialVal === "string" &&
@@ -130,6 +135,10 @@ export default {
       }
       return;
     }
+    if (this.dataChanged) {
+      this.$emit("beforeExit", this.item);
+      return;
+    }
     if (item && this.item.selected !== undefined) {
       if (
         typeOfInitialVal === "string" &&
@@ -139,7 +148,7 @@ export default {
         this.$emit("beforeExit", this.item);
       } else if (
         typeOfInitialVal === "number" &&
-        this.item.selected !== this.initialVal &&
+        (this.item.selected !== this.initialVal || this.dataChanged) &&
         this.item.selected >= 0 &&
         this.item.selected !== ""
       ) {

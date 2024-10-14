@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="500">
     <v-card class="pa-1">
-      <v-card-title>Copy fields from another form</v-card-title>
+      <v-card-title>Copy fields from different form</v-card-title>
       <v-card-text class="pt-0">
         <div class="mb-6">
           Select a manufacturer and garment type to view the available fields.

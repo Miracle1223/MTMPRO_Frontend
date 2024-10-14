@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title>{{ sectionId ? "Edit" : "Add" }} Section</v-card-title>
+      <v-card-title>{{ sectionId ? "Edit" : "Add" }} Tab Section</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>

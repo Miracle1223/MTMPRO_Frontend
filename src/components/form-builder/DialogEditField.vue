@@ -26,6 +26,7 @@
           >
             <v-icon>mdi-close</v-icon>
           </v-btn>
+          <v-card-title class="px-2 pb-0">Select Field Type</v-card-title>
           <v-list class="py-0 mt-n1 padded">
             <v-list-item-group
               v-model="curInputTypeIndex"
@@ -38,12 +39,12 @@
                   }}</v-card-subtitle>
                 </template>
                 <template v-else>
-                  <v-list-item selectable class="pl-1 py-0">
+                  <v-list-item selectable style="height: 64px" class="pl-2">
                     <v-list-item-icon
-                      class="pl-2 pr-1 d-flex justify-center align-start"
+                      class="pl-2 pr-1 d-flex justify-center align-self-center"
                     >
-                      <div class="d-flex" style="margin-top: -1px">
-                        <v-icon size="26">{{ inputType.icon }}</v-icon>
+                      <div class="d-flex">
+                        <v-icon size="22">{{ inputType.icon }}</v-icon>
                         <span v-if="inputType.type == 'NUMERIC_ALLOWANCE'"
                           ><v-icon size="14" class="plus-minus-icon"
                             >mdi-plus</v-icon
@@ -57,7 +58,7 @@
                       </div>
                     </v-list-item-icon>
                     <v-list-item-title style="padding: 12px 0">
-                      <div class="font-weight-bold grey--text text--darken-2">
+                      <div>
                         {{ inputType.name }}
                       </div>
                       <div class="caption">
@@ -164,9 +165,11 @@
                   item-value="type"
                   label="Field Type*"
                   class="field-type mb-4"
+                  :class="{ 'left-align-label': field.inputType }"
                   tabindex="4"
                   hide-details
                   @click="showInputTypes = !showInputTypes"
+                  :prepend-inner-icon="selectedInputTypeIcon"
                 >
                 </v-select>
                 <!-- Measurement Type -->
@@ -357,105 +360,71 @@
                     </template>
                   </v-switch>
                 </div>
-                <!-- Boundary Notifications -->
-                <!-- <div
-                v-if="
-                  field.inputType == 'NUMERIC' ||
-                  field.inputType == 'NUMERIC_ALLOWANCE' ||
-                  field.inputType == 'ALTERATION_TYPE'
-                "
-                class="ml-n1"
-              >
-                <v-switch
-                  v-model="boundaries"
-                  inset
-                  dense
-                  hide-details
-                  class="mt-0"
-                  color="primary darken-1"
-                >
-                  <template v-slot:label>
-                    <div>
-                      Boundary Notification
-                      <v-tooltip bottom max-width="350">
-                        <template v-slot:activator="{ on }">
-                          <v-icon
-                            v-on="on"
-                            size="15"
-                            color="grey"
-                            style="margin-left: 4px"
-                            >mdi-information-outline</v-icon
-                          >
-                        </template>
-                        <span
-                          >Users will be notified if the measurement is outside of a
-                          minimum or maximum value. Orders can still be submitted
-                          with measurements that are out of bounds.
-                        </span>
-                      </v-tooltip>
-                    </div></template
-                  ></v-switch
-                >
-                Boundary Selectors
-                <v-slide-y-transition>
-                  <div v-if="boundaries" class="mt-4">
-                    <div>
-                      Enter units in [inches/centimeters], and use decimals to
-                      represent fractions.
-                    </div>
-                    <div
-                      class="d-flex flex-row justify-space-between align-end"
-                      style="width: 300px"
-                    >
-                      <v-icon size="20" color="grey lighten-1"
-                        >mdi-arrow-expand-right</v-icon
-                      >
-                      <v-text-field
-                        label="Min Value*"
-                        hide-details
-                        style="max-width: 100px"
-                        class="mr-3"
-                      ></v-text-field>
-                      <v-text-field
-                        label="Max Value*"
-                        hide-details
-                        style="max-width: 100px"
-                      ></v-text-field>
-                      <v-icon size="20" color="grey lighten-1"
-                        >mdi-arrow-expand-left</v-icon
-                      >
-                    </div>
-                  </div>
-                </v-slide-y-transition>
-              </div> -->
+                <!-- Logic Switch -->
+                <div class="ml-n1 mb-1" style="max-width: fit-content">
+                  <v-switch
+                    class="ma-0"
+                    color="primary darken-1"
+                    dense
+                    inset
+                    hide-details
+                    tabindex="7"
+                    v-model="hasLogic"
+                  >
+                    <template v-slot:label>
+                      <div>
+                        Add logic
+                        <v-tooltip bottom max-width="250">
+                          <template v-slot:activator="{ on }">
+                            <v-icon
+                              v-on="on"
+                              class="ml-1"
+                              size="15"
+                              color="grey"
+                              style="margin-top: -1px"
+                              >mdi-information-outline</v-icon
+                            >
+                          </template>
+                          <span>
+                            Show or hide this field based other field
+                            conditions.
+                          </span>
+                        </v-tooltip>
+                      </div>
+                    </template>
+                  </v-switch>
+                </div>
                 <!-- Logic -->
-                <div class="mt-3">
+                <div
+                  class="mt-3"
+                  v-if="(isLogicEnabled && field.logic) || hasLogic"
+                >
                   <v-card-title class="px-0">Logic </v-card-title>
-                  <div v-if="field.logic">
-                    <b>{{ logicObj.isVisible | visible }}</b> by default.
-                    <b>{{ !logicObj.isVisible | visible }}</b> when
-                    {{ logicObj.fieldName }}
-                    <b>
-                      {{
-                        logicObj.isChosen == 1
-                          ? "is"
-                          : logicObj.isChosen == 2
-                          ? "is not"
-                          : "is any of"
-                      }}
-                    </b>
-                    {{
-                      Array.isArray(logicObj.optionName)
-                        ? `(${logicObj.optionName.join(", ")})`
-                        : logicObj.optionName
-                    }}.
-                    {{
-                      logicObj.isAlwaysVisible
-                        ? "Always show on PDF."
-                        : "Show or hide on PDF based on logic."
-                    }}
-                  </div>
                   <template v-if="field.logic">
+                    <div>
+                      <b>{{ logicObj.isVisible | visible }}</b> by default.
+                      <b>{{ !logicObj.isVisible | visible }}</b> when
+                      {{ logicObj.fieldName }}
+                      <b>
+                        {{
+                          logicObj.isChosen == 1
+                            ? "is"
+                            : logicObj.isChosen == 2
+                            ? "is not"
+                            : "is any of"
+                        }}
+                      </b>
+                      {{
+                        Array.isArray(logicObj.optionName)
+                          ? `(${logicObj.optionName.join(", ")})`
+                          : logicObj.optionName
+                      }}.
+                      {{
+                        logicObj.isAlwaysVisible
+                          ? "Always show on PDF."
+                          : "Show or hide on PDF based on logic."
+                      }}
+                    </div>
                     <div class="mt-2">
                       <v-btn
                         tabindex="14"
@@ -464,19 +433,8 @@
                         color="primary"
                         outlined
                         @click="$refs.editLogicModal.open(field)"
-                        :disabled="!isLogicField"
                       >
                         Edit Logic
-                      </v-btn>
-                      <v-btn
-                        tabindex="14"
-                        elevation="0"
-                        class="ml-2 error--text"
-                        text
-                        @click="field.logic = ''"
-                        :disabled="!isLogicField"
-                      >
-                        Remove Logic
                       </v-btn>
                     </div>
                   </template>
@@ -488,25 +446,10 @@
                       color="primary"
                       outlined
                       @click="$refs.editLogicModal.open(field)"
-                      :disabled="!isLogicField"
                       class="mt-0"
                     >
                       Add Logic
                     </v-btn>
-                    <router-link
-                      to="/pricing"
-                      style="border-bottom: none"
-                      target="_blank"
-                    >
-                      <v-chip
-                        v-if="!isLogicField"
-                        small
-                        color="upgrade"
-                        class="ml-3 white--text"
-                        style="margin-top: 6px; cursor: pointer"
-                        >Upgrade</v-chip
-                      >
-                    </router-link>
                   </template>
                 </div>
                 <!-- MANAGE OPTIONS Section -->
@@ -652,22 +595,14 @@
                               tabindex="9"
                               label="List"
                               :value="false"
+                              class="mb-1"
                             ></v-radio>
                             <v-radio
                               tabindex="10"
                               :value="true"
                               :disabled="!isGalleryEnabled && storeId"
+                              label="Image Gallery"
                             >
-                              <template v-slot:label>
-                                <span>Image Gallery</span
-                                ><v-chip
-                                  v-if="!isGalleryEnabled && storeId"
-                                  small
-                                  color="success"
-                                  class="ml-2"
-                                  >Upgrade</v-chip
-                                >
-                              </template>
                             </v-radio>
                           </v-radio-group>
                         </v-col>
@@ -726,13 +661,20 @@
                           </v-row>
                         </v-col></v-row
                       >
-                      <div class="mt-6">
+                      <div class="mt-8">
                         <v-btn
                           outlined
                           color="primary"
                           @click="toggleAddItemMode(true)"
                           ><v-icon left>mdi-plus-box-multiple-outline</v-icon
-                          >Add Items</v-btn
+                          >Add Items
+                          <v-chip
+                            v-if="$vuetify.breakpoint.mdAndUp"
+                            class="keyboard-hint hint-light ml-2"
+                            x-small
+                            label
+                            ><span>{{ isMac ? "⌘" : "CTRL" }} + I</span>
+                          </v-chip></v-btn
                         >
                       </div>
                     </div>
@@ -788,121 +730,242 @@
 
             <template v-else-if="addItemMode">
               <v-card-text>
-                <a href="#" @click.prevent="toggleAddItemMode(false)">
-                  <v-icon left>mdi-arrow-left-thin</v-icon>Back to Field Info
+                <a
+                  href="#"
+                  @click.prevent="toggleAddItemMode(false)"
+                  class="back-link"
+                >
+                  <v-icon>mdi-chevron-left</v-icon
+                  ><span>Back to field info</span>
                 </a>
                 <!-- Add Option -->
-                <v-card-title class="px-0">Add Items</v-card-title>
-                <div @keydown.enter="addOption" class="mt-3">
-                  <v-row>
-                    <!-- Option Type -->
-                    <!-- <v-col class="col-12 col-md-12">
-                      <v-select
-                        v-model="selectedItemType"
-                        :items="itemTypes"
-                        label="Item Type"
-                        hide-details
-                        item-value="value"
-                        item-text="text"
+                <v-slide-y-reverse-transition hide-on-leave>
+                  <div v-if="showOptionTypes">
+                    <v-card-title class="px-0">Add New Item</v-card-title>
+                    <v-list class="padded mx-0">
+                      <v-list-item
+                        v-for="item in itemTypes"
+                        :key="item.id"
+                        style="min-height: 60px; height: 60px"
+                        selectable
+                        @click="selectOptionType(item)"
                       >
-                        <template v-slot:item="data">
-                          <v-list-item
-                            @click="selectItem(data.item)"
-                            style="min-height: 56px; height: 56px"
-                          >
-                            <v-list-item-icon>
-                              <v-icon size="22">{{ data.item.icon }}</v-icon>
-                            </v-list-item-icon>
-                            <div class="d-flex flex-column align-start">
-                              <v-list-item-content
-                                class="pa-0 align-self-start"
-                              >
-                                <v-list-item-title>{{
-                                  data.item.text
-                                }}</v-list-item-title>
-                              </v-list-item-content>
-                              <v-card-text class="pa-0">
-                                <div class="caption">
-                                  {{ data.item.caption }}
-                                </div>
-                              </v-card-text>
-                            </div>
-                          </v-list-item>
-                        </template>
-                      </v-select>
-                    </v-col> -->
-                    <!-- Position -->
-                    <!-- <v-col class="col-12 col-md-12">
-                      <v-radio-group v-model="addItemBottom" dense>
-                        <v-radio
-                          color="primary"
-                          label="Add to top of list"
-                          :value="false"
-                        ></v-radio>
-                        <v-radio
-                          color="primary"
-                          label="Add to bottom of list"
-                          :value="true"
-                        ></v-radio>
-                      </v-radio-group>
-                    </v-col> -->
-                    <!-- Option Name -->
-                    <v-col class="col-12 col-md-7">
-                      <form autocomplete="off">
-                        <v-text-field
-                          tabindex="11"
-                          @keydown.enter.prevent
-                          label="Option Name"
-                          v-model="option.name"
+                        <v-list-item-icon>
+                          <v-icon size="22">{{ item.icon }}</v-icon>
+                        </v-list-item-icon>
+                        <div class="d-flex flex-column align-start">
+                          <v-list-item-content class="pa-0 align-self-start">
+                            <v-list-item-title>{{
+                              item.text
+                            }}</v-list-item-title>
+                          </v-list-item-content>
+                          <v-card-text class="pa-0">
+                            <div class="caption">{{ item.caption }}</div>
+                          </v-card-text>
+                        </div>
+                      </v-list-item>
+                    </v-list>
+                  </div>
+                </v-slide-y-reverse-transition>
+
+                <template v-if="!showOptionTypes">
+                  <v-card-title class="px-0">Add Items</v-card-title>
+                  <div @keydown.enter="addOption" class="mt-3">
+                    <v-row>
+                      <!-- Option Type -->
+                      <v-col class="col-12 col-md-12">
+                        <v-select
+                          v-model="option.itemType"
+                          @change="handleChangeItemType"
+                          :items="itemTypes"
+                          label="Item Type"
                           hide-details
-                          ref="optionName"
-                          autoComplete="nope"
-                          autoCorrect="off"
-                          class="pt-0"
-                        ></v-text-field>
-                      </form>
-                    </v-col>
-                    <!-- mfCode for Options-->
-                    <v-col class="col-12 col-md-5"
-                      ><form autocomplete="off">
-                        <v-tooltip slot="append" bottom max-width="200">
-                          <template v-slot:activator="{ on }">
-                            <v-text-field
-                              tabindex="12"
-                              @keydown.enter.prevent
-                              label="Manufacturer Code"
-                              v-model="option.mfCode"
-                              hide-details
-                              autoComplete="nope"
-                              autoCorrect="off"
-                              class="pt-0"
+                          item-value="value"
+                          item-text="text"
+                          :prepend-inner-icon="
+                            option.itemType == 'HEADER'
+                              ? 'mdi-text-shadow'
+                              : option.itemType == 'WRITE_IN'
+                              ? 'mdi-form-textbox'
+                              : option.itemType == 'SELECT'
+                              ? 'mdi-checkbox-marked-outline'
+                              : ''
+                          "
+                          ref="optionType"
+                          class="left-align-label"
+                        >
+                          <template v-slot:item="{ props, on, item }">
+                            <v-list-item
+                              v-bind="props"
+                              v-on="on"
+                              style="min-height: 56px; height: 56px"
                             >
-                              <v-icon
-                                v-on="on"
-                                slot="append"
-                                size="15"
-                                color="grey"
-                                style="margin-top: 4px"
-                                >mdi-information-outline</v-icon
-                              >
-                            </v-text-field>
+                              <v-list-item-icon>
+                                <v-icon size="22">{{ item.icon }}</v-icon>
+                              </v-list-item-icon>
+                              <div class="d-flex flex-column align-start">
+                                <v-list-item-content
+                                  class="pa-0 align-self-start"
+                                >
+                                  <v-list-item-title>{{
+                                    item.text
+                                  }}</v-list-item-title>
+                                </v-list-item-content>
+                                <v-card-text class="pa-0">
+                                  <div class="caption">
+                                    {{ item.caption }}
+                                  </div>
+                                </v-card-text>
+                              </div>
+                            </v-list-item>
                           </template>
-                          <span
-                            >Additional code or information that is displayed
-                            next to the selected option on the order form</span
+                        </v-select>
+                      </v-col>
+                      <!-- Position -->
+                      <v-col class="col-12 col-md-12">
+                        <v-radio-group
+                          v-model="addItemBottom"
+                          dense
+                          class="mt-0"
+                        >
+                          <v-radio
+                            color="primary"
+                            label="Add to top of list"
+                            :value="false"
+                            class="mb-1"
+                          ></v-radio>
+                          <v-radio
+                            color="primary"
+                            label="Add to bottom of list"
+                            :value="true"
+                          ></v-radio>
+                        </v-radio-group>
+                      </v-col>
+                      <!-- Option Name -->
+                      <v-col class="col-12 col-md-7">
+                        <form autocomplete="off">
+                          <v-text-field
+                            tabindex="11"
+                            @keydown.enter.prevent
+                            :label="
+                              option.itemType == 'HEADER'
+                                ? 'Header Text'
+                                : option.itemType == 'WRITE_IN'
+                                ? 'Write-In Label'
+                                : 'Option Name'
+                            "
+                            v-model="option.name"
+                            hide-details
+                            ref="optionName"
+                            autoComplete="nope"
+                            autoCorrect="off"
+                            class="pt-0"
+                            @focus="onFieldFocus"
+                            @blur="onFieldBlur"
+                          ></v-text-field>
+                        </form>
+                      </v-col>
+                      <!-- mfCode for Options-->
+                      <v-col class="col-12 col-md-5"
+                        ><form autocomplete="off">
+                          <v-tooltip slot="append" bottom max-width="200">
+                            <template v-slot:activator="{ on }">
+                              <v-text-field
+                                tabindex="12"
+                                @keydown.enter.prevent
+                                label="Manufacturer Code"
+                                v-model="option.mfCode"
+                                hide-details
+                                autoComplete="nope"
+                                autoCorrect="off"
+                                class="pt-0"
+                                @focus="onFieldFocus"
+                                @blur="onFieldBlur"
+                              >
+                                <v-icon
+                                  v-on="on"
+                                  slot="append"
+                                  size="15"
+                                  color="grey"
+                                  style="margin-top: 4px"
+                                  >mdi-information-outline</v-icon
+                                >
+                              </v-text-field>
+                            </template>
+                            <span
+                              >Additional code or information that is displayed
+                              next to the selected option on the order
+                              form</span
+                            >
+                          </v-tooltip>
+                        </form></v-col
+                      >
+                      <v-col
+                        class="col-12 col-md-12 mt-2"
+                        v-if="
+                          gallery &&
+                          (isGalleryEnabled || !storeId) &&
+                          option.itemType == 'SELECT'
+                        "
+                        style="height: 70px"
+                      >
+                        <!-- Add Option Image -->
+                        <div
+                          v-if="option.image_url || option.image"
+                          class="d-flex align-center"
+                        >
+                          <v-avatar style="border-radius: 6px" size="44">
+                            <v-img
+                              :src="option.image_url || option.image"
+                              max-width="100"
+                              max-height="100"
+                              contain
+                            ></v-img>
+                          </v-avatar>
+                          <!-- edit buttons -->
+                          <div v-if="option.image" class="ml-4">
+                            <v-btn small @click="triggerFileInput" class="mr-2"
+                              >Update Image</v-btn
+                            >
+                            <v-btn small @click="removeImage"
+                              >Remove Image</v-btn
+                            >
+                          </div>
+                        </div>
+                        <div v-else class="d-flex flex-row align-center">
+                          <v-btn
+                            @click="triggerFileInput"
+                            outlined
+                            color="primary"
+                            ><v-icon left>mdi-image</v-icon>Upload Image</v-btn
                           >
-                        </v-tooltip>
-                      </form></v-col
-                    >
-                    <v-col
-                      class="col-12 col-md-12"
-                      v-if="gallery && (isGalleryEnabled || !storeId)"
-                    >
-                      <!-- Add Option Image -->
-                      <form autocomplete="off">
+
+                          <div
+                            class="d-flex align-start justify-end flex-row ml-12"
+                          >
+                            <v-icon
+                              class="mr-1"
+                              style="margin-top: 3px"
+                              size="15"
+                              color="grey"
+                              >mdi-information-outline</v-icon
+                            >
+                            <div class="caption">
+                              Upload an image (max 5MB) to automatically fill
+                              the Option Name with the image file name.
+                            </div>
+                          </div>
+                        </div>
+                        <!-- file input hidden -->
                         <v-file-input
-                          tabindex="13"
-                          class="pt-0 mt-0"
+                          ref="fileInput"
+                          v-show="
+                            (isGalleryEnabled || !storeId) &&
+                            gallery &&
+                            option.itemType == 'SELECT' &&
+                            !option.image
+                          "
+                          class="d-none"
                           show-size
                           @keydown.enter.prevent
                           prepend-inner-icon="mdi-image"
@@ -911,41 +974,97 @@
                           persistent-hint
                           placeholder="Option Image"
                           v-model="option.image"
-                        ></v-file-input>
-                      </form>
-                    </v-col>
-                  </v-row>
-                  <!-- Add Option Button -->
-                  <v-btn
-                    tabindex="14"
-                    class="mt-5"
-                    elevation="0"
-                    primary
-                    color="primary"
-                    :disabled="!option.name"
-                    @click="addOption"
-                    >Add Item
-                    <v-chip
-                      v-if="$vuetify.breakpoint.mdAndUp"
-                      class="keyboard-hint ml-2"
-                      :class="
-                        !option.name
-                          ? 'grey--text text--lighten-1'
-                          : 'white--text'
+                          @change="handleFileUpload"
+                        >
+                        </v-file-input>
+                      </v-col>
+                      <v-col
+                        class="col-12 col-md-12"
+                        v-if="option.itemType == 'SELECT'"
+                      >
+                        <v-switch
+                          class="ma-0"
+                          color="primary darken-1"
+                          dense
+                          inset
+                          hide-details
+                          tabindex="7"
+                          v-model="option.hasDescription"
+                        >
+                          <template v-slot:label>
+                            <div>
+                              Add description
+                              <v-tooltip bottom max-width="250">
+                                <template v-slot:activator="{ on }">
+                                  <v-icon
+                                    v-on="on"
+                                    class="ml-1"
+                                    size="15"
+                                    color="grey"
+                                    style="margin-top: -1px"
+                                    >mdi-information-outline</v-icon
+                                  >
+                                </template>
+                                <span
+                                  >Add a description of the item to be displayed
+                                  when making a selection. Descriptions are not
+                                  displayed on the finished order form.</span
+                                >
+                              </v-tooltip>
+                            </div>
+                          </template>
+                        </v-switch>
+                        <v-slide-y-transition hide-on-leave>
+                          <tiptap-vuetify
+                            v-if="option.hasDescription"
+                            ref="tiptapDesc"
+                            v-model="option.description"
+                            @focus="isTiptapFocused = true"
+                            @blur="isTiptapFocused = false"
+                            class="mt-6"
+                            :class="{ 'tiptap-focus': isTiptapFocused }"
+                            :extensions="extensions"
+                          />
+                        </v-slide-y-transition>
+                      </v-col>
+                    </v-row>
+                    <!-- Add Option Button -->
+                    <v-btn
+                      tabindex="14"
+                      class="mt-8"
+                      elevation="0"
+                      primary
+                      color="primary"
+                      :disabled="
+                        !option.name ||
+                        !option.itemType ||
+                        (option.hasDescription && isDescriptionEmpty)
                       "
-                      x-small
-                      label
-                      style="padding-left: 8px; padding-right: 8px"
-                      >Enter
-                    </v-chip>
-                  </v-btn>
-                </div>
+                      @click="addOption"
+                      >Add Item
+                      <v-chip
+                        v-if="
+                          $vuetify.breakpoint.mdAndUp && isInputFieldFocused
+                        "
+                        class="keyboard-hint ml-2"
+                        :class="
+                          !option.name
+                            ? 'grey--text text--lighten-1'
+                            : 'white--text'
+                        "
+                        x-small
+                        label
+                        >Enter
+                      </v-chip>
+                    </v-btn>
+                  </div>
+                </template>
               </v-card-text>
             </template>
           </v-col>
           <!-- Column for items -->
           <v-col
-            class="pb-0"
+            class="py-0"
             v-if="
               (field.inputType === 'SINGLE_SELECT' ||
                 field.inputType === 'MULTI_SELECT') &&
@@ -953,21 +1072,20 @@
             "
           >
             <v-card-text
-              class="custom-scroll scrollable"
-              style="max-height: calc(100vh - 75px)"
+              class="custom-scroll scrollable pt-6"
+              style="max-height: calc(100vh - 63px)"
             >
-              <v-card>
+              <v-card height="fit-content">
                 <v-card-title>Items</v-card-title>
                 <v-list
                   class="mh-100 oh-auto pt-0 pb-0"
                   style="overflow: visible"
-                  :class="{ 'hide-last-border': drag }"
+                  :class="{ 'drag-cursor': drag }"
                 >
                   <v-list-item
                     v-if="field.options.length === 0"
                     disabled
                     class="option"
-                    style="border-bottom: none"
                   >
                     <v-list-item-content>
                       <v-list-item-title
@@ -988,10 +1106,13 @@
                       <template v-for="(opt, i) in field.options">
                         <v-list-item
                           :key="i"
-                          class="d-flex align-center field form-item"
+                          class="d-flex align-center field form-item pr-2"
                         >
                           <v-list-item-icon
-                            :class="{ 'hover-toggle': !isIos && !isMobile }"
+                            :class="{
+                              'hover-toggle': !isIos && !isMobile,
+                              hide: drag,
+                            }"
                             @mousedown="dragItem = true"
                             @mouseup="dragItem = false"
                             @mouseleave="dragItem = false"
@@ -1004,64 +1125,125 @@
                           <div
                             v-if="
                               $vuetify.breakpoint.smAndUp &&
-                              (isGalleryEnabled || !storeId)
+                              gallery &&
+                              (isGalleryEnabled || !storeId) &&
+                              opt.itemType !== 'HEADER' &&
+                              opt.itemType !== 'WRITE_IN'
                             "
-                            class="mr-2 align-self-center"
+                            class="align-self-center"
                           >
-                            <span v-if="!opt.image"></span>
                             <v-avatar
-                              tile
-                              class="image-thumb"
-                              v-else-if="typeof opt.image == 'string'"
+                              class="image-thumb mr-2"
+                              :class="{ background: !opt.image }"
+                              size="44"
                             >
-                              <img :src="opt.image" />
-                            </v-avatar>
-                            <v-avatar tile class="image-thumb" v-else>
-                              <img :src="opt.image_url" />
+                              <template v-if="opt.image || opt.image_url">
+                                <img
+                                  :src="
+                                    typeof opt.image === 'string'
+                                      ? opt.image
+                                      : opt.image_url
+                                  "
+                                />
+                              </template>
+                              <template v-else>
+                                <v-icon color="rgba(0,0,0,.1)" size="28"
+                                  >mdi-image-off-outline</v-icon
+                                >
+                              </template>
                             </v-avatar>
                           </div>
+
                           <!-- Option Name -->
                           <v-list-item-content>
-                            <v-card-text class="pa-0 black--text">
+                            <v-list-item-title>
                               <div
-                                :style="
-                                  field.mfCode
-                                    ? 'margin-top: 2px'
-                                    : 'margin-top: -3px'
-                                "
+                                :class="{
+                                  'font-weight-bold': opt.itemType === 'HEADER',
+                                }"
+                                class="d-flex align-center"
                               >
-                                {{ opt.value }}
+                                <div
+                                  :class="{
+                                    'item-name-wrapper':
+                                      opt.itemType === 'SELECT',
+                                  }"
+                                >
+                                  <div class="item-name">{{ opt.value }}</div>
+                                  <div
+                                    v-if="opt.mfCode"
+                                    class="caption"
+                                    style="margin-top: 1px; margin-bottom: -3px"
+                                  >
+                                    {{ opt.mfCode }}
+                                  </div>
+                                </div>
+                                <v-chip
+                                  v-if="opt.itemType === 'WRITE_IN'"
+                                  small
+                                  class="ml-2"
+                                  color="grey"
+                                  outlined
+                                >
+                                  Write-In
+                                </v-chip>
+                                <v-menu
+                                  v-if="
+                                    opt.itemType === 'SELECT' &&
+                                    opt.hasDescription
+                                  "
+                                  max-width="380px"
+                                  right
+                                  bottom
+                                  open-on-hover
+                                  offset-y
+                                >
+                                  <template v-slot:activator="{ on }">
+                                    <v-btn
+                                      small
+                                      plain
+                                      v-on="on"
+                                      v-if="
+                                        opt.itemType === 'SELECT' &&
+                                        opt.hasDescription
+                                      "
+                                      class="ml-1 cursor-default desc-button"
+                                    >
+                                      <v-icon left size="15">mdi-text</v-icon
+                                      >Description
+                                    </v-btn>
+                                  </template>
+                                  <v-card>
+                                    <v-card-text class="notes-text explainer">
+                                      <span v-html="opt.description"></span>
+                                    </v-card-text>
+                                  </v-card>
+                                </v-menu>
                               </div>
-                              <div class="caption" style="margin-top: -2px">
-                                <!-- {{ opt.mfCode ? opt.mfCode : field.mfCode }} -->
-                                {{ opt.mfCode ? opt.mfCode : "" }}
-                              </div>
-                            </v-card-text>
+                            </v-list-item-title>
                           </v-list-item-content>
                           <v-list-item-icon
                             class="field-buttons justify-end"
-                            :class="{ 'hover-toggle': !isIos && !isMobile }"
+                            :class="{
+                              'hover-toggle': !isIos && !isMobile,
+                              hide: drag || dragItem,
+                            }"
                             v-if="$vuetify.breakpoint.smAndUp"
-                            ><div v-if="!drag && !dragItem">
-                              <v-btn
-                                class="mr-2"
-                                @click="editOption(opt)"
-                                small
-                              >
-                                <v-icon left size="14">mdi-pencil</v-icon>
-                                Edit
-                              </v-btn>
-                              <v-btn
-                                icon
-                                small
-                                @click="removeOption(i)"
-                                color="error"
-                              >
-                                <v-icon size="15" color="error">
-                                  mdi-trash-can-outline
-                                </v-icon>
-                              </v-btn>
-                            </div>
+                          >
+                            <v-btn class="mr-2" @click="editOption(opt)" small>
+                              <v-icon left size="14">mdi-pencil</v-icon>
+                              Edit
+                            </v-btn>
+                            <v-btn
+                              icon
+                              small
+                              @click="removeOption(i)"
+                              color="error"
+                            >
+                              <v-icon size="15" color="error">
+                                mdi-trash-can-outline
+                              </v-icon>
+                            </v-btn>
                           </v-list-item-icon>
                         </v-list-item>
                       </template>
@@ -1139,6 +1321,7 @@
       :fields="filteredFields"
       :fieldId="field ? field.id : null"
       @logic="setLogic"
+      @cancelLogic="resetLogic"
     ></edit-logic-modal>
   </v-navigation-drawer>
 </template>
@@ -1153,12 +1336,21 @@ import { isNotNullish } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { parseLogicString } from "@/utils/logicUtils";
 import checkApp from "@/utils/checkApp";
+import {
+  TiptapVuetify,
+  Bold,
+  ListItem,
+  BulletList,
+  OrderedList,
+  History,
+} from "tiptap-vuetify";
 
 export default {
   components: {
     draggable,
     EditOptionModal,
     EditLogicModal,
+    TiptapVuetify,
   },
   props: {
     editField: Object,
@@ -1181,21 +1373,25 @@ export default {
     return {
       addItemMode: false,
       addItemBottom: true,
-      boundaries: false,
       gallery: false,
       gallerySize: "md",
       isDisplaySearch: false,
       isShowHint: false,
       isHideFixed: false,
+      isLogicEnabled: false,
       drag: false,
       dragItem: false,
       isOpen: false,
+      extensions: [Bold, ListItem, BulletList, OrderedList, History],
+      isTiptapFocused: false,
       field: { name: "", inputType: null, options: [] },
       showInputTypes: false,
+      showOptionTypes: false,
       indicatorTypes: [
-        { text: "Skin", value: "skin" },
-        { text: "Finished", value: "finished" },
-        // { text: "Other", value: "other" },
+        { text: "Posture", value: "Posture" },
+        { text: "Skin", value: "Skin" },
+        { text: "Finished", value: "Finished" },
+        { text: "Other", value: "Other" },
       ],
       inputTypes: [
         { separator: true, name: "Format" },
@@ -1253,13 +1449,13 @@ export default {
         {
           name: "Skin Measurement + Allowance",
           type: "NUMERIC_ALLOWANCE",
-          hint: "Often used for shirts, or to apply a specific fit using a template (e.g. Slim, Loose, etc.)",
+          hint: "Often used for more control when calculating finished measurements",
           icon: "mdi-numeric",
         },
         {
           name: "Try-On Size ± Adjustment",
           type: "TRY_ON_ADJUSTMENT",
-          hint: "Base size with ability to increase or decrease. Only works together with try-on size templates.",
+          hint: "Try-on size with increase or decrease increments. Only works together with try-on size templates.",
           icon: "mdi-numeric",
         },
         {
@@ -1284,26 +1480,30 @@ export default {
           text: "Selectable Option",
           icon: "mdi-checkbox-marked-outline",
           caption: "Standard option to be selected when filling in the form",
-          value: "option1",
+          value: "SELECT",
         },
         {
           text: "Header",
           icon: "mdi-text-shadow",
           caption: "A custom text header to break up the options",
-          value: "option2",
+          value: "HEADER",
         },
         {
           text: "Write-In Option",
           icon: "mdi-form-textbox",
           caption: "An option that opens a text box to fill in a custom value",
-          value: "option3",
+          value: "WRITE_IN",
         },
       ],
       curInputTypeIndex: 1,
       option: {
+        itemType: "",
+        writeInContent: "",
         name: "",
         mfCode: "",
         image: null,
+        hasDescription: false,
+        description: "",
       },
       editing: false,
       loading: false,
@@ -1317,47 +1517,251 @@ export default {
       altType: 0,
       hasError: false,
       errorMessages: "",
+      isInputFieldFocused: false,
     };
   },
   mounted() {
-    document.addEventListener("keydown", this.saveKey);
+    document.addEventListener("keydown", this.saveKeyPress);
+    document.addEventListener("keydown", this.itemKeyPress);
   },
   beforeDestroy() {
-    document.removeEventListener("keydown", this.saveKey);
+    document.removeEventListener("keydown", this.saveKeyPress);
+    document.removeEventListener("keydown", this.itemKeyPress);
+  },
+  watch: {
+    isOpen(v) {
+      if (!v) {
+        let path = this.$route.path;
+        if (path.endsWith("/field")) {
+          path = path.substr(0, path.length - 6);
+          if (this.$route.query.tab) {
+            path += "?tab=manufacturers";
+          }
+          this.$router.push(path);
+        }
+      }
+    },
+    addItemMode(newVal) {
+      if (newVal) {
+        this.$nextTick(() => {
+          this.showOptionTypes = true;
+        });
+      } else {
+        this.showOptionTypes = false;
+      }
+    },
+    showInputTypes(v) {
+      if (v) {
+        const index = this.filteredInputTypes.findIndex(
+          (el) => el.type == this.field.inputType
+        );
+        if (index != -1) {
+          this.curInputTypeIndex = index;
+        } else {
+          this.curInputTypeIndex = undefined;
+        }
+      } else if (isNotNullish(this.curInputTypeIndex)) {
+        this.field.inputType =
+          this.filteredInputTypes[this.curInputTypeIndex].type;
+      }
+    },
+    "option.hasDescription": function (newVal) {
+      if (newVal) {
+        this.isTiptapFocused = true;
+        setTimeout(() => {
+          if (this.$refs.tiptapDesc) {
+            const editorContent =
+              this.$refs.tiptapDesc.$el.querySelector(".ProseMirror");
+            if (editorContent) {
+              editorContent.focus(); // Programmatically focus the Tiptap content-editable area
+            }
+          }
+        }, 500);
+      }
+    },
+  },
+  computed: {
+    ...mapGetters({
+      parentGarInfo: "parentGarInfo",
+      storeId: "storeId",
+      isGalleryEnabled: "isGalleryEnabled",
+      // isLogicField: "isLogicField",
+    }),
+    selectedInputTypeIcon() {
+      // Find the item in inputTypes that matches the current inputType
+      const selected = this.inputTypes.find(
+        (item) => item.type === this.field.inputType
+      );
+
+      // Return the icon if found, otherwise return a default icon
+      return selected && selected.icon ? selected.icon : null; //
+    },
+    isValid() {
+      return (
+        this.field.name &&
+        this.field.inputType &&
+        (this.field.inputType === "SINGLE_SELECT" ||
+        this.field.inputType === "MULTI_SELECT"
+          ? this.field.options.length > 0
+          : true)
+      );
+    },
+    logicObj() {
+      const obj = parseLogicString(this.field.logic);
+      const field = this.filteredFields.find((f) => f.id == obj.fieldId);
+
+      if (field) {
+        obj.fieldName = field.name;
+      }
+
+      return obj;
+    },
+    filteredInputTypes() {
+      return this.inputTypes.filter((el) => el.type);
+    },
+    filteredFields() {
+      return this.field.isTopField ? this.topFields : this.fields;
+    },
+    hasLogic: {
+      get() {
+        return (
+          this.isLogicEnabled ||
+          (this.field.logic !== "" && this.field.logic !== null)
+        );
+      },
+      set(value) {
+        if (value) {
+          // If enabling logic, open the modal
+          this.$refs.editLogicModal.open(this.field);
+        } else {
+          // If disabling logic, clear field.logic
+          this.field.logic = "";
+        }
+        this.isLogicEnabled = value;
+      },
+    },
+    isDescriptionEmpty() {
+      // Strip all HTML tags and check if the remaining content is empty or whitespace
+      const cleanDescription = this.option.description
+        .replace(/<[^>]*>/g, "")
+        .trim();
+      return cleanDescription.length === 0;
+    },
   },
   methods: {
+    selectOptionType(item) {
+      this.showOptionTypes = false;
+
+      // Assign the selected item's value, name, and icon to the option object
+      this.option.itemType = item.value;
+      this.option.name = item.name || null;
+      this.option.icon = item.icon || null; // Add the icon
+      this.option.hasDescription = false;
+      this.option.description = "";
+
+      this.$nextTick(() => {
+        if (this.$refs.optionName) {
+          this.$refs.optionName.focus();
+        }
+      });
+    },
     toggleAddItemMode(state) {
       this.addItemMode = state;
+      this.addItemBottom = !state;
+
+      if (!state) {
+        // Reset option fields only when state is false
+        this.option.itemType = "";
+        this.option.writeInContent = "";
+        this.option.name = "";
+        this.option.mfCode = "";
+        this.option.image = null;
+        this.option.hasDescription = false;
+        this.option.description = "";
+      }
     },
-    handleClickInputType() {
-      if (isNotNullish(this.curInputTypeIndex)) {
+    handleChangeItemType(val) {
+      if (this.option.itemType === "WRITE_IN") {
+        this.option.name = "Other Custom Option";
+      } else {
+        this.option.name = "";
+      }
+      this.$nextTick(() => {
+        this.$refs.optionType.blur();
+        this.$refs.optionName.focus();
+      });
+      this.option.itemType = val;
+    },
+    handleClickInputType(newIndex) {
+      if (this.curInputTypeIndex === newIndex) {
+        // Close the modal and prevent further actions if the same item is clicked
         this.showInputTypes = false;
-        const inputType = this.filteredInputTypes[this.curInputTypeIndex].type;
+        return;
+      }
+
+      if (isNotNullish(newIndex)) {
+        this.curInputTypeIndex = newIndex; // Update the selected index
+        const inputType = this.filteredInputTypes[newIndex].type;
+
+        // Check if the new input type supports instructions
+        const typesWithInstructions = [
+          "SINGLE_SELECT",
+          "MULTI_SELECT",
+          "ALPHA_NUM",
+          "TEXT",
+          "NUMERIC",
+        ];
+
+        if (typesWithInstructions.includes(inputType)) {
+          // If switching to a type that supports instructions, retain isShowHint
+          // or leave it unchanged
+          // No action needed, let `isShowHint` stay as it is
+        } else {
+          // If switching to a type that doesn't support instructions, reset isShowHint
+          this.isShowHint = false;
+        }
+
+        // Handle special behavior for fields that should reset required and isHideEmpty
         if (
           this.field.required &&
-          (inputType == "SECTION" ||
-            inputType == "FIXED_VALUE" ||
-            inputType == "BOOLEAN")
+          (inputType === "SECTION" ||
+            inputType === "FIXED_VALUE" ||
+            inputType === "BOOLEAN")
         ) {
           this.field.required = false;
           this.field.isHideEmpty = false;
         }
+
+        // Close the modal after selection
+        this.showInputTypes = false;
       }
     },
-    saveKey(e) {
+
+    saveKeyPress(e) {
       if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
         e.preventDefault();
         this.save();
       } else return;
     },
+    itemKeyPress(e) {
+      if (
+        e.key === "i" &&
+        (e.ctrlKey || e.metaKey) &&
+        this.isOpen &&
+        !this.addItemMode
+      ) {
+        e.preventDefault();
+        this.toggleAddItemMode(true);
+      } else return;
+    },
     open(field, isGlobalEdit) {
-      if (isGlobalEdit != 2) {
-        let path = this.$route.path + "/field";
-        if (this.$route.query.tab) {
-          path += "?tab=manufacturers";
-        }
-        this.$router.push(path);
-      }
+      // if (isGlobalEdit != 2) {
+      //   let path = this.$route.path + "/field";
+      //   if (this.$route.query.tab) {
+      //     path += "?tab=manufacturers";
+      //   }
+      //   this.$router.push(path);
+      // }
       this.parseExtraField(field);
       if (field.id) {
         this.editing = true;
@@ -1375,6 +1779,8 @@ export default {
       } else {
         this.field = Object.assign({}, field);
       }
+      this.addItemMode = false;
+      // this.showOptionTypes = true;
       this.isOpen = true;
     },
     openForSave(field) {
@@ -1383,15 +1789,30 @@ export default {
       // this.isOpen = true;
       this.save(true);
     },
-    addOption() {
-      if (this.option.name === "") {
+    onFieldFocus() {
+      this.isInputFieldFocused = true;
+    },
+    onFieldBlur() {
+      this.isInputFieldFocused = false;
+      this.isTiptapFocused = false;
+    },
+    addOption(event) {
+      if (this.isTiptapFocused) {
+        event.preventDefault(); // Prevent the Enter key from adding an item
+        return;
+      }
+      if (this.option.name === "" || !this.option.itemType) {
         return;
       }
       let newField = {
+        itemType: this.option.itemType,
+        writeInContent: this.option.writeInContent,
         value: this.option.name,
         mfCode: this.option.mfCode,
         image: this.option.image,
         image_url: "",
+        hasDescription: this.option.hasDescription,
+        description: this.option.description,
       };
       if (newField.image) {
         const fr = new FileReader();
@@ -1406,12 +1827,19 @@ export default {
       }
     },
     addToOptionList(newField) {
-      this.field.options.push(newField);
-      this.option = {
-        name: "",
-        mfCode: "",
-        image: null,
-      };
+      if (this.addItemBottom) {
+        this.field.options.push(newField);
+      } else {
+        this.field.options.unshift(newField);
+      }
+
+      this.option.writeInContent = "";
+      this.option.name = "";
+      this.option.mfCode = "";
+      this.option.image = null;
+      this.option.image_url = null;
+      this.option.hasDescription = false;
+      this.option.description = "";
       this.$refs.optionName.focus();
     },
     editOption(param) {
@@ -1554,6 +1982,7 @@ export default {
       this.isOpen = false;
       this.editing = false;
       this.field.inputType = null;
+      this.resetLogic();
     },
     async handleImgUpload(imagetobeuploaded) {
       const vm = this;
@@ -1640,69 +2069,47 @@ export default {
     setLogic(logicString) {
       this.field.logic = logicString;
     },
-  },
-  watch: {
-    isOpen(v) {
-      if (!v) {
-        let path = this.$route.path;
-        if (path.endsWith("/field")) {
-          path = path.substr(0, path.length - 6);
-          if (this.$route.query.tab) {
-            path += "?tab=manufacturers";
-          }
-          this.$router.push(path);
-        }
+    resetLogic() {
+      if (!this.field.logic) {
+        this.isLogicEnabled = false;
       }
     },
-    showInputTypes(v) {
-      if (v) {
-        const index = this.filteredInputTypes.findIndex(
-          (el) => el.type == this.field.inputType
-        );
-        if (index != -1) {
-          this.curInputTypeIndex = index;
-        } else {
-          this.curInputTypeIndex = undefined;
-        }
-      } else if (isNotNullish(this.curInputTypeIndex)) {
-        this.field.inputType =
-          this.filteredInputTypes[this.curInputTypeIndex].type;
-      }
-    },
-  },
-  computed: {
-    ...mapGetters({
-      parentGarInfo: "parentGarInfo",
-      storeId: "storeId",
-      isGalleryEnabled: "isGalleryEnabled",
-      isLogicField: "isLogicField",
-    }),
 
-    isValid() {
-      return (
-        this.field.name &&
-        this.field.inputType &&
-        (this.field.inputType === "SINGLE_SELECT" ||
-        this.field.inputType === "MULTI_SELECT"
-          ? this.field.options.length > 0
-          : true)
-      );
-    },
-    logicObj() {
-      const obj = parseLogicString(this.field.logic);
-      const field = this.filteredFields.find((f) => f.id == obj.fieldId);
+    handleFileUpload() {
+      const imageFile = this.option.image;
 
-      if (field) {
-        obj.fieldName = field.name;
+      // Auto-fill name if not already set
+      if (imageFile && !this.option.name) {
+        this.option.name = imageFile.name.split(".")[0]; // Set option name to the file name without extension
       }
 
-      return obj;
+      // Ensure we're working with a valid file
+      if (imageFile) {
+        const reader = new FileReader();
+
+        // When the file is successfully read, set the image_url
+        reader.onload = (e) => {
+          this.$set(this.option, "image_url", e.target.result); // Set the base64 string for preview
+        };
+
+        // Read the file as a data URL (base64 string)
+        reader.readAsDataURL(imageFile);
+      } else {
+        // Clear the image_url if no file is selected
+        this.option.image_url = null;
+      }
     },
-    filteredInputTypes() {
-      return this.inputTypes.filter((el) => el.type);
+
+    removeImage() {
+      this.option.image = null;
+      this.option.image_url = null; // Clear the preview
     },
-    filteredFields() {
-      return this.field.isTopField ? this.topFields : this.fields;
+    triggerFileInput() {
+      const fileInput =
+        this.$refs.fileInput.$el.querySelector('input[type="file"]');
+      if (fileInput) {
+        fileInput.click();
+      }
     },
   },
 };
@@ -1710,11 +2117,42 @@ export default {
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style lang="scss" scoped>
+.desc-button::v-deep,
+.desc-button::v-deep * {
+  transition: color 0.2s ease; //keeps desc btn from jumping on drag
+}
+.item-name-wrapper {
+  width: 50%;
+}
+.item-name {
+  text-wrap: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.left-align-label::v-deep {
+  .v-input__prepend-outer,
+  .v-input__control {
+    display: flex;
+    align-items: center; // Align icon and label vertically
+  }
+  .v-select__selections {
+    flex-grow: 1;
+    // margin-left: 10px; // Adjust space between the icon and label
+  }
+  .v-select__selection--comma {
+    padding-left: 0 !important; // Ensure padding for the text
+  }
+  .v-label {
+    left: -27px !important;
+  }
+}
+
 .plus-minus-icon {
-  margin: -6px -12px 0 -2px;
+  margin: 3px -14px 0 -1px;
 }
 .caption {
-  margin-top: 4px;
+  margin-top: 1px;
+  margin-bottom: -3px;
   white-space: normal;
 }
 .v-list-item {
@@ -1722,8 +2160,7 @@ export default {
     visibility: hidden;
   }
   .image-thumb {
-    height: 40px !important;
-    width: auto !important;
+    border-radius: 4px !important;
   }
 }
 .v-list-item:not(.sortable-ghost):not(.sortable-drag):not(.sortable-chosen) {
@@ -1751,10 +2188,6 @@ nav::v-deep {
 }
 .v-card--link:focus:before {
   opacity: 0;
-}
-.keyboard-hint::v-deep {
-  cursor: pointer;
-  background-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 //transitions

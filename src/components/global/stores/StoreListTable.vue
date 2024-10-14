@@ -26,9 +26,8 @@
                   v-model="search"
                   prepend-inner-icon="mdi-magnify"
                   style="width: 280px"
-                  class="mr-10"
+                  class="mr-4"
                   outlined
-                  dense
                 ></v-text-field>
                 <!-- Created Date -->
                 <v-menu
@@ -40,9 +39,9 @@
                 >
                   <template v-slot:activator="{ on }">
                     <v-text-field
+                      outlined
                       class="mb-4"
                       clearable
-                      dense
                       v-model="dateRangeText"
                       label="Date Range"
                       readonly
@@ -73,6 +72,24 @@
                     </v-card-actions>
                   </v-date-picker>
                 </v-menu>
+
+                <v-autocomplete
+                  label="Parent Manufacturer"
+                  :items="manufacturers"
+                  item-text="name"
+                  item-value="id"
+                  v-model="manufacturer"
+                  style="width: 280px"
+                  class="ml-4"
+                  outlined
+                  clearable
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Manufacturers</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
               </div>
               <v-btn
                 id="create-store-button"
@@ -86,6 +103,10 @@
                 Account</v-btn
               >
             </div>
+          </template>
+
+          <template v-slot:[`item.manufacturer`]="{ item }">
+            {{ item.manufacturer ? item.manufacturer.name : "" }}
           </template>
 
           <template v-slot:[`item.action`]="{ item }">
@@ -104,6 +125,7 @@
 
         <create-store-modal
           :editingManu="editingManu"
+          :manufacturers="manufacturers"
           @storeCreated="addStore"
           @storeUpdated="storeUpdated"
           ref="modal"
@@ -129,9 +151,8 @@ export default {
       headers: [
         { text: "ID", value: "id" },
         { text: "Store Name", value: "name" },
-        { text: "New Garments", value: "newGarments" },
-        { text: "Garment Submitted", value: "submittedGarments" },
         { text: "Permitted Users", value: "permittedUsers" },
+        { text: "Parent Mfr", value: "manufacturer" },
         // { text: "City", value: "city" },
         // { text: "State", value: "state" },
         { value: "edit", sortable: false },
@@ -144,46 +165,30 @@ export default {
       dates: [],
       dateRangeText: "",
       tab: "active",
+      manufacturers: [],
+      manufacturer: null,
     };
   },
   computed: {
     storesForTab() {
       if (!this.stores?.length) return [];
       return this.stores.filter(
-        (store) => Boolean(store.isDisabled) === (this.tab === "disabled")
+        (store) =>
+          Boolean(store.isDisabled) === (this.tab === "disabled") &&
+          (!this.manufacturer || store.manufacturer?.id === this.manufacturer)
       );
     },
   },
   watch: {
-    dates(v) {
-      this.fetchStoreGarmentsInfo();
-    },
+    dates(v) {},
   },
   async created() {
     const vm = this;
     try {
       const resp = await vm.$http.get("/stores");
-      const resp1 = await vm.$http.get("/stores/garment-info");
-
-      const { newGarments, submittedGarments } = resp1.data;
-
-      resp.data.forEach((store) => {
-        store.newGarments = 0;
-        store.submittedGarments = 0;
-
-        let countNew = newGarments.find((item) => item.storeId == store.id);
-        if (countNew) {
-          store.newGarments = countNew.count;
-        }
-
-        let countSubmitted = submittedGarments.find(
-          (item) => item.storeId == store.id
-        );
-        if (countSubmitted) {
-          store.submittedGarments = countSubmitted.count;
-        }
-      });
       vm.stores = resp.data;
+
+      vm.getManufacturers();
     } catch (error) {
       const obj = {
         message: `${error.response.statusText}`,
@@ -194,31 +199,12 @@ export default {
   },
   methods: {
     ...mapActions(["setStoreId"]),
-    async fetchStoreGarmentsInfo() {
+    async getManufacturers() {
       const vm = this;
       try {
-        const from = vm.dates[0] ? vm.dates[0] : "";
-        const to = vm.dates[1] ? vm.dates[1] : "";
-        const resp = await vm.$http.get(
-          `/stores/garment-info?from=${from}&to=${to}`
-        );
-        const { newGarments, submittedGarments } = resp.data;
-        vm.stores.forEach((store) => {
-          store.newGarments = 0;
-          store.submittedGarments = 0;
-
-          let countNew = newGarments.find((item) => item.storeId == store.id);
-          if (countNew) {
-            store.newGarments = countNew.count;
-          }
-
-          let countSubmitted = submittedGarments.find(
-            (item) => item.storeId == store.id
-          );
-          if (countSubmitted) {
-            store.submittedGarments = countSubmitted.count;
-          }
-        });
+        const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
+        vm.manufacturers = resp.data;
+        vm.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -237,7 +223,6 @@ export default {
       });
 
       this.dateRangeText = newValues.join(" - ");
-      // this.fetchStoreGarmentsInfo();
     },
     cancelDateRange() {
       this.showMenu = false;
