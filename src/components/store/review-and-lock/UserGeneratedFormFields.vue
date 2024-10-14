@@ -286,11 +286,11 @@
                       :key="index1"
                       class="highlighted-field"
                     >
-                      <span style="margin-left: -3px">
-                        <span class="d-inline mr-1">{{ val.value }}</span>
-                        <span v-show="val.mfCode" class="mfCode d-inline-block">
-                          {{ val.mfCode }}
-                        </span>
+                      <span class="d-inline" :class="{ 'mr-1': val.mfCode }">{{
+                        val.value
+                      }}</span>
+                      <span v-if="val.mfCode" class="mfCode d-inline-block">
+                        {{ val.mfCode }}
                       </span>
                     </li>
                   </ul>
@@ -300,13 +300,16 @@
                       :key="index1"
                       class="locked-field"
                     >
-                      <span style="margin-left: -3px">
-                        <span class="d-inline mr-1">{{
-                          val | selectValue
-                        }}</span>
-                        <span class="mfCode d-inline-block">
-                          {{ val | selectMfCode }}
-                        </span>
+                      <span
+                        class="d-inline"
+                        :class="{ 'mr-1': selectMfCode(val) }"
+                        >{{ val | selectValue }}</span
+                      >
+                      <span
+                        v-if="selectMfCode(val)"
+                        class="mfCode d-inline-block"
+                      >
+                        {{ val | selectMfCode }}
                       </span>
                     </li>
                   </ul>
@@ -318,26 +321,22 @@
                       :key="index1"
                     >
                       <template v-if="val.isWriteInContentField">
-                        <div>
-                          <v-chip small dark class="px-2">
-                            {{ val.value }}
-                          </v-chip>
+                        <div class="write-in-value">{{ val.value }}:</div>
+                        <div v-if="val.mfCode" class="mfCode">
+                          {{ val.mfCode }}
                         </div>
-                        <div class="mt-1">
-                          <span>{{ val.writeInContent }}</span>
-                          <span v-show="val.mfCode" class="mfCode">
-                            {{ val.mfCode }}
-                          </span>
+                        <div>
+                          {{ val.writeInContent }}
                         </div>
                       </template>
                       <template v-else>
-                        <span style="margin-left: -3px">
-                          <span class="d-inline mr-1">{{
-                            val ? val.value : ""
-                          }}</span>
-                          <span class="mfCode d-inline-block">
-                            {{ val.mfCode }}
-                          </span>
+                        <span
+                          class="d-inline"
+                          :class="{ 'mr-1': val.mfCode }"
+                          >{{ val ? val.value : "" }}</span
+                        >
+                        <span v-if="val.mfCode" class="mfCode d-inline-block">
+                          {{ val.mfCode }}
                         </span>
                       </template>
                     </li>
@@ -349,51 +348,49 @@
                 v-else-if="item.inputType === 'SINGLE_SELECT'"
               >
                 <template v-if="item.isWriteInContentField">
-                  <div>
-                    <v-chip small label class="write-in-chip">
-                      {{ item.selectedItem | selectValue }}
-                    </v-chip>
+                  <div class="write-in-value">
+                    {{ item.selectedItem | selectValue }}:
                   </div>
-                  <div class="mt-1">
-                    <span>{{ item.writeInContent }}</span>
-                    <span
-                      v-show="item.selectedItem && item.selectedItem.mfCode"
-                      class="mfCode"
-                    >
-                      {{ item.selectedItem | selectMfCode }}
-                    </span>
+                  <div
+                    v-show="item.selectedItem && item.selectedItem.mfCode"
+                    class="mfCode"
+                  >
+                    {{ item.selectedItem | selectMfCode }}
+                  </div>
+                  <div>
+                    {{ item.writeInContent }}
                   </div>
                 </template>
                 <template v-else-if="hasLastLockedField(item)">
                   <span class="highlighted-field">
                     <!-- {{ item.selectedItem ? item.selectedItem.value : "" }} -->
-                    <span>{{ item.selectedItem | selectValue }}</span>
-                    <span
+                    <div>{{ item.selectedItem | selectValue }}</div>
+                    <div
                       v-show="item.selectedItem && item.selectedItem.mfCode"
                       class="mfCode"
                     >
                       {{ item.selectedItem | selectMfCode }}
-                    </span>
+                    </div>
                   </span>
                   <br />
                   <span class="locked-field">
-                    <span>{{ getLastLockedField(item) | selectValue }}</span>
-                    <span
+                    <div>{{ getLastLockedField(item) | selectValue }}</div>
+                    <div
                       v-show="item.selectedItem && item.selectedItem.mfCode"
                       class="mfCode"
                     >
                       {{ item.selectedItem | selectMfCode }}
-                    </span>
+                    </div>
                   </span>
                 </template>
                 <template v-else>
-                  <span>{{ item.selectedItem | selectValue }}</span>
-                  <span
+                  <div>{{ item.selectedItem | selectValue }}</div>
+                  <div
                     v-show="item.selectedItem && item.selectedItem.mfCode"
                     class="mfCode"
                   >
                     {{ item.selectedItem | selectMfCode }}
-                  </span>
+                  </div>
                 </template>
               </v-list-item-content>
             </v-list-item>
