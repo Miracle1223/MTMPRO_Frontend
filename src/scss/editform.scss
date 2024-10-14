@@ -244,11 +244,13 @@ $divider: #f1f1f1;
       font-size: 0.9rem;
       font-weight: 500;
       color: rgba(0, 0, 0, 0.76) !important;
+      line-height: 1.16;
     }
 
     .form-value::v-deep {
       font-size: 0.9rem;
       min-width: 54% !important;
+      line-height: 1.16;
       //default will be 50%
 
       // text-align: right; //tough design decision
@@ -257,6 +259,25 @@ $divider: #f1f1f1;
         margin: 0 6px;
         position: relative;
         line-height: .9rem;
+      }
+
+      .ms-bullet {
+        // list-style-type: square;
+        margin-left: -8px;
+
+        span {
+          position: relative;
+          left: -2px;
+        }
+
+        &:not(:last-of-type) {
+          margin-bottom: 4px;
+        }
+
+        &::marker {
+          color: rgba(0, 0, 0, 0.7);
+          font-size: 12px;
+        }
       }
     }
 
@@ -435,6 +456,81 @@ $divider: #f1f1f1;
       align-self: center;
       text-align: left;
     }
+  }
+
+  //gallery
+  .gallery-image-wrapper {
+    background-size: contain;
+    background-position: center;
+    align-self: center;
+    border-radius: 8px !important;
+    margin-bottom: 8px;
+
+    &.xs {
+      height: 90px;
+      min-width: 90px;
+    }
+
+    &.sm-breakpoint-small {
+      height: 114px;
+      min-width: 114px;
+    }
+
+    &.sm {
+      height: 120px;
+      min-width: 120px;
+    }
+
+    &.md {
+      height: 220px;
+      min-width: 220px;
+    }
+
+    &.lg {
+      height: 400px;
+      min-width: 400px;
+    }
+
+
+  }
+
+  .no-gallery-image {
+    background: var(--v-background-base);
+    border-radius: 8px !important;
+  }
+
+  .write-in-background {
+    background-color: rgba(0, 0, 0, 0.016);
+  }
+
+  .v-card__text.gallery-text {
+    &.writeInXs {
+      min-height: 120px
+    }
+
+    &.writeInSmBreakpoint-sm {
+      min-height: 144px
+    }
+
+    &.writeInSm {
+      min-height: 150px
+    }
+
+    &.writeInMd {
+      min-height: 250px
+    }
+
+    &.writeInLg {
+      min-height: 220px
+    }
+  }
+
+  .gallery-selected {
+    border-color: transparent !important;
+  }
+
+  .v-card--link:before {
+    display: none;
   }
 
   //input border
