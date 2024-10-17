@@ -121,6 +121,8 @@
                   <v-col>Show an option to request a basted fitting.</v-col>
                   <v-col
                     ><v-switch
+                      :input-value="item.isShowBasted"
+                      @click="updateOrderFormShowBastedStatus(item)"
                       dense
                       inset
                       color="primary"
@@ -129,6 +131,8 @@
                       hide-details
                     ></v-switch>
                     <v-switch
+                      :input-value="item.isBastedByDefault"
+                      @click="updateOrderFormBastedByDefaultStatus(item)"
                       dense
                       inset
                       color="primary"
@@ -303,19 +307,32 @@
         <v-col class="col-md-7">
           <v-card flat>
             <v-card-text class="pt-1">
-              <v-radio-group dense hide-details class="pt-0 mt-4">
-                <v-radio :value="true" label="Try-On Fitting" color="primary">
-                </v-radio>
-                <v-radio label="Rag Fitting" color="primary" class="mt-0">
+              <v-radio-group
+                v-model="tryonFittingType"
+                dense
+                hide-details
+                class="pt-0 mt-4"
+              >
+                <v-radio value="tryon" label="Try-On Fitting" color="primary">
                 </v-radio>
                 <v-radio
+                  value="rag"
+                  label="Rag Fitting"
+                  color="primary"
+                  class="mt-0"
+                >
+                </v-radio>
+                <v-radio
+                  value="basted"
                   label="Basted Fitting"
                   color="primary"
                   class="mt-0"
                 ></v-radio>
               </v-radio-group>
               <div class="mt-10">
-                <v-btn depressed>Save</v-btn>
+                <v-btn depressed @click="updateManufacturer('tryonFittingType')"
+                  >Save</v-btn
+                >
               </div>
             </v-card-text>
           </v-card>
@@ -495,6 +512,7 @@ export default {
   async created() {
     this.showManuCode = this.manu.showManuCode;
     this.isRequiredFieldEnabled = this.manu.isRequiredFieldEnabled1;
+    this.tryonFittingType = this.manu.tryonFittingType;
     // this.showHighlight = this.manu.showHighlight;
     await this.fetchForms();
     if (this.$route.path != "/settings") {
@@ -523,6 +541,7 @@ export default {
       garmentType: null,
       showManuCode: true,
       isRequiredFieldEnabled: false,
+      tryonFittingType: false,
       // showHighlight: true,
     };
   },
@@ -625,6 +644,59 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async updateOrderFormShowBastedStatus(item) {
+      const vm = this;
+      try {
+        await vm.$http.post(`/forms/show-basted/${vm.storeId}/${item.id}`, {
+          isShowBasted: !item.isShowBasted,
+        });
+        item.isShowBasted = !item.isShowBasted;
+
+        const obj = {
+          message: `Status updated`,
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${
+            error.response?.data?.message ||
+            error?.response?.statusText ||
+            error.message
+          }`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async updateOrderFormBastedByDefaultStatus(item) {
+      const vm = this;
+      try {
+        await vm.$http.post(
+          `/forms/basted-by-default/${vm.storeId}/${item.id}`,
+          {
+            isBastedByDefault: !item.isBastedByDefault,
+          }
+        );
+        item.isBastedByDefault = !item.isBastedByDefault;
+
+        const obj = {
+          message: `Status updated`,
+          color: "success",
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${
+            error.response?.data?.message ||
+            error?.response?.statusText ||
+            error.message
+          }`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     manageDefaultTemplate(gt, item) {
       this.$router.push("/settings/edit?tab=manufacturers");
       this.garmentType = item.garmentName;
@@ -683,6 +755,7 @@ export default {
         const payload = {
           showManuCode: vm.showManuCode,
           isRequiredFieldEnabled: vm.isRequiredFieldEnabled,
+          tryonFittingType: vm.tryonFittingType,
           storeId: vm.storeId,
         };
         vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
@@ -700,6 +773,12 @@ export default {
             message: vm.isRequiredFieldEnabled
               ? "Enabled required field"
               : "Disabled required field",
+            color: "success",
+          };
+          vm.$root.openSnackbar(obj);
+        } else if (field === "tryonFittingType") {
+          const obj = {
+            message: "Updated try-on settings",
             color: "success",
           };
           vm.$root.openSnackbar(obj);

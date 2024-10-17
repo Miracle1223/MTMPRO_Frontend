@@ -674,9 +674,11 @@
                   ></v-text-field>
                   <!-- tryonFitting label is dyamic based on radio preference in settings 'Try-On' or 'Rag' or 'Basted'-->
                   <v-checkbox
+                    v-if="garment.form.isShowBasted"
+                    v-model="garment.isTryonFitting"
                     class="mt-4 pb-0"
                     color="primary"
-                    label="Try-On Fitting Requested"
+                    :label="tryonFittingLabel"
                     tabindex="4"
                     style="width: max-content"
                     hide-details
@@ -1507,8 +1509,10 @@
         </div></v-slide-y-reverse-transition
       >
       <!-- Try-On Fitting Indicator -->
-      <div>
-        <v-chip small> Try-On/Rag/Basted Fitting </v-chip>
+      <div style="height: 24px">
+        <v-chip v-show="garment.isTryonFitting" small>
+          {{ tryonFittingLabel }}
+        </v-chip>
       </div>
     </v-card-text>
     <!--Garment Type-->
@@ -2005,6 +2009,19 @@ export default {
       storeId: "storeId",
       isPOEnabled: "isPOEnabled",
     }),
+    tryonFittingLabel() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      switch (tryonFittingType) {
+        case "rag":
+          str = "Rag";
+          break;
+        case "basted":
+          str = "Basted";
+          break;
+      }
+      return `${str} Fitting Requested`;
+    },
     isMeasurementSaved() {
       if (!this.garment.form) {
         return true;

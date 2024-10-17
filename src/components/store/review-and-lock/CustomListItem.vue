@@ -71,6 +71,15 @@
           </div>
           <div>{{ item | emptify }}</div>
         </span>
+        <span v-else-if="item.name === 'Try-On Fitting'">
+          <v-chip
+            x-small
+            small
+            class="px-2"
+            style="letter-spacing: 0.05rem; height: 20px !important"
+            >{{ item.selectedItem }}</v-chip
+          >
+        </span>
         <span v-else>{{ item | emptify }}</span>
       </v-list-item-content>
     </v-list-item>
@@ -157,9 +166,22 @@ export default {
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
+    tryonFittingLabel() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      switch (tryonFittingType) {
+        case "rag":
+          str = "Rag";
+          break;
+        case "basted":
+          str = "Basted";
+          break;
+      }
+      return `${str} Fitting Requested`;
+    },
     filteredItems() {
+      let items = [...this.items];
       if (this.isFabricFields) {
-        let items = [...this.items];
         // in case of manufacturer supplier only
         // if (this.garment.option == 1) {
         //   const sourceField = items.find(
@@ -250,10 +272,15 @@ export default {
         }
         return items;
       }
-      if (!this.hasSaleType) {
-        return this.items;
+      if (this.garment.isTryonFitting) {
+        items.push({
+          name: "Try-On Fitting",
+          selectedItem: this.tryonFittingLabel,
+        });
       }
-      let items = [...this.items];
+      if (!this.hasSaleType) {
+        return items;
+      }
       items.push({
         name: "Sale Type",
         selectedItem: this.garment.order.saleType,

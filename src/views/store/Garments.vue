@@ -2309,6 +2309,8 @@ export default {
       obj.secondFabricStatus = item.secondFabricStatus;
       obj.secondFabricSendDate = item.secondFabricSendDate;
       obj.mfrRef = item.mfrRef;
+      obj.isTryonFitting = item.isTryonFitting;
+      obj.tryonFittingType = item.tryonFittingType;
       obj.editMfrRefActive = false;
       obj.orderConfirmNumber = item.orderConfirmNumber;
       obj.editOcNumberActive = false;
