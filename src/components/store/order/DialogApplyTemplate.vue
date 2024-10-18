@@ -116,6 +116,39 @@ export default {
           garmentFields.push(...data.form);
         }
       }
+      for (const curField of garmentFields) {
+        if (curField.inputType == "SINGLE_SELECT") {
+          if (
+            isNotNullish(curField.selected) &&
+            curField.selected !== "" &&
+            !isNaN(curField.selected)
+          ) {
+            isAllEmpty = false;
+          }
+        } else if (curField.inputType == "MULTI_SELECT") {
+          if (curField.selected.length) {
+            isAllEmpty = false;
+          }
+        } else if (curField.inputType == "NUMERIC_ALLOWANCE") {
+          const arr2 = getAllowance(curField.selected);
+          // if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
+          //   count++;
+          //   fieldNames.push(field.name + " Measurement");
+          // }
+          if (arr2[1]) {
+            isAllEmpty = false;
+          }
+        } else if (curField.inputType == "TRY_ON_ADJUSTMENT") {
+          const arr2 = getAllowance(curField.selected);
+          if (arr2[0]) {
+            isAllEmpty = false;
+          }
+        } else {
+          if (curField.selected) {
+            isAllEmpty = false;
+          }
+        }
+      }
       for (const templateField of this.templateData) {
         const field = templateField.field;
         const curField = garmentFields.find((el) => el.id == field.id);
@@ -143,7 +176,6 @@ export default {
             !isNaN(curField.selected)
           ) {
             count++;
-            isAllEmpty = false;
             fieldNames.push(field.name);
           }
         } else if (field.inputType == "MULTI_SELECT") {
@@ -158,7 +190,6 @@ export default {
             curField.selected.length
           ) {
             count++;
-            isAllEmpty = false;
             fieldNames.push(field.name);
           }
         } else if (field.inputType == "NUMERIC_ALLOWANCE") {
@@ -170,7 +201,6 @@ export default {
           // }
           if ((this.isClearAll || arr1[1]) && arr1[1] != arr2[1] && arr2[1]) {
             count++;
-            isAllEmpty = false;
             fieldNames.push(field.name + " Allowance");
           }
         } else if (field.inputType == "TRY_ON_ADJUSTMENT") {
@@ -178,13 +208,11 @@ export default {
           const arr2 = getAllowance(curField.selected);
           if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
             count++;
-            isAllEmpty = false;
             fieldNames.push(field.name);
           }
         } else {
           if (templateField.value != curField.selected && curField.selected) {
             count++;
-            isAllEmpty = false;
             fieldNames.push(field.name);
           }
         }
