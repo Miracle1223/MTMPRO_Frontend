@@ -1388,9 +1388,9 @@ export default {
       showInputTypes: false,
       showOptionTypes: false,
       indicatorTypes: [
-        { text: "Posture", value: "Posture" },
         { text: "Skin", value: "Skin" },
         { text: "Finished", value: "Finished" },
+        { text: "Posture", value: "Posture" },
         { text: "Other", value: "Other" },
       ],
       inputTypes: [
