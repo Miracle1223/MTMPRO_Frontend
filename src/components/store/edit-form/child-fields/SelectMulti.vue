@@ -16,99 +16,103 @@
           </div>
         </v-card-subtitle>
         <v-row class="mt-3 mb-7" :key="'row' + gi">
-          <v-col
-            v-for="(op, index) in data.options"
-            v-show="isVisible(op)"
-            :key="'option' + index"
-            tabindex="-1"
-            class="d-flex"
-            :class="galleryColumns"
-          >
-            <v-card
-              :input-value="active"
-              @click="select(op.index)"
-              @keydown.enter="handleEnter(op.index)"
-              flat
-              style="border: 1px solid transparent"
-              class="hover-card-border d-flex flex-column align-stretch w-100"
-              :class="[
-                settings.indexOf(op.index) >= 0 ? 'gallery-selected' : '',
-                $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
-                op.itemType === 'WRITE_IN'
-                  ? 'justify-center write-in-background'
-                  : '',
-              ]"
-              :ripple="false"
+          <template v-for="(op, index) in data.options">
+            <v-col
+              v-if="isVisible(op)"
+              :key="'option' + index"
+              tabindex="-1"
+              class="d-flex"
+              :class="galleryColumns"
             >
-              <!-- checkmark -->
-              <div class="checkmark-checked">
-                <v-icon
-                  v-if="settings.indexOf(op.index) >= 0"
-                  size="26"
-                  color="primary"
-                  style="z-index: 1"
-                  >mdi-checkbox-marked
-                </v-icon>
-                <v-icon class="checkmark-empty" size="24" color="grey lighten-2"
-                  >mdi-checkbox-blank-outline
-                </v-icon>
-                <v-icon class="checkmark-background" size="24" color="white"
-                  >mdi-checkbox-blank
-                </v-icon>
-              </div>
-              <!-- Gallery Image -->
-              <div
-                v-if="op.itemType !== 'WRITE_IN'"
-                class="gallery-image-wrapper"
-                :class="getGalleryImageClass(op)"
-                :style="'background-image: url(' + op.image + ')'"
-              >
-                <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
-                  >mdi-image-off-outline</v-icon
-                >
-              </div>
-              <v-card-text
-                class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
+              <v-card
+                :input-value="active"
+                @click="select(op.index)"
+                @keydown.enter="handleEnter(op.index)"
+                flat
+                style="border: 1px solid transparent"
+                class="hover-card-border d-flex flex-column align-stretch w-100"
                 :class="[
-                  op.itemType === 'WRITE_IN' ? 'mt-n4' : '',
-                  getGalleryTextStyle(op),
+                  settings.indexOf(op.index) >= 0 ? 'gallery-selected' : '',
+                  $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
+                  op.itemType === 'WRITE_IN'
+                    ? 'justify-center write-in-background'
+                    : '',
                 ]"
+                :ripple="false"
               >
-                <div class="black--text" style="font-size: 0.9rem">
-                  {{ op.value }}
+                <!-- checkmark -->
+                <div class="checkmark-checked">
+                  <v-icon
+                    v-if="settings.indexOf(op.index) >= 0"
+                    size="26"
+                    color="primary"
+                    style="z-index: 1"
+                    >mdi-checkbox-marked
+                  </v-icon>
+                  <v-icon
+                    class="checkmark-empty"
+                    size="24"
+                    color="grey lighten-2"
+                    >mdi-checkbox-blank-outline
+                  </v-icon>
+                  <v-icon class="checkmark-background" size="24" color="white"
+                    >mdi-checkbox-blank
+                  </v-icon>
                 </div>
-                <!-- manf code -->
-                <div class="manf-code" v-if="showManuCode">
-                  {{ op.mfCode }}
-                </div>
-                <!-- Write In -->
+                <!-- Gallery Image -->
                 <div
-                  v-if="op.itemType === 'WRITE_IN'"
-                  class="mt-2"
-                  :class="
-                    gallerySize === 'md'
-                      ? 'px-4'
-                      : gallerySize === 'lg'
-                      ? 'px-10'
-                      : ''
-                  "
+                  v-if="op.itemType !== 'WRITE_IN'"
+                  class="gallery-image-wrapper"
+                  :class="getGalleryImageClass(op)"
+                  :style="'background-image: url(' + op.image + ')'"
                 >
-                  <write-in-option
-                    :option="op"
-                    :disabled="settings.indexOf(op.index) === -1"
-                    @content-changed="dataChanged = true"
-                    @update-option="$emit('update-option')"
-                  />
+                  <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
+                    >mdi-image-off-outline</v-icon
+                  >
                 </div>
-                <!-- Description -->
-                <div
-                  v-if="op.itemType === 'SELECT' && op.hasDescription"
-                  v-html="op.description"
-                  class="item-description gallery"
-                ></div>
-              </v-card-text>
-            </v-card>
-          </v-col>
+                <v-card-text
+                  class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
+                  :class="[
+                    op.itemType === 'WRITE_IN' ? 'mt-n4' : '',
+                    getGalleryTextStyle(op),
+                  ]"
+                >
+                  <div class="black--text" style="font-size: 0.9rem">
+                    {{ op.value }}
+                  </div>
+                  <!-- manf code -->
+                  <div class="manf-code" v-if="showManuCode">
+                    {{ op.mfCode }}
+                  </div>
+                  <!-- Write In -->
+                  <div
+                    v-if="op.itemType === 'WRITE_IN'"
+                    class="mt-2"
+                    :class="
+                      gallerySize === 'md'
+                        ? 'px-4'
+                        : gallerySize === 'lg'
+                        ? 'px-10'
+                        : ''
+                    "
+                  >
+                    <write-in-option
+                      :option="op"
+                      :disabled="settings.indexOf(op.index) === -1"
+                      @content-changed="dataChanged = true"
+                      @update-option="$emit('update-option')"
+                    />
+                  </div>
+                  <!-- Description -->
+                  <div
+                    v-if="op.itemType === 'SELECT' && op.hasDescription"
+                    v-html="op.description"
+                    class="item-description gallery"
+                  ></div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </template>
         </v-row>
       </template>
     </template>
@@ -133,10 +137,9 @@
               </div>
             </v-card-subtitle>
             <v-list-item
-              v-else
+              v-else-if="isVisible(op)"
               :value="index"
               @keydown.enter="handleEnter(index)"
-              v-show="isVisible(op)"
               tabindex="-1"
               class="pl-8 d-flex align-center"
               v-ripple="{ class: `primary--text`, center: true }"
