@@ -2,6 +2,18 @@ const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
 
+const getOptions = (manu) => {
+  let options = [];
+
+  try {
+    options = JSON.parse(manu.tryonFittingOption) || [];
+  } catch (e) {
+    console.log("error while parsing tryon fitting options");
+  }
+
+  return options;
+};
+
 const clearWriteInCache = () => {
   localStorage.removeItem("writeInContentCache");
 };
@@ -971,6 +983,7 @@ const alterationActions = [
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
+  getOptions,
   clearWriteInCache,
   getWriteInCache,
   setWriteInCache,
