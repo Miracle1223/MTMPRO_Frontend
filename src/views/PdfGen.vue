@@ -124,6 +124,15 @@
                       >RUSH</v-chip
                     ></span
                   >
+                  <span v-else-if="bdt.name === 'Try-On Fitting'">
+                    <v-chip
+                      x-small
+                      small
+                      class="px-2"
+                      style="letter-spacing: 0.05rem; height: 20px !important"
+                      >{{ bdt.selectedItem }}</v-chip
+                    >
+                  </span>
                   <span v-else> {{ bdt.value }} </span>
                 </v-list-item-content>
               </v-list-item>
@@ -2434,6 +2443,7 @@ import {
   getParsedJson,
   isNonSelected,
   isNotNullish,
+  isGarmentShowBasted,
   parseWriteInContentForMultiSelect,
 } from "@/utils/utils";
 import { filters, trimZero } from "@/utils/filters";
@@ -3465,14 +3475,33 @@ export default {
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
+    tryonFittingLabel() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      switch (tryonFittingType) {
+        case "rag":
+          str = "Rag";
+          break;
+        case "basted":
+          str = "Basted";
+          break;
+      }
+      return `${str} Fitting Requested`;
+    },
     filteredDesignTopItems() {
       if (!this.garment) {
         return [];
       }
-      if (!this.hasSaleType) {
-        return this.bookend_design_top;
-      }
       const items = [...this.bookend_design_top];
+      if (this.garment.isTryonFitting && isGarmentShowBasted(this.garment)) {
+        items.push({
+          name: "Try-On Fitting",
+          selectedItem: this.tryonFittingLabel,
+        });
+      }
+      if (!this.hasSaleType) {
+        return items;
+      }
       items.push({
         name: "Sale Type",
         value: this.garment.order.saleType,

@@ -672,6 +672,18 @@
                     tabindex="1"
                     clearable
                   ></v-text-field>
+                  <!-- tryonFitting label is dyamic based on radio preference in settings 'Try-On' or 'Rag' or 'Basted'-->
+                  <v-checkbox
+                    v-if="isGarmentShowBasted(garment)"
+                    v-model="garment.isTryonFitting"
+                    class="mt-4 pb-0"
+                    color="primary"
+                    :label="tryonFittingLabel"
+                    tabindex="4"
+                    style="width: max-content"
+                    hide-details
+                    dense
+                  ></v-checkbox>
                   <v-text-field
                     clearable
                     hide-details
@@ -1496,6 +1508,15 @@
           {{ garment.garmentNumber }}
         </div></v-slide-y-reverse-transition
       >
+      <!-- Try-On Fitting Indicator -->
+      <div style="height: 24px">
+        <v-chip
+          v-show="garment.isTryonFitting && isGarmentShowBasted(garment)"
+          small
+        >
+          {{ tryonFittingLabel }}
+        </v-chip>
+      </div>
     </v-card-text>
     <!--Garment Type-->
     <v-card-title style="line-height: 1.3; padding-bottom: 2px" class="pt-0">
@@ -1775,6 +1796,8 @@ import {
   convertMeasurementTemplates,
   formatFabricLength,
   parseWriteInContentForMultiSelect,
+  isGarmentShowBasted,
+  isGarmentNotShowBasted,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
@@ -1991,6 +2014,19 @@ export default {
       storeId: "storeId",
       isPOEnabled: "isPOEnabled",
     }),
+    tryonFittingLabel() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      switch (tryonFittingType) {
+        case "rag":
+          str = "Rag";
+          break;
+        case "basted":
+          str = "Basted";
+          break;
+      }
+      return `${str} Fitting Requested`;
+    },
     isMeasurementSaved() {
       if (!this.garment.form) {
         return true;
@@ -2528,6 +2564,8 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    isGarmentShowBasted,
+    isGarmentNotShowBasted,
     handleFabricNumberInput(value, index) {
       const el = this.$refs[`fabric${index}Number`].$refs.input;
       const sel = el.selectionStart;
@@ -2651,6 +2689,11 @@ export default {
       payload.data.push({
         id: -6,
         value: this.remake,
+        garmentId: this.garment.id,
+      });
+      payload.data.push({
+        id: -7,
+        value: this.garment.isTryonFitting,
         garmentId: this.garment.id,
       });
 
