@@ -674,7 +674,7 @@
                   ></v-text-field>
                   <!-- tryonFitting label is dyamic based on radio preference in settings 'Try-On' or 'Rag' or 'Basted'-->
                   <v-checkbox
-                    v-if="garment.form.isShowBasted"
+                    v-if="isGarmentShowBasted(garment)"
                     v-model="garment.isTryonFitting"
                     class="mt-4 pb-0"
                     color="primary"
@@ -1510,7 +1510,10 @@
       >
       <!-- Try-On Fitting Indicator -->
       <div style="height: 24px">
-        <v-chip v-show="garment.isTryonFitting" small>
+        <v-chip
+          v-show="garment.isTryonFitting && isGarmentShowBasted(garment)"
+          small
+        >
           {{ tryonFittingLabel }}
         </v-chip>
       </div>
@@ -1793,6 +1796,8 @@ import {
   convertMeasurementTemplates,
   formatFabricLength,
   parseWriteInContentForMultiSelect,
+  isGarmentShowBasted,
+  isGarmentNotShowBasted,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
@@ -2559,6 +2564,8 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    isGarmentShowBasted,
+    isGarmentNotShowBasted,
     handleFabricNumberInput(value, index) {
       const el = this.$refs[`fabric${index}Number`].$refs.input;
       const sel = el.selectionStart;
@@ -2682,6 +2689,11 @@ export default {
       payload.data.push({
         id: -6,
         value: this.remake,
+        garmentId: this.garment.id,
+      });
+      payload.data.push({
+        id: -7,
+        value: this.garment.isTryonFitting,
         garmentId: this.garment.id,
       });
 

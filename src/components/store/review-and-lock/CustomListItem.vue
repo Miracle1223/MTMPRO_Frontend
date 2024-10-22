@@ -91,6 +91,7 @@
 // import EditPopupReviewLock from "./EditPopupReviewLock";
 import { mapGetters } from "vuex";
 import { filters, trimZero } from "@/utils/filters";
+import { isGarmentShowBasted } from "@/utils/utils";
 export default {
   name: "",
   props: {
@@ -272,7 +273,7 @@ export default {
         }
         return items;
       }
-      if (this.garment.isTryonFitting) {
+      if (this.garment.isTryonFitting && isGarmentShowBasted(this.garment)) {
         items.push({
           name: "Try-On Fitting",
           selectedItem: this.tryonFittingLabel,

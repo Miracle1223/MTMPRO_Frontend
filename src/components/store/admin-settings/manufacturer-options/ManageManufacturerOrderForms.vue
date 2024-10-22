@@ -119,8 +119,52 @@
                 <v-divider></v-divider>
                 <v-row class="my-4">
                   <v-col>Show an option to request a basted fitting.</v-col>
-                  <v-col
-                    ><v-switch
+                  <v-col v-if="isDisabledForm(item)">
+                    <v-switch
+                      :input-value="false"
+                      disabled
+                      dense
+                      inset
+                      color="primary"
+                      label="Show basted fitting option"
+                      class="pt-0 mt-0"
+                      hide-details
+                    ></v-switch>
+                    <v-switch
+                      :input-value="false"
+                      disabled
+                      dense
+                      inset
+                      color="primary"
+                      label="Make basted option selected by default"
+                      class="pt-0 mt-2"
+                      hide-details
+                    ></v-switch>
+                  </v-col>
+                  <v-col v-else-if="isEnabledForm(item)">
+                    <v-switch
+                      :input-value="true"
+                      disabled
+                      dense
+                      inset
+                      color="primary"
+                      label="Show basted fitting option"
+                      class="pt-0 mt-0"
+                      hide-details
+                    ></v-switch>
+                    <v-switch
+                      :input-value="item.isBastedByDefault"
+                      @click="updateOrderFormBastedByDefaultStatus(item)"
+                      dense
+                      inset
+                      color="primary"
+                      label="Make basted option selected by default"
+                      class="pt-0 mt-2"
+                      hide-details
+                    ></v-switch>
+                  </v-col>
+                  <v-col v-else>
+                    <v-switch
                       :input-value="item.isShowBasted"
                       @click="updateOrderFormShowBastedStatus(item)"
                       dense
@@ -139,8 +183,8 @@
                       label="Make basted option selected by default"
                       class="pt-0 mt-2"
                       hide-details
-                    ></v-switch
-                  ></v-col>
+                    ></v-switch>
+                  </v-col>
                 </v-row>
                 <v-divider></v-divider>
 
@@ -497,6 +541,8 @@ import { mapActions, mapGetters } from "vuex";
 import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerAddOrderFormModal";
 import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
 import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
+import { getOptions } from "@/utils/utils";
+
 export default {
   components: {
     CreateFormModal,
@@ -560,6 +606,44 @@ export default {
   },
   methods: {
     ...mapActions(["setLoading"]),
+    isDisabledForm(item) {
+      const options = getOptions(item.manufacturer);
+      if (!item.manufacturer.hasManagedForms) {
+        return false;
+      }
+      const gId = item.garmentType ? item.garmentType.id : null;
+      const cId = item.compositeGarmentType
+        ? item.compositeGarmentType.id
+        : null;
+
+      for (const option of options) {
+        if (option.gId && option.gId === gId) {
+          return option.op === 3;
+        } else if (option.cId && option.cId === cId) {
+          return option.op === 3;
+        }
+      }
+      return false;
+    },
+    isEnabledForm(item) {
+      const options = getOptions(item.manufacturer);
+      if (!item.manufacturer.hasManagedForms) {
+        return false;
+      }
+      const gId = item.garmentType ? item.garmentType.id : null;
+      const cId = item.compositeGarmentType
+        ? item.compositeGarmentType.id
+        : null;
+
+      for (const option of options) {
+        if (option.gId && option.gId === gId) {
+          return option.op === 2;
+        } else if (option.cId && option.cId === cId) {
+          return option.op === 2;
+        }
+      }
+      return false;
+    },
     async crudForm(param, operation) {
       const payload = {
         formId: "",

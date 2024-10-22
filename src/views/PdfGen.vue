@@ -2471,6 +2471,7 @@ import {
   getParsedJson,
   isNonSelected,
   isNotNullish,
+  isGarmentShowBasted,
   parseWriteInContentForMultiSelect,
 } from "@/utils/utils";
 import { filters, trimZero } from "@/utils/filters";
@@ -3520,7 +3521,7 @@ export default {
         return [];
       }
       const items = [...this.bookend_design_top];
-      if (this.garment.isTryonFitting) {
+      if (this.garment.isTryonFitting && isGarmentShowBasted(this.garment)) {
         items.push({
           name: "Try-On Fitting",
           selectedItem: this.tryonFittingLabel,
