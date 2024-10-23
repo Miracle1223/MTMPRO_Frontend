@@ -4174,7 +4174,7 @@ export default {
       }
     },
     UpdateURL(url) {
-      const dynamicWidth = "w_500,q_70,f_auto,e_auto_color,e_sharpen/";
+      const dynamicWidth = "w_500,q_90,f_auto,e_auto_color,e_sharpen/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
@@ -4185,7 +4185,7 @@ export default {
     },
     UpdateCustomerURL(url) {
       const dynamicWidth =
-        "w_500,q_70,f_auto,e_auto_color,e_sharpen,e_blur_faces:300/";
+        "q_90,f_auto,e_auto_color,e_sharpen,e_blur_faces:300/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
