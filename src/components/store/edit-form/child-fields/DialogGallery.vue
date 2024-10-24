@@ -232,6 +232,10 @@
                           :disabled="op.index !== settings"
                         />
                       </div>
+                      <div
+                        v-if="op.itemType === 'SELECT' && op.hasDescription"
+                        v-html="op.description"
+                      ></div>
                     </v-card-text>
                   </div>
                 </v-card>
@@ -350,6 +354,10 @@
                           :disabled="settings.indexOf(op.index) === -1"
                         />
                       </div>
+                      <div
+                        v-if="op.itemType === 'SELECT' && op.hasDescription"
+                        v-html="op.description"
+                      ></div>
                     </v-card-text>
                   </div>
                 </v-card>

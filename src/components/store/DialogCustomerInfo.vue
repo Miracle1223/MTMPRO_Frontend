@@ -677,6 +677,9 @@ export default {
     }),
     async fetchCustomers() {
       const vm = this;
+      if (!vm.storeId) {
+        return;
+      }
       try {
         const resp = await this.$http.get(
           `/customers?storeId=${vm.storeId}&all=1`

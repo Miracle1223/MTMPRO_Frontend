@@ -185,7 +185,7 @@
 
       //notes content formatting
       &.multi-select-content ul {
-        padding-left: 18px;
+        padding-left: 16px;
 
         li:not(:last-of-type) {
           margin-bottom: 3px;
@@ -271,6 +271,12 @@
     font-size: 1.06rem;
     margin: 0 4px;
     max-width: min-content;
+  }
+
+  .write-in-chip {
+    background-color: #f7f7f7;
+    color: #000;
+    padding: 0 8px;
   }
 }
 

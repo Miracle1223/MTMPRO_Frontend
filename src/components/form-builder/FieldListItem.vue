@@ -149,10 +149,10 @@ export default {
     },
     displayMeasurementType(field) {
       return (
-        (field.inputType === "NUMERIC" ||
-          field.inputType === "NUMERIC_ALLOWANCE") &&
-        field.measurementType &&
-        field.measurementType !== "Other"
+        (field.inputType === "NUMERIC" &&
+          field.measurementType &&
+          field.measurementType !== "Other") ||
+        field.inputType === "NUMERIC_ALLOWANCE"
       );
     },
     displayFieldType(field) {

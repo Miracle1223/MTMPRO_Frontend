@@ -254,12 +254,11 @@ export default {
   //   document.removeEventListener("keydown", this.saveKey);
   // },
   watch: {
-    dialog(v) {
-      if (!v) {
-        this.$emit("closed");
-      }
-    },
     dialog(value) {
+      if (!value) {
+        this.$emit("closed"); // Emit the closed event when the dialog is closed
+      }
+
       if (value) {
         document.body.style.overflow = "hidden";
         this.preventDocScroll();

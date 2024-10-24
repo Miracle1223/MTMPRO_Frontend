@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container v-if="!loading">
     <!-- <v-container class="with-help-bar"> -->
     <v-card flat class="mt-2">
       <v-card-text
@@ -10,7 +10,7 @@
         <template v-if="$vuetify.breakpoint.smAndUp">
           <v-card flat class="mb-10 pb-6" style="height: fit-content">
             <v-list dense class="padded py-0 menu-type">
-              <v-list-item-group v-model="selectedItem">
+              <v-list-item-group>
                 <div v-for="(menuItem, i) in menuItems" :key="menuItem.name">
                   <template v-if="menuItem.separator">
                     <v-divider v-if="i !== 0" class="mt-4"></v-divider>
@@ -227,13 +227,14 @@ export default {
   },
   data() {
     return {
-      loading: false,
+      loading: true,
       dialog: false,
       curManu: null,
       curSupplier: null,
       missingFabricPosInfo: false,
       selectedItem: null,
       manufacturerName: "",
+      storeInfo: {},
       menuItems: [
         { separator: true, name: "Manufacturers" },
         {
@@ -327,6 +328,7 @@ export default {
     // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
     // this.$emit("missing-fabric-pos-info", missingInfo);
     this.selectedItem = this.$route.query.tab;
+    this.checkStoreInfo();
     this.$root.$on("update-manu", async () => {
       if (!this.curManu) {
         return;
@@ -429,6 +431,46 @@ export default {
     },
     handleChangeTab({ tab }) {
       this.selectedItem = tab;
+    },
+    getNumberOfItem(item) {
+      if (item === "manufacturer") {
+        return this.storeInfo.numberOfManufacturers;
+      } else if (item === "style-template") {
+        return this.storeInfo.numberOfStyleTemplates;
+      } else if (item === "status") {
+        return this.storeInfo.numberOfStatusTimers;
+      } else if (item === "connectedMeasurements") {
+        return this.storeInfo.numberOfConnectedMeasurements;
+      }
+      return 0;
+    },
+    async checkStoreInfo() {
+      const vm = this;
+      const checklist = [
+        "manufacturer",
+        "style-template",
+        "status",
+        "connectedMeasurements",
+      ];
+
+      try {
+        const resp = await this.$http.get(`/stores/store-info/${vm.storeId}`);
+        vm.storeInfo = resp.data;
+        const isAllChecked = checklist.every(
+          (item) => !!vm.getNumberOfItem(item)
+        );
+        if (isAllChecked && !vm.selectedItem) {
+          vm.selectedItem = "manufacturers";
+        }
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+
+      vm.loading = false;
     },
   },
 };

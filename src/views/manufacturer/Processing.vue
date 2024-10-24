@@ -132,6 +132,30 @@
                 </v-card>
               </v-menu>
             </div>
+            <div>
+              <v-autocomplete
+                label="Retailer"
+                :items="retailers"
+                item-text="name"
+                item-value="id"
+                v-model="retailer"
+                style="width: 250px"
+                class="ml-10"
+                outlined
+                dense
+                clearable
+                hide-details
+                prepend-inner-icon="mdi-store"
+                @click:clear="handleClearRetailer"
+                ref="retailerAutocomplete"
+              >
+                <template v-slot:no-data>
+                  <v-list-item>
+                    <v-list-item-title>No Manufacturers</v-list-item-title>
+                  </v-list-item>
+                </template>
+              </v-autocomplete>
+            </div>
             <div class="d-flex ml-auto flex-row">
               <v-btn
                 @click="$refs.addShipmentModal.open()"
@@ -188,10 +212,17 @@
               :key="i"
               @click="handleClickStatus(status)"
               :class="{ active: selected.includes(status) }"
+              :disabled="getNumberOfGarments(status) === 0"
             >
               <!-- :ripple="{ style: 'red--text' }" -->
 
-              <div class="garment-count" :style="'background:' + status.color">
+              <div
+                class="garment-count"
+                :style="
+                  'background:' +
+                  (getNumberOfGarments(status) === 0 ? '#f2f2f2' : status.color)
+                "
+              >
                 <v-scroll-y-transition mode="out-in">
                   <div :key="getNumberOfGarments(status)">
                     {{ getNumberOfGarments(status) }}
@@ -592,6 +623,7 @@ export default {
     wrapper.addEventListener("scroll", this.onScroll);
     await this.fetchRepStores();
     await this.getUserOption();
+    await this.fetchAccounts();
   },
   data() {
     return {
@@ -756,6 +788,8 @@ export default {
         fabric_target_unit: 0,
         isStockFabric: false,
       },
+      retailers: [],
+      retailer: null,
     };
   },
   watch: {
@@ -797,6 +831,12 @@ export default {
       this.debounceTimer = setTimeout(() => {
         this.fetchAllOrders();
       }, 600);
+    },
+    retailer() {
+      if (this.initingOptions) {
+        return;
+      }
+      this.fetchAllOrders();
     },
     selectedStatus() {
       if (this.initingOptions) {
@@ -1083,6 +1123,7 @@ export default {
       }
       vm.extraOptions.offset = vm.optionsByStatus[selectedStatus].offset;
       vm.extraOptions.status = selectedStatus;
+      vm.extraOptions.storeIds = vm.retailer ? [vm.retailer] : vm.storeIds;
 
       try {
         vm.isLoading = true;
@@ -2010,6 +2051,27 @@ export default {
         };
         vm.$root.openSnackbar(errorObj);
       }
+    },
+    async fetchAccounts() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/m/portals/accounts/${vm.portalId}`);
+
+        vm.retailers = resp.data.filter((store) => !store.hidden);
+        vm.retailers.sort((a, b) => a.name.localeCompare(b.name));
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    handleClearRetailer() {
+      this.retailer = null; // Clear the retailer value
+      this.$nextTick(() => {
+        this.$refs.retailerAutocomplete.blur(); // Call blur() on the field
+      });
     },
   },
 };

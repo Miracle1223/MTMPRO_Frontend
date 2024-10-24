@@ -45,7 +45,6 @@
 
       <v-card-actions>
         <v-spacer></v-spacer>
-
         <v-btn
           :disabled="
             !promptContact ||
@@ -53,7 +52,6 @@
             !promptMeasurements ||
             !isConfirmed
           "
-          depressed
           color="error"
           @click="removeItem"
           :loading="isLoading"

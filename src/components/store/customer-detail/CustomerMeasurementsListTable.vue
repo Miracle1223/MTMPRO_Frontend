@@ -141,7 +141,10 @@ import CustomerPhotos from "@/components/store/customer-detail/customer-photos/C
 import SelectProfileName from "@/components/store/order/measurement-profiles/SelectProfileName.vue";
 import mBookendTop from "@/utils/mBookendTop.json";
 // import mBookendBottom from "@/utils/mBookendBottom.json";
-import { convertMeasurementTemplates } from "@/utils/utils";
+import {
+  convertMeasurementTemplates,
+  parseWriteInContentForMultiSelect,
+} from "@/utils/utils";
 import { mapActions, mapGetters, mapMutations } from "vuex";
 import mixin from "@/utils/mixin";
 import _ from "lodash";
@@ -461,6 +464,7 @@ export default {
                   if (inputType === "MULTI_SELECT") {
                     ele.selected = vm.setValueMultiselect(item);
                     ele.gtfsId = item.gtfs.id;
+                    parseWriteInContentForMultiSelect(ele, item.gtfs);
                   } else if (inputType === "SINGLE_SELECT") {
                     ele.selected = vm.setValueSingleselect(item);
                     ele.gtfsId = item.gtfs.id;
@@ -725,6 +729,30 @@ export default {
       } else if (typeOF === "number" && formEl.bookendType) {
         obj["fieldId"] = formEl.fieldId;
         obj["value"] = "";
+      } else if (
+        formEl.inputType === "MULTI_SELECT" &&
+        formEl.selected &&
+        formEl.selected.length
+      ) {
+        let value;
+        let selectedItem = [];
+        let wrData = [];
+        for (let i of formEl.selected) {
+          if (formEl.options[i] && formEl.options[i].mfCode) {
+            value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
+          } else if (formEl.options[i] && formEl.options[i].value) {
+            value = formEl.options[i].value;
+          }
+          selectedItem.push(value);
+          if (formEl.options[i].itemType === "WRITE_IN") {
+            wrData.push({
+              oId: formEl.options[i].id,
+              writeInContent: formEl.options[i].writeInContent,
+            });
+          }
+        }
+        obj["value"] = selectedItem.toString();
+        obj["writeInContent"] = JSON.stringify(wrData);
       }
       if (Object.keys(obj).length) {
         const pair = {
@@ -913,6 +941,7 @@ export default {
           ) {
             let value;
             let selectedItem = [];
+            let wrData = [];
             for (let i of formEl.selected) {
               if (formEl.options[i] && formEl.options[i].mfCode) {
                 value = `${formEl.options[i].value}->${formEl.options[i].mfCode}`;
@@ -920,8 +949,15 @@ export default {
                 value = formEl.options[i] ? formEl.options[i].value : "";
               }
               selectedItem.push(value);
+              if (formEl.options[i].itemType === "WRITE_IN") {
+                wrData.push({
+                  oId: formEl.options[i].id,
+                  writeInContent: formEl.options[i].writeInContent,
+                });
+              }
             }
             obj.value = selectedItem.toString();
+            obj.writeInContent = JSON.stringify(wrData);
           }
           if (Object.keys(obj).length) {
             const pair = {
@@ -1208,6 +1244,7 @@ export default {
                   if (inputType === "MULTI_SELECT") {
                     ele.selected = vm.setValueMultiselect(item);
                     ele.gtfsId = item.gtfs.id;
+                    parseWriteInContentForMultiSelect(ele, item.gtfs);
                   } else if (inputType === "SINGLE_SELECT") {
                     ele.selected = vm.setValueSingleselect(item);
                     ele.gtfsId = item.gtfs.id;

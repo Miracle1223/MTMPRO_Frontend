@@ -7,23 +7,40 @@ import {
   isNotNullish,
 } from "@/utils/utils";
 
+// multi select
 const isSelectedMS = function (v) {
   const { options, selected } = v;
-  const result = options
-    .filter((f, index) => selected.includes(index))
-    .map((el) => el.value);
+  const result = options.filter((f, index) => selected.includes(index));
   if (result && result.length) {
-    return result.join(", ");
+    return `
+      <ul>${result
+        .map(
+          (el) =>
+            `<li class="ms-bullet"><span>${
+              !el.writeInContent
+                ? el.value
+                : `${el.value}:</br>${el.writeInContent}`
+            }</span></li>`
+        )
+        .join("")}</ul>
+    `;
   } else {
     return "";
   }
 };
-
+// single select
 const isSelectedSS = function (v) {
   const { options, selected } = v;
-  if (selected || selected === 0) {
-    return options[selected] ? options[selected].value : "";
+  if ((selected || selected === 0) && options[selected]) {
+    const option = options[selected];
+    if (option.writeInContent) {
+      return `
+        <div>${option.value}:</br> ${option.writeInContent}</div>
+      `;
+    }
+    return option.value ? option.value : "";
   }
+  return "";
 };
 
 const isSelectedMSPDF = function (v) {
@@ -73,7 +90,7 @@ const getNewHeightValue = function (v) {
       result = `${(result * 2.54).toFixed(0)} cm`;
     } else {
       if (heightUnit) {
-        result = `${(+result).toFixed(0)} inches`;
+        result = `${(+result).toFixed(0)} in`;
       } else {
         result = `${Math.floor(result / 12)}' ${Math.floor(result % 12)}"`;
       }
@@ -586,7 +603,7 @@ const filters = {
         result = `${(result * 2.54).toFixed(0)} cm`;
       } else {
         if (dstUnit) {
-          result = `${(+result).toFixed(0)} inches`;
+          result = `${(+result).toFixed(0)} in`;
         } else {
           result = `${Math.floor(result / 12)}' ${Math.floor(result % 12)}"`;
         }

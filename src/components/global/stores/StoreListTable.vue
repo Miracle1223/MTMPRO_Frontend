@@ -26,9 +26,8 @@
                   v-model="search"
                   prepend-inner-icon="mdi-magnify"
                   style="width: 280px"
-                  class="mr-10"
+                  class="mr-4"
                   outlined
-                  dense
                   clearable
                 ></v-text-field>
                 <!-- Created Date -->
@@ -41,9 +40,9 @@
                 >
                   <template v-slot:activator="{ on }">
                     <v-text-field
+                      outlined
                       class="mb-4"
                       clearable
-                      dense
                       v-model="dateRangeText"
                       label="Date Range"
                       readonly
@@ -82,9 +81,9 @@
                   item-value="id"
                   v-model="manufacturer"
                   style="width: 280px"
-                  class="ml-10"
+                  class="ml-4"
                   outlined
-                  dense
+                  clearable
                 >
                   <template v-slot:no-data>
                     <v-list-item>

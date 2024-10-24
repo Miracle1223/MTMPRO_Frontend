@@ -553,7 +553,8 @@
                           showMeasurementType &&
                           item.inputType === 'NUMERIC' &&
                           item.measurementType &&
-                          item.measurementType !== 'Other'
+                          item.measurementType !== 'Other' &&
+                          item.measurementType !== 'Posture'
                         "
                         class="mfCode text-capitalize"
                       >
@@ -582,29 +583,25 @@
                       v-if="item.inputType === 'SINGLE_SELECT'"
                     >
                       <template v-if="item.isWriteInContentField">
-                        <div>
-                          <v-chip small dark class="px-2">
-                            {{ item.value.value }}
-                          </v-chip>
+                        <div class="write-in-value">
+                          {{ item.value.value }}:
                         </div>
-                        <div class="mt-1">
-                          <span>{{ item.writeInContent }}</span>
-                          <span
-                            v-show="item.item && item.item.mfCode"
-                            class="mfCode"
-                          >
-                            {{ item.value.mfCode }}
-                          </span>
+                        <div
+                          v-show="item.item && item.item.mfCode"
+                          class="mfCode"
+                        >
+                          {{ item.value.mfCode }}
                         </div>
+                        <div>{{ item.writeInContent }}</div>
                       </template>
                       <template v-else>
-                        <span>{{ item.value.value }}</span>
-                        <span
+                        <div>{{ item.value.value }}</div>
+                        <div
                           v-if="item.value && item.value.mfCode"
                           class="mfCode"
                         >
                           {{ item.value.mfCode }}
-                        </span>
+                        </div>
                       </template>
                     </v-list-item-content>
 
@@ -620,7 +617,18 @@
                             v-for="(item, index1) in item.value"
                             :key="index1"
                           >
-                            <div>
+                            <template v-if="item.isWriteInContentField">
+                              <div class="write-in-value">
+                                {{ item.value }}
+                              </div>
+                              <div v-if="item.mfCode" class="mfCode">
+                                {{ item.mfCode }}
+                              </div>
+                              <div>
+                                {{ item.writeInContent }}
+                              </div>
+                            </template>
+                            <div v-else>
                               <span
                                 class="d-inline"
                                 :class="{
@@ -628,7 +636,6 @@
                                 }"
                                 >{{ item.value }}</span
                               >
-
                               <span
                                 v-if="item && item.mfCode"
                                 class="mfCode d-inline-block"
@@ -646,7 +653,18 @@
                             v-for="(item, index1) in item.selectedItem"
                             :key="index1"
                           >
-                            <div>
+                            <template v-if="item.isWriteInContentField">
+                              <div class="write-in-value">
+                                {{ item.value }}
+                              </div>
+                              <div v-if="item.mfCode" class="mfCode">
+                                {{ item.mfCode }}
+                              </div>
+                              <div>
+                                {{ item.writeInContent }}
+                              </div>
+                            </template>
+                            <div v-else>
                               <span
                                 :class="{
                                   'mfCode-margin': item && item.mfCode,
@@ -915,7 +933,8 @@
                           showMeasurementType &&
                           item.inputType === 'NUMERIC' &&
                           item.measurementType &&
-                          item.measurementType !== 'Other'
+                          item.measurementType !== 'Other' &&
+                          item.measurementType !== 'Posture'
                         "
                         class="mfCode text-capitalize"
                       >
@@ -944,43 +963,39 @@
                       v-if="item.inputType === 'SINGLE_SELECT'"
                     >
                       <template v-if="item.isWriteInContentField">
-                        <div>
-                          <v-chip small dark class="px-2">
-                            {{ item.value.value }}
-                          </v-chip>
+                        <div class="write-in-value">
+                          {{ item.value.value }}:
                         </div>
-                        <div class="mt-1">
-                          <span>{{ item.writeInContent }}</span>
-                          <span
-                            v-show="item.value && item.value.mfCode"
-                            class="mfCode"
-                          >
-                            {{ item.value.mfCode }}
-                          </span>
+                        <div
+                          v-show="item.value && item.value.mfCode"
+                          class="mfCode"
+                        >
+                          {{ item.value.mfCode }}
+                        </div>
+                        <div>
+                          {{ item.writeInContent }}
                         </div>
                       </template>
                       <span v-else-if="hasLastLockedField(item)">
-                        <span class="highlighted-field">{{
-                          item.value.value
-                        }}</span>
-
-                        <span
+                        <div class="highlighted-field">
+                          {{ item.value.value }}
+                        </div>
+                        <div
                           v-if="item.value && item.value.mfCode"
                           class="mfCode highlighted-field"
                         >
                           {{ item.value.mfCode }}
-                        </span>
+                        </div>
                         <br />
-                        <span class="locked-field">{{
-                          getLastLockedField(item) | selectValue
-                        }}</span>
-
-                        <span
+                        <div class="locked-field">
+                          {{ getLastLockedField(item) | selectValue }}
+                        </div>
+                        <div
                           v-if="item.value && item.value.mfCode"
                           class="mfCode locked-field"
                         >
                           {{ item.value.mfCode }}
-                        </span>
+                        </div>
                       </span>
                       <span v-else>
                         <span>{{ item.value.value }}</span>
@@ -1049,7 +1064,18 @@
                               v-for="(item, index1) in item.value"
                               :key="index1"
                             >
-                              <div>
+                              <template v-if="item.isWriteInContentField">
+                                <div class="write-in-value">
+                                  {{ item.value }}
+                                </div>
+                                <div v-if="item.mfCode" class="mfCode">
+                                  {{ item.mfCode }}
+                                </div>
+                                <div>
+                                  {{ item.writeInContent }}
+                                </div>
+                              </template>
+                              <div v-else>
                                 <span
                                   class="d-inline"
                                   :class="{
@@ -1075,7 +1101,18 @@
                               v-for="(item, index1) in item.selectedItem"
                               :key="index1"
                             >
-                              <div>
+                              <template v-if="item.isWriteInContentField">
+                                <div class="write-in-value">
+                                  {{ item.value }}
+                                </div>
+                                <div v-if="item.mfCode" class="mfCode">
+                                  {{ item.mfCode }}
+                                </div>
+                                <div>
+                                  {{ item.writeInContent }}
+                                </div>
+                              </template>
+                              <div v-else>
                                 <span
                                   class="d-inline"
                                   :class="{
@@ -1467,26 +1504,24 @@
                         v-if="item.inputType === 'SINGLE_SELECT'"
                       >
                         <template v-if="item.isWriteInContentField">
-                          <div>
-                            <v-chip small dark class="px-2">
-                              {{ item.value.value }}
-                            </v-chip>
+                          <div class="write-in-value">
+                            {{ item.value.value }}:
                           </div>
-                          <div class="mt-1">
-                            <span>{{ item.writeInContent }}</span>
-                            <span
-                              v-show="item.value && item.value.mfCode"
-                              class="mfCode"
-                            >
-                              {{ item.value.mfCode }}
-                            </span>
+                          <div
+                            v-show="item.value && item.value.mfCode"
+                            class="mfCode"
+                          >
+                            {{ item.value.mfCode }}
+                          </div>
+                          <div>
+                            {{ item.writeInContent }}
                           </div>
                         </template>
                         <template v-else>
-                          <span>{{ item.value.value }}</span>
-                          <span v-if="item.value.mfCode" class="mfCode">
+                          <div>{{ item.value.value }}</div>
+                          <div v-if="item.value.mfCode" class="mfCode">
                             {{ item.value.mfCode }}
-                          </span>
+                          </div>
                         </template>
                       </v-list-item-content>
 
@@ -1502,7 +1537,18 @@
                               v-for="(item, index1) in item.value"
                               :key="index1"
                             >
-                              <div>
+                              <template v-if="item.isWriteInContentField">
+                                <div class="write-in-value">
+                                  {{ item.value }}
+                                </div>
+                                <div v-show="item.mfCode" class="mfCode">
+                                  {{ item.mfCode }}
+                                </div>
+                                <div>
+                                  {{ item.writeInContent }}
+                                </div>
+                              </template>
+                              <div v-else>
                                 <span
                                   class="d-inline"
                                   :class="{
@@ -1528,7 +1574,18 @@
                               v-for="(item, index1) in item.selectedItem"
                               :key="index1"
                             >
-                              <div>
+                              <template v-if="item.isWriteInContentField">
+                                <div class="write-in-value">
+                                  {{ item.value }}
+                                </div>
+                                <div v-show="item.mfCode" class="mfCode">
+                                  {{ item.mfCode }}
+                                </div>
+                                <div>
+                                  {{ item.writeInContent }}
+                                </div>
+                              </template>
+                              <div v-else>
                                 <span
                                   class="d-inline"
                                   :class="{
@@ -1810,7 +1867,8 @@
                               showMeasurementType &&
                               item.inputType === 'NUMERIC' &&
                               item.measurementType &&
-                              item.measurementType !== 'Other'
+                              item.measurementType !== 'Other' &&
+                              item.measurementType !== 'Posture'
                             "
                             class="mfCode text-capitalize"
                           >
@@ -1841,67 +1899,66 @@
                         v-if="item.inputType === 'SINGLE_SELECT'"
                       >
                         <template v-if="item.isWriteInContentField">
-                          <div>
-                            <v-chip small dark class="px-2">
-                              {{ item.value | selectValue }}
-                            </v-chip>
+                          <div class="write-in-value">
+                            {{ item.value | selectValue }}:
                           </div>
-                          <div class="mt-1">
-                            <span>{{ item.writeInContent }}</span>
-                            <span
-                              v-show="item.value && item.value.mfCode"
-                              class="mfCode"
-                            >
-                              {{ item.value.mfCode }}
-                            </span>
+                          <div
+                            v-show="item.value && item.value.mfCode"
+                            class="mfCode"
+                          >
+                            {{ item.value.mfCode }}
+                          </div>
+                          <div>
+                            {{ item.writeInContent }}
                           </div>
                         </template>
                         <div v-else-if="hasLastLockedField(item)">
-                          <span
-                            class="d-inline highlighted-field"
+                          <div
+                            class="highlighted-field"
                             :class="{
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
-                            >{{ item.value.value }}</span
                           >
+                            {{ item.value.value }}
+                          </div>
 
-                          <span
+                          <div
                             v-if="item.value && item.value.mfCode"
-                            class="mfCode d-inline-block highlighted-field"
+                            class="mfCode highlighted-field"
                           >
                             {{ item.value.mfCode }}
-                          </span>
+                          </div>
                           <br />
-                          <span
-                            class="d-inline locked-field"
+                          <div
+                            class="locked-field"
                             :class="{
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
-                            >{{ getLastLockedField(item) }}</span
                           >
+                            {{ getLastLockedField(item) }}
+                          </div>
 
-                          <span
+                          <div
                             v-if="item.value && item.value.mfCode"
-                            class="mfCode d-inline-block locked-field"
+                            class="mfCode locked-field"
                           >
                             {{ item.value.mfCode }}
-                          </span>
+                          </div>
                         </div>
                         <div v-else>
-                          <span
-                            class="d-inline"
+                          <div
                             :class="{
                               'mfCode-margin': item.value && item.value.mfCode,
                             }"
-                            >{{ item.value.value }}</span
                           >
-
-                          <span
+                            {{ item.value.value }}
+                          </div>
+                          <div
                             v-if="item.value && item.value.mfCode"
-                            class="mfCode d-inline-block"
+                            class="mfCode"
                           >
                             {{ item.value.mfCode }}
-                          </span>
+                          </div>
                         </div>
                       </v-list-item-content>
 
@@ -1964,7 +2021,18 @@
                                 v-for="(item, index1) in item.value"
                                 :key="index1"
                               >
-                                <div>
+                                <template v-if="item.isWriteInContentField">
+                                  <div class="write-in-value">
+                                    {{ item.value }}
+                                  </div>
+                                  <div v-if="item.mfCode" class="mfCode">
+                                    {{ item.mfCode }}
+                                  </div>
+                                  <div>
+                                    <span>{{ item.writeInContent }}</span>
+                                  </div>
+                                </template>
+                                <div v-else>
                                   <span
                                     class="d-inline"
                                     :class="{
@@ -1990,7 +2058,18 @@
                                 v-for="(item, index1) in item.selectedItem"
                                 :key="index1"
                               >
-                                <div>
+                                <template v-if="item.isWriteInContentField">
+                                  <div class="write-in-value">
+                                    {{ item.value }}
+                                  </div>
+                                  <div v-if="item.mfCode" class="mfCode">
+                                    {{ item.mfCode }}
+                                  </div>
+                                  <div>
+                                    {{ item.writeInContent }}
+                                  </div>
+                                </template>
+                                <div v-else>
                                   <span
                                     class="d-inline"
                                     :class="{
@@ -2351,7 +2430,12 @@
 </template>
 
 <script>
-import { getParsedJson, isNonSelected, isNotNullish } from "@/utils/utils";
+import {
+  getParsedJson,
+  isNonSelected,
+  isNotNullish,
+  parseWriteInContentForMultiSelect,
+} from "@/utils/utils";
 import { filters, trimZero } from "@/utils/filters";
 import {
   checkEmpty,
@@ -2662,6 +2746,8 @@ export default {
         const UDT = this.lockedData.filter((el) => el.type === "DESIGN_OPTION");
         UDT.forEach((el) => {
           if (el.inputType === "MULTI_SELECT" && el.value) {
+            el.options = el.options || (el.field && el.field.options);
+            parseWriteInContentForMultiSelect(el, el);
             let gtfselArray;
             if (el.value.charAt(0) === "[") {
               gtfselArray = getParsedJson(el.value);
@@ -2676,14 +2762,24 @@ export default {
               }
               if (element.includes(">")) {
                 selectedVal = element.split("->");
+                const option = el.options.find(
+                  (op) => op.value === selectedVal[0]
+                );
                 selectedArray.push({
                   value: selectedVal[0] ? selectedVal[0] : "",
                   mfCode: selectedVal[1] ? selectedVal[1] : "",
+                  isWriteInContentField:
+                    option && option.itemType === "WRITE_IN",
+                  writeInContent: option ? option.writeInContent : "",
                 });
               } else {
+                const option = el.options.find((op) => op.value === element);
                 selectedArray.push({
                   value: element ? element : "",
                   mfCode: "",
+                  isWriteInContentField:
+                    option && option.itemType === "WRITE_IN",
+                  writeInContent: option ? option.writeInContent : "",
                 });
               }
             });
@@ -2777,14 +2873,22 @@ export default {
             el.value &&
             this.garment.garmentStatus !== "locked"
           ) {
+            el.options = el.options || (el.field && el.field.options);
+            parseWriteInContentForMultiSelect(el, el);
             const arrayValue = el.value.split(",");
             const selectedArray = [];
             if (arrayValue && arrayValue.length) {
               for (const element of arrayValue) {
                 const selectedVal = element.split("->");
+                const option = el.options.find(
+                  (op) => op.value === selectedVal[0]
+                );
                 selectedArray.push({
                   value: selectedVal[0],
                   mfCode: selectedVal[1] ? selectedVal[1] : "",
+                  isWriteInContentField:
+                    option && option.itemType === "WRITE_IN",
+                  writeInContent: option ? option.writeInContent : "",
                 });
               }
               el.selectedItem = selectedArray;
@@ -2796,6 +2900,8 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
+            el.options = el.options || (el.field && el.field.options);
+            parseWriteInContentForMultiSelect(el, el);
             let gtfselArray;
             if (el.value.charAt(0) === "[") {
               gtfselArray = getParsedJson(el.value);
@@ -2810,14 +2916,24 @@ export default {
               }
               if (element.includes(">")) {
                 selectedVal = element.split("->");
+                const option = el.options.find(
+                  (op) => op.value === selectedVal[0]
+                );
                 selectedArray.push({
                   value: selectedVal[0] ? selectedVal[0] : "",
                   mfCode: selectedVal[1] ? selectedVal[1] : "",
+                  isWriteInContentField:
+                    option && option.itemType === "WRITE_IN",
+                  writeInContent: option ? option.writeInContent : "",
                 });
               } else {
+                const option = el.options.find((op) => op.value === element);
                 selectedArray.push({
                   value: element ? element : "",
                   mfCode: "",
+                  isWriteInContentField:
+                    option && option.itemType === "WRITE_IN",
+                  writeInContent: option ? option.writeInContent : "",
                 });
               }
             });
@@ -2983,14 +3099,22 @@ export default {
             el.value &&
             this.garment.garmentStatus !== "locked"
           ) {
+            el.options = el.options || (el.field && el.field.options);
+            parseWriteInContentForMultiSelect(el, el);
             const arrayValue = el.value.split(",");
             const selectedArray = [];
             if (arrayValue && arrayValue.length) {
               for (const element of arrayValue) {
                 const selectedVal = element.split("->");
+                const option = el.options.find(
+                  (op) => op.value === selectedVal[0]
+                );
                 selectedArray.push({
                   value: selectedVal[0],
                   mfCode: selectedVal[1] ? selectedVal[1] : "",
+                  isWriteInContentField:
+                    option && option.itemType === "WRITE_IN",
+                  writeInContent: option ? option.writeInContent : "",
                 });
               }
               el.selectedItem = selectedArray;
@@ -3001,6 +3125,8 @@ export default {
             typeof el.value == "string" &&
             this.garment.garmentStatus === "locked"
           ) {
+            el.options = el.options || (el.field && el.field.options);
+            parseWriteInContentForMultiSelect(el, el);
             el.value = getParsedJson(el.value) || [];
             const selectedArray = [];
             el.value.forEach((element) => {
@@ -3009,9 +3135,14 @@ export default {
                 return;
               }
               const selectedVal = (element || "").split("->");
+              const option = el.options.find(
+                (op) => op.value === selectedVal[0]
+              );
               selectedArray.push({
                 value: selectedVal ? selectedVal[0] : "",
                 mfCode: selectedVal[1] ? selectedVal[1] : "",
+                isWriteInContentField: option && option.itemType === "WRITE_IN",
+                writeInContent: option ? option.writeInContent : "",
               });
             });
             el.value = selectedArray;
@@ -3105,14 +3236,22 @@ export default {
             el.value &&
             this.garment.garmentStatus !== "locked"
           ) {
+            el.options = el.options || (el.field && el.field.options);
+            parseWriteInContentForMultiSelect(el, el);
             const arrayValue = el.value.split(",");
             const selectedArray = [];
             if (arrayValue && arrayValue.length) {
               for (const element of arrayValue) {
                 const selectedVal = element.split("->");
+                const option = el.options.find(
+                  (op) => op.value === selectedVal[0]
+                );
                 selectedArray.push({
                   value: selectedVal[0],
                   mfCode: selectedVal[1] ? selectedVal[1] : "",
+                  isWriteInContentField:
+                    option && option.itemType === "WRITE_IN",
+                  writeInContent: option ? option.writeInContent : "",
                 });
               }
               el.selectedItem = selectedArray;
@@ -3123,14 +3262,22 @@ export default {
             el.value &&
             this.garment.garmentStatus === "locked"
           ) {
+            el.options = el.options || (el.field && el.field.options);
+            parseWriteInContentForMultiSelect(el, el);
             if (el.value.charAt(0) === "[") {
               el.value = getParsedJson(el.value);
               const selectedArray = [];
               el.value.forEach((element) => {
                 const selectedVal = element.split("->");
+                const option = el.options.find(
+                  (op) => op.value === selectedVal[0]
+                );
                 selectedArray.push({
                   value: selectedVal[0],
                   mfCode: selectedVal[1] ? selectedVal[1] : "",
+                  isWriteInContentField:
+                    option && option.itemType === "WRITE_IN",
+                  writeInContent: option ? option.writeInContent : "",
                 });
               });
               el.value = selectedArray;
@@ -3140,9 +3287,15 @@ export default {
               if (arrayValue && arrayValue.length) {
                 for (const element of arrayValue) {
                   const selectedVal = element.split("->");
+                  const option = el.options.find(
+                    (op) => op.value === selectedVal[0]
+                  );
                   selectedArray.push({
                     value: selectedVal[0],
                     mfCode: selectedVal[1] ? selectedVal[1] : "",
+                    isWriteInContentField:
+                      option && option.itemType === "WRITE_IN",
+                    writeInContent: option ? option.writeInContent : "",
                   });
                 }
                 el.value = selectedArray;
@@ -4056,7 +4209,7 @@ export default {
           if (lockedField.name !== field.name) {
             return false;
           }
-          let values = getParsedJson(lockedField.value);
+          let values = getParsedJson(lockedField.value) || [];
           let fieldValues = field.value;
           if (values.length !== fieldValues.length) {
             return true;

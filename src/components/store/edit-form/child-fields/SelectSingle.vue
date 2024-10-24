@@ -6,7 +6,7 @@
         <v-card-subtitle
           v-if="data.header"
           :key="'header' + gi"
-          class="caps pl-8 pt-8 pb-2"
+          class="caps pl-0 pt-8 pb-0"
         >
           {{ data.header.value }}
 
@@ -21,154 +21,141 @@
             v-show="isVisible(op)"
             :key="'option' + index"
             tabindex="-1"
-            :class="
-              gallerySize === 'xs'
-                ? 'col-md-3 col-sm-3'
-                : gallerySize === 'sm'
-                ? 'col-md-4 col-sm-4'
-                : gallerySize === 'md'
-                ? 'col-md-6 col-sm-6'
-                : gallerySize === 'lg'
-                ? 'col-md-12'
-                : ''
-            "
+            class="d-flex"
+            :class="galleryColumns"
           >
             <v-card
               :input-value="active"
               @click="select(op.index, $event)"
+              @keydown.enter="handleEnter(op.index)"
               flat
               style="border: 1px solid transparent"
-              class="hover-card-border"
-              :class="{ 'gallery-selected': op.index === settings }"
+              class="hover-card-border d-flex flex-column align-stretch w-100"
+              :class="[
+                op.index === settings ? 'gallery-selected' : '',
+                $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
+                op.itemType === 'WRITE_IN'
+                  ? 'justify-center write-in-background'
+                  : '',
+              ]"
               :ripple="false"
             >
+              <!-- checkmark -->
               <div
-                :class="
-                  $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2'
-                "
+                v-if="op.index === settings"
+                style="position: absolute; top: 4px; left: 4px; z-index: 2"
               >
-                <!-- checkmark -->
-                <!-- <v-slide-y-reverse-transition> -->
-                <div
-                  v-if="op.index === settings"
-                  style="position: absolute; top: 4px; left: 4px; z-index: 2"
-                >
-                  <div class="d-flex align-center justify-center">
-                    <v-icon
-                      class="d-flex"
-                      size="26"
-                      color="primary"
-                      style="left: 5px; margin-top: 5px; z-index: 2"
-                      >mdi-check-circle
-                    </v-icon>
-                    <v-icon
-                      size="23"
-                      color="white"
-                      style="
-                        position: absolute;
-                        left: 6px;
-                        margin-top: 6px;
-                        z-index: 1;
-                      "
-                      >mdi-circle
-                    </v-icon>
-                    <!-- Circular Progress -->
-                    <!-- <v-progress-circular
-                      v-if="index === settings"
-                      class="d-flex timer-progress"
-                      size="37"
-                      width="9"
-                      color="custom"
-                      :value="rProgress"
-                      rotate="270"
-                      style="
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        margin-top: 0;
-                        z-index: 0;
-                      "
-                    >
-                    </v-progress-circular> -->
-                  </div>
+                <div class="d-flex align-center justify-center">
+                  <v-icon
+                    class="d-flex"
+                    size="26"
+                    color="primary"
+                    style="left: 5px; margin-top: 5px; z-index: 2"
+                    >mdi-check-circle
+                  </v-icon>
+                  <v-icon
+                    size="23"
+                    color="white"
+                    style="
+                      position: absolute;
+                      left: 6px;
+                      margin-top: 6px;
+                      z-index: 1;
+                    "
+                    >mdi-circle
+                  </v-icon>
                 </div>
-                <!-- </v-slide-y-reverse-transition> -->
-                <!-- Adjust imge height based on sm md lg -->
-                <div
-                  v-if="op.itemType !== 'WRITE_IN'"
-                  style="background-size: contain; background-position: center"
-                  :style="
-                    (gallerySize === 'xs'
-                      ? 'height:90px;'
-                      : gallerySize === 'sm' && $vuetify.breakpoint.smAndDown
-                      ? 'height:114px;'
-                      : gallerySize === 'sm' && $vuetify.breakpoint.mdAndUp
-                      ? 'height:120px;'
-                      : gallerySize === 'md'
-                      ? 'height: 220px;'
-                      : gallerySize === 'lg'
-                      ? 'height: 400px;'
-                      : '') +
-                    'background-image: url(' +
-                    op.image +
-                    ')'
-                  "
-                ></div>
-                <v-card-text class="py-1 px-0 text-center">
-                  <div>{{ op.value }}</div>
-                  <!-- manf code -->
-                  <div class="manf-code" v-if="showManuCode">
-                    {{ op.mfCode }}
-                  </div>
-                  <div v-if="op.itemType === 'WRITE_IN'">
-                    <write-in-option
-                      :option="op"
-                      :disabled="op.index !== settings"
-                      @content-changed="dataChanged = true"
-                    />
-                  </div>
-                  <!-- link button -->
-                  <div
-                    v-if="isLinkedOption(op) && isLinkedEnabled && !bTemplate"
-                  >
-                    <v-btn
-                      :block="
-                        $vuetify.breakpoint.smOnly &&
-                        (gallerySize === 'xs' ||
-                          gallerySize === 'sm' ||
-                          gallerySize === 'md')
-                      "
-                      depressed
-                      class="my-1 link-button list"
-                      @click="handleApply"
-                      :disabled="!isLinkedOptionSelected(op)"
-                      :color="applied ? 'success' : ''"
-                    >
-                      <span v-if="applied">Connection Applied</span>
-                      <span v-else>Apply Connection</span>
-                      <v-icon v-if="applied" size="17" right
-                        >mdi-checkbox-multiple-marked</v-icon
-                      >
-                      <v-icon
-                        v-else-if="!$vuetify.breakpoint.smOnly"
-                        size="17"
-                        right
-                        >mdi-link-box-variant</v-icon
-                      >
-                    </v-btn>
-                  </div>
-                </v-card-text>
               </div>
+              <!-- Gallery Image -->
+              <div
+                v-if="op.itemType !== 'WRITE_IN'"
+                class="gallery-image-wrapper"
+                :class="getGalleryImageClass(op)"
+                :style="'background-image: url(' + op.image + ')'"
+              >
+                <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
+                  >mdi-image-off-outline</v-icon
+                >
+              </div>
+              <v-card-text
+                class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
+                :class="[
+                  op.itemType === 'WRITE_IN' ? 'mt-n4' : '',
+                  getGalleryTextStyle(op),
+                ]"
+              >
+                <div class="black--text" style="font-size: 0.9rem">
+                  {{ op.value }}
+                </div>
+                <!-- manf code -->
+                <div class="manf-code" v-if="showManuCode">
+                  {{ op.mfCode }}
+                </div>
+                <!-- Write In -->
+                <div
+                  v-if="op.itemType === 'WRITE_IN'"
+                  class="mt-2"
+                  :class="
+                    gallerySize === 'md'
+                      ? 'px-4'
+                      : gallerySize === 'lg'
+                      ? 'px-10'
+                      : ''
+                  "
+                >
+                  <write-in-option
+                    :option="op"
+                    :disabled="op.index !== settings"
+                    @content-changed="dataChanged = true"
+                    @update-option="$emit('update-option')"
+                  />
+                </div>
+                <!-- Description -->
+                <div
+                  v-if="op.itemType === 'SELECT' && op.hasDescription"
+                  v-html="op.description"
+                  class="item-description gallery"
+                ></div>
+                <!-- link button -->
+                <div v-if="isLinkedOption(op) && isLinkedEnabled && !bTemplate">
+                  <v-btn
+                    :block="
+                      $vuetify.breakpoint.smOnly &&
+                      (gallerySize === 'xs' ||
+                        gallerySize === 'sm' ||
+                        gallerySize === 'md')
+                    "
+                    depressed
+                    class="my-1 link-button list"
+                    @click="handleApply"
+                    :disabled="!isLinkedOptionSelected(op)"
+                    :color="applied ? 'success' : ''"
+                  >
+                    <span v-if="applied">Connection Applied</span>
+                    <span v-else>Apply Connection</span>
+                    <v-icon v-if="applied" size="17" right
+                      >mdi-checkbox-multiple-marked</v-icon
+                    >
+                    <v-icon
+                      v-else-if="!$vuetify.breakpoint.smOnly"
+                      size="17"
+                      right
+                      >mdi-link-box-variant</v-icon
+                    >
+                  </v-btn>
+                </div>
+              </v-card-text>
             </v-card>
           </v-col>
         </v-row>
       </template>
     </template>
+    <!-- Standard List -->
     <template v-else>
       <v-list
         flat
-        class="pb-0 pt-3"
-        :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8'"
+        class="pb-0 py-0"
+        :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8 mt-6'"
       >
         <v-list-item-group v-model="settings" :multiple="false" class="options">
           <div v-for="(op, index) in item.options" :key="'opt' + index">
@@ -187,36 +174,24 @@
               v-else
               @click="select(index, $event)"
               @keydown.enter="handleEnter(index)"
+              v-show="isVisible(op)"
               :value="index"
               tabindex="-1"
               class="pl-8 d-flex align-center"
               v-ripple="{ class: `primary--text`, center: true }"
-              :style="!isVisible(op) ? 'display: none !important' : ''"
             >
               <template v-slot:default="{ active }">
-                <v-list-item-action>
-                  <div class="d-flex align-center justify-center">
-                    <v-checkbox
-                      class="d-flex"
-                      :input-value="active"
-                      color="primary"
-                      style="z-index: 2; position: relative"
-                    ></v-checkbox>
-                    <!-- Circular Progress -->
-                    <!-- <div class="d-flex" style="position: absolute">
-                      <v-progress-circular
-                        v-if="index === settings"
-                        class="timer-progress"
-                        size="37"
-                        width="9"
-                        color="custom"
-                        rotate="270"
-                        style="top: 0; margin-top: -1px"
-                        :value="rProgress"
-                      >
-                      </v-progress-circular>
-                    </div> -->
-                  </div>
+                <v-list-item-action
+                  :class="{
+                    'align-self-start list-item-has-desc':
+                      op.itemType === 'SELECT' && op.hasDescription,
+                  }"
+                >
+                  <v-checkbox
+                    :input-value="active"
+                    color="primary"
+                    style="z-index: 2; position: relative"
+                  ></v-checkbox>
                 </v-list-item-action>
                 <v-list-item-content>
                   <div class="d-flex align-center" style="gap: 16px">
@@ -231,9 +206,16 @@
                         :option="op"
                         :disabled="!active"
                         @content-changed="dataChanged = true"
+                        @update-option="$emit('update-option')"
                       />
                     </div>
                   </div>
+                  <!-- Description -->
+                  <v-card-text
+                    v-if="op.itemType === 'SELECT' && op.hasDescription"
+                    v-html="op.description"
+                    class="item-description"
+                  ></v-card-text>
                 </v-list-item-content>
                 <!-- <v-list-item-content
                   class="d-flex align-center"
@@ -430,14 +412,25 @@ export default {
       storeId: "storeId",
       isApplying: "isApplying",
     }),
-    rProgress() {
-      return this.progress <= 180 ? this.progress : 180 - this.progress;
-    },
     optionName() {
       if (typeof this.settings === "number" && this.settings > -1) {
         return this.item.options[this.settings].value;
       }
       return "";
+    },
+    galleryColumns() {
+      switch (this.gallerySize) {
+        case "xs":
+          return "col-md-3 col-sm-3";
+        case "sm":
+          return "col-md-4 col-sm-4";
+        case "md":
+          return "col-md-6 col-sm-6";
+        case "lg":
+          return "col-md-12";
+        default:
+          return "";
+      }
     },
     hasLinkedOption() {
       if (typeof this.settings !== "number" || this.settings === -1) {
@@ -452,6 +445,49 @@ export default {
   },
   methods: {
     ...mapActions(["setIsApplying"]),
+    getGalleryImageClass(op) {
+      let classes = "";
+      if (!op.image) {
+        classes += "no-gallery-image d-flex align-center justify-center ";
+      }
+      switch (this.gallerySize) {
+        case "xs":
+          classes += "xs";
+          break;
+        case "sm":
+          classes += this.$vuetify.breakpoint.smAndDown
+            ? "sm-breakpoint-small"
+            : "sm";
+          break;
+        case "md":
+          classes += "md";
+          break;
+        case "lg":
+          classes += "lg";
+          break;
+        default:
+          break;
+      }
+      return classes.trim();
+    },
+    getGalleryTextStyle(op) {
+      if (op.itemType !== "WRITE_IN") return "";
+      let baseClass = "mt-n4";
+      switch (this.gallerySize) {
+        case "xs":
+          return `${baseClass} writeInXs`;
+        case "sm":
+          return this.$vuetify.breakpoint.smAndDown
+            ? `${baseClass} writeInSmBreakpoint-sm`
+            : `${baseClass} writeInSm`;
+        case "md":
+          return `${baseClass} writeInMd`;
+        case "lg":
+          return `${baseClass} writeInLg`;
+        default:
+          return baseClass;
+      }
+    },
     handleEnter(index) {
       this.settings = index;
     },
@@ -823,14 +859,7 @@ export default {
 <style lang="scss" scoped>
 .progress-check {
   position: absolute;
-
   // left: 30px;
-}
-.gallery-selected {
-  border-color: transparent !important;
-}
-.v-card--link:before {
-  display: none;
 }
 .link-button.list::v-deep .v-btn__content {
   margin-top: -2px !important;

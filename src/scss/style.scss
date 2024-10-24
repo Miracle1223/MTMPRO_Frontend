@@ -29,11 +29,11 @@
   position: relative !important;
 }
 
-.cursor-pointer {
+.cursor-pointer * {
   cursor: pointer !important;
 }
 
-.cursor-default {
+.cursor-default * {
   cursor: default !important;
 }
 
@@ -62,7 +62,6 @@ html {
 .v-list-item {
   touch-action: manipulation;
 }
-
 
 // .container {
 //   padding-top: 20px;
@@ -149,7 +148,7 @@ html {
 }
 
 .caption {
-  color: rgba(0, 0, 0, 0.6) !important;
+  color: rgba(0, 0, 0, 0.48) !important;
   line-height: 1.2rem !important;
 }
 
@@ -1283,8 +1282,9 @@ nav.v-navigation-drawer {
   margin-bottom: 2px !important;
 }
 
-.ProseMirror {
+.tiptap-vuetify-editor .ProseMirror {
   min-height: 150px;
+  margin: 12px 16px !important;
 }
 
 //Draggable
@@ -1587,6 +1587,14 @@ tr {
   }
 }
 
+.v-text-field--outlined.v-input--dense .v-label {
+  top: 8px !important;
+}
+
+.v-text-field--enclosed.v-input--dense:not(.v-text-field--solo).v-text-field--outlined .v-input__prepend-inner {
+  margin-top: 7px;
+}
+
 // in-line format for dropdown, orderDetail class inline
 .v-text-field.inline-select {
 
@@ -1633,6 +1641,10 @@ tr {
 .v-menu__content {
   border-radius: $border-radius-root !important;
   background: #fff;
+
+  >.v-card {
+    border-radius: $border-radius-root;
+  }
 
   >.v-list>.v-list-item {
     min-height: 38px;
@@ -1692,11 +1704,11 @@ tr {
 //outlined dense field height
 .v-text-field--outlined.v-input--dense.v-text-field--outlined>.v-input__control>.v-input__slot,
 .v-text-field--outlined.v-input--dense.v-text-field--outlined.v-text-field--filled>.v-input__control>.v-input__slot {
-  min-height: 33px !important;
-  height: 33px;
+  min-height: 36px !important;
+  height: 36px;
 
   i {
-    margin-top: -4px !important;
+    // margin-top: -4px !important;
     color: rgba(0, 0, 0, 0.62);
   }
 }
@@ -1745,6 +1757,12 @@ tr {
   }
 }
 
+//label for dense outline
+.v-text-field--outlined.v-input--dense .v-label--active {
+  transform: translateY(-14px) scale(0.75) translateX(2px);
+  padding: 0 6px;
+  background: #fff;
+}
 
 .v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
   margin-bottom: 6px;
@@ -1798,7 +1816,7 @@ tr {
   outline: solid 3px transparent;
 
   fieldset {
-    border-color: rgba(0, 0, 0, .2);
+    border-color: rgba(0, 0, 0, .16);
   }
 
   &.v-input--is-focused {

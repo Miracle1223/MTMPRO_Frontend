@@ -10,7 +10,7 @@
       <v-card-title>Apply {{ choosedTemplate.name }}?</v-card-title>
       <v-card-text class="scrollable pt-0 notice"
         >This will apply values for the '{{ choosedTemplate.name }}' template.
-        <div class="mt-3">
+        <div class="mt-3" v-if="!diffCount.isAllEmpty">
           <v-switch
             v-model="isClearAll"
             dense
@@ -108,11 +108,45 @@ export default {
   computed: {
     diffCount() {
       let count = 0;
+      let isAllEmpty = true;
       const fieldNames = [];
       const garmentFields = [];
       for (const data of this.garmentData) {
         if (data.form) {
           garmentFields.push(...data.form);
+        }
+      }
+      for (const curField of garmentFields) {
+        if (curField.inputType == "SINGLE_SELECT") {
+          if (
+            isNotNullish(curField.selected) &&
+            curField.selected !== "" &&
+            !isNaN(curField.selected)
+          ) {
+            isAllEmpty = false;
+          }
+        } else if (curField.inputType == "MULTI_SELECT") {
+          if (curField.selected.length) {
+            isAllEmpty = false;
+          }
+        } else if (curField.inputType == "NUMERIC_ALLOWANCE") {
+          const arr2 = getAllowance(curField.selected);
+          // if ((this.isClearAll || arr1[0]) && arr1[0] != arr2[0] && arr2[0]) {
+          //   count++;
+          //   fieldNames.push(field.name + " Measurement");
+          // }
+          if (arr2[1]) {
+            isAllEmpty = false;
+          }
+        } else if (curField.inputType == "TRY_ON_ADJUSTMENT") {
+          const arr2 = getAllowance(curField.selected);
+          if (arr2[0]) {
+            isAllEmpty = false;
+          }
+        } else {
+          if (curField.selected) {
+            isAllEmpty = false;
+          }
         }
       }
       for (const templateField of this.templateData) {
@@ -186,6 +220,7 @@ export default {
       return {
         count,
         fieldNames,
+        isAllEmpty,
       };
     },
   },
