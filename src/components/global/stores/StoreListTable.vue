@@ -29,6 +29,7 @@
                   class="mr-10"
                   outlined
                   dense
+                  clearable
                 ></v-text-field>
                 <!-- Created Date -->
                 <v-menu
