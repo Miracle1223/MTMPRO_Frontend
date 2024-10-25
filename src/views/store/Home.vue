@@ -455,6 +455,84 @@
             </v-card-text>
           </v-card>
         </v-col>
+        <!-- Status Average Time -->
+        <v-col class="col-sm-12 col-md-6">
+          <v-card outlined>
+            <v-row no-gutters>
+              <v-col md="6" sm="6">
+                <v-card-title
+                  >Status Average Time
+                  <v-tooltip top max-width="200">
+                    <template v-slot:activator="{ on }">
+                      <v-icon
+                        size="15"
+                        color="grey"
+                        class="ml-2"
+                        style="margin-top: 3px"
+                        v-on="on"
+                        >mdi-information-outline</v-icon
+                      >
+                    </template>
+                    <span>Status Average Time</span>
+                  </v-tooltip>
+                </v-card-title>
+              </v-col>
+              <v-col md="3" sm="3">
+                <v-autocomplete
+                  label="User"
+                  :items="storeUsers"
+                  item-text="name"
+                  item-value="user_id"
+                  v-model="curUserId"
+                  hide-details
+                  clearable
+                  tabindex="1"
+                  class="pt-3"
+                  outlined
+                >
+                  <template v-slot:no-data>
+                    <v-list-item>
+                      <v-list-item-title>No Stores</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-autocomplete>
+              </v-col>
+              <v-col md="3" sm="3">
+                <v-select
+                  hide-details
+                  solo
+                  flat
+                  dense
+                  v-model="expectedArrivalsDays"
+                  item-text="text"
+                  item-value="value"
+                  :items="defaultdays"
+                  class="pad-selector pr-3"
+                ></v-select>
+              </v-col>
+            </v-row>
+            <v-card-text class="pt-0">
+              <v-data-table
+                :headers="headersStatusAvgTimes"
+                :items="statusAvgTimes"
+                :items-per-page="5"
+                no-data-text="No status average times"
+                :mobile-breakpoint="200"
+                sort-by="expected_by"
+                :sort-desc="false"
+              >
+                <template v-slot:[`item.expected_by`]="{ item }">
+                  <span>{{ item.expected_by | twoformatyear }}</span>
+                </template>
+                <template v-slot:[`item.action`]="{ item }">
+                  <v-btn @click="routeToOrderPage(item)" icon>
+                    <v-icon size="22">mdi-chevron-right</v-icon>
+                  </v-btn>
+                </template>
+              </v-data-table>
+            </v-card-text>
+          </v-card>
+        </v-col>
       </v-row>
       <!-- <DialogWelcome ref="welcome" /> -->
       <DialogCustomerInfo
@@ -544,6 +622,8 @@ export default {
       expectedData: null,
       unSubmittedData: [],
       orders: null,
+      storeUsers: [],
+      statusAvgTimesData: null,
       fetchedReadyForReviewOrders: null,
       defaultdays: [
         { text: "Next 30 days", value: "next" },
@@ -617,6 +697,10 @@ export default {
           sortable: false,
           width: "40px",
         },
+      ],
+      headersStatusAvgTimes: [
+        { text: "Status", value: "status" },
+        { text: "Average Time", value: "avgDayPassed" },
       ],
       headersissues: [
         { text: "Age", value: "status_date" },
@@ -771,7 +855,7 @@ export default {
         { text: "Last Year", value: "last-year" },
       ],
       manuChartRange: "last-6",
-
+      curUserId: null,
       data: [],
       userChartSeries: [],
       userChartOptions: {},
@@ -789,6 +873,9 @@ export default {
     manuChartRange() {
       this.initializeManuChart();
     },
+    curUserId() {
+      this.getStatusAvgTimes();
+    },
   },
   async mounted() {
     // if (this.$route.params.path == "welcome") {
@@ -798,6 +885,7 @@ export default {
     this.calcTimeOfDay();
     this.getIssuedGarments();
     this.fetchOrdersForChart();
+    this.fetchStoreUsers();
     // this.displayAppNotice();
     // await this.getUnSubmittedGarments();
   },
@@ -864,6 +952,19 @@ export default {
         items = this.expectedData ? this.expectedData.expectedArrivalsLast : [];
       }
       return items;
+    },
+    statusAvgTimes() {
+      if (this.statusAvgTimesData) {
+        let result = [];
+        for (const status in this.statusAvgTimesData) {
+          result.push({
+            status,
+            avgDayPassed: this.statusAvgTimesData[status],
+          });
+        }
+        return result;
+      }
+      return [];
     },
   },
   methods: {
@@ -1121,6 +1222,34 @@ export default {
         this.data = resp.data;
         this.initializeUserChart();
         this.initializeManuChart();
+      } catch (error) {
+        const obj = {
+          message: `${error.response?.statusText || error}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async getStatusAvgTimes() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/garment/garmentworkflowhistory/user/${this.curUserId}`
+        );
+        this.statusAvgTimesData = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response?.statusText || error}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async fetchStoreUsers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
+        this.storeUsers = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response?.statusText || error}`,
