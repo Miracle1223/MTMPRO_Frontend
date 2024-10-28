@@ -28,6 +28,7 @@
                   style="width: 280px"
                   class="mr-4"
                   outlined
+                  clearable
                 ></v-text-field>
                 <!-- Created Date -->
                 <v-menu
