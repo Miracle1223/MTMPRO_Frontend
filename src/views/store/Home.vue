@@ -503,10 +503,10 @@
                   solo
                   flat
                   dense
-                  v-model="expectedArrivalsDays"
+                  v-model="statusAverageDays"
                   item-text="text"
                   item-value="value"
-                  :items="defaultdays"
+                  :items="lastdays"
                   class="pad-selector pr-3"
                 ></v-select>
               </v-col>
@@ -629,6 +629,7 @@ export default {
         { text: "Next 30 days", value: "next" },
         { text: "Last 30 days", value: "last" },
       ],
+      lastdays: [{ text: "Last 30 days", value: "last" }],
       headersStatuses: [{ text: "Status", value: "garmentStatus.name" }],
       headersrecentOrders: [
         { text: "Date", value: "created" },
@@ -718,6 +719,7 @@ export default {
       rushArrivalsDays: "next",
       expectedArrivalsDays: "next",
       birthdaysCustDays: "next",
+      statusAverageDays: "last",
       unSubmittedOptions: {
         groupBy: [],
         groupDesc: [],
