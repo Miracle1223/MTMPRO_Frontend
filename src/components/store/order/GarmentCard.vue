@@ -1486,10 +1486,12 @@
     </v-card-text>
     <!-- CARD HEADER -->
     <!--Manufacturer Name and Garment Number-->
-    <v-card-text class="py-0 explainer">
-      <span v-if="garment.form && garment.form.manufacturer">{{
-        garment.form.manufacturer.showName
-      }}</span>
+    <v-card-text class="py-0 d-flex flex-row align-center">
+      <span
+        v-if="garment.form && garment.form.manufacturer"
+        class="explainer"
+        >{{ garment.form.manufacturer.showName }}</span
+      >
       <span
         v-else-if="garment.garmentStatus === 'locked' && garment.lockedData"
         >{{
@@ -1504,19 +1506,20 @@
         ></v-fade-transition
       >
       <v-slide-y-reverse-transition>
-        <div v-if="garment.garmentNumber" class="d-inline-block">
+        <div v-if="garment.garmentNumber" class="explainer">
           {{ garment.garmentNumber }}
         </div></v-slide-y-reverse-transition
       >
       <!-- Try-On Fitting Indicator -->
-      <div style="height: 24px">
-        <v-chip
-          v-show="garment.isTryonFitting && isGarmentShowBasted(garment)"
-          small
-        >
-          {{ tryonFittingLabel }}
-        </v-chip>
-      </div>
+      <v-chip
+        v-show="garment.isTryonFitting && isGarmentShowBasted(garment)"
+        label
+        small
+        class="grey lighten-4 ml-2"
+      >
+        <v-icon size="14" left>mdi-scissors-cutting</v-icon>
+        {{ tryonFittingLabel }}
+      </v-chip>
     </v-card-text>
     <!--Garment Type-->
     <v-card-title style="line-height: 1.3; padding-bottom: 2px" class="pt-0">
@@ -2025,7 +2028,7 @@ export default {
           str = "Basted";
           break;
       }
-      return `${str} Fitting Requested`;
+      return `${str} Fitting`;
     },
     isMeasurementSaved() {
       if (!this.garment.form) {

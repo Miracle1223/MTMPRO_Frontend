@@ -461,7 +461,7 @@
             <v-row no-gutters>
               <v-col md="6" sm="6">
                 <v-card-title
-                  >Status Average Time
+                  >Average Status Time
                   <v-tooltip top max-width="200">
                     <template v-slot:activator="{ on }">
                       <v-icon
@@ -473,7 +473,7 @@
                         >mdi-information-outline</v-icon
                       >
                     </template>
-                    <span>Status Average Time</span>
+                    <span>Average Status Time</span>
                   </v-tooltip>
                 </v-card-title>
               </v-col>
@@ -487,7 +487,7 @@
                   hide-details
                   clearable
                   tabindex="1"
-                  class="pt-3"
+                  class="pt-3 mr-1"
                   outlined
                 >
                   <template v-slot:no-data>
