@@ -125,13 +125,7 @@
                     ></span
                   >
                   <span v-else-if="bdt.name === 'Try-On Fitting'">
-                    <v-chip
-                      x-small
-                      small
-                      class="px-2"
-                      style="letter-spacing: 0.05rem; height: 20px !important"
-                      >{{ bdt.selectedItem }}</v-chip
-                    >
+                    <v-chip x-small class="px-2">{{ bdt.selectedItem }}</v-chip>
                   </span>
                   <span v-else> {{ bdt.value }} </span>
                 </v-list-item-content>

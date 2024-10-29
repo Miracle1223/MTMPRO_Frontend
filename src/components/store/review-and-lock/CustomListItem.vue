@@ -72,13 +72,9 @@
           <div>{{ item | emptify }}</div>
         </span>
         <span v-else-if="item.name === 'Try-On Fitting'">
-          <v-chip
-            x-small
-            small
-            class="px-2"
-            style="letter-spacing: 0.05rem; height: 20px !important"
-            >{{ item.selectedItem }}</v-chip
-          >
+          <v-chip x-small small label class="px-2 grey lighten-3">{{
+            item.selectedItem
+          }}</v-chip>
         </span>
         <span v-else>{{ item | emptify }}</span>
       </v-list-item-content>
