@@ -71,7 +71,7 @@
           </div>
           <div>{{ item | emptify }}</div>
         </span>
-        <span v-else-if="item.name === 'Try-On Fitting'">
+        <span v-else-if="item.name === tryonFittingName">
           <v-chip x-small small label class="px-2 grey lighten-3">{{
             item.selectedItem
           }}</v-chip>
@@ -176,6 +176,19 @@ export default {
       }
       return `${str} Fitting Requested`;
     },
+    tryonFittingName() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      switch (tryonFittingType) {
+        case "rag":
+          str = "Rag";
+          break;
+        case "basted":
+          str = "Basted";
+          break;
+      }
+      return `${str} Fitting`;
+    },
     filteredItems() {
       let items = [...this.items];
       if (this.isFabricFields) {
@@ -269,9 +282,9 @@ export default {
         }
         return items;
       }
-      if (this.garment.isTryonFitting && isGarmentShowBasted(this.garment)) {
+      if (isGarmentShowBasted(this.garment)) {
         items.push({
-          name: "Try-On Fitting",
+          name: this.tryonFittingName,
           selectedItem: this.tryonFittingLabel,
         });
       }
