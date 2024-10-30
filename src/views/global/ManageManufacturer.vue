@@ -275,7 +275,7 @@
                               <v-radio-group
                                 v-model="item.tryonFittingOption"
                                 @change="
-                                  updateOrderFormTryonFittingOption(item)
+                                  updateOrderFormTryonFittingOption(item, index)
                                 "
                                 dense
                                 hide-details
@@ -323,7 +323,13 @@
                 </v-card>
                 <!-- Try-on Fitting Type -->
                 <div>
-                  <v-radio-group dense hide-details class="pt-0 mt-4">
+                  <v-radio-group
+                    v-if="isShowTryFittingType"
+                    v-model="form.tryonFittingType"
+                    dense
+                    hide-details
+                    class="pt-0 mt-4"
+                  >
                     <v-radio
                       value="tryon"
                       label="Try-On Fitting"
@@ -402,6 +408,7 @@ const defaultForm = Object.freeze({
   storeId: [],
   isUserOption: 1,
   tryonFittingOption: "",
+  tryonFittingType: "",
   portalId: null,
 });
 export default {
@@ -423,6 +430,7 @@ export default {
       fixedMail: "",
       manufName: "",
       portals: [],
+      tryonFittingOptions: [],
 
       headers: [
         { text: "Garment Form", value: "garmentName" },
@@ -574,6 +582,7 @@ export default {
           formData["isRequiredFieldEnabled"] = this.form.isRequiredFieldEnabled;
           formData["showMeasurementType"] = this.form.showMeasurementType;
           formData["tryonFittingOption"] = this.form.tryonFittingOption;
+          formData["tryonFittingType"] = this.form.tryonFittingType;
           const resp = await vm.$http.put(`/manufacturers/email`, formData);
         } catch (error) {
           const obj = {
@@ -591,6 +600,7 @@ export default {
         const resp = await this.$http.get(`/forms?manufacturerId=${vm.id}`);
         vm.forms = resp.data.filter((el) => el.garmentType);
         vm.formsfortable = resp.data;
+        vm.tryonFittingOptions = getOptions(this.form);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -694,7 +704,7 @@ export default {
         window.document.documentElement.scrollTop = this.scrollTop;
       });
     },
-    async updateOrderFormTryonFittingOption(item) {
+    async updateOrderFormTryonFittingOption(item, index) {
       const vm = this;
       try {
         await vm.$http.put(
@@ -705,7 +715,7 @@ export default {
             op: item.tryonFittingOption,
           }
         );
-
+        this.tryonFittingOptions[index].op = item.tryonFittingOption;
         const obj = {
           message: `Option updated`,
           color: "success",
@@ -757,6 +767,9 @@ export default {
         }
       });
       return this.formsfortable;
+    },
+    isShowTryFittingType() {
+      return this.tryonFittingOptions.some((fo) => fo.op === 2);
     },
   },
 };
