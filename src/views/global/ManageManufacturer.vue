@@ -183,142 +183,169 @@
                   :style="$vuetify.breakpoint.smAndUp ? 'max-width:300px' : ''"
                 ></v-text-field>
               </v-card-text>
-              <v-card outlined class="pa-5 pb-8 mb-3" style="max-width: 600px">
-                <v-expansion-panels max="650">
-                  <v-expansion-panel
-                    v-for="(item, index) in datafortable"
-                    :key="index"
-                  >
-                    <!-- Expansion Panel Header -->
-                    <v-expansion-panel-header>
-                      <span v-if="item.garmentType">{{
-                        item.garmentType.name
-                      }}</span>
-                      <span v-else>
-                        {{ item.compositeGarmentType.name }}
-                        (<span
-                          v-for="(gar, garIndex) in item.compositeGarmentType
-                            .garmentTypeData"
-                          :key="garIndex"
-                        >
-                          {{ gar.name
-                          }}<span
-                            v-if="
-                              garIndex !==
-                              item.compositeGarmentType.garmentTypeData.length -
-                                1
-                            "
-                            >,&nbsp;</span
-                          > </span
-                        >)
-                      </span>
-                    </v-expansion-panel-header>
-
-                    <!-- Expansion Panel Content -->
-                    <v-expansion-panel-content>
-                      <v-card-text class="pa-0">
-                        <v-row class="my-4">
-                          <v-col>Edit style options and measurements.</v-col>
-                          <v-col
-                            ><v-btn
-                              v-if="item.garmentType"
-                              @click.stop="
-                                manageDefaultTemplate(item.garmentType, item)
+              <v-card-text>
+                <v-card max-width="650" flat>
+                  <v-expansion-panels>
+                    <v-expansion-panel
+                      v-for="(item, index) in datafortable"
+                      :key="index"
+                    >
+                      <!-- Expansion Panel Header -->
+                      <v-expansion-panel-header>
+                        <span v-if="item.garmentType">{{
+                          item.garmentType.name
+                        }}</span>
+                        <span v-else>
+                          {{ item.compositeGarmentType.name }}
+                          (<span
+                            v-for="(gar, garIndex) in item.compositeGarmentType
+                              .garmentTypeData"
+                            :key="garIndex"
+                          >
+                            {{ gar.name
+                            }}<span
+                              v-if="
+                                garIndex !==
+                                item.compositeGarmentType.garmentTypeData
+                                  .length -
+                                  1
                               "
-                              color="primary"
-                            >
-                              <v-icon size="14" left>mdi-tools</v-icon>
-                              Customize Form
-                            </v-btn>
-                          </v-col>
-                        </v-row>
-                        <v-divider></v-divider>
-
-                        <!-- <v-card
-                          v-if="item.garmentType && !item.manufacturer.hasManagedForms"
-                          class="hover-card-outline"
-                          @click.stop="manageDefaultTemplate(item.garmentType, item)"
-                          :disabled="item.manufacturer.hasManagedForms ? true : false"
-                        >
-                          <v-card-text>
-                            Edit order form
-                          </v-card-text>
-                        </v-card> -->
-                        <!-- Action Buttons -->
-                        <div v-if="!item.garmentType" class="grey--text">
-                          Automatically Generated
-                          <v-tooltip bottom max-width="300">
-                            <template v-slot:activator="{ on }">
-                              <v-icon
-                                size="15"
-                                class="ml-1"
-                                style="margin-top: -2px"
-                                v-on="on"
-                                >mdi-information-outline</v-icon
+                              >,&nbsp;</span
+                            > </span
+                          >)
+                        </span>
+                      </v-expansion-panel-header>
+                      <!-- Expansion Panel Content -->
+                      <v-expansion-panel-content>
+                        <v-card-text class="pa-0">
+                          <v-row class="my-4">
+                            <v-col>Edit style options and measurements.</v-col>
+                            <v-col
+                              ><v-btn
+                                v-if="item.garmentType"
+                                @click.stop="
+                                  manageDefaultTemplate(item.garmentType, item)
+                                "
+                                color="primary"
                               >
-                            </template>
-                            <span>
-                              This form is automatically generated from the
-                              individual garments it uses. For example, a 2
-                              Piece Suit is generated by combining Jacket and
-                              Pants forms.
-                            </span>
-                          </v-tooltip>
-                        </div>
-                        <v-divider></v-divider>
-                        <v-row class="my-4">
-                          <v-col
-                            >Show an option to request a basted fitting.</v-col
+                                <v-icon size="14" left>mdi-tools</v-icon>
+                                Customize Form
+                              </v-btn>
+                            </v-col>
+                          </v-row>
+                          <v-divider></v-divider>
+                          <!-- <v-card
+                            v-if="item.garmentType && !item.manufacturer.hasManagedForms"
+                            class="hover-card-outline"
+                            @click.stop="manageDefaultTemplate(item.garmentType, item)"
+                            :disabled="item.manufacturer.hasManagedForms ? true : false"
                           >
-                          <v-col>
-                            <v-radio-group
-                              v-model="item.tryonFittingOption"
-                              @change="updateOrderFormTryonFittingOption(item)"
-                              dense
-                              hide-details
-                              class="mb-4 mt-2"
+                            <v-card-text>
+                              Edit order form
+                            </v-card-text>
+                          </v-card> -->
+                          <!-- Action Buttons -->
+                          <div v-if="!item.garmentType" class="grey--text">
+                            Automatically Generated
+                            <v-tooltip bottom max-width="300">
+                              <template v-slot:activator="{ on }">
+                                <v-icon
+                                  size="15"
+                                  class="ml-1"
+                                  style="margin-top: -2px"
+                                  v-on="on"
+                                  >mdi-information-outline</v-icon
+                                >
+                              </template>
+                              <span>
+                                This form is automatically generated from the
+                                individual garments it uses. For example, a 2
+                                Piece Suit is generated by combining Jacket and
+                                Pants forms.
+                              </span>
+                            </v-tooltip>
+                          </div>
+                          <v-divider></v-divider>
+                          <v-row class="my-4">
+                            <v-col
+                              >Show an option to request a basted
+                              fitting.</v-col
                             >
-                              <v-radio
-                                :value="1"
-                                label="User decides to show"
-                                color="black"
-                              ></v-radio>
-                              <v-radio
-                                :value="2"
-                                label="Show"
-                                color="black"
-                              ></v-radio>
-                              <v-radio
-                                :value="3"
-                                label="Do not show"
-                                color="black"
-                              ></v-radio>
-                            </v-radio-group>
-                          </v-col>
-                        </v-row>
-                        <v-divider></v-divider>
-
-                        <v-row class="mt-4 mb-1">
-                          <v-col></v-col>
-                          <v-col>
-                            <v-btn
-                              v-if="item.garmentType"
-                              outlined
-                              color="error"
-                              @click="checkDelete(item)"
-                            >
-                              <v-icon size="15" left
-                                >mdi-trash-can-outline</v-icon
+                            <v-col>
+                              <v-radio-group
+                                v-model="item.tryonFittingOption"
+                                @change="
+                                  updateOrderFormTryonFittingOption(item)
+                                "
+                                dense
+                                hide-details
+                                class="mb-4 mt-2"
                               >
-                              Remove Garment
-                            </v-btn></v-col
-                          >
-                        </v-row>
-                      </v-card-text>
-                    </v-expansion-panel-content>
-                  </v-expansion-panel>
-                </v-expansion-panels>
-              </v-card>
+                                <v-radio
+                                  :value="1"
+                                  label="User decides to show"
+                                  color="black"
+                                ></v-radio>
+                                <v-radio
+                                  :value="2"
+                                  label="Show"
+                                  color="black"
+                                ></v-radio>
+                                <v-radio
+                                  :value="3"
+                                  label="Do not show"
+                                  color="black"
+                                ></v-radio>
+                              </v-radio-group>
+                            </v-col>
+                          </v-row>
+                          <v-divider></v-divider>
+                          <v-row class="mt-4 mb-1">
+                            <v-col></v-col>
+                            <v-col>
+                              <v-btn
+                                v-if="item.garmentType"
+                                outlined
+                                color="error"
+                                @click="checkDelete(item)"
+                              >
+                                <v-icon size="15" left
+                                  >mdi-trash-can-outline</v-icon
+                                >
+                                Remove Garment
+                              </v-btn></v-col
+                            >
+                          </v-row>
+                        </v-card-text>
+                      </v-expansion-panel-content>
+                    </v-expansion-panel>
+                  </v-expansion-panels>
+                </v-card>
+                <!-- Try-on Fitting Type -->
+                <div>
+                  <v-radio-group dense hide-details class="pt-0 mt-4">
+                    <v-radio
+                      value="tryon"
+                      label="Try-On Fitting"
+                      color="primary"
+                    >
+                    </v-radio>
+                    <v-radio
+                      value="rag"
+                      label="Rag Fitting"
+                      color="primary"
+                      class="mt-0"
+                    >
+                    </v-radio>
+                    <v-radio
+                      value="basted"
+                      label="Basted Fitting"
+                      color="primary"
+                      class="mt-0"
+                    ></v-radio>
+                  </v-radio-group>
+                </div>
+              </v-card-text>
             </div>
           </v-tab-item>
         </v-tabs>
