@@ -201,9 +201,6 @@
               </v-list>
             </v-col>
             <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
-              <div class="d-none">
-                {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
-              </div>
               <div
                 v-if="fabricImage"
                 class="photo-container fabric d-flex justify-center align-center"
@@ -356,9 +353,6 @@
           <!-- FABRIC PHOTO FOR TWO FABRICS -->
           <v-row>
             <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
-              <div class="d-none">
-                {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
-              </div>
               <div
                 v-if="fabricImage"
                 class="photo-container fabric d-flex justify-center align-center"
@@ -380,10 +374,6 @@
               class="col-md-6 col-sm-6 col-xs-12"
               v-if="garment.fabric_image2"
             >
-              <div class="d-none">
-                {{ fitFabricImage2(garment.fabric_image2) }} {{ fabricRotate2 }}
-              </div>
-
               <div
                 v-if="garment.fabric_image2"
                 class="photo-container fabric d-flex justify-center align-center"
@@ -477,10 +467,6 @@
               class="col-md-6 col-sm-6 col-xs-12"
               v-if="garment.fabric_image3"
             >
-              <div class="d-none">
-                {{ fitFabricImage3(garment.fabric_image3) }} {{ fabricRotate3 }}
-              </div>
-
               <div
                 v-if="garment.fabric_image3"
                 class="photo-container fabric d-flex justify-center align-center"
@@ -3829,6 +3815,9 @@ export default {
         vm.manufacturerData = resp.data.manufacturerData;
         vm.fabricSources = resp.data.fabricSources;
         vm.customerProfiles = resp.data.customerProfiles;
+        await vm.fitFabricImage(vm.fabricImage);
+        await vm.fitFabricImage2(vm.garment.fabric_image2);
+        await vm.fitFabricImage3(vm.garment.fabric_image3);
         vm.defaultProfileFields = resp.data.defaultProfileFields.map((item) => {
           const inputType = item.field.inputType;
           if (inputType === "MULTI_SELECT") {
