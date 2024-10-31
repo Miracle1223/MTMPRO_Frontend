@@ -179,14 +179,8 @@ export default {
     tryonFittingName() {
       const tryonFittingType = this.garment.tryonFittingType;
       let str = "Try-On";
-      switch (tryonFittingType) {
-        case "rag":
-          str = "Rag";
-          break;
-        case "basted":
-          str = "Basted";
-          break;
-      }
+      if (tryonFittingType === "rag") str = "Rag";
+      else if (tryonFittingType === "basted") str = "Basted";
       return `${str} Fitting`;
     },
     filteredItems() {
@@ -352,6 +346,7 @@ export default {
         ? this.fabric3.fabric_source
         : this.fabric.fabric_source;
       const fs = this.fabricSources.find((el) => el.id === fsId);
+      if (!fs) return false;
       if (fabricFieldOption.fabLengthDisplayType === 0) {
         return !fs.isStockFabric;
       }
