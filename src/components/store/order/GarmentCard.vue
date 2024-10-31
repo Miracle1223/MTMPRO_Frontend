@@ -1241,7 +1241,7 @@
                         :depressed="!!hasImage2"
                         block
                         class="primary--text mb-2"
-                        @click="openFabricImage1()"
+                        @click="openFabricImage2()"
                       >
                         <span v-if="!hasImage2">
                           <v-icon size="16">mdi-plus</v-icon> Photo
@@ -1702,6 +1702,7 @@
     <!-- fabric image modal -->
     <fabric-image-modal :garment="garment" ref="fabricImageModal" />
     <second-fabric-image-modal :fabric="fabric2" ref="fabricImageModal1" />
+    <second-fabric-image-modal :fabric="fabric3" ref="fabricImageModal2" />
 
     <dialog-delete-item
       :isLoading="loading"
@@ -2626,6 +2627,9 @@ export default {
     },
     openFabricImage1() {
       this.$refs.fabricImageModal1.open();
+    },
+    openFabricImage2() {
+      this.$refs.fabricImageModal2.open();
     },
     closeGarmentInfo() {
       this.garmentInfoMenu = false;

@@ -924,6 +924,32 @@ export default {
         }
       }
     },
+    async fitFabricImage2(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getFabricMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.fabricRotate2 = true;
+        } else {
+          this.fabricRotate2 = false;
+        }
+      }
+    },
+    async fitFabricImage3(imgSrc) {
+      if (imgSrc) {
+        let img = await this.getFabricMeta(imgSrc);
+        let imgWidth = img.width;
+        let imgHeight = img.height;
+        const aspectRatio = imgWidth / imgHeight;
+        if (aspectRatio < 1) {
+          this.fabricRotate3 = true;
+        } else {
+          this.fabricRotate3 = false;
+        }
+      }
+    },
     getMeasurementMeta(url) {
       return new Promise((resolve, reject) => {
         try {
@@ -1021,6 +1047,15 @@ export default {
         this.setBackBookendDesign();
         await this.setFabricAndButton();
       }
+      await this.fitFabricImage(
+        this.UpdateFabricURL(this.fabricAndButton.img[0].selectedItem)
+      );
+      await this.fitFabricImage2(
+        this.UpdateFabricURL(this.garment.fabric_image2)
+      );
+      await this.fitFabricImage3(
+        this.UpdateFabricURL(this.garment.fabric_image3)
+      );
       // this.updateFabricFields();
       this.$nextTick(() => {
         this.$refs.scrolldiv.scrollTop = 0;
