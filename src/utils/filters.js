@@ -330,9 +330,9 @@ const filters = {
       digit = v.digit;
     }
     const a = getValues(value);
-    if (a[1] === "") {
-      return a[0];
-    }
+    // if (a[1] === "") {
+    //   return a[0];
+    // }
     if (!a[0]) {
       a[0] = 0;
     }
@@ -340,11 +340,14 @@ const filters = {
       a[1] = 0;
     }
     const sum = trimZero((+a[0] + +a[1]).toFixed(digit));
-    const str = a[1] >= 0 ? `+${a[1]}` : `${a[1]}`;
+    const str = a[1] > 0 ? `+${a[1]}` : ``;
     const dividedByTwo = isDividedByTwo
       ? ` ${trimZero((sum / 2).toFixed(Math.min(3, digit + 1)))}`
       : "";
-    const content = `${a[0]}${str}<span class="math-symbol">=</span>${sum}`;
+    const content =
+      a[1] > 0
+        ? `${a[0]}${str}<span class="math-symbol">=</span>${sum}`
+        : `${a[0]}`;
     if (isDividedByTwo) {
       return (
         content +
