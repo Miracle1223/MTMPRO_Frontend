@@ -672,6 +672,18 @@
                     tabindex="1"
                     clearable
                   ></v-text-field>
+                  <!-- tryonFitting label is dyamic based on radio preference in settings 'Try-On' or 'Rag' or 'Basted'-->
+                  <v-checkbox
+                    v-if="isGarmentShowBasted(garment)"
+                    v-model="garment.isTryonFitting"
+                    class="mt-4 pb-0"
+                    color="primary"
+                    :label="tryonFittingLabel"
+                    tabindex="4"
+                    style="width: max-content"
+                    hide-details
+                    dense
+                  ></v-checkbox>
                   <v-text-field
                     clearable
                     hide-details
@@ -1229,7 +1241,7 @@
                         :depressed="!!hasImage2"
                         block
                         class="primary--text mb-2"
-                        @click="openFabricImage1()"
+                        @click="openFabricImage2()"
                       >
                         <span v-if="!hasImage2">
                           <v-icon size="16">mdi-plus</v-icon> Photo
@@ -1474,10 +1486,12 @@
     </v-card-text>
     <!-- CARD HEADER -->
     <!--Manufacturer Name and Garment Number-->
-    <v-card-text class="py-0 explainer">
-      <span v-if="garment.form && garment.form.manufacturer">{{
-        garment.form.manufacturer.showName
-      }}</span>
+    <v-card-text class="py-0 d-flex flex-row align-center">
+      <span
+        v-if="garment.form && garment.form.manufacturer"
+        class="explainer"
+        >{{ garment.form.manufacturer.showName }}</span
+      >
       <span
         v-else-if="garment.garmentStatus === 'locked' && garment.lockedData"
         >{{
@@ -1492,10 +1506,20 @@
         ></v-fade-transition
       >
       <v-slide-y-reverse-transition>
-        <div v-if="garment.garmentNumber" class="d-inline-block">
+        <div v-if="garment.garmentNumber" class="explainer">
           {{ garment.garmentNumber }}
         </div></v-slide-y-reverse-transition
       >
+      <!-- Try-On Fitting Indicator -->
+      <v-chip
+        v-show="garment.isTryonFitting && isGarmentShowBasted(garment)"
+        label
+        small
+        class="grey lighten-4 ml-2"
+      >
+        <v-icon size="14" left>mdi-scissors-cutting</v-icon>
+        {{ tryonFittingLabel }}
+      </v-chip>
     </v-card-text>
     <!--Garment Type-->
     <v-card-title style="line-height: 1.3; padding-bottom: 2px" class="pt-0">
@@ -1678,6 +1702,7 @@
     <!-- fabric image modal -->
     <fabric-image-modal :garment="garment" ref="fabricImageModal" />
     <second-fabric-image-modal :fabric="fabric2" ref="fabricImageModal1" />
+    <second-fabric-image-modal :fabric="fabric3" ref="fabricImageModal2" />
 
     <dialog-delete-item
       :isLoading="loading"
@@ -1775,6 +1800,8 @@ import {
   convertMeasurementTemplates,
   formatFabricLength,
   parseWriteInContentForMultiSelect,
+  isGarmentShowBasted,
+  isGarmentNotShowBasted,
 } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import {
@@ -1991,6 +2018,19 @@ export default {
       storeId: "storeId",
       isPOEnabled: "isPOEnabled",
     }),
+    tryonFittingLabel() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      switch (tryonFittingType) {
+        case "rag":
+          str = "Rag";
+          break;
+        case "basted":
+          str = "Basted";
+          break;
+      }
+      return `${str} Fitting`;
+    },
     isMeasurementSaved() {
       if (!this.garment.form) {
         return true;
@@ -2528,6 +2568,8 @@ export default {
     ...mapMutations({
       updateCustomerToStore: "customer/SET_CUSTOMER",
     }),
+    isGarmentShowBasted,
+    isGarmentNotShowBasted,
     handleFabricNumberInput(value, index) {
       const el = this.$refs[`fabric${index}Number`].$refs.input;
       const sel = el.selectionStart;
@@ -2585,6 +2627,9 @@ export default {
     },
     openFabricImage1() {
       this.$refs.fabricImageModal1.open();
+    },
+    openFabricImage2() {
+      this.$refs.fabricImageModal2.open();
     },
     closeGarmentInfo() {
       this.garmentInfoMenu = false;
@@ -2651,6 +2696,11 @@ export default {
       payload.data.push({
         id: -6,
         value: this.remake,
+        garmentId: this.garment.id,
+      });
+      payload.data.push({
+        id: -7,
+        value: this.garment.isTryonFitting,
         garmentId: this.garment.id,
       });
 

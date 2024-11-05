@@ -124,6 +124,9 @@
                       >RUSH</v-chip
                     ></span
                   >
+                  <span v-else-if="bdt.name === 'Try-On Fitting'">
+                    <v-chip x-small class="px-2">{{ bdt.selectedItem }}</v-chip>
+                  </span>
                   <span v-else> {{ bdt.value }} </span>
                 </v-list-item-content>
               </v-list-item>
@@ -198,9 +201,6 @@
               </v-list>
             </v-col>
             <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
-              <div class="d-none">
-                {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
-              </div>
               <div
                 v-if="fabricImage"
                 class="photo-container fabric d-flex justify-center align-center"
@@ -353,9 +353,6 @@
           <!-- FABRIC PHOTO FOR TWO FABRICS -->
           <v-row>
             <v-col v-if="fabricImage" class="col-md-6 col-sm-6 col-xs-12">
-              <div class="d-none">
-                {{ fitFabricImage(fabricImage) }} {{ fabricRotate }}
-              </div>
               <div
                 v-if="fabricImage"
                 class="photo-container fabric d-flex justify-center align-center"
@@ -377,10 +374,6 @@
               class="col-md-6 col-sm-6 col-xs-12"
               v-if="garment.fabric_image2"
             >
-              <div class="d-none">
-                {{ fitFabricImage2(garment.fabric_image2) }} {{ fabricRotate2 }}
-              </div>
-
               <div
                 v-if="garment.fabric_image2"
                 class="photo-container fabric d-flex justify-center align-center"
@@ -474,10 +467,6 @@
               class="col-md-6 col-sm-6 col-xs-12"
               v-if="garment.fabric_image3"
             >
-              <div class="d-none">
-                {{ fitFabricImage3(garment.fabric_image3) }} {{ fabricRotate3 }}
-              </div>
-
               <div
                 v-if="garment.fabric_image3"
                 class="photo-container fabric d-flex justify-center align-center"
@@ -2434,6 +2423,7 @@ import {
   getParsedJson,
   isNonSelected,
   isNotNullish,
+  isGarmentShowBasted,
   parseWriteInContentForMultiSelect,
 } from "@/utils/utils";
 import { filters, trimZero } from "@/utils/filters";
@@ -3465,14 +3455,33 @@ export default {
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
+    tryonFittingLabel() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      switch (tryonFittingType) {
+        case "rag":
+          str = "Rag";
+          break;
+        case "basted":
+          str = "Basted";
+          break;
+      }
+      return `${str} Fitting Requested`;
+    },
     filteredDesignTopItems() {
       if (!this.garment) {
         return [];
       }
-      if (!this.hasSaleType) {
-        return this.bookend_design_top;
-      }
       const items = [...this.bookend_design_top];
+      if (this.garment.isTryonFitting && isGarmentShowBasted(this.garment)) {
+        items.push({
+          name: "Try-On Fitting",
+          selectedItem: this.tryonFittingLabel,
+        });
+      }
+      if (!this.hasSaleType) {
+        return items;
+      }
       items.push({
         name: "Sale Type",
         value: this.garment.order.saleType,
@@ -3806,6 +3815,9 @@ export default {
         vm.manufacturerData = resp.data.manufacturerData;
         vm.fabricSources = resp.data.fabricSources;
         vm.customerProfiles = resp.data.customerProfiles;
+        await vm.fitFabricImage(vm.fabricImage);
+        await vm.fitFabricImage2(vm.garment.fabric_image2);
+        await vm.fitFabricImage3(vm.garment.fabric_image3);
         vm.defaultProfileFields = resp.data.defaultProfileFields.map((item) => {
           const inputType = item.field.inputType;
           if (inputType === "MULTI_SELECT") {
@@ -4145,7 +4157,7 @@ export default {
       }
     },
     UpdateURL(url) {
-      const dynamicWidth = "w_500,q_70,f_auto,e_auto_color,e_sharpen/";
+      const dynamicWidth = "w_500,q_90,f_auto,e_auto_color,e_sharpen/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
@@ -4156,7 +4168,7 @@ export default {
     },
     UpdateCustomerURL(url) {
       const dynamicWidth =
-        "w_500,q_70,f_auto,e_auto_color,e_sharpen,e_blur_faces:300/";
+        "q_90,f_auto,e_auto_color,e_sharpen,e_blur_faces:300/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),

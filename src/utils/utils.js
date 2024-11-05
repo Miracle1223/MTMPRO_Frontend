@@ -2,6 +2,74 @@ const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
 
+const getOptions = (manu) => {
+  let options = [];
+
+  try {
+    options = JSON.parse(manu.tryonFittingOption) || [];
+  } catch (e) {
+    console.log("error while parsing tryon fitting options");
+  }
+
+  return options;
+};
+
+const isGarmentShowBasted = (garment) => {
+  const form = garment.form;
+  const manufacturer = form.manufacturer;
+  const options = getOptions(manufacturer);
+  if (!manufacturer.hasManagedForms) {
+    return form.isShowBasted;
+  }
+  const gId = form.garmentType ? form.garmentType.id : null;
+  const cId = form.compositeGarmentType ? form.compositeGarmentType.id : null;
+
+  for (const option of options) {
+    if (option.gId && option.gId === gId) {
+      if (option.op === 3) {
+        return false;
+      } else {
+        return option.op === 2 || form.isShowBasted;
+      }
+    } else if (option.cId && option.cId === cId) {
+      if (option.op === 3) {
+        return false;
+      } else {
+        return option.op === 2 || form.isShowBasted;
+      }
+    }
+  }
+  return false;
+};
+
+const isGarmentNotShowBasted = (garment) => {
+  const form = garment.form;
+  const manufacturer = form.manufacturer;
+  const options = getOptions(manufacturer);
+  if (!manufacturer.hasManagedForms) {
+    return !form.isShowBasted;
+  }
+  const gId = form.garmentType ? form.garmentType.id : null;
+  const cId = form.compositeGarmentType ? form.compositeGarmentType.id : null;
+
+  for (const option of options) {
+    if (option.gId && option.gId === gId) {
+      if (option.op === 2) {
+        return false;
+      } else {
+        return option.op === 3 || !form.isShowBasted;
+      }
+    } else if (option.cId && option.cId === cId) {
+      if (option.op === 2) {
+        return false;
+      } else {
+        return option.op === 3 || !form.isShowBasted;
+      }
+    }
+  }
+  return false;
+};
+
 const clearWriteInCache = () => {
   localStorage.removeItem("writeInContentCache");
 };
@@ -971,6 +1039,9 @@ const alterationActions = [
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
+  isGarmentShowBasted,
+  isGarmentNotShowBasted,
+  getOptions,
   clearWriteInCache,
   getWriteInCache,
   setWriteInCache,

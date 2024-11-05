@@ -71,6 +71,11 @@
           </div>
           <div>{{ item | emptify }}</div>
         </span>
+        <span v-else-if="item.name === tryonFittingName">
+          <v-chip x-small small label class="px-2 grey lighten-3">{{
+            item.selectedItem
+          }}</v-chip>
+        </span>
         <span v-else>{{ item | emptify }}</span>
       </v-list-item-content>
     </v-list-item>
@@ -82,6 +87,7 @@
 // import EditPopupReviewLock from "./EditPopupReviewLock";
 import { mapGetters } from "vuex";
 import { filters, trimZero } from "@/utils/filters";
+import { isGarmentShowBasted } from "@/utils/utils";
 export default {
   name: "",
   props: {
@@ -157,9 +163,29 @@ export default {
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
+    tryonFittingLabel() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      switch (tryonFittingType) {
+        case "rag":
+          str = "Rag";
+          break;
+        case "basted":
+          str = "Basted";
+          break;
+      }
+      return `${str} Fitting Requested`;
+    },
+    tryonFittingName() {
+      const tryonFittingType = this.garment.tryonFittingType;
+      let str = "Try-On";
+      if (tryonFittingType === "rag") str = "Rag";
+      else if (tryonFittingType === "basted") str = "Basted";
+      return `${str} Fitting`;
+    },
     filteredItems() {
+      let items = [...this.items];
       if (this.isFabricFields) {
-        let items = [...this.items];
         // in case of manufacturer supplier only
         // if (this.garment.option == 1) {
         //   const sourceField = items.find(
@@ -250,10 +276,15 @@ export default {
         }
         return items;
       }
-      if (!this.hasSaleType) {
-        return this.items;
+      if (isGarmentShowBasted(this.garment)) {
+        items.push({
+          name: this.tryonFittingName,
+          selectedItem: this.tryonFittingLabel,
+        });
       }
-      let items = [...this.items];
+      if (!this.hasSaleType) {
+        return items;
+      }
       items.push({
         name: "Sale Type",
         selectedItem: this.garment.order.saleType,
@@ -315,6 +346,7 @@ export default {
         ? this.fabric3.fabric_source
         : this.fabric.fabric_source;
       const fs = this.fabricSources.find((el) => el.id === fsId);
+      if (!fs) return false;
       if (fabricFieldOption.fabLengthDisplayType === 0) {
         return !fs.isStockFabric;
       }
