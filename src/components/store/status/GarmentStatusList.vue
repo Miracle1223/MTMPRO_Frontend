@@ -53,7 +53,12 @@
           </v-list-item-content>
         </v-list-item>
       </v-list>
-      <v-btn v-if="!showAll" block class="mt-4" @click="handleClickShowAll">
+      <v-btn
+        v-if="!showAll && !isNegativeStatus"
+        block
+        class="mt-4"
+        @click="handleClickShowAll"
+      >
         Show All
       </v-btn>
     </template>
@@ -117,6 +122,14 @@ export default {
       return this.statuses.filter((el) => {
         return el.name !== "Shipped";
       });
+    },
+    isNegativeStatus() {
+      const curStatus = (this.curGarmentStatus || "").toLowerCase();
+      return (
+        curStatus === "Issue".toLowerCase() ||
+        curStatus === "Cancelled".toLowerCase() ||
+        curStatus === "Hold".toLowerCase()
+      );
     },
     nextFiveStatuses() {
       const curStatus = (this.curGarmentStatus || "").toLowerCase();

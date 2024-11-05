@@ -292,6 +292,7 @@ export default {
         showHeight,
         showWeight,
         showMeasurementType,
+        tryonFittingType,
       } = await this.getManufacturerPrefix(item.id);
       const manufacturerFabrics = await this.getManufacturerFabrics(item.id);
       item.prefix = prefix;
@@ -315,6 +316,7 @@ export default {
       item.showMeasurementType1 = showMeasurementType;
       // item.portal = item.portal;
       item.created = created;
+      item.tryonFittingType = tryonFittingType;
       this.$emit("manage-manu", item);
     },
     update() {

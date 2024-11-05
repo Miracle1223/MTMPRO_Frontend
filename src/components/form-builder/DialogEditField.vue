@@ -1388,9 +1388,9 @@ export default {
       showInputTypes: false,
       showOptionTypes: false,
       indicatorTypes: [
-        { text: "Posture", value: "Posture" },
         { text: "Skin", value: "Skin" },
         { text: "Finished", value: "Finished" },
+        { text: "Posture", value: "Posture" },
         { text: "Other", value: "Other" },
       ],
       inputTypes: [
@@ -1398,20 +1398,20 @@ export default {
         {
           name: "Section Header",
           type: "SECTION",
-          hint: "Display a section header that helps to better organize the order form",
+          hint: "A bold header that helps to organize the order form",
           icon: "mdi-text-shadow",
         },
         { separator: true, name: "Selectors" },
         {
           name: "Select One",
           type: "SINGLE_SELECT",
-          hint: "Select a single option from a list of options",
+          hint: "Select a single option from a list of options. Includes image galleries, dividers, write-in options.",
           icon: "mdi-order-bool-descending-variant",
         },
         {
           name: "Select Many",
           type: "MULTI_SELECT",
-          hint: "Select multiple options from a list of options",
+          hint: "Select multiple options from a list of options. Includes image galleries, dividers, write-in options.",
           icon: "mdi-format-list-checkbox",
         },
         {
@@ -1436,26 +1436,26 @@ export default {
         {
           name: "Formatted Notes",
           type: "TEXT",
-          hint: "Multi-line text area with formatting for notes and remarks",
+          hint: "Multi-line text area with formatting tools for notes and remarks",
           icon: "mdi-form-textarea",
         },
         { separator: true, name: "Measurements" },
         {
           name: "Measurement",
           type: "NUMERIC",
-          hint: "A simple number for skin or finished dimensions",
+          hint: "Skin, finished, or other type of single measurement value",
           icon: "mdi-numeric",
         },
         {
           name: "Skin Measurement + Allowance",
           type: "NUMERIC_ALLOWANCE",
-          hint: "Often used for more control when calculating finished measurements",
+          hint: "Asks for a skin value and allowance value, then adds them to display the finished measurement",
           icon: "mdi-numeric",
         },
         {
           name: "Try-On Size ± Adjustment",
           type: "TRY_ON_ADJUSTMENT",
-          hint: "Try-on size with increase or decrease increments. Only works together with try-on size templates.",
+          hint: "Applies a try-on size value that can be adjusted with plus or minus increments. Only works together with try-on size templates.",
           icon: "mdi-numeric",
         },
         {

@@ -34,6 +34,16 @@
               prepend-inner-icon="mdi-email"
             ></v-text-field>
           </v-col>
+          <!-- <v-col class="col-12 py-0">
+            <v-card flat class="mb-6"
+              ><v-card-text class="explainer notice-error error--text"
+                >This email address already belongs to an MTMPRO user and cannot
+                receive a new invitation. Please check your active and disabled
+                accounts, and reactivate any disabled accounts if
+                necessary.</v-card-text
+              ></v-card
+            >
+          </v-col> -->
           <v-col v-if="isMultiStoreEnabled" class="col-12 py-0 mb-4">
             <v-select
               label="Location"

@@ -888,20 +888,21 @@ export default {
           { separator: true, name: "Mens Suits" },
           gta[0], // Jacket
           gta[1], // Vest
-          gta[2], // Pants
+          gta[2], // Trousers
 
           // Shirts
           { separator: true, name: "Men Shirts" },
           gta[3], // Shirt
+          gta[50], // Shirt Short Sleeve
           gta[4], // Shirt Jacket
 
           //Outerwear
-
           { separator: true, name: "Outerwear" },
           gta[5], // Overcoat
-          gta[42], // Topcoat
+          gta[43], // Topcoat
           gta[7], // Leather Jacket
-          gta[41], // Raincoat
+          gta[38], // Bomber Jacket
+          gta[42], // Raincoat XXX
           gta[6], // Outerwear
         ],
         [
@@ -932,7 +933,7 @@ export default {
           //Casualwear
           { separator: true, name: "Casualwear" },
           gta[24], // Polo
-          gta[43], // T-Shirt
+          gta[44], // T-Shirt
           gta[8], // Knitwear
           gta[9], // Jeans
           gta[29], // Chinos

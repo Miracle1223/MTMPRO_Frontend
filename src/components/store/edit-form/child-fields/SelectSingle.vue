@@ -16,137 +16,140 @@
           </div>
         </v-card-subtitle>
         <v-row class="mt-3 mb-7" :key="'row' + gi">
-          <v-col
-            v-for="(op, index) in data.options"
-            v-show="isVisible(op)"
-            :key="'option' + index"
-            tabindex="-1"
-            class="d-flex"
-            :class="galleryColumns"
-          >
-            <v-card
-              :input-value="active"
-              @click="select(op.index, $event)"
-              @keydown.enter="handleEnter(op.index)"
-              flat
-              style="border: 1px solid transparent"
-              class="hover-card-border d-flex flex-column align-stretch w-100"
-              :class="[
-                op.index === settings ? 'gallery-selected' : '',
-                $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
-                op.itemType === 'WRITE_IN'
-                  ? 'justify-center write-in-background'
-                  : '',
-              ]"
-              :ripple="false"
+          <template v-for="(op, index) in data.options">
+            <v-col
+              v-if="isVisible(op)"
+              :key="'option' + index"
+              tabindex="-1"
+              class="d-flex"
+              :class="galleryColumns"
             >
-              <!-- checkmark -->
-              <div
-                v-if="op.index === settings"
-                style="position: absolute; top: 4px; left: 4px; z-index: 2"
-              >
-                <div class="d-flex align-center justify-center">
-                  <v-icon
-                    class="d-flex"
-                    size="26"
-                    color="primary"
-                    style="left: 5px; margin-top: 5px; z-index: 2"
-                    >mdi-check-circle
-                  </v-icon>
-                  <v-icon
-                    size="23"
-                    color="white"
-                    style="
-                      position: absolute;
-                      left: 6px;
-                      margin-top: 6px;
-                      z-index: 1;
-                    "
-                    >mdi-circle
-                  </v-icon>
-                </div>
-              </div>
-              <!-- Gallery Image -->
-              <div
-                v-if="op.itemType !== 'WRITE_IN'"
-                class="gallery-image-wrapper"
-                :class="getGalleryImageClass(op)"
-                :style="'background-image: url(' + op.image + ')'"
-              >
-                <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
-                  >mdi-image-off-outline</v-icon
-                >
-              </div>
-              <v-card-text
-                class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
+              <v-card
+                :input-value="active"
+                @click="select(op.index, $event)"
+                @keydown.enter="handleEnter(op.index)"
+                flat
+                style="border: 1px solid transparent"
+                class="hover-card-border d-flex flex-column align-stretch w-100"
                 :class="[
-                  op.itemType === 'WRITE_IN' ? 'mt-n4' : '',
-                  getGalleryTextStyle(op),
+                  op.index === settings ? 'gallery-selected' : '',
+                  $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
+                  op.itemType === 'WRITE_IN'
+                    ? 'justify-center write-in-background'
+                    : '',
                 ]"
+                :ripple="false"
               >
-                <div class="black--text" style="font-size: 0.9rem">
-                  {{ op.value }}
-                </div>
-                <!-- manf code -->
-                <div class="manf-code" v-if="showManuCode">
-                  {{ op.mfCode }}
-                </div>
-                <!-- Write In -->
+                <!-- checkmark -->
                 <div
-                  v-if="op.itemType === 'WRITE_IN'"
-                  class="mt-2"
-                  :class="
-                    gallerySize === 'md'
-                      ? 'px-4'
-                      : gallerySize === 'lg'
-                      ? 'px-10'
-                      : ''
-                  "
+                  v-if="op.index === settings"
+                  style="position: absolute; top: 4px; left: 4px; z-index: 2"
                 >
-                  <write-in-option
-                    :option="op"
-                    :disabled="op.index !== settings"
-                    @content-changed="dataChanged = true"
-                    @update-option="$emit('update-option')"
-                  />
-                </div>
-                <!-- Description -->
-                <div
-                  v-if="op.itemType === 'SELECT' && op.hasDescription"
-                  v-html="op.description"
-                  class="item-description gallery"
-                ></div>
-                <!-- link button -->
-                <div v-if="isLinkedOption(op) && isLinkedEnabled && !bTemplate">
-                  <v-btn
-                    :block="
-                      $vuetify.breakpoint.smOnly &&
-                      (gallerySize === 'xs' ||
-                        gallerySize === 'sm' ||
-                        gallerySize === 'md')
-                    "
-                    depressed
-                    class="my-1 link-button list"
-                    @click="handleApply"
-                    :disabled="!isLinkedOptionSelected(op)"
-                    :color="applied ? 'success' : ''"
-                  >
-                    <span v-if="applied">Connection Applied</span>
-                    <span v-else>Apply Connection</span>
-                    <v-icon v-if="applied" size="17" right
-                      >mdi-checkbox-multiple-marked</v-icon
-                    >
+                  <div class="d-flex align-center justify-center">
                     <v-icon
-                      v-else-if="!$vuetify.breakpoint.smOnly"
-                      size="17"
-                      right
-                      >mdi-link-box-variant</v-icon
-                    >
-                  </v-btn>
+                      class="d-flex"
+                      size="26"
+                      color="primary"
+                      style="left: 5px; margin-top: 5px; z-index: 2"
+                      >mdi-check-circle
+                    </v-icon>
+                    <v-icon
+                      size="23"
+                      color="white"
+                      style="
+                        position: absolute;
+                        left: 6px;
+                        margin-top: 6px;
+                        z-index: 1;
+                      "
+                      >mdi-circle
+                    </v-icon>
+                  </div>
                 </div>
-              </v-card-text>
-            </v-card>
-          </v-col>
+                <!-- Gallery Image -->
+                <div
+                  v-if="op.itemType !== 'WRITE_IN'"
+                  class="gallery-image-wrapper"
+                  :class="getGalleryImageClass(op)"
+                  :style="'background-image: url(' + op.image + ')'"
+                >
+                  <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
+                    >mdi-image-off-outline</v-icon
+                  >
+                </div>
+                <v-card-text
+                  class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
+                  :class="[
+                    op.itemType === 'WRITE_IN' ? 'mt-n4' : '',
+                    getGalleryTextStyle(op),
+                  ]"
+                >
+                  <div class="black--text" style="font-size: 0.9rem">
+                    {{ op.value }}
+                  </div>
+                  <!-- manf code -->
+                  <div class="manf-code" v-if="showManuCode">
+                    {{ op.mfCode }}
+                  </div>
+                  <!-- Write In -->
+                  <div
+                    v-if="op.itemType === 'WRITE_IN'"
+                    class="mt-2"
+                    :class="
+                      gallerySize === 'md'
+                        ? 'px-4'
+                        : gallerySize === 'lg'
+                        ? 'px-10'
+                        : ''
+                    "
+                  >
+                    <write-in-option
+                      :option="op"
+                      :disabled="op.index !== settings"
+                      @content-changed="dataChanged = true"
+                      @update-option="$emit('update-option')"
+                    />
+                  </div>
+                  <!-- Description -->
+                  <div
+                    v-if="op.itemType === 'SELECT' && op.hasDescription"
+                    v-html="op.description"
+                    class="item-description gallery"
+                  ></div>
+                  <!-- link button -->
+                  <div
+                    v-if="isLinkedOption(op) && isLinkedEnabled && !bTemplate"
+                  >
+                    <v-btn
+                      :block="
+                        $vuetify.breakpoint.smOnly &&
+                        (gallerySize === 'xs' ||
+                          gallerySize === 'sm' ||
+                          gallerySize === 'md')
+                      "
+                      depressed
+                      class="my-1 link-button list"
+                      @click="handleApply"
+                      :disabled="!isLinkedOptionSelected(op)"
+                      :color="applied ? 'success' : ''"
+                    >
+                      <span v-if="applied">Connection Applied</span>
+                      <span v-else>Apply Connection</span>
+                      <v-icon v-if="applied" size="17" right
+                        >mdi-checkbox-multiple-marked</v-icon
+                      >
+                      <v-icon
+                        v-else-if="!$vuetify.breakpoint.smOnly"
+                        size="17"
+                        right
+                        >mdi-link-box-variant</v-icon
+                      >
+                    </v-btn>
+                  </div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </template>
         </v-row>
       </template>
     </template>
@@ -171,10 +174,9 @@
               </div>
             </v-card-subtitle>
             <v-list-item
-              v-else
+              v-else-if="isVisible(op)"
               @click="select(index, $event)"
               @keydown.enter="handleEnter(index)"
-              v-show="isVisible(op)"
               :value="index"
               tabindex="-1"
               class="pl-8 d-flex align-center"

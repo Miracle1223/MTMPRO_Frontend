@@ -10,7 +10,7 @@
         <template v-if="$vuetify.breakpoint.smAndUp">
           <v-card flat class="mb-10 pb-6" style="height: fit-content">
             <v-list dense class="padded py-0 menu-type">
-              <v-list-item-group>
+              <v-list-item-group :value="selectedItem" mandatory>
                 <div v-for="(menuItem, i) in menuItems" :key="menuItem.name">
                   <template v-if="menuItem.separator">
                     <v-divider v-if="i !== 0" class="mt-4"></v-divider>

@@ -29,10 +29,12 @@
   position: relative !important;
 }
 
+.cursor-pointer,
 .cursor-pointer * {
   cursor: pointer !important;
 }
 
+.cursor-default,
 .cursor-default * {
   cursor: default !important;
 }
@@ -787,7 +789,7 @@ nav.v-navigation-drawer {
 }
 
 .v-expansion-panel-header .v-icon.v-icon {
-  font-size: 19px !important;
+  font-size: 19px;
 }
 
 .v-expansion-panel-header:not(.v-expansion-panel-header--active) .v-icon.v-icon.mdi-chevron-down {
@@ -1708,7 +1710,7 @@ tr {
   height: 36px;
 
   i {
-    margin-top: -4px !important;
+    // margin-top: -4px !important;
     color: rgba(0, 0, 0, 0.62);
   }
 }
