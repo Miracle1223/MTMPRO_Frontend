@@ -6,6 +6,7 @@ import {
   isNullish,
   isNotNullish,
 } from "@/utils/utils";
+import { getFormatedDate } from "./utils";
 
 // multi select
 const isSelectedMS = function (v) {
@@ -186,7 +187,8 @@ const filters = {
     const m = a.split("-")[1].padStart(2, "0");
     const y = a.split("-")[0].padStart(2, "0");
     const formatedyear = y.toString().substr(-2);
-    return `${m}/${d}/${formatedyear}`;
+
+    return getFormatedDate(formatedyear, m, d);
   },
   filteredDate1(date) {
     // format M/D/YY
@@ -197,7 +199,8 @@ const filters = {
     const m = a.split("-")[1];
     const y = a.split("-")[0];
     const formatedyear = y.toString().substr(-2);
-    return `${parseInt(m)}/${parseInt(d)}/${formatedyear}`;
+
+    return getFormatedDate(formatedyear, parseInt(m), parseInt(d));
   },
   filteredDate2(date) {
     // format M/D
@@ -233,13 +236,16 @@ const filters = {
   },
   twoformatyear(date) {
     if (!date) return null;
+
     try {
       const [month, day, year] = date.split("/");
       const formatedyear = year.toString().substr(-2);
-      return `${month.padStart(2, "0")}/${day.padStart(
-        2,
-        "0"
-      )}/${formatedyear.padStart(2, "0")}`;
+
+      const yearPad = formatedyear.padStart(2, "0");
+      const monthPad = month.padStart(2, "0");
+      const dayPad = day.padStart(2, "0");
+
+      return getFormatedDate(yearPad, monthPad, dayPad);
     } catch (e) {
       console.log(e.message);
     }
@@ -248,38 +254,14 @@ const filters = {
     if (!date || typeof date != "object") {
       return null;
     }
+
     try {
       const year = `${date.getFullYear()}`;
-      const month = `${date.getMonth() + 1}`;
-      const day = `${date.getDate()}`;
+      const month = `${date.getMonth() + 1}`.padStart(2, "0");
+      const day = `${date.getDate()}`.padStart(2, "0");
       const formatedyear = year.toString().substr(-2);
-      return `${month}/${day}/${formatedyear}`;
-    } catch (e) {
-      console.log(e.message);
-    }
-  },
-  formatyear(date) {
-    if (!date || typeof date != "object") {
-      return null;
-    }
-    try {
-      const year = `${date.getFullYear()}`;
-      const month = `${date.getMonth() + 1}`;
-      const day = `${date.getDate()}`;
-      return `${month}/${day}/${year}`;
-    } catch (e) {
-      console.log(e.message);
-    }
-  },
-  formatyear1(date) {
-    if (!date || typeof date != "object") {
-      return null;
-    }
-    try {
-      const year = `${date.getFullYear()}`;
-      const month = `${date.getMonth() + 1}`;
-      const day = `${date.getDate()}`;
-      return `${year}-${month}-${day}`;
+
+      return getFormatedDate(formatedyear, month, day);
     } catch (e) {
       console.log(e.message);
     }
