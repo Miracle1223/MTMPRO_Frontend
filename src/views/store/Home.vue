@@ -456,7 +456,10 @@
           </v-card>
         </v-col>
         <!-- Status Average Time -->
-        <v-col class="col-sm-12 col-md-6">
+        <v-col
+          class="col-sm-12 col-md-6"
+          v-if="$auth.isGlobalAdmin || $auth.isStoreAdmin || $auth.isStoreOwner"
+        >
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="6" sm="6">
@@ -492,7 +495,7 @@
                 >
                   <template v-slot:no-data>
                     <v-list-item>
-                      <v-list-item-title>No Stores</v-list-item-title>
+                      <v-list-item-title>No Users</v-list-item-title>
                     </v-list-item>
                   </template>
                 </v-autocomplete>
@@ -876,7 +879,7 @@ export default {
       this.initializeManuChart();
     },
     curUserId() {
-      this.getStatusAvgTimes();
+      if (!this.$auth.isStoreUser) this.getStatusAvgTimes();
     },
   },
   async mounted() {
@@ -887,7 +890,7 @@ export default {
     this.calcTimeOfDay();
     this.getIssuedGarments();
     this.fetchOrdersForChart();
-    this.fetchStoreUsers();
+    if (!this.$auth.isStoreUser) this.fetchStoreUsers();
     // this.displayAppNotice();
     // await this.getUnSubmittedGarments();
   },
