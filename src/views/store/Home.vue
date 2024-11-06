@@ -278,7 +278,7 @@
                   </v-tooltip>
                 </template>
                 <template v-slot:[`item.created`]="{ item }">
-                  <span>{{ item.created | twoformatyear }}</span>
+                  <span>{{ item.created }}</span>
                 </template>
 
                 <template v-slot:[`item.action`]="{ item }">

@@ -130,6 +130,7 @@ export default {
   components: {
     DialogAddOrder,
   },
+  filters,
   created() {
     this.fetchAllOrders();
   },
@@ -162,7 +163,7 @@ export default {
         this.orders.forEach((item) => {
           let obj = {};
           (obj.id = item.id),
-            (obj.created = filters.filteredDate1(item.createdDate)),
+            (obj.created = filters.filteredDate(item.createdDate)),
             (obj.normalcreated = filters.normalDate(obj.created)),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garments ? item.garments.length : 0);

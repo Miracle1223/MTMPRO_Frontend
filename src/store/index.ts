@@ -437,6 +437,7 @@ export default new Vuex.Store({
     storeId: (state) => state.storeId,
     store: (state) => state.store,
     storeName: (state) => (state.store ? state.store.name : ""),
+    storeDateFormat: (state) => state.store?.dateFormat || "MM/DD/YY",
     storeLogo: (state) => (state.store ? state.store.logo : ""),
     isPOEnabled: (state) => state.store && state.store.isPOEnabled,
     isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
