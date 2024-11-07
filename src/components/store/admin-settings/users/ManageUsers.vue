@@ -139,7 +139,11 @@
       </v-data-table>
     </v-card-text>
     <UserModal ref="userModal" @updateData="updateData"></UserModal>
-    <InviteUser ref="inviteUser" @created="getInvitations"></InviteUser>
+    <InviteUser
+      ref="inviteUser"
+      :existingEmailAddresses="existingEmailAddresses"
+      @created="getInvitations"
+    ></InviteUser>
   </v-card>
 </template>
 
@@ -306,6 +310,9 @@ export default {
       } else {
         return this.diabledUsers;
       }
+    },
+    existingEmailAddresses() {
+      return this.users.map((el) => el.email);
     },
     permittedUsers() {
       return this.store && this.store.permittedUsers;
