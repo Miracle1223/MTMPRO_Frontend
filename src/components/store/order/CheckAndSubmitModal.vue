@@ -305,7 +305,11 @@
               <!-- Garment Checkbox -->
               <div
                 :style="
-                  isPOEnabled ? 'margin-right: 44px' : 'margin-right: 8px'
+                  isPOEnabled && !checkRequiredField(item)
+                    ? 'margin-right: 48px'
+                    : isPOEnabled && checkRequiredField(item)
+                    ? 'margin-right: 44px'
+                    : 'margin-right: 8px'
                 "
               >
                 <!-- Garment Error -->
@@ -371,7 +375,7 @@
                 <v-simple-checkbox
                   v-else
                   v-model="item.action"
-                  style="margin-right: -8px"
+                  class="garment-checkbox"
                   color="primary"
                   value
                   hide-details
@@ -1788,6 +1792,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.garment-checkbox::v-deep .v-input--selection-controls__input {
+  margin-right: -6px;
+  margin-top: 0;
+}
 .v-icon.check-color-match::v-deep {
   color: rgba(0, 0, 0, 0.46);
   &.v-icon--disabled {
