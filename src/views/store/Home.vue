@@ -258,7 +258,7 @@
                 :options.sync="unSubmittedOptions"
                 :server-items-length="unSubmittedTotal"
                 :items-per-page="5"
-                no-data-text="No unsubmitted garments"
+                no-data-text="No garments in Draft"
                 :mobile-breakpoint="200"
                 sort-by="created"
                 :sort-desc="true"

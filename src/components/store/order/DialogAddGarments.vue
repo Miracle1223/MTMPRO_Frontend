@@ -13,74 +13,53 @@
       <v-tabs v-model="tab" fixed-tabs>
         <v-tab href="#new" class="px-2">
           <!-- <v-icon left class="pr-1" size="18">mdi-content-cut</v-icon> -->
-          New</v-tab
+          <v-icon size="18" class="mr-2" style="margin-top: -3px"
+            >mdi-star-four-points-outline</v-icon
+          >New</v-tab
         >
-        <v-tooltip bottom max-width="200">
-          <template v-slot:activator="{ on }">
-            <div
-              v-if="!duplicateGarments.length"
-              v-on="on"
-              style="
-                height: 100%;
-                width: 50%;
-                position: absolute;
-                z-index: 2;
-                right: 0;
-              "
-            ></div>
-          </template>
-          <span
-            >Reorder garments from previous orders. This customer has no
-            previous orders.</span
-          >
-        </v-tooltip>
-        <v-tab
-          href="#duplicate"
-          :disabled="!duplicateGarments.length"
-          class="px-2"
-        >
-          Copy From Previous Order
+        <v-tab href="#duplicate" class="px-2" id="reorder"
+          ><v-icon class="mr-2" style="margin-top: -2px" size="19"
+            >mdi-share-all-outline</v-icon
+          >Reorder
         </v-tab>
         <!-- Card 1913 <v-tab class="px-2"> Copy style from <br />other customer </v-tab> -->
       </v-tabs>
     </template>
-
-    <div v-if="tab === 'new'" class="d-flex justify-end pr-3">
-      <v-menu offset-y left>
-        <template v-slot:activator="{ on, attrs }">
-          <v-btn icon small v-bind="attrs" v-on="on">
-            <v-icon size="19">mdi-sort-ascending</v-icon>
-          </v-btn>
-        </template>
-        <v-list class="padded">
-          <v-list-item
-            v-for="(item, index) in sortOptions"
-            :key="index"
-            class="mx-0 pl-2"
-            @click="updateSortByOption(item.value)"
-          >
-            <v-list-item-icon
-              v-if="sortBy === item.value"
-              class="my-0 align-self-center"
-            >
-              <v-icon v-text="'mdi-check'"></v-icon>
-            </v-list-item-icon>
-            <div v-else style="margin-right: 14px; width: 19px"></div>
-            <v-list-item-content>
-              <v-list-item-title>{{ item.label }}</v-list-item-title>
-            </v-list-item-content>
-          </v-list-item>
-        </v-list>
-      </v-menu>
-    </div>
-
     <v-card flat class="pa-0">
       <!-- If garments are available -->
       <template v-if="items.length !== 0">
         <v-tabs-items :value="tab">
           <!-- New Garment Tab -->
           <v-tab-item value="new">
-            <v-card-text class="pt-2 pl-8 pr-4">
+            <v-card-text class="pt-0 pl-8 pr-4">
+              <div class="d-flex justify-end mb-2">
+                <v-menu offset-y left>
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn text small v-bind="attrs" v-on="on">
+                      <v-icon size="19" left>mdi-sort-ascending</v-icon>Sort
+                    </v-btn>
+                  </template>
+                  <v-list class="padded">
+                    <v-list-item
+                      v-for="(item, index) in sortOptions"
+                      :key="index"
+                      class="mx-0 pl-2"
+                      @click="updateSortByOption(item.value)"
+                    >
+                      <v-list-item-icon
+                        v-if="sortBy === item.value"
+                        class="my-0 align-self-center"
+                      >
+                        <v-icon v-text="'mdi-check'"></v-icon>
+                      </v-list-item-icon>
+                      <div v-else style="margin-right: 14px; width: 19px"></div>
+                      <v-list-item-content>
+                        <v-list-item-title>{{ item.label }}</v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list>
+                </v-menu>
+              </div>
               <!-- Expansion Panels -->
               <v-expansion-panels v-model="expandedPanels" focusable multiple>
                 <template v-if="sortBy === 'garment-type'">
@@ -329,8 +308,9 @@
             </template>
             <template v-else>
               <v-card-text class="mt-2 px-8">
-                The customer has no previous orders from which to duplicate a
-                garment.
+                This customer has no previous orders. When previous orders are
+                available, the garments will be displayed here, and can be
+                copied directly onto this order.
               </v-card-text>
             </template>
           </v-tab-item>
@@ -338,19 +318,12 @@
       </template>
       <!-- Else if no garments are available -->
       <template v-else>
-        <v-card-title> Garment Form Required </v-card-title>
-        <v-card-text class="pt-0 pb-8">
-          You must first
-          <router-link :to="'/settings#forms'" class="underline"
-            >add a garment form</router-link
-          >
-          before adding garments to this order.
-          <div class="mt-8">
-            <v-btn depressed color="primary" :to="'/settings'">
-              Add A Form
-            </v-btn>
-            <v-btn text @click="closeModal()"> Cancel </v-btn>
-          </div>
+        <v-card-text
+          class="mt-6 ml-4 notice-error error--text"
+          style="max-width: fit-content"
+        >
+          There are no garments to display. You must first add a manufacturer
+          and garments in the settings before they can be added to an order.
         </v-card-text>
       </template>
     </v-card>
@@ -410,8 +383,8 @@ export default {
       tab: null,
       expandedPanels: [],
       sortOptions: [
-        { label: "Sort by Garment Type", value: "garment-type" },
-        { label: "Sort by Make", value: "manufacturer" },
+        { label: "by garment type", value: "garment-type" },
+        { label: "by make", value: "manufacturer" },
       ],
       sortBy: "garment-type",
     };
@@ -857,12 +830,6 @@ export default {
   }
 }
 
-.spinner {
-  -webkit-animation: spin 3s ease-out infinite;
-  -moz-animation: spin 3s ease-out infinite;
-  animation: spin 3s ease-out infinite;
-}
-
 @-moz-keyframes spin {
   100% {
     -moz-transform: rotate(360deg);
@@ -886,6 +853,7 @@ export default {
   .v-tab,
   .v-tabs-bar {
     height: 54px !important;
+    margin-bottom: 16px;
   }
 
   .v-slide-group__content {
