@@ -7,8 +7,8 @@
     transition="dialog-bottom-transition"
   >
     <v-card color="secondary">
-      <v-toolbar color="secondary"
-        ><div style="left: 0; right: 0; top: 0; bottom: 0" class="absolute">
+      <v-toolbar color="secondary">
+        <div style="left: 0; right: 0; top: 0; bottom: 0" class="absolute">
           <div style="margin: 14px auto; width: fit-content">
             <v-btn
               color="white"
@@ -50,9 +50,9 @@
                   >
                 </v-list-item>
               </v-list>
-            </v-card></v-menu
-          >
-          <v-btn color="white" @click="dialog = false">Done</v-btn>
+            </v-card>
+          </v-menu>
+          <v-btn color="white" @click="close">Done</v-btn>
         </div>
       </v-toolbar>
 
@@ -79,7 +79,6 @@ export default {
     };
   },
   computed: {
-    // ...mapGetters(["storeId"]),
     isStart() {
       return !this.measurementImages.some((el, i) => i < this.index && el);
     },
@@ -91,41 +90,37 @@ export default {
     open(index) {
       this.dialog = true;
       this.index = index;
+      window.addEventListener("keydown", this.handleKeydown);
     },
     close() {
       this.dialog = false;
+      window.removeEventListener("keydown", this.handleKeydown);
     },
-    findProperPosition() {
-      if (this.measurementImages.every((el) => !el)) {
-        this.close();
-        return;
-      }
-      for (let i = this.index - 1; i >= 0; i--) {
-        if (this.measurementImages[i]) {
-          this.index = i;
-          return;
-        }
-      }
-      for (let i = this.index + 1; i < this.measurementImages.length; i++) {
-        if (this.measurementImages[i]) {
-          this.index = i;
-          return;
-        }
+    handleKeydown(event) {
+      if (event.key === "ArrowLeft") {
+        this.handlePrev();
+      } else if (event.key === "ArrowRight") {
+        this.handleNext();
       }
     },
     handlePrev() {
-      this.index =
-        (this.index + this.measurementImages.length - 1) %
-        this.measurementImages.length;
+      if (!this.isStart) {
+        this.index =
+          (this.index + this.measurementImages.length - 1) %
+          this.measurementImages.length;
+      }
     },
     handleNext() {
-      this.index =
-        (this.index + this.measurementImages.length + 1) %
-        this.measurementImages.length;
+      if (!this.isEnd) {
+        this.index =
+          (this.index + this.measurementImages.length + 1) %
+          this.measurementImages.length;
+      }
     },
   },
 };
 </script>
+
 <style scoped lang="scss">
 .image-container {
   height: calc(100vh - 90px);
