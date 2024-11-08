@@ -4168,7 +4168,7 @@ export default {
     },
     UpdateCustomerURL(url) {
       const dynamicWidth =
-        "q_90,f_auto,e_auto_color,e_sharpen,e_blur_faces:300/";
+        "w_800,q_70,f_auto,e_auto_color,e_sharpen,e_blur_faces:300/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),
