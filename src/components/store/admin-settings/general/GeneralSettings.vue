@@ -5,12 +5,13 @@
         <v-card-title class="pb-2">Date Format</v-card-title>
 
         <v-card-text class="pt-0 pb-8">
-          Set the date format for the store.
+          Set the date format for your account. This format applies everywhere
+          in MTMPRO, including on submitted order forms.
         </v-card-text>
       </v-col>
       <v-col class="col-md-6">
         <v-card-text class="pb-10">
-          <div class="pt-1">
+          <div>
             <v-radio-group
               v-model="dateFormat"
               dense
