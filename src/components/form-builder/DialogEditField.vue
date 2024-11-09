@@ -793,6 +793,7 @@
                           "
                           ref="optionType"
                           class="left-align-label"
+                          tabindex="1"
                         >
                           <template v-slot:item="{ props, on, item }">
                             <v-list-item
@@ -833,11 +834,13 @@
                             label="Add to top of list"
                             :value="false"
                             class="mb-1"
+                            tabindex="2"
                           ></v-radio>
                           <v-radio
                             color="primary"
                             label="Add to bottom of list"
                             :value="true"
+                            tabindex="3"
                           ></v-radio>
                         </v-radio-group>
                       </v-col>
@@ -845,7 +848,6 @@
                       <v-col class="col-12 col-md-7">
                         <form autocomplete="off">
                           <v-text-field
-                            tabindex="11"
                             @keydown.enter.prevent
                             :label="
                               option.itemType == 'HEADER'
@@ -862,6 +864,7 @@
                             class="pt-0"
                             @focus="onFieldFocus"
                             @blur="onFieldBlur"
+                            tabindex="4"
                           ></v-text-field>
                         </form>
                       </v-col>
@@ -871,7 +874,6 @@
                           <v-tooltip slot="append" bottom max-width="200">
                             <template v-slot:activator="{ on }">
                               <v-text-field
-                                tabindex="12"
                                 @keydown.enter.prevent
                                 label="Manufacturer Code"
                                 v-model="option.mfCode"
@@ -881,6 +883,7 @@
                                 class="pt-0"
                                 @focus="onFieldFocus"
                                 @blur="onFieldBlur"
+                                tabindex="5"
                               >
                                 <v-icon
                                   v-on="on"
@@ -924,10 +927,14 @@
                           </v-avatar>
                           <!-- edit buttons -->
                           <div v-if="option.image" class="ml-4">
-                            <v-btn small @click="triggerFileInput" class="mr-2"
+                            <v-btn
+                              small
+                              @click="triggerFileInput"
+                              class="mr-2"
+                              tabindex="6"
                               >Update Image</v-btn
                             >
-                            <v-btn small @click="removeImage"
+                            <v-btn small @click="removeImage" tabindex="7"
                               >Remove Image</v-btn
                             >
                           </div>
@@ -937,6 +944,7 @@
                             @click="triggerFileInput"
                             outlined
                             color="primary"
+                            tabindex="6"
                             ><v-icon left>mdi-image</v-icon>Upload Image</v-btn
                           >
 
@@ -988,8 +996,8 @@
                           dense
                           inset
                           hide-details
-                          tabindex="7"
                           v-model="option.hasDescription"
+                          tabindex="8"
                         >
                           <template v-slot:label>
                             <div>
@@ -1016,7 +1024,8 @@
                         </v-switch>
                         <v-slide-y-transition hide-on-leave>
                           <tiptap-vuetify
-                            v-if="option.hasDescription"
+                            v-show="option.hasDescription"
+                            :key="option.hasDescription"
                             ref="tiptapDesc"
                             v-model="option.description"
                             @focus="isTiptapFocused = true"
@@ -1024,13 +1033,13 @@
                             class="mt-6"
                             :class="{ 'tiptap-focus': isTiptapFocused }"
                             :extensions="extensions"
+                            tabindex="9"
                           />
                         </v-slide-y-transition>
                       </v-col>
                     </v-row>
                     <!-- Add Option Button -->
                     <v-btn
-                      tabindex="14"
                       class="mt-8"
                       elevation="0"
                       primary
@@ -1041,6 +1050,7 @@
                         (option.hasDescription && isDescriptionEmpty)
                       "
                       @click="addOption"
+                      tabindex="10"
                       >Add Item
                       <v-chip
                         v-if="
@@ -1641,10 +1651,12 @@ export default {
       },
     },
     isDescriptionEmpty() {
-      // Strip all HTML tags and check if the remaining content is empty or whitespace
+      if (!this.option.description) return true;
+
       const cleanDescription = this.option.description
         .replace(/<[^>]*>/g, "")
         .trim();
+
       return cleanDescription.length === 0;
     },
   },

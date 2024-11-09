@@ -33,7 +33,7 @@
             dense
           ></v-text-field>
 
-          <div class="d-flex align-center" style="height: 44px">
+          <div v-if="gallery" class="d-flex align-center" style="height: 44px">
             <v-avatar
               v-if="option.image_url || option.image"
               style="border-radius: 6px; margin-left: 1px"
@@ -187,6 +187,7 @@ export default {
     const defaultOption = Object.freeze({
       value: "",
       image: null,
+      description: "",
     });
     return {
       isOpen: false,
@@ -348,9 +349,12 @@ export default {
       this.oldValue = null;
     },
     isDescriptionEmpty() {
+      if (!this.option.description) return true;
+
       const cleanDescription = this.option.description
         .replace(/<[^>]*>/g, "")
         .trim();
+
       return cleanDescription.length === 0;
     },
     onFileChange(file) {
