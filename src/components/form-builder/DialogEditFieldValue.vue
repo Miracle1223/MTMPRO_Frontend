@@ -4,6 +4,7 @@
       <v-card-title>Edit Item</v-card-title>
       <v-card-text>
         <form autocomplete="off">
+          <!-- Keep autofocus on this field -->
           <v-text-field
             ref="autoFocusField"
             @focus="onFieldFocus"
@@ -21,7 +22,6 @@
             hide-details
             class="mb-7"
             dense
-            tabindex="1"
           ></v-text-field>
           <v-text-field
             v-model="option.mfCode"
@@ -31,7 +31,6 @@
             class="mb-7"
             hide-details
             dense
-            tabindex="2"
           ></v-text-field>
 
           <div class="d-flex align-center" style="height: 44px">
@@ -47,14 +46,11 @@
                 contain
               ></v-img>
             </v-avatar>
-            <!-- edit buttons -->
             <div v-if="option.image" class="ml-4">
-              <v-btn small @click="triggerFileInput" class="mr-2" tabindex="3"
+              <v-btn small @click="triggerFileInput" class="mr-2"
                 >Update Image</v-btn
               >
-              <v-btn small @click="removeImage" tabindex="4"
-                >Remove Image</v-btn
-              >
+              <v-btn small @click="removeImage">Remove Image</v-btn>
             </div>
             <div
               v-else-if="
@@ -64,13 +60,9 @@
                 !option.image
               "
             >
-              <v-btn
-                @click="triggerFileInput"
-                outlined
-                color="primary"
-                tabindex="3"
-                ><v-icon left>mdi-image</v-icon>Upload Image</v-btn
-              >
+              <v-btn @click="triggerFileInput" outlined color="primary">
+                <v-icon left>mdi-image</v-icon>Upload Image
+              </v-btn>
             </div>
             <v-file-input
               ref="fileInput"
@@ -78,8 +70,7 @@
               @keydown.enter.prevent
               v-model="option.image"
               @change="onFileChange"
-            >
-            </v-file-input>
+            ></v-file-input>
           </div>
 
           <template v-if="option.itemType === 'SELECT'">
@@ -89,7 +80,6 @@
               dense
               inset
               hide-details
-              tabindex="5"
               v-model="option.hasDescription"
             >
               <template v-slot:label>
@@ -120,8 +110,8 @@
                 v-if="option.hasDescription"
                 ref="tiptapDesc"
                 v-model="option.description"
-                @focus="focusTiptap()"
-                @blur="onFieldBlur"
+                @focus="focusTiptap"
+                @blur="blurTiptap"
                 class="mt-6"
                 :class="{ 'tiptap-focus': isTiptapFocused }"
                 :extensions="extensions"
@@ -134,6 +124,7 @@
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
+          ref="saveButton"
           color="primary"
           @click="saveOption"
           :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
@@ -141,11 +132,11 @@
             !option.value || (option.hasDescription && isDescriptionEmpty())
           "
           depressed
-          tabindex="6"
+          tabindex="1"
         >
           Save
           <v-chip
-            v-if="$vuetify.breakpoint.mdAndUp && isInputFieldFocused"
+            v-if="showEnterChip"
             class="keyboard-hint ml-3"
             :class="
               !option.value ? 'grey--text text--lighten-1' : 'white--text'
@@ -160,7 +151,7 @@
           text
           @click="resetForm"
           :class="$vuetify.breakpoint.xs ? 'px-4' : 'px-4'"
-          tabindex="7"
+          tabindex="2"
         >
           Cancel
         </v-btn>
@@ -207,26 +198,33 @@ export default {
       oldField: null,
       extensions: [Bold, ListItem, BulletList, OrderedList, History],
       isInputFieldFocused: false,
+      retainChip: false,
       isTiptapFocused: false,
       isInitialOpen: true,
     };
   },
+  computed: {
+    ...mapGetters({
+      isGalleryEnabled: "isGalleryEnabled",
+      storeId: "storeId",
+    }),
+    showEnterChip() {
+      return this.isInputFieldFocused || this.retainChip;
+    },
+  },
   watch: {
     "option.hasDescription": function (newVal, oldVal) {
-      // Only focus when it's not the first time the modal opens
       if (newVal !== oldVal && this.isOpen && !this.isInitialOpen) {
         setTimeout(() => {
           const editorContent =
             this.$refs.tiptapDesc?.$el.querySelector(".ProseMirror");
           if (editorContent) {
-            editorContent.focus(); // Programmatically focus the Tiptap content-editable area
-
-            // Move the cursor to the end of the text in ProseMirror
+            editorContent.focus();
             if (editorContent.textContent.length > 0) {
               const range = document.createRange();
               const sel = window.getSelection();
               range.selectNodeContents(editorContent);
-              range.collapse(false); // Move cursor to the end
+              range.collapse(false);
               sel.removeAllRanges();
               sel.addRange(range);
             }
@@ -234,12 +232,6 @@ export default {
         }, 500);
       }
     },
-  },
-  computed: {
-    ...mapGetters({
-      isGalleryEnabled: "isGalleryEnabled",
-      storeId: "storeId",
-    }),
   },
   created() {
     window.addEventListener("keydown", this.saveKey);
@@ -268,6 +260,11 @@ export default {
       this.isOpen = true;
 
       this.$nextTick(() => {
+        const inputElement =
+          this.$refs.autoFocusField?.$el.querySelector("input");
+        if (inputElement) {
+          inputElement.focus();
+        }
         if (!this.option.hasDescription) {
           this.moveCursorToEnd();
         }
@@ -284,18 +281,28 @@ export default {
           inputElement.setSelectionRange(
             inputElement.value.length,
             inputElement.value.length
-          ); // Move cursor to the end
+          );
         }
       });
     },
-    focusProseMirror() {
-      this.$nextTick(() => {
-        const editorContent =
-          this.$refs.tiptapDesc?.$el.querySelector(".ProseMirror");
-        if (editorContent) {
-          editorContent.focus();
+    focusTiptap() {
+      this.isTiptapFocused = true;
+      this.retainChip = false;
+    },
+    blurTiptap() {
+      this.isTiptapFocused = false;
+    },
+    onFieldFocus() {
+      this.isInputFieldFocused = true;
+      this.retainChip = true;
+    },
+    onFieldBlur() {
+      this.isInputFieldFocused = false;
+      setTimeout(() => {
+        if (!this.$refs.saveButton?.$el.contains(document.activeElement)) {
+          this.retainChip = false;
         }
-      });
+      }, 100);
     },
     resetForm() {
       this.isOpen = false;
@@ -346,28 +353,18 @@ export default {
         .trim();
       return cleanDescription.length === 0;
     },
-    focusTiptap() {
-      this.isTiptapFocused = true;
-    },
-    onFieldFocus() {
-      this.isInputFieldFocused = true;
-    },
-    onFieldBlur() {
-      this.isInputFieldFocused = false;
-      this.isTiptapFocused = false;
-    },
     onFileChange(file) {
       if (file) {
         const reader = new FileReader();
         reader.onload = (e) => {
-          this.option.image_url = e.target.result; // Set the base64 URL
+          this.option.image_url = e.target.result;
         };
-        reader.readAsDataURL(file); // Convert the file to a base64 URL
+        reader.readAsDataURL(file);
       }
     },
     removeImage() {
       this.option.image = null;
-      this.option.image_url = null; // Clear the preview
+      this.option.image_url = null;
     },
     triggerFileInput() {
       const fileInput =
