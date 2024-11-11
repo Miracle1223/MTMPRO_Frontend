@@ -1341,7 +1341,6 @@ import EditOptionModal from "@/components/form-builder/DialogEditFieldValue.vue"
 import EditLogicModal from "@/components/form-builder/EditLogicModal.vue";
 import draggable from "vuedraggable";
 import { mapGetters } from "vuex";
-import { log } from "logrocket";
 import { isNotNullish } from "@/utils/utils";
 import { filters } from "@/utils/filters";
 import { parseLogicString } from "@/utils/logicUtils";
