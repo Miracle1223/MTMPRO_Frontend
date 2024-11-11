@@ -124,8 +124,8 @@
                       >RUSH</v-chip
                     ></span
                   >
-                  <span v-else-if="bdt.name === 'Try-On Fitting'">
-                    <v-chip x-small class="px-2">{{ bdt.selectedItem }}</v-chip>
+                  <span v-else-if="bdt.name === tryonFittingName">
+                    <v-chip x-small class="px-2">{{ bdt.value }}</v-chip>
                   </span>
                   <span v-else> {{ bdt.value }} </span>
                 </v-list-item-content>
@@ -3455,28 +3455,39 @@ export default {
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
-    tryonFittingLabel() {
+    tryonFittingName() {
       const tryonFittingType = this.garment.tryonFittingType;
       let str = "Try-On";
-      switch (tryonFittingType) {
-        case "rag":
-          str = "Rag";
-          break;
-        case "basted":
-          str = "Basted";
-          break;
+      if (tryonFittingType === "rag") str = "Rag";
+      else if (tryonFittingType === "basted") str = "Basted";
+      return `${str} Fitting`;
+    },
+    tryonFittingLabel() {
+      if (this.garment.isTryonFitting) {
+        const tryonFittingType = this.garment.tryonFittingType;
+        let str = "Try-On";
+        switch (tryonFittingType) {
+          case "rag":
+            str = "Rag";
+            break;
+          case "basted":
+            str = "Basted";
+            break;
+        }
+        return `${str} Fitting Requested`;
+      } else {
+        return "No";
       }
-      return `${str} Fitting Requested`;
     },
     filteredDesignTopItems() {
       if (!this.garment) {
         return [];
       }
       const items = [...this.bookend_design_top];
-      if (this.garment.isTryonFitting && isGarmentShowBasted(this.garment)) {
+      if (isGarmentShowBasted(this.garment)) {
         items.push({
-          name: "Try-On Fitting",
-          selectedItem: this.tryonFittingLabel,
+          name: this.tryonFittingName,
+          value: this.tryonFittingLabel,
         });
       }
       if (!this.hasSaleType) {
