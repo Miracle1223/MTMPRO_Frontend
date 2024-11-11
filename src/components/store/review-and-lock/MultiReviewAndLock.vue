@@ -152,7 +152,7 @@
                         Created</v-list-item-content
                       >
                       <v-list-item-content class="field-value">
-                        {{ garment.createdDate | filteredDate }}
+                        <date-span :date="garment.createdDate" />
                       </v-list-item-content>
                       <!-- <v-list-item-action></v-list-item-action> -->
                     </v-list-item>

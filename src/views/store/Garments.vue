@@ -706,7 +706,7 @@
             </template>
             <!-- Date -->
             <template v-slot:[`item.created`]="{ item }">
-              {{ item.created | twoformatyear1 }}
+              <date-span :date="item.created" />
             </template>
             <!-- Sales Rep -->
             <template v-slot:[`item.createdBy`]="{ item }">
@@ -865,7 +865,7 @@
             </template>
             <!-- Customer Need By -->
             <template v-slot:[`item.expectedBy`]="{ item }">
-              {{ item.expectedBy | twoformatyear1 }}
+              <date-span :date="item.expectedBy" />
             </template>
             <!-- Status Timer -->
             <template v-slot:[`item.statusDate`]="{ item }">
@@ -1947,9 +1947,7 @@ export default {
       vm.$refs.expectedBymenu.save(dateValues);
 
       const newValues = dateValues.map((date) => {
-        const [year, month, day] = date.split("-");
-        const formattedYear = year.substr(-2);
-        return `${month}/${day}/${formattedYear}`;
+        return filters.filteredDate(date);
       });
 
       vm.dateRangeText = newValues.join(" - ");
@@ -1959,9 +1957,7 @@ export default {
       vm.$refs.estShippingDateMenu.save(dateValues);
 
       const newValues = dateValues.map((date) => {
-        const [year, month, day] = date.split("-");
-        const formattedYear = year.substr(-2);
-        return `${month}/${day}/${formattedYear}`;
+        return filters.filteredDate(date);
       });
 
       vm.dateRangeText1 = newValues.join(" - ");

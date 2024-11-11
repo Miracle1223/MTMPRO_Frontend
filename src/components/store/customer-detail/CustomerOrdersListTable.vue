@@ -36,7 +36,7 @@
         </v-tooltip>
       </template>
       <template v-slot:[`item.createdDate`]="{ item }">
-        {{ item.created }}
+        <date-span :date="item.createdDate" />
       </template>
       <template v-slot:[`item.orderNo`]="{ item }">
         {{ `${storeId}${item.aliasId}` }}
@@ -95,7 +95,6 @@
 </template>
 
 <script>
-import { filters } from "@/utils/filters";
 import { mapGetters } from "vuex";
 export default {
   name: "CustomerOrderListTable",
@@ -138,8 +137,6 @@ export default {
           let obj = {};
           obj.createdDate = new Date(item.createdDate);
           (obj.id = item.id),
-            (obj.created = filters.filteredDate1(item.createdDate)),
-            (obj.normalcreated = filters.normalDate(obj.created)),
             // obj.createdBy =
             //   item.storeUserFirstName + " " + item.storeUserLastName,
             (obj.createdBy = item.storeUserPicture),
