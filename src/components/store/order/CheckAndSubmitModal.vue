@@ -712,7 +712,7 @@
                   </div>
                   <div class="ml-2">
                     This garment was previously submitted on
-                    {{ item.submittedDate | filteredDate1 }}
+                    <date-span :date="item.submittedDate" />
                     <!-- Fabric 1 [was ordered on XX/XX/XX PO #YYY] or [is pending] and Fabric
                     2 [ was ordered on x/x/xx PO# YYY] OR [is pending]. -->
                   </div>
@@ -1076,7 +1076,6 @@ export default {
           obj["garmentId"] = el.id ? el.id : "--";
           obj["garmentName"] = el.garmentTypeName ? el.garmentTypeName : "--";
           obj["priority"] = el.priority ? el.priority : "--";
-          obj["needBy"] = el.needBy ? filters.twoformatyear(el.needBy) : "--";
           obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
           obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
           obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
@@ -1379,7 +1378,7 @@ export default {
                   " was already sent in PO #" +
                   pf.fabricPO.aliasId +
                   " on " +
-                  filters.twoformatyear1(new Date(pf.fabricPO.createdDate))
+                  filters.filteredDate(new Date(pf.fabricPO.createdDate))
               );
             }
           });

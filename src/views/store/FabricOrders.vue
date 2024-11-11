@@ -14,7 +14,7 @@
           no-data-text="There are currently no pending fabric orders"
         >
           <template v-slot:[`item.createdDate`]="{ item }">
-            {{ item.createdDate | twoformatyear1 }}
+            <date-span :date="item.createdDate" />
           </template>
           <template v-slot:[`item.source`]="{ item }">
             {{ item.fabricSource.name }}
@@ -30,7 +30,7 @@
           </template>
           <template v-slot:[`item.autoSendDate`]="{ item }">
             <span v-if="item.autoSendDate">
-              {{ new Date(item.autoSendDate) | twoformatyear1 }}
+              <date-span :date="item.autoSendDate" />
             </span>
             <span v-else>Manual send required</span>
           </template>
@@ -118,7 +118,7 @@
           no-data-text="There are currently no pending fabrics. Fabrics can be ordered from the Order screen by clicking the 'Select for Production' button."
         >
           <template v-slot:[`item.createdDate`]="{ item }">
-            {{ item.createdDate | twoformatyear1 }}
+            <date-span :date="item.createdDate" />
           </template>
           <template v-slot:[`item.status`]="{ item }">
             <v-chip
@@ -178,7 +178,7 @@
 
             <!-- <div class="d-flex align-center" v-else-if="item.status == 'Sent'">
               <v-icon color="green" size="18" class="mr-1">mdi-check</v-icon>
-              Sent {{ new Date(item.sendDate) | twoformatyear1 }}
+              Sent {{ new Date(item.sendDate) }}
             </div>
             <div
               class="d-flex align-center"
@@ -187,7 +187,7 @@
               <v-icon color="green" size="18" class="mr-1">
                 mdi-check-all
               </v-icon>
-              Sent {{ new Date(item.sendDate) | twoformatyear1 }}
+              Sent {{ new Date(item.sendDate) }}
               <v-tooltip slot="append" top max-width="200">
                 <template v-slot:activator="{ on }">
                   <v-chip
@@ -212,7 +212,7 @@
                 item.sendDate
               "
             >
-              {{ item.sendDate | twoformatyear1 }}
+              <date-span :date="item.sendDate" />
             </div>
           </template>
           <template v-slot:[`item.action`]="{ item }">

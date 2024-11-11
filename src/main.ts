@@ -16,6 +16,10 @@ import VueHtmlToPaper from "vue-html-to-paper";
 import "./scss/style.scss";
 import jwtDecode from "jwt-decode";
 import VueApexCharts from "vue-apexcharts";
+import DateSpan from "@/components/utility/DateSpan.vue";
+
+// Register DateSpan as a global component
+Vue.component("DateSpan", DateSpan);
 
 Vue.use(VueHtmlToPaper);
 Vue.component("tags-input", VoerroTagsInput);

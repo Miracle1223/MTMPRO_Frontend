@@ -55,7 +55,7 @@
                   Created</v-list-item-content
                 >
                 <v-list-item-content class="field-value">
-                  {{ garment.createdDate | filteredDate }}
+                  <date-span :date="garment.createdDate" />
                 </v-list-item-content>
                 <!-- <v-list-item-action></v-list-item-action> -->
               </v-list-item>
@@ -2576,7 +2576,7 @@ export default {
           if (val.name === "priority" && !val.value) {
             val.value = "Standard";
           } else if (val.name === "expected by" && val.value) {
-            val.value = filters.twoformatyear(val.value);
+            val.value = filters.filteredDate(val.value);
           }
         });
         return BDT;
