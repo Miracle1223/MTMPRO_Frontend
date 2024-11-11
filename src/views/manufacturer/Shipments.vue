@@ -46,7 +46,7 @@
           :sort-desc="true"
         >
           <template v-slot:[`item.created`]="{ item }">
-            {{ item.created | twoformatyear1 }}
+            <date-span :date="item.created" />
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <v-avatar size="24" class="mr-2">

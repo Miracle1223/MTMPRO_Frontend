@@ -71,7 +71,7 @@
                     <div class="d-flex flex-row align-center">
                       <!-- <v-icon size="20" class="mr-2">mdi-menu-down</v-icon> -->
                       <div>
-                        {{ order.createdDate | filteredDate1 }}
+                        <date-span :date="order.createdDate" />
                       </div>
                     </div>
                   </v-list-item-content>

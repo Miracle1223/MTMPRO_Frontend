@@ -224,7 +224,7 @@
                           </v-btn>
                         </template>
                         <template v-slot:[`item.created`]="{ item }">
-                          {{ item.created | twoformatyear1 }}
+                          <date-span :date="item.created" />
                         </template>
                         <template v-slot:[`item.store`]="{ item }">
                           {{ storeName(item) }}
@@ -317,7 +317,7 @@
                             </v-btn>
                           </template>
                           <template v-slot:[`item.created`]="{ item }">
-                            {{ item.created | twoformatyear1 }}
+                            <date-span :date="item.created" />
                           </template>
                           <template v-slot:[`item.store`]="{ item }">
                             {{ storeName(item) }}

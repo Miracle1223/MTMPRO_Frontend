@@ -41,7 +41,7 @@
             </v-list-item-content>
             <v-list-item-content style="min-width: 54px">
               <v-list-item-title>
-                {{ pinnedOrder.order.createdDate | filteredDate2 }}
+                <date-span :date="pinnedOrder.order.createdDate" />
               </v-list-item-title>
             </v-list-item-content>
             <v-list-item-content>

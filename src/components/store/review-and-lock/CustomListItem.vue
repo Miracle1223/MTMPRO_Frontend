@@ -28,7 +28,7 @@
       <!--Field Value-->
       <v-list-item-content class="field-value">
         <span v-if="item.selectedItem && item.inputType === 'DATE'">
-          {{ item.selectedItem | twoformatyear }}
+          <date-span :date="item.selectedItem" />
         </span>
         <span
           v-else-if="item.name === 'priority' && item.selectedItem === 'Rush'"
