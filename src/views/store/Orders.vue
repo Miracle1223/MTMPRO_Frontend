@@ -34,6 +34,8 @@
           :items="items"
           :items-per-page="14"
           :search="search"
+          sort-by="created"
+          :sort-desc="true"
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
