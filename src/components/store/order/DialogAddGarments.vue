@@ -248,7 +248,9 @@
                           >
                             <div class="d-flex align-center">
                               <div class="pl-3">
-                                <div>{{ manu.createdDate | filteredDate }}</div>
+                                <div>
+                                  <date-span :date="manu.createdDate" />
+                                </div>
                                 <v-card-text class="pa-0">
                                   <div class="div-overflow">
                                     {{ manu.manufacturer }}

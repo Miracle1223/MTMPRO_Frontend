@@ -55,7 +55,7 @@
                   Created</v-list-item-content
                 >
                 <v-list-item-content class="field-value">
-                  {{ garment.createdDate | filteredDate }}
+                  <date-span :date="garment.createdDate" />
                 </v-list-item-content>
                 <!-- <v-list-item-action></v-list-item-action> -->
               </v-list-item>
@@ -124,8 +124,8 @@
                       >RUSH</v-chip
                     ></span
                   >
-                  <span v-else-if="bdt.name === 'Try-On Fitting'">
-                    <v-chip x-small class="px-2">{{ bdt.selectedItem }}</v-chip>
+                  <span v-else-if="bdt.name === tryonFittingName">
+                    <v-chip x-small class="px-2">{{ bdt.value }}</v-chip>
                   </span>
                   <span v-else> {{ bdt.value }} </span>
                 </v-list-item-content>
@@ -2576,7 +2576,7 @@ export default {
           if (val.name === "priority" && !val.value) {
             val.value = "Standard";
           } else if (val.name === "expected by" && val.value) {
-            val.value = filters.twoformatyear(val.value);
+            val.value = filters.filteredDate(val.value);
           }
         });
         return BDT;
@@ -3455,28 +3455,39 @@ export default {
           "Rochester Tailored Clothing (Preloaded)"
       );
     },
-    tryonFittingLabel() {
+    tryonFittingName() {
       const tryonFittingType = this.garment.tryonFittingType;
       let str = "Try-On";
-      switch (tryonFittingType) {
-        case "rag":
-          str = "Rag";
-          break;
-        case "basted":
-          str = "Basted";
-          break;
+      if (tryonFittingType === "rag") str = "Rag";
+      else if (tryonFittingType === "basted") str = "Basted";
+      return `${str} Fitting`;
+    },
+    tryonFittingLabel() {
+      if (this.garment.isTryonFitting) {
+        const tryonFittingType = this.garment.tryonFittingType;
+        let str = "Try-On";
+        switch (tryonFittingType) {
+          case "rag":
+            str = "Rag";
+            break;
+          case "basted":
+            str = "Basted";
+            break;
+        }
+        return `${str} Fitting Requested`;
+      } else {
+        return "No";
       }
-      return `${str} Fitting Requested`;
     },
     filteredDesignTopItems() {
       if (!this.garment) {
         return [];
       }
       const items = [...this.bookend_design_top];
-      if (this.garment.isTryonFitting && isGarmentShowBasted(this.garment)) {
+      if (isGarmentShowBasted(this.garment)) {
         items.push({
-          name: "Try-On Fitting",
-          selectedItem: this.tryonFittingLabel,
+          name: this.tryonFittingName,
+          value: this.tryonFittingLabel,
         });
       }
       if (!this.hasSaleType) {
@@ -4168,7 +4179,7 @@ export default {
     },
     UpdateCustomerURL(url) {
       const dynamicWidth =
-        "q_90,f_auto,e_auto_color,e_sharpen,e_blur_faces:300/";
+        "w_800,q_70,f_auto,e_auto_color,e_sharpen,e_blur_faces:300/";
       const position = url.indexOf("upload/") + 7;
       const output = [
         url.slice(0, position),

@@ -127,7 +127,9 @@
                 </v-avatar>
               </template>
               <div class="status-overline d-flex align-center">
-                <div class="d-flex">{{ workflowStatus.createdDate }}</div>
+                <div class="d-flex">
+                  <date-span :date="workflowStatus.createdDate" showTime />
+                </div>
                 <!-- Timer -->
                 <!-- <div class="d-flex ml-auto mt-n2">
                 <v-progress-circular
@@ -371,7 +373,7 @@ export default {
           statusIcon: statusIcon,
           noteAdded: false,
           textFocusStatus: false,
-          createdDate: moment(String(new Date())).format("M/D/YY h:mma"),
+          createdDate: new Date(),
           daysPassed: diffDate(new Date()),
           originalDate: new Date(),
           isManualAction: true,
@@ -430,9 +432,7 @@ export default {
             statusIcon: status && status.icon,
             noteAdded: workflowStatus.note ? true : false,
             textFocusStatus: false,
-            createdDate: moment(
-              String(new Date(workflowStatus.createdDate))
-            ).format("MM/DD/YYYY hh:mma"),
+            createdDate: workflowStatus.createdDate,
             daysPassed: daysPassed,
             originalDate: new Date(workflowStatus.createdDate),
             isManualAction: workflowStatus.isManualAction,

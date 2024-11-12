@@ -26,7 +26,7 @@
           </v-icon>
         </template>
         Sent
-        {{ new Date(sendDate) | twoformatyear1 }}
+        {{ sendDate | filteredDate }}
       </v-tooltip>
       <v-tooltip bottom nudge-top="5" v-if="fabricStatus == 'Hold'">
         <template v-slot:activator="{ on: onTooltip }">
@@ -53,7 +53,7 @@
           </v-icon>
         </template>
         Sent
-        {{ new Date(sendDate) | twoformatyear1 }}
+        {{ sendDate | filteredDate }}
         (Confirmed)
       </v-tooltip>
     </div>

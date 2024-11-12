@@ -569,10 +569,10 @@
             </v-tooltip>
           </template>
           <template v-slot:[`item.created`]="{ item }">
-            {{ item.created | twoformatyear1 }}
+            <date-span :date="item.created" />
           </template>
           <template v-slot:[`item.expectedBy`]="{ item }">
-            {{ item.expectedBy | twoformatyear1 }}
+            <date-span :date="item.expectedBy" />
           </template>
           <template v-slot:[`item.status_date`]="{ item }">
             {{ diffDate(item.status_date) }}
@@ -1027,9 +1027,7 @@ export default {
       vm.$refs.expectedBymenu.save(dateValues);
 
       const newValues = dateValues.map((date) => {
-        const [year, month, day] = date.split("-");
-        const formattedYear = year.substr(-2);
-        return `${month}/${day}/${formattedYear}`;
+        return filters.filteredDate(date);
       });
 
       vm.dateRangeText = newValues.join(" - ");

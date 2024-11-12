@@ -36,7 +36,7 @@
                   :item-class="itemRowBackground"
                 >
                   <template v-slot:[`item.created`]="{ item }">
-                    {{ item.created | twoformatyear1 }}
+                    <date-span :date="item.created" />
                   </template>
                   <template v-slot:[`item.store`]="{ item }">
                     {{ storeName(item) }}
@@ -104,7 +104,7 @@
                   </template>
 
                   <template v-slot:[`item.expectedBy`]="{ item }">
-                    {{ item.expectedBy | twoformatyear1 }}
+                    <date-span :date="item.expectedBy" />
                   </template>
                   <template v-slot:[`item.statusDate`]="{ item }">
                     <div v-if="item.isExpired" class="expired-day">
@@ -176,10 +176,10 @@
                   :item-class="itemRowBackground"
                 >
                   <template v-slot:[`item.created`]="{ item }">
-                    {{ item.created | twoformatyear1 }}
+                    <date-span :date="item.created" />
                   </template>
                   <template v-slot:[`item.cancelledDate`]="{ item }">
-                    {{ item.cancelledDate | twoformatyear1 }}
+                    <date-span :date="item.cancelledDate" />
                   </template>
                   <template v-slot:[`item.store`]="{ item }">
                     {{ storeName(item) }}
@@ -247,7 +247,7 @@
                   </template>
 
                   <template v-slot:[`item.expectedBy`]="{ item }">
-                    {{ item.expectedBy | twoformatyear1 }}
+                    <date-span :date="item.expectedBy" />
                   </template>
                   <template v-slot:[`item.statusDate`]="{ item }">
                     <div v-if="item.isExpired" class="expired-day">
