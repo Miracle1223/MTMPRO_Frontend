@@ -1154,6 +1154,7 @@
                                       ? opt.image
                                       : opt.image_url
                                   "
+                                  class="item-img"
                                 />
                               </template>
                               <template v-else>
@@ -2158,7 +2159,9 @@ export default {
     left: -27px !important;
   }
 }
-
+.item-img {
+  object-fit: contain;
+}
 .plus-minus-icon {
   margin: 3px -14px 0 -1px;
 }
