@@ -1076,6 +1076,7 @@ export default {
           obj["garmentId"] = el.id ? el.id : "--";
           obj["garmentName"] = el.garmentTypeName ? el.garmentTypeName : "--";
           obj["priority"] = el.priority ? el.priority : "--";
+          obj["needBy"] = el.needBy ? filters.filteredDate(el.needBy) : "--";
           obj["garmentNumber"] = el.garmentNumber ? el.garmentNumber : "--";
           obj["fabricSource"] = el.fabric_source ? el.fabric_source : "--";
           obj["fabricNumber"] = el.fabric_number ? el.fabric_number : "--";
