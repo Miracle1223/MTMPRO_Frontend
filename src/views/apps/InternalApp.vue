@@ -730,7 +730,9 @@ import checkApp from "@/utils/checkApp";
 import Pusher from "pusher-js/with-encryption";
 // import FastClick from "fastclick";
 
-LogRocket.init("tyxmmp/mtmpro");
+if (process.env.NODE_ENV === "production") {
+  LogRocket.init("tyxmmp/mtmpro");
+}
 // Vue.use(VTooltip, {
 //   defaultTrigger: window.innerWidth > 768 ? 'hover focus click' : 'click'
 // })
@@ -933,14 +935,16 @@ export default Vue.extend({
       this.setPortal(await this.fetchPortal());
     }
 
-    if (this.$auth.isManufAdmin || this.$auth.isManufRep) {
-      LogRocket.identify(this.getLogRocketName(), {
-        portalId: this.portalId,
-      });
-    } else {
-      LogRocket.identify(this.getLogRocketName(), {
-        storeId: this.storeId,
-      });
+    if (process.env.NODE_ENV === "production") {
+      if (this.$auth.isManufAdmin || this.$auth.isManufRep) {
+        LogRocket.identify(this.getLogRocketName(), {
+          portalId: this.portalId,
+        });
+      } else {
+        LogRocket.identify(this.getLogRocketName(), {
+          storeId: this.storeId,
+        });
+      }
     }
     // @ts-ignore
     window.usetifulTags = {
