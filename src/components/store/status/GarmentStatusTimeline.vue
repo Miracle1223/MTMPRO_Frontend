@@ -112,7 +112,7 @@
             </template>
             <div class="status-overline d-flex align-center">
               <v-card-text class="d-flex pa-0 font-weight-bold explainer">
-                {{ workflowStatus.createdDate }}
+                <date-span :date="workflowStatus.createdDate" showTime />
               </v-card-text>
               <!-- Timer -->
               <!-- <div class="d-flex ml-auto mt-n2">
@@ -469,9 +469,7 @@ export default {
             statusIcon: status && status.icon,
             noteAdded: workflowStatus.note ? true : false,
             textFocusStatus: false,
-            createdDate: moment(
-              String(new Date(workflowStatus.createdDate))
-            ).format("M/D/YY h:mma"),
+            createdDate: new Date(workflowStatus.createdDate),
             daysPassed: daysPassed,
             originalDate: new Date(workflowStatus.createdDate),
             isManualAction: workflowStatus.isManualAction,

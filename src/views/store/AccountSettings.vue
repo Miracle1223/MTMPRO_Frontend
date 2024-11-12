@@ -18,7 +18,7 @@
             <v-card-text class="pb-2 pl-5 pt-2 font-weight-bold black--text"
               >Account Settings</v-card-text
             >
-
+            <v-tab href="#general">General</v-tab>
             <v-tab href="#users">Users</v-tab>
             <v-tab href="#multi_stores">Locations</v-tab>
             <!-- <v-tab href="#billing"> Billing </v-tab> -->
@@ -26,6 +26,9 @@
           </v-card>
 
           <v-tabs-items :value="tab" class="pt-1">
+            <v-tab-item value="general" class="mb-10" :transition="false">
+              <GeneralSettings ref="general"></GeneralSettings>
+            </v-tab-item>
             <v-tab-item value="users" class="mb-10" :transition="false">
               <Users ref="users"></Users>
             </v-tab-item>
@@ -53,11 +56,11 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
 import Users from "@/components/store/admin-settings/users/ManageUsers";
 import MultiStores from "@/components/store/admin-settings/multi-stores/MultiStores";
 import ManageAccountOption from "@/components/store/admin-settings/account-options/ManageAccountOption";
 import ManageBilling from "@/components/store/account-settings/ManageBilling";
+import GeneralSettings from "@/components/store/admin-settings/general/GeneralSettings.vue";
 
 export default {
   name: "AdminSettings",
@@ -66,6 +69,7 @@ export default {
     MultiStores,
     ManageAccountOption,
     ManageBilling,
+    GeneralSettings,
   },
   data() {
     return {

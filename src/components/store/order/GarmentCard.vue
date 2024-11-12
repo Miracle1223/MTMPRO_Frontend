@@ -57,7 +57,7 @@
                   </v-icon>
                 </template>
                 Sent
-                {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                {{ new Date(garment.firstFabricSendDate) | filteredDate }}
               </v-tooltip>
               <v-tooltip
                 bottom
@@ -92,7 +92,7 @@
                   </v-icon>
                 </template>
                 Sent
-                {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                {{ new Date(garment.firstFabricSendDate) | filteredDate }}
                 (Confirmed)
               </v-tooltip>
             </template>
@@ -160,7 +160,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.firstFabricSendDate) | filteredDate }}
                 </v-tooltip>
                 <v-tooltip
                   bottom
@@ -195,7 +195,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.firstFabricSendDate) | filteredDate }}
                   (Confirmed)
                 </v-tooltip>
               </template>
@@ -261,7 +261,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.secondFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.secondFabricSendDate) | filteredDate }}
                 </v-tooltip>
                 <v-tooltip
                   bottom
@@ -296,7 +296,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.secondFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.secondFabricSendDate) | filteredDate }}
                   (Confirmed)
                 </v-tooltip>
               </template>
@@ -369,7 +369,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.firstFabricSendDate) | filteredDate }}
                 </v-tooltip>
                 <v-tooltip
                   bottom
@@ -404,7 +404,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.firstFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.firstFabricSendDate) | filteredDate }}
                   (Confirmed)
                 </v-tooltip>
               </template>
@@ -470,7 +470,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.secondFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.secondFabricSendDate) | filteredDate }}
                 </v-tooltip>
                 <v-tooltip
                   bottom
@@ -505,7 +505,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.secondFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.secondFabricSendDate) | filteredDate }}
                   (Confirmed)
                 </v-tooltip>
               </template>
@@ -572,7 +572,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.thirdFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.thirdFabricSendDate) | filteredDate }}
                 </v-tooltip>
                 <v-tooltip
                   bottom
@@ -607,7 +607,7 @@
                     </v-icon>
                   </template>
                   Sent
-                  {{ new Date(garment.thirdFabricSendDate) | twoformatyear1 }}
+                  {{ new Date(garment.thirdFabricSendDate) | filteredDate }}
                   (Confirmed)
                 </v-tooltip>
               </template>
@@ -1551,7 +1551,7 @@
         color="grey lighten-4"
         class="ml-1 px-2 grey--text text--darken-2"
         style="height: 26px"
-        >Need {{ garment.expected_by | twoformatyear }}
+        >Need {{ garment.expected_by | filteredDate }}
       </v-chip>
       <StatusIcons :garment="garment" />
     </v-card-text>

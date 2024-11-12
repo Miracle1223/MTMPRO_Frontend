@@ -34,7 +34,7 @@
               prepend-inner-icon="mdi-email"
             ></v-text-field>
           </v-col>
-          <!-- <v-col class="col-12 py-0">
+          <v-col class="col-12 py-0" v-if="isExistingEmail">
             <v-card flat class="mb-6"
               ><v-card-text class="explainer notice-error error--text"
                 >This email address already belongs to an MTMPRO user and cannot
@@ -43,7 +43,7 @@
                 necessary.</v-card-text
               ></v-card
             >
-          </v-col> -->
+          </v-col>
           <v-col v-if="isMultiStoreEnabled" class="col-12 py-0 mb-4">
             <v-select
               label="Location"
@@ -186,6 +186,10 @@ import { formInputRules } from "@/utils/utils";
 export default {
   props: {
     activator: String,
+    existingEmailAddresses: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -270,7 +274,20 @@ export default {
         this.userFirstName &&
         this.userLastName &&
         this.userEmail &&
-        this.accountTypePermission
+        this.accountTypePermission &&
+        !this.isExistingEmail
+      );
+    },
+    isExistingEmail() {
+      if (!this.userEmail || !this.existingEmailAddresses?.length) {
+        return false;
+      }
+      return (
+        this.existingEmailAddresses.findIndex(
+          (email) =>
+            email.trim().toLocaleLowerCase() ===
+            this.userEmail.trim().toLocaleLowerCase()
+        ) > -1
       );
     },
   },

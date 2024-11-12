@@ -1,3 +1,6 @@
+import store from "@/store";
+import { DATE_FORMATS } from "./constant";
+
 const SEP_HEIGHT = "&&-HEIGHT-&&";
 const SEP_WEIGHT = "&&-WEIGHT-&&";
 const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
@@ -629,6 +632,18 @@ const isNameSimilar = (name, newName) => {
   return isFirstNameSimilar && isLastNameSimilar;
 };
 
+const getFormatedDate = (year, month, day) => {
+  const dateFormat = store.state.store?.dateFormat;
+
+  if (dateFormat === DATE_FORMATS.European) {
+    return `${day}/${month}/${year}`;
+  }
+  if (dateFormat === DATE_FORMATS.ISO) {
+    return `${year}/${month}/${day}`;
+  }
+  return `${month}/${day}/${year}`;
+};
+
 const times = [
   { time: "12:00", value: "0" },
   { time: "12:30", value: 30 * 1 },
@@ -1072,6 +1087,7 @@ export {
   getValues,
   filterSectionFields,
   getSelectOptionItems,
+  getFormatedDate,
   times,
   am_pm,
   timezones,

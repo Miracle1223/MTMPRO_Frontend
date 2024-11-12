@@ -16,7 +16,6 @@
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
-          depressed
           color="error"
           dark
           @click="continueToModal"

@@ -106,6 +106,11 @@ html {
   padding: 8px 0 0 0;
 }
 
+.date-sep {
+  margin: 0 1px;
+  color: rgba(0, 0, 0, .68);
+}
+
 //container overwrites vuetify.css
 @media (min-width: 960px) {
   .container:not(.container--fluid) {

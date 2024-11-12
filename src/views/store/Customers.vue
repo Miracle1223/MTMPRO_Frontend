@@ -96,7 +96,7 @@
             >
           </template>
           <!-- <template v-slot:[`item.lastOrderDate`]="{ item }">
-            <span>{{ item.lastOrderDate | twoformatyear1 }}</span>
+            <span>{{ item.lastOrderDate }}</span>
           </template>
           <template v-slot:[`item.lastOrderNo`]="{ item }">
             <router-link
