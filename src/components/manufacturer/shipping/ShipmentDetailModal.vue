@@ -29,7 +29,7 @@
         no-data-text="No garments"
       >
         <template v-slot:[`item.created`]="{ item }">
-          {{ item.created | twoformatyear1 }}
+          <date-span :date="item.created" />
         </template>
         <template v-slot:[`item.store`]="{ item }">
           {{ storeName(item) }}

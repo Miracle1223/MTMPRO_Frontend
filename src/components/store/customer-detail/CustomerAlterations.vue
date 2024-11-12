@@ -40,11 +40,11 @@
       no-data-text="This customer has no alterations. Click 'Add Ticket' to create one."
       hide-default-footer
     >
-      <template v-slot:[`item.created`]="{ item }">
-        <span>{{ item.createdDate | twoformatyear1 }}</span>
+      <template v-slot:[`item.createdDate`]="{ item }">
+        <date-span :date="item.createdDate" />
       </template>
       <template v-slot:[`item.dueDate`]="{ item }">
-        <span>{{ item.dueDate | normalDate1 }}</span>
+        <date-span :date="item.dueDate" />
       </template>
       <template v-slot:[`item.garmentType`]="{ item }">
         <span>{{ item.garmentObj.garmentType }}</span>
@@ -218,7 +218,7 @@ export default {
       stores: null,
       headers: [
         // { text: "", value: "data-table-expand", align: "center" },
-        { text: "Date", value: "created" },
+        { text: "Date", value: "createdDate" },
         { text: "Due Date", value: "dueDate" },
         { text: "Ticket By", value: "createdBy" },
         { text: "Garment Type", value: "garmentType" },

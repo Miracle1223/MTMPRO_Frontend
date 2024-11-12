@@ -175,10 +175,10 @@
                     </v-tooltip>
                   </template>
                   <template v-slot:[`item.created`]="{ item }">
-                    {{ item.created | twoformatyear1 }}
+                    <date-span :date="item.created" />
                   </template>
                   <template v-slot:[`item.expectedBy`]="{ item }">
-                    {{ item.expectedBy | twoformatyear1 }}
+                    <date-span :date="item.expectedBy" />
                   </template>
                 </v-data-table>
                 <div
