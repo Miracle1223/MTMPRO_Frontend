@@ -658,6 +658,9 @@ export default {
           el.garmentName = el.compositeGarmentType.name;
         }
       });
+      this.formsfortable.sort((a, b) =>
+        a.garmentName.localeCompare(b.garmentName)
+      );
       return this.formsfortable;
     },
     areAllItemsNotShowBasted() {
@@ -888,13 +891,13 @@ export default {
       const vm = this;
       // vm.setLoading(true);
       try {
-        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        const resp = await vm.$http.get(
+          `/forms?storeId=${vm.storeId}&manufacturerId=${vm.manu.id}`
+        );
         vm.forms = resp.data.filter((el) => {
-          return el.garmentType && el.manufacturer.id == this.manu.id;
+          return el.garmentType;
         });
-        vm.formsfortable = resp.data.filter((el) => {
-          return el.manufacturer.id == this.manu.id;
-        });
+        vm.formsfortable = resp.data;
         // vm.setLoading(false);
         vm.update();
       } catch (error) {
