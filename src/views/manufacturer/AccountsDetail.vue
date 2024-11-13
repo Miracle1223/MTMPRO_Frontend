@@ -189,7 +189,7 @@
                   no-data-text="There are currently no ordered garments."
                 >
                   <template v-slot:[`item.created`]="{ item }">
-                    {{ item.created | twoformatyear1 }}
+                    <date-span :date="item.created" />
                   </template>
                   <template v-slot:[`item.action`]="{ item }">
                     <v-btn small elevation="1" class="float-right">

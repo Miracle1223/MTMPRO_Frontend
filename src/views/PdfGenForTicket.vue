@@ -38,8 +38,7 @@
                 Created</v-list-item-content
               >
               <v-list-item-content class="field-value">
-                <!-- {{ dayName(ticket.createdDate) }}, -->
-                {{ ticket.createdDate | twoformatyear1 }}
+                <date-span :date="ticket.createdDate" />
               </v-list-item-content>
             </v-list-item>
 

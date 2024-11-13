@@ -28,7 +28,7 @@
       <!--Field Value-->
       <v-list-item-content class="field-value">
         <span v-if="item.selectedItem && item.inputType === 'DATE'">
-          {{ item.selectedItem | twoformatyear }}
+          <date-span :date="item.selectedItem" />
         </span>
         <span
           v-else-if="item.name === 'priority' && item.selectedItem === 'Rush'"
@@ -165,16 +165,20 @@ export default {
     },
     tryonFittingLabel() {
       const tryonFittingType = this.garment.tryonFittingType;
-      let str = "Try-On";
-      switch (tryonFittingType) {
-        case "rag":
-          str = "Rag";
-          break;
-        case "basted":
-          str = "Basted";
-          break;
+      if (this.garment.isTryonFitting) {
+        let str = "Try-On";
+        switch (tryonFittingType) {
+          case "rag":
+            str = "Rag";
+            break;
+          case "basted":
+            str = "Basted";
+            break;
+        }
+        return `${str} Fitting Requested`;
+      } else {
+        return "No";
       }
-      return `${str} Fitting Requested`;
     },
     tryonFittingName() {
       const tryonFittingType = this.garment.tryonFittingType;

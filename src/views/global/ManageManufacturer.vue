@@ -715,7 +715,15 @@ export default {
             op: item.tryonFittingOption,
           }
         );
-        this.tryonFittingOptions[index].op = item.tryonFittingOption;
+        if (!this.tryonFittingOptions[index]) {
+          this.tryonFittingOptions[index] = {
+            gId: item.garmentType ? item.garmentType.id : null,
+            cId: !item.garmentType ? item.compositeGarmentType.id : null,
+            op: item.tryonFittingOption,
+          };
+        } else {
+          this.tryonFittingOptions[index].op = item.tryonFittingOption;
+        }
         const obj = {
           message: `Option updated`,
           color: "success",

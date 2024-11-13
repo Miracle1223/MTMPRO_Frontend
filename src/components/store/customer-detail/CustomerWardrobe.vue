@@ -59,7 +59,7 @@
                 </div>
                 <v-card class="pa-0" tile flat>
                   <v-card-subtitle class="pb-0 pt-2 px-4">
-                    {{ garment.createdDate | filteredDate }}
+                    <date-span :date="garment.createdDate" />
                   </v-card-subtitle>
                   <v-card-text class="pb-2 px-4">
                     <div v-if="garment.form">

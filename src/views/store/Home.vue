@@ -145,6 +145,9 @@
                 no-data-text="No recent orders"
                 :mobile-breakpoint="200"
               >
+                <template v-slot:[`item.created`]="{ item }">
+                  <date-span :date="item.created" />
+                </template>
                 <template v-slot:[`item.createdBy`]="{ item }">
                   <v-tooltip bottom>
                     <template v-slot:activator="{ on }">
@@ -207,7 +210,7 @@
                 hide-default-footer
               >
                 <template v-slot:[`item.expected_by`]="{ item }">
-                  <span>{{ item.expected_by | twoformatyear }}</span>
+                  <date-span :date="item.expected_by" />
                 </template>
                 <template v-slot:[`item.action`]="{ item }">
                   <v-btn @click="routeToOrderPageForIssued(item)" icon small>
@@ -263,6 +266,9 @@
                 sort-by="created"
                 :sort-desc="true"
               >
+                <template v-slot:[`item.created`]="{ item }">
+                  <date-span :date="item.created" />
+                </template>
                 <template v-slot:[`item.createdBy`]="{ item }">
                   <v-tooltip bottom>
                     <template v-slot:activator="{ on }">
@@ -276,9 +282,6 @@
                     </template>
                     <span>{{ item.createdByName }}</span>
                   </v-tooltip>
-                </template>
-                <template v-slot:[`item.created`]="{ item }">
-                  <span>{{ item.created }}</span>
                 </template>
 
                 <template v-slot:[`item.action`]="{ item }">
@@ -307,6 +310,9 @@
                 no-data-text="No orders"
                 :mobile-breakpoint="200"
               >
+                <template v-slot:[`item.created`]="{ item }">
+                  <date-span :date="item.created" />
+                </template>
                 <template v-slot:[`item.readyGarments`]="{ item }">
                   <span>{{ item.readyGarments }}/{{ item.garments }}</span>
                 </template>
@@ -385,7 +391,7 @@
                 :item-class="itemRowHighlight"
               >
                 <template v-slot:[`item.expected_by`]="{ item }">
-                  <span>{{ item.expected_by | twoformatyear }}</span>
+                  <date-span :date="item.expected_by" />
                 </template>
 
                 <template v-slot:[`item.action`]="{ item }">
@@ -444,7 +450,7 @@
                 :sort-desc="false"
               >
                 <template v-slot:[`item.expected_by`]="{ item }">
-                  <span>{{ item.expected_by | twoformatyear }}</span>
+                  <date-span :date="item.expected_by" />
                 </template>
                 <template v-slot:[`item.action`]="{ item }">
                   <v-btn @click="routeToOrderPage(item)" icon>
@@ -525,7 +531,7 @@
                 :sort-desc="false"
               >
                 <template v-slot:[`item.expected_by`]="{ item }">
-                  <span>{{ item.expected_by | twoformatyear }}</span>
+                  <date-span :date="item.expected_by" />
                 </template>
                 <template v-slot:[`item.action`]="{ item }">
                   <v-btn @click="routeToOrderPage(item)" icon>
@@ -902,8 +908,7 @@ export default {
         this.orders.forEach((item) => {
           let obj = {};
           obj.orderId = item.id;
-          obj.created = filters.filteredDate(item.createdDate);
-          obj.normalcreated = filters.normalDate(obj.created);
+          obj.created = item.createdDate;
           obj.garments = item.garments ? item.garments.length : 0;
           obj.user = filters.name(item.customer);
           obj.customerId = item.customer.id;
@@ -922,8 +927,7 @@ export default {
         this.fetchedReadyForReviewOrders.forEach((item) => {
           let obj = {};
           obj.orderId = item.id;
-          obj.created = filters.filteredDate(item.createdDate);
-          obj.normalcreated = filters.normalDate(obj.created);
+          obj.created = item.createdDate;
           obj.readyGarments =
             item.garments?.filter(
               (g) => g.statusWorkflow === "Ready for Review"
@@ -996,7 +1000,7 @@ export default {
         );
         const { total, garments } = resp.data;
         this.unSubmittedData = garments.map((el) => ({
-          created: filters.filteredDate(el.createdDate),
+          created: el.createdDate,
           createdByImg: el.storeUserPicture,
           createdByName: el.storeUserFirstName + " " + el.storeUserLastName,
           Customer: `${el.order.customer.firstName} ${el.order.customer.lastName}`,

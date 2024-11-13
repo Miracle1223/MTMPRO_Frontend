@@ -138,6 +138,7 @@
 
 <script lang="ts">
 import CreateStoreModal from "@/components/global/stores/CreateStoreModal.vue";
+import { filters } from "@/utils/filters";
 
 import { mapActions } from "vuex";
 import mixin from "@/utils/mixin";
@@ -218,9 +219,7 @@ export default {
       this.$refs.menu.save(dateValues);
 
       const newValues = dateValues.map((date) => {
-        const [year, month, day] = date.split("-");
-        const formattedYear = year.substr(-2);
-        return `${month}/${day}/${formattedYear}`;
+        return filters.filteredDate(date);
       });
 
       this.dateRangeText = newValues.join(" - ");

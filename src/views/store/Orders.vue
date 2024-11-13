@@ -34,6 +34,8 @@
           :items="items"
           :items-per-page="14"
           :search="search"
+          sort-by="created"
+          :sort-desc="true"
           class="elevation-0 custom-action-icon"
           no-data-text="There are no orders. Create a customer record and click 'Add Order' to get started."
         >
@@ -42,8 +44,8 @@
               orderNumber(item)
             }}</router-link>
           </template>
-          <template v-slot:[`item.orderDate`]="{ item }">
-            {{ item.created }}
+          <template v-slot:[`item.created`]="{ item }">
+            <date-span :date="item.created" />
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
             <!-- <v-tooltip bottom>
@@ -137,7 +139,7 @@ export default {
   data() {
     return {
       headers: [
-        { text: "Order Date", value: "orderDate", width: "120px" },
+        { text: "Order Date", value: "created", width: "120px" },
         { text: "Customer", value: "user" },
         { text: "Order #", value: "orderNo" },
         { text: "Rep", value: "createdBy" },
@@ -163,8 +165,7 @@ export default {
         this.orders.forEach((item) => {
           let obj = {};
           (obj.id = item.id),
-            (obj.created = filters.filteredDate(item.createdDate)),
-            (obj.normalcreated = filters.normalDate(obj.created)),
+            (obj.created = item.createdDate),
             (obj.reference = item.reference ? item.reference : "N/A"),
             (obj.garments = item.garments ? item.garments.length : 0);
           obj.user = filters.name(item.customer);
