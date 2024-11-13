@@ -548,7 +548,8 @@
                     ? 'mr-2'
                     : 'mr-3 pl-3'
                 "
-                @click="$refs.addGarmentModal.open()"
+                :loading="isloadingCO"
+                @click="handleAddGarmentsClicked"
               >
                 <v-icon left size="17">mdi-plus</v-icon>
                 <span v-if="$vuetify.breakpoint.smAndUp">Add&nbsp;</span>
@@ -952,6 +953,11 @@
         :fabricSourcesForStore="fabricSources"
         :manufacturerFabricSources="manufacturerFabricSources"
       />
+      <dialog-old-order-warning
+        ref="dialogOldOrderWarning"
+        @continue="$refs.addGarmentModal.open()"
+        @createNewOrder="createNewOrder"
+      />
     </v-container>
   </div>
 </template>
@@ -959,6 +965,7 @@
 <script>
 import draggable from "vuedraggable";
 import _ from "lodash";
+import moment from "moment";
 import OrderCard from "@/components/store/order/GarmentCard.vue";
 import AddGarmentModal from "@/components/store/order/DialogAddGarments.vue";
 import AddOrderMeasurementsModal from "@/components/store/DialogAddMeasurements.vue";
@@ -985,6 +992,7 @@ import MarkForModal from "@/components/store/order/DialogMarkForReview.vue";
 import CustomerPhotos from "@/components/store/customer-detail/customer-photos/CustomerPhotos.vue";
 import MultiReviewAndLock from "@/components/store/review-and-lock/MultiReviewAndLock.vue";
 import checkApp from "@/utils/checkApp";
+import DialogOldOrderWarning from "@/components/store/order/DialogOldOrderWarning.vue";
 
 // import StoreLocationModal from "@/components/store/order/DialogStoreLocation.vue";
 import {
@@ -1023,6 +1031,7 @@ export default {
     CustomerPhotos,
     CustomerMasterMeasurementButton,
     MultiReviewAndLock,
+    DialogOldOrderWarning,
     // StoreLocationModal,
   },
   data() {
@@ -1081,6 +1090,7 @@ export default {
       mmMeasureLoading: false,
       pinnedGarments: [],
       addingGarmentId: null,
+      isloadingCO: false,
     };
   },
   created() {
@@ -1199,6 +1209,60 @@ export default {
     },
     checkMove(event) {
       return event.related.className.indexOf("not-droppable") === -1;
+    },
+    handleAddGarmentsClicked() {
+      const isOlderThan30Days =
+        moment().diff(moment(this.order.createdDate), "days") > 30;
+      if (isOlderThan30Days) {
+        this.$refs.dialogOldOrderWarning.open();
+      } else {
+        this.$refs.addGarmentModal.open();
+      }
+    },
+    async createNewOrder() {
+      const date = new Date().toISOString().substr(0, 10);
+      const createdDate = this.formatDate(date);
+      const vm = this;
+      vm.isloadingCO = true;
+      const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
+        ? this.$auth.user["https://api.mtmpro.com/firstName"]
+        : "firstName";
+      const lname = this.$auth.user["https://api.mtmpro.com/lastName"]
+        ? this.$auth.user["https://api.mtmpro.com/lastName"]
+        : "lastName";
+      try {
+        const resp = await vm.$http.post("/orders", {
+          customerId: vm.order.customer.id,
+          storeId: vm.storeId,
+          storeUserName: this.$auth.user.name,
+          storeUserFirstName: fname,
+          storeUserLastName: lname,
+          storeUserNickName: this.$auth.user.nickname,
+          storeUserPicture: this.$auth.user.picture,
+          storeUserEmail: this.$auth.user.email,
+          storeUserId: this.$auth.user.sub,
+          orderDate: createdDate,
+        });
+        if (resp.status === 201) {
+          vm.navToOrderDetail(resp.data);
+        }
+        vm.isloadingCO = false;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+        vm.isloadingCO = false;
+      }
+    },
+    navToOrderDetail(order) {
+      this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+    },
+    formatDate(date) {
+      if (!date) return null;
+      const [year, month, day] = date.split("-");
+      return `${month}/${day}/${year}`;
     },
     async fetchStatuses() {
       const vm = this;
