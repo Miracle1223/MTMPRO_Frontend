@@ -142,13 +142,10 @@
                     <v-card-title class="pt-0 px-0 pb-2"
                       >Try-On Fitting</v-card-title
                     >
-                    <v-card-text class="px-0">
-                      Show an option to request a try-on, rag, or basted
-                      fitting.
-                    </v-card-text>
-
-                    <div></div>
-                    <div v-if="isEnabledForm(item)" class="mt-2">
+                    <div
+                      v-if="isDisabledForm(item) || isEnabledForm(item)"
+                      class="mt-2"
+                    >
                       <v-tooltip bottom max-width="250">
                         <template v-slot:activator="{ on }">
                           <v-chip
@@ -168,8 +165,12 @@
                           Controlled settings are disabled (grey).</span
                         >
                       </v-tooltip>
-                    </div></v-col
-                  >
+                    </div>
+                    <v-card-text class="px-0">
+                      Show an option to request a try-on, rag, or basted
+                      fitting.
+                    </v-card-text>
+                  </v-col>
                   <v-col v-if="isDisabledForm(item)">
                     <v-switch
                       :input-value="false"
