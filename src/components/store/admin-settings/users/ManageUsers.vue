@@ -151,7 +151,6 @@
 import UserModal from "@/components/store/admin-settings/users/DialogManageUser";
 import InviteUser from "@/components/store/admin-settings/users/DialogInviteUser";
 import { mapGetters } from "vuex";
-import { log } from "logrocket";
 export default {
   components: {
     UserModal,

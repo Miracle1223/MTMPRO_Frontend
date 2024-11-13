@@ -3,12 +3,10 @@ import Vuex from "vuex";
 import customer from "./modules/customer.store";
 import snackbar from "./modules/snackbar.store";
 import measurement from "./modules/measurement.store";
-// import createPlugin from "logrocket-vuex";
 import { http } from "@/plugins/http";
 
 Vue.use(Vuex);
 
-// const logrocketPlugin = createPlugin(LogRocket);
 export default new Vuex.Store({
   state: {
     loading: false,
@@ -501,5 +499,4 @@ export default new Vuex.Store({
     snackbar,
     measurement,
   },
-  //   plugins: [logrocketPlugin]
 });

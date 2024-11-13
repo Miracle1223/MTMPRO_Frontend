@@ -178,7 +178,6 @@ import AddStoreLocationModal from "@/components/store/admin-settings/multi-store
 import AssignStoreLocationModal from "@/components/store/admin-settings/multi-stores/AssignStoreLocationModal";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
 import { mapGetters } from "vuex";
-import { log } from "logrocket";
 export default {
   components: {
     AddStoreLocationModal,
