@@ -858,6 +858,7 @@
                   :statuses="statuses"
                   @fetch-data="fetchGarment"
                   @prompt="handleStatusChange"
+                  @prompt-cancelled="handleCancelGarment"
                 />
                 <!-- Need By and Status Icons -->
                 <StatusIcons :garment="item" />
@@ -1073,6 +1074,10 @@
         ref="submitPromptModal"
         @lock-confirm="submitGarment"
       ></submit-prompt-modal>
+      <dialog-alert-confirm-cancelled
+        ref="cancelModal"
+        @continue="cancelGarment"
+      />
     </v-container>
   </div>
 </template>
@@ -1111,6 +1116,7 @@ import RetailerStatusChip from "@/components/store/RetailerStatusChip";
 import EditTableCellText from "@/components/editable/EditTableCellText.vue";
 import EditTableCellDate from "@/components/editable/EditTableCellDate.vue";
 import StatusIcons from "@/components/store/status/StatusIcons.vue";
+import DialogAlertConfirmCancelled from "@/components/manufacturer/status/DialogAlertConfirmCancelled";
 
 export default {
   mixins: [mixin, checkApp],
@@ -1121,6 +1127,7 @@ export default {
     GarmentStatusTimeline,
     // GarmentStatusList,
     CustomerPreviewCard,
+    DialogAlertConfirmCancelled,
     DialogUpdateStatus,
     ReviewAndLock,
     DownloadPdfSnack,
@@ -3358,6 +3365,15 @@ export default {
       this.garment.garmentStatus != "locked"
         ? this.$refs.submitPromptModal.open()
         : ref.selectUpdateStatus();
+    },
+    handleCancelGarment({ ref }) {
+      this.curGarmentStatusList = ref;
+      this.$refs.cancelModal.open();
+    },
+    async cancelGarment() {
+      if (this.curGarmentStatusList) {
+        this.curGarmentStatusList.selectUpdateStatus();
+      }
     },
     isPortalStatusGarment(garment) {
       if (!this.isPortalConnectedGarment(garment)) {

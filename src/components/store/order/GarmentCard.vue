@@ -1542,6 +1542,7 @@
         :statuses="statuses"
         @fetch-data="fetchData"
         @prompt="handleStatusChange"
+        @prompt-cancelled="handleCancelGarment"
       />
       <!-- Need By and Status Icons -->
       <v-chip
@@ -1776,6 +1777,10 @@
       ref="submitPromptModal"
       @lock-confirm="submitGarment"
     ></submit-prompt-modal>
+    <dialog-alert-confirm-cancelled
+      ref="cancelModal"
+      @continue="cancelGarment"
+    />
   </v-card>
 </template>
 
@@ -1793,6 +1798,7 @@ import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
 import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
 import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
+import DialogAlertConfirmCancelled from "@/components/manufacturer/status/DialogAlertConfirmCancelled";
 
 // import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
@@ -1835,6 +1841,7 @@ export default {
     EditDesignModal,
     ReviewAndLock,
     LockPromptModal,
+    DialogAlertConfirmCancelled,
     DuplicateModal,
     DownloadPdfSnack,
     GarmentStatusTimeline,
@@ -4226,6 +4233,15 @@ export default {
       this.garment.garmentStatus != "locked"
         ? this.$refs.submitPromptModal.open()
         : ref.selectUpdateStatus();
+    },
+    handleCancelGarment({ ref }) {
+      this.curStatusRef = ref;
+      this.$refs.cancelModal.open();
+    },
+    async cancelGarment() {
+      if (this.curStatusRef) {
+        this.curStatusRef.selectUpdateStatus();
+      }
     },
   },
   filters,
