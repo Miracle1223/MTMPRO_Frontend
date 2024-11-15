@@ -4236,7 +4236,7 @@ export default {
     },
     handleCancelGarment({ ref }) {
       this.curStatusRef = ref;
-      this.$refs.cancelModal.open();
+      ref.selectUpdateStatus();
     },
     async cancelGarment() {
       if (this.curStatusRef) {

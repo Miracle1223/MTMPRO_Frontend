@@ -3368,13 +3368,9 @@ export default {
     },
     handleCancelGarment({ ref }) {
       this.curGarmentStatusList = ref;
-      this.$refs.cancelModal.open();
+      ref.selectUpdateStatus();
     },
-    async cancelGarment() {
-      if (this.curGarmentStatusList) {
-        this.curGarmentStatusList.selectUpdateStatus();
-      }
-    },
+    async cancelGarment() {},
     isPortalStatusGarment(garment) {
       if (!this.isPortalConnectedGarment(garment)) {
         return false;
