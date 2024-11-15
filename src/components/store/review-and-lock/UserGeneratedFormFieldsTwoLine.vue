@@ -919,9 +919,7 @@ export default {
           );
         });
         checkVisibleFields(fields, true);
-        console.log("childFields-- first --- ", childFields);
         childFields = childFields.filter((field) => field.isVisible);
-        console.log("childFields-- second --- ", childFields);
       }
       childFields = childFields.filter((field) => {
         if (field.isHideEmpty && checkEmpty(field)) {

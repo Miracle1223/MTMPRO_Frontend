@@ -1990,7 +1990,15 @@ export default {
       // this.field = null;
     },
     resetModal() {
-      this.option = {};
+      this.option = {
+        itemType: "",
+        writeInContent: "",
+        name: "",
+        mfCode: "",
+        image: null,
+        hasDescription: false,
+        description: "",
+      };
       this.isOpen = false;
       this.editing = false;
       this.field.inputType = null;

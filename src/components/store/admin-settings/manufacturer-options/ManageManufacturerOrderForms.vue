@@ -142,13 +142,10 @@
                     <v-card-title class="pt-0 px-0 pb-2"
                       >Try-On Fitting</v-card-title
                     >
-                    <v-card-text class="px-0">
-                      Show an option to request a try-on, rag, or basted
-                      fitting.
-                    </v-card-text>
-
-                    <div></div>
-                    <div v-if="isEnabledForm(item)" class="mt-2">
+                    <div
+                      v-if="isDisabledForm(item) || isEnabledForm(item)"
+                      class="mt-2"
+                    >
                       <v-tooltip bottom max-width="250">
                         <template v-slot:activator="{ on }">
                           <v-chip
@@ -168,8 +165,12 @@
                           Controlled settings are disabled (grey).</span
                         >
                       </v-tooltip>
-                    </div></v-col
-                  >
+                    </div>
+                    <v-card-text class="px-0">
+                      Show an option to request a try-on, rag, or basted
+                      fitting.
+                    </v-card-text>
+                  </v-col>
                   <v-col v-if="isDisabledForm(item)">
                     <v-switch
                       :input-value="false"
@@ -658,6 +659,9 @@ export default {
           el.garmentName = el.compositeGarmentType.name;
         }
       });
+      this.formsfortable.sort((a, b) =>
+        a.garmentName.localeCompare(b.garmentName)
+      );
       return this.formsfortable;
     },
     areAllItemsNotShowBasted() {
@@ -888,13 +892,13 @@ export default {
       const vm = this;
       // vm.setLoading(true);
       try {
-        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+        const resp = await vm.$http.get(
+          `/forms?storeId=${vm.storeId}&manufacturerId=${vm.manu.id}`
+        );
         vm.forms = resp.data.filter((el) => {
-          return el.garmentType && el.manufacturer.id == this.manu.id;
+          return el.garmentType;
         });
-        vm.formsfortable = resp.data.filter((el) => {
-          return el.manufacturer.id == this.manu.id;
-        });
+        vm.formsfortable = resp.data;
         // vm.setLoading(false);
         vm.update();
       } catch (error) {

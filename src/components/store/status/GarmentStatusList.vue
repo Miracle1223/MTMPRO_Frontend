@@ -46,7 +46,7 @@
               label
               dark
               :color="status.color"
-              class="pointer px-3 chip-width"
+              class="cursor-pointer px-3 chip-width"
             >
               {{ status.name | status }}
             </v-chip>
