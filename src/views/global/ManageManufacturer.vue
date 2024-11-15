@@ -774,6 +774,9 @@ export default {
           }
         }
       });
+      this.formsfortable.sort((a, b) =>
+        a.garmentName.localeCompare(b.garmentName)
+      );
       return this.formsfortable;
     },
     isShowTryFittingType() {

@@ -55,6 +55,9 @@
         :statuses="statuses"
         @fetch-data="$emit('fetch-data', item.garmentId)"
         @prompt="$emit('prompt', { item, ref: $refs.garmentStatusList })"
+        @prompt-cancelled="
+          $emit('prompt-cancelled', { item, ref: $refs.garmentStatusList })
+        "
       />
     </v-menu>
   </v-chip>
