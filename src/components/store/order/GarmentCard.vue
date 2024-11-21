@@ -692,7 +692,7 @@
                     label="Previous Garment #"
                     tabindex="2"
                   ></v-text-field>
-                  <!-- Client Need-By Date -->
+                  <!-- Customer Need-By Date -->
                   <v-menu
                     ref="expectedBymenu"
                     v-model="expectedBymenu"
@@ -704,7 +704,7 @@
                     <template v-slot:activator="{ on }">
                       <v-text-field
                         v-model="expectedBy"
-                        label="Client Need-By Date"
+                        label="Customer Need-By Date"
                         prepend-inner-icon="mdi-calendar-alert"
                         readonly
                         v-on="on"

@@ -58,7 +58,7 @@
                       class="mr-3"
                       >mdi-calendar-alert</v-icon
                     >
-                    Client Need-By Date
+                    Customer Need-By Date
                   </v-chip>
                   <v-chip label color="grey lighten-3" class="ml-2">
                     <v-icon left size="16" color="grey darken-2"
