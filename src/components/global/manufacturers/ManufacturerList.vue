@@ -49,6 +49,15 @@
               >mdi-check-circle
             </v-icon>
           </template>
+          <template v-slot:[`item.isGlobal`]="{ item }">
+            <v-icon
+              class="pr-2"
+              size="20"
+              color="grey lighten-1"
+              v-if="item.isGlobal"
+              >mdi-check-circle
+            </v-icon>
+          </template>
           <template v-slot:[`item.hasManagedForms`]="{ item }">
             <v-icon
               class="pr-2"
@@ -108,6 +117,7 @@ export default {
       headers: [
         { text: "Name", value: "name" },
         { text: "Searchable", value: "isSearchable", align: "center" },
+        { text: "Global", value: "isGlobal", align: "center" },
         { text: "Managed Forms", value: "hasManagedForms", align: "center" },
         { text: "Portal", value: "portalName", align: "center" },
         { text: "", value: "action", align: "right" },
