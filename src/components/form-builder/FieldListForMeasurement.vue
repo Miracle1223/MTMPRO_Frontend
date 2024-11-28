@@ -1031,7 +1031,9 @@ export default {
     updateSection(toggleSection) {
       let sections = [];
       try {
-        sections = JSON.parse(toggleSection);
+        if (toggleSection) {
+          sections = JSON.parse(toggleSection);
+        }
       } catch (error) {
         console.error(error);
       }
