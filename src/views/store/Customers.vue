@@ -41,7 +41,7 @@
           autoComplete="off"
         ></v-text-field>
         <v-autocomplete
-          class="search-tags"
+          class="search-tags mr-3"
           multiple
           chips
           deletable-chips
@@ -63,6 +63,56 @@
             { 'add-to-selection': selectedTags.length })
           "
         ></v-autocomplete>
+        <v-autocomplete
+          v-if="hasAdminAccess"
+          class="search-tags"
+          dense
+          clearable
+          color="grey darken-4"
+          v-model="selectedAssignee"
+          placeholder="Assigned To"
+          :items="usersWithUnassigned"
+          item-text="name"
+          item-value="id"
+          prepend-inner-icon="mdi-account"
+          :menu-props="{
+            offsetY: true,
+            transition: 'slide-y-transition',
+            nudgeBottom: 2,
+          }"
+          outlined
+          hide-details
+        >
+          <template v-slot:item="{ item, attrs, on }">
+            <v-list-item
+              v-bind="attrs"
+              v-on="on"
+              :disabled="item.id === 'unassigned-divider'"
+              :class="{ 'divider-list-item': item.id === 'unassigned-divider' }"
+            >
+              <template v-if="item.id === 'unassigned-divider'">
+                <v-divider v-on="on"></v-divider>
+              </template>
+              <template v-else>
+                <v-avatar
+                  v-if="item.id !== 'unassigned'"
+                  class="mr-3"
+                  size="24"
+                  v-on="on"
+                >
+                  <img
+                    alt="Avatar"
+                    :src="item.picture"
+                    class="img-optimize user"
+                  />
+                </v-avatar>
+                <v-list-item-content>
+                  <v-list-item-title>{{ item.name }}</v-list-item-title>
+                </v-list-item-content>
+              </template>
+            </v-list-item>
+          </template>
+        </v-autocomplete>
       </v-card-text>
       <v-card-text>
         <v-data-table
@@ -149,6 +199,32 @@
             </div>
           </template>
 
+          <template v-slot:[`item.user`]="{ item }">
+            <div class="user-avatars">
+              <v-tooltip top v-for="user in item.user" :key="user.id">
+                <template v-slot:activator="{ on }">
+                  <v-avatar
+                    v-on="on"
+                    class="user-avatar"
+                    :class="{ 'active-user': user.userId === selectedAssignee }"
+                    size="32"
+                    @click="clickAssignee(user.userId)"
+                  >
+                    <img
+                      alt="Avatar"
+                      :src="user.storeUserPicture"
+                      class="img-optimize user"
+                    />
+                  </v-avatar>
+                </template>
+                <span
+                  >{{ user.storeUserFirstName }}
+                  {{ user.storeUserLastName }}</span
+                >
+              </v-tooltip>
+            </div>
+          </template>
+
           <template v-slot:[`item.action`]="{ item }">
             <v-btn
               small
@@ -192,11 +268,15 @@ export default {
   async created() {
     await this.fetchCustomer();
     await this.fetchStoreTags();
+    await this.getStoreUsers();
   },
   mounted() {
     if (this.isAddModal) {
       this.setAddModal(false);
       this.$refs.DialogCustomerInfo.open();
+    }
+    if (!this.hasAdminAccess) {
+      this.headers = this.headers.filter((item) => item.value !== "user");
     }
   },
   data() {
@@ -231,10 +311,13 @@ export default {
         // { text: "Last Order #", value: "lastOrderNo", sortable: true },
         { text: "Email", value: "userEmail", sortable: false },
         { text: "Phone", value: "userPhone", sortable: false },
+        { text: "Assigned To", value: "user", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
       selectedTags: [],
       tags: [],
+      selectedAssignee: "",
+      users: [],
     };
   },
   computed: {
@@ -242,6 +325,13 @@ export default {
       storeId: "storeId",
       isAddModal: "customer/isAddModal",
     }),
+    hasAdminAccess() {
+      return (
+        this.$auth.isGlobalAdmin ||
+        this.$auth.isStoreOwner ||
+        this.$auth.isStoreAdmin
+      );
+    },
     filteredCustomers() {
       const vm = this;
       let customers = this.customers;
@@ -259,14 +349,29 @@ export default {
           );
         });
       }
-      if (vm.selectedTags.length == 0) {
-        return customers;
-      }
-      return customers.filter((cust) => {
-        return cust.tags.some((tag) => {
-          return this.selectedTags.find((tagId) => tag.tagId == tagId);
+      if (vm.selectedTags.length) {
+        customers = customers.filter((cust) => {
+          return cust.tags.some((tag) => {
+            return this.selectedTags.find((tagId) => tag.tagId == tagId);
+          });
         });
-      });
+      }
+      if (vm.selectedAssignee) {
+        customers = customers.filter((cust) => {
+          if (vm.selectedAssignee === "unassigned") {
+            return !cust.user?.length;
+          }
+          return cust.user?.some((user) => user.userId === vm.selectedAssignee);
+        });
+      }
+      return customers;
+    },
+    usersWithUnassigned() {
+      return [
+        ...this.users,
+        { id: "unassigned-divider", name: "", picture: null },
+        { id: "unassigned", name: "Unassigned", picture: null },
+      ];
     },
   },
   methods: {
@@ -276,6 +381,13 @@ export default {
     }),
     selectItem(item) {
       this.$router.push({ path: `/customers/${item.id}` });
+    },
+    clickAssignee(assignee) {
+      if (this.selectedAssignee === assignee) {
+        this.selectedAssignee = "";
+      } else {
+        this.selectedAssignee = assignee;
+      }
     },
     updateAvatarURL(url) {
       const dynamicWidth =
@@ -372,9 +484,44 @@ export default {
         vm.$root.openSnackbar(obj);
       }
     },
+    async getStoreUsers() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(
+          `/stores/users/${this.storeId}?custId=${this.id}`
+        );
+        let filteredData = [];
+        resp.data.forEach((el) => {
+          let obj = {};
+          if (
+            el.app_metadata &&
+            el.app_metadata.roles &&
+            el.app_metadata.roles.length
+          ) {
+            obj["name"] =
+              el.user_metadata.firstName + " " + el.user_metadata.lastName;
+            obj["id"] = el.user_id;
+            obj["role"] = el.app_metadata.roles[0];
+            obj["picture"] = el.picture || "";
+            filteredData.push(obj);
+            if (el.checked) {
+              this.selectedAssignee.push(obj);
+            }
+          }
+        });
+        this.users = filteredData;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: "error",
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
     async handleReloadCustomers(selectedTags) {
       this.fetchCustomer();
       this.fetchStoreTags();
+      this.getStoreUsers();
       this.selectedTags = selectedTags.map((item) => item.id);
     },
   },
@@ -455,5 +602,35 @@ export default {
   text-transform: lowercase;
   margin-left: 4px;
   color: rgba(0, 0, 0, 0.6);
+}
+
+.divider-list-item {
+  height: 12px !important;
+  min-height: 12px !important;
+  padding: 0;
+  margin: 0;
+}
+
+.user-avatars {
+  display: flex;
+  align-items: center;
+  position: relative;
+
+  .user-avatar {
+    position: relative;
+    margin-left: -8px;
+    border: 2px solid white;
+    background-color: white;
+    cursor: pointer;
+
+    &:hover {
+      z-index: 1;
+    }
+
+    &.active-user {
+      z-index: 2;
+      outline: 1px solid #455e90;
+    }
+  }
 }
 </style>
