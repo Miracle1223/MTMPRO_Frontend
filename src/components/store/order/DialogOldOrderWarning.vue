@@ -1,12 +1,28 @@
 <template>
-  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
-    <v-card class="pa-1">
-      <v-card-title class="pb-2">New Order Recommended</v-card-title>
-      <v-card-text class="pt-0 pb-10">
-        This order was created more than 30 days ago. For optimal data
-        management, first create a new order, then click
-        <strong>Add Garments</strong> and then the <strong>Reorder</strong> tab.
-      </v-card-text>
+  <v-dialog v-model="isOpen" persistent :activator="activator" max-width="600">
+    <v-card class="pa-2">
+      <div class="d-flex flex-row">
+        <div>
+          <v-card-title class="pb-2">Ordering new garments?</v-card-title>
+          <v-card-text class="pt-0 pb-6">
+            <p>
+              This order is older than 30 days. Adding new garments to this
+              order will incorrectly display the original order date on the new
+              garments.
+            </p>
+            <p>
+              To add new garments for {{ firstName }} {{ lastName }}, create a
+              new order, then select <strong>Add Garments > Reorder</strong>.
+            </p>
+          </v-card-text>
+        </div>
+        <div
+          v-if="$vuetify.breakpoint.smAndUp"
+          class="d-flex justify-center pt-5 pr-6 pl-4"
+        >
+          <img src="/calendar.png" style="width: 165px; height: fit-content" />
+        </div>
+      </div>
       <v-card-actions class="pt-0">
         <v-spacer></v-spacer>
         <v-btn
@@ -16,9 +32,9 @@
           @click="handleCreateNewOrder"
         >
           Create New Order
-          <v-icon right class="mr-n1" size="16">mdi-arrow-right</v-icon>
+          <v-icon right class="mr-n2 ml-1" size="16">mdi-chevron-right</v-icon>
         </v-btn>
-        <v-btn text @click="handleContinue"> Continue Anyway</v-btn>
+        <v-btn text @click="handleContinue">Continue Anyway</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -28,10 +44,19 @@
 export default {
   props: {
     activator: String,
+    firstName: {
+      type: String,
+      required: true,
+    },
+    lastName: {
+      type: String,
+      required: true,
+    },
   },
   data() {
     return {
       isOpen: false,
+      customer: {},
     };
   },
   methods: {
