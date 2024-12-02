@@ -1,30 +1,11 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline pt-2"> Customers </v-card-title>
+      <!-- <v-card-title class="pt-2 pb-0"> Customers </v-card-title> -->
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
-        class="pb-2"
+        class="pt-4 pb-1"
       >
-        <v-btn
-          color="primary"
-          dark
-          @click="$refs.DialogCustomerInfo.open()"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-3'"
-          id="add-customer"
-        >
-          <v-icon dark left size="16">mdi-plus</v-icon>Add Customer
-        </v-btn>
-        <v-btn
-          elevation="1"
-          @click="$refs.DialogCustomerQuickAdd.open()"
-          :block="$vuetify.breakpoint.xs"
-          :class="$vuetify.breakpoint.smAndUp ? 'mr-8' : 'mb-3'"
-        >
-          <v-icon dark left size="17">mdi-expand-all</v-icon>Add Multiple
-        </v-btn>
-
         <v-text-field
           placeholder="Search Customers"
           v-model="search"
@@ -39,6 +20,7 @@
           :class="{ 'mt-5': $vuetify.breakpoint.xsOnly }"
           autoCorrect="off"
           autoComplete="off"
+          autofocus
         ></v-text-field>
         <v-autocomplete
           class="search-tags mr-3"
@@ -65,12 +47,11 @@
         ></v-autocomplete>
         <v-autocomplete
           v-if="hasAdminAccess"
-          class="search-tags"
+          class="search-tags mr-3"
           dense
           clearable
-          color="grey darken-4"
           v-model="selectedAssignee"
-          placeholder="Assigned To"
+          placeholder="Assigned"
           :items="usersWithUnassigned"
           item-text="name"
           item-value="id"
@@ -88,7 +69,9 @@
               v-bind="attrs"
               v-on="on"
               :disabled="item.id === 'unassigned-divider'"
-              :class="{ 'divider-list-item': item.id === 'unassigned-divider' }"
+              :class="{
+                'divider-list-item': item.id === 'unassigned-divider',
+              }"
             >
               <template v-if="item.id === 'unassigned-divider'">
                 <v-divider v-on="on"></v-divider>
@@ -113,6 +96,26 @@
             </v-list-item>
           </template>
         </v-autocomplete>
+
+        <v-btn
+          color="primary"
+          dark
+          @click="$refs.DialogCustomerInfo.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? 'mr-3' : 'mb-3'"
+          id="add-customer"
+          class="ml-auto"
+        >
+          <v-icon dark left size="16">mdi-plus</v-icon>Add Customer
+        </v-btn>
+        <v-btn
+          elevation="1"
+          @click="$refs.DialogCustomerQuickAdd.open()"
+          :block="$vuetify.breakpoint.xs"
+          :class="$vuetify.breakpoint.smAndUp ? '' : 'mb-3'"
+        >
+          <v-icon dark left size="17">mdi-expand-all</v-icon>Add Multiple
+        </v-btn>
       </v-card-text>
       <v-card-text>
         <v-data-table
@@ -311,7 +314,7 @@ export default {
         // { text: "Last Order #", value: "lastOrderNo", sortable: true },
         { text: "Email", value: "userEmail", sortable: false },
         { text: "Phone", value: "userPhone", sortable: false },
-        { text: "Assigned To", value: "user", sortable: false },
+        { text: "Assigned", value: "user", sortable: false },
         { value: "action", sortable: false, width: "1%" },
       ],
       selectedTags: [],
