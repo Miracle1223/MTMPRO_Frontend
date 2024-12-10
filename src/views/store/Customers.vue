@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <!-- <v-card-title class="pt-2 pb-0"> Customers </v-card-title> -->
+      <v-card-title class="pt-2 pb-0"> Customers </v-card-title>
       <v-card-text
         :class="$vuetify.breakpoint.smAndUp ? 'd-flex align-center' : ''"
         class="pt-4 pb-1"
@@ -204,7 +204,7 @@
 
           <template v-slot:[`item.user`]="{ item }">
             <div class="user-avatars">
-              <v-tooltip top v-for="user in item.user" :key="user.id">
+              <v-tooltip bottom v-for="user in item.user" :key="user.id">
                 <template v-slot:activator="{ on }">
                   <v-avatar
                     v-on="on"
@@ -537,6 +537,7 @@ export default {
   font-size: 18px !important;
   color: rgba(0, 0, 0, 0.6) !important;
 }
+
 .v-chip.phone-chip::v-deep {
   // margin-left: 16px;
   margin-top: -1px;
@@ -544,6 +545,7 @@ export default {
   padding-right: 6px;
   height: 18px !important;
 }
+
 .v-data-table::v-deep > .v-data-table__wrapper > table > tbody > tr > td {
   padding: 6px 16px;
   // cursor: pointer;
@@ -551,10 +553,12 @@ export default {
 
 .v-autocomplete.search-tags::v-deep {
   max-width: fit-content;
+
   &.add-to-selection input {
     max-width: 12px;
     min-width: 0;
   }
+
   input {
     padding: 18px 0 18px 4px !important;
     margin-top: 1px;
@@ -632,7 +636,7 @@ export default {
 
     &.active-user {
       z-index: 2;
-      outline: 1px solid #455e90;
+      outline: 2px solid var(--v-primary-base);
     }
   }
 }
