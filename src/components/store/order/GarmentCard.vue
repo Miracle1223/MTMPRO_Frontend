@@ -1408,7 +1408,7 @@
           <template v-slot:activator="{ on: onTooltip }">
             <v-btn
               icon
-              @click="openDuplicateModal(garment)"
+              @click="handleOpenDuplicateModalClicked(garment)"
               v-on="{ ...onTooltip }"
               class="mr-1"
             >
@@ -1781,11 +1781,19 @@
       ref="cancelModal"
       @continue="cancelGarment"
     />
+    <dialog-old-order-warning
+      ref="dialogOldOrderWarning"
+      @continue="continueOldOrderWarning"
+      @createNewOrder="$emit('createNewOrder')"
+      :first-name="order?.customer?.firstName || ''"
+      :last-name="order?.customer?.lastName || ''"
+    />
   </v-card>
 </template>
 
 <script>
 import _ from "lodash";
+import moment from "moment";
 import FabricImageModal from "@/components/store/order/DialogFabricImage";
 import SecondFabricImageModal from "@/components/store/order/DialogSecondFabricImage";
 import DialogDeleteItem from "@/components/store/DialogDeleteItem";
@@ -1799,6 +1807,7 @@ import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal"
 import DuplicateModal from "@/components/store/order/DialogDuplicate.vue";
 import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
 import DialogAlertConfirmCancelled from "@/components/manufacturer/status/DialogAlertConfirmCancelled";
+import DialogOldOrderWarning from "@/components/store/order/DialogOldOrderWarning.vue";
 
 // import GarmentStatusList from "@/components/store/status/GarmentStatusList";
 import { mapActions, mapGetters, mapMutations } from "vuex";
@@ -1850,6 +1859,7 @@ export default {
     SubmitPromptModal,
     RetailerStatusChip,
     StatusIcons,
+    DialogOldOrderWarning,
   },
   props: {
     garment: {
@@ -2025,6 +2035,9 @@ export default {
       storeId: "storeId",
       isPOEnabled: "isPOEnabled",
     }),
+    isOlderThan30Days() {
+      return moment().diff(moment(this.order?.createdDate), "days") > 30;
+    },
     tryonFittingLabel() {
       const tryonFittingType = this.garment.tryonFittingType;
       let str = "Try-On";
@@ -2577,6 +2590,21 @@ export default {
     }),
     isGarmentShowBasted,
     isGarmentNotShowBasted,
+    handleOpenDuplicateModalClicked(garment) {
+      if (this.isOlderThan30Days) {
+        this.$refs.dialogOldOrderWarning.open({
+          type: "OPEN_DUPLICATE_MODAL",
+          garment,
+        });
+      } else {
+        this.openDuplicateModal(garment);
+      }
+    },
+    continueOldOrderWarning(params) {
+      if (params.type === "OPEN_DUPLICATE_MODAL") {
+        this.openDuplicateModal(params.garment);
+      }
+    },
     handleFabricNumberInput(value, index) {
       const el = this.$refs[`fabric${index}Number`].$refs.input;
       const sel = el.selectionStart;
