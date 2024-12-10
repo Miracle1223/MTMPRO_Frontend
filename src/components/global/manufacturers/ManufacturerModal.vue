@@ -226,7 +226,7 @@ export default {
       const vm = this;
       try {
         const resp = await vm.$http.get("/stores");
-        this.stores = resp.data;
+        this.stores = resp.data.sort((a, b) => a.name.localeCompare(b.name));
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,

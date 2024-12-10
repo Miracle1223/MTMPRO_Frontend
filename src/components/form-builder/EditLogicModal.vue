@@ -133,7 +133,7 @@
           color="primary"
           depressed
           @click="getLogicString()"
-          :disabled="curOptionIndex == -1 || curOptionIndex.length === 0"
+          :disabled="curOptionIndex == -1 || curOptionIndex?.length === 0"
         >
           Save
         </v-btn>

@@ -957,6 +957,8 @@
         ref="dialogOldOrderWarning"
         @continue="$refs.addGarmentModal.open()"
         @createNewOrder="createNewOrder"
+        :first-name="customer?.firstName || ''"
+        :last-name="customer?.lastName || ''"
       />
     </v-container>
   </div>
