@@ -836,7 +836,10 @@
                             :key="index"
                             class="garment-shortcut"
                             :class="{ disabled: !!addingGarmentId }"
-                            @click="!addingGarmentId && handleAddGarment(item)"
+                            @click="
+                              !addingGarmentId &&
+                                handleAddPinnedGarmentClicked(item)
+                            "
                           >
                             <v-list-item-content>
                               <div
