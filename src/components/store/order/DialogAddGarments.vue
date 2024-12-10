@@ -430,12 +430,12 @@ export default {
           a.manufacturer.localeCompare(b.manufacturer)
         );
       });
-      retItems.sort((a, b) => a.garmentType.localeCompare(b.garmentType));
+      retItems.sort((a, b) => a.garmentType?.localeCompare(b.garmentType));
       return retItems;
     },
     itemsByManufacturer() {
       const retItems = [];
-      this.items.sort((a, b) => a.garmentType.localeCompare(b.garmentType));
+      this.items.sort((a, b) => a.garmentType?.localeCompare(b.garmentType));
       this.items.forEach((item) => {
         const existingItem = retItems.find(
           (r) => r.manufacturer === item.manufacturer

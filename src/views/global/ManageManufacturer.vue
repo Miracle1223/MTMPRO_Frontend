@@ -43,6 +43,7 @@
               inset
               dense
               color="primary"
+              v-model="form.isGlobal"
               :true-value="true"
               :false-value="false"
               label="Global"
@@ -453,7 +454,7 @@ export default {
       }
       try {
         const resp = await vm.$http.get("/stores");
-        this.stores = resp.data;
+        this.stores = resp.data.sort((a, b) => a.name.localeCompare(b.name));
 
         const manuResp = await vm.$http.get(`/manufacturers/${vm.id}`);
         const manu = manuResp.data;

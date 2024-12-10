@@ -731,13 +731,12 @@
             <div class="d-flex align-center">
               <v-icon
                 :color="
-                  selectedCount < availableGarmentsToSubmit &&
-                  selectedCount !== 0
+                  selectedCount == 0
+                    ? 'grey lighten-2'
+                    : selectedCount < availableGarmentsToSubmit
                     ? 'warning'
                     : selectedCount === availableGarmentsToSubmit
                     ? 'success'
-                    : selectedCount === 0
-                    ? 'grey lighten-2'
                     : ''
                 "
                 size="18"
