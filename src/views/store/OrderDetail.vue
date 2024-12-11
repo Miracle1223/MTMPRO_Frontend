@@ -2604,7 +2604,7 @@ export default {
         });
 
         vm.pinnedGarments = filteredForms
-          .filter((form) => form.isPinned)
+          .filter((form) => !form.isDisabled && form.isPinned)
           .map((form) => {
             const garmentType =
               form.garmentType?.name || form.compositeGarmentType?.name;
