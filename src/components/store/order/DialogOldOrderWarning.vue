@@ -57,11 +57,13 @@ export default {
     return {
       isOpen: false,
       customer: {},
+      params: {},
     };
   },
   methods: {
-    open() {
+    open(params) {
       this.isOpen = true;
+      this.params = params;
     },
     cancel() {
       this.isOpen = false;
@@ -71,7 +73,7 @@ export default {
       this.cancel();
     },
     handleContinue() {
-      this.$emit("continue");
+      this.$emit("continue", this.params);
       this.cancel();
     },
   },

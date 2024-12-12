@@ -710,6 +710,7 @@
                     @updateOngoingCustomer="handleUpdateOngoingCustomer()"
                     @softreset="softreset"
                     @preview="previewGarment"
+                    @createNewOrder="createNewOrder"
                   />
                 </v-slide-y-reverse-transition>
 
@@ -789,7 +790,10 @@
                             :key="index"
                             class="garment-shortcut"
                             :class="{ disabled: !!addingGarmentId }"
-                            @click="!addingGarmentId && handleAddGarment(item)"
+                            @click="
+                              !addingGarmentId &&
+                                handleAddPinnedGarmentClicked(item)
+                            "
                           >
                             <v-list-item-content>
                               <div
@@ -832,7 +836,10 @@
                             :key="index"
                             class="garment-shortcut"
                             :class="{ disabled: !!addingGarmentId }"
-                            @click="!addingGarmentId && handleAddGarment(item)"
+                            @click="
+                              !addingGarmentId &&
+                                handleAddPinnedGarmentClicked(item)
+                            "
                           >
                             <v-list-item-content>
                               <div
@@ -955,7 +962,7 @@
       />
       <dialog-old-order-warning
         ref="dialogOldOrderWarning"
-        @continue="$refs.addGarmentModal.open()"
+        @continue="continueOldOrderWarning"
         @createNewOrder="createNewOrder"
         :first-name="customer?.firstName || ''"
         :last-name="customer?.lastName || ''"
@@ -1135,6 +1142,9 @@ export default {
       "isMasterMeasurementFormEnabled",
       "isMasterMeasurementFormEnabledForStore",
     ]),
+    isOlderThan30Days() {
+      return moment().diff(moment(this.order?.createdDate), "days") > 30;
+    },
     pinnedCols() {
       return this.pinnedGarments.length <= 4 ? 12 : 6;
     },
@@ -1213,12 +1223,29 @@ export default {
       return event.related.className.indexOf("not-droppable") === -1;
     },
     handleAddGarmentsClicked() {
-      const isOlderThan30Days =
-        moment().diff(moment(this.order.createdDate), "days") > 30;
-      if (isOlderThan30Days) {
-        this.$refs.dialogOldOrderWarning.open();
+      if (this.isOlderThan30Days) {
+        this.$refs.dialogOldOrderWarning.open({
+          type: "OPEN_ADD_GARMENT_MODAL",
+        });
       } else {
         this.$refs.addGarmentModal.open();
+      }
+    },
+    handleAddPinnedGarmentClicked(item) {
+      if (this.isOlderThan30Days) {
+        this.$refs.dialogOldOrderWarning.open({
+          type: "ADD_PINNED_GARMENT",
+          item,
+        });
+      } else {
+        this.handleAddGarment(item);
+      }
+    },
+    continueOldOrderWarning(params) {
+      if (params.type === "OPEN_ADD_GARMENT_MODAL") {
+        this.$refs.addGarmentModal.open();
+      } else if (params.type === "ADD_PINNED_GARMENT") {
+        this.handleAddGarment(params.item);
       }
     },
     async createNewOrder() {
@@ -2577,7 +2604,7 @@ export default {
         });
 
         vm.pinnedGarments = filteredForms
-          .filter((form) => form.isPinned)
+          .filter((form) => !form.isDisabled && form.isPinned)
           .map((form) => {
             const garmentType =
               form.garmentType?.name || form.compositeGarmentType?.name;
