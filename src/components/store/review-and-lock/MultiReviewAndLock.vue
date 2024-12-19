@@ -699,11 +699,21 @@ export default {
         this.userGeneratedFormFieldsMeasurement
       ) {
         const design = this.sortedDesignFields;
+        const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
+          (el) => el.parentGarmentType == null
+        );
+        this.userGeneratedFormFieldsMeasurement =
+          this.userGeneratedFormFieldsMeasurement.filter(
+            (el) => el.parentGarmentType
+          );
         const measurement = this.userGeneratedFormFieldsMeasurement;
         design.forEach((el, index) => {
           let findGarmentmatch = measurement.filter(
             (ele) => ele.gType === el.gType
           );
+          if (topFieldsData && findGarmentmatch && index == 0) {
+            findGarmentmatch[0].form.push(...topFieldsData.form);
+          }
           const tryonSizeField = this.tryonSizeFields.find(
             (ele) => ele.garmentTypeId == el.parentGarmentType.id
           );
@@ -1197,20 +1207,22 @@ export default {
             }
             return a;
           }, []);
-        const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
-          (el) => el.parentGarmentType == null
-        );
-        this.userGeneratedFormFieldsMeasurement =
-          this.userGeneratedFormFieldsMeasurement.filter(
-            (el) => el.parentGarmentType
-          );
-        if (topFieldsData) {
-          if (this.userGeneratedFormFieldsMeasurement.length) {
-            this.userGeneratedFormFieldsMeasurement[0].form.push(
-              ...topFieldsData.form
-            );
-          }
-        }
+        // const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
+        //   (el) => el.parentGarmentType == null
+        // );
+        // console.log('topfields', topFieldsData)
+        // this.userGeneratedFormFieldsMeasurement =
+        //   this.userGeneratedFormFieldsMeasurement.filter(
+        //     (el) => el.parentGarmentType
+        //   );
+        // if (topFieldsData) {
+        //   if (this.userGeneratedFormFieldsMeasurement.length) {
+        //     this.userGeneratedFormFieldsMeasurement[0].form.push(
+        //       ...topFieldsData.form
+        //     );
+        //     console.log('yes', this.userGeneratedFormFieldsMeasurement)
+        //   }
+        // }
 
         // if (this.tryonSizeFields.length && this.garment.form.garmentType) {
         //   const tryonSizeField = this.tryonSizeFields[0];

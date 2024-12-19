@@ -3096,11 +3096,17 @@ export default {
     handleEditMeasurements(item, bSave = false) {
       this.editMasterMeasurements(item, bSave);
     },
-    async handleReviewAndLock(payload) {
+    async handleReviewAndLock() {
       const vm = this;
       vm.loadingRLModal = true;
       try {
-        const resp = await vm.$http.post("garment/lock", payload);
+        await this.$http.post(`garment/lock-multiple`, {
+          custId: vm.ongoingCustomer.id,
+          storeId: vm.storeId,
+          garments: [this.garment.id],
+          createdBy: this.$auth.user.picture,
+        });
+
         const obj = {
           message: "Garment locked",
           color: "info",
@@ -3121,6 +3127,7 @@ export default {
     },
     async saveIndividual(item) {
       const vm = this;
+      if (!item) return;
       const formEl = item.val;
       const itemEl = item.res;
       vm.linearLoading++;
