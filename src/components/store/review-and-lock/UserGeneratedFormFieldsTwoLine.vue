@@ -728,12 +728,12 @@ export default {
     },
     activeSectionId() {
       if (this.garment.garmentStatus === "locked") {
-        const measurementSection = this.customerMeasurementSections.find(
-          (el) => el.gId === this.garmentTypeId
-        );
-        if (measurementSection) {
-          return measurementSection.sId;
-        }
+        // const measurementSection = this.customerMeasurementSections.find(
+        //   (el) => el.gId === this.garmentTypeId
+        // );
+        // if (measurementSection) {
+        //   return measurementSection.sId;
+        // }
         return null;
       }
       if (
@@ -872,7 +872,9 @@ export default {
         (field) => field.inputType === "TRY_ON_SIZE"
       );
       const mainFields = nonTopFields.filter(
-        (el) => !el.sectionId && el.inputType !== "TRY_ON_SIZE"
+        (el) =>
+          (!el.sectionId || this.garment.garmentStatus === "locked") &&
+          el.inputType !== "TRY_ON_SIZE"
       );
       let sectionFields = [];
       if (this.activeSectionId !== null) {

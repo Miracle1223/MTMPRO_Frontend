@@ -4309,7 +4309,9 @@ export default {
         (field) => field.inputType === "TRY_ON_SIZE"
       );
       const mainFields = nonTopFields.filter(
-        (el) => !el.sectionId && el.inputType !== "TRY_ON_SIZE"
+        (el) =>
+          (!el.sectionId || this.garment.garmentStatus === "locked") &&
+          el.inputType !== "TRY_ON_SIZE"
       );
       let sectionFields = [];
       if (!isComposite && this.activeSectionId !== null) {
@@ -4366,12 +4368,12 @@ export default {
     // active section id for composite garments
     getActiveSectionId(garmentTypeId) {
       if (this.garment.garmentStatus === "locked") {
-        const measurementSection = this.customerMeasurementSections.find(
-          (el) => el.gId === garmentTypeId
-        );
-        if (measurementSection) {
-          return measurementSection.sId;
-        }
+        // const measurementSection = this.customerMeasurementSections.find(
+        //   (el) => el.gId === garmentTypeId
+        // );
+        // if (measurementSection) {
+        //   return measurementSection.sId;
+        // }
         return null;
       }
       const measurementSection = this.customerMeasurementSections.find(
