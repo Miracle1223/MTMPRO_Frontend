@@ -479,6 +479,8 @@ export default {
 .select-list::v-deep {
   .v-list-item {
     border-radius: 3px !important;
+    height: auto;
+    max-height: 48px;
 
     &::before {
       border-radius: 3px !important;

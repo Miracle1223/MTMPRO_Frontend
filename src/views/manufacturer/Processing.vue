@@ -904,6 +904,7 @@ export default {
       });
     },
     updateTotalCountsByStatus(totalByStatus) {
+      if (!totalByStatus) return;
       const vm = this;
       const statuses = vm.filteredTabs.map((itm) => itm.name);
       statuses.forEach((_status) => {
