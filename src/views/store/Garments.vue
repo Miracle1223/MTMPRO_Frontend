@@ -3177,7 +3177,8 @@ export default {
       const vm = this;
       const lockGarmentIds = this.selectedGarments.map((garment) => garment.id);
       try {
-        await vm.$http.post(`garment/lock-multiple-garments`, {
+        await this.$http.post(`garment/lock-multiple`, {
+          custId: vm.ongoingCustomer.id,
           storeId: vm.storeId,
           garments: lockGarmentIds,
           createdBy: vm.$auth.user.picture,
