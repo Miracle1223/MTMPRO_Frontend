@@ -711,43 +711,54 @@ export default {
           let findGarmentmatch = measurement.filter(
             (ele) => ele.gType === el.gType
           );
-          if (topFieldsData && findGarmentmatch && index == 0) {
+          if (topFieldsData && findGarmentmatch[0]?.form && index == 0) {
             findGarmentmatch[0].form.push(...topFieldsData.form);
           }
           const tryonSizeField = this.tryonSizeFields.find(
             (ele) => ele.garmentTypeId == el.parentGarmentType.id
           );
-          if (tryonSizeField && findGarmentmatch[0].form) {
-            findGarmentmatch[0].form.unshift({
-              adminSnapshot: true,
-              createdBy: "managedForm",
-              extra: "list,md,none,none",
-              // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-              globalField: null,
-              globalStatus: true,
-              header: "Custom form",
-              hint: "",
-              id: 0,
-              inputType: "TRY_ON_SIZE",
-              tryonSizeField: true,
-              isGlobal: true,
-              isTopField: false,
-              isVisible: true,
-              logic: "",
-              mfCode: null,
-              name: "Try-on Size",
-              options: [],
-              parentGarmentType: {},
-              parentManufacturer: {},
-              required: false,
-              selectStatus: true,
-              selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-              sortOrder: 0,
-              store: null,
-              tid: 0,
-              toShow: true,
-              type: "MEASUREMENT",
-            });
+          if (tryonSizeField && findGarmentmatch[0]?.form) {
+            const lockedTryonSizeField =
+              this.userGeneratedFormFieldsMeasurement.find(
+                (ele) =>
+                  ele.inputType === "TRY_ON_SIZE" &&
+                  ele.garmentTypeId === el.gType.id
+              );
+
+            if (lockedTryonSizeField) {
+              //
+            } else {
+              findGarmentmatch[0].form.unshift({
+                adminSnapshot: true,
+                createdBy: "managedForm",
+                extra: "list,md,none,none",
+                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                globalField: null,
+                globalStatus: true,
+                header: "Custom form",
+                hint: "",
+                id: 0,
+                inputType: "TRY_ON_SIZE",
+                tryonSizeField: true,
+                isGlobal: true,
+                isTopField: false,
+                isVisible: true,
+                logic: "",
+                mfCode: null,
+                name: "Try-on Size",
+                options: [],
+                parentGarmentType: {},
+                parentManufacturer: {},
+                required: false,
+                selectStatus: true,
+                selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                sortOrder: 0,
+                store: null,
+                tid: 0,
+                toShow: true,
+                type: "MEASUREMENT",
+              });
+            }
           }
           // if (!index) {
           //   findGarmentmatch.unshift(
@@ -1273,36 +1284,73 @@ export default {
       } else {
         if (this.tryonSizeFields.length && this.garment.form.garmentType) {
           const tryonSizeField = this.tryonSizeFields[0];
-          this.userGeneratedFormFieldsMeasurement.unshift({
-            adminSnapshot: true,
-            createdBy: "managedForm",
-            extra: "list,md,none,none",
-            // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-            globalField: null,
-            globalStatus: true,
-            header: "Custom form",
-            hint: "",
-            id: 0,
-            inputType: "TRY_ON_SIZE",
-            tryonSizeField: true,
-            isGlobal: true,
-            isTopField: false,
-            isVisible: true,
-            logic: "",
-            mfCode: null,
-            name: "Try-on Size",
-            options: [],
-            parentGarmentType: {},
-            parentManufacturer: {},
-            required: false,
-            selectStatus: true,
-            selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-            sortOrder: 0,
-            store: null,
-            tid: 0,
-            toShow: true,
-            type: "MEASUREMENT",
-          });
+          const lockedTryonSizeField =
+            this.userGeneratedFormFieldsMeasurement.find(
+              (el) => el.inputType === "TRY_ON_SIZE"
+            );
+          if (lockedTryonSizeField) {
+            this.userGeneratedFormFieldsMeasurement =
+              this.userGeneratedFormFieldsMeasurement.filter(
+                (field) => field !== lockedTryonSizeField
+              );
+            this.userGeneratedFormFieldsMeasurement.unshift({
+              ...lockedTryonSizeField,
+              adminSnapshot: true,
+              createdBy: "managedForm",
+              extra: "list,md,none,none",
+              globalField: null,
+              globalStatus: true,
+              header: "Custom form",
+              hint: "",
+              id: 0,
+              inputType: "TRY_ON_SIZE",
+              tryonSizeField: true,
+              isGlobal: true,
+              isTopField: false,
+              isVisible: true,
+              logic: "",
+              options: [],
+              parentGarmentType: {},
+              parentManufacturer: {},
+              required: false,
+              selectStatus: true,
+              selected: lockedTryonSizeField.value,
+              store: null,
+              tid: 0,
+              toShow: true,
+            });
+          } else {
+            this.userGeneratedFormFieldsMeasurement.unshift({
+              adminSnapshot: true,
+              createdBy: "managedForm",
+              extra: "list,md,none,none",
+              // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+              globalField: null,
+              globalStatus: true,
+              header: "Custom form",
+              hint: "",
+              id: 0,
+              inputType: "TRY_ON_SIZE",
+              tryonSizeField: true,
+              isGlobal: true,
+              isTopField: false,
+              isVisible: true,
+              logic: "",
+              mfCode: null,
+              name: "Try-on Size",
+              options: [],
+              parentGarmentType: {},
+              parentManufacturer: {},
+              required: false,
+              selectStatus: true,
+              selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+              sortOrder: 0,
+              store: null,
+              tid: 0,
+              toShow: true,
+              type: "MEASUREMENT",
+            });
+          }
         }
       }
       if (childFields_FAB && childFields_FAB.length) {
