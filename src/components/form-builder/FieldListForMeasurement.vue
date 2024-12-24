@@ -1025,6 +1025,7 @@ export default {
     },
     handleUpdateSection(formData) {
       this.toggleSection = formData.toggleSection;
+      this.isDisplayPostureField = formData.isDisplayPostureField;
       this.form.toggleSection = formData.toggleSection;
       this.updateSection(formData.toggleSection);
     },
