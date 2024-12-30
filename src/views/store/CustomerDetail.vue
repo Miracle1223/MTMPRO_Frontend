@@ -85,7 +85,6 @@
                         @tag-removed="onTagRemoved"
                         typeahead-hide-discard
                         :delete-on-backspace="false"
-                        @keyup="lowercase"
                         ref="tagsInput"
                         :placeholder="
                           !selectedTags.length
@@ -115,7 +114,6 @@
                         @tag-removed="onTagRemoved"
                         typeahead-hide-discard
                         :delete-on-backspace="false"
-                        @keyup="lowercase"
                         ref="tagsInput"
                       >
                       </tags-input>

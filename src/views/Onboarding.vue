@@ -182,6 +182,14 @@
                 </v-col>
               </v-row>
             </v-form>
+            <!-- show if profile photo is missing  -->
+            <v-slide-y-reverse-transition>
+              <v-card flat v-if="fieldsCompleteNoPhoto" class="my-4"
+                ><v-card-text class="notice-error error--text"
+                  >Please add a profile photo to continue</v-card-text
+                ></v-card
+              ></v-slide-y-reverse-transition
+            >
             <v-btn
               :loading="creating"
               :disabled="creating || !fieldsComplete"
@@ -277,6 +285,15 @@ export default {
         this.password &&
         this.confirmPassword &&
         this.uploadedImg
+      );
+    },
+    fieldsCompleteNoPhoto() {
+      return (
+        this.firstName &&
+        this.lastName &&
+        this.password &&
+        this.confirmPassword &&
+        !this.uploadedImg
       );
     },
     passwordFieldsComplete() {

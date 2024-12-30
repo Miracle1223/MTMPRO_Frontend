@@ -11,7 +11,6 @@
               hide-details
               placeholder="Tag Name"
               v-model="tag_name"
-              @keyup="lowercase"
               @keydown.enter.prevent="handleEnter"
             ></v-text-field>
           </div>

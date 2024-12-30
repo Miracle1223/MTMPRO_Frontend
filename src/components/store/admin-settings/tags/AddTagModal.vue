@@ -10,7 +10,6 @@
               hide-details
               placeholder="Group Name"
               v-model="tag_name"
-              @keyup="lowercase"
               @keydown.enter.prevent="handleEnter"
               class="pt-0 mt-0"
             ></v-text-field>
