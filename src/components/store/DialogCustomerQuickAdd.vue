@@ -157,7 +157,6 @@
             typeahead-hide-discard
             placeholder="Add or create group for all customers"
             :delete-on-backspace="false"
-            @keyup="lowercase"
             :typeahead-max-results="4"
             ref="tagsInput"
             style="min-width: 240px"
