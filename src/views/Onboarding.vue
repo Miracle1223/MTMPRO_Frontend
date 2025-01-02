@@ -182,6 +182,15 @@
                 </v-col>
               </v-row>
             </v-form>
+            <!-- show if profile photo is missing  -->
+            <v-slide-y-reverse-transition>
+              <v-card-text
+                v-if="fieldsCompleteNoPhoto"
+                class="notice-error error--text mt-8 mb-n3 px-4 py-2 explainer"
+                ><v-icon size="17" class="mr-2">mdi-image-plus-outline</v-icon
+                >Please upload a profile photo to continue</v-card-text
+              ></v-slide-y-reverse-transition
+            >
             <v-btn
               :loading="creating"
               :disabled="creating || !fieldsComplete"
@@ -277,6 +286,15 @@ export default {
         this.password &&
         this.confirmPassword &&
         this.uploadedImg
+      );
+    },
+    fieldsCompleteNoPhoto() {
+      return (
+        this.firstName &&
+        this.lastName &&
+        this.password &&
+        this.confirmPassword &&
+        !this.uploadedImg
       );
     },
     passwordFieldsComplete() {

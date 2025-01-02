@@ -3024,7 +3024,7 @@ export default {
                     });
                     mapel["selected"] = selectedArray[0];
                     mapel["writeInContent"] = gtfsel.writeInContent;
-                    if (selectedArray.length >= 0) {
+                    if (selectedArray.length > 0) {
                       mapel.options[selectedArray[0]].writeInContent =
                         gtfsel.writeInContent;
                     }
@@ -3104,6 +3104,7 @@ export default {
           vm.$refs.editDesign.open(vm.garment.form.manufacturer.id);
         }, 0);
       } catch (error) {
+        console.error("error", error);
         const obj = {
           message: `${error.response.statusText}`,
           color: "error",
