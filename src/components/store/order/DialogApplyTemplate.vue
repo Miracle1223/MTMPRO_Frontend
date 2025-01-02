@@ -7,24 +7,82 @@
     max-width="450"
   >
     <v-card class="pa-1">
-      <v-card-title>Apply {{ choosedTemplate.name }}?</v-card-title>
-      <v-card-text class="scrollable pt-0 notice"
-        >This will apply values for the '{{ choosedTemplate.name }}' template.
+      <v-card-title
+        >Apply
+        {{
+          isTryonSize
+            ? "Try-On Size"
+            : isMeasurement
+            ? "Measurement Template"
+            : "Style Template"
+        }}</v-card-title
+      >
+      <v-card-text class="scrollable pt-0 notice">
+        <div>
+          <v-card outlined>
+            <v-card-text
+              class="template-name background font-weight-bold d-flex"
+            >
+              <img
+                :src="
+                  isTryonSize
+                    ? '/hanger.png'
+                    : isMeasurement
+                    ? '/pattern.png'
+                    : '/swatches.png'
+                "
+                class="template-img"
+              />
+              <div>
+                <v-card-text class="pa-0 mb-1 explainer">
+                  The following
+                  {{
+                    isTryonSize
+                      ? "try-on size"
+                      : isMeasurement
+                      ? "measurement template"
+                      : "template"
+                  }}
+                  will be applied:
+                </v-card-text>
+                <div>{{ choosedTemplate.name }}</div>
+              </div>
+            </v-card-text>
+          </v-card>
+        </div>
         <div class="mt-3" v-if="!diffCount.isAllEmpty">
           <v-switch
             v-model="isClearAll"
             dense
             inset
-            color="primary darken-1"
+            color="error"
             class="mt-0"
+            hide-details
           >
             <template v-slot:label>
               <div>
-                Clear all existing
-                <span style="text-transform: lowercase">{{
-                  choosedTemplate.garmentType.name
-                }}</span>
-                values
+                Overwrite all existing values
+                <v-tooltip bottom max-width="250">
+                  <template v-slot:activator="{ on }">
+                    <v-icon
+                      v-on="on"
+                      class="ml-1"
+                      size="15"
+                      color="grey"
+                      style="margin-top: -1px"
+                      >mdi-information-outline</v-icon
+                    >
+                  </template>
+                  <span
+                    >When you apply a template, only fields that have values in
+                    the template are updated, leaving all other fields
+                    untouched. This prevents overwriting any existing data with
+                    blank values. If you choose the “Overwrite all existing
+                    values” option, both filled and empty fields from the
+                    template will be applied, replacing all data currently in
+                    those fields.</span
+                  >
+                </v-tooltip>
               </div>
             </template></v-switch
           >
@@ -32,7 +90,7 @@
         <!-- Overwrite Notice -->
         <div
           v-if="diffCount.count >= 1"
-          class="notice-error notice--text px-6 py-4 mt-1 mb-6"
+          class="notice-error notice--text px-6 py-4 mt-4 mb-2"
         >
           This action will overwrite {{ diffCount.count }} existing
           {{ diffCount.count >= 2 ? "values" : "value" }}.
@@ -52,7 +110,7 @@
           </div>
         </div></v-card-text
       >
-      <v-card-actions class="pt-0">
+      <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn
           elevation="0"
@@ -89,6 +147,7 @@ export default {
       isOpen: false,
       // selected: true,
       isTryonSize: false,
+      isMeasurementTemplate: false,
       isClearAll: false,
       choosedTemplate: {
         name: "",
@@ -287,5 +346,13 @@ export default {
 <style scoped lang="scss">
 .notice-error {
   padding-right: 4px !important;
+}
+.template-name {
+  border-radius: $border-radius-root;
+}
+.template-img {
+  width: auto;
+  height: 42px;
+  margin: 2px 16px 0 -4px;
 }
 </style>
