@@ -24,6 +24,7 @@ $divider: #f1f1f1;
     color: #7d7d7d;
   }
 }
+
 .options-switch::v-deep .v-input--selection-controls__input {
   align-self: start;
 }
@@ -123,13 +124,14 @@ $divider: #f1f1f1;
     position: sticky;
     z-index: 1;
     top: -1px; //ensures snug fit against bottom of search-wrapper
-    text-transform: capitalize;
+    text-transform: uppercase;
+    letter-spacing: .06rem;
     padding-top: 12px;
     padding-bottom: 12px;
     border-bottom: 1px #cfcfcf solid;
     box-shadow:
       rgba(50, 50, 93, 0.03) 0px 6px 12px -2px,
-      rgba(0, 0, 0, 0.07) 0px 3px 7px -3px;
+      rgba(0, 0, 0, 0.07) 0px 3px 8px -3px;
 
     &::before {
       content: '';
@@ -197,7 +199,8 @@ $divider: #f1f1f1;
       background: #fff; //faf5f5
 
       &.active-form-item //&:hover
-      {
+
+        {
         background: #eeeeea; //f7eeee
       }
 
@@ -407,7 +410,7 @@ $divider: #f1f1f1;
       white-space: normal; //word wrap for options
       padding: 12px 0;
 
-      > div {
+      >div {
         //fixes default of 2px
         margin-bottom: -1px;
       }
@@ -579,6 +582,7 @@ $divider: #f1f1f1;
   }
 
   .v-input--checkbox::v-deep {
+
     .mdi-checkbox-marked::before,
     .mdi-checkbox-blank-outline::before {
       font-size: 25px;
@@ -634,15 +638,14 @@ $divider: #f1f1f1;
   }
 
   &.lg {
-    top: 170px;
-    left: calc(41.6666666667% - 6px);
+    left: calc(41.6666666667% - 4px);
     display: block;
     top: 200px;
     display: flex;
     flex-direction: column;
     width: fit-content;
 
-    > .next,
+    >.next,
     .prev {
       height: 40px !important;
       width: 38px !important;
@@ -679,7 +682,7 @@ $divider: #f1f1f1;
     flex-direction: column;
     width: fit-content;
 
-    > .next,
+    >.next,
     .prev {
       height: 40px !important;
       width: 38px !important;
@@ -723,6 +726,7 @@ $divider: #f1f1f1;
 }
 
 @media only screen and (max-width: 1264px) {
+
   .container-left,
   .container-right {
     height: calc(100vh - 46px);
@@ -755,6 +759,7 @@ $divider: #f1f1f1;
 }
 
 @media only screen and (max-width: 600px) {
+
   // TOOLBAR
   .v-toolbar {
     position: sticky;

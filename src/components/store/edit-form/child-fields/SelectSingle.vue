@@ -3,11 +3,7 @@
     <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
       <!-- && (isGalleryEnabled || $auth.isGlobalAdmin) -->
       <template v-for="(data, gi) in selectOptions">
-        <v-card-subtitle
-          v-if="data.header"
-          :key="'header' + gi"
-          class="caps pl-0 pt-8 pb-0"
-        >
+        <v-card-subtitle v-if="data.header" :key="'header' + gi" class="caps pl-0 pt-8 pb-0">
           {{ data.header.value }}
 
           <!-- manf code -->
@@ -17,13 +13,7 @@
         </v-card-subtitle>
         <v-row class="mt-3 mb-7" :key="'row' + gi">
           <template v-for="(op, index) in data.options">
-            <v-col
-              v-if="isVisible(op)"
-              :key="'option' + index"
-              tabindex="-1"
-              class="d-flex"
-              :class="galleryColumns"
-            >
+            <v-col v-if="isVisible(op)" :key="'option' + index" tabindex="-1" class="d-flex" :class="galleryColumns">
               <v-card
                 :input-value="active"
                 @click="select(op.index, $event)"
@@ -34,55 +24,24 @@
                 :class="[
                   op.index === settings ? 'gallery-selected' : '',
                   $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
-                  op.itemType === 'WRITE_IN'
-                    ? 'justify-center write-in-background'
-                    : '',
+                  op.itemType === 'WRITE_IN' ? 'justify-center write-in-background' : '',
                 ]"
                 :ripple="false"
               >
                 <!-- checkmark -->
-                <div
-                  v-if="op.index === settings"
-                  style="position: absolute; top: 4px; left: 4px; z-index: 2"
-                >
+                <div v-if="op.index === settings" style="position: absolute; top: 4px; left: 4px; z-index: 2">
                   <div class="d-flex align-center justify-center">
-                    <v-icon
-                      class="d-flex"
-                      size="26"
-                      color="primary"
-                      style="left: 5px; margin-top: 5px; z-index: 2"
-                      >mdi-check-circle
-                    </v-icon>
-                    <v-icon
-                      size="23"
-                      color="white"
-                      style="
-                        position: absolute;
-                        left: 6px;
-                        margin-top: 6px;
-                        z-index: 1;
-                      "
-                      >mdi-circle
-                    </v-icon>
+                    <v-icon class="d-flex" size="23" color="primary" style="left: 5px; margin-top: 5px; z-index: 2">mdi-check-circle</v-icon>
+                    <v-icon size="23" color="white" style="position: absolute; left: 6px; margin-top: 6px; z-index: 1">mdi-circle</v-icon>
                   </div>
                 </div>
                 <!-- Gallery Image -->
-                <div
-                  v-if="op.itemType !== 'WRITE_IN'"
-                  class="gallery-image-wrapper"
-                  :class="getGalleryImageClass(op)"
-                  :style="'background-image: url(' + op.image + ')'"
-                >
-                  <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)"
-                    >mdi-image-off-outline</v-icon
-                  >
+                <div v-if="op.itemType !== 'WRITE_IN'" class="gallery-image-wrapper" :class="getGalleryImageClass(op)" :style="'background-image: url(' + op.image + ')'">
+                  <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)">mdi-image-off-outline</v-icon>
                 </div>
                 <v-card-text
                   class="gallery-text py-1 px-0 text-center d-flex justify-center flex-column"
-                  :class="[
-                    op.itemType === 'WRITE_IN' ? 'mt-n4' : '',
-                    getGalleryTextStyle(op),
-                  ]"
+                  :class="[op.itemType === 'WRITE_IN' ? 'mt-n4' : '', getGalleryTextStyle(op)]"
                 >
                   <div class="black--text" style="font-size: 0.9rem">
                     {{ op.value }}
@@ -92,41 +51,15 @@
                     {{ op.mfCode }}
                   </div>
                   <!-- Write In -->
-                  <div
-                    v-if="op.itemType === 'WRITE_IN'"
-                    class="mt-2"
-                    :class="
-                      gallerySize === 'md'
-                        ? 'px-4'
-                        : gallerySize === 'lg'
-                        ? 'px-10'
-                        : ''
-                    "
-                  >
-                    <write-in-option
-                      :option="op"
-                      :disabled="op.index !== settings"
-                      @content-changed="dataChanged = true"
-                      @update-option="$emit('update-option')"
-                    />
+                  <div v-if="op.itemType === 'WRITE_IN'" class="mt-2" :class="gallerySize === 'md' ? 'px-4' : gallerySize === 'lg' ? 'px-10' : ''">
+                    <write-in-option :option="op" :disabled="op.index !== settings" @content-changed="dataChanged = true" @update-option="$emit('update-option')" />
                   </div>
                   <!-- Description -->
-                  <div
-                    v-if="op.itemType === 'SELECT' && op.hasDescription"
-                    v-html="op.description"
-                    class="item-description gallery"
-                  ></div>
+                  <div v-if="op.itemType === 'SELECT' && op.hasDescription" v-html="op.description" class="item-description gallery"></div>
                   <!-- link button -->
-                  <div
-                    v-if="isLinkedOption(op) && isLinkedEnabled && !bTemplate"
-                  >
+                  <div v-if="isLinkedOption(op) && isLinkedEnabled && !bTemplate">
                     <v-btn
-                      :block="
-                        $vuetify.breakpoint.smOnly &&
-                        (gallerySize === 'xs' ||
-                          gallerySize === 'sm' ||
-                          gallerySize === 'md')
-                      "
+                      :block="$vuetify.breakpoint.smOnly && (gallerySize === 'xs' || gallerySize === 'sm' || gallerySize === 'md')"
                       depressed
                       class="my-1 link-button list"
                       @click="handleApply"
@@ -135,15 +68,8 @@
                     >
                       <span v-if="applied">Connection Applied</span>
                       <span v-else>Apply Connection</span>
-                      <v-icon v-if="applied" size="17" right
-                        >mdi-checkbox-multiple-marked</v-icon
-                      >
-                      <v-icon
-                        v-else-if="!$vuetify.breakpoint.smOnly"
-                        size="17"
-                        right
-                        >mdi-link-box-variant</v-icon
-                      >
+                      <v-icon v-if="applied" size="17" right>mdi-checkbox-multiple-marked</v-icon>
+                      <v-icon v-else-if="!$vuetify.breakpoint.smOnly" size="17" right>mdi-link-box-variant</v-icon>
                     </v-btn>
                   </div>
                 </v-card-text>
@@ -155,17 +81,10 @@
     </template>
     <!-- Standard List -->
     <template v-else>
-      <v-list
-        flat
-        class="pb-0 py-0"
-        :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'mx-n8 mt-6'"
-      >
+      <v-list flat class="pb-0 py-0 padded" :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'ml-n4 mr-n8 mt-6'">
         <v-list-item-group v-model="settings" :multiple="false" class="options">
           <div v-for="(op, index) in item.options" :key="'opt' + index">
-            <v-card-subtitle
-              v-if="op.itemType === 'HEADER'"
-              class="caps pl-8 pt-8 pb-2"
-            >
+            <v-card-subtitle v-if="op.itemType === 'HEADER'" class="caps pl-8 pt-8 pb-2">
               {{ op.value }}
 
               <!-- manf code -->
@@ -179,21 +98,16 @@
               @keydown.enter="handleEnter(index)"
               :value="index"
               tabindex="-1"
-              class="pl-8 d-flex align-center"
+              class="pl-4 d-flex align-center"
               v-ripple="{ class: `primary--text`, center: true }"
             >
               <template v-slot:default="{ active }">
                 <v-list-item-action
                   :class="{
-                    'align-self-start list-item-has-desc':
-                      op.itemType === 'SELECT' && op.hasDescription,
+                    'align-self-start list-item-has-desc': op.itemType === 'SELECT' && op.hasDescription,
                   }"
                 >
-                  <v-checkbox
-                    :input-value="active"
-                    color="primary"
-                    style="z-index: 2; position: relative"
-                  ></v-checkbox>
+                  <v-checkbox :input-value="active" color="primary" style="z-index: 2; position: relative"></v-checkbox>
                 </v-list-item-action>
                 <v-list-item-content>
                   <div class="d-flex align-center" style="gap: 16px">
@@ -204,20 +118,11 @@
                       </div>
                     </div>
                     <div v-if="op.itemType === 'WRITE_IN'">
-                      <write-in-option
-                        :option="op"
-                        :disabled="!active"
-                        @content-changed="dataChanged = true"
-                        @update-option="$emit('update-option')"
-                      />
+                      <write-in-option :option="op" :disabled="!active" @content-changed="dataChanged = true" @update-option="$emit('update-option')" />
                     </div>
                   </div>
                   <!-- Description -->
-                  <v-card-text
-                    v-if="op.itemType === 'SELECT' && op.hasDescription"
-                    v-html="op.description"
-                    class="item-description"
-                  ></v-card-text>
+                  <v-card-text v-if="op.itemType === 'SELECT' && op.hasDescription" v-html="op.description" class="item-description"></v-card-text>
                 </v-list-item-content>
                 <!-- <v-list-item-content
                   class="d-flex align-center"
@@ -249,16 +154,8 @@
       </v-list>
     </template>
     <v-fade-transition>
-      <div
-        v-if="hasLinkedOption && isLinkedEnabled && !bTemplate"
-        class="connected-measurement-wrapper"
-        :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
-      >
-        <connected-measurements-child-field-info
-          :fields="fields"
-          :linkedItem="linkedItem"
-          @overwrite="handleShowOverwriteModal"
-        />
+      <div v-if="hasLinkedOption && isLinkedEnabled && !bTemplate" class="connected-measurement-wrapper" :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'">
+        <connected-measurements-child-field-info :fields="fields" :linkedItem="linkedItem" @overwrite="handleShowOverwriteModal" />
       </div>
     </v-fade-transition>
     <!-- 
@@ -286,15 +183,15 @@
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
-import mixin from "@/utils/mixin";
-import { mapActions, mapGetters } from "vuex";
-import { getSelectOptionItems, isNullish } from "@/utils/utils";
-import ConnectedMeasurementsChildFieldInfo from "@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue";
-import WriteInOption from "@/components/store/edit-form/child-fields/WriteInOption.vue";
+import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
+import mixin from '@/utils/mixin';
+import { mapActions, mapGetters } from 'vuex';
+import { getSelectOptionItems, isNullish } from '@/utils/utils';
+import ConnectedMeasurementsChildFieldInfo from '@/components/store/edit-form/child-fields/ConnectedMeasurementsChildFieldInfo.vue';
+import WriteInOption from '@/components/store/edit-form/child-fields/WriteInOption.vue';
 
 export default {
-  name: "EditDesignSelectField",
+  name: 'EditDesignSelectField',
   components: {
     ConnectedMeasurementsChildFieldInfo,
     OverwriteModal,
@@ -316,7 +213,7 @@ export default {
     },
     search: {
       type: String,
-      default: "",
+      default: '',
     },
     linked: {
       type: Array,
@@ -346,11 +243,11 @@ export default {
   data() {
     return {
       galleryView: true,
-      gallerySize: "sm",
+      gallerySize: 'sm',
       settings: null,
       initialVal: null,
       hint: true,
-      active: "",
+      active: '',
       curLinkedField: null,
       applied: false,
       applying: false,
@@ -377,7 +274,7 @@ export default {
         this.progress += 15; //2.5
       }
       if (this.progress > 100) {
-        this.$emit("next");
+        this.$emit('next');
       }
     }, 50); //3.8actual timer
     if (this.galleryView) {
@@ -386,18 +283,12 @@ export default {
   },
   beforeDestroy() {
     clearInterval(this.timer);
-    if (typeof this.settings !== "number") {
+    if (typeof this.settings !== 'number') {
       return;
     }
 
     const op = this.item.options[this.settings];
-    if (
-      op &&
-      this.bAutoLink &&
-      !this.applied &&
-      this.isLinkedOption(op) &&
-      this.initialVal !== this.settings
-    ) {
+    if (op && this.bAutoLink && !this.applied && this.isLinkedOption(op) && this.initialVal !== this.settings) {
       this.applyToEmpty(true);
     }
   },
@@ -408,34 +299,34 @@ export default {
   },
   computed: {
     ...mapGetters({
-      isGalleryEnabled: "isGalleryEnabled",
-      isLinkedEnabled: "isLinkedEnabled",
-      ongoingCustomer: "ongoingCustomer",
-      storeId: "storeId",
-      isApplying: "isApplying",
+      isGalleryEnabled: 'isGalleryEnabled',
+      isLinkedEnabled: 'isLinkedEnabled',
+      ongoingCustomer: 'ongoingCustomer',
+      storeId: 'storeId',
+      isApplying: 'isApplying',
     }),
     optionName() {
-      if (typeof this.settings === "number" && this.settings > -1) {
+      if (typeof this.settings === 'number' && this.settings > -1) {
         return this.item.options[this.settings].value;
       }
-      return "";
+      return '';
     },
     galleryColumns() {
       switch (this.gallerySize) {
-        case "xs":
-          return "col-md-3 col-sm-3";
-        case "sm":
-          return "col-md-4 col-sm-4";
-        case "md":
-          return "col-md-6 col-sm-6";
-        case "lg":
-          return "col-md-12";
+        case 'xs':
+          return 'col-md-3 col-sm-3';
+        case 'sm':
+          return 'col-md-4 col-sm-4';
+        case 'md':
+          return 'col-md-6 col-sm-6';
+        case 'lg':
+          return 'col-md-12';
         default:
-          return "";
+          return '';
       }
     },
     hasLinkedOption() {
-      if (typeof this.settings !== "number" || this.settings === -1) {
+      if (typeof this.settings !== 'number' || this.settings === -1) {
         return false;
       }
       if (!this.curLinkedField || !this.curLinkedField.fieldOption) {
@@ -446,26 +337,24 @@ export default {
     },
   },
   methods: {
-    ...mapActions(["setIsApplying"]),
+    ...mapActions(['setIsApplying']),
     getGalleryImageClass(op) {
-      let classes = "";
+      let classes = '';
       if (!op.image) {
-        classes += "no-gallery-image d-flex align-center justify-center ";
+        classes += 'no-gallery-image d-flex align-center justify-center ';
       }
       switch (this.gallerySize) {
-        case "xs":
-          classes += "xs";
+        case 'xs':
+          classes += 'xs';
           break;
-        case "sm":
-          classes += this.$vuetify.breakpoint.smAndDown
-            ? "sm-breakpoint-small"
-            : "sm";
+        case 'sm':
+          classes += this.$vuetify.breakpoint.smAndDown ? 'sm-breakpoint-small' : 'sm';
           break;
-        case "md":
-          classes += "md";
+        case 'md':
+          classes += 'md';
           break;
-        case "lg":
-          classes += "lg";
+        case 'lg':
+          classes += 'lg';
           break;
         default:
           break;
@@ -473,18 +362,16 @@ export default {
       return classes.trim();
     },
     getGalleryTextStyle(op) {
-      if (op.itemType !== "WRITE_IN") return "";
-      let baseClass = "mt-n4";
+      if (op.itemType !== 'WRITE_IN') return '';
+      let baseClass = 'mt-n4';
       switch (this.gallerySize) {
-        case "xs":
+        case 'xs':
           return `${baseClass} writeInXs`;
-        case "sm":
-          return this.$vuetify.breakpoint.smAndDown
-            ? `${baseClass} writeInSmBreakpoint-sm`
-            : `${baseClass} writeInSm`;
-        case "md":
+        case 'sm':
+          return this.$vuetify.breakpoint.smAndDown ? `${baseClass} writeInSmBreakpoint-sm` : `${baseClass} writeInSm`;
+        case 'md':
           return `${baseClass} writeInMd`;
-        case "lg":
+        case 'lg':
           return `${baseClass} writeInLg`;
         default:
           return baseClass;
@@ -495,8 +382,8 @@ export default {
     },
     update() {
       let updatedVal = this.item;
-      updatedVal["selected"] = this.settings;
-      this.$emit("update", updatedVal);
+      updatedVal['selected'] = this.settings;
+      this.$emit('update', updatedVal);
     },
     setValue(value) {
       this.settings = value;
@@ -513,7 +400,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.message}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -524,7 +411,7 @@ export default {
       if (Object.keys(this.item).length) {
         this.settings = this.item.selected;
         const typeOfSelectedVal = typeof this.item.selected;
-        if (typeOfSelectedVal !== "number") {
+        if (typeOfSelectedVal !== 'number') {
           // this.initialVal = this.item.selected ? this.item.selected : -1;
           this.initialVal = -1;
         } else {
@@ -535,9 +422,7 @@ export default {
     },
     getDefaultField() {
       this.linked.some((data) => {
-        this.curLinkedField = data.fields.find(
-          (f) => f.field.id === this.item.id
-        );
+        this.curLinkedField = data.fields.find((f) => f.field.id === this.item.id);
         return this.curLinkedField;
       });
     },
@@ -554,9 +439,9 @@ export default {
       return this.item.options[this.settings].id === op.id;
     },
     parseExtraField(field) {
-      const arr = (field.extra || "").split(",");
-      this.galleryView = arr[0] === "gallery";
-      this.gallerySize = arr[1] || "md";
+      const arr = (field.extra || '').split(',');
+      this.galleryView = arr[0] === 'gallery';
+      this.gallerySize = arr[1] || 'md';
       // this.hint = arr[2] == "display";
     },
     select(index, event) {
@@ -568,10 +453,7 @@ export default {
         this.startTimer = false;
         this.progress = 0;
       } else {
-        if (
-          this.bAutoNext &&
-          this.item.options[index].itemType !== "WRITE_IN"
-        ) {
+        if (this.bAutoNext && this.item.options[index].itemType !== 'WRITE_IN') {
           this.startTimer = true;
         }
         this.settings = index;
@@ -579,9 +461,9 @@ export default {
       }
     },
     isVisible(opt) {
-      const regex = new RegExp(this.search, "i");
-      const value = opt.value || "";
-      const mfCode = opt.mfCode || "";
+      const regex = new RegExp(this.search, 'i');
+      const value = opt.value || '';
+      const mfCode = opt.mfCode || '';
       return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
     },
     // async checkLinked() {
@@ -677,7 +559,7 @@ export default {
           gtfsId: vm.item.gtfsId,
           customerId: vm.ongoingCustomer.id,
         };
-        const resp = await vm.$http.post("/linked-measurement/check-fields", {
+        const resp = await vm.$http.post('/linked-measurement/check-fields', {
           payload,
         });
         resp.data.forEach((item) => {
@@ -686,40 +568,35 @@ export default {
             if (manu.displayName && manu.displayName.length) {
               manu.displayName.forEach((ele) => {
                 if (ele.storeId === this.storeId) {
-                  item["showName"] = ele.displayName ? ele.displayName : null;
+                  item['showName'] = ele.displayName ? ele.displayName : null;
                 }
               });
             } else {
-              item["showName"] = manu.name;
+              item['showName'] = manu.name;
             }
             if (!item.showName) {
               item.showName = manu.name;
             }
           } else {
-            item["showName"] = "Master Form";
+            item['showName'] = 'Master Form';
           }
-          item.garmentType = item.field.parentGarmentType
-            ? item.field.parentGarmentType.name
-            : "NA";
+          item.garmentType = item.field.parentGarmentType ? item.field.parentGarmentType.name : 'NA';
           item.selected = false;
           item.fieldName = item.field.name;
-          item.profileName =
-            item.mastermeasurement.length &&
-            item.mastermeasurement[0].customerProfile &&
-            item.mastermeasurement[0].customerProfile.name;
+          item.profileName = item.mastermeasurement.length && item.mastermeasurement[0].customerProfile && item.mastermeasurement[0].customerProfile.name;
         });
         vm.fields = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
     },
     handleShowOverwriteModal() {
       const isEmpty = (v) => {
-        return !v || v === "#";
+        return !v || v === '#';
       };
 
       this.fields.forEach((el) => {
@@ -786,11 +663,11 @@ export default {
           storeId: vm.storeId,
           customerId: vm.ongoingCustomer.id,
         };
-        await vm.$http.post("/linked-measurement/apply", { payload });
-        vm.$emit("linked-applied");
+        await vm.$http.post('/linked-measurement/apply', { payload });
+        vm.$emit('linked-applied');
         const obj = {
-          message: "Connected measurement applied",
-          color: "success",
+          message: 'Connected measurement applied',
+          color: 'success',
         };
         vm.$root.openSnackbar(obj);
         vm.applied = true;
@@ -799,7 +676,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -832,12 +709,12 @@ export default {
           customerId: vm.ongoingCustomer.id,
           bAutoLink,
         };
-        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
-        vm.$emit("linked-applied");
+        await vm.$http.post('/linked-measurement/apply-to-empty', { payload });
+        vm.$emit('linked-applied');
         if (vm.fields.some((item) => !item.value)) {
           const obj = {
-            message: "Connected measurement applied",
-            color: "success",
+            message: 'Connected measurement applied',
+            color: 'success',
           };
           vm.$root.openSnackbar(obj);
         }
@@ -846,7 +723,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -867,11 +744,11 @@ export default {
   margin-top: -2px !important;
 }
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
-  content: "\F0133";
+  content: '\F0133';
   font-size: 24px;
 }
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
-  content: "\F0766";
+  content: '\F0766';
   font-size: 24px;
 }
 .v-progress-circular::v-deep {

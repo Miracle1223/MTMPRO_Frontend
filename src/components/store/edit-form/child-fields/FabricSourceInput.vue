@@ -1,69 +1,51 @@
 <template>
   <div class="pt-3">
-    <v-list
-      flat
-      :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'mx-n8 mt-n2'"
-    >
+    <v-list flat :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'ml-n6 mr-n10 mt-4'">
       <v-list-item-group v-model="index" :multiple="false" class="options">
         <div v-for="(op, i) in stockFabricSources" :key="'stock' + i">
-          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">
-            Mfr Supplied
-          </v-card-subtitle>
-          <v-list-item
-            @click="select(i)"
-            tabindex="-1"
-            class="pl-8 d-flex align-center"
-            v-ripple="{ class: `primary--text`, center: true }"
-          >
-            <template v-slot:default="{ active }">
-              <v-list-item-action>
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
-              </v-list-item-action>
-              <v-list-item-content>
-                <div>{{ op.name }}</div>
-              </v-list-item-content>
-            </template>
-          </v-list-item>
+          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">Mfr Supplied</v-card-subtitle>
+          <v-list class="py-0 padded">
+            <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
+              <template v-slot:default="{ active }">
+                <v-list-item-action>
+                  <v-checkbox :input-value="active" color="primary"></v-checkbox>
+                </v-list-item-action>
+                <v-list-item-content>
+                  <div>{{ op.name }}</div>
+                </v-list-item-content>
+              </template>
+            </v-list-item>
+          </v-list>
         </div>
         <div v-for="(op, i) in manuFabricSources" :key="'manu' + i">
-          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-8 pb-2">
-            Mfr Ordered
-          </v-card-subtitle>
-          <v-list-item
-            @click="select(i)"
-            tabindex="-1"
-            class="pl-8 d-flex align-center"
-            v-ripple="{ class: `primary--text`, center: true }"
-          >
-            <template v-slot:default="{ active }">
-              <v-list-item-action>
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
-              </v-list-item-action>
-              <v-list-item-content>
-                <div>{{ op.name }}</div>
-              </v-list-item-content>
-            </template>
-          </v-list-item>
+          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-10 pb-2">Mfr Ordered</v-card-subtitle>
+          <v-list class="py-0 padded">
+            <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
+              <template v-slot:default="{ active }">
+                <v-list-item-action>
+                  <v-checkbox :input-value="active" color="primary"></v-checkbox>
+                </v-list-item-action>
+                <v-list-item-content>
+                  <div>{{ op.name }}</div>
+                </v-list-item-content>
+              </template>
+            </v-list-item>
+          </v-list>
         </div>
         <div v-for="(op, i) in nonStockFabricSources" :key="'non-stock' + i">
-          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-8 pb-2">
-            Purchase Order Required
-          </v-card-subtitle>
-          <v-list-item
-            @click="select(i)"
-            tabindex="-1"
-            class="pl-8 d-flex align-center"
-            v-ripple="{ class: `primary--text`, center: true }"
-          >
-            <template v-slot:default="{ active }">
-              <v-list-item-action>
-                <v-checkbox :input-value="active" color="primary"></v-checkbox>
-              </v-list-item-action>
-              <v-list-item-content>
-                <div>{{ op.name }}</div>
-              </v-list-item-content>
-            </template>
-          </v-list-item>
+          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-10 pb-2">Purchase Order Required</v-card-subtitle>
+          <v-list class="py-0 padded">
+            <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
+              <template v-slot:default="{ active }">
+                <v-list-item-action>
+                  <v-checkbox :input-value="active" color="primary"></v-checkbox>
+                </v-list-item-action>
+                <v-list-item-content>
+                  <div>{{ op.name }}</div>
+                </v-list-item-content>
+              </template>
+            </v-list-item>
+          </v-list>
         </div>
       </v-list-item-group>
     </v-list>
@@ -78,11 +60,11 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import mixin from "@/utils/mixin";
+import { mapGetters } from 'vuex';
+import mixin from '@/utils/mixin';
 
 export default {
-  name: "EditDesignFabricSourceInput",
+  name: 'EditDesignFabricSourceInput',
   mixins: [mixin],
   props: {
     item: {
@@ -99,7 +81,7 @@ export default {
     },
     showName: {
       type: String,
-      default: "",
+      default: '',
     },
     bAutoNext: {
       type: Boolean,
@@ -120,16 +102,12 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(['storeId']),
     stockFabricSources() {
-      return this.fabricSourcesForGarment.filter(
-        (el) => el.isStockFabric === true
-      );
+      return this.fabricSourcesForGarment.filter((el) => el.isStockFabric === true);
     },
     manuFabricSources() {
-      return this.fabricSourcesForGarment.filter(
-        (el) => el.isStockFabric === 2
-      );
+      return this.fabricSourcesForGarment.filter((el) => el.isStockFabric === 2);
     },
     nonStockFabricSources() {
       return this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
@@ -143,43 +121,27 @@ export default {
     this.fabricSourcesForGarment = _.cloneDeep(this.fabricSources);
     if (this.garment) {
       if (!this.garment.hasManufacturerFabrics) {
-        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-          (el) => !el.isStockFabric
-        );
+        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
       } else {
         this.updateInStockFabricName();
       }
       if (!this.garment.hasCMTFabrics) {
-        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter(
-          (el) => el.isStockFabric
-        );
+        this.fabricSourcesForGarment = this.fabricSourcesForGarment.filter((el) => el.isStockFabric);
       }
       if (this.garment.hasManufacturerOrderedFabrics) {
-        let stockFabricSources = this.fabricSourcesForGarment.filter(
-          (el) => el.isStockFabric
-        );
-        let nonStockFabricSources = this.fabricSourcesForGarment.filter(
-          (el) => !el.isStockFabric
-        );
+        let stockFabricSources = this.fabricSourcesForGarment.filter((el) => el.isStockFabric);
+        let nonStockFabricSources = this.fabricSourcesForGarment.filter((el) => !el.isStockFabric);
         let manuFabricSources = _.cloneDeep(this.manufacturerFabricSources);
-        manuFabricSources = manuFabricSources.filter(
-          (el) => el.manu.id == this.garment.form.manufacturer.id
-        );
+        manuFabricSources = manuFabricSources.filter((el) => el.manu.id == this.garment.form.manufacturer.id);
         manuFabricSources = manuFabricSources.map((el) => el.fabricSource);
         for (let mfs of manuFabricSources) {
           mfs.isStockFabric = 2;
         }
-        this.fabricSourcesForGarment = [
-          ...stockFabricSources,
-          ...manuFabricSources,
-          ...nonStockFabricSources,
-        ];
+        this.fabricSourcesForGarment = [...stockFabricSources, ...manuFabricSources, ...nonStockFabricSources];
       }
     }
 
-    this.index = this.fabricSourcesForGarment.findIndex(
-      (fs) => fs.id == this.fabricSourceId
-    );
+    this.index = this.fabricSourcesForGarment.findIndex((fs) => fs.id == this.fabricSourceId);
     //TIMER
     this.timer = setInterval(() => {
       if (!this.bAutoNext) {
@@ -189,7 +151,7 @@ export default {
         this.progress += 15; //2.5
       }
       if (this.progress > 100) {
-        this.$emit("next");
+        this.$emit('next');
       }
     }, 50); //3.8actual timer
   },
@@ -197,19 +159,16 @@ export default {
     clearInterval(this.timer);
   },
   watch: {
-    "item.selected"() {
+    'item.selected'() {
       this.fabricSourceId = this.item.selected;
-      this.index = this.fabricSourcesForGarment.findIndex(
-        (fs) => fs.id == this.fabricSourceId
-      );
+      this.index = this.fabricSourcesForGarment.findIndex((fs) => fs.id == this.fabricSourceId);
     },
     fabricSourceId() {
       this.update();
     },
     index(v) {
       if (v != -1) {
-        this.fabricSourceId =
-          this.fabricSourcesForGarment[v] && this.fabricSourcesForGarment[v].id;
+        this.fabricSourceId = this.fabricSourcesForGarment[v] && this.fabricSourcesForGarment[v].id;
       } else {
         this.fabricSourceId = null;
       }
@@ -218,27 +177,25 @@ export default {
   methods: {
     update() {
       let updatedVal = this.item;
-      let fabricSource = this.fabricSourcesForGarment.find(
-        (fab) => fab.id == this.fabricSourceId
-      );
+      let fabricSource = this.fabricSourcesForGarment.find((fab) => fab.id == this.fabricSourceId);
       if (fabricSource) {
-        updatedVal["selected_name"] = fabricSource.name;
+        updatedVal['selected_name'] = fabricSource.name;
       } else {
-        updatedVal["selected_name"] = "";
+        updatedVal['selected_name'] = '';
       }
-      updatedVal["selected"] = this.fabricSourceId;
+      updatedVal['selected'] = this.fabricSourceId;
       if (!fabricSource) {
-        this.$emit("update", {
+        this.$emit('update', {
           fabricSource: false,
         });
         return;
       }
       if (!this.bAutoNext) {
         this.$nextTick(() => {
-          this.$emit("beforeExit", this.item);
+          this.$emit('beforeExit', this.item);
         });
       }
-      this.$emit("update", {
+      this.$emit('update', {
         fabricSource: true,
         ...fabricSource,
       });
@@ -250,9 +207,7 @@ export default {
     },
     async fetchManufacturerFabricSources() {
       try {
-        const resp = await this.$http.get(
-          `/manufacturers/fabrics/${this.storeId}`
-        );
+        const resp = await this.$http.get(`/manufacturers/fabrics/${this.storeId}`);
 
         resp.data.sort((a, b) => {
           if (a.fabricSource.name > b.fabricSource.name) {
@@ -264,32 +219,30 @@ export default {
         });
 
         resp.data.forEach((el) => {
-          el.fabricSource.id += "#stock";
+          el.fabricSource.id += '#stock';
         });
         this.manufacturerFabricSources = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         this.$root.openSnackbar(obj);
       }
     },
     async fetchSelectedFabricSources() {
       try {
-        const resp = await this.$http.get(
-          `/fabric-sources/select/${this.storeId}`
-        );
+        const resp = await this.$http.get(`/fabric-sources/select/${this.storeId}`);
         resp.data.forEach((fs) => {
           if (fs.isStockFabric) {
-            fs.id += "#stock";
+            fs.id += '#stock';
           }
         });
         this.fabricSources = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         this.$root.openSnackbar(obj);
       }
@@ -318,9 +271,9 @@ export default {
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
 .v-input--checkbox::v-deep .mdi-checkbox-marked::before {
-  content: "\F0133";
+  content: '\F0133';
 }
 .v-input--checkbox::v-deep .mdi-checkbox-blank-outline::before {
-  content: "\F0766";
+  content: '\F0766';
 }
 </style>

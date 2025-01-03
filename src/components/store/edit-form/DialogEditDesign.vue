@@ -45,20 +45,32 @@
           <template v-slot:activator="{ on, attrs }">
             <v-btn dark depressed v-bind="attrs" v-on="on" class="mr-2">
               <v-icon left size="15">mdi-cog</v-icon>
-              Options
+              Settings
             </v-btn>
           </template>
           <v-card flat>
-            <v-card-text class="font-weight-bold">Style Form Options</v-card-text>
-            <v-card-text class="pt-0">
-              <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bAutoNextStyle" @change="saveAutoNextStyle">
-                <template v-slot:label>
-                  <div class="d-flex flex-column">
-                    <div>Auto Advance</div>
-                    <div class="caption">Automatically advance to the next field after selecting a value on single-select fields</div>
-                  </div>
-                </template>
-              </v-switch>
+            <v-card-text class="font-weight-bold">Style Form Settings</v-card-text>
+            <v-card-text class="pt-0 pb-8">
+              <div>
+                <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bAutoNextStyle" @change="saveAutoNextStyle">
+                  <template v-slot:label>
+                    <div class="d-flex flex-column">
+                      <div>Auto Advance</div>
+                      <div class="caption">Automatically advance to the next field after selecting a value on single-select fields</div>
+                    </div>
+                  </template>
+                </v-switch>
+              </div>
+              <div class="mt-6">
+                <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bAutoNextStyle" @change="saveAutoNextStyle">
+                  <template v-slot:label>
+                    <div class="d-flex flex-column">
+                      <div>Fullscreen Display</div>
+                      <div class="caption">Always show the style form in a fullscreen window</div>
+                    </div>
+                  </template>
+                </v-switch>
+              </div>
             </v-card-text>
           </v-card>
         </v-menu>
@@ -121,16 +133,17 @@
             <!-- Check Missing Fields Button -->
             <v-switch
               v-if="!templateMode"
-              style="margin-top: 2px"
+              class="mt-0"
               @change="
                 checkForm = !checkForm;
                 checkFormChanged = true;
               "
               small
-              color="error darken-1"
+              color="error"
               inset
               dense
               hide-details
+              :disabled="!checkFormRequired"
             >
               <template v-slot:label>
                 <div class="d-flex align-center" style="margin: 2px 0 0 -4px">
@@ -142,6 +155,7 @@
               </template>
             </v-switch>
           </div>
+          <v-divider></v-divider>
           <!-- List -->
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <v-list class="py-0 pb-7" flat v-for="(cf, index) in childFields" :key="index">
@@ -174,8 +188,8 @@
                   v-if="cf.header === 'fabric' && !templateMode && !previewMode && !searchFields && !secondFabric && !checkForm"
                   @click="secondFabric = !secondFabric"
                   small
-                  elevation="1"
-                  style="margin-top: -7px"
+                  style="margin-top: -1px"
+                  plain
                 >
                   <v-icon size="15" class="mr-1" left>mdi-plus</v-icon>
                   Add Second Fabric
@@ -186,8 +200,8 @@
                   v-if="cf.header === 'fabric 2' && !templateMode && !previewMode && !searchFields && !thirdFabric && !checkForm && garment.fabricCount === 3"
                   @click="thirdFabric = !thirdFabric"
                   small
-                  elevation="1"
-                  style="margin-top: -7px"
+                  plain
+                  style="margin-top: -1px"
                 >
                   <v-icon size="15" class="mr-1" left>mdi-plus</v-icon>
                   Add Third Fabric
@@ -238,12 +252,12 @@
                   "
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-btn v-bind="attrs" v-on="on" small elevation="1" style="margin-top: -7px" id="template-button">
+                    <v-btn v-bind="attrs" v-on="on" small elevation="1" style="margin-top: -4px" id="template-button">
                       <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
                       Templates
                     </v-btn>
                   </template>
-                  <v-sheet v-if="templates && templates.length">
+                  <v-card flat v-if="templates && templates.length">
                     <div>
                       <form autocomplete="off">
                         <v-text-field
@@ -260,7 +274,8 @@
                         ></v-text-field>
                       </form>
                     </div>
-                    <v-list dense class="scrollable custom-scroll pt-0 pb-1" style="max-height: 298px">
+                    <v-divider></v-divider>
+                    <v-list dense class="padded scrollable custom-scroll" style="max-height: 306px">
                       <v-list-item
                         class="pl-4 pr-10"
                         v-for="(template, index) in sortedTemplates"
@@ -271,7 +286,7 @@
                         <v-list-item-title>{{ template.name }}</v-list-item-title>
                       </v-list-item>
                     </v-list>
-                  </v-sheet>
+                  </v-card>
                   <v-sheet v-else class="py-1">
                     <v-card-text>
                       <div>
@@ -290,7 +305,8 @@
               </v-card-title>
 
               <!--LIST ITEM-->
-              <transition-group name="field" tag="div">
+              <transition-group tag="div">
+                <!-- name="field"  -->
                 <template v-for="cfsubitem in cf.form">
                   <!-- property added in childFields to determine if field matches search condition -->
                   <template v-if="cfsubitem.toShow">
