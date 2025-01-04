@@ -2,8 +2,8 @@
   <div>
     <template v-if="$vuetify.breakpoint.smAndUp && galleryView">
       <!-- && (isGalleryEnabled || $auth.isGlobalAdmin) -->
-      <template v-for="(data, gi) in selectOptions">
-        <v-card-subtitle v-if="data.header" :key="'header' + gi" class="caps pl-0 pt-8 pb-0">
+      <div v-for="(data, gi) in selectOptions" :key="data" class="items-list">
+        <v-card-subtitle v-if="data.header" :key="'header' + gi" class="caps pl-0 pt-8 pb-0 list-header">
           {{ data.header.value }}
 
           <!-- manf code -->
@@ -20,7 +20,7 @@
                 @keydown.enter="handleEnter(op.index)"
                 flat
                 style="border: 1px solid transparent"
-                class="hover-card-border d-flex flex-column align-stretch w-100"
+                class="d-flex flex-column align-stretch w-100 gallery-card"
                 :class="[
                   op.index === settings ? 'gallery-selected' : '',
                   $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
@@ -28,13 +28,16 @@
                 ]"
                 :ripple="false"
               >
+                <!-- op.index === settings ? 'gallery-selected' : '', -->
                 <!-- checkmark -->
-                <div v-if="op.index === settings" style="position: absolute; top: 4px; left: 4px; z-index: 2">
-                  <div class="d-flex align-center justify-center">
-                    <v-icon class="d-flex" size="23" color="primary" style="left: 5px; margin-top: 5px; z-index: 2">mdi-check-circle</v-icon>
-                    <v-icon size="23" color="white" style="position: absolute; left: 6px; margin-top: 6px; z-index: 1">mdi-circle</v-icon>
+                <v-fade-transition>
+                  <div v-if="op.index === settings" style="position: absolute; top: 4px; left: 4px; z-index: 2">
+                    <div class="d-flex align-center justify-center">
+                      <v-icon class="d-flex" size="23" color="primary" style="left: 5px; margin-top: 5px; z-index: 2">mdi-check-circle</v-icon>
+                      <v-icon size="23" color="white" style="position: absolute; left: 6px; margin-top: 6px; z-index: 1">mdi-circle</v-icon>
+                    </div>
                   </div>
-                </div>
+                </v-fade-transition>
                 <!-- Gallery Image -->
                 <div v-if="op.itemType !== 'WRITE_IN'" class="gallery-image-wrapper" :class="getGalleryImageClass(op)" :style="'background-image: url(' + op.image + ')'">
                   <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)">mdi-image-off-outline</v-icon>
@@ -77,14 +80,14 @@
             </v-col>
           </template>
         </v-row>
-      </template>
+      </div>
     </template>
     <!-- Standard List -->
     <template v-else>
-      <v-list flat class="pb-0 py-0 padded" :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'ml-n4 mr-n8 mt-6'">
+      <v-list flat class="py-0 padded" :class="$vuetify.breakpoint.xsOnly ? 'mx-n7 mt-n3' : 'ml-n5 mr-n4 mt-6'">
         <v-list-item-group v-model="settings" :multiple="false" class="options">
-          <div v-for="(op, index) in item.options" :key="'opt' + index">
-            <v-card-subtitle v-if="op.itemType === 'HEADER'" class="caps pl-8 pt-8 pb-2">
+          <div v-for="(op, index) in item.options" :key="'opt' + index" class="item-list">
+            <v-card-subtitle v-if="op.itemType === 'HEADER'" class="caps pb-2 list-header">
               {{ op.value }}
 
               <!-- manf code -->

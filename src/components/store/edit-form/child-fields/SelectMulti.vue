@@ -19,8 +19,7 @@
                 @click="select(op.index)"
                 @keydown.enter="handleEnter(op.index)"
                 flat
-                style="border: 1px solid transparent"
-                class="hover-card-border d-flex flex-column align-stretch w-100"
+                class="d-flex flex-column align-stretch w-100 gallery-card"
                 :class="[
                   settings.indexOf(op.index) >= 0 ? 'gallery-selected' : '',
                   $vuetify.breakpoint.smAndDown ? 'pt-1 px-1' : 'pt-2 px-2',
@@ -28,12 +27,13 @@
                 ]"
                 :ripple="false"
               >
+                <!--  settings.indexOf(op.index) >= 0 ? 'gallery-selected' : '', -->
                 <!-- checkmark -->
-                <div class="checkmark-checked">
-                  <v-icon v-if="settings.indexOf(op.index) >= 0" size="24" color="primary" style="z-index: 1">mdi-checkbox-marked</v-icon>
-                  <v-icon class="checkmark-empty" size="24" color="grey lighten-2">mdi-checkbox-blank-outline</v-icon>
-                  <v-icon class="checkmark-background" size="24" color="white">mdi-checkbox-blank</v-icon>
-                </div>
+
+                <v-icon v-if="settings.indexOf(op.index) >= 0" size="24" color="primary" class="checkmark-active">mdi-checkbox-marked</v-icon>
+                <v-icon v-else class="checkmark-empty" size="24" color="grey lighten-2">mdi-checkbox-blank-outline</v-icon>
+                <v-icon class="checkmark-background" size="24" color="white">mdi-checkbox-blank</v-icon>
+
                 <!-- Gallery Image -->
                 <div v-if="op.itemType !== 'WRITE_IN'" class="gallery-image-wrapper" :class="getGalleryImageClass(op)" :style="'background-image: url(' + op.image + ')'">
                   <v-icon v-if="!op.image" size="42" color="rgba(0,0,0,.08)">mdi-image-off-outline</v-icon>
@@ -301,23 +301,23 @@ export default {
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.checkmark-checked {
+.checkmark-empty,
+.checkmark-background {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+}
+.checkmark-empty {
+  z-index: 1;
+}
+.checkmark-background {
+  z-index: 0;
+}
+.checkmark-active {
   position: absolute;
   top: 4px;
   left: 4px;
   z-index: 2;
-}
-.checkmark-empty,
-.checkmark-background {
-  position: absolute;
-  left: 1px;
-  top: 1px;
-}
-.checkmark-empty {
-  z-index: 0;
-}
-.checkmark-background {
-  z-index: -1;
 }
 
 .link-button.list::v-deep .v-btn__content {

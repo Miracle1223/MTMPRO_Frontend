@@ -1,51 +1,48 @@
 <template>
   <div class="pt-3">
-    <v-list flat :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'ml-n6 mr-n10 mt-4'">
+    <v-list flat :class="$vuetify.breakpoint.xsOnly ? 'mx-n6 mt-n3' : 'ml-n5 mr-n4 mt-4 padded'">
       <v-list-item-group v-model="index" :multiple="false" class="options">
-        <div v-for="(op, i) in stockFabricSources" :key="'stock' + i">
-          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-2 pb-2">Mfr Supplied</v-card-subtitle>
-          <v-list class="py-0 padded">
-            <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
-              <template v-slot:default="{ active }">
-                <v-list-item-action>
-                  <v-checkbox :input-value="active" color="primary"></v-checkbox>
-                </v-list-item-action>
-                <v-list-item-content>
-                  <div>{{ op.name }}</div>
-                </v-list-item-content>
-              </template>
-            </v-list-item>
-          </v-list>
+        <div v-for="(op, i) in stockFabricSources" :key="'stock' + i" class="fabric-list">
+          <v-card-subtitle v-if="i == 0" class="caps pl-5 pb-2 list-header">Mfr Supplied</v-card-subtitle>
+
+          <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
+            <template v-slot:default="{ active }">
+              <v-list-item-action>
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+              <v-list-item-content>
+                <div>{{ op.name }}</div>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
         </div>
-        <div v-for="(op, i) in manuFabricSources" :key="'manu' + i">
-          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-10 pb-2">Mfr Ordered</v-card-subtitle>
-          <v-list class="py-0 padded">
-            <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
-              <template v-slot:default="{ active }">
-                <v-list-item-action>
-                  <v-checkbox :input-value="active" color="primary"></v-checkbox>
-                </v-list-item-action>
-                <v-list-item-content>
-                  <div>{{ op.name }}</div>
-                </v-list-item-content>
-              </template>
-            </v-list-item>
-          </v-list>
+        <div v-for="(op, i) in manuFabricSources" :key="'manu' + i" class="fabric-list">
+          <v-card-subtitle v-if="i == 0" class="caps pl-5 pb-2 list-header">Mfr Ordered</v-card-subtitle>
+
+          <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
+            <template v-slot:default="{ active }">
+              <v-list-item-action>
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+              <v-list-item-content>
+                <div>{{ op.name }}</div>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
         </div>
-        <div v-for="(op, i) in nonStockFabricSources" :key="'non-stock' + i">
-          <v-card-subtitle v-if="i == 0" class="caps pl-8 pt-10 pb-2">Purchase Order Required</v-card-subtitle>
-          <v-list class="py-0 padded">
-            <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
-              <template v-slot:default="{ active }">
-                <v-list-item-action>
-                  <v-checkbox :input-value="active" color="primary"></v-checkbox>
-                </v-list-item-action>
-                <v-list-item-content>
-                  <div>{{ op.name }}</div>
-                </v-list-item-content>
-              </template>
-            </v-list-item>
-          </v-list>
+        <div v-for="(op, i) in nonStockFabricSources" :key="'non-stock' + i" class="fabric-list">
+          <v-card-subtitle v-if="i == 0" class="caps pl-5 pb-2 list-header">Purchase Order Required</v-card-subtitle>
+
+          <v-list-item @click="select(i)" tabindex="-1" class="pl-4 d-flex align-center" v-ripple="{ class: `primary--text`, center: true }">
+            <template v-slot:default="{ active }">
+              <v-list-item-action>
+                <v-checkbox :input-value="active" color="primary"></v-checkbox>
+              </v-list-item-action>
+              <v-list-item-content>
+                <div>{{ op.name }}</div>
+              </v-list-item-content>
+            </template>
+          </v-list-item>
         </div>
       </v-list-item-group>
     </v-list>

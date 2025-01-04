@@ -14,9 +14,9 @@
   </div>
 </template>
 <script>
-import mixin from "@/utils/mixin";
+import mixin from '@/utils/mixin';
 export default {
-  name: "EditDesignBoolean",
+  name: 'EditDesignBoolean',
   mixins: [mixin],
   props: {
     item: {
@@ -39,14 +39,14 @@ export default {
         this.progress += 15; //2.5
       }
       if (this.progress > 100) {
-        this.$emit("next");
+        this.$emit('next');
       }
     }, 50); //3.8actual timer
-    document.addEventListener("keydown", this.keyToggle);
+    document.addEventListener('keydown', this.keyToggle);
   },
   beforeDestroy() {
     clearInterval(this.timer);
-    document.removeEventListener("keydown", this.keyToggle);
+    document.removeEventListener('keydown', this.keyToggle);
   },
   data() {
     return {
@@ -61,8 +61,8 @@ export default {
   methods: {
     update() {
       let updatedVal = this.item;
-      updatedVal["selected"] = this.switchToggle;
-      this.$emit("update", updatedVal);
+      updatedVal['selected'] = this.switchToggle;
+      this.$emit('update', updatedVal);
       this.pulseReady = true;
       if (!this.switchToggle) {
         this.settings = undefined;
@@ -78,14 +78,14 @@ export default {
     setDefault() {
       if (Object.keys(this.item).length) {
         this.switchToggle = this.item.selected;
-        this.initialVal = this.item.selected ? this.item.selected : "";
+        this.initialVal = this.item.selected ? this.item.selected : '';
       }
     },
     keyToggle(e) {
       if (this._isDestroyed) {
         return;
       }
-      if (e.key == " " || e.code == "Space" || e.keyCode == 32) {
+      if (e.key == ' ' || e.code == 'Space' || e.keyCode == 32) {
         e.preventDefault();
         this.switchToggle = !this.switchToggle;
         this.update();
@@ -101,7 +101,7 @@ $checkSize: 40px !important;
 .v-input::v-deep {
   width: fit-content;
   .mdi-checkbox-marked::before {
-    content: "\F0C52";
+    content: '\F0C52';
     font-size: $checkSize;
     z-index: 2;
   }
@@ -111,7 +111,7 @@ $checkSize: 40px !important;
     z-index: 2;
   }
   &:hover .v-input--selection-controls__input::after {
-    content: "";
+    content: '';
     height: 43px;
     width: 96px;
     position: absolute;
@@ -123,7 +123,7 @@ $checkSize: 40px !important;
   }
   .v-input--selection-controls__input {
     &::before {
-      content: "";
+      content: '';
       height: 26px;
       width: 28px;
       position: absolute;
@@ -136,15 +136,15 @@ $checkSize: 40px !important;
   }
 }
 .pulse:after {
-  content: "";
+  content: '';
   height: 30px;
   width: 30px;
   position: absolute;
   border-radius: 50%;
-  animation: pulse 1s;
+  animation: pulse 2s;
   animation-iteration-count: 1;
   z-index: 0;
-  margin-top: -3px;
+  margin-top: 0px;
   margin-left: -3px;
 }
 

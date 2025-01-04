@@ -123,9 +123,9 @@ $divider: #f1f1f1;
     border-right: 2px solid white;
     position: sticky;
     z-index: 1;
-    top: -1px; //ensures snug fit against bottom of search-wrapper
+    top: 0;
     text-transform: uppercase;
-    letter-spacing: .06rem;
+    letter-spacing: 0.06rem;
     padding-top: 12px;
     padding-bottom: 12px;
     border-bottom: 1px #cfcfcf solid;
@@ -199,8 +199,7 @@ $divider: #f1f1f1;
       background: #fff; //faf5f5
 
       &.active-form-item //&:hover
-
-        {
+      {
         background: #eeeeea; //f7eeee
       }
 
@@ -361,10 +360,16 @@ $divider: #f1f1f1;
   }
 
   // gallery
-  .gallery-selected {
-    outline: 2px solid var(--v-primary-base) !important;
+  .gallery-card::v-deep {
+    transition: all 0.3s ease;
+    outline: 2px solid;
+    outline-color: transparent;
     outline-offset: -1px;
-    transition: none !important;
+  }
+  .gallery-card.gallery-selected {
+    outline-color: rgba(125, 122, 112, 0.12) !important;
+    outline-offset: -1px;
+    transition: all 0.3s ease;
   }
 
   @media (hover: hover) {
@@ -410,7 +415,7 @@ $divider: #f1f1f1;
       white-space: normal; //word wrap for options
       padding: 12px 0;
 
-      >div {
+      > div {
         //fixes default of 2px
         margin-bottom: -1px;
       }
@@ -435,6 +440,16 @@ $divider: #f1f1f1;
         }
       }
     }
+  }
+
+  .fabric-list .list-header,
+  .item-list .list-header {
+    padding-top: 40px;
+    padding-left: 18px !important;
+  }
+  .fabric-list:first-of-type .list-header,
+  .item-list:first-of-type .list-header {
+    padding-top: 8px;
   }
 
   .item-description::v-deep {
@@ -524,10 +539,6 @@ $divider: #f1f1f1;
     }
   }
 
-  .gallery-selected {
-    border-color: transparent !important;
-  }
-
   .v-card--link:before {
     display: none;
   }
@@ -582,7 +593,6 @@ $divider: #f1f1f1;
   }
 
   .v-input--checkbox::v-deep {
-
     .mdi-checkbox-marked::before,
     .mdi-checkbox-blank-outline::before {
       font-size: 25px;
@@ -645,7 +655,7 @@ $divider: #f1f1f1;
     flex-direction: column;
     width: fit-content;
 
-    >.next,
+    > .next,
     .prev {
       height: 40px !important;
       width: 38px !important;
@@ -682,7 +692,7 @@ $divider: #f1f1f1;
     flex-direction: column;
     width: fit-content;
 
-    >.next,
+    > .next,
     .prev {
       height: 40px !important;
       width: 38px !important;
@@ -726,7 +736,6 @@ $divider: #f1f1f1;
 }
 
 @media only screen and (max-width: 1264px) {
-
   .container-left,
   .container-right {
     height: calc(100vh - 46px);
@@ -759,7 +768,6 @@ $divider: #f1f1f1;
 }
 
 @media only screen and (max-width: 600px) {
-
   // TOOLBAR
   .v-toolbar {
     position: sticky;
