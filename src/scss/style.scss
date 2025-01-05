@@ -153,7 +153,8 @@ html {
   font-size: 20px;
 }
 
-.caption {
+.caption,
+.v-card__text.caption {
   color: rgba(0, 0, 0, 0.48) !important;
   line-height: 1.2rem !important;
   letter-spacing: 0.02em !important;
@@ -1533,11 +1534,17 @@ tr {
 
 //FORMS
 
+.v-text-field__suffix {
+  color: #adadad !important;
+}
+
 // lighten checkbox
 // .v-simple-checkbox .v-icon,
 // .v-input--checkbox .v-icon {
 //   color: rgba(0, 0, 0, .5) !important;
 // }
+
+
 // v-select checkbox margin
 .v-application--is-ltr .v-list-item__action:first-child {
   margin-right: 8px !important;
@@ -1880,6 +1887,7 @@ tr {
   font-family: $body-font-family;
   font-size: 0.8rem !important;
   letter-spacing: 0.02em !important;
+  transition: none !important;
   // letter-spacing: 0.0071428571em !important;
 }
 

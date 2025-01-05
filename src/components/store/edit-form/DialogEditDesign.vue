@@ -130,7 +130,7 @@
               </v-chip>
             </div>
 
-            <!-- Check Missing Fields Button -->
+            <!-- Check Missing Fields Switch -->
             <v-switch
               v-if="!templateMode"
               class="mt-0"
@@ -172,10 +172,10 @@
                     : $vuetify.breakpoint.smOnly && isIos
                     ? 'px-4'
                     : $vuetify.breakpoint.mdAndUp && !isIos
-                    ? 'px-6 pr-5'
+                    ? 'px-l pr-4'
                     : $vuetify.breakpoint.mdAndUp && isIos
                     ? 'px-6'
-                    : 'pl-6 pr-5'
+                    : 'pl-6 pr-4'
                 "
               >
                 {{ cf.header === 'design photos' ? 'style photos' : cf.header }}
@@ -252,8 +252,8 @@
                   "
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-btn v-bind="attrs" v-on="on" small elevation="1" style="margin-top: -4px" id="template-button">
-                      <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
+                    <v-btn v-bind="attrs" v-on="on" id="template-button">
+                      <v-icon left>mdi-menu-down</v-icon>
                       Templates
                     </v-btn>
                   </template>
@@ -1398,7 +1398,7 @@ export default {
 
   methods: {
     isValidField(field) {
-      // Check if the field is required and empty
+      // Check if the field is required
       if (field.required) {
         if ((!field.selected && field.selected !== 0) || (field.selected && field.selected.length === 0)) {
           return false;
