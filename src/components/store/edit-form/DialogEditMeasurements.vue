@@ -18,7 +18,7 @@
           Template: {{ templateDetail.name }}
         </v-toolbar-title>
         <!-- Toolbar Customer Info -->
-        <v-sheet flat class="py-0" :class="$vuetify.breakpoint.xsOnly ? 'px-0' : 'px-5'" style="background: transparent" v-if="!templateMode && !previewMode">
+        <v-sheet flat :class="$vuetify.breakpoint.xsOnly ? 'px-0' : 'px-5'" style="background: transparent" v-if="!templateMode && !previewMode">
           <v-card-text class="pa-0 customerDetailDesign">
             <div>{{ customerName }}</div>
           </v-card-text>
