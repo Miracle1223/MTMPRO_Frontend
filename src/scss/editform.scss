@@ -10,7 +10,7 @@ $divider: #f1f1f1;
   z-index: 3;
 
   .customerDetailDesign {
-    margin-top: 6px;
+    margin-top: 0;
     line-height: 1.1rem !important;
     font-size: 0.82rem;
     color: #a5a5a5 !important;
@@ -25,9 +25,24 @@ $divider: #f1f1f1;
   }
 }
 
-.options-switch::v-deep .v-input--selection-controls__input {
-  align-self: start;
-  margin-top: -1px;
+.options-switch::v-deep {
+  .v-input--selection-controls__input {
+    align-self: start;
+    margin-top: -1px;
+  }
+}
+
+.required-switch::v-deep {
+  margin-top: 0;
+
+  .label {
+    margin: 2px 0 0 -4px;
+
+    .text {
+      width: max-content;
+      font-size: 0.825rem;
+    }
+  }
 }
 
 //buttons

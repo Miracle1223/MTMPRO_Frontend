@@ -43,14 +43,14 @@
         <!-- Options Menu -->
         <v-menu :close-on-content-click="false" left offset-y transition="slide-y-transition" max-width="400px">
           <template v-slot:activator="{ on, attrs }">
-            <v-btn dark depressed v-bind="attrs" v-on="on" class="mr-2">
+            <v-btn dark depressed v-bind="attrs" v-on="on" class="mr-2" id="styleFormSettings">
               <v-icon left size="15">mdi-cog</v-icon>
               Settings
             </v-btn>
           </template>
           <v-card flat>
             <v-card-text class="font-weight-bold">Style Form Settings</v-card-text>
-            <v-card-text class="pt-0 pb-8">
+            <v-card-text class="pt-2 pb-8">
               <div>
                 <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bAutoNextStyle" @change="saveAutoNextStyle">
                   <template v-slot:label>
@@ -66,7 +66,7 @@
                   <template v-slot:label>
                     <div class="d-flex flex-column">
                       <div>Fullscreen Display</div>
-                      <div class="caption">Always show the style form in a fullscreen window</div>
+                      <div class="caption">Opens both style and measurement form windows in fullscreen view</div>
                     </div>
                   </template>
                 </v-switch>
@@ -133,7 +133,7 @@
             <!-- Check Missing Fields Switch -->
             <v-switch
               v-if="!templateMode"
-              class="mt-0"
+              class="required-switch"
               @change="
                 checkForm = !checkForm;
                 checkFormChanged = true;
@@ -146,8 +146,8 @@
               :disabled="!checkFormRequired"
             >
               <template v-slot:label>
-                <div class="d-flex align-center" style="margin: 2px 0 0 -4px">
-                  <div style="font-size: 0.825rem">Required Fields</div>
+                <div class="d-flex align-center label">
+                  <div class="text">Required Fields</div>
                   <v-icon size="17" :color="!checkFormRequired ? 'success lighten-1' : 'error'" class="ml-2">
                     {{ !checkFormRequired ? 'mdi-check-circle' : 'mdi-alert' }}
                   </v-icon>

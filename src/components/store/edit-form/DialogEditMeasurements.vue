@@ -36,7 +36,7 @@
           </template>
           <v-card flat>
             <v-card-text class="font-weight-bold">Measurement Form Settings</v-card-text>
-            <v-card-text class="pt-0 pb-8">
+            <v-card-text class="pt-2 pb-8">
               <!-- Show Height and Weight -->
               <div v-if="showHeight || showWeight">
                 <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bHideHeightWeight" @change="saveHideHeightWeight">
@@ -92,7 +92,7 @@
                   <template v-slot:label>
                     <div class="d-flex flex-column">
                       <div>Fullscreen Display</div>
-                      <div class="caption">Always show the style form in a fullscreen window</div>
+                      <div class="caption">Opens both style and measurement form windows in fullscreen view</div>
                     </div>
                   </template>
                 </v-switch>
@@ -113,7 +113,6 @@
         <v-col class="col-12 col-sm-5 col-md-5 container-left measurements">
           <!-- Search Bar -->
           <div
-            style="border-bottom: 1px solid #f0eeee"
             class="search-wrapper d-flex align-center flex-row"
             :class="[
               $vuetify.breakpoint.xsOnly && !isIos
@@ -159,7 +158,7 @@
             <!-- Check Missing Fields Switch -->
             <v-switch
               v-if="!templateMode"
-              class="mt-0"
+              class="required-switch"
               @change="
                 checkForm = !checkForm;
                 checkFormChanged = true;
@@ -172,8 +171,8 @@
               :disabled="!checkFormRequired"
             >
               <template v-slot:label>
-                <div class="d-flex align-center" style="margin: 2px 0 0 -4px">
-                  <div style="font-size: 0.825rem">Required Fields</div>
+                <div class="d-flex align-center label">
+                  <div class="text">Required Fields</div>
                   <v-icon size="17" :color="!checkFormRequired ? 'success lighten-1' : 'error'" class="ml-2">
                     {{ !checkFormRequired ? 'mdi-check-circle' : 'mdi-alert' }}
                   </v-icon>
@@ -181,6 +180,7 @@
               </template>
             </v-switch>
           </div>
+          <v-divider></v-divider>
           <!-- List -->
           <div class="scrollbox custom-scroll" ref="scrollbox">
             <div>
@@ -453,7 +453,6 @@
                       <v-btn-toggle v-model="cf.activeSectionId" class="ml-0 mr-2" :disabled="switchingSection" color="section" mandatory>
                         <v-btn
                           height="38"
-                          color="secondary"
                           v-for="section in cf.sections"
                           :key="section.id"
                           :value="section.id"
@@ -2744,6 +2743,16 @@ export default {
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
+.v-btn-toggle::v-deep .v-btn.v-btn--active {
+  color: inherit;
+  opacity: 1;
+  box-shadow: rgb(0, 0, 0) 0px 7px 7px 3px inset;
+  background: #121212 !important;
+  pointer-events: none;
+  &:hover::before {
+    opacity: 0.18 !important;
+  }
+}
 .list-measurement-type::v-deep {
   margin: 2px 0 -2px 0;
 }
