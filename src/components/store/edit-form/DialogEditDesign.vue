@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    :fullscreen="$vuetify.breakpoint.mdAndDown"
+    :fullscreen="bFullScreenStyle"
     @keydown.esc="handleDone({ loading: true })"
     no-click-animation
   >
@@ -62,7 +62,7 @@
                 </v-switch>
               </div>
               <div class="mt-6">
-                <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bAutoNextStyle" @change="saveAutoNextStyle">
+                <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bFullScreenStyle" @change="saveFullScreenStyle">
                   <template v-slot:label>
                     <div class="d-flex flex-column">
                       <div>Fullscreen Display</div>
@@ -158,7 +158,7 @@
           <v-divider></v-divider>
           <!-- List -->
           <div class="scrollbox custom-scroll" ref="scrollbox">
-            <v-list class="py-0 pb-7" flat v-for="(cf, index) in childFields" :key="index">
+            <v-list class="py-0 pb-7" flat v-for="(cf, index) in filteredChildFields" :key="index">
               <!--sticky header-->
               <v-card-title
                 class="stickyHeader"
@@ -682,6 +682,7 @@ export default {
       hasFocus: false,
       showManuCode: true,
       bAutoNextStyle: true,
+      bFullScreenStyle: false,
       isClearAll: false,
       search: '',
       dataChanged: false,
@@ -757,6 +758,15 @@ export default {
       isLogicField: 'isLogicField',
       isGalleryEnabled: 'isGalleryEnabled',
     }),
+    filteredChildFields() {
+      return this.childFields.filter((cf) => {
+        return (
+          cf.form.filter((cfsubitem) => {
+            return cfsubitem.toShow;
+          }).length > 0
+        );
+      });
+    },
     isGalleryItem() {
       const field = this.selectedChildElement;
       if (!field || !this.isGalleryEnabled) {
@@ -2674,6 +2684,7 @@ export default {
       try {
         const resp = await vm.$http.get(`/stores/auto-link/${vm.$auth.user.sub}`);
         vm.bAutoNextStyle = resp.data.bAutoNextStyle;
+        vm.bFullScreenStyle = resp.data.bFullScreenMode;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2687,6 +2698,25 @@ export default {
       try {
         await vm.$http.post(`/stores/auto-next-style/${vm.$auth.user.sub}`, {
           value: vm.bAutoNextStyle,
+        });
+        const obj = {
+          message: 'Setting updated',
+          color: 'success',
+        };
+        vm.$root.openSnackbar(obj);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: 'error',
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveFullScreenStyle() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/fullscreen-style/${vm.$auth.user.sub}`, {
+          value: vm.bFullScreenStyle,
         });
         const obj = {
           message: 'Setting updated',

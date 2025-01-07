@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    :fullscreen="$vuetify.breakpoint.mdAndDown"
+    :fullscreen="bFullScreenMeasurement"
     @keydown.esc="handleDone({ loading: true })"
     no-click-animation
   >
@@ -86,8 +86,8 @@
                   dense
                   inset
                   hide-details
-                  v-model="bAutoNextMeasurement"
-                  @change="saveAutoNextMeasurement"
+                  v-model="bFullScreenMeasurement"
+                  @change="saveFullScreenMeasurement"
                 >
                   <template v-slot:label>
                     <div class="d-flex flex-column">
@@ -190,7 +190,7 @@
                   cf.name === 'Height & Weight' && checkHeightWeightCompleted && hasHeightWeightField && bHideHeightWeight && heightWeightFieldStatus ? 'pb-0' : 'pb-8'
                 "
                 flat
-                v-for="(cf, index) in childFields"
+                v-for="(cf, index) in filteredChildFields"
                 :key="'form' + index"
               >
                 <template v-if="cf.name === 'Height & Weight' && checkHeightWeightCompleted && hasHeightWeightField && bHideHeightWeight && heightWeightFieldStatus">
@@ -962,6 +962,7 @@ export default {
       bHideHeightWeight: true,
       bAutoLink: false,
       bAutoNextMeasurement: true,
+      bFullScreenMeasurement: false,
       lengths: ['X-Short', 'Short', 'Reg', 'Long', 'X-Long'],
       length: '',
       sizeIndex: -1,
@@ -1038,6 +1039,15 @@ export default {
       'isMeasurementBoundary',
       'isMeasurementProfileEnabled',
     ]),
+    filteredChildFields() {
+      return this.childFields.filter((cf) => {
+        return (
+          (cf.name === 'Height & Weight' && this.checkHeightWeightCompleted && this.hasHeightWeightField && this.bHideHeightWeight && this.heightWeightFieldStatus) ||
+          cf.sectionContainsRequiredFields ||
+          !this.checkForm
+        );
+      });
+    },
     hasHeightWeightField() {
       return this.showHeight || this.showWeight;
     },
@@ -2185,6 +2195,7 @@ export default {
         vm.bHideHeightWeight = resp.data.bHideHeightWeight;
         vm.bAutoLink = resp.data.bAutoLink;
         vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
+        vm.bFullScreenMeasurement = resp.data.bFullScreenMeasurement;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
@@ -2446,6 +2457,25 @@ export default {
         });
         const resp = await vm.$http.post(`/measurement-profile/default/${vm.ongoingCustomer.id}`, filter);
         vm.defaultNames = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: 'error',
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+    async saveFullScreenMeasurement() {
+      const vm = this;
+      try {
+        await vm.$http.post(`/stores/fullscreen-measurement/${vm.$auth.user.sub}`, {
+          value: vm.bFullScreenMeasurement,
+        });
+        const obj = {
+          message: 'Setting updated',
+          color: 'success',
+        };
+        vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
