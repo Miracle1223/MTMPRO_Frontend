@@ -1,10 +1,6 @@
 <template>
   <div :class="$vuetify.breakpoint.xsOnly ? 'pt-0' : 'pt-3'">
-    <div
-      :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'"
-      :style="$vuetify.breakpoint.mdAndUp ? 'max-width:380px' : ''"
-      style="position: relative"
-    >
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'" :style="$vuetify.breakpoint.mdAndUp ? 'max-width:220px' : ''" style="position: relative">
       <form autocomplete="off">
         <v-text-field
           ref="textField"
@@ -25,19 +21,12 @@
           :readonly="isIos || isApplying"
           :suffix="measurementUnit == 1 ? 'kg' : 'lbs'"
         />
-        <div v-if="previousData" class="mt-2">
-          Previous measurement {{ previousData }}
-        </div>
+        <div v-if="previousData" class="mt-2">Previous measurement {{ previousData }}</div>
       </form>
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
-      <Keypad
-        ref="keypad"
-        :measurementUnit="1"
-        :showDecimal="measurementUnit == 1"
-        @key-pressed="handleKeyPad"
-      />
+      <Keypad ref="keypad" :measurementUnit="1" :showDecimal="measurementUnit == 1" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
@@ -55,13 +44,13 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import mixin from "@/utils/mixin";
-import { fractions, SEP_WEIGHT } from "@/utils/utils";
-import Keypad from "@/components/store/Keypad.vue";
+import { mapGetters } from 'vuex';
+import mixin from '@/utils/mixin';
+import { fractions, SEP_WEIGHT } from '@/utils/utils';
+import Keypad from '@/components/store/Keypad.vue';
 
 export default {
-  name: "EditDesignWeightField",
+  name: 'EditDesignWeightField',
   components: {
     Keypad,
   },
@@ -123,28 +112,23 @@ export default {
     },
   },
   computed: {
-    ...mapGetters([
-      "storeId",
-      "ongoingCustomer",
-      "isLinkedEnabled",
-      "isApplying",
-    ]),
+    ...mapGetters(['storeId', 'ongoingCustomer', 'isLinkedEnabled', 'isApplying']),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);
       });
     },
     previousData() {
-      const str = this.item.selected || "";
-      return str.split(SEP_WEIGHT)[0] || "";
+      const str = this.item.selected || '';
+      return str.split(SEP_WEIGHT)[0] || '';
     },
     newData() {
-      const str = this.item.selected || "";
-      return str.split(SEP_WEIGHT)[1] || "";
+      const str = this.item.selected || '';
+      return str.split(SEP_WEIGHT)[1] || '';
     },
     curWeightData() {
       const num = this.newData;
-      return num == "" ? num : (+num).toFixed(0);
+      return num == '' ? num : (+num).toFixed(0);
     },
     curWeightDataKg() {
       const num = this.newData;
@@ -171,11 +155,7 @@ export default {
       }
       evt = evt ? evt : window.event;
       var charCode = evt.which ? evt.which : evt.keyCode;
-      if (
-        charCode > 31 &&
-        (charCode < 48 || charCode > 57) &&
-        ((charCode === 46 && !this.measurementUnit) || charCode !== 46)
-      ) {
+      if (charCode > 31 && (charCode < 48 || charCode > 57) && ((charCode === 46 && !this.measurementUnit) || charCode !== 46)) {
         evt.preventDefault();
       } else {
         return true;
@@ -184,14 +164,11 @@ export default {
     update() {
       let updatedVal = this.item;
       if (this.measurementUnit) {
-        updatedVal["selected"] = `${this.previousData}${SEP_WEIGHT}${(
-          this.numeric * 2.20462
-        ).toFixed(3)}`;
+        updatedVal['selected'] = `${this.previousData}${SEP_WEIGHT}${(this.numeric * 2.20462).toFixed(3)}`;
       } else {
-        updatedVal["selected"] = `${this.previousData}${SEP_WEIGHT}${(+this
-          .numeric).toFixed(3)}`;
+        updatedVal['selected'] = `${this.previousData}${SEP_WEIGHT}${(+this.numeric).toFixed(3)}`;
       }
-      this.$emit("update", updatedVal);
+      this.$emit('update', updatedVal);
     },
     setDefault() {
       if (Object.keys(this.item).length) {
@@ -202,32 +179,31 @@ export default {
             this.numeric = this.curWeightData;
           }
         }
-        this.initialVal = this.item.selected ? this.item.selected : "";
+        this.initialVal = this.item.selected ? this.item.selected : '';
       }
     },
     handleKeyPad(key) {
-      if (key == "enter") {
-        this.$emit("next");
+      if (key == 'enter') {
+        this.$emit('next');
       } else if (key == -1) {
         if (this.numeric) {
           this.numeric = this.numeric.slice(0, this.numeric.length - 1);
         }
-      } else if (typeof key == "string") {
+      } else if (typeof key == 'string') {
         if (this.numeric) {
           this.numeric += key;
         } else {
           this.numeric = key;
         }
-      } else if (typeof key == "number") {
+      } else if (typeof key == 'number') {
         this.changeFloat(key);
       }
     },
     changeFloat(key) {
       if (this.numeric) {
-        let pos = `${this.numeric}`.indexOf(".");
+        let pos = `${this.numeric}`.indexOf('.');
         if (pos != -1) {
-          this.numeric =
-            `${this.numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+          this.numeric = `${this.numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
         } else {
           this.numeric += `${fractions[key]}`.slice(1);
         }
