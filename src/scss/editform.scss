@@ -1,6 +1,6 @@
 $sub-font-size: 1.3rem;
 $sub-font-color: #444;
-$manf-code-font-size: .9rem;
+$manf-code-font-size: 0.9rem;
 $manf-code-color: #aaa;
 $divider: #f1f1f1;
 
@@ -10,7 +10,7 @@ $divider: #f1f1f1;
   z-index: 3;
 
   .customerDetailDesign {
-    margin-top: 6px;
+    margin-top: 0;
     line-height: 1.1rem !important;
     font-size: 0.82rem;
     color: #a5a5a5 !important;
@@ -18,13 +18,30 @@ $divider: #f1f1f1;
 
   // autosave
   .autosave {
-    background: rgba(245, 245, 245, 0.1);
-    padding: 0px 25px;
-    height: -webkit-fill-available;
     font-weight: 400;
-    letter-spacing: 0.04rem;
-    font-size: 0.95rem;
-    cursor: default;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: #7d7d7d;
+  }
+}
+
+.options-switch::v-deep {
+  .v-input--selection-controls__input {
+    align-self: start;
+    margin-top: -1px;
+  }
+}
+
+.required-switch::v-deep {
+  margin-top: 0;
+
+  .label {
+    margin: 2px 0 0 -4px;
+
+    .text {
+      width: max-content;
+      font-size: 0.825rem;
+    }
   }
 }
 
@@ -52,7 +69,6 @@ $divider: #f1f1f1;
   display: flex;
   flex-direction: column;
   -webkit-text-size-adjust: none;
-
 
   // SEARCH BAR
   .search-wrapper {
@@ -123,12 +139,15 @@ $divider: #f1f1f1;
     border-right: 2px solid white;
     position: sticky;
     z-index: 1;
-    top: -1px; //ensures snug fit against bottom of search-wrapper
+    top: 0;
     text-transform: capitalize;
-    padding-top: 8px;
+    // letter-spacing: 0.06rem;
+    padding-top: 12px;
     padding-bottom: 12px;
     border-bottom: 1px #cfcfcf solid;
-    box-shadow: rgba(50, 50, 93, 0.03) 0px 6px 12px -2px, rgba(0, 0, 0, 0.07) 0px 3px 7px -3px;
+    box-shadow:
+      rgba(50, 50, 93, 0.03) 0px 6px 12px -2px,
+      rgba(0, 0, 0, 0.07) 0px 3px 8px -3px;
 
     &::before {
       content: '';
@@ -138,7 +157,7 @@ $divider: #f1f1f1;
       background: white;
       width: 100%;
       height: 20px;
-      top: -20px
+      top: -20px;
     }
 
     &::after {
@@ -149,7 +168,7 @@ $divider: #f1f1f1;
       background: white;
       width: 1px;
       height: 100%;
-      right: 1px
+      right: 1px;
     }
 
     // .v-card__title {
@@ -175,7 +194,6 @@ $divider: #f1f1f1;
     &.section-header {
       background: #f9f9f9;
       opacity: 1;
-
     }
 
     // active list item color
@@ -258,7 +276,7 @@ $divider: #f1f1f1;
         font-size: 1.06rem;
         margin: 0 6px;
         position: relative;
-        line-height: .9rem;
+        line-height: 0.9rem;
       }
 
       .ms-bullet {
@@ -301,7 +319,7 @@ $divider: #f1f1f1;
         font-size: 1.06rem;
         margin: 0 8px;
         position: relative;
-        line-height: .9rem;
+        line-height: 0.9rem;
       }
 
       // text-overflow: ellipsis;
@@ -354,15 +372,22 @@ $divider: #f1f1f1;
   .headline {
     font-size: 2rem !important;
     // 	font-family: 'Montserrat' !important;
-    letter-spacing: -.01rem !important;
+    letter-spacing: -0.01rem !important;
     line-height: 2.6rem;
   }
 
   // gallery
-  .gallery-selected {
-    outline: 2px solid var(--v-primary-base) !important;
+  .gallery-card::v-deep {
+    transition: all 0.3s ease;
+    outline: 2px solid;
+    outline-color: transparent;
     outline-offset: -1px;
-    transition: none !important;
+  }
+
+  .gallery-card.gallery-selected {
+    outline-color: rgba(125, 122, 112, 0.12) !important;
+    outline-offset: -1px;
+    transition: all 0.3s ease;
   }
 
   @media (hover: hover) {
@@ -421,7 +446,8 @@ $divider: #f1f1f1;
     }
 
     .v-list-item__action {
-      margin: 0 18px 0 0 !important;
+      margin: 12px 18px 0 0 !important;
+      align-self: start;
 
       &.list-item-has-desc {
         margin: 13px 18px 0 0 !important;
@@ -435,10 +461,21 @@ $divider: #f1f1f1;
     }
   }
 
+  .fabric-list .list-header,
+  .item-list .list-header {
+    padding-top: 40px;
+    padding-left: 18px !important;
+  }
+
+  .fabric-list:first-of-type .list-header,
+  .item-list:first-of-type .list-header {
+    padding-top: 8px;
+  }
+
   .item-description::v-deep {
     padding: 0;
     margin-top: 8px;
-    font-size: .9rem !important;
+    font-size: 0.9rem !important;
     color: rgba(0, 0, 0, 0.5) !important;
     line-height: 1.2rem;
 
@@ -489,8 +526,6 @@ $divider: #f1f1f1;
       height: 400px;
       min-width: 400px;
     }
-
-
   }
 
   .no-gallery-image {
@@ -504,33 +539,31 @@ $divider: #f1f1f1;
 
   .v-card__text.gallery-text {
     &.writeInXs {
-      min-height: 120px
+      min-height: 120px;
     }
 
     &.writeInSmBreakpoint-sm {
-      min-height: 144px
+      min-height: 144px;
     }
 
     &.writeInSm {
-      min-height: 150px
+      min-height: 150px;
     }
 
     &.writeInMd {
-      min-height: 250px
+      min-height: 250px;
     }
 
     &.writeInLg {
-      min-height: 220px
+      min-height: 220px;
     }
-  }
-
-  .gallery-selected {
-    border-color: transparent !important;
   }
 
   .v-card--link:before {
     display: none;
   }
+
+  //Input Fields
 
   //input border
   .input-border {
@@ -625,7 +658,7 @@ $divider: #f1f1f1;
 
   &::after {
     //prevents actions from tapping surrounding area
-    content: "";
+    content: '';
     height: calc(100% + 40px);
     width: calc(100% + 40px);
     background: transparent;
@@ -638,8 +671,7 @@ $divider: #f1f1f1;
   }
 
   &.lg {
-    top: 170px;
-    left: calc(41.6666666667% - 6px);
+    left: calc(41.6666666667% - 4px);
     display: block;
     top: 200px;
     display: flex;
@@ -722,7 +754,7 @@ $divider: #f1f1f1;
   }
 
   .hint-chip {
-    display: block !important
+    display: block !important;
   }
 }
 
@@ -757,7 +789,6 @@ $divider: #f1f1f1;
       top: -14px;
     }
   }
-
 }
 
 @media only screen and (max-width: 600px) {
@@ -790,7 +821,6 @@ $divider: #f1f1f1;
     }
 
     .v-list-item {
-
       .v-list-item__content {
         padding: 13px 0;
       }
@@ -813,7 +843,7 @@ $divider: #f1f1f1;
           font-size: 1.06rem;
           margin: 0 8px;
           position: relative;
-          line-height: .9rem;
+          line-height: 0.9rem;
         }
       }
     }
@@ -848,7 +878,6 @@ $divider: #f1f1f1;
 
       .v-list-item__content {
         font-size: 1.1rem;
-
       }
 
       .v-list-item__action {
@@ -862,7 +891,7 @@ $divider: #f1f1f1;
       }
 
       .item-description {
-        font-size: .9rem !important;
+        font-size: 0.9rem !important;
 
         p {
           margin-bottom: 0;
@@ -913,7 +942,6 @@ $divider: #f1f1f1;
   .progress-bar {
     position: absolute;
     bottom: 0;
-
   }
 }
 

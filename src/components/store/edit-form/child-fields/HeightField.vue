@@ -1,10 +1,6 @@
 <template>
   <div :class="$vuetify.breakpoint.xsOnly ? 'pt-0' : 'pt-3'">
-    <div
-      :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'"
-      :style="$vuetify.breakpoint.mdAndUp ? 'max-width:280px' : ''"
-      style="position: relative"
-    >
+    <div :class="$vuetify.breakpoint.xsOnly ? 'mb-2' : 'mb-7'" :style="$vuetify.breakpoint.mdAndUp ? 'max-width:220px' : ''" style="position: relative">
       <form autocomplete="off">
         <v-text-field
           v-if="heightUnit == 1 || measurementUnit == 1"
@@ -17,7 +13,7 @@
           solo
           flat
           hide-details
-          class="input-border show-focus"
+          class="input-border show-focus suffix-field"
           :class="isIos ? 'v-input--is-focused' : ''"
           inputmode="decimal"
           pattern="[0-9]*"
@@ -39,11 +35,7 @@
               flat
               hide-details
               class="input-border show-focus mr-8"
-              :class="
-                isIos && curInput == $refs.textField1
-                  ? 'v-input--is-focused'
-                  : ''
-              "
+              :class="isIos && curInput == $refs.textField1 ? 'v-input--is-focused' : ''"
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField1"
@@ -62,11 +54,7 @@
               flat
               hide-details
               class="input-border show-focus"
-              :class="
-                isIos && curInput == $refs.textField2
-                  ? 'v-input--is-focused'
-                  : ''
-              "
+              :class="isIos && curInput == $refs.textField2 ? 'v-input--is-focused' : ''"
               inputmode="decimal"
               pattern="[0-9]*"
               @focus="curInput = $refs.textField2"
@@ -77,19 +65,12 @@
             />
           </div>
         </template>
-        <div v-if="previousData" class="mt-2">
-          Previous measurement {{ previousData }}
-        </div>
+        <div v-if="previousData" class="mt-2">Previous measurement {{ previousData }}</div>
       </form>
     </div>
 
     <div :class="$vuetify.breakpoint.xsOnly ? 'mt-4 mx-n4' : ''">
-      <Keypad
-        ref="keypad"
-        :measurementUnit="1"
-        :showDecimal="true"
-        @key-pressed="handleKeyPad"
-      />
+      <Keypad ref="keypad" :measurementUnit="1" :showDecimal="true" @key-pressed="handleKeyPad" />
     </div>
     <v-spacer></v-spacer>
     <!-- <div class="w-100 text-right pt-5">
@@ -107,13 +88,13 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import mixin from "@/utils/mixin";
-import { fractions, SEP_HEIGHT } from "@/utils/utils";
-import Keypad from "@/components/store/Keypad.vue";
+import { mapGetters } from 'vuex';
+import mixin from '@/utils/mixin';
+import { fractions, SEP_HEIGHT } from '@/utils/utils';
+import Keypad from '@/components/store/Keypad.vue';
 
 export default {
-  name: "EditDesignHeightField",
+  name: 'EditDesignHeightField',
   components: {
     Keypad,
   },
@@ -168,8 +149,8 @@ export default {
       applied: false,
       applying: false,
       fields: [],
-      feet: "",
-      inches: "",
+      feet: '',
+      inches: '',
       curInput: null,
     };
   },
@@ -191,28 +172,23 @@ export default {
     },
   },
   computed: {
-    ...mapGetters([
-      "storeId",
-      "ongoingCustomer",
-      "isLinkedEnabled",
-      "isApplying",
-    ]),
+    ...mapGetters(['storeId', 'ongoingCustomer', 'isLinkedEnabled', 'isApplying']),
     isLinkedField() {
       return this.linked.some((data) => {
         return data.fields.some((f) => f.field.id == this.item.id);
       });
     },
     previousData() {
-      const str = this.item.selected || "";
-      return str.split(SEP_HEIGHT)[0] || "";
+      const str = this.item.selected || '';
+      return str.split(SEP_HEIGHT)[0] || '';
     },
     newData() {
-      const str = this.item.selected || "";
-      return str.split(SEP_HEIGHT)[1] || "";
+      const str = this.item.selected || '';
+      return str.split(SEP_HEIGHT)[1] || '';
     },
     curHeightData() {
       const num = this.newData;
-      return num == "" ? num : (+num).toFixed(0);
+      return num == '' ? num : (+num).toFixed(0);
     },
     curHeightDataCentimeters() {
       const num = this.newData;
@@ -220,9 +196,9 @@ export default {
     },
     suffix() {
       if (this.measurementUnit == 1) {
-        return "cm";
+        return 'cm';
       } else {
-        return "total inches";
+        return 'total inches';
       }
     },
     // showDecimal() {
@@ -274,14 +250,11 @@ export default {
     update() {
       let updatedVal = this.item;
       if (this.measurementUnit) {
-        updatedVal["selected"] = `${this.previousData}${SEP_HEIGHT}${(
-          this.numeric * 0.393701
-        ).toFixed(3)}`;
+        updatedVal['selected'] = `${this.previousData}${SEP_HEIGHT}${(this.numeric * 0.393701).toFixed(3)}`;
       } else {
-        updatedVal["selected"] = `${this.previousData}${SEP_HEIGHT}${(+this
-          .numeric).toFixed(3)}`;
+        updatedVal['selected'] = `${this.previousData}${SEP_HEIGHT}${(+this.numeric).toFixed(3)}`;
       }
-      this.$emit("update", updatedVal);
+      this.$emit('update', updatedVal);
     },
     setDefault() {
       if (Object.keys(this.item).length) {
@@ -296,30 +269,30 @@ export default {
             }
           }
         }
-        this.initialVal = this.item.selected ? this.item.selected : "";
+        this.initialVal = this.item.selected ? this.item.selected : '';
       }
     },
     handleKeyPad(key) {
       if (this.$refs.textField1 && this.$refs.textField2) {
-        let numeric = "";
+        let numeric = '';
         if (this.curInput == this.$refs.textField1) {
           numeric = this.feet;
         } else if (this.curInput == this.$refs.textField2) {
           numeric = this.inches;
         }
-        if (key == "enter") {
-          this.$emit("next");
+        if (key == 'enter') {
+          this.$emit('next');
         } else if (key == -1) {
           if (numeric) {
             numeric = `${numeric}`.slice(0, `${numeric}`.length - 1);
           }
-        } else if (typeof key == "string") {
+        } else if (typeof key == 'string') {
           if (numeric && this.curInput == this.$refs.textField2) {
             numeric += key;
           } else {
             numeric = key;
           }
-        } else if (typeof key == "number") {
+        } else if (typeof key == 'number') {
           numeric = this.changeFloat1(numeric, key);
         }
         if (this.curInput == this.$refs.textField1) {
@@ -331,32 +304,28 @@ export default {
           this.inches = numeric;
         }
       } else {
-        if (key == "enter") {
-          this.$emit("next");
+        if (key == 'enter') {
+          this.$emit('next');
         } else if (key == -1) {
           if (this.numeric) {
-            this.numeric = `${this.numeric}`.slice(
-              0,
-              `${this.numeric}`.length - 1
-            );
+            this.numeric = `${this.numeric}`.slice(0, `${this.numeric}`.length - 1);
           }
-        } else if (typeof key == "string") {
+        } else if (typeof key == 'string') {
           if (this.numeric) {
             this.numeric += key;
           } else {
             this.numeric = key;
           }
-        } else if (typeof key == "number") {
+        } else if (typeof key == 'number') {
           this.changeFloat(key);
         }
       }
     },
     changeFloat(key) {
       if (this.numeric) {
-        let pos = `${this.numeric}`.indexOf(".");
+        let pos = `${this.numeric}`.indexOf('.');
         if (pos != -1) {
-          this.numeric =
-            `${this.numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+          this.numeric = `${this.numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
         } else {
           this.numeric += `${fractions[key]}`.slice(1);
         }
@@ -366,7 +335,7 @@ export default {
     },
     changeFloat1(numeric, key) {
       if (numeric) {
-        let pos = `${numeric}`.indexOf(".");
+        let pos = `${numeric}`.indexOf('.');
         if (pos != -1) {
           numeric = `${numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
         } else {
