@@ -4,36 +4,26 @@
       <v-card-text class="pt-0 pb-8">
         <div class="mb-2" v-if="manu.hasManagedForms">
           <!-- <v-icon size="16" class="mr-1">mdi-information-outline</v-icon> -->
-          {{ manu.name }} order forms are preloaded and cannot be customized.
-          All available garments are displayed below.
+          {{ manu.name }} order forms are preloaded and cannot be customized. All available garments are displayed below.
         </div>
 
         <v-expansion-panels max="650">
           <v-expansion-panel v-for="(item, index) in datafortable" :key="index">
             <!-- Expansion Panel Header -->
 
-            <v-expansion-panel-header
-              ><div class="d-flex justify-start">
+            <v-expansion-panel-header>
+              <div class="d-flex justify-start">
                 <span v-if="item.garmentType">{{ item.garmentType.name }}</span>
                 <span v-else>
                   {{ item.compositeGarmentType.name }}
-                  (<span
-                    v-for="(gar, garIndex) in item.compositeGarmentType
-                      .garmentTypeData"
-                    :key="garIndex"
-                  >
-                    {{ gar.name
-                    }}<span
-                      v-if="
-                        garIndex !==
-                        item.compositeGarmentType.garmentTypeData.length - 1
-                      "
-                      >,&nbsp;</span
-                    > </span
-                  >) </span
-                ><v-icon v-if="item.isDisabled" class="my-n1 ml-2" size="17"
-                  >mdi-eye-off</v-icon
-                >
+                  (
+                  <span v-for="(gar, garIndex) in item.compositeGarmentType.garmentTypeData" :key="garIndex">
+                    {{ gar.name }}
+                    <span v-if="garIndex !== item.compositeGarmentType.garmentTypeData.length - 1">,&nbsp;</span>
+                  </span>
+                  )
+                </span>
+                <v-icon v-if="item.isDisabled" class="my-n1 ml-2" size="17">mdi-eye-off</v-icon>
               </div>
             </v-expansion-panel-header>
 
@@ -43,13 +33,9 @@
                 <!-- Show/Hide -->
                 <v-row class="my-4">
                   <v-col>
-                    <v-card-title class="pt-0 px-0 pb-2"
-                      >Visibility</v-card-title
-                    >
-                    <v-card-text class="px-0">
-                      Show or hide this garment type in MTMPRO on new orders.
-                    </v-card-text></v-col
-                  >
+                    <v-card-title class="pt-0 px-0 pb-2">Visibility</v-card-title>
+                    <v-card-text class="px-0">Show or hide this garment type in MTMPRO on new orders.</v-card-text>
+                  </v-col>
                   <v-col>
                     <v-switch
                       :input-value="!item.isDisabled"
@@ -70,45 +56,24 @@
                 <v-divider></v-divider>
                 <v-row class="my-4">
                   <v-col>
-                    <v-card-title class="pt-0 px-0 pb-2"
-                      >Order Forms</v-card-title
-                    >
-                    <div
-                      v-if="
-                        item.manufacturer.hasManagedForms && item.garmentType
-                      "
-                      class="mt-n1"
-                    >
+                    <v-card-title class="pt-0 px-0 pb-2">Order Forms</v-card-title>
+                    <div v-if="item.manufacturer.hasManagedForms && item.garmentType" class="mt-n1">
                       <v-tooltip bottom max-width="250">
                         <template v-slot:activator="{ on }">
-                          <v-chip
-                            v-on="on"
-                            label
-                            class="notice-info notice-info-text"
-                            ><v-icon
-                              size="15"
-                              class="mr-2"
-                              style="margin-top: -1px"
-                              >mdi-factory</v-icon
-                            >Manufacturer Controlled</v-chip
-                          ></template
-                        >
-                        <span
-                          >{{ manu.name }} has control of this setting.
-                          Controlled settings are disabled (grey).</span
-                        >
+                          <v-chip v-on="on" label class="notice-info notice-info-text">
+                            <v-icon size="15" class="mr-2" style="margin-top: -1px">mdi-factory</v-icon>
+                            Manufacturer Controlled
+                          </v-chip>
+                        </template>
+                        <span>{{ manu.name }} has control of this setting. Controlled settings are disabled (grey).</span>
                       </v-tooltip>
                     </div>
-                    <v-card-text class="px-0">
-                      Edit style options and measurements.
-                    </v-card-text>
+                    <v-card-text class="px-0">Edit style options and measurements.</v-card-text>
                   </v-col>
-                  <v-col
-                    ><v-btn
+                  <v-col>
+                    <v-btn
                       v-if="item.garmentType"
-                      @click.stop="
-                        manageDefaultTemplate(item.garmentType, item)
-                      "
+                      @click.stop="manageDefaultTemplate(item.garmentType, item)"
                       :disabled="item.manufacturer.hasManagedForms"
                       color="primary"
                     >
@@ -119,18 +84,11 @@
                       Automatically Generated
                       <v-tooltip bottom max-width="300">
                         <template v-slot:activator="{ on }">
-                          <v-icon
-                            size="15"
-                            class="ml-1"
-                            style="margin-top: -2px"
-                            v-on="on"
-                            >mdi-information-outline</v-icon
-                          >
+                          <v-icon size="15" class="ml-1" style="margin-top: -2px" v-on="on">mdi-information-outline</v-icon>
                         </template>
                         <span>
-                          This form is automatically generated from the
-                          individual garments it uses. For example, a 2 Piece
-                          Suit is generated by combining Jacket and Pants forms.
+                          This form is automatically generated from the individual garments it uses. For example, a 2 Piece Suit is generated by combining Jacket and
+                          Pants forms.
                         </span>
                       </v-tooltip>
                     </div>
@@ -139,78 +97,42 @@
                 <v-divider></v-divider>
                 <v-row class="my-4">
                   <v-col>
-                    <v-card-title class="pt-0 px-0 pb-2"
-                      >Try-On Fitting</v-card-title
-                    >
-                    <div
-                      v-if="isDisabledForm(item) || isEnabledForm(item)"
-                      class="mt-2"
-                    >
+                    <v-card-title class="pt-0 px-0 pb-2">Basted Fitting</v-card-title>
+                    <div v-if="isDisabledForm(item) || isEnabledForm(item)" class="mt-2">
                       <v-tooltip bottom max-width="250">
                         <template v-slot:activator="{ on }">
-                          <v-chip
-                            v-on="on"
-                            label
-                            class="notice-info notice-info-text"
-                            ><v-icon
-                              size="15"
-                              class="mr-2"
-                              style="margin-top: -1px"
-                              >mdi-factory</v-icon
-                            >Manufacturer Controlled</v-chip
-                          ></template
-                        >
-                        <span
-                          >{{ manu.name }} has control of this setting.
-                          Controlled settings are disabled (grey).</span
-                        >
+                          <v-chip v-on="on" label class="notice-info notice-info-text">
+                            <v-icon size="15" class="mr-2" style="margin-top: -1px">mdi-factory</v-icon>
+                            Manufacturer Controlled
+                          </v-chip>
+                        </template>
+                        <span>{{ manu.name }} has control of this setting. Controlled settings are disabled (grey).</span>
                       </v-tooltip>
                     </div>
-                    <v-card-text class="px-0">
-                      Show an option to request a try-on, rag, or basted
-                      fitting.
-                    </v-card-text>
+                    <v-card-text class="px-0">Show the option to request a basted or rag fitting.</v-card-text>
                   </v-col>
                   <v-col v-if="isDisabledForm(item)">
+                    <v-switch :input-value="false" disabled dense inset color="primary" label="Show basted fitting option" class="pt-0 mt-0" hide-details></v-switch>
                     <v-switch
                       :input-value="false"
                       disabled
                       dense
                       inset
                       color="primary"
-                      label="Show try-on fitting option"
-                      class="pt-0 mt-0"
-                      hide-details
-                    ></v-switch>
-                    <v-switch
-                      :input-value="false"
-                      disabled
-                      dense
-                      inset
-                      color="primary"
-                      label="Make try-on option selected by default"
+                      label="Make basted fitting selected by default"
                       class="pt-0 mt-2"
                       hide-details
                     ></v-switch>
                   </v-col>
                   <v-col v-else-if="isEnabledForm(item)">
-                    <v-switch
-                      :input-value="true"
-                      disabled
-                      dense
-                      inset
-                      color="primary"
-                      label="Show try-on fitting option"
-                      class="pt-0 mt-0"
-                      hide-details
-                    ></v-switch>
+                    <v-switch :input-value="true" disabled dense inset color="primary" label="Show basted fitting option" class="pt-0 mt-0" hide-details></v-switch>
                     <v-switch
                       :input-value="item.isBastedByDefault"
                       @click="updateOrderFormBastedByDefaultStatus(item)"
                       dense
                       inset
                       color="primary"
-                      label="Make try-on option selected by default"
+                      label="Make basted fitting selected by default"
                       class="pt-0 mt-2"
                       hide-details
                     ></v-switch>
@@ -222,7 +144,7 @@
                       dense
                       inset
                       color="primary"
-                      label="Show try-on fitting option"
+                      label="Show basted fitting option"
                       class="pt-0 mt-0"
                       hide-details
                     ></v-switch>
@@ -232,27 +154,22 @@
                       dense
                       inset
                       color="primary"
-                      label="Make try-on option selected by default"
+                      label="Make basted fitting selected by default"
                       class="pt-0 mt-2"
                       hide-details
                       :disabled="!item.isShowBasted"
                     />
                   </v-col>
                 </v-row>
-                <v-divider
-                  v-if="item.garmentType && !item.manufacturer.hasManagedForms"
-                ></v-divider>
-                <v-row
-                  v-if="item.garmentType && !item.manufacturer.hasManagedForms"
-                  class="mt-4 mb-1"
-                >
+                <v-divider v-if="item.garmentType && !item.manufacturer.hasManagedForms"></v-divider>
+                <v-row v-if="item.garmentType && !item.manufacturer.hasManagedForms" class="mt-4 mb-1">
                   <v-col></v-col>
                   <v-col>
                     <v-btn outlined color="error" @click="checkDelete(item)">
                       <v-icon size="15" left>mdi-trash-can-outline</v-icon>
                       Remove Garment
-                    </v-btn></v-col
-                  >
+                    </v-btn>
+                  </v-col>
                 </v-row>
               </v-card-text>
             </v-expansion-panel-content>
@@ -361,81 +278,44 @@
           </v-data-table>
         </v-card> -->
         <div class="mt-5" v-if="!manu.hasManagedForms">
-          <v-btn
-            depressed
-            class="primary--text"
-            id="new-form"
-            @click="$refs.createModal.open()"
-            :block="$vuetify.breakpoint.xs"
-          >
-            <v-icon left size="17" dark>mdi-plus</v-icon>Add More Garments
+          <v-btn depressed class="primary--text" id="new-form" @click="$refs.createModal.open()" :block="$vuetify.breakpoint.xs">
+            <v-icon left size="17" dark>mdi-plus</v-icon>
+            Add More Garments
           </v-btn>
         </div>
       </v-card-text>
       <!-- Try-on Fitting -->
       <v-row class="pt-5 pb-1">
         <v-col class="col-md-5">
-          <v-card-title class="pb-2">Try-On Fitting Type</v-card-title>
+          <v-card-title class="pb-2">Basted Fitting Name</v-card-title>
           <div v-if="areAnyItemsBastedEnabled" class="mt-n1 mb-4 ml-6">
             <v-tooltip bottom max-width="250">
               <template v-slot:activator="{ on }">
-                <v-chip v-on="on" label class="notice-info notice-info-text"
-                  ><v-icon size="15" class="mr-2" style="margin-top: -1px"
-                    >mdi-factory</v-icon
-                  >Manufacturer Controlled</v-chip
-                ></template
-              >
-              <span
-                >{{ manu.name }} has control of this setting. Controlled
-                settings are disabled (grey).</span
-              >
+                <v-chip v-on="on" label class="notice-info notice-info-text">
+                  <v-icon size="15" class="mr-2" style="margin-top: -1px">mdi-factory</v-icon>
+                  Manufacturer Controlled
+                </v-chip>
+              </template>
+              <span>{{ manu.name }} has control of this setting. Controlled settings are disabled (grey).</span>
             </v-tooltip>
           </div>
-          <v-card-text class="pt-0 pb-8"
-            >Select the specific type of try-on size, if needed. This will be
-            displayed when filling in orders, and on finished orders.
+          <v-card-text class="pt-0 pb-8">
+            Rename the fitting type for greater accuracy, if needed. This will be displayed when creating orders, and on the finished order forms.
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
-          <v-card-text
-            v-if="areAllItemsNotShowBasted && !areAnyItemsBastedEnabled"
-          >
-            Try-on fittings must be enabled on at least one garment type to view
-            this setting.
+          <v-card-text v-if="areAllItemsNotShowBasted && !areAnyItemsBastedEnabled">
+            Basted fittings must be enabled on at least one garment type to view this setting.
           </v-card-text>
-          <v-card
-            v-if="!areAllItemsNotShowBasted || areAnyItemsBastedEnabled"
-            flat
-            tile
-            :disabled="areAnyItemsBastedEnabled"
-          >
+          <v-card v-if="!areAllItemsNotShowBasted || areAnyItemsBastedEnabled" flat tile :disabled="areAnyItemsBastedEnabled">
             <v-card-text class="pt-1">
-              <v-radio-group
-                v-model="tryonFittingType"
-                dense
-                hide-details
-                class="pt-0 mt-4"
-              >
-                <v-radio value="tryon" label="Try-On Fitting" color="primary">
-                </v-radio>
-                <v-radio
-                  value="rag"
-                  label="Rag Fitting"
-                  color="primary"
-                  class="mt-0"
-                >
-                </v-radio>
-                <v-radio
-                  value="basted"
-                  label="Basted Fitting"
-                  color="primary"
-                  class="mt-0"
-                ></v-radio>
+              <v-radio-group v-model="tryonFittingType" dense hide-details class="pt-0 mt-4">
+                <!-- <v-radio value="tryon" label="Try-On Fitting" color="primary"></v-radio> -->
+                <v-radio value="basted" label="Basted Fitting" color="primary" class="mt-0"></v-radio>
+                <v-radio value="rag" label="Rag Fitting" color="primary" class="mt-0"></v-radio>
               </v-radio-group>
               <div v-if="!areAnyItemsBastedEnabled" class="mt-10">
-                <v-btn depressed @click="updateManufacturer('tryonFittingType')"
-                  >Save</v-btn
-                >
+                <v-btn depressed @click="updateManufacturer('tryonFittingType')">Save</v-btn>
               </div>
             </v-card-text>
           </v-card>
@@ -450,22 +330,15 @@
           <div v-if="manu.isRequiredFieldEnabled" class="mt-n1 mb-4 ml-6">
             <v-tooltip bottom max-width="250">
               <template v-slot:activator="{ on }">
-                <v-chip v-on="on" label class="notice-info notice-info-text"
-                  ><v-icon size="15" class="mr-2" style="margin-top: -1px"
-                    >mdi-factory</v-icon
-                  >Manufacturer Controlled</v-chip
-                ></template
-              >
-              <span
-                >{{ manu.name }} has control of this setting. Controlled
-                settings are disabled (grey).</span
-              >
+                <v-chip v-on="on" label class="notice-info notice-info-text">
+                  <v-icon size="15" class="mr-2" style="margin-top: -1px">mdi-factory</v-icon>
+                  Manufacturer Controlled
+                </v-chip>
+              </template>
+              <span>{{ manu.name }} has control of this setting. Controlled settings are disabled (grey).</span>
             </v-tooltip>
           </div>
-          <v-card-text class="pt-0 pb-8"
-            >Prevent users from submitting garments to {{ manu.name }} if any
-            required fields on the order forms are empty.
-          </v-card-text>
+          <v-card-text class="pt-0 pb-8">Prevent users from submitting garments to {{ manu.name }} if any required fields on the order forms are empty.</v-card-text>
         </v-col>
         <v-col class="col-md-7">
           <v-card-text class="pt-1">
@@ -501,14 +374,8 @@
         <v-col class="col-md-5">
           <v-card-title class="pb-2">Display Manufacturer Codes</v-card-title>
           <v-card-text class="pt-0">
-            <p>
-              Manufacturer codes provide additional information on your order
-              forms, such as option numbers and language translations.
-            </p>
-            <p>
-              Codes will always be displayed on finished garment orders, but can
-              optionally be hidden when creating new garments.
-            </p>
+            <p>Manufacturer codes provide additional information on your order forms, such as option numbers and language translations.</p>
+            <p>Codes will always be displayed on finished garment orders, but can optionally be hidden when creating new garments.</p>
           </v-card-text>
         </v-col>
         <v-col class="col-md-7">
@@ -525,23 +392,9 @@
             ></v-switch>
             <div class="mt-3">
               <v-card elevation="4" height="200" width="160">
-                <v-card-text class="pt-2 pb-0 px-4 pb-1 grey--text"
-                  >Example</v-card-text
-                >
-                <img
-                  v-if="showManuCode"
-                  :src="
-                    require('../../../../assets/imgs/manfcodes_example.png')
-                  "
-                  height="160"
-                />
-                <img
-                  v-else
-                  :src="
-                    require('../../../../assets/imgs/manfcodes_off_example.png')
-                  "
-                  height="160"
-                />
+                <v-card-text class="pt-2 pb-0 px-4 pb-1 grey--text">Example</v-card-text>
+                <img v-if="showManuCode" :src="require('../../../../assets/imgs/manfcodes_example.png')" height="160" />
+                <img v-else :src="require('../../../../assets/imgs/manfcodes_off_example.png')" height="160" />
               </v-card>
             </div>
           </v-card-text>
@@ -570,36 +423,20 @@
       </v-card-text> -->
     </v-card>
 
-    <create-form-modal
-      @newForm="addNewForm"
-      ref="createModal"
-      :existingforms="forms"
-      :manu="manu"
-    ></create-form-modal>
+    <create-form-modal @newForm="addNewForm" ref="createModal" :existingforms="forms" :manu="manu"></create-form-modal>
 
-    <delete-form-modal
-      activator="#delete-form"
-      ref="deleteFormModal"
-      :deleteForm="deleteForm"
-      @deleteFormPermanently="deleteFormPermanently"
-    ></delete-form-modal>
+    <delete-form-modal activator="#delete-form" ref="deleteFormModal" :deleteForm="deleteForm" @deleteFormPermanently="deleteFormPermanently"></delete-form-modal>
 
-    <form-builder
-      :manufacturer="manufacturer"
-      :garmentType="garmentType"
-      ref="mt"
-      :showManuCode="showManuCode"
-      @closed="$router.push('/settings?tab=manufacturers')"
-    />
+    <form-builder :manufacturer="manufacturer" :garmentType="garmentType" ref="mt" :showManuCode="showManuCode" @closed="$router.push('/settings?tab=manufacturers')" />
   </div>
 </template>
 
 <script>
-import { mapActions, mapGetters } from "vuex";
-import CreateFormModal from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerAddOrderFormModal";
-import DeleteFormModal from "@/components/store/admin-settings/DeleteFormModal";
-import FormBuilder from "@/components/form-builder/DialogFormBuilder.vue";
-import { getOptions } from "@/utils/utils";
+import { mapActions, mapGetters } from 'vuex';
+import CreateFormModal from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerAddOrderFormModal';
+import DeleteFormModal from '@/components/store/admin-settings/DeleteFormModal';
+import FormBuilder from '@/components/form-builder/DialogFormBuilder.vue';
+import { getOptions } from '@/utils/utils';
 
 export default {
   components: {
@@ -619,8 +456,8 @@ export default {
     this.tryonFittingType = this.manu.tryonFittingType;
     // this.showHighlight = this.manu.showHighlight;
     await this.fetchForms();
-    if (this.$route.path != "/settings") {
-      this.$router.push("/settings?tab=manufacturers");
+    if (this.$route.path != '/settings') {
+      this.$router.push('/settings?tab=manufacturers');
     }
   },
   data() {
@@ -628,17 +465,17 @@ export default {
       forms: [],
       formsfortable: [],
       headers: [
-        { text: "", value: "garmentName", sortable: false, width: "100%" },
-        { text: "", value: "isDisabled", sortable: false, width: "60px" },
+        { text: '', value: 'garmentName', sortable: false, width: '100%' },
+        { text: '', value: 'isDisabled', sortable: false, width: '60px' },
         {
-          text: "",
-          value: "action",
+          text: '',
+          value: 'action',
           sortable: false,
-          align: "right",
-          width: "150px",
+          align: 'right',
+          width: '150px',
         },
       ],
-      search: "",
+      search: '',
       toggles: {},
       deleteForm: false,
       manufacturer: null,
@@ -650,7 +487,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["storeId"]),
+    ...mapGetters(['storeId']),
     datafortable() {
       this.formsfortable.forEach((el) => {
         if (el.garmentType) {
@@ -659,9 +496,7 @@ export default {
           el.garmentName = el.compositeGarmentType.name;
         }
       });
-      this.formsfortable.sort((a, b) =>
-        a.garmentName.localeCompare(b.garmentName)
-      );
+      this.formsfortable.sort((a, b) => a.garmentName.localeCompare(b.garmentName));
       return this.formsfortable;
     },
     areAllItemsNotShowBasted() {
@@ -672,16 +507,14 @@ export default {
     },
   },
   methods: {
-    ...mapActions(["setLoading"]),
+    ...mapActions(['setLoading']),
     isDisabledForm(item) {
       const options = getOptions(item.manufacturer);
       if (!item.manufacturer.hasManagedForms) {
         return false;
       }
       const gId = item.garmentType ? item.garmentType.id : null;
-      const cId = item.compositeGarmentType
-        ? item.compositeGarmentType.id
-        : null;
+      const cId = item.compositeGarmentType ? item.compositeGarmentType.id : null;
 
       for (const option of options) {
         if (option.gId && option.gId === gId) {
@@ -698,9 +531,7 @@ export default {
         return false;
       }
       const gId = item.garmentType ? item.garmentType.id : null;
-      const cId = item.compositeGarmentType
-        ? item.compositeGarmentType.id
-        : null;
+      const cId = item.compositeGarmentType ? item.compositeGarmentType.id : null;
 
       for (const option of options) {
         if (option.gId && option.gId === gId) {
@@ -713,17 +544,12 @@ export default {
     },
     async crudForm(param, operation) {
       const payload = {
-        formId: "",
+        formId: '',
         twoPieceId: [],
         threePieceId: [],
       };
       this.formsfortable.forEach((el) => {
-        if (
-          (param.id === el.id &&
-            param.manufacturer.id === el.manufacturer.id) ||
-          (el.compositeGarmentType &&
-            param.manufacturer.id === el.manufacturer.id)
-        ) {
+        if ((param.id === el.id && param.manufacturer.id === el.manufacturer.id) || (el.compositeGarmentType && param.manufacturer.id === el.manufacturer.id)) {
           if (el.compositeGarmentType) {
             const parentLength = el.compositeGarmentType.garmentTypeData.length;
             el.compositeGarmentType.garmentTypeData.forEach((ele) => {
@@ -746,7 +572,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         this.$root.openSnackbar(obj);
       }
@@ -758,10 +584,7 @@ export default {
       });
       const list = this.forms.map((el) => el.manufacturer.name);
       const dupl = list.reduce((list, item, index, array) => {
-        if (
-          array.indexOf(item, index + 1) !== -1 &&
-          list.indexOf(item) === -1
-        ) {
+        if (array.indexOf(item, index + 1) !== -1 && list.indexOf(item) === -1) {
           list.push(item);
         }
         return list;
@@ -780,17 +603,13 @@ export default {
 
         const obj = {
           message: `Status updated`,
-          color: "success",
+          color: 'success',
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
-          message: `${
-            error.response?.data?.message ||
-            error?.response?.statusText ||
-            error.message
-          }`,
-          color: "error",
+          message: `${error.response?.data?.message || error?.response?.statusText || error.message}`,
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -807,27 +626,20 @@ export default {
         // Set `isBastedByDefault` to false if `isShowBasted` is now false
         if (!item.isShowBasted) {
           item.isBastedByDefault = false;
-          await vm.$http.post(
-            `/forms/basted-by-default/${vm.storeId}/${item.id}`,
-            {
-              isBastedByDefault: false,
-            }
-          );
+          await vm.$http.post(`/forms/basted-by-default/${vm.storeId}/${item.id}`, {
+            isBastedByDefault: false,
+          });
         }
 
         const obj = {
           message: `Status updated`,
-          color: "success",
+          color: 'success',
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
-          message: `${
-            error.response?.data?.message ||
-            error?.response?.statusText ||
-            error.message
-          }`,
-          color: "error",
+          message: `${error.response?.data?.message || error?.response?.statusText || error.message}`,
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -835,55 +647,48 @@ export default {
     async updateOrderFormBastedByDefaultStatus(item) {
       const vm = this;
       try {
-        await vm.$http.post(
-          `/forms/basted-by-default/${vm.storeId}/${item.id}`,
-          {
-            isBastedByDefault: !item.isBastedByDefault,
-          }
-        );
+        await vm.$http.post(`/forms/basted-by-default/${vm.storeId}/${item.id}`, {
+          isBastedByDefault: !item.isBastedByDefault,
+        });
         item.isBastedByDefault = !item.isBastedByDefault;
 
         const obj = {
           message: `Status updated`,
-          color: "success",
+          color: 'success',
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
-          message: `${
-            error.response?.data?.message ||
-            error?.response?.statusText ||
-            error.message
-          }`,
-          color: "error",
+          message: `${error.response?.data?.message || error?.response?.statusText || error.message}`,
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
     },
     manageDefaultTemplate(gt, item) {
-      this.$router.push("/settings/edit?tab=manufacturers");
+      this.$router.push('/settings/edit?tab=manufacturers');
       this.garmentType = item.garmentName;
       this.manufacturer = item.manufacturer;
       this.$refs.mt.open(gt, item);
     },
     async checkDelete(param) {
       this.deleteForm = false;
-      const data = await this.crudForm(param, "check");
+      const data = await this.crudForm(param, 'check');
       let response = null;
-      if (data.data === "Success") {
+      if (data.data === 'Success') {
         this.deleteForm = true;
-      } else if (data.data === "Active Forms") {
+      } else if (data.data === 'Active Forms') {
         response = data.data;
-      } else if (data.data === "Active Templates") {
+      } else if (data.data === 'Active Templates') {
         response = data.data;
       }
       this.$refs.deleteFormModal.open(param, response);
     },
     async deleteFormPermanently(param) {
-      const data = await this.crudForm(param, "delete");
+      const data = await this.crudForm(param, 'delete');
       const obj = {
         message: `${data.data}`,
-        color: "success",
+        color: 'success',
       };
       this.$root.openSnackbar(obj);
       await this.fetchForms();
@@ -892,9 +697,7 @@ export default {
       const vm = this;
       // vm.setLoading(true);
       try {
-        const resp = await vm.$http.get(
-          `/forms?storeId=${vm.storeId}&manufacturerId=${vm.manu.id}`
-        );
+        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}&manufacturerId=${vm.manu.id}`);
         vm.forms = resp.data.filter((el) => {
           return el.garmentType;
         });
@@ -904,7 +707,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -912,7 +715,7 @@ export default {
     update() {
       this.$forceUpdate();
     },
-    async updateManufacturer(field = "manuCode") {
+    async updateManufacturer(field = 'manuCode') {
       const vm = this;
       try {
         const payload = {
@@ -921,35 +724,31 @@ export default {
           tryonFittingType: vm.tryonFittingType,
           storeId: vm.storeId,
         };
-        vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
+        vm.$http.put('/manufacturers/update/' + vm.manu.id, payload);
 
-        if (field === "manuCode") {
+        if (field === 'manuCode') {
           const obj = {
-            message: vm.showManuCode
-              ? "Manufacturer code activated"
-              : "Manufacturer code deactivated",
-            color: "success",
+            message: vm.showManuCode ? 'Manufacturer code activated' : 'Manufacturer code deactivated',
+            color: 'success',
           };
           vm.$root.openSnackbar(obj);
-        } else if (field === "requiredField") {
+        } else if (field === 'requiredField') {
           const obj = {
-            message: vm.isRequiredFieldEnabled
-              ? "Enabled required field"
-              : "Disabled required field",
-            color: "success",
+            message: vm.isRequiredFieldEnabled ? 'Enabled required field' : 'Disabled required field',
+            color: 'success',
           };
           vm.$root.openSnackbar(obj);
-        } else if (field === "tryonFittingType") {
+        } else if (field === 'tryonFittingType') {
           const obj = {
-            message: "Updated try-on settings",
-            color: "success",
+            message: 'Updated try-on settings',
+            color: 'success',
           };
           vm.$root.openSnackbar(obj);
         }
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
