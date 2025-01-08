@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    :fullscreen="bFullScreenMeasurement"
+    :fullscreen="bFullScreenMeasurement || $vuetify.breakpoint.smAndDown"
     @keydown.esc="handleDone({ loading: true })"
     no-click-animation
   >
@@ -227,7 +227,7 @@
                         : 'pl-6 pr-4'
                     "
                   >
-                    <div class="d-flex flex-row justify-space-between">
+                    <div class="d-flex" :class="$vuetify.breakpoint.smAndDown ? 'flex-column' : 'flex-row justify-space-between'">
                       <!-- Garment Type -->
                       <div class="d-flex flex-column" style="margin-top: -4px">
                         <!-- Manufacturer Name -->
@@ -236,7 +236,10 @@
                         <v-card-title class="pa-0" style="line-height: 1.3rem">{{ cf.name }}</v-card-title>
                       </div>
                       <!-- Buttons -->
-                      <div class="d-flex flex-row align-start">
+                      <div
+                        class="d-flex flex-row"
+                        :class="[$vuetify.breakpoint.smAndDown ? 'justify-space-between mt-2' : '', hasMeasurementSections(cf) ? 'align-start' : 'align-center']"
+                      >
                         <!-- Fit Profile -->
                         <div v-if="!templateMode && cf.manufacturer && cf.garmentType && isUseFitProfiles(cf.manufacturer)" class="mr-2">
                           <measurement-profile-chip
@@ -375,7 +378,7 @@
                               <v-btn
                                 text
                                 block
-                                class="mt-2 error--text justify-center"
+                                class="mt-2 mx-2 error--text justify-center"
                                 v-if="cf.form.some((el) => el.tryonSizeField)"
                                 @click="removeTryonSize(cf, index)"
                               >
