@@ -159,6 +159,7 @@
             <v-switch
               v-if="!templateMode"
               class="required-switch"
+              :value="checkForm"
               @change="
                 checkForm = !checkForm;
                 checkFormChanged = true;
@@ -1039,11 +1040,19 @@ export default {
       'isMeasurementProfileEnabled',
     ]),
     filteredChildFields() {
-      return this.childFields.filter((cf) => {
+      const fields = this.childFields.filter((cf) => {
         return (
           (cf.name === 'Height & Weight' && this.checkHeightWeightCompleted && this.hasHeightWeightField && this.bHideHeightWeight && this.heightWeightFieldStatus) ||
           cf.sectionContainsRequiredFields ||
           !this.checkForm
+        );
+      });
+
+      return fields.filter((cf) => {
+        return (
+          cf.form.filter((cfsubitem) => {
+            return cfsubitem.toShow;
+          }).length > 0
         );
       });
     },
