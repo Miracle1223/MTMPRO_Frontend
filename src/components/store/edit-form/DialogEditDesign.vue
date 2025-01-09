@@ -134,6 +134,7 @@
             <v-switch
               v-if="!templateMode"
               class="required-switch"
+              :value="checkForm"
               @change="
                 checkForm = !checkForm;
                 checkFormChanged = true;
