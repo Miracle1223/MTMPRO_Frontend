@@ -159,6 +159,7 @@
             <v-switch
               v-if="!templateMode"
               class="required-switch"
+              :value="checkForm"
               @change="
                 checkForm = !checkForm;
                 checkFormChanged = true;
@@ -471,7 +472,7 @@
                   </div>
 
                   <!-- LIST ITEM -->
-                  <transition-group tag="div">
+                  <transition-group tag="div" name="field">
                     <!-- name="field" -->
                     <template v-for="cfsubitem in cf.form">
                       <template v-if="cfsubitem.toShow">
@@ -856,6 +857,7 @@ import { getValues, isHideFixed, getAllowance, filterSectionFields, isHeightEmpt
 import { filters } from '@/utils/filters';
 import { checkVisibleFields, isVisibleFieldForForm } from '@/utils/logicUtils';
 import { mapActions, mapGetters } from 'vuex';
+import { init } from 'logrocket';
 
 export default {
   name: 'EditMeasurementModal',
@@ -990,10 +992,17 @@ export default {
       switchingSection: false,
       curTemplate: null,
       curSelectedGarmentGroup: null,
+      initialLoad: true,
     };
   },
   watch: {
     item(index) {
+      if (this.initialLoad) {
+        setTimeout(() => {
+          this.initialLoad = false;
+        }, 3000);
+        return;
+      }
       this.setCurrentComponent(index);
     },
     isOpen(value) {
@@ -1042,11 +1051,19 @@ export default {
       'isMeasurementProfileEnabled',
     ]),
     filteredChildFields() {
-      return this.childFields.filter((cf) => {
+      const fields = this.childFields.filter((cf) => {
         return (
           (cf.name === 'Height & Weight' && this.checkHeightWeightCompleted && this.hasHeightWeightField && this.bHideHeightWeight && this.heightWeightFieldStatus) ||
           cf.sectionContainsRequiredFields ||
           !this.checkForm
+        );
+      });
+
+      return fields.filter((cf) => {
+        return (
+          cf.form.filter((cfsubitem) => {
+            return cfsubitem.toShow;
+          }).length > 0
         );
       });
     },
