@@ -469,7 +469,7 @@
                   </div>
 
                   <!-- LIST ITEM -->
-                  <transition-group tag="div">
+                  <transition-group tag="div" name="field">
                     <!-- name="field" -->
                     <template v-for="cfsubitem in cf.form">
                       <template v-if="cfsubitem.toShow">
@@ -854,6 +854,7 @@ import { getValues, isHideFixed, getAllowance, filterSectionFields, isHeightEmpt
 import { filters } from '@/utils/filters';
 import { checkVisibleFields, isVisibleFieldForForm } from '@/utils/logicUtils';
 import { mapActions, mapGetters } from 'vuex';
+import { init } from 'logrocket';
 
 export default {
   name: 'EditMeasurementModal',
@@ -988,10 +989,17 @@ export default {
       switchingSection: false,
       curTemplate: null,
       curSelectedGarmentGroup: null,
+      initialLoad: true,
     };
   },
   watch: {
     item(index) {
+      if (this.initialLoad) {
+        setTimeout(() => {
+          this.initialLoad = false;
+        }, 3000);
+        return;
+      }
       this.setCurrentComponent(index);
     },
     isOpen(value) {
