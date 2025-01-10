@@ -472,10 +472,11 @@
                   </div>
 
                   <!-- LIST ITEM -->
-                  <transition-group tag="div" name="field">
-                    <!-- name="field" -->
-                    <template v-for="cfsubitem in cf.form">
-                      <template v-if="cfsubitem.toShow">
+                  <!-- <transition-group tag="div"> -->
+                  <!-- name="field" -->
+                  <template v-for="cfsubitem in cf.form">
+                    <template v-if="cfsubitem.toShow">
+                      <transition :key="cfsubitem.tid" :name="cfsubitem.logic ? 'field' : 'none'">
                         <v-list-item
                           class="d-block"
                           :class="[
@@ -660,9 +661,10 @@
                             </v-list-item-action>
                           </div>
                         </v-list-item>
-                      </template>
+                      </transition>
                     </template>
-                  </transition-group>
+                  </template>
+                  <!-- </transition-group> -->
                 </template>
               </v-list>
             </div>
