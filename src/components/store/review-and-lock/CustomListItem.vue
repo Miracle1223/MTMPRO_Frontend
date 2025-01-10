@@ -1,27 +1,19 @@
 <template>
   <div>
     <!--Highlight Red-->
-    <v-list-item
-      v-for="(item, index) in filteredItems"
-      :key="index"
-      :class="{ highlighter: !item.selectedItem && item.name !== 'priority' }"
-    >
+    <v-list-item v-for="(item, index) in filteredItems" :key="index" :class="{ highlighter: !item.selectedItem && item.name !== 'priority' }">
       <!-- v-on="
           item.selectedItem ? { click: () => copyVal(item.selectedItem) } : {}
         " -->
       <!--Field Name-->
       <v-list-item-content class="field-name">
         <template v-if="isFabricFields">
-          <span style="text-transform: capitalize">{{
-            item.name | updateFabricName
-          }}</span>
+          <span style="text-transform: capitalize">{{ item.name | updateFabricName }}</span>
         </template>
         <template v-else>
-          <span
-            :style="item.name == 'priority' ? 'text-transform: capitalize' : ''"
-          >
-            {{ item.name | updateName }}</span
-          >
+          <span :style="item.name == 'priority' ? 'text-transform: capitalize' : ''">
+            {{ item.name | updateName }}
+          </span>
         </template>
       </v-list-item-content>
 
@@ -30,18 +22,8 @@
         <span v-if="item.selectedItem && item.inputType === 'DATE'">
           <date-span :date="item.selectedItem" />
         </span>
-        <span
-          v-else-if="item.name === 'priority' && item.selectedItem === 'Rush'"
-        >
-          <v-chip
-            x-small
-            label
-            color="error"
-            dark
-            class="px-2"
-            style="letter-spacing: 0.05rem; height: 20px !important"
-            >RUSH</v-chip
-          >
+        <span v-else-if="item.name === 'priority' && item.selectedItem === 'Rush'">
+          <v-chip x-small label color="error" dark class="px-2" style="letter-spacing: 0.05rem; height: 20px !important">RUSH</v-chip>
         </span>
         <span
           v-else-if="
@@ -49,32 +31,19 @@
             item.selectedItem &&
             item.selectedItem !== 'Manufacturer' &&
             item.selectedItem !== 'In-Stock' &&
-            ((garment.isStockFabric && !isSecond && !isThird) ||
-              (garment.isStockFabric2 && isSecond) ||
-              (garment.isStockFabric3 && isThird))
+            ((garment.isStockFabric && !isSecond && !isThird) || (garment.isStockFabric2 && isSecond) || (garment.isStockFabric3 && isThird))
           "
         >
           <div>
-            <v-chip
-              x-small
-              label
-              color="yellow darken-4"
-              dark
-              class="px-2"
-              style="
-                letter-spacing: 0.02rem;
-                height: 20px !important;
-                margin-bottom: 4px;
-              "
-              >Please Order Fabric</v-chip
-            >
+            <v-chip x-small label color="yellow darken-4" dark class="px-2" style="letter-spacing: 0.02rem; height: 20px !important; margin-bottom: 4px">
+              Please Order Fabric
+            </v-chip>
           </div>
           <div>{{ item | emptify }}</div>
         </span>
         <span v-else-if="item.name === tryonFittingName">
-          <v-chip x-small small label class="px-2 grey lighten-3">{{
-            item.selectedItem
-          }}</v-chip>
+          <v-chip v-if="item.selectedItem != 'No'" x-small small label class="px-2 grey lighten-3">{{ item.selectedItem }}</v-chip>
+          <div v-else>{{ item.selectedItem }}</div>
         </span>
         <span v-else>{{ item | emptify }}</span>
       </v-list-item-content>
@@ -85,11 +54,11 @@
 
 <script>
 // import EditPopupReviewLock from "./EditPopupReviewLock";
-import { mapGetters } from "vuex";
-import { filters, trimZero } from "@/utils/filters";
-import { isGarmentShowBasted } from "@/utils/utils";
+import { mapGetters } from 'vuex';
+import { filters, trimZero } from '@/utils/filters';
+import { isGarmentShowBasted } from '@/utils/utils';
 export default {
-  name: "",
+  name: '',
   props: {
     items: {
       type: Array,
@@ -142,7 +111,7 @@ export default {
   filters,
   data() {
     return {
-      fabricSourceName: "",
+      fabricSourceName: '',
     };
   },
   mounted() {
@@ -155,36 +124,32 @@ export default {
     this.updateFabricInfo();
   },
   computed: {
-    ...mapGetters(["isPOEnabled"]),
+    ...mapGetters(['isPOEnabled']),
     hasSaleType() {
-      return (
-        this.garment.form.manufacturer.name === "Rochester Tailored Clothing" ||
-        this.garment.form.manufacturer.name ===
-          "Rochester Tailored Clothing (Preloaded)"
-      );
+      return this.garment.form.manufacturer.name === 'Rochester Tailored Clothing' || this.garment.form.manufacturer.name === 'Rochester Tailored Clothing (Preloaded)';
     },
     tryonFittingLabel() {
       const tryonFittingType = this.garment.tryonFittingType;
       if (this.garment.isTryonFitting) {
-        let str = "Try-On";
+        let str = 'Try-On';
         switch (tryonFittingType) {
-          case "rag":
-            str = "Rag";
+          case 'rag':
+            str = 'Rag';
             break;
-          case "basted":
-            str = "Basted";
+          case 'basted':
+            str = 'Basted';
             break;
         }
         return `${str} Fitting Requested`;
       } else {
-        return "No";
+        return 'No';
       }
     },
     tryonFittingName() {
       const tryonFittingType = this.garment.tryonFittingType;
-      let str = "Try-On";
-      if (tryonFittingType === "rag") str = "Rag";
-      else if (tryonFittingType === "basted") str = "Basted";
+      let str = 'Try-On';
+      if (tryonFittingType === 'rag') str = 'Rag';
+      else if (tryonFittingType === 'basted') str = 'Basted';
       return `${str} Fitting`;
     },
     filteredItems() {
@@ -202,80 +167,44 @@ export default {
         //     sourceField.selectedItem = "Manufacturer";
         //   }
         // }
-        if (
-          !this.garment.hasCMTFabrics &&
-          !this.garment.hasManufacturerOrderedFabrics &&
-          !this.garment.hasManufacturerFabrics
-        ) {
+        if (!this.garment.hasCMTFabrics && !this.garment.hasManufacturerOrderedFabrics && !this.garment.hasManufacturerFabrics) {
           items = items.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name === "source" &&
-              el.header.includes("fabric")
-            );
+            return !(el.type === 'BOOKEND_DESIGN_TOP' && el.name === 'source' && el.header.includes('fabric'));
           });
         }
 
         // check if in-stock fabric
-        const sourceField = items.find(
-          (el) =>
-            el.type === "BOOKEND_DESIGN_TOP" &&
-            el.name === "source" &&
-            el.header.includes("fabric")
-        );
+        const sourceField = items.find((el) => el.type === 'BOOKEND_DESIGN_TOP' && el.name === 'source' && el.header.includes('fabric'));
         if (
           sourceField &&
-          sourceField.selectedItem === "In-Stock" &&
-          ((this.garment.isStockFabric &&
-            this.garment.fabric_source_id &&
-            !this.isSecond &&
-            !this.isThird) ||
-            (this.garment.isStockFabric2 &&
-              this.garment.fabric_source_id2 &&
-              this.isSecond) ||
-            (this.garment.isStockFabric3 &&
-              this.garment.fabric_source_id3 &&
-              this.isThird))
+          sourceField.selectedItem === 'In-Stock' &&
+          ((this.garment.isStockFabric && this.garment.fabric_source_id && !this.isSecond && !this.isThird) ||
+            (this.garment.isStockFabric2 && this.garment.fabric_source_id2 && this.isSecond) ||
+            (this.garment.isStockFabric3 && this.garment.fabric_source_id3 && this.isThird))
         ) {
-          sourceField.selectedItem = "Manufacturer";
+          sourceField.selectedItem = 'Manufacturer';
         }
         if (sourceField && !this.checkLengthField(sourceField)) {
-          items = items.filter((el) => el.name !== "fabric length");
+          items = items.filter((el) => el.name !== 'fabric length');
         }
         if (!this.hasCollectionField) {
           items = items.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name === "collection" &&
-              el.header.includes("fabric")
-            );
+            return !(el.type === 'BOOKEND_DESIGN_TOP' && el.name === 'collection' && el.header.includes('fabric'));
           });
         }
         if (!this.hasDescriptionField) {
           items = items.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name === "description" &&
-              el.header.includes("fabric")
-            );
+            return !(el.type === 'BOOKEND_DESIGN_TOP' && el.name === 'description' && el.header.includes('fabric'));
           });
         }
         if (!this.hasCompositionField) {
           items = items.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name === "composition" &&
-              el.header.includes("fabric")
-            );
+            return !(el.type === 'BOOKEND_DESIGN_TOP' && el.name === 'composition' && el.header.includes('fabric'));
           });
         }
         if (!this.hasLengthField) {
           items = items.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name === "fabric length" &&
-              el.header.includes("fabric")
-            );
+            return !(el.type === 'BOOKEND_DESIGN_TOP' && el.name === 'fabric length' && el.header.includes('fabric'));
           });
         }
         return items;
@@ -290,7 +219,7 @@ export default {
         return items;
       }
       items.push({
-        name: "Sale Type",
+        name: 'Sale Type',
         selectedItem: this.garment.order.saleType,
       });
       return items;
@@ -327,11 +256,7 @@ export default {
   methods: {
     checkLengthField() {
       const fabricFieldOption = this.garment.fabricFieldOption;
-      const isStockFabric = this.isSecond
-        ? this.fabric2.isStockFabric
-        : this.isThird
-        ? this.fabric3.isStockFabric
-        : this.fabric.isStockFabric;
+      const isStockFabric = this.isSecond ? this.fabric2.isStockFabric : this.isThird ? this.fabric3.isStockFabric : this.fabric.isStockFabric;
       if (!this.hasLengthField || !fabricFieldOption) {
         return false;
       }
@@ -344,11 +269,7 @@ export default {
       if (this.isThird && !this.garment.fabric_source3) {
         return false;
       }
-      const fsId = this.isSecond
-        ? this.fabric2.fabric_source
-        : this.isThird
-        ? this.fabric3.fabric_source
-        : this.fabric.fabric_source;
+      const fsId = this.isSecond ? this.fabric2.fabric_source : this.isThird ? this.fabric3.fabric_source : this.fabric.fabric_source;
       const fs = this.fabricSources.find((el) => el.id === fsId);
       if (!fs) return false;
       if (fabricFieldOption.fabLengthDisplayType === 0) {
@@ -373,52 +294,33 @@ export default {
           this.items[4].selectedItem = this.garment.fabric_composition3;
           this.items[5].selectedItem = this.garment.fabric_length3;
         } else {
-          const fs = this.items.find((item) => item.name === "source");
+          const fs = this.items.find((item) => item.name === 'source');
           if (fs) {
             fs.selectedItem = this.garment.fabric_source;
           }
         }
       }
-      const item = this.items.find((el) => el.name === "fabric length");
-      const selectedItem = item ? item.selectedItem : "";
-      if (
-        selectedItem &&
-        (selectedItem[selectedItem.length - 1] === "y" ||
-          selectedItem[selectedItem.length - 1] === "m")
-      ) {
+      const item = this.items.find((el) => el.name === 'fabric length');
+      const selectedItem = item ? item.selectedItem : '';
+      if (selectedItem && (selectedItem[selectedItem.length - 1] === 'y' || selectedItem[selectedItem.length - 1] === 'm')) {
         return;
       }
       if (this.isPOEnabled && this.isFabricFields && item) {
-        if (
-          !this.isSecond &&
-          this.fabric &&
-          !this.fabric.isStockFabric &&
-          this.fabric.fabric_unit != this.fabric.fabric_target_unit
-        ) {
+        if (!this.isSecond && this.fabric && !this.fabric.isStockFabric && this.fabric.fabric_unit != this.fabric.fabric_target_unit) {
           if (!this.fabric.fabric_unit) {
             item.selectedItem = item.selectedItem * 0.9144;
           } else {
             item.selectedItem = item.selectedItem * 1.09361;
           }
         }
-        if (
-          this.isSecond &&
-          this.fabric2 &&
-          !this.fabric2.isStockFabric &&
-          this.fabric2.fabric_unit != this.fabric2.fabric_target_unit
-        ) {
+        if (this.isSecond && this.fabric2 && !this.fabric2.isStockFabric && this.fabric2.fabric_unit != this.fabric2.fabric_target_unit) {
           if (!this.fabric2.fabric_unit) {
             item.selectedItem = item.selectedItem * 0.9144;
           } else {
             item.selectedItem = item.selectedItem * 1.09361;
           }
         }
-        if (
-          this.isThird &&
-          this.fabric3 &&
-          !this.fabric3.isStockFabric &&
-          this.fabric3.fabric_unit != this.fabric3.fabric_target_unit
-        ) {
+        if (this.isThird && this.fabric3 && !this.fabric3.isStockFabric && this.fabric3.fabric_unit != this.fabric3.fabric_target_unit) {
           if (!this.fabric3.fabric_unit) {
             item.selectedItem = item.selectedItem * 0.9144;
           } else {
@@ -429,21 +331,9 @@ export default {
         if (isNaN(item.selectedItem)) {
           item.selectedItem = 0;
         }
-        const unit = this.isSecond
-          ? this.fabric2.fabric_unit
-          : this.isThird
-          ? this.fabric3.fabric_unit
-          : this.fabric.fabric_unit;
-        const targetUnit = this.isSecond
-          ? this.fabric2.fabric_target_unit
-          : this.isThird
-          ? this.fabric3.fabric_target_unit
-          : this.fabric.fabric_target_unit;
-        const isStockFabric = this.isSecond
-          ? this.fabric2.isStockFabric
-          : this.isThird
-          ? this.fabric3.isStockFabric
-          : this.fabric.isStockFabric;
+        const unit = this.isSecond ? this.fabric2.fabric_unit : this.isThird ? this.fabric3.fabric_unit : this.fabric.fabric_unit;
+        const targetUnit = this.isSecond ? this.fabric2.fabric_target_unit : this.isThird ? this.fabric3.fabric_target_unit : this.fabric.fabric_target_unit;
+        const isStockFabric = this.isSecond ? this.fabric2.isStockFabric : this.isThird ? this.fabric3.isStockFabric : this.fabric.isStockFabric;
         if (isStockFabric) {
           if (unit) {
             item.selectedItem = `${trimZero(item.selectedItem.toFixed(1))} m`;
@@ -458,7 +348,7 @@ export default {
           }
         }
       } else if (item) {
-        item.selectedItem = trimZero(item.selectedItem || "");
+        item.selectedItem = trimZero(item.selectedItem || '');
       }
     },
     selectText(element) {
@@ -475,21 +365,21 @@ export default {
       }
     },
     copyVal(val) {
-      const tempInput = document.createElement("input");
+      const tempInput = document.createElement('input');
       tempInput.value = val;
       document.body.appendChild(tempInput);
       this.selectText(tempInput);
       try {
-        const status = document.execCommand("copy");
+        const status = document.execCommand('copy');
         if (status) {
           const obj = {
-            message: "Copied",
+            message: 'Copied',
           };
           this.$root.openSnackbar(obj);
         }
       } catch (err) {
         const obj = {
-          message: "Unable to Copy",
+          message: 'Unable to Copy',
         };
         this.$root.openSnackbar(obj);
       }
