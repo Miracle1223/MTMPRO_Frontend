@@ -136,7 +136,7 @@ $divider: #f1f1f1;
   .stickyHeader {
     // font-family: "Montserrat", "Lato", Helvetica, sans-serif !important;
     background: white;
-    border-right: 2px solid white;
+    // border-right: 2px solid white;
     position: sticky;
     z-index: 1;
     top: 0;
@@ -215,8 +215,7 @@ $divider: #f1f1f1;
       background: #fff; //faf5f5
 
       &.active-form-item //&:hover
-
-        {
+      {
         background: #eeeeea; //f7eeee
       }
 
@@ -433,7 +432,7 @@ $divider: #f1f1f1;
       white-space: normal; //word wrap for options
       padding: 12px 0;
 
-      >div {
+      > div {
         //fixes default of 2px
         margin-bottom: -1px;
       }
@@ -615,7 +614,6 @@ $divider: #f1f1f1;
   }
 
   .v-input--checkbox::v-deep {
-
     .mdi-checkbox-marked::before,
     .mdi-checkbox-blank-outline::before {
       font-size: 25px;
@@ -678,7 +676,7 @@ $divider: #f1f1f1;
     flex-direction: column;
     width: fit-content;
 
-    >.next,
+    > .next,
     .prev {
       height: 40px !important;
       width: 38px !important;
@@ -715,7 +713,7 @@ $divider: #f1f1f1;
     flex-direction: column;
     width: fit-content;
 
-    >.next,
+    > .next,
     .prev {
       height: 40px !important;
       width: 38px !important;
@@ -759,7 +757,6 @@ $divider: #f1f1f1;
 }
 
 @media only screen and (max-width: 1264px) {
-
   .container-left,
   .container-right {
     height: calc(100vh - 46px);
@@ -781,7 +778,7 @@ $divider: #f1f1f1;
     .v-list-item {
       .label:not(.v-card__subtitle.caps) {
         font-size: 0.9rem;
-        font-weight: 600;
+        font-weight: 500;
       }
     }
 
@@ -792,7 +789,6 @@ $divider: #f1f1f1;
 }
 
 @media only screen and (max-width: 600px) {
-
   // TOOLBAR
   .v-toolbar {
     position: sticky;
@@ -832,7 +828,7 @@ $divider: #f1f1f1;
 
       .label:not(.v-card__subtitle.caps) {
         font-size: 0.9rem !important;
-        font-weight: 600;
+        font-weight: 500;
       }
 
       .form-value::v-deep {

@@ -4,7 +4,7 @@
     persistent
     :activator="activator"
     max-width="1185"
-    :fullscreen="bFullScreenStyle"
+    :fullscreen="bFullScreenStyle || $vuetify.breakpoint.smAndDown"
     @keydown.esc="handleDone({ loading: true })"
     no-click-animation
   >
@@ -134,6 +134,7 @@
             <v-switch
               v-if="!templateMode"
               class="required-switch"
+              :value="checkForm"
               @change="
                 checkForm = !checkForm;
                 checkFormChanged = true;
@@ -143,7 +144,7 @@
               inset
               dense
               hide-details
-              :disabled="!checkFormRequired"
+              :disabled="!checkFormRequired && !checkForm"
             >
               <template v-slot:label>
                 <div class="d-flex align-center label">
@@ -305,115 +306,117 @@
               </v-card-title>
 
               <!--LIST ITEM-->
-              <transition-group tag="div">
-                <!-- name="field"  -->
-                <template v-for="cfsubitem in cf.form">
-                  <!-- property added in childFields to determine if field matches search condition -->
-                  <template v-if="cfsubitem.toShow">
-                    <v-list-item
-                      class="d-block"
-                      :class="[
-                        cfsubitem.tid === item ? 'active-form-item' : '',
-                        !isValidField(cfsubitem) && cfsubitem.required && checkForm == true ? 'missing-field-background' : '',
-                        $vuetify.breakpoint.xsOnly && !isIos
-                          ? 'pl-6 pr-3'
-                          : $vuetify.breakpoint.xsOnly && isIos
-                          ? 'px-6'
-                          : $vuetify.breakpoint.smOnly && !isIos
-                          ? 'pl-4 pr-3'
-                          : $vuetify.breakpoint.smOnly && isIos
-                          ? 'px-4'
-                          : $vuetify.breakpoint.mdAndUp && !isIos
-                          ? 'px-6 pr-5'
-                          : $vuetify.breakpoint.mdAndUp && isIos
-                          ? 'px-6'
-                          : 'pl-6 pr-5',
+              <!-- <transition-group tag="div"> -->
+              <!-- name="field"  -->
+              <template v-for="cfsubitem in cf.form">
+                <!-- property added in childFields to determine if field matches search condition -->
+                <template v-if="cfsubitem.toShow">
+                  <!-- <transition :key="cfsubitem.tid" :name="cfsubitem.logic ? 'field' : 'none'"> -->
+                  <v-list-item
+                    class="d-block"
+                    :class="[
+                      cfsubitem.tid === item ? 'active-form-item' : '',
+                      !isValidField(cfsubitem) && cfsubitem.required && checkForm == true ? 'missing-field-background' : '',
+                      $vuetify.breakpoint.xsOnly && !isIos
+                        ? 'pl-6 pr-3'
+                        : $vuetify.breakpoint.xsOnly && isIos
+                        ? 'px-6'
+                        : $vuetify.breakpoint.smOnly && !isIos
+                        ? 'pl-4 pr-3'
+                        : $vuetify.breakpoint.smOnly && isIos
+                        ? 'px-4'
+                        : $vuetify.breakpoint.mdAndUp && !isIos
+                        ? 'px-6 pr-5'
+                        : $vuetify.breakpoint.mdAndUp && isIos
+                        ? 'px-6'
+                        : 'pl-6 pr-5',
 
-                        cfsubitem.inputType === 'SECTION' ? 'section-header' : '',
-                      ]"
-                      @click="selectedItem(cfsubitem)"
-                      :key="cfsubitem.id + cfsubitem.name"
-                      :disabled="cfsubitem.inputType == 'SECTION' || cfsubitem.inputType == 'FIXED_VALUE' || cfsubitem.isReadonlyField"
-                      :ripple="false"
-                    >
-                      <div class="scroll-target" :ref="'scroll-to-' + cfsubitem.tid"></div>
+                      cfsubitem.inputType === 'SECTION' ? 'section-header' : '',
+                    ]"
+                    @click="selectedItem(cfsubitem)"
+                    :key="cfsubitem.id + cfsubitem.name"
+                    :disabled="cfsubitem.inputType == 'SECTION' || cfsubitem.inputType == 'FIXED_VALUE' || cfsubitem.isReadonlyField"
+                    :ripple="false"
+                  >
+                    <div class="scroll-target" :ref="'scroll-to-' + cfsubitem.tid"></div>
 
-                      <!-- field content -->
-                      <div class="d-flex">
-                        <v-slide-x-transition>
-                          <div v-if="!isValidField(cfsubitem) && cfsubitem.required && checkForm == true" class="check-error-block"></div>
-                        </v-slide-x-transition>
-                        <v-list-item-content class="align-self-start">
-                          <div
-                            class="text-capitalize label"
-                            :class="
-                              cfsubitem.inputType == 'SECTION'
-                                ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0'
-                                : cfsubitem.inputType == 'FIXED_VALUE' || cfsubitem.isReadonlyField
-                                ? 'grey--text'
-                                : !isValidField(cfsubitem) && cfsubitem.required && cfsubitem.selected !== 0 && checkForm == true
-                                ? 'error--text'
-                                : ''
-                            "
-                          >
-                            <template v-if="isFabricFields(index)">{{ cfsubitem.name | updateFabricName }}</template>
-                            <template v-else>{{ cfsubitem.name }}</template>
-                            <span v-if="cfsubitem.required" class="asterisk">*</span>
-                            <!-- <div
-                              v-if="cfsubitem.inputType == 'SECTION'"
-                              class="d-flex ml-auto"
-                            >
-                              <v-icon color="grey lighten-1" size="20"
-                                >mdi-plus</v-icon
-                              >
-                              <v-icon color="grey ">mdi-chevron-up</v-icon>
-                            </div> -->
-                          </div>
-                        </v-list-item-content>
-                        <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
-
-                        <!-- Field Value -->
-                        <v-list-item-content
-                          v-if="cfsubitem.inputType !== 'SECTION'"
-                          :style="$vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''"
-                          :class="cfsubitem.inputType == 'FIXED_VALUE' ? 'align-self-end' : 'align-self-start'"
+                    <!-- field content -->
+                    <div class="d-flex">
+                      <v-slide-x-transition>
+                        <div v-if="!isValidField(cfsubitem) && cfsubitem.required && checkForm == true" class="check-error-block"></div>
+                      </v-slide-x-transition>
+                      <v-list-item-content class="align-self-start">
+                        <div
+                          class="text-capitalize label"
+                          :class="
+                            cfsubitem.inputType == 'SECTION'
+                              ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0'
+                              : cfsubitem.inputType == 'FIXED_VALUE' || cfsubitem.isReadonlyField
+                              ? 'grey--text'
+                              : !isValidField(cfsubitem) && cfsubitem.required && cfsubitem.selected !== 0 && checkForm == true
+                              ? 'error--text'
+                              : ''
+                          "
                         >
-                          <span v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected">
-                            <v-icon size="18" class="checkbox-marker" :class="{ 'float-right': $vuetify.breakpoint.xs }">mdi-checkbox-marked-outline</v-icon>
-                          </span>
-                          <span
-                            class="form-value"
-                            v-else-if="
-                              cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
-                              cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
-                              cfsubitem.inputType === 'ALTERATION_TYPE' ||
-                              cfsubitem.inputType === 'SINGLE_SELECT' ||
-                              cfsubitem.inputType === 'MULTI_SELECT'
-                            "
-                            v-html="$options.filters.isSelected(cfsubitem)"
-                          ></span>
-                          <span class="form-value" v-else-if="cfsubitem.inputType == 'FIXED_VALUE'">{{ cfsubitem | isSelected }}</span>
-                          <span class="form-value" v-else-if="cfsubitem.inputType != 'TEXT'">{{ cfsubitem | isSelected }}</span>
-                          <span v-else v-html="cfsubitem.selected" class="form-value"></span>
-                        </v-list-item-content>
-                        <v-list-item-action class="my-0 ml-1 mr-n4" v-if="templateMode && cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'FIXED_VALUE'">
-                          <v-btn
-                            icon
-                            small
-                            @click.stop="
-                              cfsubitem.isReadonlyField = !cfsubitem.isReadonlyField;
-                              cfsubitem.isReadonlyField && setCurrentComponent(cfsubitem.tid, true);
-                            "
-                          >
-                            <v-icon v-if="cfsubitem.isReadonlyField" size="16" style="pointer-events: all">mdi-lock</v-icon>
-                            <v-icon v-else size="16" color="grey lighten-1">mdi-lock-open-outline</v-icon>
-                          </v-btn>
-                        </v-list-item-action>
-                      </div>
-                    </v-list-item>
-                  </template>
+                          <template v-if="isFabricFields(index)">{{ cfsubitem.name | updateFabricName }}</template>
+                          <template v-else>{{ cfsubitem.name }}</template>
+                          <span v-if="cfsubitem.required" class="asterisk">*</span>
+                          <!-- <div
+                                v-if="cfsubitem.inputType == 'SECTION'"
+                                class="d-flex ml-auto"
+                              >
+                                <v-icon color="grey lighten-1" size="20"
+                                  >mdi-plus</v-icon
+                                >
+                                <v-icon color="grey ">mdi-chevron-up</v-icon>
+                              </div> -->
+                        </div>
+                      </v-list-item-content>
+                      <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
+
+                      <!-- Field Value -->
+                      <v-list-item-content
+                        v-if="cfsubitem.inputType !== 'SECTION'"
+                        :style="$vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''"
+                        :class="cfsubitem.inputType == 'FIXED_VALUE' ? 'align-self-end' : 'align-self-start'"
+                      >
+                        <span v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected">
+                          <v-icon size="18" class="checkbox-marker" :class="{ 'float-right': $vuetify.breakpoint.xs }">mdi-checkbox-marked-outline</v-icon>
+                        </span>
+                        <span
+                          class="form-value"
+                          v-else-if="
+                            cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                            cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
+                            cfsubitem.inputType === 'ALTERATION_TYPE' ||
+                            cfsubitem.inputType === 'SINGLE_SELECT' ||
+                            cfsubitem.inputType === 'MULTI_SELECT'
+                          "
+                          v-html="$options.filters.isSelected(cfsubitem)"
+                        ></span>
+                        <span class="form-value" v-else-if="cfsubitem.inputType == 'FIXED_VALUE'">{{ cfsubitem | isSelected }}</span>
+                        <span class="form-value" v-else-if="cfsubitem.inputType != 'TEXT'">{{ cfsubitem | isSelected }}</span>
+                        <span v-else v-html="cfsubitem.selected" class="form-value"></span>
+                      </v-list-item-content>
+                      <v-list-item-action class="my-0 ml-1 mr-n4" v-if="templateMode && cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'FIXED_VALUE'">
+                        <v-btn
+                          icon
+                          small
+                          @click.stop="
+                            cfsubitem.isReadonlyField = !cfsubitem.isReadonlyField;
+                            cfsubitem.isReadonlyField && setCurrentComponent(cfsubitem.tid, true);
+                          "
+                        >
+                          <v-icon v-if="cfsubitem.isReadonlyField" size="16" style="pointer-events: all">mdi-lock</v-icon>
+                          <v-icon v-else size="16" color="grey lighten-1">mdi-lock-open-outline</v-icon>
+                        </v-btn>
+                      </v-list-item-action>
+                    </div>
+                  </v-list-item>
+                  <!-- </transition> -->
                 </template>
-              </transition-group>
+              </template>
+              <!-- </transition-group> -->
             </v-list>
           </div>
         </v-col>

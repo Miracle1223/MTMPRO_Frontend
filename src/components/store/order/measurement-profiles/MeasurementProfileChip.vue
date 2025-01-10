@@ -3,15 +3,18 @@
     <v-menu right offset-y transition="slide-y-transition" max-width="300" :disabled="!garmentId" v-model="menuOpen">
       <template v-slot:activator="{ on, attrs }">
         <template v-if="activeProfile.id === 0">
+          <!-- Default profile -->
           <v-btn v-if="defaultName === ''" plain class="profile-button" :class="{ 'cursor-default': !garmentId }" v-bind="attrs" v-on="on">
             <v-icon v-if="garmentId" left>mdi-menu-down</v-icon>
             Default Profile
           </v-btn>
-          <v-btn v-else depressed class="profile-button" :class="{ 'cursor-default': !garmentId }" v-bind="attrs" v-on="on">
+          <!-- Shows if default profile is renamed -->
+          <v-btn v-else plain class="profile-button" :class="{ 'cursor-default': !garmentId }" v-bind="attrs" v-on="on">
             <v-icon v-if="garmentId" left>mdi-menu-down</v-icon>
             {{ defaultName }}
           </v-btn>
         </template>
+        <!-- Shows if new profile is applied -->
         <template v-else>
           <v-btn depressed class="profile-button not-default" :class="{ 'cursor-default': !garmentId }" v-bind="attrs" v-on="on">
             <v-icon v-if="garmentId" left>mdi-menu-down</v-icon>
