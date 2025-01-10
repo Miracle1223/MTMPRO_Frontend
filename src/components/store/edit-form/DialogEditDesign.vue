@@ -306,11 +306,12 @@
               </v-card-title>
 
               <!--LIST ITEM-->
-              <transition-group tag="div">
-                <!-- name="field"  -->
-                <template v-for="cfsubitem in cf.form">
-                  <!-- property added in childFields to determine if field matches search condition -->
-                  <template v-if="cfsubitem.toShow">
+              <!-- <transition-group tag="div"> -->
+              <!-- name="field"  -->
+              <template v-for="cfsubitem in cf.form">
+                <!-- property added in childFields to determine if field matches search condition -->
+                <template v-if="cfsubitem.toShow">
+                  <transition :key="cfsubitem.tid" :name="cfsubitem.logic ? 'field' : 'none'">
                     <v-list-item
                       class="d-block"
                       :class="[
@@ -361,14 +362,14 @@
                             <template v-else>{{ cfsubitem.name }}</template>
                             <span v-if="cfsubitem.required" class="asterisk">*</span>
                             <!-- <div
-                              v-if="cfsubitem.inputType == 'SECTION'"
-                              class="d-flex ml-auto"
-                            >
-                              <v-icon color="grey lighten-1" size="20"
-                                >mdi-plus</v-icon
+                                v-if="cfsubitem.inputType == 'SECTION'"
+                                class="d-flex ml-auto"
                               >
-                              <v-icon color="grey ">mdi-chevron-up</v-icon>
-                            </div> -->
+                                <v-icon color="grey lighten-1" size="20"
+                                  >mdi-plus</v-icon
+                                >
+                                <v-icon color="grey ">mdi-chevron-up</v-icon>
+                              </div> -->
                           </div>
                         </v-list-item-content>
                         <!-- <v-divider v-if="cfsubitem.inputType !== 'SECTION'" vertical style="border-color:#f1f1f1"></v-divider> -->
@@ -412,9 +413,10 @@
                         </v-list-item-action>
                       </div>
                     </v-list-item>
-                  </template>
+                  </transition>
                 </template>
-              </transition-group>
+              </template>
+              <!-- </transition-group> -->
             </v-list>
           </div>
         </v-col>
