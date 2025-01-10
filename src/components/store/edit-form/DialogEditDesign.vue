@@ -144,8 +144,8 @@
               inset
               dense
               hide-details
-              :disabled="!checkFormRequired"
             >
+              <!-- :disabled="!checkFormRequired" -->
               <template v-slot:label>
                 <div class="d-flex align-center label">
                   <div class="text">Required Fields</div>
