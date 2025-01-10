@@ -359,7 +359,7 @@
                               Try-On Size
                             </v-btn>
                           </template>
-                          <v-sheet v-if="cf.manufacturer && cf.garmentType && getTryonSizeTemplates(cf.manufacturer.id, cf.garmentType.id).length">
+                          <v-card v-if="cf.manufacturer && cf.garmentType && getTryonSizeTemplates(cf.manufacturer.id, cf.garmentType.id).length">
                             <div>
                               <form autocomplete="off">
                                 <v-text-field
@@ -376,17 +376,12 @@
                                 ></v-text-field>
                               </form>
                               <!-- only show btn below if try-on size is applied -->
-                              <v-btn
-                                text
-                                block
-                                class="mt-2 mx-2 error--text justify-center"
-                                v-if="cf.form.some((el) => el.tryonSizeField)"
-                                @click="removeTryonSize(cf, index)"
-                              >
-                                Remove Try-on Size
-                              </v-btn>
+                              <div v-if="cf.form.some((el) => el.tryonSizeField)" class="pb-2 px-2">
+                                <v-btn depressed block class="error--text justify-center" @click="removeTryonSize(cf, index)">Remove Try-On Size</v-btn>
+                              </div>
                             </div>
                             <v-divider></v-divider>
+                            <!-- Split List -->
                             <div class="d-flex flex-row" v-if="getTryonSizeMode(cf, index) === 'size-length'">
                               <div class="d-flex" style="width: 50%; border-right: 1px solid lightgray">
                                 <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 298px; width: 100%">
@@ -420,8 +415,9 @@
                                 </v-list>
                               </div>
                             </div>
+                            <!-- Single List -->
                             <div v-else>
-                              <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 306px; width: 100%">
+                              <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 306px">
                                 <v-list-item-group v-model="customSizeIndex">
                                   <v-list-item
                                     active-class="selected"
@@ -435,7 +431,7 @@
                                 </v-list-item-group>
                               </v-list>
                             </div>
-                          </v-sheet>
+                          </v-card>
                           <v-sheet v-else class="py-1">
                             <v-card-text v-if="!$auth.isStoreUser">
                               There are no templates available for this garment.
