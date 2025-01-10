@@ -359,7 +359,7 @@
                               Try-On Size
                             </v-btn>
                           </template>
-                          <v-sheet v-if="cf.manufacturer && cf.garmentType && getTryonSizeTemplates(cf.manufacturer.id, cf.garmentType.id).length">
+                          <v-card v-if="cf.manufacturer && cf.garmentType && getTryonSizeTemplates(cf.manufacturer.id, cf.garmentType.id).length">
                             <div>
                               <form autocomplete="off">
                                 <v-text-field
@@ -376,17 +376,12 @@
                                 ></v-text-field>
                               </form>
                               <!-- only show btn below if try-on size is applied -->
-                              <v-btn
-                                text
-                                block
-                                class="mt-2 mx-2 error--text justify-center"
-                                v-if="cf.form.some((el) => el.tryonSizeField)"
-                                @click="removeTryonSize(cf, index)"
-                              >
-                                Remove Try-on Size
-                              </v-btn>
+                              <div v-if="cf.form.some((el) => el.tryonSizeField)" class="pb-2 px-2">
+                                <v-btn depressed block class="error--text justify-center" @click="removeTryonSize(cf, index)">Remove Try-On Size</v-btn>
+                              </div>
                             </div>
                             <v-divider></v-divider>
+                            <!-- Split List -->
                             <div class="d-flex flex-row" v-if="getTryonSizeMode(cf, index) === 'size-length'">
                               <div class="d-flex" style="width: 50%; border-right: 1px solid lightgray">
                                 <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 298px; width: 100%">
@@ -420,8 +415,9 @@
                                 </v-list>
                               </div>
                             </div>
+                            <!-- Single List -->
                             <div v-else>
-                              <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 306px; width: 100%">
+                              <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 306px">
                                 <v-list-item-group v-model="customSizeIndex">
                                   <v-list-item
                                     active-class="selected"
@@ -435,7 +431,7 @@
                                 </v-list-item-group>
                               </v-list>
                             </div>
-                          </v-sheet>
+                          </v-card>
                           <v-sheet v-else class="py-1">
                             <v-card-text v-if="!$auth.isStoreUser">
                               There are no templates available for this garment.
@@ -476,192 +472,190 @@
                   <!-- name="field" -->
                   <template v-for="cfsubitem in cf.form">
                     <template v-if="cfsubitem.toShow">
-                      <transition :key="cfsubitem.tid" :name="cfsubitem.logic ? 'field' : 'none'">
-                        <v-list-item
-                          class="d-block"
-                          :class="[
-                            cfsubitem.tid === item && cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'TRY_ON_SIZE' && cfsubitem.inputType !== 'FIXED_VALUE'
-                              ? 'active-form-item'
-                              : '',
-                            !isValidField(cfsubitem) && cfsubitem.required && checkForm === true ? 'missing-field-background' : '',
-                            $vuetify.breakpoint.xsOnly && !isIos
-                              ? 'pl-6 pr-3'
-                              : $vuetify.breakpoint.xsOnly && isIos
-                              ? 'px-6'
-                              : $vuetify.breakpoint.smOnly && !isIos
-                              ? 'pl-4 pr-3'
-                              : $vuetify.breakpoint.smOnly && isIos
-                              ? 'px-4'
-                              : $vuetify.breakpoint.mdAndUp && !isIos
-                              ? 'px-6 pr-5'
-                              : $vuetify.breakpoint.mdAndUp && isIos
-                              ? 'px-6'
-                              : 'pl-6 pr-5',
-                            cfsubitem.inputType === 'SECTION' ? 'section-header' : '',
-                          ]"
-                          @click="selectedItem(cfsubitem)"
-                          :key="cfsubitem.id + cfsubitem.name"
-                          :disabled="
-                            cfsubitem.inputType === 'SECTION' ||
-                            cfsubitem.inputType === 'TRY_ON_SIZE' ||
-                            cfsubitem.inputType === 'FIXED_VALUE' ||
-                            !!cfsubitem.isReadonlyField
-                          "
-                          :ripple="false"
-                        >
-                          <div class="scroll-target-measurements" :ref="'scroll-to-' + cfsubitem.tid"></div>
+                      <!-- <transition :key="cfsubitem.tid" :name="cfsubitem.logic ? 'field' : 'none'"> -->
+                      <v-list-item
+                        class="d-block"
+                        :class="[
+                          cfsubitem.tid === item && cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'TRY_ON_SIZE' && cfsubitem.inputType !== 'FIXED_VALUE'
+                            ? 'active-form-item'
+                            : '',
+                          !isValidField(cfsubitem) && cfsubitem.required && checkForm === true ? 'missing-field-background' : '',
+                          $vuetify.breakpoint.xsOnly && !isIos
+                            ? 'pl-6 pr-3'
+                            : $vuetify.breakpoint.xsOnly && isIos
+                            ? 'px-6'
+                            : $vuetify.breakpoint.smOnly && !isIos
+                            ? 'pl-4 pr-3'
+                            : $vuetify.breakpoint.smOnly && isIos
+                            ? 'px-4'
+                            : $vuetify.breakpoint.mdAndUp && !isIos
+                            ? 'px-6 pr-5'
+                            : $vuetify.breakpoint.mdAndUp && isIos
+                            ? 'px-6'
+                            : 'pl-6 pr-5',
+                          cfsubitem.inputType === 'SECTION' ? 'section-header' : '',
+                        ]"
+                        @click="selectedItem(cfsubitem)"
+                        :key="cfsubitem.id + cfsubitem.name"
+                        :disabled="
+                          cfsubitem.inputType === 'SECTION' ||
+                          cfsubitem.inputType === 'TRY_ON_SIZE' ||
+                          cfsubitem.inputType === 'FIXED_VALUE' ||
+                          !!cfsubitem.isReadonlyField
+                        "
+                        :ripple="false"
+                      >
+                        <div class="scroll-target-measurements" :ref="'scroll-to-' + cfsubitem.tid"></div>
 
-                          <!-- field content -->
-                          <div class="d-flex align-center">
-                            <!-- Required field error color div -->
-                            <v-slide-x-transition>
-                              <div v-if="!isValidField(cfsubitem) && cfsubitem.required && checkForm === true" class="check-error-block"></div>
-                            </v-slide-x-transition>
-                            <!-- Out of bounds notification color div -->
-                            <v-slide-x-transition>
-                              <div v-if="isOutOfBoundary(cfsubitem)" style="position: absolute; top: 0; bottom: 0; left: 0; width: 12px; background: #ecd385"></div>
-                            </v-slide-x-transition>
-                            <v-list-item-content class="align-self-start">
-                              <div
-                                class="text-capitalize label"
-                                :class="
-                                  cfsubitem.inputType === 'SECTION'
-                                    ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0'
-                                    : cfsubitem.inputType === 'TRY_ON_SIZE' || cfsubitem.inputType === 'FIXED_VALUE' || cfsubitem.isReadonlyField
-                                    ? 'grey--text'
-                                    : !isValidField(cfsubitem) && cfsubitem.required && checkForm === true
-                                    ? 'error--text'
-                                    : ''
-                                "
-                              >
-                                <v-icon v-if="cfsubitem.inputType === 'TRY_ON_SIZE'" style="position: absolute; margin-top: -1px" color="grey">mdi-hanger</v-icon>
-                                <span v-if="cfsubitem.inputType === 'TRY_ON_SIZE'" class="mr-6"></span>
-                                {{ cfsubitem.name }}
-                                <span v-if="cfsubitem.required" class="asterisk">*</span>
-                                <!-- measurement type in list -->
-                                <div
-                                  class="caption grey--text list-measurement-type"
-                                  v-if="cfsubitem.inputType === 'NUMERIC' && cfsubitem.measurementType && cfsubitem.measurementType !== 'Other'"
-                                >
-                                  {{ cfsubitem.measurementType }}
-                                </div>
-                                <div v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'" class="caption grey--text list-measurement-type">Skin +</div>
-                              </div>
-                            </v-list-item-content>
-                            <v-list-item-content
-                              v-if="cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'TRY_ON_SIZE' && cfsubitem.inputType !== 'FIXED_VALUE'"
-                              class="form-value"
-                              :class="cf.garmentId && enableDeviation ? 'text-center' : ''"
-                            >
-                              <!-- align-self-start -->
-                              <!-- Old Measurement (If profile overwrite) -->
-                              <div
-                                v-if="cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem)"
-                                class="grey--text"
-                                :style="cfsubitem.inputType === 'NUMERIC' ? 'max-width: 50%' : ''"
-                                style="text-decoration: line-through"
-                              >
-                                <span
-                                  v-if="
-                                    cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
-                                    cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
-                                    cfsubitem.inputType === 'ALTERATION_TYPE'
-                                  "
-                                  v-html="$options.filters.isSelected(getDefaultField(cfsubitem))"
-                                ></span>
-                                <span style="text-decoration: line-through" class="grey--text" v-else-if="cfsubitem.inputType !== 'TEXT'">
-                                  {{ getDefaultField(cfsubitem) | isSelected }}
-                                </span>
-                                <span style="text-decoration: line-through" class="grey--text" v-else v-html="getDefaultFieldValue(cfsubitem)"></span>
-                              </div>
-
-                              <!-- Form Values -->
-                              <div
-                                :style="
-                                  cfsubitem.inputType === 'NUMERIC'
-                                    ? 'max-width:50%'
-                                    : cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem)
-                                    ? 'margin-top: 8px;'
-                                    : ''
-                                "
-                              >
-                                <span v-if="cfsubitem.isReadonlyField === 2 && cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'">Select a try-on size</span>
-                                <span v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected">
-                                  <v-icon
-                                    size="18"
-                                    class="checkbox-marker"
-                                    :class="{
-                                      'float-right': $vuetify.breakpoint.xs,
-                                    }"
-                                  >
-                                    mdi-checkbox-marked-outline
-                                  </v-icon>
-                                </span>
-                                <span
-                                  v-else-if="
-                                    cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
-                                    cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
-                                    cfsubitem.inputType === 'ALTERATION_TYPE' ||
-                                    cfsubitem.inputType === 'SINGLE_SELECT' ||
-                                    cfsubitem.inputType === 'MULTI_SELECT'
-                                  "
-                                  v-html="$options.filters.isSelected(cfsubitem)"
-                                ></span>
-                                <span
-                                  v-else-if="cfsubitem.inputType !== 'TEXT'"
-                                  :class="{
-                                    'profile-blue': cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem),
-                                  }"
-                                >
-                                  {{ cfsubitem | isSelected }}
-                                </span>
-                                <span
-                                  v-else
-                                  v-html="cfsubitem.selected"
-                                  :class="{
-                                    'profile-blue': cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem),
-                                  }"
-                                ></span>
-                              </div>
-                            </v-list-item-content>
-                            <v-list-item-content
-                              v-else
-                              :style="$vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''"
-                              class="align-self-end form-value"
-                              :class="cf.garmentId && enableDeviation ? 'text-center' : ''"
-                            >
-                              <span v-html="cfsubitem.hint" v-if="cfsubitem.inputType === 'FIXED_VALUE'"></span>
-                              <span v-html="cfsubitem.selected" v-else></span>
-                            </v-list-item-content>
-                            <!-- Show Try-on Deviation -->
-                            <v-list-item-content class="align-self-start text-center" v-if="cf.garmentId && enableDeviation">
-                              <template v-if="isTemplateField(cfsubitem)">
-                                <span :class="[getDeviation(cfsubitem).class, 'form-value']">
-                                  {{ getDeviation(cfsubitem).text }}
-                                </span>
-                              </template>
-                            </v-list-item-content>
-                            <v-list-item-action
-                              class="my-0 ml-1 mr-n4"
-                              v-if="
-                                templateMode && cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'FIXED_VALUE' && cfsubitem.inputType !== 'TRY_ON_ADJUSTMENT'
+                        <!-- field content -->
+                        <div class="d-flex align-center">
+                          <!-- Required field error color div -->
+                          <v-slide-x-transition>
+                            <div v-if="!isValidField(cfsubitem) && cfsubitem.required && checkForm === true" class="check-error-block"></div>
+                          </v-slide-x-transition>
+                          <!-- Out of bounds notification color div -->
+                          <v-slide-x-transition>
+                            <div v-if="isOutOfBoundary(cfsubitem)" style="position: absolute; top: 0; bottom: 0; left: 0; width: 12px; background: #ecd385"></div>
+                          </v-slide-x-transition>
+                          <v-list-item-content class="align-self-start">
+                            <div
+                              class="text-capitalize label"
+                              :class="
+                                cfsubitem.inputType === 'SECTION'
+                                  ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0'
+                                  : cfsubitem.inputType === 'TRY_ON_SIZE' || cfsubitem.inputType === 'FIXED_VALUE' || cfsubitem.isReadonlyField
+                                  ? 'grey--text'
+                                  : !isValidField(cfsubitem) && cfsubitem.required && checkForm === true
+                                  ? 'error--text'
+                                  : ''
                               "
                             >
-                              <v-btn
-                                icon
-                                small
-                                @click.stop="
-                                  cfsubitem.isReadonlyField = !cfsubitem.isReadonlyField;
-                                  cfsubitem.isReadonlyField && setCurrentComponent(cfsubitem.tid, true);
-                                "
+                              <v-icon v-if="cfsubitem.inputType === 'TRY_ON_SIZE'" style="position: absolute; margin-top: -1px" color="grey">mdi-hanger</v-icon>
+                              <span v-if="cfsubitem.inputType === 'TRY_ON_SIZE'" class="mr-6"></span>
+                              {{ cfsubitem.name }}
+                              <span v-if="cfsubitem.required" class="asterisk">*</span>
+                              <!-- measurement type in list -->
+                              <div
+                                class="caption grey--text list-measurement-type"
+                                v-if="cfsubitem.inputType === 'NUMERIC' && cfsubitem.measurementType && cfsubitem.measurementType !== 'Other'"
                               >
-                                <v-icon v-if="cfsubitem.isReadonlyField" size="16" style="pointer-events: all">mdi-lock</v-icon>
-                                <v-icon v-else size="16" color="grey lighten-1">mdi-lock-open-outline</v-icon>
-                              </v-btn>
-                            </v-list-item-action>
-                          </div>
-                        </v-list-item>
-                      </transition>
+                                {{ cfsubitem.measurementType }}
+                              </div>
+                              <div v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'" class="caption grey--text list-measurement-type">Skin +</div>
+                            </div>
+                          </v-list-item-content>
+                          <v-list-item-content
+                            v-if="cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'TRY_ON_SIZE' && cfsubitem.inputType !== 'FIXED_VALUE'"
+                            class="form-value"
+                            :class="cf.garmentId && enableDeviation ? 'text-center' : ''"
+                          >
+                            <!-- align-self-start -->
+                            <!-- Old Measurement (If profile overwrite) -->
+                            <div
+                              v-if="cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem)"
+                              class="grey--text"
+                              :style="cfsubitem.inputType === 'NUMERIC' ? 'max-width: 50%' : ''"
+                              style="text-decoration: line-through"
+                            >
+                              <span
+                                v-if="
+                                  cfsubitem.inputType === 'NUMERIC_ALLOWANCE' || cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' || cfsubitem.inputType === 'ALTERATION_TYPE'
+                                "
+                                v-html="$options.filters.isSelected(getDefaultField(cfsubitem))"
+                              ></span>
+                              <span style="text-decoration: line-through" class="grey--text" v-else-if="cfsubitem.inputType !== 'TEXT'">
+                                {{ getDefaultField(cfsubitem) | isSelected }}
+                              </span>
+                              <span style="text-decoration: line-through" class="grey--text" v-else v-html="getDefaultFieldValue(cfsubitem)"></span>
+                            </div>
+
+                            <!-- Form Values -->
+                            <div
+                              :style="
+                                cfsubitem.inputType === 'NUMERIC'
+                                  ? 'max-width:50%'
+                                  : cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem)
+                                  ? 'margin-top: 8px;'
+                                  : ''
+                              "
+                            >
+                              <span v-if="cfsubitem.isReadonlyField === 2 && cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'">Select a try-on size</span>
+                              <span v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected">
+                                <v-icon
+                                  size="18"
+                                  class="checkbox-marker"
+                                  :class="{
+                                    'float-right': $vuetify.breakpoint.xs,
+                                  }"
+                                >
+                                  mdi-checkbox-marked-outline
+                                </v-icon>
+                              </span>
+                              <span
+                                v-else-if="
+                                  cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                                  cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
+                                  cfsubitem.inputType === 'ALTERATION_TYPE' ||
+                                  cfsubitem.inputType === 'SINGLE_SELECT' ||
+                                  cfsubitem.inputType === 'MULTI_SELECT'
+                                "
+                                v-html="$options.filters.isSelected(cfsubitem)"
+                              ></span>
+                              <span
+                                v-else-if="cfsubitem.inputType !== 'TEXT'"
+                                :class="{
+                                  'profile-blue': cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem),
+                                }"
+                              >
+                                {{ cfsubitem | isSelected }}
+                              </span>
+                              <span
+                                v-else
+                                v-html="cfsubitem.selected"
+                                :class="{
+                                  'profile-blue': cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem),
+                                }"
+                              ></span>
+                            </div>
+                          </v-list-item-content>
+                          <v-list-item-content
+                            v-else
+                            :style="$vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''"
+                            class="align-self-end form-value"
+                            :class="cf.garmentId && enableDeviation ? 'text-center' : ''"
+                          >
+                            <span v-html="cfsubitem.hint" v-if="cfsubitem.inputType === 'FIXED_VALUE'"></span>
+                            <span v-html="cfsubitem.selected" v-else></span>
+                          </v-list-item-content>
+                          <!-- Show Try-on Deviation -->
+                          <v-list-item-content class="align-self-start text-center" v-if="cf.garmentId && enableDeviation">
+                            <template v-if="isTemplateField(cfsubitem)">
+                              <span :class="[getDeviation(cfsubitem).class, 'form-value']">
+                                {{ getDeviation(cfsubitem).text }}
+                              </span>
+                            </template>
+                          </v-list-item-content>
+                          <v-list-item-action
+                            class="my-0 ml-1 mr-n4"
+                            v-if="
+                              templateMode && cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'FIXED_VALUE' && cfsubitem.inputType !== 'TRY_ON_ADJUSTMENT'
+                            "
+                          >
+                            <v-btn
+                              icon
+                              small
+                              @click.stop="
+                                cfsubitem.isReadonlyField = !cfsubitem.isReadonlyField;
+                                cfsubitem.isReadonlyField && setCurrentComponent(cfsubitem.tid, true);
+                              "
+                            >
+                              <v-icon v-if="cfsubitem.isReadonlyField" size="16" style="pointer-events: all">mdi-lock</v-icon>
+                              <v-icon v-else size="16" color="grey lighten-1">mdi-lock-open-outline</v-icon>
+                            </v-btn>
+                          </v-list-item-action>
+                        </div>
+                      </v-list-item>
+                      <!-- </transition> -->
                     </template>
                   </template>
                   <!-- </transition-group> -->
