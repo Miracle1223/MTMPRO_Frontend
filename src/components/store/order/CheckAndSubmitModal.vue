@@ -213,7 +213,7 @@
               <!-- Garment Checkbox -->
               <div
                 :style="
-                  isPOEnabled && !checkRequiredField(item) ? 'margin-right: 48px' : isPOEnabled && checkRequiredField(item) ? 'margin-right: 44px' : 'margin-right: 8px'
+                  isPOEnabled && !checkRequiredField(item) ? 'margin-right: 43px' : isPOEnabled && checkRequiredField(item) ? 'margin-right: 44px' : 'margin-right: 8px'
                 "
               >
                 <!-- Garment Error -->
@@ -237,7 +237,7 @@
                 </div>
                 <!-- If already submitted -->
                 <div v-else-if="item.submittedDate" @click.stop @mousedown.prevent class="cursor-default">
-                  <v-icon size="20" class="cursor-default check-color-match" style="margin: 0 1px 0 3px" disabled>mdi-checkbox-blank-off-outline</v-icon>
+                  <v-icon size="19" class="cursor-default check-color-match" style="margin: 0 1px 0 3px" disabled>mdi-checkbox-blank-off-outline</v-icon>
                 </div>
                 <!-- checkbox -->
                 <v-simple-checkbox
@@ -302,7 +302,7 @@
                   <v-tooltip bottom max-width="150">
                     <template v-slot:activator="{ on: onTooltip }">
                       <div v-on="{ ...onTooltip }">
-                        <v-icon size="20" class="check-color-match" disabled>mdi-checkbox-blank-off-outline</v-icon>
+                        <v-icon size="19" class="check-color-match" disabled>mdi-checkbox-blank-off-outline</v-icon>
                       </div>
                     </template>
                     Manufacturer supplied fabric. No purchase order is required.

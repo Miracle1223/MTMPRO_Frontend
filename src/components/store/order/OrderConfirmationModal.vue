@@ -2,8 +2,13 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" :max-width="450" :fullscreen="$vuetify.breakpoint.smAndDown">
     <v-card v-if="orderStatus" class="order-confirmation-card">
       <template v-if="orderStatus.checkingSystem === STATUS.SUCCESS">
-        <img class="success-img" :src="require('@/assets/imgs/order_success.png')" alt="Success" />
-        <v-card-text class="text-center font-weight-bold py-0">Your order has successfully been submitted</v-card-text>
+        <div class="mt-2">
+          <div style="width: 200px; height: 131px">
+            <img style="position: absolute; height: 100px; width: auto; top: 20px; right: 0; z-index: 2" src="/success_check.webp" alt="Success" />
+            <img style="position: absolute; height: 131px; width: auto; left: 0; top: 0; z-index: 1" src="/success_plane.webp" alt="Success" />
+          </div>
+          <v-card-text class="text-center py-0">Your order has been submitted successfully</v-card-text>
+        </div>
         <v-card-text class="grey--text text-center py-0">{{ successText }}</v-card-text>
       </template>
       <template v-else>
@@ -28,12 +33,12 @@
           <order-confirmation-status
             v-if="orderStatus.addingFabrics !== STATUS.NOT_AVAILABLE"
             :status="orderStatus.addingFabrics"
-            label="Adding fabric to Purchase Order"
+            label="Adding fabric to purchase order"
           />
           <order-confirmation-status v-if="orderStatus.checkingSystem !== STATUS.NOT_AVAILABLE" :status="orderStatus.checkingSystem" label="Checking system" />
         </div>
-        <v-card-text v-if="orderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center">
-          There was a problem submitting you order.
+        <v-card-text v-if="orderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center mt-2">
+          There was a problem submitting your order.
           <br />
           Please contact technical support.
         </v-card-text>
@@ -68,7 +73,7 @@ export default {
   },
   data() {
     return {
-      isOpen: false,
+      isOpen: true,
       STATUS,
     };
   },
@@ -82,7 +87,7 @@ export default {
         text += ' and ';
       }
       if (this.fabricCount) {
-        text += `${this.fabricCount} fabric${this.fabricCount > 1 ? 's' : ''} pending`;
+        text += `${this.fabricCount} fabric${this.fabricCount > 1 ? 's' : ''} batched to PO`;
       }
       return text;
     },
@@ -102,12 +107,11 @@ export default {
 <style lang="scss">
 .order-confirmation-card {
   max-width: 450px;
-  height: 400px;
-  padding: 20px;
-
+  min-height: 330px;
+  padding: 36px 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   justify-content: center;
   align-items: center;
 
