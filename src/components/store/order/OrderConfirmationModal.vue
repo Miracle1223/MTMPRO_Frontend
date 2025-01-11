@@ -1,44 +1,34 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" :max-width="450" :fullscreen="$vuetify.breakpoint.smAndDown">
-    <v-card v-if="orderStatus" class="order-confirmation-card">
-      <template v-if="orderStatus.checkingSystem === STATUS.SUCCESS">
-        <img class="success-img" :src="require('@/assets/imgs/order_success.png')" alt="Success" />
-        <v-card-text class="text-center font-weight-bold py-0">Your order has successfully been submitted</v-card-text>
-        <v-card-text class="grey--text text-center py-0">{{ successText }}</v-card-text>
+    <v-card v-if="delayedOrderStatus" class="order-confirmation-card">
+      <template v-if="delayedOrderStatus.checkingSystem === STATUS.SUCCESS">
+        <div class="d-flex align-center flex-column">
+          <div class="success-wrapper">
+            <img class="success-check" src="/success_check.webp" alt="Success" />
+            <img class="success-plane" src="/success_plane.webp" alt="Success" />
+          </div>
+          <v-card-text class="text-center py-0 mt-6">Your order has been submitted successfully</v-card-text>
+          <v-card-text class="grey--text text-center py-0">{{ successText }}</v-card-text>
+        </div>
       </template>
-      <template v-else>
+      <div>
         <div class="order-confirmation-statuses">
           <order-confirmation-status
-            v-if="orderStatus.compilingAndEmailing !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.compilingAndEmailing"
-            label="Compiling and sending email"
-            :success-count="orderStatus.compilingAndEmailingSuccessCount"
-            :failure-count="orderStatus.compilingAndEmailingFailureCount"
+            v-for="[key, status] in filteredStatuses"
+            :key="key"
+            :status="status"
+            :label="statusLabels[key]"
+            :success-count="orderStatus[`${key}SuccessCount`]"
+            :failure-count="orderStatus[`${key}FailureCount`]"
           />
-          <order-confirmation-status
-            v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.updatingStatuses"
-            label="Updating garment status"
-          />
-          <order-confirmation-status
-            v-if="orderStatus.lockingGarmentData !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.lockingGarmentData"
-            label="Locking garment data"
-          />
-          <order-confirmation-status
-            v-if="orderStatus.addingFabrics !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.addingFabrics"
-            label="Adding fabric to Purchase Order"
-          />
-          <order-confirmation-status v-if="orderStatus.checkingSystem !== STATUS.NOT_AVAILABLE" :status="orderStatus.checkingSystem" label="Checking system" />
         </div>
-        <v-card-text v-if="orderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center">
-          There was a problem submitting you order.
+        <v-card-text v-if="delayedOrderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center mt-2">
+          There was a problem submitting your order.
           <br />
           Please contact technical support.
         </v-card-text>
-      </template>
-      <v-btn v-if="orderStatus.checkingSystem === STATUS.SUCCESS || orderStatus.checkingSystem === STATUS.FAILURE" @click="handleClose">Close</v-btn>
+      </div>
+      <v-btn v-if="delayedOrderStatus.checkingSystem === STATUS.SUCCESS || delayedOrderStatus.checkingSystem === STATUS.FAILURE" @click="handleClose">Close</v-btn>
     </v-card>
   </v-dialog>
 </template>
@@ -55,7 +45,7 @@ export default {
     activator: String,
     orderStatus: {
       type: Object,
-      default: () => {},
+      default: () => ({}),
     },
     garmentCount: {
       type: Number,
@@ -70,6 +60,14 @@ export default {
     return {
       isOpen: false,
       STATUS,
+      delayedOrderStatus: {}, // To control the delayed display of statuses
+      statusLabels: {
+        compilingAndEmailing: 'Compiling and sending email',
+        updatingStatuses: 'Updating garment status',
+        lockingGarmentData: 'Locking garment data',
+        addingFabrics: 'Adding fabric to purchase order',
+        checkingSystem: 'Checking system',
+      },
     };
   },
   computed: {
@@ -82,18 +80,79 @@ export default {
         text += ' and ';
       }
       if (this.fabricCount) {
-        text += `${this.fabricCount} fabric${this.fabricCount > 1 ? 's' : ''} pending`;
+        text += `${this.fabricCount} fabric${this.fabricCount > 1 ? 's' : ''} pending in PO`;
       }
       return text;
+    },
+    filteredStatuses() {
+      // Filter statuses to avoid mixing v-if with v-for
+      return Object.entries(this.delayedOrderStatus).filter(([key, status]) => status !== STATUS.NOT_AVAILABLE && key !== 'checkingSystem');
     },
   },
   methods: {
     open() {
       this.isOpen = true;
+      this.processStatuses();
     },
     handleClose() {
       this.isOpen = false;
       this.$emit('close');
+    },
+    processStatuses() {
+      const keys = Object.keys(this.orderStatus);
+      let index = 0;
+
+      const processNext = () => {
+        if (index < keys.length - 1) {
+          const key = keys[index];
+          const startTime = Date.now();
+
+          // Show loader for 1 second minimum
+          this.$set(this.delayedOrderStatus, key, STATUS.LOADING);
+          setTimeout(() => {
+            const elapsed = Date.now() - startTime;
+            if (elapsed < 1000) {
+              // Ensure loader stays visible for 1 second
+              setTimeout(() => {
+                this.$set(this.delayedOrderStatus, key, this.orderStatus[key]);
+                index++;
+                processNext();
+              }, 1000 - elapsed);
+            } else {
+              this.$set(this.delayedOrderStatus, key, this.orderStatus[key]);
+              index++;
+              processNext();
+            }
+          }, 0);
+        } else {
+          // Final status logic
+          this.handleFinalStatus(keys[index]);
+        }
+      };
+
+      processNext();
+    },
+    handleFinalStatus(finalKey) {
+      const startTime = Date.now();
+
+      // Show loader for at least 1 second
+      this.$set(this.delayedOrderStatus, finalKey, STATUS.LOADING);
+      setTimeout(() => {
+        const elapsed = Date.now() - startTime;
+
+        if (elapsed < 1000) {
+          // Ensure loader stays visible for 1 second
+          setTimeout(() => {
+            this.showFinalSuccessMessage(finalKey);
+          }, 1000 - elapsed);
+        } else {
+          this.showFinalSuccessMessage(finalKey);
+        }
+      }, 0);
+    },
+    showFinalSuccessMessage(finalKey) {
+      // Show final success message
+      this.$set(this.delayedOrderStatus, finalKey, STATUS.SUCCESS);
     },
   },
 };
@@ -102,17 +161,48 @@ export default {
 <style lang="scss">
 .order-confirmation-card {
   max-width: 450px;
-  height: 400px;
-  padding: 20px;
-
+  min-height: 320px;
+  padding: 36px 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   justify-content: center;
   align-items: center;
 
-  .success-img {
-    max-width: 300px;
+  .success-wrapper {
+    width: 184px;
+    height: 130px;
+    position: relative;
+    .success-check {
+      position: absolute;
+      height: 56px;
+      width: auto;
+      top: 54px;
+      right: 4px;
+      z-index: 2;
+    }
+    .success-plane {
+      position: absolute;
+      height: 120px;
+      width: auto;
+      left: 0;
+      top: 0;
+      z-index: 1;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0% {
+        transform: translateY(4px);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+
+      100% {
+        transform: translateY(4px);
+      }
+    }
   }
 
   .order-confirmation-statuses {
