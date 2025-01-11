@@ -1,50 +1,53 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" :max-width="450" :fullscreen="$vuetify.breakpoint.smAndDown">
     <v-card v-if="orderStatus" class="order-confirmation-card">
-      <template v-if="orderStatus.checkingSystem === STATUS.SUCCESS">
-        <div class="d-flex align-center flex-column">
-          <div class="success-wrapper">
-            <img class="success-check" src="/success_check.webp" alt="Success" />
-            <img class="success-plane" src="/success_plane.webp" alt="Success" />
+      <v-scroll-y-transition>
+        <template v-if="orderStatus.checkingSystem === STATUS.SUCCESS">
+          <div class="d-flex align-center flex-column">
+            <div class="success-wrapper">
+              <img class="success-check" src="/success_check.webp" alt="Success" />
+              <img class="success-plane" src="/success_plane.webp" alt="Success" />
+            </div>
+            <v-card-text class="text-center py-0 mt-6">Your order has been submitted successfully</v-card-text>
+            <v-card-text class="grey--text text-center py-0">{{ successText }}</v-card-text>
           </div>
-          <v-card-text class="text-center py-0 mt-6">Your order has been submitted successfully</v-card-text>
-          <v-card-text class="grey--text text-center py-0">{{ successText }}</v-card-text>
-        </div>
-      </template>
-      <div>
-        <!-- v-else -->
-        <div class="order-confirmation-statuses">
-          <order-confirmation-status
-            v-if="orderStatus.compilingAndEmailing !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.compilingAndEmailing"
-            label="Compiling and sending email"
-            :success-count="orderStatus.compilingAndEmailingSuccessCount"
-            :failure-count="orderStatus.compilingAndEmailingFailureCount"
-          />
-          <order-confirmation-status
-            v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.updatingStatuses"
-            label="Updating garment status"
-          />
-          <order-confirmation-status
-            v-if="orderStatus.lockingGarmentData !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.lockingGarmentData"
-            label="Locking garment data"
-          />
-          <order-confirmation-status
-            v-if="orderStatus.addingFabrics !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.addingFabrics"
-            label="Adding fabric to purchase order"
-          />
-          <order-confirmation-status v-if="orderStatus.checkingSystem !== STATUS.NOT_AVAILABLE" :status="orderStatus.checkingSystem" label="Checking system" />
-        </div>
-        <v-card-text v-if="orderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center mt-2">
-          There was a problem submitting your order.
-          <br />
-          Please contact technical support.
-        </v-card-text>
-      </div>
-      <v-btn v-if="orderStatus.checkingSystem === STATUS.SUCCESS || orderStatus.checkingSystem === STATUS.FAILURE" @click="handleClose">Close</v-btn>
+        </template>
+        <template v-else>
+          <div class="order-confirmation-statuses">
+            <order-confirmation-status
+              v-if="orderStatus.compilingAndEmailing !== STATUS.NOT_AVAILABLE"
+              :status="orderStatus.compilingAndEmailing"
+              label="Compiling and sending email"
+              :success-count="orderStatus.compilingAndEmailingSuccessCount"
+              :failure-count="orderStatus.compilingAndEmailingFailureCount"
+            />
+            <order-confirmation-status
+              v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
+              :status="orderStatus.updatingStatuses"
+              label="Updating garment status"
+            />
+            <order-confirmation-status
+              v-if="orderStatus.lockingGarmentData !== STATUS.NOT_AVAILABLE"
+              :status="orderStatus.lockingGarmentData"
+              label="Locking garment data"
+            />
+            <order-confirmation-status
+              v-if="orderStatus.addingFabrics !== STATUS.NOT_AVAILABLE"
+              :status="orderStatus.addingFabrics"
+              label="Adding fabric to purchase order"
+            />
+            <order-confirmation-status v-if="orderStatus.checkingSystem !== STATUS.NOT_AVAILABLE" :status="orderStatus.checkingSystem" label="Checking system" />
+          </div>
+          <v-card-text v-if="orderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center mt-2">
+            There was a problem submitting your order.
+            <br />
+            Please contact technical support.
+          </v-card-text>
+        </template>
+      </v-scroll-y-transition>
+      <v-fade-transition>
+        <v-btn v-if="orderStatus.checkingSystem === STATUS.SUCCESS || orderStatus.checkingSystem === STATUS.FAILURE" @click="handleClose">Close</v-btn>
+      </v-fade-transition>
     </v-card>
   </v-dialog>
 </template>
