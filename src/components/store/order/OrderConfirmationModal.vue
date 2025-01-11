@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" :max-width="450" :fullscreen="$vuetify.breakpoint.smAndDown">
-    <v-card v-if="orderStatus" class="order-confirmation-card">
-      <template v-if="orderStatus.checkingSystem === STATUS.SUCCESS">
+    <v-card v-if="delayedOrderStatus" class="order-confirmation-card">
+      <template v-if="delayedOrderStatus.checkingSystem === STATUS.SUCCESS">
         <div class="d-flex align-center flex-column">
           <div class="success-wrapper">
             <img class="success-check" src="/success_check.webp" alt="Success" />
@@ -12,56 +12,40 @@
         </div>
       </template>
       <div>
-        <!-- v-else -->
         <div class="order-confirmation-statuses">
           <order-confirmation-status
-            v-if="orderStatus.compilingAndEmailing !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.compilingAndEmailing"
-            label="Compiling and sending email"
-            :success-count="orderStatus.compilingAndEmailingSuccessCount"
-            :failure-count="orderStatus.compilingAndEmailingFailureCount"
+            v-for="[key, status] in filteredStatuses"
+            :key="key"
+            :status="status"
+            :label="statusLabels[key]"
+            :success-count="orderStatus[`${key}SuccessCount`]"
+            :failure-count="orderStatus[`${key}FailureCount`]"
           />
-          <order-confirmation-status
-            v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.updatingStatuses"
-            label="Updating garment status"
-          />
-          <order-confirmation-status
-            v-if="orderStatus.lockingGarmentData !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.lockingGarmentData"
-            label="Locking garment data"
-          />
-          <order-confirmation-status
-            v-if="orderStatus.addingFabrics !== STATUS.NOT_AVAILABLE"
-            :status="orderStatus.addingFabrics"
-            label="Adding fabric to purchase order"
-          />
-          <order-confirmation-status v-if="orderStatus.checkingSystem !== STATUS.NOT_AVAILABLE" :status="orderStatus.checkingSystem" label="Checking system" />
         </div>
-        <v-card-text v-if="orderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center mt-2">
+        <v-card-text v-if="delayedOrderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center mt-2">
           There was a problem submitting your order.
           <br />
           Please contact technical support.
         </v-card-text>
       </div>
-      <v-btn v-if="orderStatus.checkingSystem === STATUS.SUCCESS || orderStatus.checkingSystem === STATUS.FAILURE" @click="handleClose">Close</v-btn>
+      <v-btn v-if="delayedOrderStatus.checkingSystem === STATUS.SUCCESS || delayedOrderStatus.checkingSystem === STATUS.FAILURE" @click="handleClose">Close</v-btn>
     </v-card>
   </v-dialog>
 </template>
 
 <script>
 import { STATUS } from '@/utils/constant';
-// import OrderConfirmationStatus from './OrderConfirmation/OrderConfirmationStatus.vue';
+import OrderConfirmationStatus from './OrderConfirmation/OrderConfirmationStatus.vue';
 
 export default {
   components: {
-    // OrderConfirmationStatus,
+    OrderConfirmationStatus,
   },
   props: {
     activator: String,
     orderStatus: {
       type: Object,
-      default: () => {},
+      default: () => ({}),
     },
     garmentCount: {
       type: Number,
@@ -76,6 +60,14 @@ export default {
     return {
       isOpen: false,
       STATUS,
+      delayedOrderStatus: {}, // To control the delayed display of statuses
+      statusLabels: {
+        compilingAndEmailing: 'Compiling and sending email',
+        updatingStatuses: 'Updating garment status',
+        lockingGarmentData: 'Locking garment data',
+        addingFabrics: 'Adding fabric to purchase order',
+        checkingSystem: 'Checking system',
+      },
     };
   },
   computed: {
@@ -92,14 +84,75 @@ export default {
       }
       return text;
     },
+    filteredStatuses() {
+      // Filter statuses to avoid mixing v-if with v-for
+      return Object.entries(this.delayedOrderStatus).filter(([key, status]) => status !== STATUS.NOT_AVAILABLE && key !== 'checkingSystem');
+    },
   },
   methods: {
     open() {
       this.isOpen = true;
+      this.processStatuses();
     },
     handleClose() {
       this.isOpen = false;
       this.$emit('close');
+    },
+    processStatuses() {
+      const keys = Object.keys(this.orderStatus);
+      let index = 0;
+
+      const processNext = () => {
+        if (index < keys.length - 1) {
+          const key = keys[index];
+          const startTime = Date.now();
+
+          // Show loader for 1 second minimum
+          this.$set(this.delayedOrderStatus, key, STATUS.LOADING);
+          setTimeout(() => {
+            const elapsed = Date.now() - startTime;
+            if (elapsed < 1000) {
+              // Ensure loader stays visible for 1 second
+              setTimeout(() => {
+                this.$set(this.delayedOrderStatus, key, this.orderStatus[key]);
+                index++;
+                processNext();
+              }, 1000 - elapsed);
+            } else {
+              this.$set(this.delayedOrderStatus, key, this.orderStatus[key]);
+              index++;
+              processNext();
+            }
+          }, 0);
+        } else {
+          // Final status logic
+          this.handleFinalStatus(keys[index]);
+        }
+      };
+
+      processNext();
+    },
+    handleFinalStatus(finalKey) {
+      const startTime = Date.now();
+
+      // Show loader for at least 1 second
+      this.$set(this.delayedOrderStatus, finalKey, STATUS.LOADING);
+      setTimeout(() => {
+        const elapsed = Date.now() - startTime;
+
+        if (elapsed < 1000) {
+          // Ensure loader stays visible for 1 second
+          setTimeout(() => {
+            this.showFinalSuccessMessage(finalKey);
+          }, 1000 - elapsed);
+        } else {
+          this.showFinalSuccessMessage(finalKey);
+        }
+      }, 0);
+    },
+    showFinalSuccessMessage(finalKey) {
+      // Show final success message
+      this.$set(this.delayedOrderStatus, finalKey, STATUS.SUCCESS);
     },
   },
 };
