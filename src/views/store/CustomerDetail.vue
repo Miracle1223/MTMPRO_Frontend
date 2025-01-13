@@ -6,60 +6,24 @@
         <v-card-text>
           <!-- Return to Customers -->
           <div class="relative mb-2">
-            <router-link to="/customers" class="back-link"
-              ><v-icon>mdi-chevron-left</v-icon
-              ><span>Customers</span></router-link
-            >
+            <router-link to="/customers" class="back-link">
+              <v-icon>mdi-chevron-left</v-icon>
+              <span>Customers</span>
+            </router-link>
           </div>
           <v-row>
-            <v-col
-              class="col-md-4"
-              :class="
-                $vuetify.breakpoint.lgAndUp
-                  ? 'pr-4'
-                  : $vuetify.breakpoint.mdOnly
-                  ? 'pr-0'
-                  : ''
-              "
-            >
-              <v-card
-                flat
-                class="panel-shadow"
-                :style="
-                  $vuetify.breakpoint.smOnly
-                    ? 'max-width: 420px; margin: 0 auto 20px auto;'
-                    : ''
-                "
-              >
+            <v-col class="col-md-4" :class="$vuetify.breakpoint.lgAndUp ? 'pr-4' : $vuetify.breakpoint.mdOnly ? 'pr-0' : ''">
+              <v-card flat class="panel-shadow" :style="$vuetify.breakpoint.smOnly ? 'max-width: 420px; margin: 0 auto 20px auto;' : ''">
                 <!-- Edit Button -->
-                <v-btn
-                  depressed
-                  icon
-                  small
-                  class="absolute"
-                  style="top: 12px; right: 8px"
-                  @click="$refs.DialogCustomerInfo.open(customer)"
-                >
+                <v-btn depressed icon small class="absolute" style="top: 12px; right: 8px" @click="$refs.DialogCustomerInfo.open(customer)">
                   <v-icon size="16" color="grey lighten-1">mdi-pencil</v-icon>
                 </v-btn>
                 <!-- Avatar -->
                 <div class="pt-8 px-6 text-center">
-                  <v-avatar
-                    size="90"
-                    class="customer-avatar"
-                    v-if="customer.profilePicUrl"
-                  >
+                  <v-avatar size="90" class="customer-avatar" v-if="customer.profilePicUrl">
                     <img :src="UpdateAvatarURL(customer.profilePicUrl)" />
                   </v-avatar>
-                  <v-icon
-                    v-else
-                    size="76"
-                    class="mr-3 d-flex"
-                    color="grey lighten-2"
-                    style="margin-top: -1px; margin-left: -4px"
-                  >
-                    mdi-account-circle
-                  </v-icon>
+                  <v-icon v-else size="76" class="mr-3 d-flex" color="grey lighten-2" style="margin-top: -1px; margin-left: -4px">mdi-account-circle</v-icon>
                 </div>
                 <v-card-title class="headline justify-center text-center">
                   {{ customer | name }}
@@ -70,11 +34,7 @@
                     <div v-if="tagsActive" class="d-flex justify-center">
                       <tags-input
                         class="pt-0"
-                        :class="
-                          !selectedTags.length
-                            ? 'tag-input-active-type'
-                            : 'tag-input-active-add'
-                        "
+                        :class="!selectedTags.length ? 'tag-input-active-type' : 'tag-input-active-add'"
                         element-id="tags"
                         v-model="selectedTags"
                         :existing-tags="tags"
@@ -86,19 +46,9 @@
                         typeahead-hide-discard
                         :delete-on-backspace="false"
                         ref="tagsInput"
-                        :placeholder="
-                          !selectedTags.length
-                            ? 'search or create a group'
-                            : 'add to group'
-                        "
-                      >
-                      </tags-input>
-                      <v-icon
-                        @click="clearTags"
-                        size="16"
-                        style="margin-top: 4px"
-                        >mdi-close</v-icon
-                      >
+                        :placeholder="!selectedTags.length ? 'search or create a group' : 'add to group'"
+                      ></tags-input>
+                      <v-icon @click="clearTags" size="16" style="margin-top: 4px">mdi-close</v-icon>
                     </div>
                     <div v-else class="d-flex justify-center">
                       <tags-input
@@ -115,28 +65,13 @@
                         typeahead-hide-discard
                         :delete-on-backspace="false"
                         ref="tagsInput"
-                      >
-                      </tags-input>
+                      ></tags-input>
 
-                      <v-btn
-                        v-if="!selectedTags.length"
-                        @click="tagsActive = true"
-                        plain
-                        x-small
-                      >
-                        <v-icon color="grey" size="19" left class="mr-2"
-                          >mdi-account-multiple-plus</v-icon
-                        >
+                      <v-btn v-if="!selectedTags.length" @click="tagsActive = true" plain x-small>
+                        <v-icon color="grey" size="19" left class="mr-2">mdi-account-multiple-plus</v-icon>
                         add to group
                       </v-btn>
-                      <v-btn
-                        v-else
-                        @click="tagsActive = true"
-                        icon
-                        plain
-                        x-small
-                        class="mt-1"
-                      >
+                      <v-btn v-else @click="tagsActive = true" icon plain x-small class="mt-1">
                         <v-icon color="grey" size="16">mdi-plus</v-icon>
                       </v-btn>
                     </div>
@@ -144,28 +79,16 @@
                   <!-- Data List -->
                   <v-list dense class="list-table mb-2">
                     <!-- Assigned Users -->
-                    <v-list-item
-                      v-if="!$auth.isStoreUser"
-                      :style="selectedAssignee.length > 1 ? 'height: auto' : ''"
-                    >
+                    <v-list-item v-if="!$auth.isStoreUser" :style="selectedAssignee.length > 1 ? 'height: auto' : ''">
                       <v-list-item-content class="font-weight-bold">
                         <div class="d-flex flex-row align-center">
                           Assigned Users
                           <v-tooltip bottom max-width="200">
                             <template v-slot:activator="{ on, attrs }">
-                              <v-icon
-                                class="ml-1"
-                                size="14"
-                                color="grey lighten-1"
-                                v-on="on"
-                                v-bind="attrs"
-                                >mdi-information-outline</v-icon
-                              > </template
-                            >Select the users that are assigned to this
-                            customer.<span>
-                              Permissions can be set so that Associates can only
-                              view customers they are assigned to.</span
-                            >
+                              <v-icon class="ml-1" size="14" color="grey lighten-1" v-on="on" v-bind="attrs">mdi-information-outline</v-icon>
+                            </template>
+                            Select the users that are assigned to this customer.
+                            <span>Permissions can be set so that Associates can only view customers they are assigned to.</span>
                           </v-tooltip>
                         </div>
                       </v-list-item-content>
@@ -194,33 +117,25 @@
                             <div style="display: block; width: 100%">
                               {{ item.name }}
                             </div>
-                          </template></v-select
-                        >
+                          </template>
+                        </v-select>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Lcocation -->
                     <v-list-item v-if="isMultiStoreEnabled">
                       <v-list-item-content>
                         <v-list-item-title>
-                          <div
-                            class="d-flex flex-row align-center font-weight-bold"
-                          >
+                          <div class="d-flex flex-row align-center font-weight-bold">
                             Location
                             <v-tooltip bottom max-width="200">
                               <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  class="ml-1"
-                                  size="14"
-                                  color="grey lighten-1"
-                                  v-on="on"
-                                  v-bind="attrs"
-                                  >mdi-information-outline</v-icon
-                                > </template
-                              >Default location for this customer.</v-tooltip
-                            >
+                                <v-icon class="ml-1" size="14" color="grey lighten-1" v-on="on" v-bind="attrs">mdi-information-outline</v-icon>
+                              </template>
+                              Default location for this customer.
+                            </v-tooltip>
                           </div>
-                        </v-list-item-title></v-list-item-content
-                      >
+                        </v-list-item-title>
+                      </v-list-item-content>
                       <v-list-item-content>
                         <v-list-item-title>
                           <v-select
@@ -239,132 +154,75 @@
                             class="inline-select px-0"
                             solo
                             flat
-                            :append-icon="
-                              $vuetify.breakpoint.xsAndDown
-                                ? ''
-                                : 'mdi-menu-down'
-                            "
+                            :append-icon="$vuetify.breakpoint.xsAndDown ? '' : 'mdi-menu-down'"
                             hide-details
-                          >
-                          </v-select
-                        ></v-list-item-title>
+                          ></v-select>
+                        </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
 
                   <v-list dense class="list-table">
                     <v-list-item v-if="customer.company || customer.title">
-                      <v-list-item-content
-                        ><v-list-item-title
-                          ><span class="font-weight-bold">
-                            Title
-                          </span></v-list-item-title
-                        ></v-list-item-content
-                      >
+                      <v-list-item-content>
+                        <v-list-item-title><span class="font-weight-bold">Title</span></v-list-item-title>
+                      </v-list-item-content>
                       <v-list-item-content>
                         <div>
                           <span>{{ customer.title }}</span>
-                          <span
-                            v-if="customer.company"
-                            style="line-height: 1.7rem"
-                          >
-                            <span v-if="customer.title && customer.company"
-                              >&nbsp;at&nbsp;</span
-                            >{{ customer.company }}</span
-                          >
+                          <span v-if="customer.company" style="line-height: 1.7rem">
+                            <span v-if="customer.title && customer.company">&nbsp;at&nbsp;</span>
+                            {{ customer.company }}
+                          </span>
                         </div>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Email -->
                     <v-list-item v-if="customer.email">
-                      <v-list-item-content class="font-weight-bold"
-                        >Email</v-list-item-content
-                      >
+                      <v-list-item-content class="font-weight-bold">Email</v-list-item-content>
                       <v-list-item-content>
                         <v-list-item-title>
-                          <a
-                            :href="'mailto:' + customer.email"
-                            class="underline"
-                          >
-                            {{ customer.email }}</a
-                          >
+                          <a :href="'mailto:' + customer.email" class="underline">
+                            {{ customer.email }}
+                          </a>
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Phone 1 -->
                     <v-list-item v-if="customer.phonePrimary">
-                      <v-list-item-content class="font-weight-bold"
-                        >Phone</v-list-item-content
-                      >
+                      <v-list-item-content class="font-weight-bold">Phone</v-list-item-content>
                       <v-list-item-content>
-                        <v-list-item-title
-                          class="d-flex align-center flex-wrap justify-space-between"
-                        >
+                        <v-list-item-title class="d-flex align-center flex-wrap justify-space-between">
                           <div style="white-space: nowrap">
                             {{ customer.phonePrimary }}
                           </div>
-                          <v-chip
-                            v-if="customer.phonePrimaryType"
-                            color="grey lighten-4"
-                            label
-                            x-small
-                            class="phone-chip"
-                          >
-                            <span
-                              style="text-transform: lowercase"
-                              class="grey--text text--darken-1"
-                              >{{ customer.phonePrimaryType }}</span
-                            >
+                          <v-chip v-if="customer.phonePrimaryType" color="grey lighten-4" label x-small class="phone-chip">
+                            <span style="text-transform: lowercase" class="grey--text text--darken-1">{{ customer.phonePrimaryType }}</span>
                           </v-chip>
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Phone 2 -->
                     <v-list-item v-if="customer.phoneSecondary">
-                      <v-list-item-content class="font-weight-bold"
-                        >Phone 2</v-list-item-content
-                      >
+                      <v-list-item-content class="font-weight-bold">Phone 2</v-list-item-content>
                       <v-list-item-content>
-                        <v-list-item-title
-                          class="d-flex align-center flex-wrap justify-space-between"
-                        >
+                        <v-list-item-title class="d-flex align-center flex-wrap justify-space-between">
                           <div style="white-space: nowrap">
                             {{ customer.phoneSecondary }}
                           </div>
-                          <v-chip
-                            v-if="customer.phoneSecondaryType"
-                            color="grey lighten-4"
-                            label
-                            x-small
-                            class="phone-chip"
-                          >
-                            <span
-                              style="text-transform: lowercase"
-                              class="grey--text text--darken-1"
-                              >{{ customer.phoneSecondaryType }}</span
-                            >
+                          <v-chip v-if="customer.phoneSecondaryType" color="grey lighten-4" label x-small class="phone-chip">
+                            <span style="text-transform: lowercase" class="grey--text text--darken-1">{{ customer.phoneSecondaryType }}</span>
                           </v-chip>
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Notes -->
-                    <v-list-item
-                      style="min-height: 32px; height: auto"
-                      v-if="customer.notes"
-                    >
+                    <v-list-item style="min-height: 32px; height: auto" v-if="customer.notes">
                       <div class="d-flex flex-column">
                         <div class="d-flex flex-row">
-                          <div
-                            class="text-left justify-start font-weight-bold"
-                            style="margin-top: 6px"
-                          >
-                            Notes
-                          </div>
+                          <div class="text-left justify-start font-weight-bold" style="margin-top: 6px">Notes</div>
                         </div>
-                        <div
-                          v-html="customer.notes"
-                          class="mt-2 formatted-notes"
-                        ></div>
+                        <div v-html="customer.notes" class="mt-2 formatted-notes"></div>
                       </div>
                     </v-list-item>
                   </v-list>
@@ -372,58 +230,35 @@
               </v-card>
             </v-col>
 
-            <v-col
-              cols="12"
-              class="col-md-8"
-              :class="$vuetify.breakpoint.smAndUp ? 'pl-10' : ''"
-            >
-              <v-tabs
-                ref="tabs"
-                v-model="tab"
-                :fixed-tabs="$vuetify.breakpoint.smOnly"
-              >
+            <v-col cols="12" class="col-md-8" :class="$vuetify.breakpoint.smAndUp ? 'pl-10' : ''">
+              <v-tabs ref="tabs" v-model="tab" :fixed-tabs="$vuetify.breakpoint.smOnly">
                 <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
                   Activity
                 </v-tab> -->
-                <v-tab href="#orders" :ripple="false"> Orders </v-tab>
-                <v-tab href="#measurements" :ripple="false">
-                  Measurements
-                </v-tab>
+                <v-tab href="#orders" :ripple="false">Orders</v-tab>
+                <v-tab href="#measurements" :ripple="false">Measurements</v-tab>
                 <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
                   Fabric
                 </v-tab> -->
-                <v-tab href="#alterations" :ripple="false"> Alterations </v-tab>
-                <v-tab href="#wardrobe" :ripple="false"> Wardrobe </v-tab>
-                <v-tab href="#details"> Details </v-tab>
+                <v-tab href="#alterations" :ripple="false">Alterations</v-tab>
+                <v-tab href="#wardrobe" :ripple="false">Wardrobe</v-tab>
+                <v-tab href="#details">Details</v-tab>
 
                 <v-tabs-items :value="tab">
                   <!--Orders-->
                   <v-tab-item value="orders">
-                    <CustomerOrdersListTable
-                      :customer="customerOrder"
-                      :loadingCOLT="loadingCOLT"
-                    />
+                    <CustomerOrdersListTable :customer="customerOrder" :loadingCOLT="loadingCOLT" />
                   </v-tab-item>
 
                   <!--Measurements-->
                   <v-tab-item value="measurements">
-                    <CustomerMeasurementsListTable
-                      @updateOngoingCustomer="getCustomer()"
-                      :garmentTypes="garmentTypes"
-                      :tblData="cmlt"
-                      :id="id"
-                    />
+                    <CustomerMeasurementsListTable @updateOngoingCustomer="getCustomer()" :garmentTypes="garmentTypes" :tblData="cmlt" :id="id" />
                     <v-spacer class="mb-12"></v-spacer>
                   </v-tab-item>
 
                   <!--Alterations-->
                   <v-tab-item value="alterations" v-if="isAltsEnabled">
-                    <CustomerAlterations
-                      :customer="customer"
-                      :garments="garments"
-                      :alterationTickets="alterationTickets"
-                      @fetch-tickets="getAlterationData"
-                    />
+                    <CustomerAlterations :customer="customer" :garments="garments" :alterationTickets="alterationTickets" @fetch-tickets="getAlterationData" />
                   </v-tab-item>
 
                   <!--Wardrobe-->
@@ -433,22 +268,17 @@
 
                   <!--Details-->
                   <v-tab-item value="details">
-                    <v-btn
-                      :large="$vuetify.breakpoint.xs"
-                      :block="$vuetify.breakpoint.xs"
-                      @click="$refs.DialogCustomerInfo.open(customer)"
-                      color="primary"
-                      class="mb-9"
-                    >
-                      <v-icon left size="14">mdi-pencil</v-icon>Edit
+                    <v-btn :large="$vuetify.breakpoint.xs" :block="$vuetify.breakpoint.xs" @click="$refs.DialogCustomerInfo.open(customer)" color="primary" class="mb-9">
+                      <v-icon left size="14">mdi-pencil</v-icon>
+                      Edit
                     </v-btn>
 
                     <v-row>
                       <!--Second Column-->
                       <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
-                        <v-card outlined class="contact-card-height"
-                          ><v-card-title>Address</v-card-title
-                          ><v-card-text class="px-0">
+                        <v-card outlined class="contact-card-height">
+                          <v-card-title>Address</v-card-title>
+                          <v-card-text class="px-0">
                             <v-row no-gutters class="py-2 px-6">
                               <v-col cols="5">
                                 <b>Street</b>
@@ -493,8 +323,8 @@
                                 {{ customer.zip }}
                               </v-col>
                             </v-row>
-                          </v-card-text></v-card
-                        >
+                          </v-card-text>
+                        </v-card>
                       </v-col>
                     </v-row>
                     <v-row class="mt-2">
@@ -505,8 +335,9 @@
                             <!-- <span v-if="customer.dob" class="d-block mt-3">
                             Birthday:{{ customer.dob }}
                           </span> -->
-                            <p v-html="customer.notes"></p> </v-card-text
-                        ></v-card>
+                            <p v-html="customer.notes"></p>
+                          </v-card-text>
+                        </v-card>
                       </v-col>
                     </v-row>
                   </v-tab-item>
@@ -521,26 +352,22 @@
 
       <!-- Tabs -->
     </v-container>
-    <DialogCustomerInfo
-      ref="DialogCustomerInfo"
-      @customerSaved="updateCustomer"
-      @measurement="tab = 'measurements'"
-    />
+    <DialogCustomerInfo ref="DialogCustomerInfo" @customerSaved="updateCustomer" @measurement="tab = 'measurements'" />
   </div>
 </template>
 
 <script>
-import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
-import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
-import CustomerAlterations from "@/components/store/customer-detail/CustomerAlterations";
-import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
-import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
-import { mapActions, mapGetters, mapMutations } from "vuex";
-import { isNullish, updateDisplayName } from "@/utils/utils";
-import { filters } from "@/utils/filters";
+import DialogCustomerInfo from '@/components/store/DialogCustomerInfo';
+import CustomerOrdersListTable from '@/components/store/customer-detail/CustomerOrdersListTable';
+import CustomerAlterations from '@/components/store/customer-detail/CustomerAlterations';
+import CustomerMeasurementsListTable from '@/components/store/customer-detail/CustomerMeasurementsListTable';
+import CustomerWardrobe from '@/components/store/customer-detail/CustomerWardrobe';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
+import { isNullish, updateDisplayName } from '@/utils/utils';
+import { filters } from '@/utils/filters';
 
 export default {
-  name: "CustomerDetails",
+  name: 'CustomerDetails',
   components: {
     DialogCustomerInfo,
     CustomerOrdersListTable,
@@ -557,15 +384,14 @@ export default {
     return {
       users: [],
       loading: false,
-      headerText: "Delete customer",
-      bodyText:
-        "Are you sure you want to delete this customer? This cannot be undone.",
+      headerText: 'Delete customer',
+      bodyText: 'Are you sure you want to delete this customer? This cannot be undone.',
       loadingCOLT: false,
       cmlt: [],
       customerOrder: {},
       customerWardobe: [],
       selectedAssignee: [],
-      assignLabel: "Unassigned",
+      assignLabel: 'Unassigned',
       selectedTags: [],
       tags: [],
       garments: [],
@@ -577,7 +403,7 @@ export default {
     };
   },
   mounted() {
-    console.log("mounted");
+    console.log('mounted');
     if (!this.$auth.isStoreUser) {
       this.getStoreUsers();
     }
@@ -586,15 +412,15 @@ export default {
   computed: {
     tab: {
       set(tab) {
-        if (tab === "orders" && Object.keys(this.customerOrder).length === 0) {
+        if (tab === 'orders' && Object.keys(this.customerOrder).length === 0) {
           this.getCustomerOrder();
-        } else if (tab === "measurements") {
+        } else if (tab === 'measurements') {
           this.getCustomerOrder();
           this.fetchGarmentType();
           this.setCMLT();
-        } else if (tab === "alterations") {
+        } else if (tab === 'alterations') {
           this.getAlterationData();
-        } else if (tab === "wardrobe") {
+        } else if (tab === 'wardrobe') {
           this.getCustomerWardobe();
         }
         this.$router.replace({ query: { ...this.$route.query, tab } });
@@ -604,29 +430,24 @@ export default {
       },
     },
     ...mapGetters({
-      storeId: "storeId",
-      customer: "customer/getCustomer",
-      garmentTypes: "customer/getGarmentTypes",
-      ongoingCustomer: "ongoingCustomer",
-      isAltsEnabled: "isAltsEnabled",
-      isMultiStoreEnabled: "isMultiStoreEnabled",
-      isMeasurementProfileEnabled: "isMeasurementProfileEnabled",
+      storeId: 'storeId',
+      customer: 'customer/getCustomer',
+      garmentTypes: 'customer/getGarmentTypes',
+      ongoingCustomer: 'ongoingCustomer',
+      isAltsEnabled: 'isAltsEnabled',
+      isMultiStoreEnabled: 'isMultiStoreEnabled',
+      isMeasurementProfileEnabled: 'isMeasurementProfileEnabled',
     }),
     address() {
       const vm = this;
-      return isNullish(vm.customer.address) &&
-        isNullish(vm.city) &&
-        isNullish(vm.state) &&
-        isNullish(vm.zip)
-        ? "--"
-        : `${vm.customer.address} ${vm.customer.city}${
-            vm.customer.city ? ", " : ""
-          }${vm.customer.state} ${vm.customer.zip}`;
+      return isNullish(vm.customer.address) && isNullish(vm.city) && isNullish(vm.state) && isNullish(vm.zip)
+        ? '--'
+        : `${vm.customer.address} ${vm.customer.city}${vm.customer.city ? ', ' : ''}${vm.customer.state} ${vm.customer.zip}`;
     },
   },
   async created() {
     await this.init(true);
-    this.$root.$on("fetch-order", () => {
+    this.$root.$on('fetch-order', () => {
       this.getCustomerOrder();
     });
   },
@@ -637,18 +458,18 @@ export default {
         this.setLoading(true);
       }
       await this.fetchStoreTags();
-      if (this.tab === "orders") {
+      if (this.tab === 'orders') {
         await this.getCustomerOrder();
         await this.getCustomer();
-      } else if (this.tab === "wardrobe") {
+      } else if (this.tab === 'wardrobe') {
         await this.getCustomer();
         this.getCustomerWardobe();
-      } else if (this.tab === "measurements") {
+      } else if (this.tab === 'measurements') {
         await this.getCustomer();
         await this.fetchGarmentType();
         this.getCustomerOrder();
         this.setCMLT();
-      } else if (this.tab === "alterations") {
+      } else if (this.tab === 'alterations') {
         await this.getCustomer();
         await this.getAlterationData();
       } else {
@@ -659,44 +480,39 @@ export default {
       }
     },
     UpdateAvatarURL(url) {
-      const dynamicWidth =
-        "c_thumb,g_face,z_0.8,h_175,w_175,e_fill_light,e_auto_color/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position),
-      ].join("");
+      const dynamicWidth = 'c_thumb,g_face,z_0.8,h_175,w_175,e_fill_light,e_auto_color/';
+      const position = url.indexOf('upload/') + 7;
+      const output = [url.slice(0, position), dynamicWidth, url.slice(position)].join('');
       return output;
     },
     clearTags() {
       this.tagsActive = false;
       this.$nextTick(() => {
-        const input = this.$refs.tagsInput.$el.querySelector("input");
+        const input = this.$refs.tagsInput.$el.querySelector('input');
         if (input) {
-          input.value = "";
+          input.value = '';
         }
       });
     },
     assignCustomer() {
       const obj = {
         message: `CustomerName is now assigned to SelectedUserName`,
-        color: "success",
+        color: 'success',
       };
       this.$root.openSnackbar(obj);
     },
     ...mapActions({
-      setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
-      fetchGarmentType: "customer/fetchGarmentType",
-      setOpenMeasurement: "setOpenMeasurement",
+      setLoading: 'setLoading',
+      fetchCustomer: 'customer/fetchCustomerWithNoLoading', // will setOngoingCustomer
+      fetchGarmentType: 'customer/fetchGarmentType',
+      setOpenMeasurement: 'setOpenMeasurement',
     }),
     ...mapMutations({
-      updateCustomerToStore: "customer/SET_CUSTOMER",
+      updateCustomerToStore: 'customer/SET_CUSTOMER',
     }),
     updateCustomer(cust) {
       if (!cust.orderCount) {
-        cust["orderCount"] = this.customer.orderCount;
+        cust['orderCount'] = this.customer.orderCount;
       }
       this.updateCustomerToStore(cust);
     },
@@ -704,19 +520,19 @@ export default {
       const vm = this;
       vm.loading = true;
       try {
-        const resp = await vm.$http.delete("/customers/" + vm.id);
+        const resp = await vm.$http.delete('/customers/' + vm.id);
         const obj = {
           message: `Customer deleted`,
-          color: "success",
+          color: 'success',
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
         vm.$refs.removeuser.cancel();
-        vm.$router.push("/customers");
+        vm.$router.push('/customers');
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
         vm.loading = false;
@@ -744,7 +560,7 @@ export default {
         } else {
           const obj = {
             message: `${resp.response.status}: ${resp.response.statusText}`,
-            color: "error",
+            color: 'error',
           };
           vm.$root.openSnackbar(obj);
         }
@@ -765,25 +581,21 @@ export default {
       const vm = this;
       vm.customerOrder = {};
       vm.loadingCOLT = true;
-      const resp = await vm.$http.get(
-        `/orders/customer/${this.storeId}/` + vm.id
-      );
+      const resp = await vm.$http.get(`/orders/customer/${this.storeId}/` + vm.id);
       vm.loadingCOLT = false;
       if (resp.status >= 200 && resp.status < 400) {
         vm.customerOrder = { orders: resp.data };
       } else {
         const obj = {
           message: `${resp.response.status}: ${resp.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
     },
     async setCMLT() {
       try {
-        const resp = await this.$http.get(
-          `measurement/master/all/${this.ongoingCustomer.id}/${this.storeId}`
-        );
+        const resp = await this.$http.get(`measurement/master/all/${this.ongoingCustomer.id}/${this.storeId}`);
         if (resp && resp.data) {
           if (!this.isMeasurementProfileEnabled) {
             resp.data = resp.data.filter((el) => !el.customerProfile);
@@ -794,11 +606,8 @@ export default {
                 (t) =>
                   t.parentGarmentType.name === curr.parentGarmentType.name &&
                   t.manufacturer.name === curr.manufacturer.name &&
-                  ((t.customerProfile === null &&
-                    curr.customerProfile === null) ||
-                    (t.customerProfile &&
-                      curr.customerProfile &&
-                      t.customerProfile.id === curr.customerProfile.id))
+                  ((t.customerProfile === null && curr.customerProfile === null) ||
+                    (t.customerProfile && curr.customerProfile && t.customerProfile.id === curr.customerProfile.id))
               );
               if (te < 0) {
                 acc.push(curr);
@@ -813,7 +622,7 @@ export default {
         console.log(error);
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         this.$root.openSnackbar(obj);
         this.loading = false;
@@ -821,20 +630,16 @@ export default {
     },
     async getCustomerWardobe() {
       const vm = this;
-      const resp = await vm.$http.get(
-        `garment/wardrobeGarments/${vm.storeId}/${vm.id}`
-      );
+      const resp = await vm.$http.get(`garment/wardrobeGarments/${vm.storeId}/${vm.id}`);
       let data = [];
       resp.data.forEach((ele) => {
         let obj = {};
         if (ele.form) {
-          obj["garmentTypeName"] = ele.form.garmentType
-            ? ele.form.garmentType.name
-            : ele.form.compositeGarmentType.name;
+          obj['garmentTypeName'] = ele.form.garmentType ? ele.form.garmentType.name : ele.form.compositeGarmentType.name;
         } else {
-          obj["garmentTypeName"] = ele.garmentTypeName;
+          obj['garmentTypeName'] = ele.garmentTypeName;
         }
-        obj["garments"] = [ele];
+        obj['garments'] = [ele];
         data.push(obj);
       });
       let output = [];
@@ -844,9 +649,7 @@ export default {
         });
         if (existing.length) {
           let existingIndex = output.indexOf(existing[0]);
-          output[existingIndex].garments = output[
-            existingIndex
-          ].garments.concat(item.garments);
+          output[existingIndex].garments = output[existingIndex].garments.concat(item.garments);
         } else {
           output.push(item);
         }
@@ -897,21 +700,14 @@ export default {
     async getStoreUsers() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(
-          `/stores/users/${this.storeId}?custId=${this.id}`
-        );
+        const resp = await vm.$http.get(`/stores/users/${this.storeId}?custId=${this.id}`);
         let filteredData = [];
         resp.data.forEach((el) => {
           let obj = {};
-          if (
-            el.app_metadata &&
-            el.app_metadata.roles &&
-            el.app_metadata.roles.length
-          ) {
-            obj["name"] =
-              el.user_metadata.firstName + " " + el.user_metadata.lastName;
-            obj["id"] = el.user_id;
-            obj["role"] = el.app_metadata.roles[0];
+          if (el.app_metadata && el.app_metadata.roles && el.app_metadata.roles.length) {
+            obj['name'] = el.user_metadata.firstName + ' ' + el.user_metadata.lastName;
+            obj['id'] = el.user_id;
+            obj['role'] = el.app_metadata.roles[0];
             filteredData.push(obj);
             if (el.checked) {
               this.selectedAssignee.push(obj);
@@ -922,33 +718,33 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
     },
     async putAssignee(param) {
       try {
-        await this.$http.post(
-          `customers/user/${this.ongoingCustomer.id}/${param}`
-        );
+        await this.$http.post(`customers/user/${this.ongoingCustomer.id}/${param.id}`);
+        this.$root.openSnackbar({
+          message: `${param.name} has been assigned to customer ${this.ongoingCustomer.firstName} ${this.ongoingCustomer.lastName}`,
+          color: 'success',
+        });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         this.$root.openSnackbar(obj);
       }
     },
     async deleteAsignee(param) {
       try {
-        await this.$http.delete(
-          `customers/user/${this.ongoingCustomer.id}/${param}`
-        );
+        await this.$http.delete(`customers/user/${this.ongoingCustomer.id}/${param}`);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         this.$root.openSnackbar(obj);
       }
@@ -961,7 +757,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -978,15 +774,15 @@ export default {
         else {
           const newTagId = await this.createNewTagAndAddToCustomer(item);
           if (!newTagId) {
-            this.notify("Cannot add group", "error");
+            this.notify('Cannot add group', 'error');
             return;
           }
           item.id = newTagId; // Update item with new tag ID after successful creation and addition
           await this.fetchStoreTags();
         }
-        this.notify("Customer added to group", "success");
+        this.notify('Customer added to group', 'success');
       } catch (error) {
-        this.notify(`${error.response.statusText}`, "error");
+        this.notify(`${error.response.statusText}`, 'error');
       }
     },
 
@@ -998,7 +794,7 @@ export default {
 
     async createNewTagAndAddToCustomer(item) {
       const resp = await this.$http.post(`/stores/tags/${this.storeId}`, item);
-      if (resp.data == "failed") {
+      if (resp.data == 'failed') {
         return null; // Indicate failure to create new tag
       }
       await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
@@ -1012,26 +808,22 @@ export default {
     async onTagRemoved(item) {
       const vm = this;
       try {
-        const resp = await this.$http.delete(
-          `/customers/tag/${vm.ongoingCustomer.id}/${item.id}`
-        );
+        const resp = await this.$http.delete(`/customers/tag/${vm.ongoingCustomer.id}/${item.id}`);
         const obj = {
-          message: "Tag removed",
-          color: "success",
+          message: 'Tag removed',
+          color: 'success',
         };
         vm.$root.openSnackbar(obj);
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
     },
     lowercase(e) {
-      this.$refs.tagsInput.input = (
-        this.$refs.tagsInput.input || ""
-      ).toLowerCase();
+      this.$refs.tagsInput.input = (this.$refs.tagsInput.input || '').toLowerCase();
     },
     updateGarment(obj, item, index) {
       obj.id = item.id;
@@ -1052,25 +844,19 @@ export default {
       obj.fabricSourceId = item.fabric_source_id;
       obj.fabricNumber = item.fabric_number;
       obj.fabric = { fabricImage: item.garmentImage };
-      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
+      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : '';
       obj.customer_id = item.order.customer.id;
       if (item.expected_by) {
         obj.expectedBy = new Date(item.expected_by);
       } else {
         obj.expectedBy = null;
       }
-      obj.garmentType = item.form
-        ? item.form.garmentType
-          ? item.form.garmentType.name
-          : item.form.compositeGarmentType.name
-        : item.garmentTypeName;
-      obj.customer =
-        item.order.customer.firstName + " " + item.order.customer.lastName;
+      obj.garmentType = item.form ? (item.form.garmentType ? item.form.garmentType.name : item.form.compositeGarmentType.name) : item.garmentTypeName;
+      obj.customer = item.order.customer.firstName + ' ' + item.order.customer.lastName;
       obj.customerObj = item.order.customer;
-      obj.storeUserId = item.order ? item.order.storeUserId : "";
+      obj.storeUserId = item.order ? item.order.storeUserId : '';
       obj.createdBy = item.storeUserPicture;
-      obj.createdByName =
-        item.storeUserFirstName + " " + item.storeUserLastName;
+      obj.createdByName = item.storeUserFirstName + ' ' + item.storeUserLastName;
       obj.garmentStatus = item.garmentStatus;
       obj.priority = item.priority;
       obj.productionStatus = item.productionStatus;
@@ -1089,15 +875,11 @@ export default {
       const vm = this;
       vm.isLoadingAlterationTickets = true;
       try {
-        const resp = await vm.$http.get(
-          `/alteration-lists/get-tickets/${vm.customer.id}`
-        );
+        const resp = await vm.$http.get(`/alteration-lists/get-tickets/${vm.customer.id}`);
 
         resp.data.forEach((item) => {
           item.createdDate = new Date(item.createdDate);
-          item.garmentObj = vm.garments.find(
-            (garment) => garment.id == item.garment.id
-          );
+          item.garmentObj = vm.garments.find((garment) => garment.id == item.garment.id);
         });
 
         vm.alterationTickets = resp.data;
@@ -1105,7 +887,7 @@ export default {
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
         vm.isLoadingAlterationTickets = false;
@@ -1114,14 +896,12 @@ export default {
     async getStoreLocations() {
       const vm = this;
       try {
-        const resp = await vm.$http.get(
-          `/stores/store-location/${this.storeId}`
-        );
+        const resp = await vm.$http.get(`/stores/store-location/${this.storeId}`);
         this.locations = resp.data;
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -1138,15 +918,15 @@ export default {
         await vm.$http.put(`/customers/origin-location/${vm.id}`, payload);
 
         const obj = {
-          message: "Origin location updated",
-          color: "success",
+          message: 'Origin location updated',
+          color: 'success',
         };
         vm.$root.openSnackbar(obj);
         await vm.fetchCustomer({ customerId: vm.id });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
@@ -1155,23 +935,19 @@ export default {
   watch: {
     selectedAssignee(newVal, oldVal) {
       if (newVal && newVal.length) {
-        this.assignLabel = "Assign to";
+        this.assignLabel = 'Assign to';
       } else {
-        this.assignLabel = "Unassigned";
+        this.assignLabel = 'Unassigned';
       }
       if (newVal.length < oldVal.length) {
-        const removedAssignee = oldVal.filter(
-          (o) => !newVal.find((n) => n.id === o.id)
-        );
+        const removedAssignee = oldVal.filter((o) => !newVal.find((n) => n.id === o.id));
         this.deleteAsignee(removedAssignee[0].id);
       } else if (newVal.length > oldVal.length) {
-        const addedAssignee = newVal.filter(
-          (n) => !oldVal.find((o) => n.id === o.id)
-        );
-        this.putAssignee(addedAssignee[0].id);
+        const addedAssignee = newVal.filter((n) => !oldVal.find((o) => n.id === o.id));
+        this.putAssignee(addedAssignee[0]);
       }
     },
-    async "$route.params.id"() {
+    async '$route.params.id'() {
       await this.init();
       this.setOpenMeasurement(true);
     },
@@ -1180,7 +956,7 @@ export default {
       if (newValue) {
         this.$nextTick(() => {
           // Assuming the input is the first input element within the tags-input component
-          const input = this.$refs.tagsInput.$el.querySelector("input");
+          const input = this.$refs.tagsInput.$el.querySelector('input');
           if (input) {
             input.focus();
           }
@@ -1272,7 +1048,7 @@ export default {
     text-decoration: none !important;
     opacity: 0.8;
   }
-  input[type="text"] {
+  input[type='text'] {
     font-size: 0.875rem;
     padding-left: 6px;
     &::placeholder {
