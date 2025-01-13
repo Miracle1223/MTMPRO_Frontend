@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" :max-width="450" :fullscreen="$vuetify.breakpoint.smAndDown">
     <v-card v-if="orderStatus" class="order-confirmation-card">
-      <v-slide-y-reverse-transition>
+      <v-slide-y-reverse-transition mode="out-in">
         <div v-if="orderStatus.checkingSystem === STATUS.SUCCESS" key="1">
           <div class="d-flex align-center flex-column">
             <div class="success-wrapper">
