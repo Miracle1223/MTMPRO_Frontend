@@ -1,21 +1,18 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" :max-width="450" :fullscreen="$vuetify.breakpoint.smAndDown">
     <v-card v-if="orderStatus" class="order-confirmation-card">
-      <v-scroll-y-transition>
-        <!-- Instead of orderStatus.checkingSystem, use localCheckingSystem -->
-        <template v-if="localCheckingSystem === STATUS.SUCCESS">
+      <v-slide-y-reverse-transition>
+        <div v-if="orderStatus.checkingSystem === STATUS.SUCCESS" key="1">
           <div class="d-flex align-center flex-column">
             <div class="success-wrapper">
               <img class="success-check" src="/success_check.webp" alt="Success" />
               <img class="success-plane" src="/success_plane.webp" alt="Success" />
             </div>
-            <v-card-text class="text-center py-0 mt-6">Your order has been submitted successfully</v-card-text>
-            <v-card-text class="grey--text text-center py-0">
-              {{ successText }}
-            </v-card-text>
+            <v-card-text class="text-center py-0 mt-2">Your order has been submitted successfully</v-card-text>
+            <v-card-text class="grey--text text-center py-0">{{ successText }}</v-card-text>
           </div>
-        </template>
-        <template v-else>
+        </div>
+        <div v-else key="2">
           <div class="order-confirmation-statuses">
             <order-confirmation-status
               v-if="orderStatus.compilingAndEmailing !== STATUS.NOT_AVAILABLE"
@@ -39,19 +36,17 @@
               :status="orderStatus.addingFabrics"
               label="Adding fabric to purchase order"
             />
-            <!-- Also use localCheckingSystem here to stay consistent -->
-            <order-confirmation-status v-if="orderStatus.checkingSystem !== STATUS.NOT_AVAILABLE" :status="localCheckingSystem" label="Checking system" />
+            <order-confirmation-status v-if="orderStatus.checkingSystem !== STATUS.NOT_AVAILABLE" :status="orderStatus.checkingSystem" label="Checking system" />
           </div>
-          <v-card-text v-if="localCheckingSystem === STATUS.FAILURE" class="notice-error error--text text-center mt-2">
+          <v-card-text v-if="orderStatus.checkingSystem === STATUS.FAILURE" class="notice-error error--text text-center mt-2">
             There was a problem submitting your order.
             <br />
             Please contact technical support.
           </v-card-text>
-        </template>
-      </v-scroll-y-transition>
+        </div>
+      </v-slide-y-reverse-transition>
       <v-fade-transition>
-        <!-- Use localCheckingSystem for controlling the "Close" button display -->
-        <v-btn v-if="localCheckingSystem === STATUS.SUCCESS || localCheckingSystem === STATUS.FAILURE" @click="handleClose">Close</v-btn>
+        <v-btn v-if="orderStatus.checkingSystem === STATUS.SUCCESS || orderStatus.checkingSystem === STATUS.FAILURE" @click="handleClose">Close</v-btn>
       </v-fade-transition>
     </v-card>
   </v-dialog>
@@ -69,7 +64,7 @@ export default {
     activator: String,
     orderStatus: {
       type: Object,
-      default: () => ({}),
+      default: () => {},
     },
     garmentCount: {
       type: Number,
@@ -83,8 +78,6 @@ export default {
   data() {
     return {
       isOpen: false,
-      // Keep our own local copy of checkingSystem
-      localCheckingSystem: this.orderStatus?.checkingSystem || null,
       STATUS,
     };
   },
@@ -101,23 +94,6 @@ export default {
         text += `${this.fabricCount} fabric${this.fabricCount > 1 ? 's' : ''} pending in PO`;
       }
       return text;
-    },
-  },
-  watch: {
-    // Watch for changes in orderStatus.checkingSystem
-    'orderStatus.checkingSystem': {
-      immediate: true,
-      handler(newVal) {
-        if (newVal === this.STATUS.SUCCESS) {
-          // Delay the transition to SUCCESS by 3 seconds
-          setTimeout(() => {
-            this.localCheckingSystem = this.STATUS.SUCCESS;
-          }, 3000);
-        } else {
-          // For any other status, update immediately
-          this.localCheckingSystem = newVal;
-        }
-      },
     },
   },
   methods: {
@@ -147,7 +123,6 @@ export default {
     width: 184px;
     height: 130px;
     position: relative;
-
     .success-check {
       position: absolute;
       height: 56px;
@@ -169,9 +144,11 @@ export default {
       0% {
         transform: translateY(4px);
       }
+
       50% {
         transform: translateY(-4px);
       }
+
       100% {
         transform: translateY(4px);
       }
