@@ -1904,47 +1904,49 @@ export default {
     setComponent() {
       this.showComponent = false;
       this.search = '';
-      if (this.selectedChildElement.bookendType === 'BOOKEND_MEASUREMENT_TOP') {
-        if (this.selectedChildElement.name === 'Height') {
-          this.isComponent = 'EditDesignHeightField';
-        } else if (this.selectedChildElement.name === 'Weight') {
-          this.isComponent = 'EditDesignWeightField';
-        }
-      } else {
-        switch (this.selectedChildElement.inputType) {
-          case 'BOOLEAN':
-            this.isComponent = 'EditDesignSelectBoolean';
-            break;
-          case 'MULTI_SELECT':
-            this.isComponent = 'EditDesignMultipleSelectField';
-            break;
-          case 'SINGLE_SELECT':
-            this.isComponent = 'EditDesignSelectField';
-            break;
-          case 'TEXT':
-            this.isComponent = 'EditDesignTextArea';
-            break;
-          case 'ALPHA_NUM':
-            this.isComponent = 'EditDesignSingleLineTextField';
-            break;
-          case 'IMAGE':
-            this.isComponent = 'EditDesignUploadPhoto';
-            break;
-          case 'NUMERIC':
-            this.isComponent = 'EditDesignSelectNumeric';
-            break;
-          case 'NUMERIC_ALLOWANCE':
-            this.isComponent = 'EditDesignSelectNumericAllowance';
-            break;
-          case 'TRY_ON_ADJUSTMENT':
-            this.isComponent = 'EditDesignSelectNumericTryOn';
-            break;
-          case 'ALTERATION_TYPE':
-            this.isComponent = 'EditDesignAlterationField';
-            break;
-          default:
-            this.isComponent = null;
-            break;
+      if (this.selectedChildElement) {
+        if (this.selectedChildElement.bookendType === 'BOOKEND_MEASUREMENT_TOP') {
+          if (this.selectedChildElement.name === 'Height') {
+            this.isComponent = 'EditDesignHeightField';
+          } else if (this.selectedChildElement.name === 'Weight') {
+            this.isComponent = 'EditDesignWeightField';
+          }
+        } else {
+          switch (this.selectedChildElement.inputType) {
+            case 'BOOLEAN':
+              this.isComponent = 'EditDesignSelectBoolean';
+              break;
+            case 'MULTI_SELECT':
+              this.isComponent = 'EditDesignMultipleSelectField';
+              break;
+            case 'SINGLE_SELECT':
+              this.isComponent = 'EditDesignSelectField';
+              break;
+            case 'TEXT':
+              this.isComponent = 'EditDesignTextArea';
+              break;
+            case 'ALPHA_NUM':
+              this.isComponent = 'EditDesignSingleLineTextField';
+              break;
+            case 'IMAGE':
+              this.isComponent = 'EditDesignUploadPhoto';
+              break;
+            case 'NUMERIC':
+              this.isComponent = 'EditDesignSelectNumeric';
+              break;
+            case 'NUMERIC_ALLOWANCE':
+              this.isComponent = 'EditDesignSelectNumericAllowance';
+              break;
+            case 'TRY_ON_ADJUSTMENT':
+              this.isComponent = 'EditDesignSelectNumericTryOn';
+              break;
+            case 'ALTERATION_TYPE':
+              this.isComponent = 'EditDesignAlterationField';
+              break;
+            default:
+              this.isComponent = null;
+              break;
+          }
         }
       }
       setTimeout(() => {
