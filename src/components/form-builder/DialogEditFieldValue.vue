@@ -47,9 +47,9 @@
               ></v-img>
             </v-avatar>
             <div v-if="option.image" class="ml-4">
-              <v-btn small @click="triggerFileInput" class="mr-2"
-                >Update Image</v-btn
-              >
+              <v-btn small @click="triggerFileInput" class="mr-2">
+                Update Image
+              </v-btn>
               <v-btn small @click="removeImage">Remove Image</v-btn>
             </div>
             <div
@@ -61,7 +61,8 @@
               "
             >
               <v-btn @click="triggerFileInput" outlined color="primary">
-                <v-icon left>mdi-image</v-icon>Upload Image
+                <v-icon left>mdi-image</v-icon>
+                Upload Image
               </v-btn>
             </div>
             <v-file-input
@@ -93,14 +94,15 @@
                         size="15"
                         color="grey"
                         style="margin-top: -1px"
-                        >mdi-information-outline</v-icon
                       >
+                        mdi-information-outline
+                      </v-icon>
                     </template>
-                    <span
-                      >Add a description of the item to be displayed when making
+                    <span>
+                      Add a description of the item to be displayed when making
                       a selection. Descriptions are not displayed on the
-                      finished order form.</span
-                    >
+                      finished order form.
+                    </span>
                   </v-tooltip>
                 </div>
               </template>
@@ -161,228 +163,228 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-import * as _ from "lodash";
-import {
-  TiptapVuetify,
-  Bold,
-  ListItem,
-  BulletList,
-  OrderedList,
-  History,
-} from "tiptap-vuetify";
-
-export default {
-  props: {
-    activator: String,
-    gallery: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  components: {
+  import { mapGetters } from 'vuex';
+  import * as _ from 'lodash';
+  import {
     TiptapVuetify,
-  },
-  data() {
-    const defaultOption = Object.freeze({
-      value: "",
-      image: null,
-      description: "",
-    });
-    return {
-      isOpen: false,
-      option: Object.assign({}, defaultOption),
-      snackbar: false,
-      snackbarColor: null,
-      timeout: 4000,
-      oldValue: null,
-      oldField: null,
-      extensions: [Bold, ListItem, BulletList, OrderedList, History],
-      isInputFieldFocused: false,
-      retainChip: false,
-      isTiptapFocused: false,
-      isInitialOpen: true,
-    };
-  },
-  computed: {
-    ...mapGetters({
-      isGalleryEnabled: "isGalleryEnabled",
-      storeId: "storeId",
-    }),
-    showEnterChip() {
-      return this.isInputFieldFocused || this.retainChip;
+    Bold,
+    ListItem,
+    BulletList,
+    OrderedList,
+    History,
+  } from 'tiptap-vuetify';
+
+  export default {
+    props: {
+      activator: String,
+      gallery: {
+        type: Boolean,
+        default: false,
+      },
     },
-  },
-  watch: {
-    "option.hasDescription": function (newVal, oldVal) {
-      if (newVal !== oldVal && this.isOpen && !this.isInitialOpen) {
-        setTimeout(() => {
-          const editorContent =
-            this.$refs.tiptapDesc?.$el.querySelector(".ProseMirror");
-          if (editorContent) {
-            editorContent.focus();
-            if (editorContent.textContent.length > 0) {
-              const range = document.createRange();
-              const sel = window.getSelection();
-              range.selectNodeContents(editorContent);
-              range.collapse(false);
-              sel.removeAllRanges();
-              sel.addRange(range);
+    components: {
+      TiptapVuetify,
+    },
+    data() {
+      const defaultOption = Object.freeze({
+        value: '',
+        image: null,
+        description: '',
+      });
+      return {
+        isOpen: false,
+        option: Object.assign({}, defaultOption),
+        snackbar: false,
+        snackbarColor: null,
+        timeout: 4000,
+        oldValue: null,
+        oldField: null,
+        extensions: [Bold, ListItem, BulletList, OrderedList, History],
+        isInputFieldFocused: false,
+        retainChip: false,
+        isTiptapFocused: false,
+        isInitialOpen: true,
+      };
+    },
+    computed: {
+      ...mapGetters({
+        isGalleryEnabled: 'isGalleryEnabled',
+        storeId: 'storeId',
+      }),
+      showEnterChip() {
+        return this.isInputFieldFocused || this.retainChip;
+      },
+    },
+    watch: {
+      'option.hasDescription': function (newVal, oldVal) {
+        if (newVal !== oldVal && this.isOpen && !this.isInitialOpen) {
+          setTimeout(() => {
+            const editorContent =
+              this.$refs.tiptapDesc?.$el.querySelector('.ProseMirror');
+            if (editorContent) {
+              editorContent.focus();
+              if (editorContent.textContent.length > 0) {
+                const range = document.createRange();
+                const sel = window.getSelection();
+                range.selectNodeContents(editorContent);
+                range.collapse(false);
+                sel.removeAllRanges();
+                sel.addRange(range);
+              }
             }
+          }, 500);
+        }
+      },
+    },
+    created() {
+      window.addEventListener('keydown', this.saveKey);
+    },
+    beforeDestroy() {
+      window.removeEventListener('keydown', this.saveKey);
+    },
+    methods: {
+      saveKey(e) {
+        if (this.isTiptapFocused) {
+          return;
+        }
+        if (e.key === 'Enter' && this.option.value && this.isOpen) {
+          e.preventDefault();
+          this.saveOption();
+        }
+      },
+      open(editOption) {
+        if (!editOption.itemType) {
+          editOption.itemType = 'SELECT';
+        }
+        this.option = _.clone(editOption);
+        this.oldValue = editOption.value;
+        this.oldField = editOption;
+        this.isInitialOpen = true;
+        this.isOpen = true;
+
+        this.$nextTick(() => {
+          const inputElement =
+            this.$refs.autoFocusField?.$el.querySelector('input');
+          if (inputElement) {
+            inputElement.focus();
           }
-        }, 500);
-      }
-    },
-  },
-  created() {
-    window.addEventListener("keydown", this.saveKey);
-  },
-  beforeDestroy() {
-    window.removeEventListener("keydown", this.saveKey);
-  },
-  methods: {
-    saveKey(e) {
-      if (this.isTiptapFocused) {
-        return;
-      }
-      if (e.key === "Enter" && this.option.value && this.isOpen) {
-        e.preventDefault();
-        this.saveOption();
-      }
-    },
-    open(editOption) {
-      if (!editOption.itemType) {
-        editOption.itemType = "SELECT";
-      }
-      this.option = _.clone(editOption);
-      this.oldValue = editOption.value;
-      this.oldField = editOption;
-      this.isInitialOpen = true;
-      this.isOpen = true;
+          if (!this.option.hasDescription) {
+            this.moveCursorToEnd();
+          }
+          this.isInitialOpen = false;
+        });
+      },
 
-      this.$nextTick(() => {
-        const inputElement =
-          this.$refs.autoFocusField?.$el.querySelector("input");
-        if (inputElement) {
-          inputElement.focus();
-        }
-        if (!this.option.hasDescription) {
-          this.moveCursorToEnd();
-        }
-        this.isInitialOpen = false;
-      });
-    },
-
-    moveCursorToEnd() {
-      this.$nextTick(() => {
-        const inputElement =
-          this.$refs.autoFocusField.$el.querySelector("input");
-        if (inputElement) {
-          inputElement.focus();
-          inputElement.setSelectionRange(
-            inputElement.value.length,
-            inputElement.value.length
-          );
-        }
-      });
-    },
-    focusTiptap() {
-      this.isTiptapFocused = true;
-      this.retainChip = false;
-    },
-    blurTiptap() {
-      this.isTiptapFocused = false;
-    },
-    onFieldFocus() {
-      this.isInputFieldFocused = true;
-      this.retainChip = true;
-    },
-    onFieldBlur() {
-      this.isInputFieldFocused = false;
-      setTimeout(() => {
-        if (!this.$refs.saveButton?.$el.contains(document.activeElement)) {
-          this.retainChip = false;
-        }
-      }, 100);
-    },
-    resetForm() {
-      this.isOpen = false;
-      this.option.value = this.oldValue;
-      this.oldField = null;
-    },
-    saveOption() {
-      if (this.option && this.option.value) {
-        if (this.option.image && this.option.image != this.oldField.image) {
-          let oldField = this.oldField;
-          const fr = new FileReader();
-          fr.onload = () => {
-            oldField.value = this.option.value;
-            oldField.mfCode = this.option.mfCode;
-            oldField.image = this.option.image;
-            oldField.hasDescription = this.option.hasDescription;
-            oldField.description = this.option.description;
-            oldField.image_url = fr.result;
-            this.$emit("optionUpdated", this.option);
-          };
-          fr.readAsDataURL(this.option.image);
-        } else {
-          this.oldField.value = this.option.value;
-          this.oldField.mfCode = this.option.mfCode;
-          this.oldField.image = this.option.image;
-          this.oldField.hasDescription = this.option.hasDescription;
-          this.oldField.description = this.option.description;
-          this.$emit("optionUpdated", this.option);
-        }
-        const obj = {
-          message: "Option updated",
-          color: "info",
-        };
-        this.$root.openSnackbar(obj);
+      moveCursorToEnd() {
+        this.$nextTick(() => {
+          const inputElement =
+            this.$refs.autoFocusField.$el.querySelector('input');
+          if (inputElement) {
+            inputElement.focus();
+            inputElement.setSelectionRange(
+              inputElement.value.length,
+              inputElement.value.length
+            );
+          }
+        });
+      },
+      focusTiptap() {
+        this.isTiptapFocused = true;
+        this.retainChip = false;
+      },
+      blurTiptap() {
+        this.isTiptapFocused = false;
+      },
+      onFieldFocus() {
+        this.isInputFieldFocused = true;
+        this.retainChip = true;
+      },
+      onFieldBlur() {
+        this.isInputFieldFocused = false;
+        setTimeout(() => {
+          if (!this.$refs.saveButton?.$el.contains(document.activeElement)) {
+            this.retainChip = false;
+          }
+        }, 100);
+      },
+      resetForm() {
         this.isOpen = false;
-      } else {
-        const obj = {
-          message: "Please provide a value",
-          color: "info",
-        };
-        this.$root.openSnackbar(obj);
-      }
-      this.oldValue = null;
-    },
-    isDescriptionEmpty() {
-      if (!this.option.description) return true;
+        this.option.value = this.oldValue;
+        this.oldField = null;
+      },
+      saveOption() {
+        if (this.option && this.option.value) {
+          if (this.option.image && this.option.image != this.oldField.image) {
+            let oldField = this.oldField;
+            const fr = new FileReader();
+            fr.onload = () => {
+              oldField.value = this.option.value;
+              oldField.mfCode = this.option.mfCode;
+              oldField.image = this.option.image;
+              oldField.hasDescription = this.option.hasDescription;
+              oldField.description = this.option.description;
+              oldField.image_url = fr.result;
+              this.$emit('optionUpdated', this.option);
+            };
+            fr.readAsDataURL(this.option.image);
+          } else {
+            this.oldField.value = this.option.value;
+            this.oldField.mfCode = this.option.mfCode;
+            this.oldField.image = this.option.image;
+            this.oldField.hasDescription = this.option.hasDescription;
+            this.oldField.description = this.option.description;
+            this.$emit('optionUpdated', this.option);
+          }
+          const obj = {
+            message: 'Option updated',
+            color: 'info',
+          };
+          this.$root.openSnackbar(obj);
+          this.isOpen = false;
+        } else {
+          const obj = {
+            message: 'Please provide a value',
+            color: 'info',
+          };
+          this.$root.openSnackbar(obj);
+        }
+        this.oldValue = null;
+      },
+      isDescriptionEmpty() {
+        if (!this.option.description) return true;
 
-      const cleanDescription = this.option.description
-        .replace(/<[^>]*>/g, "")
-        .trim();
+        const cleanDescription = this.option.description
+          .replace(/<[^>]*>/g, '')
+          .trim();
 
-      return cleanDescription.length === 0;
+        return cleanDescription.length === 0;
+      },
+      onFileChange(file) {
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            this.option.image_url = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      },
+      removeImage() {
+        this.option.image = null;
+        this.option.image_url = null;
+      },
+      triggerFileInput() {
+        const fileInput =
+          this.$refs.fileInput.$el.querySelector('input[type="file"]');
+        if (fileInput) {
+          fileInput.click();
+        }
+      },
     },
-    onFileChange(file) {
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          this.option.image_url = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-    },
-    removeImage() {
-      this.option.image = null;
-      this.option.image_url = null;
-    },
-    triggerFileInput() {
-      const fileInput =
-        this.$refs.fileInput.$el.querySelector('input[type="file"]');
-      if (fileInput) {
-        fileInput.click();
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-::v-deep .proseMirror {
-  min-height: 80px;
-}
+  ::v-deep .proseMirror {
+    min-height: 80px;
+  }
 </style>

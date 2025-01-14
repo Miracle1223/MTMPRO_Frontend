@@ -1,4 +1,4 @@
-import { getInstance } from "./index";
+import { getInstance } from './index';
 
 export const manufacturerAdminGuard = (to, from, next) => {
   const authService = getInstance();
@@ -14,12 +14,12 @@ export const manufacturerAdminGuard = (to, from, next) => {
     }
 
     // Otherwise, redirect to unauthorized
-    next("/unauthorized");
+    next('/unauthorized');
   };
 
   // if not authenticated, redirect to unauthorized
   if (!authService.isAuthenticated) {
-    return next("/unauthorized");
+    return next('/unauthorized');
   }
   // authed && access token retrieved
   else if (authService.accessTokenClaims) {
@@ -27,7 +27,7 @@ export const manufacturerAdminGuard = (to, from, next) => {
   }
 
   // Watch for the accessTokenClaims to be defined to check role
-  authService.$watch("accessTokenClaims", (atc) => {
+  authService.$watch('accessTokenClaims', (atc) => {
     if (atc !== null) {
       return fn();
     }

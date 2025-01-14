@@ -1,10 +1,10 @@
-import Vue from "vue";
-import createAuth0Client from "@auth0/auth0-spa-js";
-import jwtDecode from "jwt-decode";
+import Vue from 'vue';
+import createAuth0Client from '@auth0/auth0-spa-js';
+import jwtDecode from 'jwt-decode';
 
-import { mapActions } from "vuex";
+import { mapActions } from 'vuex';
 
-import store from "../store";
+import store from '../store';
 /** Define a default action to perform after authentication */
 const DEFAULT_REDIRECT_CALLBACK = () => {
   window.history.replaceState({}, document.title, window.location.pathname);
@@ -39,7 +39,7 @@ export const useAuth0 = ({
       };
     },
     methods: {
-      ...mapActions(["setStoreId", "setPortalId"]),
+      ...mapActions(['setStoreId', 'setPortalId']),
 
       /** Authenticates the user using a popup window */
       async loginWithPopup(o) {
@@ -105,7 +105,7 @@ export const useAuth0 = ({
         client_id: options.clientId,
         audience: options.audience,
         scope:
-          "openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata",
+          'openid profile email address phone read:users read:user_idp_tokens update:users read:users_app_metadata',
         redirect_uri: redirectUri,
         leeway: 500,
         // max_age: 30 //seconds
@@ -113,8 +113,8 @@ export const useAuth0 = ({
       try {
         // If the user is returning to the app after authentication..
         if (
-          window.location.search.includes("code=") &&
-          window.location.search.includes("state=")
+          window.location.search.includes('code=') &&
+          window.location.search.includes('state=')
         ) {
           // handle the redirect and retrieve tokens
           const { appState } = await this.auth0Client.handleRedirectCallback();
@@ -144,7 +144,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproGlobalAdmin");
+        ].includes('mtmproGlobalAdmin');
       },
       isStoreOwner() {
         if (!this.accessTokenClaims) {
@@ -152,7 +152,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproStoreOwner");
+        ].includes('mtmproStoreOwner');
       },
       isStoreAdmin() {
         if (!this.accessTokenClaims) {
@@ -160,7 +160,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproStoreAdmin");
+        ].includes('mtmproStoreAdmin');
       },
       isStoreUser() {
         if (!this.accessTokenClaims) {
@@ -168,7 +168,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproStoreUser");
+        ].includes('mtmproStoreUser');
       },
       isManufAdmin() {
         if (!this.accessTokenClaims) {
@@ -176,7 +176,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproManufAdmin");
+        ].includes('mtmproManufAdmin');
       },
       isManufRep() {
         if (!this.accessTokenClaims) {
@@ -184,7 +184,7 @@ export const useAuth0 = ({
         }
         return this.accessTokenClaims[
           `${process.env.VUE_APP_AUDIENCE}/roles`
-        ].includes("mtmproManufRep");
+        ].includes('mtmproManufRep');
       },
     },
     watch: {

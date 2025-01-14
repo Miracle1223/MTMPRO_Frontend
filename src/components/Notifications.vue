@@ -22,22 +22,25 @@
                     size="10"
                     color="blue"
                     style="transition: none"
-                    >mdi-circle</v-icon
                   >
+                    mdi-circle
+                  </v-icon>
                   <v-icon
                     v-else-if="notie.isRead && notie.readHover"
                     size="10"
                     color="grey lighten-2"
                     style="transition: none"
-                    >mdi-circle</v-icon
                   >
+                    mdi-circle
+                  </v-icon>
                   <v-icon
                     v-else-if="!notie.isRead && notie.readHover"
                     size="16"
                     color="blue"
                     style="transition: none"
-                    >mdi-check-circle-outline</v-icon
                   >
+                    mdi-check-circle-outline
+                  </v-icon>
                 </div>
               </div>
               <div
@@ -81,10 +84,9 @@
                 icon
                 small
                 @click="notie.promptDelete = true"
-                ><v-icon size="16" color="error"
-                  >mdi-trash-can-outline</v-icon
-                ></v-btn
               >
+                <v-icon size="16" color="error">mdi-trash-can-outline</v-icon>
+              </v-btn>
               <div class="d-flex flex-column" v-if="notie.promptDelete">
                 <v-btn icon small>
                   <!-- Delete when confirmed -->
@@ -92,9 +94,9 @@
                     mdi-check
                   </v-icon>
                 </v-btn>
-                <v-btn icon small @click="notie.promptDelete = false"
-                  ><v-icon size="16">mdi-close</v-icon></v-btn
-                >
+                <v-btn icon small @click="notie.promptDelete = false">
+                  <v-icon size="16">mdi-close</v-icon>
+                </v-btn>
               </div>
             </div>
           </div>
@@ -110,95 +112,95 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/filters";
+  import { mapGetters, mapActions } from 'vuex';
+  import { filters } from '@/utils/filters';
 
-export default {
-  data() {
-    return {
-      // notifications: [
-      //   {
-      //     title: "Ready for Review",
-      //     timestamp: "2/27/23 3:45pm",
-      //     ref: "Order #214",
-      //     message:
-      //       "Jonathan Smith has marked order 251 for Andrew Jaffke for review. <a href='#'>View Order</a>",
-      //     read: false,
-      //     promptDelete: false,
-      //     readHover: false,
-      //   },
-      //   {
-      //     title: "Issue",
-      //     timestamp: "2/27/23 3:46pm",
-      //     ref: "Garment #214",
-      //     message:
-      //       'YongZheng has marked a garment for Andrew Jaffke with the issue "Fabric is damaged. Need replacement."',
-      //     read: true,
-      //     promptDelete: false,
-      //     readHover: false,
-      //   },
-      // ],
-    };
-  },
-  filters,
-  props: {
-    loading: {
-      default: false,
-      type: Boolean,
+  export default {
+    data() {
+      return {
+        // notifications: [
+        //   {
+        //     title: "Ready for Review",
+        //     timestamp: "2/27/23 3:45pm",
+        //     ref: "Order #214",
+        //     message:
+        //       "Jonathan Smith has marked order 251 for Andrew Jaffke for review. <a href='#'>View Order</a>",
+        //     read: false,
+        //     promptDelete: false,
+        //     readHover: false,
+        //   },
+        //   {
+        //     title: "Issue",
+        //     timestamp: "2/27/23 3:46pm",
+        //     ref: "Garment #214",
+        //     message:
+        //       'YongZheng has marked a garment for Andrew Jaffke with the issue "Fabric is damaged. Need replacement."',
+        //     read: true,
+        //     promptDelete: false,
+        //     readHover: false,
+        //   },
+        // ],
+      };
     },
-  },
-  computed: {
-    ...mapGetters(["storeId", "notifications"]),
-  },
-  methods: {
-    ...mapActions([
-      "setNotificationHover",
-      "setNotificationRead",
-      "removeNotification",
-    ]),
-    setHover(notie, hover) {
-      this.setNotificationHover({
-        notificationId: notie.id,
-        hover,
-      });
+    filters,
+    props: {
+      loading: {
+        default: false,
+        type: Boolean,
+      },
     },
-    async setRead(notie) {
-      const vm = this;
-      const isRead = !notie.isRead;
-      try {
-        await vm.$http.put(
-          `/stores/notifications/read/${vm.storeId}/${notie.id}`,
-          { isRead }
-        );
-        vm.setNotificationRead({
+    computed: {
+      ...mapGetters(['storeId', 'notifications']),
+    },
+    methods: {
+      ...mapActions([
+        'setNotificationHover',
+        'setNotificationRead',
+        'removeNotification',
+      ]),
+      setHover(notie, hover) {
+        this.setNotificationHover({
           notificationId: notie.id,
-          isRead,
+          hover,
         });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+      },
+      async setRead(notie) {
+        const vm = this;
+        const isRead = !notie.isRead;
+        try {
+          await vm.$http.put(
+            `/stores/notifications/read/${vm.storeId}/${notie.id}`,
+            { isRead }
+          );
+          vm.setNotificationRead({
+            notificationId: notie.id,
+            isRead,
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async remove(notie) {
+        const vm = this;
+        try {
+          await vm.$http.delete(
+            `/stores/notifications/${vm.storeId}/${notie.id}`
+          );
+          vm.removeNotification(notie.id);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-    async remove(notie) {
-      const vm = this;
-      try {
-        await vm.$http.delete(
-          `/stores/notifications/${vm.storeId}/${notie.id}`
-        );
-        vm.removeNotification(notie.id);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss"></style>

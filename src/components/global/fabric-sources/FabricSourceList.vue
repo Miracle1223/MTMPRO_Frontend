@@ -2,7 +2,7 @@
   <v-card>
     <v-card-title class="headline">
       <v-row>
-        <v-col>CMT Fabric Suppliers </v-col>
+        <v-col>CMT Fabric Suppliers</v-col>
         <v-spacer></v-spacer>
         <v-col class="text-end" v-if="this.$auth.isGlobalAdmin">
           <v-btn
@@ -53,7 +53,7 @@
           v-if="this.$auth.isGlobalAdmin"
         >
           <v-btn @click="editFabricSource(item)" small depressed>
-            <v-icon left> mdi-pencil </v-icon>
+            <v-icon left>mdi-pencil</v-icon>
             Edit
           </v-btn>
         </template>
@@ -71,76 +71,76 @@
 </template>
 
 <script lang="ts">
-import FabricSourceModal from "@/components/global/fabric-sources/FabricSourceModal.vue";
+  import FabricSourceModal from '@/components/global/fabric-sources/FabricSourceModal.vue';
 
-export default {
-  components: {
-    FabricSourceModal,
-  },
-  data() {
-    return {
-      fabricSources: null,
-      headers: [
-        { text: "Name", value: "name" },
-        { text: "", value: "action", align: "right" },
-      ],
-      search: "",
-      editedIndex: -1,
-      allStores: null,
-    };
-  },
-  async created() {
-    await this.getData();
-  },
-  methods: {
-    async getData() {
-      this.fabricSources = null;
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/fabric-sources?fromGlobal=1");
-        this.fabricSources = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+  export default {
+    components: {
+      FabricSourceModal,
     },
-    newFabricSourceCreated(fabricSource) {
-      this.fabricSources.push(fabricSource);
-    },
-    fabricSourceUpdated(fabricSource) {
-      const fabricSourceObj = {
-        id: fabricSource.id,
-        name: fabricSource.name,
-        isGlobal: fabricSource.isGlobal,
+    data() {
+      return {
+        fabricSources: null,
+        headers: [
+          { text: 'Name', value: 'name' },
+          { text: '', value: 'action', align: 'right' },
+        ],
+        search: '',
+        editedIndex: -1,
+        allStores: null,
       };
-      Object.assign(this.fabricSources[this.editedIndex], fabricSourceObj);
-      this.getData();
     },
-    async editFabricSource(fabricSource) {
-      this.editedIndex = this.fabricSources.indexOf(fabricSource);
-      const editingFabricSource = Object.assign({}, fabricSource);
-      await this.getAllStores(fabricSource.id);
-      this.$refs.modal.open(editingFabricSource);
+    async created() {
+      await this.getData();
     },
-    async getAllStores(fabricSourceId) {
-      try {
-        const resp = await this.$http.get(
-          `fabric-sources/stores/${fabricSourceId}`
-        );
-        this.allStores = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
+    methods: {
+      async getData() {
+        this.fabricSources = null;
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/fabric-sources?fromGlobal=1');
+          this.fabricSources = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      newFabricSourceCreated(fabricSource) {
+        this.fabricSources.push(fabricSource);
+      },
+      fabricSourceUpdated(fabricSource) {
+        const fabricSourceObj = {
+          id: fabricSource.id,
+          name: fabricSource.name,
+          isGlobal: fabricSource.isGlobal,
         };
-        this.$root.openSnackbar(obj);
-      }
+        Object.assign(this.fabricSources[this.editedIndex], fabricSourceObj);
+        this.getData();
+      },
+      async editFabricSource(fabricSource) {
+        this.editedIndex = this.fabricSources.indexOf(fabricSource);
+        const editingFabricSource = Object.assign({}, fabricSource);
+        await this.getAllStores(fabricSource.id);
+        this.$refs.modal.open(editingFabricSource);
+      },
+      async getAllStores(fabricSourceId) {
+        try {
+          const resp = await this.$http.get(
+            `fabric-sources/stores/${fabricSourceId}`
+          );
+          this.allStores = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss"></style>

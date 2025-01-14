@@ -1,4 +1,4 @@
-import { getInstance } from "./index";
+import { getInstance } from './index';
 
 export const checkLoginGuard = (to, from, next) => {
   const authService = getInstance();
@@ -6,11 +6,11 @@ export const checkLoginGuard = (to, from, next) => {
   const fn = () => {
     // If the user is authenticated, continue with the route
     if (!authService.isAuthenticated) {
-      return next("/signin");
+      return next('/signin');
     }
     // console.log(authService);
     if (authService.isGlobalAdmin) {
-      next({ name: "manage-stores" });
+      next({ name: 'manage-stores' });
       return;
     } else if (
       authService.isStoreOwner ||
@@ -18,7 +18,7 @@ export const checkLoginGuard = (to, from, next) => {
       authService.isStoreUser
     ) {
       // next({ name: "store-dashboard" });
-      next({ name: "customers" });
+      next({ name: 'customers' });
       return;
     }
 
@@ -31,7 +31,7 @@ export const checkLoginGuard = (to, from, next) => {
   }
 
   // Watch for the loading property to change before we check isAuthenticated
-  authService.$watch("authLoading", (loading) => {
+  authService.$watch('authLoading', (loading) => {
     if (loading === false) {
       return fn();
     }

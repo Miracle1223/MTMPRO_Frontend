@@ -36,8 +36,7 @@
           no-title
           class="pb-3"
           @input="$refs.updateDiv.focus()"
-        >
-        </v-date-picker>
+        ></v-date-picker>
         <!-- :min="new Date().toISOString().slice(0, 10)" -->
       </v-menu>
     </div>
@@ -55,88 +54,88 @@
 </template>
 
 <script>
-import mixin from "@/utils/mixin";
-import { filters } from "@/utils/filters";
+  import mixin from '@/utils/mixin';
+  import { filters } from '@/utils/filters';
 
-export default {
-  name: "EditDesignSingleLineTextField",
-  mixins: [mixin],
-  filters,
-  props: {
-    item: {
-      type: Object,
-      default: () => {},
+  export default {
+    name: 'EditDesignSingleLineTextField',
+    mixins: [mixin],
+    filters,
+    props: {
+      item: {
+        type: Object,
+        default: () => {},
+      },
+      keyName: {
+        type: String,
+        default: '',
+      },
+      activeKeyName: {
+        type: String,
+        default: '',
+      },
     },
-    keyName: {
-      type: String,
-      default: "",
+    data() {
+      return {
+        dateValue: null,
+        dateMenu: false,
+        defaultFormatDate: '',
+      };
     },
-    activeKeyName: {
-      type: String,
-      default: "",
-    },
-  },
-  data() {
-    return {
-      dateValue: null,
-      dateMenu: false,
-      defaultFormatDate: "",
-    };
-  },
-  mounted() {},
-  watch: {
-    dateMenu(val) {
-      if (!val) {
-        this.toggleEditInput();
-      }
-    },
-    defaultFormatDate(value) {
-      this.dateValue = this.formatDate(value);
-    },
-  },
-  methods: {
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${+month}/${+day}/${year.substr(-2)}`;
-    },
-    formatDate1(date) {
-      if (!date) return null;
-      let [month, day, year] = date.split("/");
-      if (month.length == 1) {
-        month = "0" + month;
-      }
-      if (day.length == 1) {
-        day = "0" + day;
-      }
-      return `${year}-${month}-${day}`;
-    },
-    formatDate2(date) {
-      if (!date) return null;
-      let [month, day, year] = date.split("/");
-      if (month.length == 1) {
-        month = "0" + month;
-      }
-      if (day.length == 1) {
-        day = "0" + day;
-      }
-      return `${month}/${day}/20${year}`;
-    },
-    toggleEditInput() {
-      this.item[this.activeKeyName] = !this.item[this.activeKeyName];
-      if (!this.item[this.activeKeyName]) {
-        if (this.item[this.keyName] != this.formatDate2(this.dateValue)) {
-          this.item[this.keyName] = this.formatDate2(this.dateValue);
-          this.$emit("updated", this.item, this.formatDate2(this.dateValue));
+    mounted() {},
+    watch: {
+      dateMenu(val) {
+        if (!val) {
+          this.toggleEditInput();
         }
-      } else {
-        // this.dateValue = this.item[this.keyName];
-        this.defaultFormatDate = this.formatDate1(this.item[this.keyName]);
-        this.dateMenu = true;
-      }
+      },
+      defaultFormatDate(value) {
+        this.dateValue = this.formatDate(value);
+      },
     },
-  },
-};
+    methods: {
+      formatDate(date) {
+        if (!date) return null;
+        const [year, month, day] = date.split('-');
+        return `${+month}/${+day}/${year.substr(-2)}`;
+      },
+      formatDate1(date) {
+        if (!date) return null;
+        let [month, day, year] = date.split('/');
+        if (month.length == 1) {
+          month = '0' + month;
+        }
+        if (day.length == 1) {
+          day = '0' + day;
+        }
+        return `${year}-${month}-${day}`;
+      },
+      formatDate2(date) {
+        if (!date) return null;
+        let [month, day, year] = date.split('/');
+        if (month.length == 1) {
+          month = '0' + month;
+        }
+        if (day.length == 1) {
+          day = '0' + day;
+        }
+        return `${month}/${day}/20${year}`;
+      },
+      toggleEditInput() {
+        this.item[this.activeKeyName] = !this.item[this.activeKeyName];
+        if (!this.item[this.activeKeyName]) {
+          if (this.item[this.keyName] != this.formatDate2(this.dateValue)) {
+            this.item[this.keyName] = this.formatDate2(this.dateValue);
+            this.$emit('updated', this.item, this.formatDate2(this.dateValue));
+          }
+        } else {
+          // this.dateValue = this.item[this.keyName];
+          this.defaultFormatDate = this.formatDate1(this.item[this.keyName]);
+          this.dateMenu = true;
+        }
+      },
+    },
+  };
 </script>
 
 <style lang="scss" scoped></style>
