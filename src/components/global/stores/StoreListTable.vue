@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-card flat>
-      <v-card-title class="headline"> Retailers </v-card-title>
+      <v-card-title class="headline">Retailers</v-card-title>
       <v-card-text class="pt-5">
         <v-tabs v-model="tab">
           <v-tab href="#active">Active Accounts</v-tab>
@@ -50,8 +50,7 @@
                       @click:clear="clearInput()"
                       v-on="on"
                       append-icon="mdi-menu-down"
-                    >
-                    </v-text-field>
+                    ></v-text-field>
                   </template>
                   <v-date-picker range color="accent" v-model="dates" no-title>
                     <v-card-actions class="text-right">
@@ -60,8 +59,9 @@
                         small
                         color="primary"
                         @click="getDateRange(dates)"
-                        >OK</v-btn
                       >
+                        OK
+                      </v-btn>
                       <v-btn
                         text
                         color="primary"
@@ -100,24 +100,24 @@
                 @click="$refs.modal.open()"
                 dark
               >
-                <v-icon left size="18">mdi-rocket-launch</v-icon>New
-                Account</v-btn
-              >
+                <v-icon left size="18">mdi-rocket-launch</v-icon>
+                New Account
+              </v-btn>
             </div>
           </template>
 
           <template v-slot:[`item.manufacturer`]="{ item }">
-            {{ item.manufacturer ? item.manufacturer.name : "" }}
+            {{ item.manufacturer ? item.manufacturer.name : '' }}
           </template>
 
           <template v-slot:[`item.action`]="{ item }">
             <div class="float-right">
               <v-btn small elevation="1" @click="editManu(item)" class="mr-2">
-                <v-icon left size="13"> mdi-cog </v-icon>
+                <v-icon left size="13">mdi-cog</v-icon>
                 Settings
               </v-btn>
               <v-btn small elevation="1" @click="navToStore(item)">
-                <v-icon small left> mdi-login </v-icon>
+                <v-icon small left>mdi-login</v-icon>
                 Manage
               </v-btn>
             </div>
@@ -137,118 +137,118 @@
 </template>
 
 <script lang="ts">
-import CreateStoreModal from "@/components/global/stores/CreateStoreModal.vue";
-import { filters } from "@/utils/filters";
+  import CreateStoreModal from '@/components/global/stores/CreateStoreModal.vue';
+  import { filters } from '@/utils/filters';
 
-import { mapActions } from "vuex";
-import mixin from "@/utils/mixin";
-export default {
-  mixins: [mixin],
-  components: {
-    CreateStoreModal,
-  },
-  data() {
-    return {
-      stores: null,
-      headers: [
-        { text: "ID", value: "id" },
-        { text: "Store Name", value: "name" },
-        { text: "Permitted Users", value: "permittedUsers" },
-        { text: "Parent Mfr", value: "manufacturer" },
-        // { text: "City", value: "city" },
-        // { text: "State", value: "state" },
-        { value: "edit", sortable: false },
-        { value: "action", sortable: false },
-      ],
-      search: "",
-      editedIndex: -1,
-      editingManu: null,
-      showMenu: false,
-      dates: [],
-      dateRangeText: "",
-      tab: "active",
-      manufacturers: [],
-      manufacturer: null,
-    };
-  },
-  computed: {
-    storesForTab() {
-      if (!this.stores?.length) return [];
-      return this.stores.filter(
-        (store) =>
-          Boolean(store.isDisabled) === (this.tab === "disabled") &&
-          (!this.manufacturer || store.manufacturer?.id === this.manufacturer)
-      );
+  import { mapActions } from 'vuex';
+  import mixin from '@/utils/mixin';
+  export default {
+    mixins: [mixin],
+    components: {
+      CreateStoreModal,
     },
-  },
-  watch: {
-    dates(v) {},
-  },
-  async created() {
-    const vm = this;
-    try {
-      const resp = await vm.$http.get("/stores");
-      vm.stores = resp.data;
-
-      vm.getManufacturers();
-    } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: "error",
+    data() {
+      return {
+        stores: null,
+        headers: [
+          { text: 'ID', value: 'id' },
+          { text: 'Store Name', value: 'name' },
+          { text: 'Permitted Users', value: 'permittedUsers' },
+          { text: 'Parent Mfr', value: 'manufacturer' },
+          // { text: "City", value: "city" },
+          // { text: "State", value: "state" },
+          { value: 'edit', sortable: false },
+          { value: 'action', sortable: false },
+        ],
+        search: '',
+        editedIndex: -1,
+        editingManu: null,
+        showMenu: false,
+        dates: [],
+        dateRangeText: '',
+        tab: 'active',
+        manufacturers: [],
+        manufacturer: null,
       };
-      vm.$root.openSnackbar(obj);
-    }
-  },
-  methods: {
-    ...mapActions(["setStoreId"]),
-    async getManufacturers() {
+    },
+    computed: {
+      storesForTab() {
+        if (!this.stores?.length) return [];
+        return this.stores.filter(
+          (store) =>
+            Boolean(store.isDisabled) === (this.tab === 'disabled') &&
+            (!this.manufacturer || store.manufacturer?.id === this.manufacturer)
+        );
+      },
+    },
+    watch: {
+      dates(v) {},
+    },
+    async created() {
       const vm = this;
       try {
-        const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
-        vm.manufacturers = resp.data;
-        vm.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
+        const resp = await vm.$http.get('/stores');
+        vm.stores = resp.data;
+
+        vm.getManufacturers();
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
         vm.$root.openSnackbar(obj);
       }
     },
-    getDateRange(dateValues) {
-      this.$refs.menu.save(dateValues);
+    methods: {
+      ...mapActions(['setStoreId']),
+      async getManufacturers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/manufacturers?fromGlobal=1');
+          vm.manufacturers = resp.data;
+          vm.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      getDateRange(dateValues) {
+        this.$refs.menu.save(dateValues);
 
-      const newValues = dateValues.map((date) => {
-        return filters.filteredDate(date);
-      });
+        const newValues = dateValues.map((date) => {
+          return filters.filteredDate(date);
+        });
 
-      this.dateRangeText = newValues.join(" - ");
+        this.dateRangeText = newValues.join(' - ');
+      },
+      cancelDateRange() {
+        this.showMenu = false;
+      },
+      clearInput() {
+        this.dateRangeText = '';
+        this.dates = [];
+      },
+      addStore(store) {
+        this.stores.push(store);
+      },
+      navToStore(store) {
+        this.setStoreId(store.id);
+        localStorage.setItem('storeIdLocal', store.id);
+        this.$router.push('customers');
+      },
+      storeUpdated(manu) {
+        Object.assign(this.stores[this.editedIndex], manu);
+      },
+      editManu(param) {
+        this.editedIndex = this.stores.indexOf(param);
+        const editingManu = Object.assign({}, param);
+        this.$refs.modal.open(editingManu);
+      },
     },
-    cancelDateRange() {
-      this.showMenu = false;
-    },
-    clearInput() {
-      this.dateRangeText = "";
-      this.dates = [];
-    },
-    addStore(store) {
-      this.stores.push(store);
-    },
-    navToStore(store) {
-      this.setStoreId(store.id);
-      localStorage.setItem("storeIdLocal", store.id);
-      this.$router.push("customers");
-    },
-    storeUpdated(manu) {
-      Object.assign(this.stores[this.editedIndex], manu);
-    },
-    editManu(param) {
-      this.editedIndex = this.stores.indexOf(param);
-      const editingManu = Object.assign({}, param);
-      this.$refs.modal.open(editingManu);
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss"></style>

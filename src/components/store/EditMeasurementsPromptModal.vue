@@ -6,14 +6,14 @@
       <v-container no-gutters fluid class="mx-auto">
         <v-row class="text-center">
           <v-col cols="12">
-            <v-btn text color="primary" @click="onClick('master-set')"
-              >master set</v-btn
-            >
+            <v-btn text color="primary" @click="onClick('master-set')">
+              master set
+            </v-btn>
           </v-col>
           <v-col cols="12">
-            <v-btn text color="primary" @click="onClick('this-garment-only')"
-              >this garment only</v-btn
-            >
+            <v-btn text color="primary" @click="onClick('this-garment-only')">
+              this garment only
+            </v-btn>
           </v-col>
         </v-row>
       </v-container>
@@ -26,27 +26,27 @@
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      isOpen: false,
-    };
-  },
-  methods: {
-    open() {
-      this.isOpen = true;
+  export default {
+    props: {
+      activator: String,
     },
-    close() {
-      this.isOpen = false;
+    data() {
+      return {
+        isOpen: false,
+      };
     },
-    onClick(val) {
-      this.$emit("click", val);
-      this.close();
+    methods: {
+      open() {
+        this.isOpen = true;
+      },
+      close() {
+        this.isOpen = false;
+      },
+      onClick(val) {
+        this.$emit('click', val);
+        this.close();
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

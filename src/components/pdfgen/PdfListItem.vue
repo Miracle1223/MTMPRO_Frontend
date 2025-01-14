@@ -37,8 +37,9 @@
         <span
           class="d-inline"
           :class="{ 'mr-1': item.value && item.value.mfCode }"
-          >{{ item.value.value }}</span
         >
+          {{ item.value.value }}
+        </span>
         <span
           v-if="item.value && item.value.mfCode"
           class="mfCode d-inline-block"
@@ -62,8 +63,9 @@
                 :class="{
                   'mr-1': item.value && item.value.mfCode,
                 }"
-                >{{ item.value }}</span
               >
+                {{ item.value }}
+              </span>
               <span v-if="item && item.mfCode" class="mfCode d-inline-block">
                 {{ item.mfCode }}
               </span>
@@ -76,9 +78,9 @@
         <ul>
           <li v-for="(item, index1) in item.selectedItem" :key="index1">
             <div>
-              <span class="d-inline" :class="{ 'mr-1': item && item.mfCode }">{{
-                item.value
-              }}</span>
+              <span class="d-inline" :class="{ 'mr-1': item && item.mfCode }">
+                {{ item.value }}
+              </span>
               <span v-if="item && item.mfCode" class="mfCode d-inline-block">
                 {{ item.mfCode }}
               </span>
@@ -89,8 +91,11 @@
     </v-list-item-content>
 
     <!-- all other fields -->
-    <v-list-item-content class="field-value" v-else v-html="item.value">
-    </v-list-item-content>
+    <v-list-item-content
+      class="field-value"
+      v-else
+      v-html="item.value"
+    ></v-list-item-content>
   </v-list-item>
 
   <!-- Text Item -->
@@ -104,8 +109,9 @@
         <span
           class="field-name d-inline"
           :class="{ 'mr-1': item.value && item.mfCode }"
-          >{{ item.name }}</span
         >
+          {{ item.name }}
+        </span>
         <span v-if="item.value && item.mfCode" class="mfCode d-inline-block">
           {{ item.mfCode }}
         </span>
@@ -115,29 +121,28 @@
       class="field-value align-self-start pt-0 text-area-content"
       v-html="item.value"
       v-if="item.value"
-    >
-    </v-list-item-content>
+    ></v-list-item-content>
   </v-list-item>
 </template>
 <script>
-export default {
-  components: {},
-  props: {
-    prop1: {
-      type: Object,
-      default: () => {},
+  export default {
+    components: {},
+    props: {
+      prop1: {
+        type: Object,
+        default: () => {},
+      },
+      prop2: {
+        type: String,
+        default: null,
+      },
     },
-    prop2: {
-      type: String,
-      default: null,
+    data() {
+      return {};
     },
-  },
-  data() {
-    return {};
-  },
-  mounted() {},
-  beforeDestroy() {},
-  methods: {},
-};
+    mounted() {},
+    beforeDestroy() {},
+    methods: {},
+  };
 </script>
 <style lang="scss" scoped></style>

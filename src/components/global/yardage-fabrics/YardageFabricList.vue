@@ -12,8 +12,8 @@
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="4" sm="4">
-                <v-card-title
-                  >CMT Fabric
+                <v-card-title>
+                  CMT Fabric
                   <v-tooltip top max-width="200">
                     <template v-slot:activator="{ on }">
                       <v-icon
@@ -22,8 +22,9 @@
                         class="ml-2"
                         style="margin-top: 3px"
                         v-on="on"
-                        >mdi-information-outline</v-icon
                       >
+                        mdi-information-outline
+                      </v-icon>
                     </template>
                     <span>CMT Fabric</span>
                   </v-tooltip>
@@ -63,8 +64,7 @@
                       @click:clear="clearInput()"
                       v-on="on"
                       append-icon="mdi-menu-down"
-                    >
-                    </v-text-field>
+                    ></v-text-field>
                   </template>
                   <v-date-picker range color="accent" v-model="dates" no-title>
                     <v-card-actions class="text-right">
@@ -73,8 +73,9 @@
                         small
                         color="primary"
                         @click="getDateRange()"
-                        >OK</v-btn
                       >
+                        OK
+                      </v-btn>
                       <v-btn
                         text
                         color="primary"
@@ -106,8 +107,8 @@
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="8" sm="8">
-                <v-card-title
-                  >Mfr Order fabric
+                <v-card-title>
+                  Mfr Order fabric
                   <v-tooltip top max-width="200">
                     <template v-slot:activator="{ on }">
                       <v-icon
@@ -116,8 +117,9 @@
                         class="ml-2"
                         style="margin-top: 3px"
                         v-on="on"
-                        >mdi-information-outline</v-icon
                       >
+                        mdi-information-outline
+                      </v-icon>
                     </template>
                     <span>Mfr Order Fabric</span>
                   </v-tooltip>
@@ -155,8 +157,8 @@
           <v-card outlined>
             <v-row no-gutters>
               <v-col md="6" sm="6">
-                <v-card-title
-                  >Submitted Garment
+                <v-card-title>
+                  Submitted Garment
                   <v-tooltip top max-width="200">
                     <template v-slot:activator="{ on }">
                       <v-icon
@@ -165,8 +167,9 @@
                         class="ml-2"
                         style="margin-top: 3px"
                         v-on="on"
-                        >mdi-information-outline</v-icon
                       >
+                        mdi-information-outline
+                      </v-icon>
                     </template>
                     <span>Submitted Garment</span>
                   </v-tooltip>
@@ -206,8 +209,7 @@
                       @click:clear="clearInput2()"
                       v-on="on"
                       append-icon="mdi-menu-down"
-                    >
-                    </v-text-field>
+                    ></v-text-field>
                   </template>
                   <v-date-picker range color="accent" v-model="dates2" no-title>
                     <v-card-actions class="text-right">
@@ -216,8 +218,9 @@
                         small
                         color="primary"
                         @click="getDateRange2()"
-                        >OK</v-btn
                       >
+                        OK
+                      </v-btn>
                       <v-btn
                         text
                         color="primary"
@@ -250,518 +253,518 @@
 </template>
 
 <script lang="ts">
-export default {
-  data() {
-    return {
-      headers: [
-        { text: "Name", value: "name" },
-        { text: "", value: "action", align: "right" },
-      ],
-      search: "",
-      editedIndex: -1,
-      cmtHeaders: [
-        // { text: "Date", value: "created" },
-        { text: "Fabric Supplier", value: "fabricSourceName" },
-        { text: "Total Yardage", value: "total" },
-      ],
-      mfrOrderHeaders: [
-        // { text: "Date", value: "created" },
-        { text: "Fabric Supplier", value: "fabricSourceName" },
-        { text: "Total Yardage", value: "total" },
-      ],
-      condition1: "last",
-      condition2: "last",
-      condition3: "last",
-      cmtFabricOrders: [],
-      mfrFabricOrders: [],
-      cmtFabricOrdersForChart: [],
-      mfrFabricOrdersForChart: [],
-      submittedGarmentsForChart: [],
-      dates: [],
-      dates2: [],
-      showMenu: false,
-      showMenu2: false,
-      dateRangeText: "",
-      dateRangeText2: "",
-      conditions1: [
-        { text: "Last 30 days", value: "last" },
-        { text: "Last month", value: "lastm" },
-        { text: "This month", value: "thism" },
-        { text: "Custom range", value: "custom" },
-      ],
-      conditions2: [
-        { text: "Last 30 days", value: "last" },
-        { text: "Last month", value: "lastm" },
-        { text: "This month", value: "thism" },
-      ],
-      conditions3: [
-        { text: "Last 30 days", value: "last" },
-        { text: "Last month", value: "lastm" },
-        { text: "This month", value: "thism" },
-        { text: "Custom range", value: "custom" },
-      ],
-      series: [],
-      options: {
-        chart: {
-          type: "bar",
-          // height: 800,
-          stacked: true,
-        },
-        plotOptions: {
-          bar: {
-            horizontal: true,
-            dataLabels: {
-              total: {
-                enabled: true,
-                offsetX: 0,
-                style: {
-                  fontSize: "13px",
-                  fontWeight: 900,
-                },
-              },
-            },
-          },
-        },
-        stroke: {
-          width: 1,
-          colors: ["#fff"],
-        },
-        xaxis: {
-          categories: [],
-        },
-        yaxis: {
-          title: {
-            text: undefined,
-          },
-        },
-        tooltip: {
-          // y: {
-          //   formatter: function (val) {
-          //     return val + "K";
-          //   },
-          // },
-        },
-        fill: {
-          opacity: 1,
-        },
-        legend: {
-          position: "top",
-          horizontalAlign: "left",
-          offsetX: 40,
-        },
-        colors: [
-          "#2c485b",
-          "#5f7da5",
-          "#80532c",
-          "#b2773e",
-          "#2f532f",
-          "#5e9453",
-          "#6c3536",
-          "#bf4644",
-          "#5e4c70",
-          "#7f6a8f",
-          "#4f3e3b",
-          "#7d645f",
-          "#924b7c",
-          "#b75b83",
-          "#525252",
-          "#7f7f7f",
-          "#5f602f",
-          "#909056",
-          "#2c6167",
-          "#59949e",
+  export default {
+    data() {
+      return {
+        headers: [
+          { text: 'Name', value: 'name' },
+          { text: '', value: 'action', align: 'right' },
         ],
-      },
-      series1: [],
-      options1: {
-        chart: {
-          type: "bar",
-          // height: 800,
-          stacked: true,
-        },
-        plotOptions: {
-          bar: {
-            horizontal: true,
-            dataLabels: {
-              total: {
-                enabled: true,
-                offsetX: 0,
-                style: {
-                  fontSize: "13px",
-                  fontWeight: 900,
-                },
-              },
-            },
-          },
-        },
-        stroke: {
-          width: 1,
-          colors: ["#fff"],
-        },
-        xaxis: {
-          categories: [],
-        },
-        yaxis: {
-          title: {
-            text: undefined,
-          },
-        },
-        tooltip: {
-          // y: {
-          //   formatter: function (val) {
-          //     return val + "K";
-          //   },
-          // },
-        },
-        fill: {
-          opacity: 1,
-        },
-        legend: {
-          position: "top",
-          horizontalAlign: "left",
-          offsetX: 40,
-        },
-      },
-      series2: [],
-      options2: {
-        chart: {
-          type: "bar",
-          // height: 800,
-          stacked: true,
-        },
-        plotOptions: {
-          bar: {
-            horizontal: true,
-            dataLabels: {
-              total: {
-                enabled: true,
-                offsetX: 0,
-                style: {
-                  fontSize: "13px",
-                  fontWeight: 900,
-                },
-              },
-            },
-          },
-        },
-        stroke: {
-          width: 1,
-          colors: ["#fff"],
-        },
-        xaxis: {
-          categories: [],
-        },
-        yaxis: {
-          title: {
-            text: undefined,
-          },
-        },
-        tooltip: {
-          // y: {
-          //   formatter: function (val) {
-          //     return val + "K";
-          //   },
-          // },
-        },
-        fill: {
-          opacity: 1,
-        },
-        legend: {
-          position: "top",
-          horizontalAlign: "left",
-          offsetX: 40,
-        },
-        colors: [
-          "#2c485b",
-          "#5f7da5",
-          "#80532c",
-          "#b2773e",
-          "#2f532f",
-          "#5e9453",
-          "#6c3536",
-          "#bf4644",
-          "#5e4c70",
-          "#7f6a8f",
-          "#4f3e3b",
-          "#7d645f",
-          "#924b7c",
-          "#b75b83",
-          "#525252",
-          "#7f7f7f",
-          "#5f602f",
-          "#909056",
-          "#2c6167",
-          "#59949e",
+        search: '',
+        editedIndex: -1,
+        cmtHeaders: [
+          // { text: "Date", value: "created" },
+          { text: 'Fabric Supplier', value: 'fabricSourceName' },
+          { text: 'Total Yardage', value: 'total' },
         ],
-      },
-    };
-  },
-  mounted() {
-    this.getCMTFabricInfoForChart();
-    this.getMfrOrderedFabricInfoForChart();
-    this.getSubmittedGarmentInfoForChart();
-  },
-  methods: {
-    handleChangeCondition1() {
-      if (this.condition1 !== "custom") {
-        this.getCMTFabricInfoForChart();
-      }
+        mfrOrderHeaders: [
+          // { text: "Date", value: "created" },
+          { text: 'Fabric Supplier', value: 'fabricSourceName' },
+          { text: 'Total Yardage', value: 'total' },
+        ],
+        condition1: 'last',
+        condition2: 'last',
+        condition3: 'last',
+        cmtFabricOrders: [],
+        mfrFabricOrders: [],
+        cmtFabricOrdersForChart: [],
+        mfrFabricOrdersForChart: [],
+        submittedGarmentsForChart: [],
+        dates: [],
+        dates2: [],
+        showMenu: false,
+        showMenu2: false,
+        dateRangeText: '',
+        dateRangeText2: '',
+        conditions1: [
+          { text: 'Last 30 days', value: 'last' },
+          { text: 'Last month', value: 'lastm' },
+          { text: 'This month', value: 'thism' },
+          { text: 'Custom range', value: 'custom' },
+        ],
+        conditions2: [
+          { text: 'Last 30 days', value: 'last' },
+          { text: 'Last month', value: 'lastm' },
+          { text: 'This month', value: 'thism' },
+        ],
+        conditions3: [
+          { text: 'Last 30 days', value: 'last' },
+          { text: 'Last month', value: 'lastm' },
+          { text: 'This month', value: 'thism' },
+          { text: 'Custom range', value: 'custom' },
+        ],
+        series: [],
+        options: {
+          chart: {
+            type: 'bar',
+            // height: 800,
+            stacked: true,
+          },
+          plotOptions: {
+            bar: {
+              horizontal: true,
+              dataLabels: {
+                total: {
+                  enabled: true,
+                  offsetX: 0,
+                  style: {
+                    fontSize: '13px',
+                    fontWeight: 900,
+                  },
+                },
+              },
+            },
+          },
+          stroke: {
+            width: 1,
+            colors: ['#fff'],
+          },
+          xaxis: {
+            categories: [],
+          },
+          yaxis: {
+            title: {
+              text: undefined,
+            },
+          },
+          tooltip: {
+            // y: {
+            //   formatter: function (val) {
+            //     return val + "K";
+            //   },
+            // },
+          },
+          fill: {
+            opacity: 1,
+          },
+          legend: {
+            position: 'top',
+            horizontalAlign: 'left',
+            offsetX: 40,
+          },
+          colors: [
+            '#2c485b',
+            '#5f7da5',
+            '#80532c',
+            '#b2773e',
+            '#2f532f',
+            '#5e9453',
+            '#6c3536',
+            '#bf4644',
+            '#5e4c70',
+            '#7f6a8f',
+            '#4f3e3b',
+            '#7d645f',
+            '#924b7c',
+            '#b75b83',
+            '#525252',
+            '#7f7f7f',
+            '#5f602f',
+            '#909056',
+            '#2c6167',
+            '#59949e',
+          ],
+        },
+        series1: [],
+        options1: {
+          chart: {
+            type: 'bar',
+            // height: 800,
+            stacked: true,
+          },
+          plotOptions: {
+            bar: {
+              horizontal: true,
+              dataLabels: {
+                total: {
+                  enabled: true,
+                  offsetX: 0,
+                  style: {
+                    fontSize: '13px',
+                    fontWeight: 900,
+                  },
+                },
+              },
+            },
+          },
+          stroke: {
+            width: 1,
+            colors: ['#fff'],
+          },
+          xaxis: {
+            categories: [],
+          },
+          yaxis: {
+            title: {
+              text: undefined,
+            },
+          },
+          tooltip: {
+            // y: {
+            //   formatter: function (val) {
+            //     return val + "K";
+            //   },
+            // },
+          },
+          fill: {
+            opacity: 1,
+          },
+          legend: {
+            position: 'top',
+            horizontalAlign: 'left',
+            offsetX: 40,
+          },
+        },
+        series2: [],
+        options2: {
+          chart: {
+            type: 'bar',
+            // height: 800,
+            stacked: true,
+          },
+          plotOptions: {
+            bar: {
+              horizontal: true,
+              dataLabels: {
+                total: {
+                  enabled: true,
+                  offsetX: 0,
+                  style: {
+                    fontSize: '13px',
+                    fontWeight: 900,
+                  },
+                },
+              },
+            },
+          },
+          stroke: {
+            width: 1,
+            colors: ['#fff'],
+          },
+          xaxis: {
+            categories: [],
+          },
+          yaxis: {
+            title: {
+              text: undefined,
+            },
+          },
+          tooltip: {
+            // y: {
+            //   formatter: function (val) {
+            //     return val + "K";
+            //   },
+            // },
+          },
+          fill: {
+            opacity: 1,
+          },
+          legend: {
+            position: 'top',
+            horizontalAlign: 'left',
+            offsetX: 40,
+          },
+          colors: [
+            '#2c485b',
+            '#5f7da5',
+            '#80532c',
+            '#b2773e',
+            '#2f532f',
+            '#5e9453',
+            '#6c3536',
+            '#bf4644',
+            '#5e4c70',
+            '#7f6a8f',
+            '#4f3e3b',
+            '#7d645f',
+            '#924b7c',
+            '#b75b83',
+            '#525252',
+            '#7f7f7f',
+            '#5f602f',
+            '#909056',
+            '#2c6167',
+            '#59949e',
+          ],
+        },
+      };
     },
-    handleChangeCondition2() {
-      this.getMfrOrderedFabricInfoForChart();
-    },
-    handleChangeCondition3() {
-      if (this.condition3 !== "custom") {
-        this.getSubmittedGarmentInfoForChart();
-      }
-    },
-    async getCMTFabricInfoForChart() {
-      const vm = this;
-      try {
-        if (vm.condition1 === "custom") {
-          const from = vm.dates[0] ? vm.dates[0] : "";
-          const to = vm.dates[1] ? vm.dates[1] : "";
-          const resp = await vm.$http.get(
-            `/fabric-sources/total/cmt/chart?condition=${vm.condition1}&from=${from}&to=${to}`
-          );
-          vm.cmtFabricOrdersForChart = resp.data;
-        } else {
-          const resp = await vm.$http.get(
-            `/fabric-sources/total/cmt/chart?condition=${vm.condition1}`
-          );
-          vm.cmtFabricOrdersForChart = resp.data;
-        }
-        let storeIds = [],
-          storeMap = {};
-        vm.cmtFabricOrdersForChart.forEach((el) => {
-          el.list.forEach((data) => {
-            storeIds.push(data.storeId);
-            storeMap[data.storeId] = data.storeName;
-          });
-        });
-        storeIds = [...new Set(storeIds)];
-        vm.options.xaxis.categories = vm.cmtFabricOrdersForChart.map(
-          (el) => el.fabricSourceName
-        );
-        vm.series = storeIds.map((storeId) => {
-          const row = {
-            name: storeMap[storeId],
-            data: [],
-          };
-          const arr = vm.cmtFabricOrdersForChart.map((data) => {
-            const quantity = data.list
-              .filter((el) => el.storeId === storeId)
-              .reduce((sum, el) => sum + el.quantity, 0);
-            return quantity.toFixed(0);
-          });
-          row.data = arr;
-          return row;
-        });
-        vm.$refs.chart.refresh();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getMfrOrderedFabricInfoForChart() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/fabric-sources/total/ordered/chart?condition=${vm.condition2}`
-        );
-        vm.mfrFabricOrdersForChart = resp.data;
-        let storeIds = [],
-          storeMap = {};
-        vm.mfrFabricOrdersForChart.forEach((el) => {
-          el.list.forEach((data) => {
-            storeIds.push(data.storeId);
-            storeMap[data.storeId] = data.storeName;
-          });
-        });
-        storeIds = [...new Set(storeIds)];
-        vm.options1.xaxis.categories = vm.mfrFabricOrdersForChart.map(
-          (el) => el.fabricSourceName
-        );
-        vm.series1 = storeIds.map((storeId) => {
-          const row = {
-            name: storeMap[storeId],
-            data: [],
-          };
-          const arr = vm.mfrFabricOrdersForChart.map((data) => {
-            const quantity = data.list
-              .filter((el) => el.storeId === storeId)
-              .reduce((sum, el) => sum + el.quantity, 0);
-            return quantity.toFixed(0);
-          });
-          row.data = arr;
-          return row;
-        });
-        vm.$refs.chart1.refresh();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getSubmittedGarmentInfoForChart() {
-      const vm = this;
-      try {
-        if (vm.condition3 === "custom") {
-          const from = vm.dates2[0] ? vm.dates2[0] : "";
-          const to = vm.dates2[1] ? vm.dates2[1] : "";
-          const resp = await vm.$http.get(
-            `/garment/submitted/chart?condition=${vm.condition3}&from=${from}&to=${to}`
-          );
-          vm.submittedGarmentsForChart = resp.data;
-        } else {
-          const resp = await vm.$http.get(
-            `/garment/submitted/chart?condition=${vm.condition3}`
-          );
-          vm.submittedGarmentsForChart = resp.data;
-        }
-        let manuIds = [],
-          manuMap = {};
-        vm.submittedGarmentsForChart.forEach((el) => {
-          manuIds.push(el.manufacturerId);
-          manuMap[el.manufacturerId] = el.manufacturerName;
-        });
-        manuIds = [...new Set(manuIds)];
-        const result = [];
-        for (const manuId of manuIds) {
-          const data = {
-            manuId,
-            total: 0,
-          };
-          data.total = vm.submittedGarmentsForChart
-            .filter((el) => el.manufacturerId === manuId)
-            .reduce((sum, el) => sum + Number(el.count), 0);
-          result.push(data);
-        }
-        result.sort((a, b) => b.total - a.total);
-        vm.options2.xaxis.categories = result.map((el) => manuMap[el.manuId]);
-        let storeIds = [],
-          storeMap = {};
-        vm.submittedGarmentsForChart.forEach((el) => {
-          storeIds.push(el.storeId);
-          storeMap[el.storeId] = el.storeName;
-        });
-        storeIds = [...new Set(storeIds)];
-        vm.series2 = storeIds.map((storeId) => {
-          const row = {
-            name: storeMap[storeId],
-            data: [],
-          };
-          row.data = result.map((el) => {
-            const data = vm.submittedGarmentsForChart.find(
-              (item) =>
-                item.storeId === storeId && item.manufacturerId === el.manuId
-            );
-            if (data) {
-              return +data.count;
-            }
-            return 0;
-          });
-          return row;
-        });
-        vm.$refs.chart2.refresh();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    clearInput() {
-      this.dateRangeText = "";
-      this.dates = [];
-    },
-    cancelDateRange() {
-      this.showMenu = false;
-    },
-    clearInput2() {
-      this.dateRangeText2 = "";
-      this.dates2 = [];
-    },
-    cancelDateRange2() {
-      this.showMenu2 = false;
-    },
-    getDateRange() {
-      if (this.dates.length != 2) {
-        return;
-      }
-      this.$refs.menu.save(this.dates);
-
-      const newValues = this.dates.map((date) => {
-        const [year, month, day] = date.split("-");
-        const formattedYear = year.substr(-2);
-        return `${month}/${day}/${formattedYear}`;
-      });
-
-      this.dateRangeText = newValues.join(" - ");
-      // this.getCMTFabricInfo();
+    mounted() {
       this.getCMTFabricInfoForChart();
-    },
-    getDateRange2() {
-      if (this.dates2.length != 2) {
-        return;
-      }
-      this.$refs.menu2.save(this.dates2);
-
-      const newValues = this.dates2.map((date) => {
-        const [year, month, day] = date.split("-");
-        const formattedYear = year.substr(-2);
-        return `${month}/${day}/${formattedYear}`;
-      });
-
-      this.dateRangeText2 = newValues.join(" - ");
-      // this.getCMTFabricInfo();
+      this.getMfrOrderedFabricInfoForChart();
       this.getSubmittedGarmentInfoForChart();
     },
-  },
-};
+    methods: {
+      handleChangeCondition1() {
+        if (this.condition1 !== 'custom') {
+          this.getCMTFabricInfoForChart();
+        }
+      },
+      handleChangeCondition2() {
+        this.getMfrOrderedFabricInfoForChart();
+      },
+      handleChangeCondition3() {
+        if (this.condition3 !== 'custom') {
+          this.getSubmittedGarmentInfoForChart();
+        }
+      },
+      async getCMTFabricInfoForChart() {
+        const vm = this;
+        try {
+          if (vm.condition1 === 'custom') {
+            const from = vm.dates[0] ? vm.dates[0] : '';
+            const to = vm.dates[1] ? vm.dates[1] : '';
+            const resp = await vm.$http.get(
+              `/fabric-sources/total/cmt/chart?condition=${vm.condition1}&from=${from}&to=${to}`
+            );
+            vm.cmtFabricOrdersForChart = resp.data;
+          } else {
+            const resp = await vm.$http.get(
+              `/fabric-sources/total/cmt/chart?condition=${vm.condition1}`
+            );
+            vm.cmtFabricOrdersForChart = resp.data;
+          }
+          let storeIds = [],
+            storeMap = {};
+          vm.cmtFabricOrdersForChart.forEach((el) => {
+            el.list.forEach((data) => {
+              storeIds.push(data.storeId);
+              storeMap[data.storeId] = data.storeName;
+            });
+          });
+          storeIds = [...new Set(storeIds)];
+          vm.options.xaxis.categories = vm.cmtFabricOrdersForChart.map(
+            (el) => el.fabricSourceName
+          );
+          vm.series = storeIds.map((storeId) => {
+            const row = {
+              name: storeMap[storeId],
+              data: [],
+            };
+            const arr = vm.cmtFabricOrdersForChart.map((data) => {
+              const quantity = data.list
+                .filter((el) => el.storeId === storeId)
+                .reduce((sum, el) => sum + el.quantity, 0);
+              return quantity.toFixed(0);
+            });
+            row.data = arr;
+            return row;
+          });
+          vm.$refs.chart.refresh();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getMfrOrderedFabricInfoForChart() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/fabric-sources/total/ordered/chart?condition=${vm.condition2}`
+          );
+          vm.mfrFabricOrdersForChart = resp.data;
+          let storeIds = [],
+            storeMap = {};
+          vm.mfrFabricOrdersForChart.forEach((el) => {
+            el.list.forEach((data) => {
+              storeIds.push(data.storeId);
+              storeMap[data.storeId] = data.storeName;
+            });
+          });
+          storeIds = [...new Set(storeIds)];
+          vm.options1.xaxis.categories = vm.mfrFabricOrdersForChart.map(
+            (el) => el.fabricSourceName
+          );
+          vm.series1 = storeIds.map((storeId) => {
+            const row = {
+              name: storeMap[storeId],
+              data: [],
+            };
+            const arr = vm.mfrFabricOrdersForChart.map((data) => {
+              const quantity = data.list
+                .filter((el) => el.storeId === storeId)
+                .reduce((sum, el) => sum + el.quantity, 0);
+              return quantity.toFixed(0);
+            });
+            row.data = arr;
+            return row;
+          });
+          vm.$refs.chart1.refresh();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getSubmittedGarmentInfoForChart() {
+        const vm = this;
+        try {
+          if (vm.condition3 === 'custom') {
+            const from = vm.dates2[0] ? vm.dates2[0] : '';
+            const to = vm.dates2[1] ? vm.dates2[1] : '';
+            const resp = await vm.$http.get(
+              `/garment/submitted/chart?condition=${vm.condition3}&from=${from}&to=${to}`
+            );
+            vm.submittedGarmentsForChart = resp.data;
+          } else {
+            const resp = await vm.$http.get(
+              `/garment/submitted/chart?condition=${vm.condition3}`
+            );
+            vm.submittedGarmentsForChart = resp.data;
+          }
+          let manuIds = [],
+            manuMap = {};
+          vm.submittedGarmentsForChart.forEach((el) => {
+            manuIds.push(el.manufacturerId);
+            manuMap[el.manufacturerId] = el.manufacturerName;
+          });
+          manuIds = [...new Set(manuIds)];
+          const result = [];
+          for (const manuId of manuIds) {
+            const data = {
+              manuId,
+              total: 0,
+            };
+            data.total = vm.submittedGarmentsForChart
+              .filter((el) => el.manufacturerId === manuId)
+              .reduce((sum, el) => sum + Number(el.count), 0);
+            result.push(data);
+          }
+          result.sort((a, b) => b.total - a.total);
+          vm.options2.xaxis.categories = result.map((el) => manuMap[el.manuId]);
+          let storeIds = [],
+            storeMap = {};
+          vm.submittedGarmentsForChart.forEach((el) => {
+            storeIds.push(el.storeId);
+            storeMap[el.storeId] = el.storeName;
+          });
+          storeIds = [...new Set(storeIds)];
+          vm.series2 = storeIds.map((storeId) => {
+            const row = {
+              name: storeMap[storeId],
+              data: [],
+            };
+            row.data = result.map((el) => {
+              const data = vm.submittedGarmentsForChart.find(
+                (item) =>
+                  item.storeId === storeId && item.manufacturerId === el.manuId
+              );
+              if (data) {
+                return +data.count;
+              }
+              return 0;
+            });
+            return row;
+          });
+          vm.$refs.chart2.refresh();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      clearInput() {
+        this.dateRangeText = '';
+        this.dates = [];
+      },
+      cancelDateRange() {
+        this.showMenu = false;
+      },
+      clearInput2() {
+        this.dateRangeText2 = '';
+        this.dates2 = [];
+      },
+      cancelDateRange2() {
+        this.showMenu2 = false;
+      },
+      getDateRange() {
+        if (this.dates.length != 2) {
+          return;
+        }
+        this.$refs.menu.save(this.dates);
+
+        const newValues = this.dates.map((date) => {
+          const [year, month, day] = date.split('-');
+          const formattedYear = year.substr(-2);
+          return `${month}/${day}/${formattedYear}`;
+        });
+
+        this.dateRangeText = newValues.join(' - ');
+        // this.getCMTFabricInfo();
+        this.getCMTFabricInfoForChart();
+      },
+      getDateRange2() {
+        if (this.dates2.length != 2) {
+          return;
+        }
+        this.$refs.menu2.save(this.dates2);
+
+        const newValues = this.dates2.map((date) => {
+          const [year, month, day] = date.split('-');
+          const formattedYear = year.substr(-2);
+          return `${month}/${day}/${formattedYear}`;
+        });
+
+        this.dateRangeText2 = newValues.join(' - ');
+        // this.getCMTFabricInfo();
+        this.getSubmittedGarmentInfoForChart();
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-.pad-selector {
-  padding-top: 14px !important;
-}
-.notice {
-  border-left: #333 solid 8px;
-}
-.v-application .blue--text {
-  color: #248bdc !important;
-}
-
-.v-data-table::v-deep {
-  .v-data-footer {
-    justify-content: flex-end;
+  .pad-selector {
+    padding-top: 14px !important;
   }
-  .v-data-footer__select {
-    display: none !important;
+  .notice {
+    border-left: #333 solid 8px;
   }
-  .v-data-table__wrapper {
-    min-height: 248px;
+  .v-application .blue--text {
+    color: #248bdc !important;
+  }
 
-    .highlightRow {
-      color: var(--v-error-base);
-      background: #fff6f6;
+  .v-data-table::v-deep {
+    .v-data-footer {
+      justify-content: flex-end;
     }
-    .highlightRow:hover {
-      background: #fcefef !important;
+    .v-data-footer__select {
+      display: none !important;
+    }
+    .v-data-table__wrapper {
+      min-height: 248px;
+
+      .highlightRow {
+        color: var(--v-error-base);
+        background: #fff6f6;
+      }
+      .highlightRow:hover {
+        background: #fcefef !important;
+      }
+    }
+
+    .note-text p {
+      margin: 0;
     }
   }
-
-  .note-text p {
-    margin: 0;
+  .v-input::v-deep .v-select__selection--comma {
+    overflow: visible;
   }
-}
-.v-input::v-deep .v-select__selection--comma {
-  overflow: visible;
-}
 </style>

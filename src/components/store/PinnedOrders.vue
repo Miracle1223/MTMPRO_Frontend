@@ -51,15 +51,17 @@
             </v-list-item-content>
             <v-list-item-content class="pr-3">
               <v-list-item-title>
-                <span class="mr-2">{{ pinnedOrder.order.garments.length }}</span
-                >items
+                <span class="mr-2">
+                  {{ pinnedOrder.order.garments.length }}
+                </span>
+                items
               </v-list-item-title>
             </v-list-item-content>
-            <v-list-item-action style="max-width: max-content" class="ml-0"
-              ><v-btn icon text small @click.stop="unpinOrder(pinnedOrder)"
-                ><v-icon size="17">mdi-star-off</v-icon></v-btn
-              ></v-list-item-action
-            >
+            <v-list-item-action style="max-width: max-content" class="ml-0">
+              <v-btn icon text small @click.stop="unpinOrder(pinnedOrder)">
+                <v-icon size="17">mdi-star-off</v-icon>
+              </v-btn>
+            </v-list-item-action>
           </v-list-item>
         </transition-group>
       </draggable>
@@ -68,10 +70,11 @@
           <img src="/pin2.png" style="width: 80px; height: auto" />
         </div>
         <div class="mt-2">
-          No favorites added yet.<br />
-          <router-link to="/help/53" class="underline"
-            >Learn more about favorites</router-link
-          >
+          No favorites added yet.
+          <br />
+          <router-link to="/help/53" class="underline">
+            Learn more about favorites
+          </router-link>
         </div>
       </v-card-text>
     </v-list>
@@ -79,72 +82,72 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/filters";
-import draggable from "vuedraggable";
+  import { mapGetters, mapActions } from 'vuex';
+  import { filters } from '@/utils/filters';
+  import draggable from 'vuedraggable';
 
-export default {
-  components: {
-    draggable,
-  },
-  data() {
-    return {};
-  },
-  filters,
-  props: {
-    loading: {
-      default: false,
-      type: Boolean,
+  export default {
+    components: {
+      draggable,
     },
-  },
-  computed: {
-    ...mapGetters(["storeId", "pinnedOrders"]),
-  },
-  methods: {
-    ...mapActions(["pinOrder", "updateOrder", "getPinnedOrders"]),
-    async updateDragSortOrder() {
-      await this.updateOrder(this.pinnedOrders.map((po) => po.id));
-      await this.getPinnedOrders(this.$auth.user.sub);
+    data() {
+      return {};
     },
-    async unpinOrder(pinnedOrder) {
-      await this.pinOrder({
-        userId: this.$auth.user.sub,
-        orderId: pinnedOrder.order.id,
-        isPinned: false,
-      });
-      await this.getPinnedOrders(this.$auth.user.sub);
+    filters,
+    props: {
+      loading: {
+        default: false,
+        type: Boolean,
+      },
     },
-    navigateToOrder(pinnedOrder, storeId) {
-      const orderAliasId = pinnedOrder.order.aliasId;
-      this.$router.push(`/orders/${storeId}/${orderAliasId}`);
-      this.$emit("close");
+    computed: {
+      ...mapGetters(['storeId', 'pinnedOrders']),
     },
-    handleClickDrag(e) {
-      e.stopPropagation();
+    methods: {
+      ...mapActions(['pinOrder', 'updateOrder', 'getPinnedOrders']),
+      async updateDragSortOrder() {
+        await this.updateOrder(this.pinnedOrders.map((po) => po.id));
+        await this.getPinnedOrders(this.$auth.user.sub);
+      },
+      async unpinOrder(pinnedOrder) {
+        await this.pinOrder({
+          userId: this.$auth.user.sub,
+          orderId: pinnedOrder.order.id,
+          isPinned: false,
+        });
+        await this.getPinnedOrders(this.$auth.user.sub);
+      },
+      navigateToOrder(pinnedOrder, storeId) {
+        const orderAliasId = pinnedOrder.order.aliasId;
+        this.$router.push(`/orders/${storeId}/${orderAliasId}`);
+        this.$emit('close');
+      },
+      handleClickDrag(e) {
+        e.stopPropagation();
+      },
     },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.move.vertical {
-  cursor: ns-resize !important;
-}
-.handle:after {
-  opacity: 0 !important;
-}
-.v-list-item::v-deep {
-  button.mdi-drag-vertical {
-    transition: color 0s;
+  .move.vertical {
+    cursor: ns-resize !important;
   }
-  &.sortable-chosen {
-    &:before {
-      display: none; //hides background color on click
-    }
-
+  .handle:after {
+    opacity: 0 !important;
+  }
+  .v-list-item::v-deep {
     button.mdi-drag-vertical {
-      color: black !important;
+      transition: color 0s;
+    }
+    &.sortable-chosen {
+      &:before {
+        display: none; //hides background color on click
+      }
+
+      button.mdi-drag-vertical {
+        color: black !important;
+      }
     }
   }
-}
 </style>

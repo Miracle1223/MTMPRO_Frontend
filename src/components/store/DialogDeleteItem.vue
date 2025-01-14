@@ -2,21 +2,21 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="350">
     <v-card class="pb-1">
       <v-card-title class="pb-3">Delete {{ item }}?</v-card-title>
-      <v-card-text v-if="fieldName" class="pt-0"
-        ><v-card flat
-          ><v-card-text class="background font-weight-bold">{{
-            fieldName
-          }}</v-card-text></v-card
-        ></v-card-text
-      >
+      <v-card-text v-if="fieldName" class="pt-0">
+        <v-card flat>
+          <v-card-text class="background font-weight-bold">
+            {{ fieldName }}
+          </v-card-text>
+        </v-card>
+      </v-card-text>
       <v-card-text class="pt-0">{{ bodyText }}</v-card-text>
       <v-card-text class="pt-0 mt-n2" v-if="hasPurchasedFabrics">
         <div
           class="notice-error notice--text px-4 py-4 mt-4 mb-3 d-flex flex-row align-start"
         >
-          <v-icon color="error" class="mr-3" style="margin-top: 6px"
-            >mdi-alert</v-icon
-          >
+          <v-icon color="error" class="mr-3" style="margin-top: 6px">
+            mdi-alert
+          </v-icon>
           <div>
             This garment has related fabrics orders. Deleting this garment will
             also delete the related fabric orders that are pending or have been
@@ -29,52 +29,53 @@
         <v-spacer></v-spacer>
 
         <v-btn dark color="error" @click="removeItem" :loading="isLoading">
-          Delete </v-btn
-        ><v-btn text @click="cancel"> Go Back </v-btn>
+          Delete
+        </v-btn>
+        <v-btn text @click="cancel">Go Back</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    activator: String,
-    isLoading: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      activator: String,
+      isLoading: {
+        type: Boolean,
+        default: false,
+      },
+      item: {
+        type: String,
+        default: 'item',
+      },
+      bodyText: {
+        type: String,
+        default: 'This action cannot be undone.',
+      },
+      hasPurchasedFabrics: {
+        type: Boolean,
+        default: false,
+      },
     },
-    item: {
-      type: String,
-      default: "item",
+    data() {
+      return {
+        isOpen: false,
+        fieldName: '',
+      };
     },
-    bodyText: {
-      type: String,
-      default: "This action cannot be undone.",
+    methods: {
+      open(fieldName) {
+        this.isOpen = true;
+        this.fieldName = fieldName;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      removeItem() {
+        this.$emit('remove');
+      },
     },
-    hasPurchasedFabrics: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  data() {
-    return {
-      isOpen: false,
-      fieldName: "",
-    };
-  },
-  methods: {
-    open(fieldName) {
-      this.isOpen = true;
-      this.fieldName = fieldName;
-    },
-    cancel() {
-      this.isOpen = false;
-    },
-    removeItem() {
-      this.$emit("remove");
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

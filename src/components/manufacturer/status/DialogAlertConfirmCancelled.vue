@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card class="pa-1">
-      <v-card-title class="flex-nowrap"> Cancel Garment? </v-card-title>
+      <v-card-title class="flex-nowrap">Cancel Garment?</v-card-title>
       <v-card-text class="pt-0 pb-8">
         <!-- <div class="font-weight-bold mb-3">John Smith Jacket MTM-123-1</div> -->
         <div>
@@ -44,27 +44,27 @@
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      isOpen: false,
-    };
-  },
-  methods: {
-    open() {
-      this.isOpen = true;
+  export default {
+    props: {
+      activator: String,
     },
-    cancel() {
-      this.isOpen = false;
+    data() {
+      return {
+        isOpen: false,
+      };
     },
-    continueToModal() {
-      this.$emit("continue");
-      this.cancel();
+    methods: {
+      open() {
+        this.isOpen = true;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      continueToModal() {
+        this.$emit('continue');
+        this.cancel();
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>
