@@ -89,92 +89,95 @@
 </template>
 
 <script>
-export default {
-  props: {
-    garment: {
-      type: Object,
-      default: () => {},
+  export default {
+    props: {
+      garment: {
+        type: Object,
+        default: () => {},
+      },
     },
-  },
-  data() {
-    return {
-      selectedItems: 1,
-      isOpen: false,
-      infoForDuplicate: null,
-      isDifferentFabric: true,
-      garmentTypeId: null,
-      garmentTypes: [],
-    };
-  },
-  computed: {
-    disableMinusButton() {
-      if (this.selectedItems === 1) {
-        return true;
-      } else {
-        return false;
-      }
-    },
-  },
-  methods: {
-    open(data) {
-      this.isOpen = true;
-      this.infoForDuplicate = data;
-      this.garmentTypes = [];
-      if (this.garment.form.compositeGarmentType) {
-        this.garmentTypeId = 1;
-        this.garmentTypes.push({
-          gId: 1,
-          garmentTypeId: this.garment.form.compositeGarmentType.id,
-          name: this.garment.form.compositeGarmentType.name,
-          value: true,
-        });
-        this.garment.form.compositeGarmentType.garmentTypeData.forEach(
-          (gt, index) => {
-            this.garmentTypes.push({
-              gId: index + 2,
-              garmentTypeId: gt.id,
-              name: gt.name,
-              value: false,
-            });
-          }
-        );
-      }
-    },
-    close() {
-      this.infoForDuplicate = null;
-      this.selectedItems = 1;
-      this.isOpen = false;
-    },
-    confirmDuplicate() {
-      const payload = {
-        data: this.infoForDuplicate,
-        noOfItems: this.selectedItems,
-        isDifferentFabric: this.isDifferentFabric,
+    data() {
+      return {
+        selectedItems: 1,
+        isOpen: false,
+        infoForDuplicate: null,
+        isDifferentFabric: true,
+        garmentTypeId: null,
+        garmentTypes: [],
       };
-      if (this.garment.form.compositeGarmentType && this.garmentTypeId !== 1) {
-        payload.garmentTypeId =
-          this.garmentTypes[this.garmentTypeId - 1].garmentTypeId;
-      }
-      this.$emit("duplicateGarments", payload);
-      this.close();
     },
-  },
-};
+    computed: {
+      disableMinusButton() {
+        if (this.selectedItems === 1) {
+          return true;
+        } else {
+          return false;
+        }
+      },
+    },
+    methods: {
+      open(data) {
+        this.isOpen = true;
+        this.infoForDuplicate = data;
+        this.garmentTypes = [];
+        if (this.garment.form.compositeGarmentType) {
+          this.garmentTypeId = 1;
+          this.garmentTypes.push({
+            gId: 1,
+            garmentTypeId: this.garment.form.compositeGarmentType.id,
+            name: this.garment.form.compositeGarmentType.name,
+            value: true,
+          });
+          this.garment.form.compositeGarmentType.garmentTypeData.forEach(
+            (gt, index) => {
+              this.garmentTypes.push({
+                gId: index + 2,
+                garmentTypeId: gt.id,
+                name: gt.name,
+                value: false,
+              });
+            }
+          );
+        }
+      },
+      close() {
+        this.infoForDuplicate = null;
+        this.selectedItems = 1;
+        this.isOpen = false;
+      },
+      confirmDuplicate() {
+        const payload = {
+          data: this.infoForDuplicate,
+          noOfItems: this.selectedItems,
+          isDifferentFabric: this.isDifferentFabric,
+        };
+        if (
+          this.garment.form.compositeGarmentType &&
+          this.garmentTypeId !== 1
+        ) {
+          payload.garmentTypeId =
+            this.garmentTypes[this.garmentTypeId - 1].garmentTypeId;
+        }
+        this.$emit('duplicateGarments', payload);
+        this.close();
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-.custom-text-field {
-  width: 40px;
-  min-height: 39px;
-  background: #d3d3d33d;
-  border-radius: 3px;
-  border: 1px solid #d3d3d33d;
-  &:focus {
-    outline: none;
+  .custom-text-field {
+    width: 40px;
+    min-height: 39px;
+    background: #d3d3d33d;
+    border-radius: 3px;
+    border: 1px solid #d3d3d33d;
+    &:focus {
+      outline: none;
+    }
   }
-}
-.border {
-  border: 1px solid lightgray;
-  border-radius: 6px;
-}
+  .border {
+    border: 1px solid lightgray;
+    border-radius: 6px;
+  }
 </style>

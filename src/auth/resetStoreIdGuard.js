@@ -1,5 +1,5 @@
-import store from "../store/index";
+import store from '../store/index';
 export const resetStoreIdGuard = (to, from, next) => {
-  store.dispatch("setStoreId", null);
+  store.dispatch('setStoreId', null);
   next();
 };

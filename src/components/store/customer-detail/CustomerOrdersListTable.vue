@@ -30,9 +30,9 @@
               <img alt="Avatar" :src="item.createdBy" class="img-optimize" />
             </v-avatar>
           </template>
-          <span
-            >{{ item.createdByFirstName }} {{ item.createdByLastName }}</span
-          >
+          <span>
+            {{ item.createdByFirstName }} {{ item.createdByLastName }}
+          </span>
         </v-tooltip>
       </template>
       <template v-slot:[`item.createdDate`]="{ item }">
@@ -69,13 +69,15 @@
                 style="cursor: default"
                 class="ml-n2"
               >
-                <v-icon left size="15">mdi-text</v-icon>View More
+                <v-icon left size="15">mdi-text</v-icon>
+                View More
               </v-btn>
             </template>
-            <v-card
-              ><v-card-text class="notes-text explainer"
-                ><span v-html="item.notes"></span></v-card-text
-            ></v-card>
+            <v-card>
+              <v-card-text class="notes-text explainer">
+                <span v-html="item.notes"></span>
+              </v-card-text>
+            </v-card>
           </v-menu>
         </v-card>
       </template>
@@ -95,129 +97,129 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-export default {
-  name: "CustomerOrderListTable",
-  props: {
-    customer: {
-      type: Object,
-      default: () => {},
+  import { mapGetters } from 'vuex';
+  export default {
+    name: 'CustomerOrderListTable',
+    props: {
+      customer: {
+        type: Object,
+        default: () => {},
+      },
+      loadingCOLT: {
+        type: Boolean,
+        default: false,
+      },
     },
-    loadingCOLT: {
-      type: Boolean,
-      default: false,
+    data() {
+      return {
+        hasNotes: true, //placeholder for item.notes condition
+        stores: null,
+        headers: [
+          { text: 'Date', value: 'createdDate', width: '15%' },
+          { text: 'Order #', value: 'orderNo', width: '13%' },
+          { text: 'Rep', value: 'createdBy', width: '13%' },
+          { text: 'Items', value: 'garments', width: '14%' },
+          { text: 'Notes', value: 'notes', width: '55%' },
+          { value: 'action', sortable: false },
+        ],
+        isloadingCO: false,
+        expandNotes: false,
+      };
     },
-  },
-  data() {
-    return {
-      hasNotes: true, //placeholder for item.notes condition
-      stores: null,
-      headers: [
-        { text: "Date", value: "createdDate", width: "15%" },
-        { text: "Order #", value: "orderNo", width: "13%" },
-        { text: "Rep", value: "createdBy", width: "13%" },
-        { text: "Items", value: "garments", width: "14%" },
-        { text: "Notes", value: "notes", width: "55%" },
-        { value: "action", sortable: false },
-      ],
-      isloadingCO: false,
-      expandNotes: false,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    items() {
-      let items = [];
-      if (
-        Object.keys(this.customer).length &&
-        this.customer.orders &&
-        this.customer.orders.length
-      ) {
-        this.customer.orders.forEach((item) => {
-          let obj = {};
-          obj.createdDate = new Date(item.createdDate);
-          (obj.id = item.id),
-            // obj.createdBy =
-            //   item.storeUserFirstName + " " + item.storeUserLastName,
-            (obj.createdBy = item.storeUserPicture),
-            (obj.createdByFirstName = item.storeUserFirstName),
-            (obj.createdByLastName = item.storeUserLastName),
-            (obj.reference = item.reference ? item.reference : "N/A"),
-            (obj.garments = item.garmentCount);
-          obj.notes = item.note;
-          obj.aliasId = item.aliasId;
-          items.push(obj);
-        });
-        items.sort((a, b) => {
-          return b.createdDate.getTime() - a.createdDate.getTime();
-        });
-        return items;
-      } else {
-        return items;
-      }
-    },
-  },
-  methods: {
-    async createOrder() {
-      const date = new Date().toISOString().substr(0, 10);
-      const createdDate = this.formatDate(date);
-      const vm = this;
-      vm.isloadingCO = true;
-      const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
-        ? this.$auth.user["https://api.mtmpro.com/firstName"]
-        : "firstName";
-      const lname = this.$auth.user["https://api.mtmpro.com/lastName"]
-        ? this.$auth.user["https://api.mtmpro.com/lastName"]
-        : "lastName";
-      try {
-        const resp = await vm.$http.post("/orders", {
-          customerId: parseInt(vm.$router.currentRoute.params.id),
-          storeId: vm.storeId,
-          storeUserName: this.$auth.user.name,
-          storeUserFirstName: fname,
-          storeUserLastName: lname,
-          storeUserNickName: this.$auth.user.nickname,
-          storeUserPicture: this.$auth.user.picture,
-          storeUserEmail: this.$auth.user.email,
-          storeUserId: this.$auth.user.sub,
-          orderDate: createdDate,
-        });
-        if (resp.status === 201) {
-          vm.navToOrderDetail(resp.data);
+    computed: {
+      ...mapGetters(['storeId']),
+      items() {
+        let items = [];
+        if (
+          Object.keys(this.customer).length &&
+          this.customer.orders &&
+          this.customer.orders.length
+        ) {
+          this.customer.orders.forEach((item) => {
+            let obj = {};
+            obj.createdDate = new Date(item.createdDate);
+            (obj.id = item.id),
+              // obj.createdBy =
+              //   item.storeUserFirstName + " " + item.storeUserLastName,
+              (obj.createdBy = item.storeUserPicture),
+              (obj.createdByFirstName = item.storeUserFirstName),
+              (obj.createdByLastName = item.storeUserLastName),
+              (obj.reference = item.reference ? item.reference : 'N/A'),
+              (obj.garments = item.garmentCount);
+            obj.notes = item.note;
+            obj.aliasId = item.aliasId;
+            items.push(obj);
+          });
+          items.sort((a, b) => {
+            return b.createdDate.getTime() - a.createdDate.getTime();
+          });
+          return items;
+        } else {
+          return items;
         }
-        vm.isloadingCO = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.isloadingCO = false;
-      }
+      },
     },
-    navToOrderDetail(order) {
-      // localStorage.setItem("orderId", order.id);
-      this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+    methods: {
+      async createOrder() {
+        const date = new Date().toISOString().substr(0, 10);
+        const createdDate = this.formatDate(date);
+        const vm = this;
+        vm.isloadingCO = true;
+        const fname = this.$auth.user['https://api.mtmpro.com/firstName']
+          ? this.$auth.user['https://api.mtmpro.com/firstName']
+          : 'firstName';
+        const lname = this.$auth.user['https://api.mtmpro.com/lastName']
+          ? this.$auth.user['https://api.mtmpro.com/lastName']
+          : 'lastName';
+        try {
+          const resp = await vm.$http.post('/orders', {
+            customerId: parseInt(vm.$router.currentRoute.params.id),
+            storeId: vm.storeId,
+            storeUserName: this.$auth.user.name,
+            storeUserFirstName: fname,
+            storeUserLastName: lname,
+            storeUserNickName: this.$auth.user.nickname,
+            storeUserPicture: this.$auth.user.picture,
+            storeUserEmail: this.$auth.user.email,
+            storeUserId: this.$auth.user.sub,
+            orderDate: createdDate,
+          });
+          if (resp.status === 201) {
+            vm.navToOrderDetail(resp.data);
+          }
+          vm.isloadingCO = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.isloadingCO = false;
+        }
+      },
+      navToOrderDetail(order) {
+        // localStorage.setItem("orderId", order.id);
+        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+      },
+      formatDate(date) {
+        if (!date) return null;
+        const [year, month, day] = date.split('-');
+        return `${month}/${day}/${year}`;
+      },
     },
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped>
-.v-data-table::v-deep {
-  td:last-of-type,
-  th:last-of-type {
-    width: 148px;
-  }
-  .notes {
-    p {
-      margin-bottom: 0px;
+  .v-data-table::v-deep {
+    td:last-of-type,
+    th:last-of-type {
+      width: 148px;
+    }
+    .notes {
+      p {
+        margin-bottom: 0px;
+      }
     }
   }
-}
 </style>

@@ -9,13 +9,13 @@
 </template>
 
 <script>
-import StoreListTable from "@/components/global/stores/StoreListTable.vue";
+  import StoreListTable from '@/components/global/stores/StoreListTable.vue';
 
-export default {
-  components: {
-    StoreListTable,
-  },
-};
+  export default {
+    components: {
+      StoreListTable,
+    },
+  };
 </script>
 
 <style scoped lang="scss"></style>

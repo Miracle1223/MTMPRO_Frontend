@@ -1,18 +1,11 @@
 {
-    "auto_format_on_save": true,
-    "useTabs": false,
-    "tabWidth": 2,
-    "semi": true,
-    "singleQuote": true,
-    "printWidth": 80,
-    "trailingComma": "es5",
-    "htmlWhitespaceSensitivity": "ignore",
-    "overrides": [
-        {
-            "files": ["src/**/*.vue"],
-            "options": {
-                "printWidth": 170
-            }
-        }
-    ]
+  "auto_format_on_save": true,
+  "useTabs": false,
+  "tabWidth": 2,
+  "semi": true,
+  "singleQuote": true,
+  "printWidth": 80,
+  "trailingComma": "es5",
+  "htmlWhitespaceSensitivity": "ignore",
+  "vueIndentScriptAndStyle": true
 }

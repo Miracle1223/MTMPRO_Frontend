@@ -15,8 +15,8 @@
                   class="mb-3"
                   @mousedown="handleClick(0)"
                 >
-                  {{ altItems[0] }}</v-btn
-                >
+                  {{ altItems[0] }}
+                </v-btn>
                 <v-btn
                   large
                   depressed
@@ -110,374 +110,376 @@
 </template>
 
 <script>
-import OverwriteModal from "@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue";
-import { mapGetters } from "vuex";
-import mixin from "@/utils/mixin";
-import { fractions, getValues } from "@/utils/utils";
-import Keypad from "@/components/store/Keypad.vue";
+  import OverwriteModal from '@/components/store/edit-form/child-fields/OverwriteConnectedMeasurementsModal.vue';
+  import { mapGetters } from 'vuex';
+  import mixin from '@/utils/mixin';
+  import { fractions, getValues } from '@/utils/utils';
+  import Keypad from '@/components/store/Keypad.vue';
 
-export default {
-  name: "EditDesignAlterationField",
-  components: {
-    OverwriteModal,
-    Keypad,
-  },
-  mixins: [mixin],
-  props: {
-    item: {
-      type: Object,
-      default: () => {},
+  export default {
+    name: 'EditDesignAlterationField',
+    components: {
+      OverwriteModal,
+      Keypad,
     },
-    showclear: {
-      type: Boolean,
-      default: true,
+    mixins: [mixin],
+    props: {
+      item: {
+        type: Object,
+        default: () => {},
+      },
+      showclear: {
+        type: Boolean,
+        default: true,
+      },
+      linked: {
+        type: Array,
+        default: () => [],
+      },
+      garmentId: {
+        type: Number,
+        default: 0,
+      },
+      bAutoLink: {
+        type: Boolean,
+        default: false,
+      },
+      bTemplate: {
+        type: Boolean,
+        default: false,
+      },
+      isMobile: {
+        type: Boolean,
+        default: false,
+      },
+      isIos: {
+        type: Boolean,
+        default: false,
+      },
+      measurementUnit: {
+        type: Number,
+        default: 0,
+      },
     },
-    linked: {
-      type: Array,
-      default: () => [],
+    data() {
+      return {
+        numeric: null,
+        initialVal: null,
+        delta: 0.25,
+        applied: false,
+        applying: false,
+        fields: [],
+        curInput: null,
+        curIndex: -1,
+        altItems: ['', ''],
+      };
     },
-    garmentId: {
-      type: Number,
-      default: 0,
+    mounted() {
+      this.setDefault();
     },
-    bAutoLink: {
-      type: Boolean,
-      default: false,
-    },
-    bTemplate: {
-      type: Boolean,
-      default: false,
-    },
-    isMobile: {
-      type: Boolean,
-      default: false,
-    },
-    isIos: {
-      type: Boolean,
-      default: false,
-    },
-    measurementUnit: {
-      type: Number,
-      default: 0,
-    },
-  },
-  data() {
-    return {
-      numeric: null,
-      initialVal: null,
-      delta: 0.25,
-      applied: false,
-      applying: false,
-      fields: [],
-      curInput: null,
-      curIndex: -1,
-      altItems: ["", ""],
-    };
-  },
-  mounted() {
-    this.setDefault();
-  },
-  beforeDestroy() {
-    if (
-      this.bAutoLink &&
-      this.initialVal != this.curValue &&
-      !this.applied &&
-      this.curValue
-    ) {
-      this.applyToEmpty(true);
-    }
-  },
-  watch: {
-    curValue() {
-      this.update();
-    },
-  },
-  computed: {
-    ...mapGetters([
-      "storeId",
-      "ongoingCustomer",
-      "isLinkedEnabled",
-      "isApplying",
-    ]),
-    isLinkedField() {
-      return this.linked.some((data) => {
-        return data.fields.some((f) => f.field.id == this.item.id);
-      });
-    },
-    curValue() {
-      let v1 = this.altItems[this.curIndex] || "";
-      let v2 = this.numeric || "";
-      return `${v1}#${v2}`;
-    },
-  },
-  methods: {
-    setFocus(e) {
-      if (this.$el.contains(e.relatedTarget)) {
-        this.$refs.textField2.$refs.input.focus();
-      }
-    },
-    isNumber(evt) {
-      if (this._isDestroyed) {
-        return;
-      }
-      evt = evt ? evt : window.event;
-      var charCode = evt.which ? evt.which : evt.keyCode;
+    beforeDestroy() {
       if (
-        charCode > 31 &&
-        (charCode < 48 || charCode > 57) &&
-        charCode !== 46 &&
-        charCode !== 45
+        this.bAutoLink &&
+        this.initialVal != this.curValue &&
+        !this.applied &&
+        this.curValue
       ) {
-        evt.preventDefault();
-      } else {
-        return true;
+        this.applyToEmpty(true);
       }
     },
-    update() {
-      let updatedVal = this.item;
-      updatedVal["selected"] = this.curValue;
-      this.$emit("update", updatedVal);
+    watch: {
+      curValue() {
+        this.update();
+      },
     },
-    setDefault() {
-      this.parseExtraField(this.item);
-      if (Object.keys(this.item).length) {
-        let [n1, n2] = getValues(this.item.selected);
-        if (n1 == this.altItems[0]) {
-          this.curIndex = 0;
-        } else if (n1 == this.altItems[1]) {
-          this.curIndex = 1;
-        } else {
-          this.curIndex = -1;
-        }
-        this.numeric = n2;
-        this.initialVal = this.item.selected ? this.item.selected : "";
-      }
-    },
-    parseExtraField(field) {
-      const arr = (field.extra || "").split(",");
-      if (field.hint) {
-        arr[3] = "display";
-      }
-      this.altType = arr[4] || "Take In / Let Out";
-      const items = this.altType.split(" / ");
-      items[0] = items[0] || "";
-      items[1] = items[1] || "";
-      this.altItems = items;
-    },
-    async checkLinked() {
-      const vm = this;
-      if (vm.applying) {
-        return;
-      }
-
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
-          return linkedField;
+    computed: {
+      ...mapGetters([
+        'storeId',
+        'ongoingCustomer',
+        'isLinkedEnabled',
+        'isApplying',
+      ]),
+      isLinkedField() {
+        return this.linked.some((data) => {
+          return data.fields.some((f) => f.field.id == this.item.id);
         });
-        if (!linked || !linkedField) {
+      },
+      curValue() {
+        let v1 = this.altItems[this.curIndex] || '';
+        let v2 = this.numeric || '';
+        return `${v1}#${v2}`;
+      },
+    },
+    methods: {
+      setFocus(e) {
+        if (this.$el.contains(e.relatedTarget)) {
+          this.$refs.textField2.$refs.input.focus();
+        }
+      },
+      isNumber(evt) {
+        if (this._isDestroyed) {
           return;
         }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.curValue,
-          gtfsId: vm.item.gtfsId,
-          customerId: vm.ongoingCustomer.id,
-        };
-        const resp = await vm.$http.post("/linked-measurement/check", {
-          payload,
-        });
-        resp.data.forEach((item) => {
-          const manu = item.field.parentManufacturer;
-          if (manu.displayName && manu.displayName.length) {
-            manu.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                item["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
+        evt = evt ? evt : window.event;
+        var charCode = evt.which ? evt.which : evt.keyCode;
+        if (
+          charCode > 31 &&
+          (charCode < 48 || charCode > 57) &&
+          charCode !== 46 &&
+          charCode !== 45
+        ) {
+          evt.preventDefault();
+        } else {
+          return true;
+        }
+      },
+      update() {
+        let updatedVal = this.item;
+        updatedVal['selected'] = this.curValue;
+        this.$emit('update', updatedVal);
+      },
+      setDefault() {
+        this.parseExtraField(this.item);
+        if (Object.keys(this.item).length) {
+          let [n1, n2] = getValues(this.item.selected);
+          if (n1 == this.altItems[0]) {
+            this.curIndex = 0;
+          } else if (n1 == this.altItems[1]) {
+            this.curIndex = 1;
           } else {
-            item["showName"] = manu.name;
+            this.curIndex = -1;
           }
-          if (!item.showName) {
-            item.showName = manu.name;
-          }
-          item.garmentType = item.field.parentGarmentType.name;
-          item.fieldName = item.field.name;
-        });
-        vm.fields = resp.data;
-
-        if (vm.fields.length) {
-          vm.$refs.overwriteModal.open();
-        } else {
-          vm.applyToLinked();
+          this.numeric = n2;
+          this.initialVal = this.item.selected ? this.item.selected : '';
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async applyToLinked() {
-      const vm = this;
-      if (!vm.isLinkedEnabled || vm.applying) {
-        return;
-      }
-      vm.applying = true;
-
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
-          return linkedField;
-        });
-        if (!linked || !linkedField) {
-          vm.applying = false;
+      },
+      parseExtraField(field) {
+        const arr = (field.extra || '').split(',');
+        if (field.hint) {
+          arr[3] = 'display';
+        }
+        this.altType = arr[4] || 'Take In / Let Out';
+        const items = this.altType.split(' / ');
+        items[0] = items[0] || '';
+        items[1] = items[1] || '';
+        this.altItems = items;
+      },
+      async checkLinked() {
+        const vm = this;
+        if (vm.applying) {
           return;
         }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.curValue,
-          customerId: vm.ongoingCustomer.id,
-        };
-        await vm.$http.post("/linked-measurement/apply", { payload });
-        vm.$emit("linked-applied");
-        const obj = {
-          message: "Connected measurement applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.applied = true;
-        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.applying = false;
-    },
-    async applyToEmpty(bAutoLink = false) {
-      const vm = this;
-      if (vm.applying) {
-        return;
-      }
-      vm.applying = true;
 
-      try {
-        let linkedField = null;
-        let linked = vm.linked.find((data) => {
-          linkedField = data.fields.find((f) => f.field.id == vm.item.id);
-          return linkedField;
-        });
-        if (!linked || !linkedField) {
-          vm.applying = false;
+        try {
+          let linkedField = null;
+          let linked = vm.linked.find((data) => {
+            linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+            return linkedField;
+          });
+          if (!linked || !linkedField) {
+            return;
+          }
+          const payload = {
+            linkedId: linked.id,
+            linkedFieldId: linkedField.id,
+            garmentId: vm.garmentId,
+            storeId: vm.storeId,
+            value: vm.curValue,
+            gtfsId: vm.item.gtfsId,
+            customerId: vm.ongoingCustomer.id,
+          };
+          const resp = await vm.$http.post('/linked-measurement/check', {
+            payload,
+          });
+          resp.data.forEach((item) => {
+            const manu = item.field.parentManufacturer;
+            if (manu.displayName && manu.displayName.length) {
+              manu.displayName.forEach((ele) => {
+                if (ele.storeId === this.storeId) {
+                  item['showName'] = ele.displayName ? ele.displayName : null;
+                }
+              });
+            } else {
+              item['showName'] = manu.name;
+            }
+            if (!item.showName) {
+              item.showName = manu.name;
+            }
+            item.garmentType = item.field.parentGarmentType.name;
+            item.fieldName = item.field.name;
+          });
+          vm.fields = resp.data;
+
+          if (vm.fields.length) {
+            vm.$refs.overwriteModal.open();
+          } else {
+            vm.applyToLinked();
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async applyToLinked() {
+        const vm = this;
+        if (!vm.isLinkedEnabled || vm.applying) {
           return;
         }
-        const payload = {
-          linkedId: linked.id,
-          linkedFieldId: linkedField.id,
-          garmentId: vm.garmentId,
-          storeId: vm.storeId,
-          value: vm.curValue,
-          customerId: vm.ongoingCustomer.id,
-          bAutoLink,
-        };
-        await vm.$http.post("/linked-measurement/apply-to-empty", { payload });
-        if (vm._isDestroyed) {
-          vm.$listeners["linked-applied"]();
-        } else {
-          vm.$emit("linked-applied");
-        }
-        const obj = {
-          message: "Connected measurement applied",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.applied = true;
-        vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.applying = false;
-    },
-    handleKeyPad(key) {
-      let numeric = this.numeric;
-      if (key == "enter") {
-        if (this.next()) {
-          this.$emit("next");
-        }
-        return;
-      } else if (key == -1) {
-        if (numeric) {
-          numeric = numeric.slice(0, numeric.length - 1);
-        }
-      } else if (typeof key == "string") {
-        if (numeric) {
-          numeric += key;
-        } else {
-          numeric = key;
-        }
-      } else if (typeof key == "number") {
-        numeric = this.changeFloat(numeric, key);
-      }
+        vm.applying = true;
 
-      this.numeric = numeric;
-    },
-    next() {
-      if (this.curInput == this.$refs.textField2) {
-        return true;
-      }
-      return false;
-    },
-    prev() {
-      if (this.curInput == this.$refs.textField2) {
-        return true;
-      }
-      return false;
-    },
-    changeFloat(numeric, key) {
-      if (numeric) {
-        let pos = `${numeric}`.indexOf(".");
-        if (pos != -1) {
-          numeric = `${numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+        try {
+          let linkedField = null;
+          let linked = vm.linked.find((data) => {
+            linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+            return linkedField;
+          });
+          if (!linked || !linkedField) {
+            vm.applying = false;
+            return;
+          }
+          const payload = {
+            linkedId: linked.id,
+            linkedFieldId: linkedField.id,
+            garmentId: vm.garmentId,
+            storeId: vm.storeId,
+            value: vm.curValue,
+            customerId: vm.ongoingCustomer.id,
+          };
+          await vm.$http.post('/linked-measurement/apply', { payload });
+          vm.$emit('linked-applied');
+          const obj = {
+            message: 'Connected measurement applied',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.applied = true;
+          vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.applying = false;
+      },
+      async applyToEmpty(bAutoLink = false) {
+        const vm = this;
+        if (vm.applying) {
+          return;
+        }
+        vm.applying = true;
+
+        try {
+          let linkedField = null;
+          let linked = vm.linked.find((data) => {
+            linkedField = data.fields.find((f) => f.field.id == vm.item.id);
+            return linkedField;
+          });
+          if (!linked || !linkedField) {
+            vm.applying = false;
+            return;
+          }
+          const payload = {
+            linkedId: linked.id,
+            linkedFieldId: linkedField.id,
+            garmentId: vm.garmentId,
+            storeId: vm.storeId,
+            value: vm.curValue,
+            customerId: vm.ongoingCustomer.id,
+            bAutoLink,
+          };
+          await vm.$http.post('/linked-measurement/apply-to-empty', {
+            payload,
+          });
+          if (vm._isDestroyed) {
+            vm.$listeners['linked-applied']();
+          } else {
+            vm.$emit('linked-applied');
+          }
+          const obj = {
+            message: 'Connected measurement applied',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.applied = true;
+          vm.$refs.overwriteModal && vm.$refs.overwriteModal.cancel();
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.applying = false;
+      },
+      handleKeyPad(key) {
+        let numeric = this.numeric;
+        if (key == 'enter') {
+          if (this.next()) {
+            this.$emit('next');
+          }
+          return;
+        } else if (key == -1) {
+          if (numeric) {
+            numeric = numeric.slice(0, numeric.length - 1);
+          }
+        } else if (typeof key == 'string') {
+          if (numeric) {
+            numeric += key;
+          } else {
+            numeric = key;
+          }
+        } else if (typeof key == 'number') {
+          numeric = this.changeFloat(numeric, key);
+        }
+
+        this.numeric = numeric;
+      },
+      next() {
+        if (this.curInput == this.$refs.textField2) {
+          return true;
+        }
+        return false;
+      },
+      prev() {
+        if (this.curInput == this.$refs.textField2) {
+          return true;
+        }
+        return false;
+      },
+      changeFloat(numeric, key) {
+        if (numeric) {
+          let pos = `${numeric}`.indexOf('.');
+          if (pos != -1) {
+            numeric = `${numeric}`.slice(0, pos) + `${fractions[key]}`.slice(1);
+          } else {
+            numeric += `${fractions[key]}`.slice(1);
+          }
         } else {
-          numeric += `${fractions[key]}`.slice(1);
+          numeric = fractions[key];
         }
-      } else {
-        numeric = fractions[key];
-      }
-      return numeric;
-    },
-    handleClick(index) {
-      if (this.curIndex == index) {
-        if (!this.numeric) {
-          this.curIndex = -1;
+        return numeric;
+      },
+      handleClick(index) {
+        if (this.curIndex == index) {
+          if (!this.numeric) {
+            this.curIndex = -1;
+          }
+        } else {
+          this.curIndex = index;
         }
-      } else {
-        this.curIndex = index;
-      }
+      },
+      resetField() {
+        this.curIndex = -1;
+        this.numeric = null;
+      },
     },
-    resetField() {
-      this.curIndex = -1;
-      this.numeric = null;
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>

@@ -41,9 +41,10 @@
                   outlined
                   :class="{ card_select: gallerySize === 'xs' }"
                   class="text-center pa-1 hover-card-border"
-                  ><v-icon size="24">mdi-view-comfy</v-icon>
-                  <v-card-text class="pa-0">Small</v-card-text></v-card
                 >
+                  <v-icon size="24">mdi-view-comfy</v-icon>
+                  <v-card-text class="pa-0">Small</v-card-text>
+                </v-card>
               </v-col>
               <v-col class="cols-md-2 px-1">
                 <v-card
@@ -51,9 +52,10 @@
                   outlined
                   :class="{ card_select: gallerySize === 'sm' }"
                   class="text-center pa-1 hover-card-border"
-                  ><v-icon size="24">mdi-view-module</v-icon>
-                  <v-card-text class="pa-0">Medium</v-card-text></v-card
                 >
+                  <v-icon size="24">mdi-view-module</v-icon>
+                  <v-card-text class="pa-0">Medium</v-card-text>
+                </v-card>
               </v-col>
               <v-col class="cols-md-2 px-1">
                 <v-card
@@ -62,9 +64,10 @@
                   outlined
                   :class="{ card_select: gallerySize === 'md' }"
                   class="text-center pa-1 hover-card-border"
-                  ><v-icon size="24">mdi-view-grid</v-icon>
-                  <v-card-text class="pa-0">Large</v-card-text></v-card
                 >
+                  <v-icon size="24">mdi-view-grid</v-icon>
+                  <v-card-text class="pa-0">Large</v-card-text>
+                </v-card>
               </v-col>
               <v-col class="cols-md-2 px-1">
                 <v-card
@@ -73,9 +76,10 @@
                   outlined
                   :class="{ card_select: gallerySize === 'lg' }"
                   class="text-center pa-1 hover-card-border"
-                  ><v-icon size="24">mdi-rectangle</v-icon>
-                  <v-card-text class="pa-0">Full</v-card-text></v-card
                 >
+                  <v-icon size="24">mdi-rectangle</v-icon>
+                  <v-card-text class="pa-0">Full</v-card-text>
+                </v-card>
               </v-col>
             </v-row>
           </v-col>
@@ -185,14 +189,15 @@
                           z-index: 2;
                         "
                       >
-                        <v-icon size="26" color="primary"
-                          >mdi-check-circle
+                        <v-icon size="26" color="primary">
+                          mdi-check-circle
                         </v-icon>
                         <v-icon
                           size="24"
                           color="white"
                           style="position: absolute; left: 1px; top 1px; margin-top: 2px; z-index: -1"
-                          >mdi-circle
+                        >
+                          mdi-circle
                         </v-icon>
                       </div>
                     </v-slide-y-reverse-transition>
@@ -305,19 +310,22 @@
                         size="26"
                         color="primary"
                         style="z-index: 1"
-                        >mdi-checkbox-marked
+                      >
+                        mdi-checkbox-marked
                       </v-icon>
                       <v-icon
                         size="24"
                         color="grey lighten-2"
                         style="position: absolute; left: 1px; top 1px; z-index: 0"
-                        >mdi-checkbox-blank-outline
+                      >
+                        mdi-checkbox-blank-outline
                       </v-icon>
                       <v-icon
                         size="24"
                         color="white"
                         style="position: absolute; left: 1px; top 1px; z-index: -1"
-                        >mdi-checkbox-blank
+                      >
+                        mdi-checkbox-blank
                       </v-icon>
                     </div>
                     <!-- Adjust imge height based on sm md lg -->
@@ -371,119 +379,119 @@
 </template>
 
 <script lang="ts">
-import { getSelectOptionItems, isNotNullish } from "@/utils/utils";
-import WriteInOption from "@/components/store/edit-form/child-fields/WriteInOption.vue";
+  import { getSelectOptionItems, isNotNullish } from '@/utils/utils';
+  import WriteInOption from '@/components/store/edit-form/child-fields/WriteInOption.vue';
 
-export default {
-  props: {
-    activator: String,
-    showManuCode: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      activator: String,
+      showManuCode: {
+        type: Boolean,
+        default: false,
+      },
     },
-  },
-  components: {
-    WriteInOption,
-  },
-  data() {
-    return {
-      isOpen: false,
-      isAll: true,
-      field: null,
-      gallerySize: "xs",
-      search: "",
-      mode: true, // true for all, false for selected
-      active: "",
-      settings: null,
-      selectOptions: [],
-    };
-  },
-  watch: {
-    settings() {
-      this.update();
+    components: {
+      WriteInOption,
     },
-  },
-  methods: {
-    update() {
-      let updatedVal = this.field;
-      updatedVal["selected"] = this.settings;
-      this.$emit("update", updatedVal, true);
+    data() {
+      return {
+        isOpen: false,
+        isAll: true,
+        field: null,
+        gallerySize: 'xs',
+        search: '',
+        mode: true, // true for all, false for selected
+        active: '',
+        settings: null,
+        selectOptions: [],
+      };
     },
-    open(field) {
-      this.selectOptions = getSelectOptionItems(field.options);
-      this.field = field;
-      this.mode = true;
+    watch: {
+      settings() {
+        this.update();
+      },
+    },
+    methods: {
+      update() {
+        let updatedVal = this.field;
+        updatedVal['selected'] = this.settings;
+        this.$emit('update', updatedVal, true);
+      },
+      open(field) {
+        this.selectOptions = getSelectOptionItems(field.options);
+        this.field = field;
+        this.mode = true;
 
-      const arr = (field.extra || "").split(",");
-      this.gallerySize = arr[1] || "md";
-      if (field.inputType == "MULTI_SELECT") {
-        this.settings = this.field.selected || [];
-        if (this.settings.length) {
-          this.mode = false;
-          this.gallerySize = "lg";
-        }
-      } else {
-        this.settings = this.field.selected;
-        if (isNotNullish(this.settings)) {
-          this.mode = false;
-          this.gallerySize = "lg";
-        }
-      }
-
-      this.isOpen = true;
-    },
-    cancel() {
-      this.isOpen = false;
-    },
-    isVisible(opt, index) {
-      if (!this.mode) {
-        if (this.field.inputType == "MULTI_SELECT") {
-          if (this.settings.indexOf(index) == -1) {
-            return false;
+        const arr = (field.extra || '').split(',');
+        this.gallerySize = arr[1] || 'md';
+        if (field.inputType == 'MULTI_SELECT') {
+          this.settings = this.field.selected || [];
+          if (this.settings.length) {
+            this.mode = false;
+            this.gallerySize = 'lg';
           }
         } else {
-          if (this.settings != index) {
-            return false;
+          this.settings = this.field.selected;
+          if (isNotNullish(this.settings)) {
+            this.mode = false;
+            this.gallerySize = 'lg';
           }
         }
-      }
-      const regex = new RegExp(this.search, "i");
-      const value = opt.value || "";
-      const mfCode = opt.mfCode || "";
-      return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
+
+        this.isOpen = true;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      isVisible(opt, index) {
+        if (!this.mode) {
+          if (this.field.inputType == 'MULTI_SELECT') {
+            if (this.settings.indexOf(index) == -1) {
+              return false;
+            }
+          } else {
+            if (this.settings != index) {
+              return false;
+            }
+          }
+        }
+        const regex = new RegExp(this.search, 'i');
+        const value = opt.value || '';
+        const mfCode = opt.mfCode || '';
+        return value.search(regex) >= 0 || mfCode.search(regex) >= 0;
+      },
+      selectSingle(index) {
+        if (this.settings == index) {
+          this.settings = undefined;
+        } else {
+          this.settings = index;
+        }
+      },
+      selectMulti(index) {
+        let pos = this.settings.indexOf(index);
+        if (pos == -1) {
+          this.settings.push(index);
+        } else {
+          this.settings.splice(pos, 1);
+        }
+      },
     },
-    selectSingle(index) {
-      if (this.settings == index) {
-        this.settings = undefined;
-      } else {
-        this.settings = index;
-      }
-    },
-    selectMulti(index) {
-      let pos = this.settings.indexOf(index);
-      if (pos == -1) {
-        this.settings.push(index);
-      } else {
-        this.settings.splice(pos, 1);
-      }
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.overflow {
-  overflow: scroll;
-}
-.card_select {
-  outline: 2px var(--v-primary-base) solid !important;
-  outline-offset: -1px;
-  border: 1px transparent solid !important;
-  transition: none !important;
-}
-.mode_select {
-  outline: 2px var(--v-primary-base) solid !important;
-  outline-offset: -1px;
-  border: 1px transparent solid !important;
-  transition: none !important;
-}
+  .overflow {
+    overflow: scroll;
+  }
+  .card_select {
+    outline: 2px var(--v-primary-base) solid !important;
+    outline-offset: -1px;
+    border: 1px transparent solid !important;
+    transition: none !important;
+  }
+  .mode_select {
+    outline: 2px var(--v-primary-base) solid !important;
+    outline-offset: -1px;
+    border: 1px transparent solid !important;
+    transition: none !important;
+  }
 </style>

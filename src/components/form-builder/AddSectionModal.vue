@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="350">
     <v-card>
-      <v-card-title>{{ sectionId ? "Edit" : "Add" }} Tab Section</v-card-title>
+      <v-card-title>{{ sectionId ? 'Edit' : 'Add' }} Tab Section</v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -42,103 +42,103 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-    formId: Number,
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      savingName: false,
-      name: "",
-      sectionId: null,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    open(sectionId, sectionName) {
-      this.dialog = true;
-      this.resetForm();
-      this.sectionId = sectionId ? sectionId : null;
-      if (this.sectionId) {
-        this.name = sectionName;
-      }
+  export default {
+    props: {
+      activator: String,
+      formId: Number,
     },
-    resetForm() {
-      this.savingName = false;
-      this.name = "";
-    },
-    async createSection() {
-      const vm = this;
-      const payload = {
-        name: vm.name,
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        savingName: false,
+        name: '',
+        sectionId: null,
       };
-      try {
-        vm.savingName = true;
-        const resp = await vm.$http.post(
-          `/forms/measurement-section/${vm.formId}`,
-          payload
-        );
-        const obj = {
-          message: "Section added",
-          color: "success",
+    },
+    computed: {
+      ...mapGetters(['storeId']),
+    },
+    methods: {
+      open(sectionId, sectionName) {
+        this.dialog = true;
+        this.resetForm();
+        this.sectionId = sectionId ? sectionId : null;
+        if (this.sectionId) {
+          this.name = sectionName;
+        }
+      },
+      resetForm() {
+        this.savingName = false;
+        this.name = '';
+      },
+      async createSection() {
+        const vm = this;
+        const payload = {
+          name: vm.name,
         };
-        vm.$root.openSnackbar(obj);
-        vm.resetForm();
-        vm.$emit("update-section", resp.data);
-        vm.dialog = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+        try {
+          vm.savingName = true;
+          const resp = await vm.$http.post(
+            `/forms/measurement-section/${vm.formId}`,
+            payload
+          );
+          const obj = {
+            message: 'Section added',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.resetForm();
+          vm.$emit('update-section', resp.data);
+          vm.dialog = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
 
-      vm.savingName = false;
-    },
-    async updateSection() {
-      const vm = this;
-      const payload = {
-        sectionId: vm.sectionId,
-        name: vm.name,
-      };
-      try {
-        vm.savingName = true;
-        const resp = await vm.$http.put(
-          `/forms/measurement-section/${vm.formId}`,
-          payload
-        );
-        const obj = {
-          message: "Section updated",
-          color: "success",
+        vm.savingName = false;
+      },
+      async updateSection() {
+        const vm = this;
+        const payload = {
+          sectionId: vm.sectionId,
+          name: vm.name,
         };
-        vm.$root.openSnackbar(obj);
-        vm.resetForm();
-        vm.$emit("update-section", resp.data);
-        vm.dialog = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+        try {
+          vm.savingName = true;
+          const resp = await vm.$http.put(
+            `/forms/measurement-section/${vm.formId}`,
+            payload
+          );
+          const obj = {
+            message: 'Section updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.resetForm();
+          vm.$emit('update-section', resp.data);
+          vm.dialog = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
 
-      vm.savingName = false;
+        vm.savingName = false;
+      },
+      handleEnter() {
+        if (this.name) {
+          this.sectionId ? this.updateSection() : this.createSection();
+        }
+      },
     },
-    handleEnter() {
-      if (this.name) {
-        this.sectionId ? this.updateSection() : this.createSection();
-      }
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

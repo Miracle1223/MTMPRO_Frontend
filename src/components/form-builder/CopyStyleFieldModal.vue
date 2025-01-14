@@ -12,8 +12,7 @@
             v-model="curSource"
             required
             :menu-props="{ offsetY: true }"
-          >
-          </v-select>
+          ></v-select>
           <!-- Store -->
           <v-autocomplete
             v-if="curSource == 'Account'"
@@ -94,155 +93,156 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-import _ from "lodash";
+  import { mapGetters } from 'vuex';
+  import _ from 'lodash';
 
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      dialog: false,
-      sources: ["Account", "Managed Forms"],
-      curSource: "Account",
-      stores: [],
-      curStore: null,
-      manufacturers: [],
-      curManufacturer: null,
-      garments: [],
-      curGarment: null,
-      forms: [],
-      curForm: null,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  watch: {
-    curSource(v) {
-      this.fetchManufacturers();
+  export default {
+    props: {
+      activator: String,
     },
-    curStore(v) {
-      if (!v && this.curSource == "Account") {
-        this.manufacturers = [];
+    data() {
+      return {
+        dialog: false,
+        sources: ['Account', 'Managed Forms'],
+        curSource: 'Account',
+        stores: [],
+        curStore: null,
+        manufacturers: [],
+        curManufacturer: null,
+        garments: [],
+        curGarment: null,
+        forms: [],
+        curForm: null,
+      };
+    },
+    computed: {
+      ...mapGetters(['storeId']),
+    },
+    watch: {
+      curSource(v) {
+        this.fetchManufacturers();
+      },
+      curStore(v) {
+        if (!v && this.curSource == 'Account') {
+          this.manufacturers = [];
+          this.curManufacturer = null;
+        }
+        this.fetchManufacturers();
+      },
+      curManufacturer(v) {
+        if (!v) {
+          this.forms = [];
+          this.curForm = null;
+        } else {
+          this.fetchForms();
+        }
+      },
+    },
+    methods: {
+      open() {
+        this.dialog = true;
+        this.resetForm();
+        this.fetchStores();
+      },
+      resetForm() {
+        this.curSource = 'Account';
+        this.curStore = null;
         this.curManufacturer = null;
-      }
-      this.fetchManufacturers();
-    },
-    curManufacturer(v) {
-      if (!v) {
-        this.forms = [];
+        this.curGarment = null;
         this.curForm = null;
-      } else {
-        this.fetchForms();
-      }
-    },
-  },
-  methods: {
-    open() {
-      this.dialog = true;
-      this.resetForm();
-      this.fetchStores();
-    },
-    resetForm() {
-      this.curSource = "Account";
-      this.curStore = null;
-      this.curManufacturer = null;
-      this.curGarment = null;
-      this.curForm = null;
-    },
-    async fetchStores() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/stores");
-        vm.stores = resp.data;
-        vm.stores.sort((a, b) => {
-          if (a.name > b.name) {
-            return 1;
-          } else if (a.name < b.name) {
-            return -1;
-          }
-          return 0;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async fetchManufacturers() {
-      const vm = this;
-      try {
-        if (vm.curSource == "Account") {
-          if (vm.curStore) {
-            const resp = await vm.$http.get(
-              `/manufacturers?storeId=${vm.curStore}`
-            );
+      },
+      async fetchStores() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/stores');
+          vm.stores = resp.data;
+          vm.stores.sort((a, b) => {
+            if (a.name > b.name) {
+              return 1;
+            } else if (a.name < b.name) {
+              return -1;
+            }
+            return 0;
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchManufacturers() {
+        const vm = this;
+        try {
+          if (vm.curSource == 'Account') {
+            if (vm.curStore) {
+              const resp = await vm.$http.get(
+                `/manufacturers?storeId=${vm.curStore}`
+              );
+              vm.manufacturers = resp.data;
+            }
+          } else {
+            const resp = await vm.$http.get('/manufacturers?fromGlobal=1');
             vm.manufacturers = resp.data;
           }
-        } else {
-          const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
-          vm.manufacturers = resp.data;
+          vm.manufacturers.sort((a, b) => {
+            if (a.name > b.name) {
+              return 1;
+            } else if (a.name < b.name) {
+              return -1;
+            }
+            return 0;
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-        vm.manufacturers.sort((a, b) => {
-          if (a.name > b.name) {
-            return 1;
-          } else if (a.name < b.name) {
-            return -1;
-          }
-          return 0;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async fetchForms() {
-      const vm = this;
-      try {
-        if (vm.curSource == "Account") {
-          if (vm.curStore) {
-            const resp = await vm.$http.get(`/forms?storeId=${vm.curStore}`);
+      },
+      async fetchForms() {
+        const vm = this;
+        try {
+          if (vm.curSource == 'Account') {
+            if (vm.curStore) {
+              const resp = await vm.$http.get(`/forms?storeId=${vm.curStore}`);
+              vm.forms = resp.data.filter(
+                (el) =>
+                  el.garmentType && el.manufacturer.id == vm.curManufacturer
+              );
+            }
+          } else {
+            const resp = await vm.$http.get('/forms');
             vm.forms = resp.data.filter(
               (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
             );
           }
-        } else {
-          const resp = await vm.$http.get("/forms");
-          vm.forms = resp.data.filter(
-            (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
-          );
+          vm.forms.sort((a, b) => {
+            if (a.garmentType.name > b.garmentType.name) {
+              return 1;
+            } else if (a.garmentType.name < b.garmentType.name) {
+              return -1;
+            }
+            return 0;
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-        vm.forms.sort((a, b) => {
-          if (a.garmentType.name > b.garmentType.name) {
-            return 1;
-          } else if (a.garmentType.name < b.garmentType.name) {
-            return -1;
-          }
-          return 0;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+      },
+      applyStyleFields() {
+        if (!this.curForm) {
+          return;
+        }
+        this.$emit('apply-style', this.curForm);
+        this.dialog = false;
+      },
     },
-    applyStyleFields() {
-      if (!this.curForm) {
-        return;
-      }
-      this.$emit("apply-style", this.curForm);
-      this.dialog = false;
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

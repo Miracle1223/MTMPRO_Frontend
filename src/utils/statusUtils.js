@@ -1,71 +1,71 @@
 const convertSpecialStatus = function (v) {
   switch (v) {
-    case "Shipped":
-      return "Shipped from Mfr";
-    case "Received":
-      return "Order Received";
-    case "New":
-      return "Submitted";
+    case 'Shipped':
+      return 'Shipped from Mfr';
+    case 'Received':
+      return 'Order Received';
+    case 'New':
+      return 'Submitted';
   }
   return v;
 };
 
 const convertOrderStatus = function (v) {
   switch (v) {
-    case "Shipped":
-      return "Shipped from Mfr";
-    case "New":
-      return "Submitted";
+    case 'Shipped':
+      return 'Shipped from Mfr';
+    case 'New':
+      return 'Submitted';
   }
   return v;
 };
 
 const garmentStatuses = [
-  { name: "New", color: "#d4d4d4", icon: "mdi-octagram" }, //cdcdcd
+  { name: 'New', color: '#d4d4d4', icon: 'mdi-octagram' }, //cdcdcd
   {
-    name: "Ready for Review",
-    color: "#d3a93e", // cdb223
-    icon: "mdi-clipboard-search-outline",
+    name: 'Ready for Review',
+    color: '#d3a93e', // cdb223
+    icon: 'mdi-clipboard-search-outline',
   },
   {
-    name: "Submitted",
-    color: "#1c4b76", //365d59 46706c
-    icon: "mdi-email-check",
+    name: 'Submitted',
+    color: '#1c4b76', //365d59 46706c
+    icon: 'mdi-email-check',
   },
   {
-    name: "Fabric Ordered",
-    color: "#42719e", //386a99
-    icon: "$fabricIconLight", //mdi-sticker-check-outline
+    name: 'Fabric Ordered',
+    color: '#42719e', //386a99
+    icon: '$fabricIconLight', //mdi-sticker-check-outline
   },
   // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
-  { name: "Production Basted", color: "#5988b5", icon: "mdi-scissors-cutting" },
-  { name: "Production", color: "#5988b5", icon: "mdi-content-cut" }, //507eab
+  { name: 'Production Basted', color: '#5988b5', icon: 'mdi-scissors-cutting' },
+  { name: 'Production', color: '#5988b5', icon: 'mdi-content-cut' }, //507eab
   {
-    name: "Rush Production",
-    color: "#672635",
-    icon: "mdi-clock-alert-outline",
+    name: 'Rush Production',
+    color: '#672635',
+    icon: 'mdi-clock-alert-outline',
   },
-  { name: "Shipped from Mfr", color: "#39417e", icon: "mdi-airplane" },
+  { name: 'Shipped from Mfr', color: '#39417e', icon: 'mdi-airplane' },
   {
-    name: "Received at Store",
-    color: "#705c94",
-    icon: "mdi-package-variant",
-  },
-  {
-    name: "Ready for Pickup",
-    color: "#917cb7", //36676d
-    icon: "mdi-sticker-check-outline",
+    name: 'Received at Store',
+    color: '#705c94',
+    icon: 'mdi-package-variant',
   },
   {
-    name: "Client Contacted",
-    color: "#4e847e", //36676d
-    icon: "mdi-chat-processing",
+    name: 'Ready for Pickup',
+    color: '#917cb7', //36676d
+    icon: 'mdi-sticker-check-outline',
   },
-  { name: "Alterations", color: "#723d5a", icon: "mdi-tag" }, //#b9b532
   {
-    name: "Alts Complete",
-    color: "#99567a", //752626
-    icon: "mdi-tag-check",
+    name: 'Client Contacted',
+    color: '#4e847e', //36676d
+    icon: 'mdi-chat-processing',
+  },
+  { name: 'Alterations', color: '#723d5a', icon: 'mdi-tag' }, //#b9b532
+  {
+    name: 'Alts Complete',
+    color: '#99567a', //752626
+    icon: 'mdi-tag-check',
   },
 
   //   {
@@ -74,52 +74,52 @@ const garmentStatuses = [
   //   icon: "mdi-calendar-today",
   // },
   {
-    name: "Delivered",
-    color: "#55a490",
-    icon: "mdi-check-bold",
+    name: 'Delivered',
+    color: '#55a490',
+    icon: 'mdi-check-bold',
   },
-  { name: "Shipped to Customer", color: "#55a490", icon: "mdi-cube-send" },
-  { name: "Issue", color: "#82041a", icon: "mdi-alert" },
-  { name: "Hold", color: "#333333", icon: "mdi-pause" },
-  { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
+  { name: 'Shipped to Customer', color: '#55a490', icon: 'mdi-cube-send' },
+  { name: 'Issue', color: '#82041a', icon: 'mdi-alert' },
+  { name: 'Hold', color: '#333333', icon: 'mdi-pause' },
+  { name: 'Cancelled', color: '#999999', icon: 'mdi-cancel' },
 ];
 
 const orderStatuses = [
-  { name: "New", color: "#c5c5c5", icon: "mdi-octagram" }, //cdcdcd
-  { name: "Received", color: "#5c9471", icon: "mdi-package-variant-closed" }, //705c94
+  { name: 'New', color: '#c5c5c5', icon: 'mdi-octagram' }, //cdcdcd
+  { name: 'Received', color: '#5c9471', icon: 'mdi-package-variant-closed' }, //705c94
   {
-    name: "Awaiting Fabric",
-    color: "#caae62", //42719e
-    icon: "$fabricIconLight", //mdi-sticker-check-outline
+    name: 'Awaiting Fabric',
+    color: '#caae62', //42719e
+    icon: '$fabricIconLight', //mdi-sticker-check-outline
   },
   // { name: "Fabric Shipped", color: "#24456c", icon: "mdi-cube-send" },
-  { name: "Production", color: "#5988b5", icon: "mdi-scissors-cutting" },
+  { name: 'Production', color: '#5988b5', icon: 'mdi-scissors-cutting' },
   {
-    name: "Rush Production",
-    color: "#672635",
-    icon: "mdi-clock-alert-outline",
+    name: 'Rush Production',
+    color: '#672635',
+    icon: 'mdi-clock-alert-outline',
   },
-  { name: "Shipped", color: "#39417e", icon: "mdi-airplane" },
-  { name: "Issue", color: "#82041a", icon: "mdi-alert" },
-  { name: "Cancelled", color: "#999999", icon: "mdi-cancel" },
+  { name: 'Shipped', color: '#39417e', icon: 'mdi-airplane' },
+  { name: 'Issue', color: '#82041a', icon: 'mdi-alert' },
+  { name: 'Cancelled', color: '#999999', icon: 'mdi-cancel' },
 ];
 
 const invalidStatus = {
-  name: "Select Status",
-  color: "#333333",
+  name: 'Select Status',
+  color: '#333333',
 };
 
 const importantStatuses = [
-  "New",
-  "Review",
-  "Submitted",
-  "Fabric Ordered", // only if isPOEnabled
-  "Alterations", // only if isAltsEnabled
-  "Issue",
-  "Hold",
-  "Shipped to Customer",
-  "Delivered",
-  "Cancelled",
+  'New',
+  'Review',
+  'Submitted',
+  'Fabric Ordered', // only if isPOEnabled
+  'Alterations', // only if isAltsEnabled
+  'Issue',
+  'Hold',
+  'Shipped to Customer',
+  'Delivered',
+  'Cancelled',
 ];
 
 //OLD STATUSES

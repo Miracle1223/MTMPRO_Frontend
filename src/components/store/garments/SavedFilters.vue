@@ -81,9 +81,9 @@
                     <v-icon size="16" color="grey-darken-3">mdi-pencil</v-icon>
                   </v-btn>
                   <v-btn icon text small @click.stop="removeFilter(item)">
-                    <v-icon size="15" color="error"
-                      >mdi-trash-can-outline</v-icon
-                    >
+                    <v-icon size="15" color="error">
+                      mdi-trash-can-outline
+                    </v-icon>
                   </v-btn>
                 </v-list-item-action>
               </v-list-item>
@@ -100,110 +100,110 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/filters";
-import draggable from "vuedraggable";
-import DialogEditFilter from "@/components/store/garments/DialogEditFilter";
+  import { mapGetters, mapActions } from 'vuex';
+  import { filters } from '@/utils/filters';
+  import draggable from 'vuedraggable';
+  import DialogEditFilter from '@/components/store/garments/DialogEditFilter';
 
-export default {
-  components: {
-    DialogEditFilter,
-    draggable,
-  },
-  data() {
-    return {
-      curFilter: null,
-      search: "",
-      isMenuOpen: false,
-    };
-  },
-  filters,
-  props: {
-    loading: {
-      default: false,
-      type: Boolean,
+  export default {
+    components: {
+      DialogEditFilter,
+      draggable,
     },
-  },
-  computed: {
-    ...mapGetters(["storeId", "savedFilters"]),
-    computedFilters() {
-      return this.savedFilters.filter((el) => this.filterFunc(el));
+    data() {
+      return {
+        curFilter: null,
+        search: '',
+        isMenuOpen: false,
+      };
     },
-  },
-  watch: {
-    isMenuOpen(v) {
-      if (v) {
-        // alert();
-      }
+    filters,
+    props: {
+      loading: {
+        default: false,
+        type: Boolean,
+      },
     },
-    savedFilters() {
-      if (!this.savedFilters.length) {
-        this.isMenuOpen = false;
-      }
+    computed: {
+      ...mapGetters(['storeId', 'savedFilters']),
+      computedFilters() {
+        return this.savedFilters.filter((el) => this.filterFunc(el));
+      },
     },
-  },
-  methods: {
-    ...mapActions([
-      "getSavedFilters",
-      "removeSavedFilter",
-      "updateSavedFilterOrder",
-    ]),
-    async updateDragSortOrder() {
-      await this.updateSavedFilterOrder(this.savedFilters.map((el) => el.id));
-      await this.getSavedFilters(this.$auth.user.sub);
+    watch: {
+      isMenuOpen(v) {
+        if (v) {
+          // alert();
+        }
+      },
+      savedFilters() {
+        if (!this.savedFilters.length) {
+          this.isMenuOpen = false;
+        }
+      },
     },
-    navigateToOrder(pinnedOrder, storeId) {
-      const orderAliasId = pinnedOrder.order.aliasId;
-      this.$router.push(`/orders/${storeId}/${orderAliasId}`);
-      this.$emit("close");
+    methods: {
+      ...mapActions([
+        'getSavedFilters',
+        'removeSavedFilter',
+        'updateSavedFilterOrder',
+      ]),
+      async updateDragSortOrder() {
+        await this.updateSavedFilterOrder(this.savedFilters.map((el) => el.id));
+        await this.getSavedFilters(this.$auth.user.sub);
+      },
+      navigateToOrder(pinnedOrder, storeId) {
+        const orderAliasId = pinnedOrder.order.aliasId;
+        this.$router.push(`/orders/${storeId}/${orderAliasId}`);
+        this.$emit('close');
+      },
+      handleClickDrag(e) {
+        e.stopPropagation();
+      },
+      applyFilter(item) {
+        this.curFilter = item;
+        this.$emit('apply-filter', this.curFilter.filter);
+      },
+      editFilter(item) {
+        this.$refs.dialogEditFilter.open(item);
+      },
+      async removeFilter(item) {
+        await this.removeSavedFilter(item.id);
+        await this.getSavedFilters(this.$auth.user.sub);
+      },
+      filterFunc(item) {
+        const search = (this.search || '').toLowerCase();
+        return item.name.toLowerCase().includes(search);
+      },
     },
-    handleClickDrag(e) {
-      e.stopPropagation();
-    },
-    applyFilter(item) {
-      this.curFilter = item;
-      this.$emit("apply-filter", this.curFilter.filter);
-    },
-    editFilter(item) {
-      this.$refs.dialogEditFilter.open(item);
-    },
-    async removeFilter(item) {
-      await this.removeSavedFilter(item.id);
-      await this.getSavedFilters(this.$auth.user.sub);
-    },
-    filterFunc(item) {
-      const search = (this.search || "").toLowerCase();
-      return item.name.toLowerCase().includes(search);
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.handle {
-  &:after {
-    opacity: 0 !important;
-    position: relative;
+  .handle {
+    &:after {
+      opacity: 0 !important;
+      position: relative;
+    }
   }
-}
-.v-list-item__content::v-deep {
-  > span.v-ripple__container {
-    display: none;
+  .v-list-item__content::v-deep {
+    > span.v-ripple__container {
+      display: none;
+    }
   }
-}
-i.mdi-drag-vertical {
-  transition: color 0s;
-}
-.sortable-chosen {
-  &:before {
-    display: none; //hides background color on click
-  }
-
   i.mdi-drag-vertical {
-    color: black !important;
+    transition: color 0s;
   }
-}
-.menu-up {
-  transform: rotate(180deg) !important;
-}
+  .sortable-chosen {
+    &:before {
+      display: none; //hides background color on click
+    }
+
+    i.mdi-drag-vertical {
+      color: black !important;
+    }
+  }
+  .menu-up {
+    transform: rotate(180deg) !important;
+  }
 </style>

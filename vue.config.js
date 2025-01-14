@@ -1,12 +1,12 @@
 module.exports = {
-  transpileDependencies: ["vuetify"],
+  transpileDependencies: ['vuetify'],
   pwa: {
-    themeColor: "#292929",
-    msTileColor: "#292929",
+    themeColor: '#292929',
+    msTileColor: '#292929',
     manifestOptions: {
-      background_color: "#ffffff",
+      background_color: '#ffffff',
     },
-    appleMobileWebAppCapable: "Yes",
+    appleMobileWebAppCapable: 'Yes',
     // workboxOptions: {
     //   skipWaiting: true
     // }
@@ -20,8 +20,8 @@ module.exports = {
     },
   },
   chainWebpack: (config) => {
-    config.plugin("html").tap((args) => {
-      args[0].template = "public/index.html";
+    config.plugin('html').tap((args) => {
+      args[0].template = 'public/index.html';
       return args;
     });
   },

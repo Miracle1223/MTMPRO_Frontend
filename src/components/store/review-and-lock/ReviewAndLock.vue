@@ -77,7 +77,8 @@
             class="keyboard-hint ml-2 white--text"
             x-small
             label
-            >ESC
+          >
+            ESC
           </v-chip>
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
@@ -93,8 +94,8 @@
           <v-row class="mb-1">
             <v-col class="col-md-6 col-sm-12 col-xs-12">
               <!-- ORDER INFO CARD -->
-              <v-card-title class="px-0 pt-0 pb-3"
-                ><span v-if="garment.form && garment.form.garmentType">
+              <v-card-title class="px-0 pt-0 pb-3">
+                <span v-if="garment.form && garment.form.garmentType">
                   {{ garment.form.garmentType.name }}
                 </span>
                 <span
@@ -102,17 +103,17 @@
                 >
                   {{ garment.form.compositeGarmentType.name }}
                 </span>
-                <span v-else> {{ garment.garmentTypeName }} </span
-                ><v-divider class="ml-3 grey"></v-divider
-              ></v-card-title>
+                <span v-else>{{ garment.garmentTypeName }}</span>
+                <v-divider class="ml-3 grey"></v-divider>
+              </v-card-title>
               <v-row>
                 <v-col class="col-md-6 col-sm-6 col-xs-12">
                   <v-list class="py-0 field">
                     <!-- Account -->
                     <v-list-item>
                       <v-list-item-content class="field-name">
-                        Account</v-list-item-content
-                      >
+                        Account
+                      </v-list-item-content>
                       <v-list-item-content class="field-value">
                         {{ storeName }}
                       </v-list-item-content>
@@ -123,8 +124,8 @@
                       v-if="isMultiStoreEnabled || isMultiStoreEnabledForPortal"
                     >
                       <v-list-item-content class="field-name">
-                        Ship To</v-list-item-content
-                      >
+                        Ship To
+                      </v-list-item-content>
                       <v-list-item-content class="field-value">
                         {{ storeLocationName }}
                       </v-list-item-content>
@@ -133,8 +134,8 @@
                     <!-- Created Date -->
                     <v-list-item>
                       <v-list-item-content class="field-name">
-                        Created</v-list-item-content
-                      >
+                        Created
+                      </v-list-item-content>
                       <v-list-item-content class="field-value">
                         <date-span :date="garment.createdDate" />
                       </v-list-item-content>
@@ -196,17 +197,19 @@
                       :garment="garment"
                     />
                   </v-list>
-                </v-col> </v-row
-            ></v-col>
+                </v-col>
+              </v-row>
+            </v-col>
             <v-col
               v-if="garment.isAllowFabric"
               class="col-md-6 col-sm-12 col-xs-12"
-              ><!-- FABRIC CARD - SINGLE FABRIC -->
+            >
+              <!-- FABRIC CARD - SINGLE FABRIC -->
               <template
                 v-if="!garment.fabric_source2 && !garment.fabric_source3"
               >
-                <v-card-title class="px-0 pt-0 pb-3"
-                  >Fabric
+                <v-card-title class="px-0 pt-0 pb-3">
+                  Fabric
                   <v-divider class="ml-3 grey"></v-divider>
                 </v-card-title>
                 <v-row>
@@ -254,8 +257,8 @@
               <template v-else>
                 <v-row>
                   <v-col class="col-md-6 col-sm-6 col-xs-12">
-                    <v-card-title class="px-0 pt-0 pb-3"
-                      >Fabric 1
+                    <v-card-title class="px-0 pt-0 pb-3">
+                      Fabric 1
                       <v-divider class="ml-3 grey"></v-divider>
                     </v-card-title>
                     <v-row>
@@ -311,8 +314,8 @@
                     v-if="garment.fabric_source2"
                     class="col-md-6 col-sm-6 col-xs-12"
                   >
-                    <v-card-title class="px-0 pt-0 pb-3"
-                      >Fabric 2
+                    <v-card-title class="px-0 pt-0 pb-3">
+                      Fabric 2
                       <v-divider class="ml-3 grey"></v-divider>
                     </v-card-title>
                     <v-row>
@@ -358,8 +361,8 @@
                     v-if="garment.fabric_source3"
                     class="col-md-6 col-sm-6 col-xs-12"
                   >
-                    <v-card-title class="px-0 pt-0 pb-3"
-                      >Fabric 3
+                    <v-card-title class="px-0 pt-0 pb-3">
+                      Fabric 3
                       <v-divider class="ml-3 grey"></v-divider>
                     </v-card-title>
                     <v-row>
@@ -560,165 +563,649 @@
 </template>
 
 <script>
-import CustomListItem from "@/components/store/review-and-lock/CustomListItem";
-import UserGeneratedFormFields from "@/components/store/review-and-lock/UserGeneratedFormFields";
-import UserGeneratedFormFieldsTwoLine from "@/components/store/review-and-lock/UserGeneratedFormFieldsTwoLine";
-import LockPromptModal from "@/components/store/review-and-lock/LockPromptModal";
-import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
-import { mapGetters } from "vuex";
-import {
-  SECOND_FABRIC,
-  THIRD_FABRIC,
-  parseWriteInContentForMultiSelect,
-} from "@/utils/utils";
-import mixin from "@/utils/mixin";
-import { filters } from "@/utils/filters";
-import _ from "lodash";
+  import CustomListItem from '@/components/store/review-and-lock/CustomListItem';
+  import UserGeneratedFormFields from '@/components/store/review-and-lock/UserGeneratedFormFields';
+  import UserGeneratedFormFieldsTwoLine from '@/components/store/review-and-lock/UserGeneratedFormFieldsTwoLine';
+  import LockPromptModal from '@/components/store/review-and-lock/LockPromptModal';
+  import DownloadPdfSnack from '@/components/store/DownloadPdfSnack';
+  import { mapGetters } from 'vuex';
+  import {
+    SECOND_FABRIC,
+    THIRD_FABRIC,
+    parseWriteInContentForMultiSelect,
+  } from '@/utils/utils';
+  import mixin from '@/utils/mixin';
+  import { filters } from '@/utils/filters';
+  import _ from 'lodash';
 
-export default {
-  name: "ReviewAndLock",
-  mixins: [mixin],
-  props: {
-    activator: String,
-    garment: {
-      type: Object,
-      default: () => {},
-    },
-    fields: {
-      type: Object,
-      default: () => {},
-    },
-    fabricSources: {
-      type: Array,
-      default: () => [],
-    },
-    order: {
-      type: Object,
-      default: () => {},
-    },
-    gtfsData: {
-      type: Array,
-      default: () => [],
-    },
-    viewReport: {
-      type: Array,
-      default: () => [],
-    },
-    loading: {
-      type: Boolean,
-      default: false,
-    },
-    hideDownloadButton: {
-      type: Boolean,
-      default: false,
-    },
-    fabric: {
-      type: Object,
-      default: () => {},
-    },
-    fabric2: {
-      type: Object,
-      default: () => {},
-    },
-    fabric3: {
-      type: Object,
-      default: () => {},
-    },
-  },
-  filters,
-  components: {
-    LockPromptModal,
-    CustomListItem,
-    UserGeneratedFormFields,
-    UserGeneratedFormFieldsTwoLine,
-    DownloadPdfSnack,
-  },
-  data() {
-    return {
-      section: {
-        design: "Style",
-        measurements: "Measurements",
+  export default {
+    name: 'ReviewAndLock',
+    mixins: [mixin],
+    props: {
+      activator: String,
+      garment: {
+        type: Object,
+        default: () => {},
       },
-      dialog: false,
-      storeName: localStorage.getItem("storeName") || "",
-      MMdata: [],
-      designBookendGarmentInfoAndGeneralInfo: [],
-      measurementsBookendBasicInfo: [],
-      userGeneratedFormFieldsMeasurement: [],
-      userGeneratedFormFieldsDesign: [],
-      backBookendMeasurements: [],
-      backBookendDesign: [],
-      fabricAndButton: {},
-      activeDesignImageIndex: [],
-      activeMeasurementImageIndex: [],
-      tryonSizeFields: [],
-      fabricRotate: null,
-      fabricRotate2: null,
-      fabricRotate3: null,
-      disableLock: false,
-      secondFabricObj: _.cloneDeep(SECOND_FABRIC),
-      thirdFabricObj: _.cloneDeep(THIRD_FABRIC),
-      lastLockedMeasurementFields: [],
-      isShowConversions: false,
-      manufacturerData: null,
-      isMultiStoreEnabledForPortal: false,
-      customerProfiles: [],
-      defaultProfileFields: [],
-      forms: [],
-      customerMeasurementSections: [],
-    };
-  },
-  mounted() {
-    this.secondFabricObj.form.splice(4, 1);
-    this.thirdFabricObj.form.splice(4, 1);
-  },
-  computed: {
-    //computed property to construct new structure UI for composite garments merging 2 arrays
-    structureComposite() {
-      let compositeParentArray = [];
-      if (
-        this.garment.form &&
-        !this.garment.form.garmentType &&
-        this.sortedDesignFields &&
-        this.userGeneratedFormFieldsMeasurement
-      ) {
-        const design = this.sortedDesignFields;
-        const measurement = this.userGeneratedFormFieldsMeasurement;
-        design.forEach((el, index) => {
-          let findGarmentmatch = measurement.filter(
-            (ele) => ele.gType === el.gType
+      fields: {
+        type: Object,
+        default: () => {},
+      },
+      fabricSources: {
+        type: Array,
+        default: () => [],
+      },
+      order: {
+        type: Object,
+        default: () => {},
+      },
+      gtfsData: {
+        type: Array,
+        default: () => [],
+      },
+      viewReport: {
+        type: Array,
+        default: () => [],
+      },
+      loading: {
+        type: Boolean,
+        default: false,
+      },
+      hideDownloadButton: {
+        type: Boolean,
+        default: false,
+      },
+      fabric: {
+        type: Object,
+        default: () => {},
+      },
+      fabric2: {
+        type: Object,
+        default: () => {},
+      },
+      fabric3: {
+        type: Object,
+        default: () => {},
+      },
+    },
+    filters,
+    components: {
+      LockPromptModal,
+      CustomListItem,
+      UserGeneratedFormFields,
+      UserGeneratedFormFieldsTwoLine,
+      DownloadPdfSnack,
+    },
+    data() {
+      return {
+        section: {
+          design: 'Style',
+          measurements: 'Measurements',
+        },
+        dialog: false,
+        storeName: localStorage.getItem('storeName') || '',
+        MMdata: [],
+        designBookendGarmentInfoAndGeneralInfo: [],
+        measurementsBookendBasicInfo: [],
+        userGeneratedFormFieldsMeasurement: [],
+        userGeneratedFormFieldsDesign: [],
+        backBookendMeasurements: [],
+        backBookendDesign: [],
+        fabricAndButton: {},
+        activeDesignImageIndex: [],
+        activeMeasurementImageIndex: [],
+        tryonSizeFields: [],
+        fabricRotate: null,
+        fabricRotate2: null,
+        fabricRotate3: null,
+        disableLock: false,
+        secondFabricObj: _.cloneDeep(SECOND_FABRIC),
+        thirdFabricObj: _.cloneDeep(THIRD_FABRIC),
+        lastLockedMeasurementFields: [],
+        isShowConversions: false,
+        manufacturerData: null,
+        isMultiStoreEnabledForPortal: false,
+        customerProfiles: [],
+        defaultProfileFields: [],
+        forms: [],
+        customerMeasurementSections: [],
+      };
+    },
+    mounted() {
+      this.secondFabricObj.form.splice(4, 1);
+      this.thirdFabricObj.form.splice(4, 1);
+    },
+    computed: {
+      //computed property to construct new structure UI for composite garments merging 2 arrays
+      structureComposite() {
+        let compositeParentArray = [];
+        if (
+          this.garment.form &&
+          !this.garment.form.garmentType &&
+          this.sortedDesignFields &&
+          this.userGeneratedFormFieldsMeasurement
+        ) {
+          const design = this.sortedDesignFields;
+          const measurement = this.userGeneratedFormFieldsMeasurement;
+          design.forEach((el, index) => {
+            let findGarmentmatch = measurement.filter(
+              (ele) => ele.gType === el.gType
+            );
+            const tryonSizeField = this.tryonSizeFields.find(
+              (ele) => ele.garmentTypeId == el.parentGarmentType.id
+            );
+            if (tryonSizeField && findGarmentmatch[0]?.form) {
+              const lockedTryonSizeField =
+                this.userGeneratedFormFieldsMeasurement.find(
+                  (ele) =>
+                    ele.inputType === 'TRY_ON_SIZE' &&
+                    ele.garmentTypeId === el.gType.id
+                );
+              if (lockedTryonSizeField) {
+                //
+              } else {
+                findGarmentmatch[0].form.unshift({
+                  adminSnapshot: true,
+                  createdBy: 'managedForm',
+                  extra: 'list,md,none,none',
+                  // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                  globalField: null,
+                  globalStatus: true,
+                  header: 'Custom form',
+                  hint: '',
+                  id: 0,
+                  inputType: 'TRY_ON_SIZE',
+                  tryonSizeField: true,
+                  isGlobal: true,
+                  isTopField: false,
+                  isVisible: true,
+                  logic: '',
+                  mfCode: null,
+                  name: 'Try-on Size',
+                  options: [],
+                  parentGarmentType: {},
+                  parentManufacturer: {},
+                  required: false,
+                  selectStatus: true,
+                  selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                  sortOrder: 0,
+                  store: null,
+                  tid: 0,
+                  toShow: true,
+                  type: 'MEASUREMENT',
+                });
+              }
+            }
+            // if (!index) {
+            //   findGarmentmatch.unshift(
+            //     ...measurement.filter((ele) => !ele.gType)
+            //   );
+            // }
+            compositeParentArray.push({
+              design: [el],
+              measurement: findGarmentmatch,
+            });
+          });
+          if (this.garment.garmentStatus === 'locked' && design.length !== 3) {
+            // compositeParentArray.reverse();
+          }
+        }
+        return compositeParentArray;
+      },
+      storeLocationName() {
+        return this.garment.order && this.garment.order.storeLocation
+          ? this.garment.order.storeLocation.location
+          : '';
+      },
+      ...mapGetters({
+        storeId: 'storeId',
+        ongoingCustomer: 'ongoingCustomer',
+        isMultiStoreEnabled: 'isMultiStoreEnabled',
+      }),
+      sortedDesignFields() {
+        const arr = [...this.userGeneratedFormFieldsDesign];
+        arr.sort((a, b) => {
+          if (a.gTypeId > b.gTypeId) {
+            return 1;
+          } else if (a.gTypeId < b.gTypeId) {
+            return -1;
+          }
+          return 0;
+        });
+        return arr;
+      },
+      isDisplayPostureField() {
+        if (this.garment.form.compositeGarmentType) {
+          return true;
+        }
+        if (this.garment.garmentStatus === 'locked') {
+          return this.garment.isDisplayPostureField;
+        } else {
+          return this.garment.form.isDisplayPostureField;
+        }
+      },
+      hasCollectionField() {
+        const fabricFieldOption = this.garment.fabricFieldOption;
+        if (!fabricFieldOption) {
+          return false;
+        }
+        return fabricFieldOption && fabricFieldOption.fabCollection;
+      },
+      hasDescriptionField() {
+        const fabricFieldOption = this.garment.fabricFieldOption;
+        if (!fabricFieldOption) {
+          return true;
+        }
+        return fabricFieldOption && fabricFieldOption.fabDesc;
+      },
+      hasCompositionField() {
+        const fabricFieldOption = this.garment.fabricFieldOption;
+        if (!fabricFieldOption) {
+          return false;
+        }
+        return fabricFieldOption && fabricFieldOption.fabComposition;
+      },
+      hasLengthField() {
+        const fabricFieldOption = this.garment.fabricFieldOption;
+        if (!fabricFieldOption) {
+          return true;
+        }
+        return fabricFieldOption && fabricFieldOption.fabLength;
+      },
+    },
+    methods: {
+      //Expand Image
+      expandDesignImg(index) {
+        if (this.activeDesignImageIndex.includes(index)) {
+          this.activeDesignImageIndex = this.activeDesignImageIndex.filter(
+            (el) => el !== index
           );
-          const tryonSizeField = this.tryonSizeFields.find(
-            (ele) => ele.garmentTypeId == el.parentGarmentType.id
+        } else {
+          this.activeDesignImageIndex.push(index);
+        }
+      },
+      expandMeasurementImg(index) {
+        if (this.activeMeasurementImageIndex.includes(index)) {
+          this.activeMeasurementImageIndex =
+            this.activeMeasurementImageIndex.filter((el) => el !== index);
+        } else {
+          this.activeMeasurementImageIndex.push(index);
+        }
+      },
+      //Auto-rotate Image
+      async fitMeasurementImage(imgSrc) {
+        if (imgSrc) {
+          let img = await this.getMeasurementMeta(imgSrc);
+          let imgWidth = img.width;
+          let imgHeight = img.height;
+          const aspectRatio = imgWidth / imgHeight;
+          if (aspectRatio < 1) {
+            return true;
+          } else {
+            return false;
+          }
+        }
+      },
+      async fitDesignImage(imgSrc) {
+        if (imgSrc) {
+          let img = await this.getDesignMeta(imgSrc);
+          let imgWidth = img.width;
+          let imgHeight = img.height;
+          const aspectRatio = imgWidth / imgHeight;
+          if (aspectRatio < 1) {
+            return true;
+          } else {
+            return false;
+          }
+        }
+      },
+      async fitFabricImage(imgSrc) {
+        if (imgSrc) {
+          let img = await this.getFabricMeta(imgSrc);
+          let imgWidth = img.width;
+          let imgHeight = img.height;
+          const aspectRatio = imgWidth / imgHeight;
+          if (aspectRatio < 1) {
+            this.fabricRotate = true;
+          } else {
+            this.fabricRotate = false;
+          }
+        }
+      },
+      getMeasurementMeta(url) {
+        return new Promise((resolve, reject) => {
+          try {
+            let img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject();
+            img.src = url;
+          } catch (err) {
+            console.log(err);
+          }
+        });
+      },
+      getDesignMeta(url) {
+        return new Promise((resolve, reject) => {
+          let img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject();
+          img.src = url;
+        });
+      },
+      getFabricMeta(url) {
+        if (url) {
+          return new Promise((resolve, reject) => {
+            let img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject();
+            img.src = url;
+          });
+        }
+      },
+      async open(isRetailer = true) {
+        this.fabricRotate = null;
+        this.fabricRotate2 = null;
+        this.fabricRotate3 = null;
+        this.storeName = this.garment.order.store.name;
+
+        this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
+        this.secondFabricObj.form.splice(4, 1);
+        this.thirdFabricObj = _.cloneDeep(THIRD_FABRIC);
+        this.thirdFabricObj.form.splice(4, 1);
+
+        this.lastLockedMeasurementFields = [];
+        this.manufacturerData = null;
+
+        if (!isRetailer) {
+          this.isMultiStoreEnabledForPortal =
+            this.garment.order.store.isMultiStoreEnabled;
+        }
+
+        // if (this.$refs.fabricInfo) {
+        //   this.$refs.fabricInfo.updateFabricInfo();
+        // } else if (this.$refs.fabricInfo1) {
+        //   this.$refs.fabricInfo1.updateFabricInfo();
+        //   this.$refs.fabricInfo2.updateFabricInfo();
+        // }
+        await this.getUserOption();
+        this.fetchLastMeasurement();
+        this.getCustomerProfilesForGarment();
+        this.getDefaultCustomerProfilesByFilter();
+        if (this.garment.form && this.garment.form.manufacturer) {
+          await this.getManufacturerData(this.garment.form.manufacturer.id);
+        }
+        await this.fetchTryonFields();
+        await this.getMeasurementSectionsData();
+        if (this.garment.garmentStatus === 'locked') {
+          this.edit = false;
+          this.showReport();
+        } else {
+          this.setItemGI();
+          this.setItemMeasurementBasicInfo();
+          await this.setUserGeneratedFormFields();
+          await this.setBackBookendMeasurements();
+          this.setBackBookendDesign();
+          await this.setFabricAndButton();
+        }
+        this.dialog = true;
+        // this.updateFabricFields();
+        this.$nextTick(() => {
+          this.$refs.scrolldiv.scrollTop = 0;
+          this.$refs.scrolldiv.focus();
+        });
+      },
+      async showReport() {
+        this.designBookendGarmentInfoAndGeneralInfo = [];
+        this.measurementsBookendBasicInfo = [];
+        this.userGeneratedFormFieldsMeasurement = [];
+        this.userGeneratedFormFieldsDesign = [];
+        this.backBookendMeasurements = [];
+        this.backBookendDesign = [];
+        this.fabricAndButton = {};
+        let childFields_FAB = [];
+        this.viewReport.forEach((el) => {
+          if (el.field) {
+            el['measurementType'] = el.field.measurementType;
+            el['logic'] = el.field.logic;
+            el['fieldId'] = el.field.id;
+            el['locked'] = true;
+          }
+          if (el.type === 'MEASUREMENT') {
+            if (el.inputType === 'IMAGE') {
+              el['field'] = {};
+              el['field']['selectedItem'] = el.value;
+              el['selectedItem'] = el.value;
+              this.backBookendMeasurements.push(el);
+            } else if (el.name === 'Height' || el.name === 'Weight') {
+              el['field'] = {};
+              el['field']['selected'] = el.value;
+              el['field']['selectedItem'] = el.value;
+              el['selected'] = el.value;
+              el['selectedItem'] = el.value;
+              this.measurementsBookendBasicInfo.push(el);
+            } else {
+              if (this.garment.form && this.garment.form.garmentType) {
+                el['selected'] = el.value;
+                el['selectedItem'] = el.value;
+              } else if (el.parentGarmentType) {
+                el['garmentName'] = el.parentGarmentType.name;
+                el['gType'] = el.parentGarmentType.name;
+                el['gTypeId'] = el.parentGarmentType.id;
+                el['selected'] = el.value;
+                el['selectedItem'] = el.value;
+                el['form'] = [el];
+              } else {
+                el['selected'] = el.value;
+                el['selectedItem'] = el.value;
+              }
+              if (el.inputType === 'MULTI_SELECT' && el.value) {
+                if (el.value.includes('[')) {
+                  el.selectedItem = JSON.parse(el.value);
+                } else {
+                  el.selectedItem = el.value.split(',');
+                }
+              }
+              if (el.inputType === 'SINGLE_SELECT') {
+                el.selectedItem = el.selectedItem ? el.selectedItem : '';
+              }
+              this.userGeneratedFormFieldsMeasurement.push(el);
+            }
+          } else if (el.type == 'BOOKEND_DESIGN_TOP') {
+            if (el.header === 'garment Info') {
+              el['selected'] = el.value;
+              el['selectedItem'] = el.value;
+              this.designBookendGarmentInfoAndGeneralInfo.push(el);
+            } else if (el.header === 'fabric' || el.header === 'button') {
+              el['selected'] = el.value;
+              el['selectedItem'] = el.value;
+              childFields_FAB.push(el);
+            }
+          } else if (el.type == 'BOOKEND_DESIGN_BOTTOM' && el.value) {
+            el['selected'] = el.value;
+            el['selectedItem'] = el.value;
+            this.backBookendDesign.push(el);
+          } else if (el.type === 'DESIGN_OPTION') {
+            if (this.garment.form && this.garment.form.garmentType) {
+              el['selected'] = el.value;
+              el['selectedItem'] = el.value;
+            } else {
+              el['garmentName'] = el.parentGarmentType.name;
+              el['gType'] = el.parentGarmentType.name;
+              el['gTypeId'] = el.parentGarmentType.id;
+              el['selected'] = el.value;
+              el['selectedItem'] = el.value;
+              el['form'] = [el];
+            }
+            if (el.inputType === 'MULTI_SELECT' && el.value) {
+              if (el.value) {
+                if (el.value.includes('[')) {
+                  el.selectedItem = JSON.parse(el.value);
+                } else {
+                  el.selectedItem = el.value.split(',');
+                }
+              }
+            }
+            if (el.inputType === 'SINGLE_SELECT') {
+              el.selectedItem = el.selectedItem ? el.selectedItem : '';
+            }
+            this.userGeneratedFormFieldsDesign.push(el);
+          }
+        });
+        if (this.backBookendDesign.length) {
+          this.backBookendDesign.forEach(async (el) => {
+            if (el.selectedItem) {
+              el.selectedItem = await this.UpdateURL(el.selectedItem);
+              const isDRotate = await this.fitDesignImage(el.selectedItem);
+              // el["isRotate"] = isDRotate;
+              this.$forceUpdate();
+            }
+          });
+        }
+        if (this.backBookendMeasurements.length) {
+          this.backBookendMeasurements.forEach(async (el) => {
+            if (el.selectedItem) {
+              el.selectedItem = await this.UpdateURL(el.selectedItem);
+              const isMRotate = await this.fitMeasurementImage(el.selectedItem);
+              // el["isRotate"] = isMRotate;
+              this.$forceUpdate();
+            }
+          });
+        }
+        if (
+          (this.garment.form && !this.garment.form.garmentType) ||
+          (!this.garment.form && this.garment.garmentType === 'composite')
+        ) {
+          this.userGeneratedFormFieldsMeasurement =
+            this.userGeneratedFormFieldsMeasurement.reduce((a, c) => {
+              let te = a.findIndex(
+                (el) => el.garmentName === c.garmentName && el.gType === c.gType
+              );
+              if (te < 0) {
+                c['form'] = [{ ...c }];
+                a.push(c);
+              } else {
+                a[te].form.push({ ...c });
+              }
+              return a;
+            }, []);
+          const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
+            (el) => el.parentGarmentType == null
           );
-          if (tryonSizeField && findGarmentmatch[0]?.form) {
+          this.userGeneratedFormFieldsMeasurement =
+            this.userGeneratedFormFieldsMeasurement.filter(
+              (el) => el.parentGarmentType
+            );
+          if (topFieldsData) {
+            if (this.userGeneratedFormFieldsMeasurement.length) {
+              this.userGeneratedFormFieldsMeasurement[0].form.push(
+                ...topFieldsData.form
+              );
+            }
+          }
+
+          // if (this.tryonSizeFields.length && this.garment.form.garmentType) {
+          //   const tryonSizeField = this.tryonSizeFields[0];
+          //   this.userGeneratedFormFieldsMeasurement[0].form.unshift({
+          //     adminSnapshot: true,
+          //     createdBy: "managedForm",
+          //     extra: "list,md,none,none",
+          //     // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+          //     globalField: null,
+          //     globalStatus: true,
+          //     header: "Custom form",
+          //     hint: "",
+          //     id: 0,
+          //     inputType: "SECTION",
+          //     tryonSizeField: true,
+          //     isGlobal: true,
+          //     isTopField: false,
+          //     isVisible: true,
+          //     logic: "",
+          //     mfCode: null,
+          //     name: "Try-on Size",
+          //     options: [],
+          //     parentGarmentType: {},
+          //     parentManufacturer: {},
+          //     required: false,
+          //     selectStatus: true,
+          //     selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+          //     sortOrder: 0,
+          //     store: null,
+          //     tid: 0,
+          //     toShow: true,
+          //     type: "MEASUREMENT",
+          //   });
+          // }
+          this.userGeneratedFormFieldsDesign =
+            this.userGeneratedFormFieldsDesign.reduce((a, c) => {
+              let te = a.findIndex(
+                (el) => el.garmentName === c.garmentName && el.gType === c.gType
+              );
+              if (te < 0) {
+                c['form'] = [{ ...c }];
+                a.push(c);
+              } else {
+                a[te].form.push({ ...c });
+              }
+              return a;
+            }, []);
+        } else {
+          if (this.tryonSizeFields.length && this.garment.form.garmentType) {
+            const tryonSizeField = this.tryonSizeFields[0];
             const lockedTryonSizeField =
               this.userGeneratedFormFieldsMeasurement.find(
-                (ele) =>
-                  ele.inputType === "TRY_ON_SIZE" &&
-                  ele.garmentTypeId === el.gType.id
+                (el) => el.inputType === 'TRY_ON_SIZE'
               );
             if (lockedTryonSizeField) {
-              //
-            } else {
-              findGarmentmatch[0].form.unshift({
+              this.userGeneratedFormFieldsMeasurement =
+                this.userGeneratedFormFieldsMeasurement.filter(
+                  (field) => field !== lockedTryonSizeField
+                );
+              this.userGeneratedFormFieldsMeasurement.unshift({
+                ...lockedTryonSizeField,
                 adminSnapshot: true,
-                createdBy: "managedForm",
-                extra: "list,md,none,none",
-                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                createdBy: 'managedForm',
+                extra: 'list,md,none,none',
                 globalField: null,
                 globalStatus: true,
-                header: "Custom form",
-                hint: "",
+                header: 'Custom form',
+                hint: '',
                 id: 0,
-                inputType: "TRY_ON_SIZE",
+                inputType: 'TRY_ON_SIZE',
                 tryonSizeField: true,
                 isGlobal: true,
                 isTopField: false,
                 isVisible: true,
-                logic: "",
+                logic: '',
+                options: [],
+                parentGarmentType: {},
+                parentManufacturer: {},
+                required: false,
+                selectStatus: true,
+                selected: lockedTryonSizeField.value,
+                store: null,
+                tid: 0,
+                toShow: true,
+              });
+            } else {
+              this.userGeneratedFormFieldsMeasurement.unshift({
+                adminSnapshot: true,
+                createdBy: 'managedForm',
+                extra: 'list,md,none,none',
+                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                globalField: null,
+                globalStatus: true,
+                header: 'Custom form',
+                hint: '',
+                id: 0,
+                inputType: 'TRY_ON_SIZE',
+                tryonSizeField: true,
+                isGlobal: true,
+                isTopField: false,
+                isVisible: true,
+                logic: '',
                 mfCode: null,
-                name: "Try-on Size",
+                name: 'Try-on Size',
                 options: [],
                 parentGarmentType: {},
                 parentManufacturer: {},
@@ -729,1190 +1216,632 @@ export default {
                 store: null,
                 tid: 0,
                 toShow: true,
-                type: "MEASUREMENT",
+                type: 'MEASUREMENT',
               });
             }
           }
-          // if (!index) {
-          //   findGarmentmatch.unshift(
-          //     ...measurement.filter((ele) => !ele.gType)
-          //   );
-          // }
-          compositeParentArray.push({
-            design: [el],
-            measurement: findGarmentmatch,
-          });
-        });
-        if (this.garment.garmentStatus === "locked" && design.length !== 3) {
-          // compositeParentArray.reverse();
         }
-      }
-      return compositeParentArray;
-    },
-    storeLocationName() {
-      return this.garment.order && this.garment.order.storeLocation
-        ? this.garment.order.storeLocation.location
-        : "";
-    },
-    ...mapGetters({
-      storeId: "storeId",
-      ongoingCustomer: "ongoingCustomer",
-      isMultiStoreEnabled: "isMultiStoreEnabled",
-    }),
-    sortedDesignFields() {
-      const arr = [...this.userGeneratedFormFieldsDesign];
-      arr.sort((a, b) => {
-        if (a.gTypeId > b.gTypeId) {
-          return 1;
-        } else if (a.gTypeId < b.gTypeId) {
-          return -1;
-        }
-        return 0;
-      });
-      return arr;
-    },
-    isDisplayPostureField() {
-      if (this.garment.form.compositeGarmentType) {
-        return true;
-      }
-      if (this.garment.garmentStatus === "locked") {
-        return this.garment.isDisplayPostureField;
-      } else {
-        return this.garment.form.isDisplayPostureField;
-      }
-    },
-    hasCollectionField() {
-      const fabricFieldOption = this.garment.fabricFieldOption;
-      if (!fabricFieldOption) {
-        return false;
-      }
-      return fabricFieldOption && fabricFieldOption.fabCollection;
-    },
-    hasDescriptionField() {
-      const fabricFieldOption = this.garment.fabricFieldOption;
-      if (!fabricFieldOption) {
-        return true;
-      }
-      return fabricFieldOption && fabricFieldOption.fabDesc;
-    },
-    hasCompositionField() {
-      const fabricFieldOption = this.garment.fabricFieldOption;
-      if (!fabricFieldOption) {
-        return false;
-      }
-      return fabricFieldOption && fabricFieldOption.fabComposition;
-    },
-    hasLengthField() {
-      const fabricFieldOption = this.garment.fabricFieldOption;
-      if (!fabricFieldOption) {
-        return true;
-      }
-      return fabricFieldOption && fabricFieldOption.fabLength;
-    },
-  },
-  methods: {
-    //Expand Image
-    expandDesignImg(index) {
-      if (this.activeDesignImageIndex.includes(index)) {
-        this.activeDesignImageIndex = this.activeDesignImageIndex.filter(
-          (el) => el !== index
-        );
-      } else {
-        this.activeDesignImageIndex.push(index);
-      }
-    },
-    expandMeasurementImg(index) {
-      if (this.activeMeasurementImageIndex.includes(index)) {
-        this.activeMeasurementImageIndex =
-          this.activeMeasurementImageIndex.filter((el) => el !== index);
-      } else {
-        this.activeMeasurementImageIndex.push(index);
-      }
-    },
-    //Auto-rotate Image
-    async fitMeasurementImage(imgSrc) {
-      if (imgSrc) {
-        let img = await this.getMeasurementMeta(imgSrc);
-        let imgWidth = img.width;
-        let imgHeight = img.height;
-        const aspectRatio = imgWidth / imgHeight;
-        if (aspectRatio < 1) {
-          return true;
-        } else {
-          return false;
-        }
-      }
-    },
-    async fitDesignImage(imgSrc) {
-      if (imgSrc) {
-        let img = await this.getDesignMeta(imgSrc);
-        let imgWidth = img.width;
-        let imgHeight = img.height;
-        const aspectRatio = imgWidth / imgHeight;
-        if (aspectRatio < 1) {
-          return true;
-        } else {
-          return false;
-        }
-      }
-    },
-    async fitFabricImage(imgSrc) {
-      if (imgSrc) {
-        let img = await this.getFabricMeta(imgSrc);
-        let imgWidth = img.width;
-        let imgHeight = img.height;
-        const aspectRatio = imgWidth / imgHeight;
-        if (aspectRatio < 1) {
-          this.fabricRotate = true;
-        } else {
-          this.fabricRotate = false;
-        }
-      }
-    },
-    getMeasurementMeta(url) {
-      return new Promise((resolve, reject) => {
-        try {
-          let img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => reject();
-          img.src = url;
-        } catch (err) {
-          console.log(err);
-        }
-      });
-    },
-    getDesignMeta(url) {
-      return new Promise((resolve, reject) => {
-        let img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject();
-        img.src = url;
-      });
-    },
-    getFabricMeta(url) {
-      if (url) {
-        return new Promise((resolve, reject) => {
-          let img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => reject();
-          img.src = url;
-        });
-      }
-    },
-    async open(isRetailer = true) {
-      this.fabricRotate = null;
-      this.fabricRotate2 = null;
-      this.fabricRotate3 = null;
-      this.storeName = this.garment.order.store.name;
-
-      this.secondFabricObj = _.cloneDeep(SECOND_FABRIC);
-      this.secondFabricObj.form.splice(4, 1);
-      this.thirdFabricObj = _.cloneDeep(THIRD_FABRIC);
-      this.thirdFabricObj.form.splice(4, 1);
-
-      this.lastLockedMeasurementFields = [];
-      this.manufacturerData = null;
-
-      if (!isRetailer) {
-        this.isMultiStoreEnabledForPortal =
-          this.garment.order.store.isMultiStoreEnabled;
-      }
-
-      // if (this.$refs.fabricInfo) {
-      //   this.$refs.fabricInfo.updateFabricInfo();
-      // } else if (this.$refs.fabricInfo1) {
-      //   this.$refs.fabricInfo1.updateFabricInfo();
-      //   this.$refs.fabricInfo2.updateFabricInfo();
-      // }
-      await this.getUserOption();
-      this.fetchLastMeasurement();
-      this.getCustomerProfilesForGarment();
-      this.getDefaultCustomerProfilesByFilter();
-      if (this.garment.form && this.garment.form.manufacturer) {
-        await this.getManufacturerData(this.garment.form.manufacturer.id);
-      }
-      await this.fetchTryonFields();
-      await this.getMeasurementSectionsData();
-      if (this.garment.garmentStatus === "locked") {
-        this.edit = false;
-        this.showReport();
-      } else {
-        this.setItemGI();
-        this.setItemMeasurementBasicInfo();
-        await this.setUserGeneratedFormFields();
-        await this.setBackBookendMeasurements();
-        this.setBackBookendDesign();
-        await this.setFabricAndButton();
-      }
-      this.dialog = true;
-      // this.updateFabricFields();
-      this.$nextTick(() => {
-        this.$refs.scrolldiv.scrollTop = 0;
-        this.$refs.scrolldiv.focus();
-      });
-    },
-    async showReport() {
-      this.designBookendGarmentInfoAndGeneralInfo = [];
-      this.measurementsBookendBasicInfo = [];
-      this.userGeneratedFormFieldsMeasurement = [];
-      this.userGeneratedFormFieldsDesign = [];
-      this.backBookendMeasurements = [];
-      this.backBookendDesign = [];
-      this.fabricAndButton = {};
-      let childFields_FAB = [];
-      this.viewReport.forEach((el) => {
-        if (el.field) {
-          el["measurementType"] = el.field.measurementType;
-          el["logic"] = el.field.logic;
-          el["fieldId"] = el.field.id;
-          el["locked"] = true;
-        }
-        if (el.type === "MEASUREMENT") {
-          if (el.inputType === "IMAGE") {
-            el["field"] = {};
-            el["field"]["selectedItem"] = el.value;
-            el["selectedItem"] = el.value;
-            this.backBookendMeasurements.push(el);
-          } else if (el.name === "Height" || el.name === "Weight") {
-            el["field"] = {};
-            el["field"]["selected"] = el.value;
-            el["field"]["selectedItem"] = el.value;
-            el["selected"] = el.value;
-            el["selectedItem"] = el.value;
-            this.measurementsBookendBasicInfo.push(el);
-          } else {
-            if (this.garment.form && this.garment.form.garmentType) {
-              el["selected"] = el.value;
-              el["selectedItem"] = el.value;
-            } else if (el.parentGarmentType) {
-              el["garmentName"] = el.parentGarmentType.name;
-              el["gType"] = el.parentGarmentType.name;
-              el["gTypeId"] = el.parentGarmentType.id;
-              el["selected"] = el.value;
-              el["selectedItem"] = el.value;
-              el["form"] = [el];
-            } else {
-              el["selected"] = el.value;
-              el["selectedItem"] = el.value;
-            }
-            if (el.inputType === "MULTI_SELECT" && el.value) {
-              if (el.value.includes("[")) {
-                el.selectedItem = JSON.parse(el.value);
-              } else {
-                el.selectedItem = el.value.split(",");
-              }
-            }
-            if (el.inputType === "SINGLE_SELECT") {
-              el.selectedItem = el.selectedItem ? el.selectedItem : "";
-            }
-            this.userGeneratedFormFieldsMeasurement.push(el);
-          }
-        } else if (el.type == "BOOKEND_DESIGN_TOP") {
-          if (el.header === "garment Info") {
-            el["selected"] = el.value;
-            el["selectedItem"] = el.value;
-            this.designBookendGarmentInfoAndGeneralInfo.push(el);
-          } else if (el.header === "fabric" || el.header === "button") {
-            el["selected"] = el.value;
-            el["selectedItem"] = el.value;
-            childFields_FAB.push(el);
-          }
-        } else if (el.type == "BOOKEND_DESIGN_BOTTOM" && el.value) {
-          el["selected"] = el.value;
-          el["selectedItem"] = el.value;
-          this.backBookendDesign.push(el);
-        } else if (el.type === "DESIGN_OPTION") {
-          if (this.garment.form && this.garment.form.garmentType) {
-            el["selected"] = el.value;
-            el["selectedItem"] = el.value;
-          } else {
-            el["garmentName"] = el.parentGarmentType.name;
-            el["gType"] = el.parentGarmentType.name;
-            el["gTypeId"] = el.parentGarmentType.id;
-            el["selected"] = el.value;
-            el["selectedItem"] = el.value;
-            el["form"] = [el];
-          }
-          if (el.inputType === "MULTI_SELECT" && el.value) {
-            if (el.value) {
-              if (el.value.includes("[")) {
-                el.selectedItem = JSON.parse(el.value);
-              } else {
-                el.selectedItem = el.value.split(",");
-              }
-            }
-          }
-          if (el.inputType === "SINGLE_SELECT") {
-            el.selectedItem = el.selectedItem ? el.selectedItem : "";
-          }
-          this.userGeneratedFormFieldsDesign.push(el);
-        }
-      });
-      if (this.backBookendDesign.length) {
-        this.backBookendDesign.forEach(async (el) => {
-          if (el.selectedItem) {
-            el.selectedItem = await this.UpdateURL(el.selectedItem);
-            const isDRotate = await this.fitDesignImage(el.selectedItem);
-            // el["isRotate"] = isDRotate;
-            this.$forceUpdate();
-          }
-        });
-      }
-      if (this.backBookendMeasurements.length) {
-        this.backBookendMeasurements.forEach(async (el) => {
-          if (el.selectedItem) {
-            el.selectedItem = await this.UpdateURL(el.selectedItem);
-            const isMRotate = await this.fitMeasurementImage(el.selectedItem);
-            // el["isRotate"] = isMRotate;
-            this.$forceUpdate();
-          }
-        });
-      }
-      if (
-        (this.garment.form && !this.garment.form.garmentType) ||
-        (!this.garment.form && this.garment.garmentType === "composite")
-      ) {
-        this.userGeneratedFormFieldsMeasurement =
-          this.userGeneratedFormFieldsMeasurement.reduce((a, c) => {
-            let te = a.findIndex(
-              (el) => el.garmentName === c.garmentName && el.gType === c.gType
-            );
-            if (te < 0) {
-              c["form"] = [{ ...c }];
-              a.push(c);
-            } else {
-              a[te].form.push({ ...c });
-            }
-            return a;
-          }, []);
-        const topFieldsData = this.userGeneratedFormFieldsMeasurement.find(
-          (el) => el.parentGarmentType == null
-        );
-        this.userGeneratedFormFieldsMeasurement =
-          this.userGeneratedFormFieldsMeasurement.filter(
-            (el) => el.parentGarmentType
+        if (childFields_FAB && childFields_FAB.length) {
+          this.fabricAndButton['childField'] = childFields_FAB.filter(
+            (el) => el.inputType !== 'IMAGE'
           );
-        if (topFieldsData) {
-          if (this.userGeneratedFormFieldsMeasurement.length) {
-            this.userGeneratedFormFieldsMeasurement[0].form.push(
-              ...topFieldsData.form
-            );
-          }
-        }
-
-        // if (this.tryonSizeFields.length && this.garment.form.garmentType) {
-        //   const tryonSizeField = this.tryonSizeFields[0];
-        //   this.userGeneratedFormFieldsMeasurement[0].form.unshift({
-        //     adminSnapshot: true,
-        //     createdBy: "managedForm",
-        //     extra: "list,md,none,none",
-        //     // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-        //     globalField: null,
-        //     globalStatus: true,
-        //     header: "Custom form",
-        //     hint: "",
-        //     id: 0,
-        //     inputType: "SECTION",
-        //     tryonSizeField: true,
-        //     isGlobal: true,
-        //     isTopField: false,
-        //     isVisible: true,
-        //     logic: "",
-        //     mfCode: null,
-        //     name: "Try-on Size",
-        //     options: [],
-        //     parentGarmentType: {},
-        //     parentManufacturer: {},
-        //     required: false,
-        //     selectStatus: true,
-        //     selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-        //     sortOrder: 0,
-        //     store: null,
-        //     tid: 0,
-        //     toShow: true,
-        //     type: "MEASUREMENT",
-        //   });
-        // }
-        this.userGeneratedFormFieldsDesign =
-          this.userGeneratedFormFieldsDesign.reduce((a, c) => {
-            let te = a.findIndex(
-              (el) => el.garmentName === c.garmentName && el.gType === c.gType
-            );
-            if (te < 0) {
-              c["form"] = [{ ...c }];
-              a.push(c);
-            } else {
-              a[te].form.push({ ...c });
-            }
-            return a;
-          }, []);
-      } else {
-        if (this.tryonSizeFields.length && this.garment.form.garmentType) {
-          const tryonSizeField = this.tryonSizeFields[0];
-          const lockedTryonSizeField =
-            this.userGeneratedFormFieldsMeasurement.find(
-              (el) => el.inputType === "TRY_ON_SIZE"
-            );
-          if (lockedTryonSizeField) {
-            this.userGeneratedFormFieldsMeasurement =
-              this.userGeneratedFormFieldsMeasurement.filter(
-                (field) => field !== lockedTryonSizeField
+          this.fabricAndButton['img'] = childFields_FAB.filter(
+            (el) => el.inputType === 'IMAGE'
+          );
+          if (this.fabricAndButton.img[0].selectedItem) {
+            this.fabricAndButton.img[0].selectedItem =
+              await this.UpdateFabricURL(
+                this.fabricAndButton.img[0].selectedItem
               );
-            this.userGeneratedFormFieldsMeasurement.unshift({
-              ...lockedTryonSizeField,
-              adminSnapshot: true,
-              createdBy: "managedForm",
-              extra: "list,md,none,none",
-              globalField: null,
-              globalStatus: true,
-              header: "Custom form",
-              hint: "",
-              id: 0,
-              inputType: "TRY_ON_SIZE",
-              tryonSizeField: true,
-              isGlobal: true,
-              isTopField: false,
-              isVisible: true,
-              logic: "",
-              options: [],
-              parentGarmentType: {},
-              parentManufacturer: {},
-              required: false,
-              selectStatus: true,
-              selected: lockedTryonSizeField.value,
-              store: null,
-              tid: 0,
-              toShow: true,
-            });
-          } else {
-            this.userGeneratedFormFieldsMeasurement.unshift({
-              adminSnapshot: true,
-              createdBy: "managedForm",
-              extra: "list,md,none,none",
-              // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-              globalField: null,
-              globalStatus: true,
-              header: "Custom form",
-              hint: "",
-              id: 0,
-              inputType: "TRY_ON_SIZE",
-              tryonSizeField: true,
-              isGlobal: true,
-              isTopField: false,
-              isVisible: true,
-              logic: "",
-              mfCode: null,
-              name: "Try-on Size",
-              options: [],
-              parentGarmentType: {},
-              parentManufacturer: {},
-              required: false,
-              selectStatus: true,
-              selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-              sortOrder: 0,
-              store: null,
-              tid: 0,
-              toShow: true,
-              type: "MEASUREMENT",
-            });
           }
         }
-      }
-      if (childFields_FAB && childFields_FAB.length) {
-        this.fabricAndButton["childField"] = childFields_FAB.filter(
-          (el) => el.inputType !== "IMAGE"
-        );
-        this.fabricAndButton["img"] = childFields_FAB.filter(
-          (el) => el.inputType === "IMAGE"
-        );
-        if (this.fabricAndButton.img[0].selectedItem) {
-          this.fabricAndButton.img[0].selectedItem = await this.UpdateFabricURL(
-            this.fabricAndButton.img[0].selectedItem
-          );
+      },
+      close() {
+        this.dialog = false;
+        // this.$refs.scrolldiv.scrollTop = 0;
+        // this.edit = true;
+      },
+      // shakeCLI(val) {
+      //   this.showCLI = false;
+      //   setTimeout(() => {
+      //     this.showCLI = true;
+      //   }, 500);
+      // },
+      setItemGI() {
+        if (this.garment && Object.keys(this.garment).length) {
+          this.designBookendGarmentInfoAndGeneralInfo = [];
+          let childFields_BDT = [];
+          if (this.fields.garmentType) {
+            this.fields.garmentType.childFields.forEach((el) => {
+              if (
+                el.type === 'BOOKEND_DESIGN_TOP' &&
+                el.header === 'garment Info'
+              ) {
+                childFields_BDT.push(el);
+              }
+            });
+          }
+          // for composite garment
+          if (this.fields.compositeGarmentType) {
+            const { garmentTypeData } = this.fields.compositeGarmentType;
+            garmentTypeData[0].childFields.forEach((el) => {
+              if (
+                el.type === 'BOOKEND_DESIGN_TOP' &&
+                el.header === 'garment Info'
+              ) {
+                childFields_BDT.push(el);
+              }
+            });
+          }
+          childFields_BDT.map((el) => {
+            const found = this.gtfsData.find((ele) => ele.fieldId === el.id);
+            if (el.inputType === 'MULTI_SELECT' && found) {
+              const gtfselArray = found.value.split(',');
+              let selectedArray = [];
+              el.options.forEach((optionsel, i) => {
+                const valFound = gtfselArray.find(
+                  (str) => str === optionsel.value
+                );
+                if (valFound) {
+                  selectedArray.push(i);
+                }
+              });
+              el['selected'] = selectedArray;
+            } else if (el.inputType === 'SINGLE_SELECT' && found) {
+              const gtfselArray = found.value.split();
+              let selectedArray = [];
+              el.options.forEach((optionsel, i) => {
+                const valFound = gtfselArray.find(
+                  (str) => str === optionsel.value
+                );
+                if (valFound) {
+                  selectedArray.push(i);
+                }
+              });
+              el['selected'] =
+                selectedArray && selectedArray.length ? selectedArray[0] : '';
+              el['writeInContent'] = found.writeInContent;
+              el['isWriteInContentField'] = found.isWriteInContentField;
+            } else {
+              el['selected'] = found && found.value ? found.value : '';
+            }
+            if (found) {
+              return (el['selectedItem'] = found.value);
+            } else {
+              return el;
+            }
+          });
+          this.designBookendGarmentInfoAndGeneralInfo = childFields_BDT;
         }
-      }
-    },
-    close() {
-      this.dialog = false;
-      // this.$refs.scrolldiv.scrollTop = 0;
-      // this.edit = true;
-    },
-    // shakeCLI(val) {
-    //   this.showCLI = false;
-    //   setTimeout(() => {
-    //     this.showCLI = true;
-    //   }, 500);
-    // },
-    setItemGI() {
-      if (this.garment && Object.keys(this.garment).length) {
-        this.designBookendGarmentInfoAndGeneralInfo = [];
-        let childFields_BDT = [];
-        if (this.fields.garmentType) {
+      },
+      setItemMeasurementBasicInfo() {
+        if (this.garment && Object.keys(this.garment).length) {
+          this.measurementsBookendBasicInfo = [];
+          let childFields_MBT = [];
+          if (this.garment.availableMMBookend) {
+            if (this.garment.garmentStatus === 'locked') {
+              this.garment.lockedMeasurmentGtFs.map((el) => {
+                if (el.field.type === 'BOOKEND_MEASUREMENT_TOP') {
+                  el['field']['selected'] = el.gtfs ? el.gtfs.value : '';
+                  el['field']['selectedItem'] = el.gtfs ? el.gtfs.value : '';
+                  childFields_MBT.push(el.field);
+                }
+              });
+            } else {
+              this.garment.availableMMBookend.map((el) => {
+                if (el.field.name === 'Height' || el.field.name === 'Weight') {
+                  el['field']['selected'] = el.gtfs ? el.gtfs.value : '';
+                  el['field']['selectedItem'] = el.gtfs ? el.gtfs.value : '';
+                  childFields_MBT.push(el.field);
+                }
+              });
+            }
+          }
+          if (
+            this.fields.compositeGarmentType &&
+            this.garment.form.compositeGarmentType &&
+            this.garment.form.compositeGarmentType.garmentTypeData
+          ) {
+            let { garmentTypeData } = this.garment.form.compositeGarmentType;
+            if (
+              garmentTypeData[0].availableMMBookend &&
+              garmentTypeData[0].availableMMBookend.length
+            ) {
+              if (this.garment.garmentStatus === 'locked') {
+                this.garment.lockedMeasurmentGtFs.map((el) => {
+                  if (el.field.type === 'BOOKEND_MEASUREMENT_TOP') {
+                    el['field']['selected'] = el.gtfs ? el.gtfs.value : '';
+                    el['field']['selectedItem'] = el.gtfs ? el.gtfs.value : '';
+                    childFields_MBT.push(el.field);
+                  }
+                });
+              } else {
+                garmentTypeData[0].availableMMBookend.map((el) => {
+                  if (
+                    el.field.name === 'Height' ||
+                    el.field.name === 'Weight'
+                  ) {
+                    el['field']['selected'] = el.gtfs ? el.gtfs.value : '';
+                    el['field']['selectedItem'] = el.gtfs ? el.gtfs.value : '';
+                    childFields_MBT.push(el.field);
+                  }
+                });
+              }
+            }
+          }
+          this.measurementsBookendBasicInfo = childFields_MBT;
+        }
+      },
+      async setUserGeneratedFormFields() {
+        await this.fetchMMData();
+        this.userGeneratedFormFieldsMeasurement = [];
+        this.userGeneratedFormFieldsDesign = [];
+        let childFields_UGF = [];
+        if (this.garment.form.garmentType) {
           this.fields.garmentType.childFields.forEach((el) => {
-            if (
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.header === "garment Info"
-            ) {
-              childFields_BDT.push(el);
+            if (el.type === 'MEASUREMENT' || el.type === 'DESIGN_OPTION') {
+              childFields_UGF.push(el);
             }
           });
-        }
-        // for composite garment
-        if (this.fields.compositeGarmentType) {
-          const { garmentTypeData } = this.fields.compositeGarmentType;
-          garmentTypeData[0].childFields.forEach((el) => {
-            if (
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.header === "garment Info"
-            ) {
-              childFields_BDT.push(el);
-            }
-          });
-        }
-        childFields_BDT.map((el) => {
-          const found = this.gtfsData.find((ele) => ele.fieldId === el.id);
-          if (el.inputType === "MULTI_SELECT" && found) {
-            const gtfselArray = found.value.split(",");
-            let selectedArray = [];
-            el.options.forEach((optionsel, i) => {
-              const valFound = gtfselArray.find(
-                (str) => str === optionsel.value
-              );
-              if (valFound) {
-                selectedArray.push(i);
-              }
-            });
-            el["selected"] = selectedArray;
-          } else if (el.inputType === "SINGLE_SELECT" && found) {
-            const gtfselArray = found.value.split();
-            let selectedArray = [];
-            el.options.forEach((optionsel, i) => {
-              const valFound = gtfselArray.find(
-                (str) => str === optionsel.value
-              );
-              if (valFound) {
-                selectedArray.push(i);
-              }
-            });
-            el["selected"] =
-              selectedArray && selectedArray.length ? selectedArray[0] : "";
-            el["writeInContent"] = found.writeInContent;
-            el["isWriteInContentField"] = found.isWriteInContentField;
-          } else {
-            el["selected"] = found && found.value ? found.value : "";
+          if (this.garment.garmentStatus === 'locked') {
+            const lockedMeasurements = this.garment.lockedMeasurmentGtFs.filter(
+              (el) => el.field.type === 'MEASUREMENT'
+            );
+            childFields_UGF = childFields_UGF.concat(lockedMeasurements);
           }
-          if (found) {
-            return (el["selectedItem"] = found.value);
+        }
+        if (this.fields.compositeGarmentType) {
+          let { garmentTypeData } = this.fields.compositeGarmentType;
+          garmentTypeData.forEach((element) => {
+            element.childFields.forEach((el) => {
+              if (el.type === 'MEASUREMENT' || el.type === 'DESIGN_OPTION') {
+                el['garmentName'] = element.value
+                  ? element.value[0]
+                  : element.name;
+                el['gType'] = element.name;
+                el['gTypeId'] = element.id;
+                childFields_UGF.push(el);
+              }
+            });
+            if (this.garment.garmentStatus === 'locked') {
+              const lockedMeasurements = this.gtfsData
+                .filter(
+                  (el) =>
+                    el.field.type === 'MEASUREMENT' &&
+                    el.field.parentGarmentType.id === element.id
+                )
+                .map((el) => {
+                  el['garmentName'] = element.value
+                    ? element.value[0]
+                    : element.name;
+                  el['gType'] = element.name;
+                  el['gTypeId'] = element.id;
+                  return el;
+                });
+              childFields_UGF = childFields_UGF.concat(lockedMeasurements);
+            }
+          });
+        }
+        childFields_UGF.map((el) => {
+          let found = {};
+          if (
+            this.garment.statusMeasurement === 'MODIFIED' &&
+            el.type === 'MEASUREMENT'
+          ) {
+            found = this.gtfsData.find((ele) => ele.fieldId === el.id);
+          } else if (el.type === 'MEASUREMENT') {
+            let foundM = null;
+            if (this.garment.garmentStatus === 'locked') {
+              foundM = this.garment.lockedMeasurmentGtFs.find(
+                (f2el) => f2el.field.id === el.id
+              );
+              foundM = JSON.parse(JSON.stringify(foundM));
+            } else {
+              foundM = this.MMdata.find((f2el) => f2el.field.id === el.id);
+            }
+            found.field = foundM ? foundM.field : null;
+            found = foundM ? foundM.gtfs : {};
+            if (foundM && foundM.field.inputType === 'SINGLE_SELECT') {
+              const isInteger = !isNaN(foundM.gtfs.value);
+              const unmuted = foundM.gtfs.value;
+              if (isInteger && foundM.gtfs.value !== '') {
+                found['value'] = foundM.gtfs.value;
+                // el["selected"] = parseInt(unmuted);
+                el['selected'] = unmuted;
+              } else {
+                el['selected'] = foundM.field.options.findIndex(
+                  (el) => el.value === foundM.gtfs.value
+                );
+                found['value'] = foundM.gtfs.value;
+              }
+              el['writeInContent'] = foundM.gtfs.writeInContent;
+              el['isWriteInContentField'] = foundM.gtfs.isWriteInContentField;
+            } else if (foundM && foundM.field.inputType === 'MULTI_SELECT') {
+              const selected = foundM.gtfs.value.split(',');
+              const unmuted = foundM.gtfs.value;
+              const result = foundM.field.options
+                .filter((p, index) => selected.includes(index.toString()))
+                .map((el) => el.value);
+              found['value'] = foundM.gtfs.value
+                ? foundM.gtfs.value
+                : result.toString();
+              el['selected'] = unmuted.split(', ');
+              el['writeInContent'] = foundM.gtfs.writeInContent;
+              parseWriteInContentForMultiSelect(el, foundM.gtfs);
+            } else {
+              el['selected'] = foundM ? foundM.gtfs.value : null;
+              found['value'] = foundM ? foundM.gtfs.value : null;
+            }
+          } else {
+            found = this.gtfsData.find((ele) => ele.fieldId === el.id);
+            if (found === undefined) {
+              found = {};
+              found['field'] = el;
+            } else {
+              found['field']['options'] = el.options;
+            }
+            if (
+              found &&
+              found.field.inputType === 'SINGLE_SELECT' &&
+              found.value
+            ) {
+              const value = found.value.split('->')[0];
+              el['selected'] = found.field.options.findIndex(
+                (el) => el.value === value
+              );
+              el['writeInContent'] = found.writeInContent;
+              el['isWriteInContentField'] = found.isWriteInContentField;
+            } else if (
+              found &&
+              found.field.inputType === 'MULTI_SELECT' &&
+              found.value
+            ) {
+              const selected = found.value.split(',');
+              const result = found.field.options
+                .map((x, index) => {
+                  if (selected.includes(x.value)) return index;
+                })
+                .filter((el) => el !== undefined);
+              el['selected'] = result;
+              parseWriteInContentForMultiSelect(el, found);
+            } else {
+              found['selected'] = found && found.value ? found.value : '';
+            }
+          }
+          if (found && Object.keys(found).length) {
+            return (el['selectedItem'] = found.value);
           } else {
             return el;
           }
         });
-        this.designBookendGarmentInfoAndGeneralInfo = childFields_BDT;
-      }
-    },
-    setItemMeasurementBasicInfo() {
-      if (this.garment && Object.keys(this.garment).length) {
-        this.measurementsBookendBasicInfo = [];
-        let childFields_MBT = [];
-        if (this.garment.availableMMBookend) {
-          if (this.garment.garmentStatus === "locked") {
-            this.garment.lockedMeasurmentGtFs.map((el) => {
-              if (el.field.type === "BOOKEND_MEASUREMENT_TOP") {
-                el["field"]["selected"] = el.gtfs ? el.gtfs.value : "";
-                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-                childFields_MBT.push(el.field);
-              }
-            });
-          } else {
-            this.garment.availableMMBookend.map((el) => {
-              if (el.field.name === "Height" || el.field.name === "Weight") {
-                el["field"]["selected"] = el.gtfs ? el.gtfs.value : "";
-                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-                childFields_MBT.push(el.field);
-              }
-            });
-          }
-        }
-        if (
-          this.fields.compositeGarmentType &&
-          this.garment.form.compositeGarmentType &&
-          this.garment.form.compositeGarmentType.garmentTypeData
-        ) {
-          let { garmentTypeData } = this.garment.form.compositeGarmentType;
-          if (
-            garmentTypeData[0].availableMMBookend &&
-            garmentTypeData[0].availableMMBookend.length
-          ) {
-            if (this.garment.garmentStatus === "locked") {
-              this.garment.lockedMeasurmentGtFs.map((el) => {
-                if (el.field.type === "BOOKEND_MEASUREMENT_TOP") {
-                  el["field"]["selected"] = el.gtfs ? el.gtfs.value : "";
-                  el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-                  childFields_MBT.push(el.field);
-                }
-              });
-            } else {
-              garmentTypeData[0].availableMMBookend.map((el) => {
-                if (el.field.name === "Height" || el.field.name === "Weight") {
-                  el["field"]["selected"] = el.gtfs ? el.gtfs.value : "";
-                  el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-                  childFields_MBT.push(el.field);
-                }
-              });
-            }
-          }
-        }
-        this.measurementsBookendBasicInfo = childFields_MBT;
-      }
-    },
-    async setUserGeneratedFormFields() {
-      await this.fetchMMData();
-      this.userGeneratedFormFieldsMeasurement = [];
-      this.userGeneratedFormFieldsDesign = [];
-      let childFields_UGF = [];
-      if (this.garment.form.garmentType) {
-        this.fields.garmentType.childFields.forEach((el) => {
-          if (el.type === "MEASUREMENT" || el.type === "DESIGN_OPTION") {
-            childFields_UGF.push(el);
+        this.userGeneratedFormFieldsMeasurement = childFields_UGF.filter(
+          (el) => el.type === 'MEASUREMENT'
+        );
+        this.userGeneratedFormFieldsDesign = childFields_UGF.filter(
+          (el) => el.type === 'DESIGN_OPTION'
+        );
+        this.userGeneratedFormFieldsMeasurement.forEach((el) => {
+          if (el.inputType === 'MULTI_SELECT' && el.selectedItem) {
+            const arrayValue = el.selectedItem.split(',');
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
           }
         });
-        if (this.garment.garmentStatus === "locked") {
-          const lockedMeasurements = this.garment.lockedMeasurmentGtFs.filter(
-            (el) => el.field.type === "MEASUREMENT"
-          );
-          childFields_UGF = childFields_UGF.concat(lockedMeasurements);
-        }
-      }
-      if (this.fields.compositeGarmentType) {
-        let { garmentTypeData } = this.fields.compositeGarmentType;
-        garmentTypeData.forEach((element) => {
-          element.childFields.forEach((el) => {
-            if (el.type === "MEASUREMENT" || el.type === "DESIGN_OPTION") {
-              el["garmentName"] = element.value
-                ? element.value[0]
-                : element.name;
-              el["gType"] = element.name;
-              el["gTypeId"] = element.id;
-              childFields_UGF.push(el);
+        this.userGeneratedFormFieldsDesign.forEach((el) => {
+          if (el.inputType === 'MULTI_SELECT' && el.selectedItem) {
+            let arrayValue;
+            if (el.selectedItem.charAt(0) === '[') {
+              arrayValue = JSON.parse(el.selectedItem);
+            } else {
+              arrayValue = el.selectedItem.split(',');
             }
-          });
-          if (this.garment.garmentStatus === "locked") {
-            const lockedMeasurements = this.gtfsData
-              .filter(
-                (el) =>
-                  el.field.type === "MEASUREMENT" &&
-                  el.field.parentGarmentType.id === element.id
-              )
-              .map((el) => {
-                el["garmentName"] = element.value
-                  ? element.value[0]
-                  : element.name;
-                el["gType"] = element.name;
-                el["gTypeId"] = element.id;
-                return el;
-              });
-            childFields_UGF = childFields_UGF.concat(lockedMeasurements);
+            el.value = arrayValue;
+            el.selectedItem = arrayValue;
           }
         });
-      }
-      childFields_UGF.map((el) => {
-        let found = {};
-        if (
-          this.garment.statusMeasurement === "MODIFIED" &&
-          el.type === "MEASUREMENT"
-        ) {
-          found = this.gtfsData.find((ele) => ele.fieldId === el.id);
-        } else if (el.type === "MEASUREMENT") {
-          let foundM = null;
-          if (this.garment.garmentStatus === "locked") {
-            foundM = this.garment.lockedMeasurmentGtFs.find(
-              (f2el) => f2el.field.id === el.id
-            );
-            foundM = JSON.parse(JSON.stringify(foundM));
-          } else {
-            foundM = this.MMdata.find((f2el) => f2el.field.id === el.id);
-          }
-          found.field = foundM ? foundM.field : null;
-          found = foundM ? foundM.gtfs : {};
-          if (foundM && foundM.field.inputType === "SINGLE_SELECT") {
-            const isInteger = !isNaN(foundM.gtfs.value);
-            const unmuted = foundM.gtfs.value;
-            if (isInteger && foundM.gtfs.value !== "") {
-              found["value"] = foundM.gtfs.value;
-              // el["selected"] = parseInt(unmuted);
-              el["selected"] = unmuted;
-            } else {
-              el["selected"] = foundM.field.options.findIndex(
-                (el) => el.value === foundM.gtfs.value
-              );
-              found["value"] = foundM.gtfs.value;
-            }
-            el["writeInContent"] = foundM.gtfs.writeInContent;
-            el["isWriteInContentField"] = foundM.gtfs.isWriteInContentField;
-          } else if (foundM && foundM.field.inputType === "MULTI_SELECT") {
-            const selected = foundM.gtfs.value.split(",");
-            const unmuted = foundM.gtfs.value;
-            const result = foundM.field.options
-              .filter((p, index) => selected.includes(index.toString()))
-              .map((el) => el.value);
-            found["value"] = foundM.gtfs.value
-              ? foundM.gtfs.value
-              : result.toString();
-            el["selected"] = unmuted.split(", ");
-            el["writeInContent"] = foundM.gtfs.writeInContent;
-            parseWriteInContentForMultiSelect(el, foundM.gtfs);
-          } else {
-            el["selected"] = foundM ? foundM.gtfs.value : null;
-            found["value"] = foundM ? foundM.gtfs.value : null;
-          }
-        } else {
-          found = this.gtfsData.find((ele) => ele.fieldId === el.id);
-          if (found === undefined) {
-            found = {};
-            found["field"] = el;
-          } else {
-            found["field"]["options"] = el.options;
-          }
-          if (
-            found &&
-            found.field.inputType === "SINGLE_SELECT" &&
-            found.value
-          ) {
-            const value = found.value.split("->")[0];
-            el["selected"] = found.field.options.findIndex(
-              (el) => el.value === value
-            );
-            el["writeInContent"] = found.writeInContent;
-            el["isWriteInContentField"] = found.isWriteInContentField;
-          } else if (
-            found &&
-            found.field.inputType === "MULTI_SELECT" &&
-            found.value
-          ) {
-            const selected = found.value.split(",");
-            const result = found.field.options
-              .map((x, index) => {
-                if (selected.includes(x.value)) return index;
-              })
-              .filter((el) => el !== undefined);
-            el["selected"] = result;
-            parseWriteInContentForMultiSelect(el, found);
-          } else {
-            found["selected"] = found && found.value ? found.value : "";
-          }
-        }
-        if (found && Object.keys(found).length) {
-          return (el["selectedItem"] = found.value);
-        } else {
-          return el;
-        }
-      });
-      this.userGeneratedFormFieldsMeasurement = childFields_UGF.filter(
-        (el) => el.type === "MEASUREMENT"
-      );
-      this.userGeneratedFormFieldsDesign = childFields_UGF.filter(
-        (el) => el.type === "DESIGN_OPTION"
-      );
-      this.userGeneratedFormFieldsMeasurement.forEach((el) => {
-        if (el.inputType === "MULTI_SELECT" && el.selectedItem) {
-          const arrayValue = el.selectedItem.split(",");
-          el.value = arrayValue;
-          el.selectedItem = arrayValue;
-        }
-      });
-      this.userGeneratedFormFieldsDesign.forEach((el) => {
-        if (el.inputType === "MULTI_SELECT" && el.selectedItem) {
-          let arrayValue;
-          if (el.selectedItem.charAt(0) === "[") {
-            arrayValue = JSON.parse(el.selectedItem);
-          } else {
-            arrayValue = el.selectedItem.split(",");
-          }
-          el.value = arrayValue;
-          el.selectedItem = arrayValue;
-        }
-      });
 
-      if (this.tryonSizeFields.length && this.garment.form.garmentType) {
-        const tryonSizeField = this.tryonSizeFields[0];
-        this.userGeneratedFormFieldsMeasurement.unshift({
-          adminSnapshot: true,
-          createdBy: "managedForm",
-          extra: "list,md,none,none",
-          // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-          globalField: null,
-          globalStatus: true,
-          header: "Custom form",
-          hint: "",
-          id: 0,
-          inputType: "TRY_ON_SIZE",
-          tryonSizeField: true,
-          isGlobal: true,
-          isTopField: false,
-          isVisible: true,
-          logic: "",
-          mfCode: null,
-          name: "Try-on Size",
-          options: [],
-          parentGarmentType: {},
-          parentManufacturer: {},
-          required: false,
-          selectStatus: true,
-          selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-          sortOrder: 0,
-          store: null,
-          tid: 0,
-          toShow: true,
-          type: "MEASUREMENT",
-        });
-      }
-      // for composite garment
-      if (this.fields.compositeGarmentType) {
-        this.userGeneratedFormFieldsMeasurement =
-          this.userGeneratedFormFieldsMeasurement.reduce((a, c) => {
-            let te = a.findIndex(
-              (el) => el.garmentName === c.garmentName && el.gType === c.gType
-            );
-            if (te < 0) {
-              c["form"] = [{ ...c }];
-              a.push(c);
-            } else {
-              a[te].form.push({ ...c });
-            }
-            return a;
-          }, []);
-        this.userGeneratedFormFieldsDesign =
-          this.userGeneratedFormFieldsDesign.reduce((a, c) => {
-            let te = a.findIndex(
-              (el) => el.garmentName === c.garmentName && el.gType === c.gType
-            );
-            if (te < 0) {
-              c["form"] = [{ ...c }];
-              a.push(c);
-            } else {
-              a[te].form.push({ ...c });
-            }
-            return a;
-          }, []);
-      }
-    },
-    async setBackBookendMeasurements() {
-      if (this.garment && Object.keys(this.garment).length) {
-        this.backBookendMeasurements = [];
-        let childFields_MBB = [];
-        if (
-          this.garment.availableMMBookend &&
-          this.garment.garmentStatus !== "locked"
-        ) {
-          this.garment.availableMMBookend.map((el) => {
-            if (el.field.inputType === "IMAGE") {
-              el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
-              childFields_MBB.push(el.field);
-            }
+        if (this.tryonSizeFields.length && this.garment.form.garmentType) {
+          const tryonSizeField = this.tryonSizeFields[0];
+          this.userGeneratedFormFieldsMeasurement.unshift({
+            adminSnapshot: true,
+            createdBy: 'managedForm',
+            extra: 'list,md,none,none',
+            // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+            globalField: null,
+            globalStatus: true,
+            header: 'Custom form',
+            hint: '',
+            id: 0,
+            inputType: 'TRY_ON_SIZE',
+            tryonSizeField: true,
+            isGlobal: true,
+            isTopField: false,
+            isVisible: true,
+            logic: '',
+            mfCode: null,
+            name: 'Try-on Size',
+            options: [],
+            parentGarmentType: {},
+            parentManufacturer: {},
+            required: false,
+            selectStatus: true,
+            selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+            sortOrder: 0,
+            store: null,
+            tid: 0,
+            toShow: true,
+            type: 'MEASUREMENT',
           });
         }
-        if (
-          this.fields.compositeGarmentType &&
-          this.garment.form.compositeGarmentType &&
-          this.garment.form.compositeGarmentType.garmentTypeData &&
-          this.garment.garmentStatus !== "locked"
-        ) {
-          let { garmentTypeData } = this.garment.form.compositeGarmentType;
+        // for composite garment
+        if (this.fields.compositeGarmentType) {
+          this.userGeneratedFormFieldsMeasurement =
+            this.userGeneratedFormFieldsMeasurement.reduce((a, c) => {
+              let te = a.findIndex(
+                (el) => el.garmentName === c.garmentName && el.gType === c.gType
+              );
+              if (te < 0) {
+                c['form'] = [{ ...c }];
+                a.push(c);
+              } else {
+                a[te].form.push({ ...c });
+              }
+              return a;
+            }, []);
+          this.userGeneratedFormFieldsDesign =
+            this.userGeneratedFormFieldsDesign.reduce((a, c) => {
+              let te = a.findIndex(
+                (el) => el.garmentName === c.garmentName && el.gType === c.gType
+              );
+              if (te < 0) {
+                c['form'] = [{ ...c }];
+                a.push(c);
+              } else {
+                a[te].form.push({ ...c });
+              }
+              return a;
+            }, []);
+        }
+      },
+      async setBackBookendMeasurements() {
+        if (this.garment && Object.keys(this.garment).length) {
+          this.backBookendMeasurements = [];
+          let childFields_MBB = [];
           if (
-            garmentTypeData[0].availableMMBookend &&
-            garmentTypeData[0].availableMMBookend.length
+            this.garment.availableMMBookend &&
+            this.garment.garmentStatus !== 'locked'
           ) {
-            garmentTypeData[0].availableMMBookend.map((el) => {
-              if (el.field.inputType === "IMAGE") {
-                el["field"]["selectedItem"] = el.gtfs ? el.gtfs.value : "";
+            this.garment.availableMMBookend.map((el) => {
+              if (el.field.inputType === 'IMAGE') {
+                el['field']['selectedItem'] = el.gtfs ? el.gtfs.value : '';
                 childFields_MBB.push(el.field);
               }
             });
           }
-        }
-        this.backBookendMeasurements = childFields_MBB;
-      }
-      if (this.backBookendMeasurements.length) {
-        for (let el of this.backBookendMeasurements) {
-          try {
-            if (el.selectedItem) {
-              el.selectedItem = await this.UpdateURL(el.selectedItem);
-              const isMRotate = await this.fitMeasurementImage(el.selectedItem);
-              // el["isRotate"] = isMRotate;
-            }
-          } catch (e) {
-            console.log(e);
-          }
-        }
-        this.$forceUpdate();
-      }
-    },
-    setBackBookendDesign() {
-      if (this.garment && Object.keys(this.garment).length && this.fields) {
-        this.backBookendDesign = [];
-        let childFields_MBB = [];
-        if (!this.fields.compositeGarmentType) {
-          const { childFields } = this.fields.garmentType;
-          if (childFields.length) {
-            childFields_MBB = childFields
-              .filter(
-                (el) =>
-                  el.type === "BOOKEND_DESIGN_BOTTOM" &&
-                  el.header === "design photos"
-              )
-              .map((el) => {
-                const foundVal = this.gtfsData.find(
-                  (gel) => gel.field.id === el.id
-                );
-                el.selectedItem = foundVal ? foundVal.value : null;
-                return el;
-              });
-          }
-        }
-        if (this.fields.compositeGarmentType) {
-          let { garmentTypeData } = this.fields.compositeGarmentType;
           if (
-            garmentTypeData[0].childFields &&
-            garmentTypeData[0].childFields.length
+            this.fields.compositeGarmentType &&
+            this.garment.form.compositeGarmentType &&
+            this.garment.form.compositeGarmentType.garmentTypeData &&
+            this.garment.garmentStatus !== 'locked'
           ) {
-            childFields_MBB = garmentTypeData[0].childFields
-              .filter(
-                (el) =>
-                  el.type === "BOOKEND_DESIGN_BOTTOM" &&
-                  el.header === "design photos"
-              )
-              .map((el) => {
-                const foundVal = this.gtfsData.find(
-                  (gel) => gel.field.id === el.id
-                );
-                el.selectedItem = foundVal ? foundVal.value : null;
-                return el;
+            let { garmentTypeData } = this.garment.form.compositeGarmentType;
+            if (
+              garmentTypeData[0].availableMMBookend &&
+              garmentTypeData[0].availableMMBookend.length
+            ) {
+              garmentTypeData[0].availableMMBookend.map((el) => {
+                if (el.field.inputType === 'IMAGE') {
+                  el['field']['selectedItem'] = el.gtfs ? el.gtfs.value : '';
+                  childFields_MBB.push(el.field);
+                }
               });
+            }
           }
+          this.backBookendMeasurements = childFields_MBB;
         }
-        // this.backBookendDesign = childFields_MBB.filter(el => el.selectedItem);
-        this.backBookendDesign = childFields_MBB;
-      }
-      if (this.backBookendDesign) {
-        this.backBookendDesign.forEach(async (el) => {
-          if (el.selectedItem && el.selectedItem.indexOf("http") == 0) {
-            el.selectedItem = await this.UpdateURL(el.selectedItem);
-            const isDRotate = await this.fitDesignImage(el.selectedItem);
-            // el["isRotate"] = isDRotate;
-            this.$forceUpdate();
+        if (this.backBookendMeasurements.length) {
+          for (let el of this.backBookendMeasurements) {
+            try {
+              if (el.selectedItem) {
+                el.selectedItem = await this.UpdateURL(el.selectedItem);
+                const isMRotate = await this.fitMeasurementImage(
+                  el.selectedItem
+                );
+                // el["isRotate"] = isMRotate;
+              }
+            } catch (e) {
+              console.log(e);
+            }
           }
-        });
-        // this.designRotate.reverse();
-      }
-    },
-    imgSrc(item) {
-      let img = null;
-      img = item ? item : null;
-      return img;
-    },
-    async getCustomerProfilesForGarment() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(
-          `/measurement-profile/profile/garment/${vm.garment.id}`
-        );
-        vm.customerProfiles = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getDefaultCustomerProfilesByFilter() {
-      const vm = this;
-      try {
-        const manufacturerId = vm.garment.form.manufacturer.id;
-        const filter = {
-          garmentId: vm.garment.id,
-          data: [],
-        };
-        if (vm.garment.form.garmentType) {
-          filter.data.push({
-            garmentTypeId: vm.garment.form.garmentType.id,
-            manufacturerId,
+          this.$forceUpdate();
+        }
+      },
+      setBackBookendDesign() {
+        if (this.garment && Object.keys(this.garment).length && this.fields) {
+          this.backBookendDesign = [];
+          let childFields_MBB = [];
+          if (!this.fields.compositeGarmentType) {
+            const { childFields } = this.fields.garmentType;
+            if (childFields.length) {
+              childFields_MBB = childFields
+                .filter(
+                  (el) =>
+                    el.type === 'BOOKEND_DESIGN_BOTTOM' &&
+                    el.header === 'design photos'
+                )
+                .map((el) => {
+                  const foundVal = this.gtfsData.find(
+                    (gel) => gel.field.id === el.id
+                  );
+                  el.selectedItem = foundVal ? foundVal.value : null;
+                  return el;
+                });
+            }
+          }
+          if (this.fields.compositeGarmentType) {
+            let { garmentTypeData } = this.fields.compositeGarmentType;
+            if (
+              garmentTypeData[0].childFields &&
+              garmentTypeData[0].childFields.length
+            ) {
+              childFields_MBB = garmentTypeData[0].childFields
+                .filter(
+                  (el) =>
+                    el.type === 'BOOKEND_DESIGN_BOTTOM' &&
+                    el.header === 'design photos'
+                )
+                .map((el) => {
+                  const foundVal = this.gtfsData.find(
+                    (gel) => gel.field.id === el.id
+                  );
+                  el.selectedItem = foundVal ? foundVal.value : null;
+                  return el;
+                });
+            }
+          }
+          // this.backBookendDesign = childFields_MBB.filter(el => el.selectedItem);
+          this.backBookendDesign = childFields_MBB;
+        }
+        if (this.backBookendDesign) {
+          this.backBookendDesign.forEach(async (el) => {
+            if (el.selectedItem && el.selectedItem.indexOf('http') == 0) {
+              el.selectedItem = await this.UpdateURL(el.selectedItem);
+              const isDRotate = await this.fitDesignImage(el.selectedItem);
+              // el["isRotate"] = isDRotate;
+              this.$forceUpdate();
+            }
           });
-        } else if (vm.garment.form.compositeGarmentType) {
-          vm.garment.form.compositeGarmentType.garmentTypeData.forEach((el) => {
+          // this.designRotate.reverse();
+        }
+      },
+      imgSrc(item) {
+        let img = null;
+        img = item ? item : null;
+        return img;
+      },
+      async getCustomerProfilesForGarment() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(
+            `/measurement-profile/profile/garment/${vm.garment.id}`
+          );
+          vm.customerProfiles = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getDefaultCustomerProfilesByFilter() {
+        const vm = this;
+        try {
+          const manufacturerId = vm.garment.form.manufacturer.id;
+          const filter = {
+            garmentId: vm.garment.id,
+            data: [],
+          };
+          if (vm.garment.form.garmentType) {
             filter.data.push({
-              garmentTypeId: el.id,
+              garmentTypeId: vm.garment.form.garmentType.id,
               manufacturerId,
             });
-          });
-        }
-        const resp = await this.$http.post(
-          `/measurement-profile/profile/default/${vm.ongoingCustomer.id}`,
-          filter
-        );
-        vm.defaultProfileFields = resp.data.map((item) => {
-          const inputType = item.field.inputType;
-          if (inputType === "MULTI_SELECT") {
-            item.selected = vm.setValueMultiselect(item);
-          } else if (inputType === "SINGLE_SELECT") {
-            item.selected = vm.setValueSingleselect(item);
-          } else {
-            item.selected = item.gtfs.value;
+          } else if (vm.garment.form.compositeGarmentType) {
+            vm.garment.form.compositeGarmentType.garmentTypeData.forEach(
+              (el) => {
+                filter.data.push({
+                  garmentTypeId: el.id,
+                  manufacturerId,
+                });
+              }
+            );
           }
-          item.field.selected = item.selected;
-          return item;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async setFabricAndButton() {
-      if (this.garment && Object.keys(this.garment).length && this.fields) {
-        this.fabricAndButton = {};
-        let childFields_FAB = [];
-        if (this.fields.garmentType) {
-          this.fields.garmentType.childFields.forEach((el) => {
-            if (
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              (el.header === "fabric" || el.header === "button")
-            ) {
-              childFields_FAB.push(el);
-            }
-          });
-        }
-        // for composite garment
-        if (this.fields.compositeGarmentType) {
-          let { garmentTypeData } = this.fields.compositeGarmentType;
-          garmentTypeData[0].childFields.forEach((el) => {
-            if (
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              (el.header === "fabric" || el.header === "button")
-            ) {
-              childFields_FAB.push(el);
-            }
-          });
-        }
-        childFields_FAB.map((el) => {
-          const found = this.gtfsData.find((ele) => ele.fieldId === el.id);
-          if (found) {
-            el["selected"] = found.value;
-            el["selectedItem"] = found.value;
-            return el;
-          } else {
-            return el;
-          }
-        });
-        this.fabricAndButton["childField"] = childFields_FAB.filter(
-          (el) => el.inputType !== "IMAGE"
-        );
-        this.fabricAndButton["img"] = childFields_FAB.filter(
-          (el) => el.inputType === "IMAGE"
-        );
-        if (this.fabricAndButton.img[0].selectedItem) {
-          this.fabricAndButton.img[0].selectedItem = await this.UpdateFabricURL(
-            this.fabricAndButton.img[0].selectedItem
+          const resp = await this.$http.post(
+            `/measurement-profile/profile/default/${vm.ongoingCustomer.id}`,
+            filter
           );
+          vm.defaultProfileFields = resp.data.map((item) => {
+            const inputType = item.field.inputType;
+            if (inputType === 'MULTI_SELECT') {
+              item.selected = vm.setValueMultiselect(item);
+            } else if (inputType === 'SINGLE_SELECT') {
+              item.selected = vm.setValueSingleselect(item);
+            } else {
+              item.selected = item.gtfs.value;
+            }
+            item.field.selected = item.selected;
+            return item;
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-      }
-    },
-    async lockGarment(param = null) {
-      await this.fetchMMData();
-      const vm = this;
-      let data = [];
-      // for custom garments & non master measurements
-      /* vm.fields = field data, vm.gtfsData = gtfsData and vm.MMdata = measurement data from api
+      },
+      async setFabricAndButton() {
+        if (this.garment && Object.keys(this.garment).length && this.fields) {
+          this.fabricAndButton = {};
+          let childFields_FAB = [];
+          if (this.fields.garmentType) {
+            this.fields.garmentType.childFields.forEach((el) => {
+              if (
+                el.type === 'BOOKEND_DESIGN_TOP' &&
+                (el.header === 'fabric' || el.header === 'button')
+              ) {
+                childFields_FAB.push(el);
+              }
+            });
+          }
+          // for composite garment
+          if (this.fields.compositeGarmentType) {
+            let { garmentTypeData } = this.fields.compositeGarmentType;
+            garmentTypeData[0].childFields.forEach((el) => {
+              if (
+                el.type === 'BOOKEND_DESIGN_TOP' &&
+                (el.header === 'fabric' || el.header === 'button')
+              ) {
+                childFields_FAB.push(el);
+              }
+            });
+          }
+          childFields_FAB.map((el) => {
+            const found = this.gtfsData.find((ele) => ele.fieldId === el.id);
+            if (found) {
+              el['selected'] = found.value;
+              el['selectedItem'] = found.value;
+              return el;
+            } else {
+              return el;
+            }
+          });
+          this.fabricAndButton['childField'] = childFields_FAB.filter(
+            (el) => el.inputType !== 'IMAGE'
+          );
+          this.fabricAndButton['img'] = childFields_FAB.filter(
+            (el) => el.inputType === 'IMAGE'
+          );
+          if (this.fabricAndButton.img[0].selectedItem) {
+            this.fabricAndButton.img[0].selectedItem =
+              await this.UpdateFabricURL(
+                this.fabricAndButton.img[0].selectedItem
+              );
+          }
+        }
+      },
+      async lockGarment(param = null) {
+        await this.fetchMMData();
+        const vm = this;
+        let data = [];
+        // for custom garments & non master measurements
+        /* vm.fields = field data, vm.gtfsData = gtfsData and vm.MMdata = measurement data from api
 
        this if condition is for single garment, we get value from selectedItem
       */
-      if (vm.fields.garmentType && vm.gtfsData && vm.MMdata) {
-        vm.fields.garmentType.childFields.forEach((el) => {
-          let obj = {};
-          let foundId = vm.gtfsData.find((fel) => fel.fieldId === el.id);
-          let foundId2 = null;
-          if (!foundId) {
-            foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
-          }
-          let foundItem = foundId || (foundId2 && foundId2.gtfs);
-          obj["value"] = "";
-          obj["writeInContent"] = foundItem ? foundItem.writeInContent : "";
-          obj["isWriteInContentField"] = foundItem
-            ? foundItem.isWriteInContentField
-            : false;
-          if (el.inputType === "FIXED_VALUE") {
-            obj["value"] = el.hint;
-          } else if (el.inputType === "MULTI_SELECT") {
-            obj.value = el.selectedItem ? JSON.stringify(el.selectedItem) : "";
-          } else if (
-            el.inputType === "SINGLE_SELECT" &&
-            el.type === "MEASUREMENT"
-          ) {
-            //if el.selectedItem has value in object form havig value and mfCode
-            if (el.selectedItem && el.selectedItem.value) {
-              obj.value = el.selectedItem.mfCode
-                ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
-                : el.selectedItem.value.toString();
-            } else {
-              // if el.selected item has value in string formate having value->mfcode
-              const getValue = el.selectedItem
-                ? el.selectedItem.split("->")
-                : "";
-              const letterNumber = /^[0-9]+$/;
-              if (
-                getValue[0] &&
-                getValue[0].match(letterNumber) &&
-                el.options.length > +getValue[0]
-              ) {
-                obj.value = el.options[getValue[0]].mfCode
-                  ? `${el.options[getValue[0]].value}->${
-                      el.options[getValue[0]].mfCode
-                    }`
-                  : el.options[getValue[0]].value.toString();
-              } else {
-                obj.value = el.selectedItem ? el.selectedItem : "";
-              }
-            }
-          } else {
-            obj.inputType = el.inputType;
-            obj.value = el.selectedItem
-              ? el.selectedItem.mfCode
-                ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
-                : el.selectedItem
-              : "";
-          }
-          obj["fieldId"] = foundId
-            ? foundId.field.id
-            : foundId2
-            ? foundId2.field.id
-            : el.type === "MEASUREMENT"
-            ? el.id
-            : el.id;
-          data.push(obj);
-        });
-
-        // we are fetching top and bottom measurement bookend here
-
-        if (vm.garment.availableMMBookend) {
-          vm.garment.availableMMBookend.forEach((el) => {
-            let obj = {};
-            obj["value"] = el.field.selectedItem
-              ? el.field.selectedItem
-              : el.gtfs.value
-              ? el.gtfs.value
-              : "";
-            obj["fieldId"] = el.field.id;
-            data.push(obj);
-          });
-        }
-      }
-      // this is for composite garment
-      if (vm.fields && vm.fields.compositeGarmentType) {
-        let { garmentTypeData } = vm.fields.compositeGarmentType;
-        garmentTypeData.forEach((element) => {
-          element.childFields.forEach((el) => {
+        if (vm.fields.garmentType && vm.gtfsData && vm.MMdata) {
+          vm.fields.garmentType.childFields.forEach((el) => {
             let obj = {};
             let foundId = vm.gtfsData.find((fel) => fel.fieldId === el.id);
             let foundId2 = null;
@@ -1920,507 +1849,600 @@ export default {
               foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
             }
             let foundItem = foundId || (foundId2 && foundId2.gtfs);
-            obj["designTopField"] = el.type === "BOOKEND_DESIGN_TOP";
-            obj["parentGarmentType"] = el.parentGarmentType;
-            obj["parentManufacturer"] = el.parentManufacturer;
-            obj["name"] = el.name ? el.name : null;
-            obj["value"] = "";
-            obj["writeInContent"] = foundItem ? foundItem.writeInContent : "";
-            obj["isWriteInContentField"] = foundItem
+            obj['value'] = '';
+            obj['writeInContent'] = foundItem ? foundItem.writeInContent : '';
+            obj['isWriteInContentField'] = foundItem
               ? foundItem.isWriteInContentField
               : false;
-            if (el.inputType === "FIXED_VALUE") {
-              obj["value"] = el.hint;
-            } else if (el.inputType === "MULTI_SELECT") {
+            if (el.inputType === 'FIXED_VALUE') {
+              obj['value'] = el.hint;
+            } else if (el.inputType === 'MULTI_SELECT') {
               obj.value = el.selectedItem
                 ? JSON.stringify(el.selectedItem)
-                : "";
+                : '';
             } else if (
-              el.inputType === "SINGLE_SELECT" &&
-              el.type === "MEASUREMENT"
+              el.inputType === 'SINGLE_SELECT' &&
+              el.type === 'MEASUREMENT'
             ) {
-              const getValue = el.selectedItem
-                ? el.selectedItem.split("->")
-                : "";
-              const letterNumber = /^[0-9]+$/;
-              if (
-                getValue[0] &&
-                getValue[0].match(letterNumber) &&
-                el.options.length > +getValue[0]
-              ) {
-                obj.value = el.options[getValue[0]].mfCode
-                  ? `${el.options[getValue[0]].value}->${
-                      el.options[getValue[0]].mfCode
-                    }`
-                  : el.options[getValue[0]].value.toString();
+              //if el.selectedItem has value in object form havig value and mfCode
+              if (el.selectedItem && el.selectedItem.value) {
+                obj.value = el.selectedItem.mfCode
+                  ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
+                  : el.selectedItem.value.toString();
               } else {
-                obj.value = el.selectedItem ? el.selectedItem : "";
+                // if el.selected item has value in string formate having value->mfcode
+                const getValue = el.selectedItem
+                  ? el.selectedItem.split('->')
+                  : '';
+                const letterNumber = /^[0-9]+$/;
+                if (
+                  getValue[0] &&
+                  getValue[0].match(letterNumber) &&
+                  el.options.length > +getValue[0]
+                ) {
+                  obj.value = el.options[getValue[0]].mfCode
+                    ? `${el.options[getValue[0]].value}->${
+                        el.options[getValue[0]].mfCode
+                      }`
+                    : el.options[getValue[0]].value.toString();
+                } else {
+                  obj.value = el.selectedItem ? el.selectedItem : '';
+                }
               }
             } else {
-              obj.value = el.selectedItem ? el.selectedItem : "";
+              obj.inputType = el.inputType;
+              obj.value = el.selectedItem
+                ? el.selectedItem.mfCode
+                  ? `${el.selectedItem.value}->${el.selectedItem.mfCode}`
+                  : el.selectedItem
+                : '';
             }
-            obj["fieldId"] = foundId
+            obj['fieldId'] = foundId
               ? foundId.field.id
               : foundId2
               ? foundId2.field.id
-              : el.type === "MEASUREMENT"
+              : el.type === 'MEASUREMENT'
               ? el.id
               : el.id;
             data.push(obj);
           });
-        });
-        const multipleFieldsData = [];
-        for (let val of data) {
-          if (val.parentGarmentType && val.parentManufacturer) {
-            const exist = multipleFieldsData.find(
-              (el) =>
-                (el.fieldId === val.fieldId && !el.designTopField) ||
-                (el.designTopField &&
-                  val.designTopField &&
-                  el.name === val.name &&
-                  el.inputType === el.inputType &&
-                  el.parentGarmentType &&
-                  el.parentManufacturer &&
-                  el.parentGarmentType.id === val.parentGarmentType.id &&
-                  el.parentManufacturer.id === val.parentManufacturer.id)
-            );
-            if (!exist) {
-              multipleFieldsData.push(val);
-            }
-          } else {
-            const exist = multipleFieldsData.find(
-              // (el) => el.name === val.name && el.inputType === el.inputType
-              (el) =>
-                (el.fieldId === val.fieldId && !el.designTopField) ||
-                (el.designTopField &&
-                  val.designTopField &&
-                  el.name === val.name &&
-                  el.inputType === el.inputType)
-            );
-            if (!exist) {
-              multipleFieldsData.push(val);
-            }
-          }
-        }
-        data = multipleFieldsData;
-        if (
-          vm.garment.form.compositeGarmentType &&
-          vm.garment.form.compositeGarmentType.garmentTypeData
-        ) {
-          vm.garment.form.compositeGarmentType.garmentTypeData[0].availableMMBookend.forEach(
-            (el) => {
+
+          // we are fetching top and bottom measurement bookend here
+
+          if (vm.garment.availableMMBookend) {
+            vm.garment.availableMMBookend.forEach((el) => {
               let obj = {};
-              obj["value"] = el.field.selectedItem ? el.field.selectedItem : "";
-              obj["fieldId"] = el.field.id;
+              obj['value'] = el.field.selectedItem
+                ? el.field.selectedItem
+                : el.gtfs.value
+                ? el.gtfs.value
+                : '';
+              obj['fieldId'] = el.field.id;
               data.push(obj);
+            });
+          }
+        }
+        // this is for composite garment
+        if (vm.fields && vm.fields.compositeGarmentType) {
+          let { garmentTypeData } = vm.fields.compositeGarmentType;
+          garmentTypeData.forEach((element) => {
+            element.childFields.forEach((el) => {
+              let obj = {};
+              let foundId = vm.gtfsData.find((fel) => fel.fieldId === el.id);
+              let foundId2 = null;
+              if (!foundId) {
+                foundId2 = vm.MMdata.find((f2el) => f2el.field.id === el.id);
+              }
+              let foundItem = foundId || (foundId2 && foundId2.gtfs);
+              obj['designTopField'] = el.type === 'BOOKEND_DESIGN_TOP';
+              obj['parentGarmentType'] = el.parentGarmentType;
+              obj['parentManufacturer'] = el.parentManufacturer;
+              obj['name'] = el.name ? el.name : null;
+              obj['value'] = '';
+              obj['writeInContent'] = foundItem ? foundItem.writeInContent : '';
+              obj['isWriteInContentField'] = foundItem
+                ? foundItem.isWriteInContentField
+                : false;
+              if (el.inputType === 'FIXED_VALUE') {
+                obj['value'] = el.hint;
+              } else if (el.inputType === 'MULTI_SELECT') {
+                obj.value = el.selectedItem
+                  ? JSON.stringify(el.selectedItem)
+                  : '';
+              } else if (
+                el.inputType === 'SINGLE_SELECT' &&
+                el.type === 'MEASUREMENT'
+              ) {
+                const getValue = el.selectedItem
+                  ? el.selectedItem.split('->')
+                  : '';
+                const letterNumber = /^[0-9]+$/;
+                if (
+                  getValue[0] &&
+                  getValue[0].match(letterNumber) &&
+                  el.options.length > +getValue[0]
+                ) {
+                  obj.value = el.options[getValue[0]].mfCode
+                    ? `${el.options[getValue[0]].value}->${
+                        el.options[getValue[0]].mfCode
+                      }`
+                    : el.options[getValue[0]].value.toString();
+                } else {
+                  obj.value = el.selectedItem ? el.selectedItem : '';
+                }
+              } else {
+                obj.value = el.selectedItem ? el.selectedItem : '';
+              }
+              obj['fieldId'] = foundId
+                ? foundId.field.id
+                : foundId2
+                ? foundId2.field.id
+                : el.type === 'MEASUREMENT'
+                ? el.id
+                : el.id;
+              data.push(obj);
+            });
+          });
+          const multipleFieldsData = [];
+          for (let val of data) {
+            if (val.parentGarmentType && val.parentManufacturer) {
+              const exist = multipleFieldsData.find(
+                (el) =>
+                  (el.fieldId === val.fieldId && !el.designTopField) ||
+                  (el.designTopField &&
+                    val.designTopField &&
+                    el.name === val.name &&
+                    el.inputType === el.inputType &&
+                    el.parentGarmentType &&
+                    el.parentManufacturer &&
+                    el.parentGarmentType.id === val.parentGarmentType.id &&
+                    el.parentManufacturer.id === val.parentManufacturer.id)
+              );
+              if (!exist) {
+                multipleFieldsData.push(val);
+              }
+            } else {
+              const exist = multipleFieldsData.find(
+                // (el) => el.name === val.name && el.inputType === el.inputType
+                (el) =>
+                  (el.fieldId === val.fieldId && !el.designTopField) ||
+                  (el.designTopField &&
+                    val.designTopField &&
+                    el.name === val.name &&
+                    el.inputType === el.inputType)
+              );
+              if (!exist) {
+                multipleFieldsData.push(val);
+              }
+            }
+          }
+          data = multipleFieldsData;
+          if (
+            vm.garment.form.compositeGarmentType &&
+            vm.garment.form.compositeGarmentType.garmentTypeData
+          ) {
+            vm.garment.form.compositeGarmentType.garmentTypeData[0].availableMMBookend.forEach(
+              (el) => {
+                let obj = {};
+                obj['value'] = el.field.selectedItem
+                  ? el.field.selectedItem
+                  : '';
+                obj['fieldId'] = el.field.id;
+                data.push(obj);
+              }
+            );
+          }
+        }
+
+        // here we are extracting other data for ui like single or composite garment, manufacturer name and id etc.
+        if (vm.garment.form.garmentType) {
+          let objs = { name: '', value: '', fieldId: '' };
+          objs.name = 'garmentTypeName';
+          objs.value = vm.garment.form.garmentType.name;
+          objs.fieldId = 0;
+          data.push(objs);
+          let objSG = { name: '', value: '', fieldId: '' };
+          objSG.name = 'garmentType';
+          objSG.value = 'single';
+          objSG.fieldId = 0;
+          data.push(objSG);
+        } else {
+          let objc = { name: '', value: '', fieldId: '' };
+          objc.name = 'garmentTypeName';
+          objc.value = vm.garment.form.compositeGarmentType.name;
+          objc.fieldId = 0;
+          data.push(objc);
+          let objCG = { name: '', value: '', fieldId: '' };
+          objCG.name = 'garmentType';
+          objCG.value = 'composite';
+          objCG.fieldId = 0;
+          data.push(objCG);
+        }
+        if (vm.garment.form.manufacturer.name) {
+          let obj1 = { name: '', value: '', fieldId: '' };
+          obj1.name = 'manufacturerName';
+          obj1.value = vm.garment.form.manufacturer.name;
+          obj1.fieldId = 0;
+          data.push(obj1);
+          let obj2 = { name: '', value: '', fieldId: '' };
+          obj2.name = 'manufacturerId';
+          obj2.value = vm.garment.form.manufacturer.id;
+          obj2.fieldId = 0;
+          data.push(obj2);
+        }
+
+        // we also need to send manufacturerdisplayname in payload
+        if (
+          vm.garment.form.manufacturer.showName &&
+          vm.garment.form.manufacturer.showName !==
+            vm.garment.form.manufacturer.name
+        ) {
+          let obj = { name: '', value: '', fieldId: '' };
+          obj.name = 'manufacturerDisplayName';
+          obj.value = vm.garment.form.manufacturer.showName;
+          obj.fieldId = 0;
+          data.push(obj);
+        }
+
+        //created payload
+        const payload = {
+          data,
+          garmentId: vm.garment.id,
+          customerId: vm.ongoingCustomer.id,
+          createdBy: this.$auth.user.picture,
+        };
+
+        // here we are checking if all value are string or not, if not then we are stringifying here
+        payload.data.forEach((el) => {
+          const typeOfData = typeof el.value;
+          if (typeOfData === 'object') {
+            if (el.inputType && el.inputType === 'SINGLE_SELECT') {
+              el.value =
+                el.value && el.value.mfCode
+                  ? `${el.value.value}->${el.value.mfCode}`
+                  : el.value.value;
+            } else {
+              el.value = (el.value || '').toString();
+            }
+          }
+          if (el.inputType && el.inputType === 'FIXED_VALUE') {
+            el.value = el.hint;
+          }
+        });
+
+        vm.disableLock = false;
+        if (param !== 'orderCard') {
+          vm.$refs.lockPromptModal.close();
+        }
+
+        //now we are calling lock api from different component and sending payload in that
+        vm.$emit('done', payload);
+      },
+
+      async fetchMMData() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
+          );
+          vm.MMdata = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async print(param = null) {
+        // this.pdfloader = true; //button loader
+        if (param !== 'orderCard') {
+          this.$refs.downloadPdfSnack.open();
+        }
+        let garmentId = null;
+        if (
+          this.viewReport &&
+          this.viewReport.length &&
+          this.viewReport[0].garment
+        ) {
+          garmentId = this.viewReport[0].garment.id;
+        } else {
+          garmentId = this.garment.id;
+        }
+        const storeId = this.storeId;
+        const location = window.location.origin;
+        // new method
+        // const payload = {
+        //   location: location,
+        //   garmentId: garmentId,
+        //   storeId: storeId
+        // };
+        // const resp = await this.$http.post(
+        //   `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
+        //   payload,
+        //   { responseType: "blob" }
+        // );
+        // const a = document.createElement("a");
+        // a.style.display = "none";
+        // const url = window.URL.createObjectURL(resp.data);
+
+        // old method
+        const resp = await this.$http.post(
+          `/garment/download-garment-pdf/${garmentId}/${storeId}`,
+          {
+            location: location,
+          }
+        );
+        const arr = new Uint8Array(resp.data.data);
+        const blob = new Blob([arr], { type: 'application/pdf' });
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        const url = window.URL.createObjectURL(blob);
+
+        a.href = url;
+        const lastname = this.ongoingCustomer.lastName;
+        const firstname = this.ongoingCustomer.firstName;
+        let garment = null;
+        if (this.garment.form && this.garment.form.garmentType) {
+          garment = this.garment.form.garmentType.name;
+        } else if (
+          this.garment.form &&
+          this.garment.form.compositeGarmentType
+        ) {
+          garment = this.garment.form.compositeGarmentType.name;
+        } else {
+          garment = this.garment.garmentTypeName;
+        }
+        const garmentNumber = this.garment.garmentNumber;
+        const manufacturer = this.garment.form
+          ? this.garment.form.manufacturer.showName
+          : this.garment.lockedData.manufacturerDisplayName
+          ? this.garment.lockedData.manufacturerDisplayName
+          : this.garment.lockedData.manufacturerName;
+        let date = new Date().toISOString().substr(0, 10);
+        const mmddyyyy = this.formatDate(date);
+        // this.pdfloader = false;
+        // const payload = {
+        //   lastname: lastname,
+        //   firstname: firstname,
+        //   garment: garment,
+        //   garmentNumber: garmentNumber,
+        //   manufacturer: manufacturer,
+        //   mmddyyyy: mmddyyyy
+        // }
+        a.download = `${lastname}_${firstname}_${garment}_${garmentNumber}_${manufacturer}_${mmddyyyy}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        if (param !== 'orderCard') {
+          this.$refs.downloadPdfSnack.close();
+        } else {
+          this.$emit('closeDownloadModal');
+        }
+      },
+      formatDate(date) {
+        if (!date) return null;
+        const [year, month, day] = date.split('-');
+        return `${month}/${day}/${year}`;
+      },
+      toggleLock() {
+        this.disableLock = !this.disableLock;
+      },
+      UpdateURL(url) {
+        const dynamicWidth = 'w_500,f_auto,q_auto:eco/';
+        const position = url.indexOf('upload/') + 7;
+        const output = [
+          url.slice(0, position),
+          dynamicWidth,
+          url.slice(position),
+        ].join('');
+        return output;
+      },
+      UpdateFabricURL(url) {
+        if (!url) {
+          return '';
+        }
+        if (url.includes('f_auto,q_auto')) {
+          return url;
+        }
+        const dynamicWidth = 'w_400,f_auto,q_auto:eco/';
+        const position = url.indexOf('upload/') + 7;
+        const output = [
+          url.slice(0, position),
+          dynamicWidth,
+          url.slice(position),
+        ].join('');
+        return output;
+      },
+      async fetchLastMeasurement() {
+        try {
+          const garmentId = this.garment.id;
+          const orderId = this.garment.order.id;
+          const customerId = this.ongoingCustomer.id;
+          const manufacturerId = this.garment.form.manufacturer.id;
+          let garmentTypeId = null;
+          let resp = null;
+          if (this.garment.form.garmentType) {
+            garmentTypeId = this.garment.form.garmentType.id;
+            resp = await this.$http.get(
+              `garment/last-locked/${garmentId}/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
+            );
+          } else {
+            garmentTypeId = this.garment.form.compositeGarmentType.id;
+            resp = await this.$http.get(
+              `garment/last-locked-composite/${garmentId}/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
+            );
+          }
+
+          this.lastLockedMeasurementFields = resp.data;
+          // console.log(this.lastLockedMeasurementFields);
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      getLastLockedFieldForGarment(garmentType) {
+        return this.lastLockedMeasurementFields.filter(
+          (item) =>
+            item.parentGarmentType && item.parentGarmentType.name == garmentType
+        );
+      },
+      async fetchTryonFields() {
+        const vm = this;
+        vm.tryonSizeFields = [];
+        try {
+          const customerId = vm.ongoingCustomer.id;
+          const garmentTypeIds = [];
+          const manufacturerIds = [];
+
+          if (vm.garment.form && vm.garment.form.garmentType) {
+            const manufacturerId = vm.garment.form.manufacturer.id;
+            manufacturerIds.push(manufacturerId);
+            garmentTypeIds.push(vm.garment.form.garmentType.id);
+          } else if (vm.garment.form && vm.garment.form.compositeGarmentType) {
+            const manufacturerId = vm.garment.form.manufacturer.id;
+            for (const garmentType of vm.garment.form.compositeGarmentType
+              .garmentTypeData) {
+              manufacturerIds.push(manufacturerId);
+              garmentTypeIds.push(garmentType.id);
+            }
+          }
+
+          const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
+            customerId,
+            manufacturerIds,
+            garmentTypeIds,
+          });
+          vm.tryonSizeFields = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getMeasurementSectionsData() {
+        const vm = this;
+        try {
+          const respMeasureSection = await vm.$http.post(
+            `/customers/measurement-section/${vm.ongoingCustomer.id}`,
+            {
+              garmentId: vm.garment.id,
             }
           );
+
+          const { forms, customerMeasurementSections } =
+            respMeasureSection.data;
+          vm.forms = forms;
+          vm.customerMeasurementSections = customerMeasurementSections;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-      }
-
-      // here we are extracting other data for ui like single or composite garment, manufacturer name and id etc.
-      if (vm.garment.form.garmentType) {
-        let objs = { name: "", value: "", fieldId: "" };
-        objs.name = "garmentTypeName";
-        objs.value = vm.garment.form.garmentType.name;
-        objs.fieldId = 0;
-        data.push(objs);
-        let objSG = { name: "", value: "", fieldId: "" };
-        objSG.name = "garmentType";
-        objSG.value = "single";
-        objSG.fieldId = 0;
-        data.push(objSG);
-      } else {
-        let objc = { name: "", value: "", fieldId: "" };
-        objc.name = "garmentTypeName";
-        objc.value = vm.garment.form.compositeGarmentType.name;
-        objc.fieldId = 0;
-        data.push(objc);
-        let objCG = { name: "", value: "", fieldId: "" };
-        objCG.name = "garmentType";
-        objCG.value = "composite";
-        objCG.fieldId = 0;
-        data.push(objCG);
-      }
-      if (vm.garment.form.manufacturer.name) {
-        let obj1 = { name: "", value: "", fieldId: "" };
-        obj1.name = "manufacturerName";
-        obj1.value = vm.garment.form.manufacturer.name;
-        obj1.fieldId = 0;
-        data.push(obj1);
-        let obj2 = { name: "", value: "", fieldId: "" };
-        obj2.name = "manufacturerId";
-        obj2.value = vm.garment.form.manufacturer.id;
-        obj2.fieldId = 0;
-        data.push(obj2);
-      }
-
-      // we also need to send manufacturerdisplayname in payload
-      if (
-        vm.garment.form.manufacturer.showName &&
-        vm.garment.form.manufacturer.showName !==
-          vm.garment.form.manufacturer.name
-      ) {
-        let obj = { name: "", value: "", fieldId: "" };
-        obj.name = "manufacturerDisplayName";
-        obj.value = vm.garment.form.manufacturer.showName;
-        obj.fieldId = 0;
-        data.push(obj);
-      }
-
-      //created payload
-      const payload = {
-        data,
-        garmentId: vm.garment.id,
-        customerId: vm.ongoingCustomer.id,
-        createdBy: this.$auth.user.picture,
-      };
-
-      // here we are checking if all value are string or not, if not then we are stringifying here
-      payload.data.forEach((el) => {
-        const typeOfData = typeof el.value;
-        if (typeOfData === "object") {
-          if (el.inputType && el.inputType === "SINGLE_SELECT") {
-            el.value =
-              el.value && el.value.mfCode
-                ? `${el.value.value}->${el.value.mfCode}`
-                : el.value.value;
-          } else {
-            el.value = (el.value || "").toString();
-          }
-        }
-        if (el.inputType && el.inputType === "FIXED_VALUE") {
-          el.value = el.hint;
-        }
-      });
-
-      vm.disableLock = false;
-      if (param !== "orderCard") {
-        vm.$refs.lockPromptModal.close();
-      }
-
-      //now we are calling lock api from different component and sending payload in that
-      vm.$emit("done", payload);
-    },
-
-    async fetchMMData() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `measurement/master/garment/${vm.ongoingCustomer.id}/${vm.storeId}/${vm.garment.id}`
-        );
-        vm.MMdata = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async print(param = null) {
-      // this.pdfloader = true; //button loader
-      if (param !== "orderCard") {
-        this.$refs.downloadPdfSnack.open();
-      }
-      let garmentId = null;
-      if (
-        this.viewReport &&
-        this.viewReport.length &&
-        this.viewReport[0].garment
-      ) {
-        garmentId = this.viewReport[0].garment.id;
-      } else {
-        garmentId = this.garment.id;
-      }
-      const storeId = this.storeId;
-      const location = window.location.origin;
-      // new method
-      // const payload = {
-      //   location: location,
-      //   garmentId: garmentId,
-      //   storeId: storeId
-      // };
-      // const resp = await this.$http.post(
-      //   `${process.env.VUE_APP_PDF_GEN_BASE_URL}/download-garment-pdf`,
-      //   payload,
-      //   { responseType: "blob" }
-      // );
-      // const a = document.createElement("a");
-      // a.style.display = "none";
-      // const url = window.URL.createObjectURL(resp.data);
-
-      // old method
-      const resp = await this.$http.post(
-        `/garment/download-garment-pdf/${garmentId}/${storeId}`,
-        { location: location }
-      );
-      const arr = new Uint8Array(resp.data.data);
-      const blob = new Blob([arr], { type: "application/pdf" });
-      const a = document.createElement("a");
-      a.style.display = "none";
-      const url = window.URL.createObjectURL(blob);
-
-      a.href = url;
-      const lastname = this.ongoingCustomer.lastName;
-      const firstname = this.ongoingCustomer.firstName;
-      let garment = null;
-      if (this.garment.form && this.garment.form.garmentType) {
-        garment = this.garment.form.garmentType.name;
-      } else if (this.garment.form && this.garment.form.compositeGarmentType) {
-        garment = this.garment.form.compositeGarmentType.name;
-      } else {
-        garment = this.garment.garmentTypeName;
-      }
-      const garmentNumber = this.garment.garmentNumber;
-      const manufacturer = this.garment.form
-        ? this.garment.form.manufacturer.showName
-        : this.garment.lockedData.manufacturerDisplayName
-        ? this.garment.lockedData.manufacturerDisplayName
-        : this.garment.lockedData.manufacturerName;
-      let date = new Date().toISOString().substr(0, 10);
-      const mmddyyyy = this.formatDate(date);
-      // this.pdfloader = false;
-      // const payload = {
-      //   lastname: lastname,
-      //   firstname: firstname,
-      //   garment: garment,
-      //   garmentNumber: garmentNumber,
-      //   manufacturer: manufacturer,
-      //   mmddyyyy: mmddyyyy
-      // }
-      a.download = `${lastname}_${firstname}_${garment}_${garmentNumber}_${manufacturer}_${mmddyyyy}.pdf`;
-      a.click();
-      window.URL.revokeObjectURL(url);
-      if (param !== "orderCard") {
-        this.$refs.downloadPdfSnack.close();
-      } else {
-        this.$emit("closeDownloadModal");
-      }
-    },
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
-    },
-    toggleLock() {
-      this.disableLock = !this.disableLock;
-    },
-    UpdateURL(url) {
-      const dynamicWidth = "w_500,f_auto,q_auto:eco/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position),
-      ].join("");
-      return output;
-    },
-    UpdateFabricURL(url) {
-      if (!url) {
-        return "";
-      }
-      if (url.includes("f_auto,q_auto")) {
-        return url;
-      }
-      const dynamicWidth = "w_400,f_auto,q_auto:eco/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position),
-      ].join("");
-      return output;
-    },
-    async fetchLastMeasurement() {
-      try {
-        const garmentId = this.garment.id;
-        const orderId = this.garment.order.id;
-        const customerId = this.ongoingCustomer.id;
-        const manufacturerId = this.garment.form.manufacturer.id;
-        let garmentTypeId = null;
-        let resp = null;
-        if (this.garment.form.garmentType) {
-          garmentTypeId = this.garment.form.garmentType.id;
-          resp = await this.$http.get(
-            `garment/last-locked/${garmentId}/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
+      },
+      async getUserOption() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/auto-link/${vm.$auth.user.sub}`
           );
-        } else {
-          garmentTypeId = this.garment.form.compositeGarmentType.id;
-          resp = await this.$http.get(
-            `garment/last-locked-composite/${garmentId}/${orderId}/${customerId}/${manufacturerId}/${garmentTypeId}`
+          vm.isShowConversions = resp.data.bShowConversion;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async saveIsShowConversion() {
+        const vm = this;
+        try {
+          await vm.$http.post(`/stores/show-conversion/${vm.$auth.user.sub}`, {
+            value: vm.isShowConversions,
+          });
+          const obj = {
+            message: 'Setting updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getManufacturerData(manuId) {
+        const vm = this;
+        try {
+          const storeId = vm.storeId || vm.garment.order.store.id;
+          const resp = await vm.$http.get(
+            `garment/get-show-manu-code/${storeId}/${manuId}`
           );
-        }
-
-        this.lastLockedMeasurementFields = resp.data;
-        // console.log(this.lastLockedMeasurementFields);
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    getLastLockedFieldForGarment(garmentType) {
-      return this.lastLockedMeasurementFields.filter(
-        (item) =>
-          item.parentGarmentType && item.parentGarmentType.name == garmentType
-      );
-    },
-    async fetchTryonFields() {
-      const vm = this;
-      vm.tryonSizeFields = [];
-      try {
-        const customerId = vm.ongoingCustomer.id;
-        const garmentTypeIds = [];
-        const manufacturerIds = [];
-
-        if (vm.garment.form && vm.garment.form.garmentType) {
-          const manufacturerId = vm.garment.form.manufacturer.id;
-          manufacturerIds.push(manufacturerId);
-          garmentTypeIds.push(vm.garment.form.garmentType.id);
-        } else if (vm.garment.form && vm.garment.form.compositeGarmentType) {
-          const manufacturerId = vm.garment.form.manufacturer.id;
-          for (const garmentType of vm.garment.form.compositeGarmentType
-            .garmentTypeData) {
-            manufacturerIds.push(manufacturerId);
-            garmentTypeIds.push(garmentType.id);
+          if (resp.data) {
+            vm.manufacturerData = resp.data;
           }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-
-        const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
-          customerId,
-          manufacturerIds,
-          garmentTypeIds,
-        });
-        vm.tryonSizeFields = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getMeasurementSectionsData() {
-      const vm = this;
-      try {
-        const respMeasureSection = await vm.$http.post(
-          `/customers/measurement-section/${vm.ongoingCustomer.id}`,
-          {
-            garmentId: vm.garment.id,
-          }
-        );
-
-        const { forms, customerMeasurementSections } = respMeasureSection.data;
-        vm.forms = forms;
-        vm.customerMeasurementSections = customerMeasurementSections;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getUserOption() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/stores/auto-link/${vm.$auth.user.sub}`
-        );
-        vm.isShowConversions = resp.data.bShowConversion;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async saveIsShowConversion() {
-      const vm = this;
-      try {
-        await vm.$http.post(`/stores/show-conversion/${vm.$auth.user.sub}`, {
-          value: vm.isShowConversions,
-        });
-        const obj = {
-          message: "Setting updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getManufacturerData(manuId) {
-      const vm = this;
-      try {
-        const storeId = vm.storeId || vm.garment.order.store.id;
-        const resp = await vm.$http.get(
-          `garment/get-show-manu-code/${storeId}/${manuId}`
-        );
-        if (resp.data) {
-          vm.manufacturerData = resp.data;
+      },
+      updateFabricFields() {
+        if (!this.hasCollectionField) {
+          this.fabricAndButton.childField =
+            this.fabricAndButton.childField.filter((el) => {
+              return !(
+                el.type === 'BOOKEND_DESIGN_TOP' &&
+                el.name == 'collection' &&
+                el.header.includes('fabric')
+              );
+            });
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+        if (!this.hasDescriptionField) {
+          this.fabricAndButton.childField =
+            this.fabricAndButton.childField.filter((el) => {
+              return !(
+                el.type === 'BOOKEND_DESIGN_TOP' &&
+                el.name == 'description' &&
+                el.header.includes('fabric')
+              );
+            });
+        }
+        if (!this.hasCompositionField) {
+          this.fabricAndButton.childField =
+            this.fabricAndButton.childField.filter((el) => {
+              return !(
+                el.type === 'BOOKEND_DESIGN_TOP' &&
+                el.name == 'composition' &&
+                el.header.includes('fabric')
+              );
+            });
+        }
+        if (!this.hasLengthField) {
+          this.fabricAndButton.childField =
+            this.fabricAndButton.childField.filter((el) => {
+              return !(
+                el.type === 'BOOKEND_DESIGN_TOP' &&
+                el.name == 'fabric length' &&
+                el.header.includes('fabric')
+              );
+            });
+        }
+      },
     },
-    updateFabricFields() {
-      if (!this.hasCollectionField) {
-        this.fabricAndButton.childField =
-          this.fabricAndButton.childField.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "collection" &&
-              el.header.includes("fabric")
-            );
-          });
-      }
-      if (!this.hasDescriptionField) {
-        this.fabricAndButton.childField =
-          this.fabricAndButton.childField.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "description" &&
-              el.header.includes("fabric")
-            );
-          });
-      }
-      if (!this.hasCompositionField) {
-        this.fabricAndButton.childField =
-          this.fabricAndButton.childField.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "composition" &&
-              el.header.includes("fabric")
-            );
-          });
-      }
-      if (!this.hasLengthField) {
-        this.fabricAndButton.childField =
-          this.fabricAndButton.childField.filter((el) => {
-            return !(
-              el.type === "BOOKEND_DESIGN_TOP" &&
-              el.name == "fabric length" &&
-              el.header.includes("fabric")
-            );
-          });
-      }
-    },
-  },
-};
+  };
 </script>
 <style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped></style>

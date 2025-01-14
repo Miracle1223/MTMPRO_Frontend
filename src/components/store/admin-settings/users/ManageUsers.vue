@@ -11,9 +11,9 @@
             for accessing customers and submitting orders.
           </div>
           <div class="ml-4">
-            <v-btn outlined color="upgrade" to="account?tab=billing"
-              >Manage Billing</v-btn
-            >
+            <v-btn outlined color="upgrade" to="account?tab=billing">
+              Manage Billing
+            </v-btn>
           </div>
         </div>
       </v-card-text>
@@ -21,19 +21,19 @@
     <v-card-title class="pb-2">Users</v-card-title>
     <v-card-text :class="permittedUsers === 1 || !remainUsers ? 'pb-2' : ''">
       Your account is permitted {{ permittedUsers }}
-      {{ permittedUsers === 1 ? "user" : "users" }}.
+      {{ permittedUsers === 1 ? 'user' : 'users' }}.
 
-      <router-link to="account?tab=billing" class="underline"
-        >Update your subscription</router-link
-      >
-      <span v-if="permittedUsers === 1"
-        >&nbsp;to add more users to your account.</span
-      ><span v-else>&nbsp;to change the number of permitted users.</span>
+      <router-link to="account?tab=billing" class="underline">
+        Update your subscription
+      </router-link>
+      <span v-if="permittedUsers === 1">
+        &nbsp;to add more users to your account.
+      </span>
+      <span v-else>&nbsp;to change the number of permitted users.</span>
 
       <span v-if="remainUsers >= 1">
-        Click 'Invite User' below to invite a team member to join your
-        account.</span
-      >
+        Click 'Invite User' below to invite a team member to join your account.
+      </span>
     </v-card-text>
     <v-card-text class="pt-3">
       <div class="d-flex align-center mb-6">
@@ -44,14 +44,15 @@
           color="primary"
           @click="$refs.inviteUser.open()"
         >
-          <v-icon left size="16" dark class="mr-2"
-            >mdi-email-plus-outline</v-icon
-          >Invite User
+          <v-icon left size="16" dark class="mr-2">
+            mdi-email-plus-outline
+          </v-icon>
+          Invite User
         </v-btn>
         <div class="grey--text ml-3 font-italic">
-          There {{ remainUsers === 1 && hasAvailableSeats ? "is" : "are" }}
-          {{ !hasAvailableSeats ? "no" : remainUsers }} available
-          {{ remainUsers === 1 && hasAvailableSeats ? "seat" : "seats" }}
+          There {{ remainUsers === 1 && hasAvailableSeats ? 'is' : 'are' }}
+          {{ !hasAvailableSeats ? 'no' : remainUsers }} available
+          {{ remainUsers === 1 && hasAvailableSeats ? 'seat' : 'seats' }}
           remaining
         </div>
       </div>
@@ -87,9 +88,9 @@
           <v-chip small label color="grey lighten-4">{{ item.type }}</v-chip>
         </template>
         <template v-slot:[`item.access`]="{ item }">
-          <span v-if="!item.hasFullAccess && item.type === 'Associate'"
-            >Restricted</span
-          >
+          <span v-if="!item.hasFullAccess && item.type === 'Associate'">
+            Restricted
+          </span>
           <span v-else>Full</span>
         </template>
         <template v-slot:[`item.action`]="{ item }">
@@ -148,196 +149,198 @@
 </template>
 
 <script>
-import UserModal from "@/components/store/admin-settings/users/DialogManageUser";
-import InviteUser from "@/components/store/admin-settings/users/DialogInviteUser";
-import { mapGetters } from "vuex";
-export default {
-  components: {
-    UserModal,
-    InviteUser,
-  },
-  data() {
-    return {
-      headers: [
-        { value: "avatar", align: "left", sortable: false, width: "30px" },
-        { text: "Name", value: "userName" },
-        { text: "Account Type", value: "typeChip" },
-        { text: "Client Access", value: "access", sortable: false },
-        { value: "action", align: "right", sortable: false },
-      ],
-      headers1: [
-        { text: "Name", value: "inviteName" },
-        { text: "Email", value: "email", sortable: false },
-        // { text: "Role", value: "role", sortable: false },
-        { value: "action", align: "right", sortable: false },
-      ],
-      users: [],
-      diabledUsers: [],
-      invitations: [],
-      access: null,
-      curItem: null,
-      tabIndex: 0,
-    };
-  },
-  mounted() {
-    this.getStoreUsers();
-    this.getInvitations();
-  },
-  methods: {
-    async getStoreUsers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/stores/users/${vm.storeId}?includeDisabledUsers=true`
-        );
-        let filteredData = [];
-
-        resp.data.forEach((el) => {
-          let obj = {};
-          obj["name"] =
-            el.user_metadata.firstName + " " + el.user_metadata.lastName;
-          obj["firstName"] = el.user_metadata.firstName;
-          obj["lastName"] = el.user_metadata.lastName;
-          obj["email"] = el.email;
-          obj["id"] = el.user_id;
-          obj["avatar"] = el.picture;
-          obj["noAvatar"] = el.user_metadata.firstName
-            .substring(0, 2)
-            .toUpperCase();
-          obj["type"] = "";
-          if (
-            el.app_metadata.roles &&
-            (el.app_metadata.roles[0] === "mtmproStoreAdmin" ||
-              el.app_metadata.roles[0] === "mtmproGlobalAdmin")
-          ) {
-            obj.type = "Admin";
-          } else if (
-            el.app_metadata.roles &&
-            el.app_metadata.roles[0] === "mtmproStoreOwner"
-          ) {
-            obj.type = "Owner";
-          } else if (
-            el.app_metadata.roles &&
-            el.app_metadata.roles[0] === "mtmproStoreUser"
-          ) {
-            obj.type = "Associate";
-          } else {
-            obj.type = "Other";
-          }
-          obj["isActive"] =
-            obj.type !== "Associate" ? true : el.isActive ? true : false;
-          obj.isOrderSubmission = el.isOrderSubmission;
-          obj.hasFullAccess = el.hasFullAccess;
-          obj.blocked = el.blocked ? true : false;
-          filteredData.push(obj);
-        });
-
-        vm.users = filteredData.filter((el) => !el.blocked);
-        vm.diabledUsers = filteredData.filter((el) => el.blocked);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+  import UserModal from '@/components/store/admin-settings/users/DialogManageUser';
+  import InviteUser from '@/components/store/admin-settings/users/DialogInviteUser';
+  import { mapGetters } from 'vuex';
+  export default {
+    components: {
+      UserModal,
+      InviteUser,
     },
-    async getInvitations() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/stores/invitation/${vm.storeId}`);
-        vm.invitations = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    data() {
+      return {
+        headers: [
+          { value: 'avatar', align: 'left', sortable: false, width: '30px' },
+          { text: 'Name', value: 'userName' },
+          { text: 'Account Type', value: 'typeChip' },
+          { text: 'Client Access', value: 'access', sortable: false },
+          { value: 'action', align: 'right', sortable: false },
+        ],
+        headers1: [
+          { text: 'Name', value: 'inviteName' },
+          { text: 'Email', value: 'email', sortable: false },
+          // { text: "Role", value: "role", sortable: false },
+          { value: 'action', align: 'right', sortable: false },
+        ],
+        users: [],
+        diabledUsers: [],
+        invitations: [],
+        access: null,
+        curItem: null,
+        tabIndex: 0,
+      };
     },
-    async cancelInvitation(item) {
-      const vm = this;
-      vm.curItem = item;
-      try {
-        const resp = await vm.$http.put(
-          `/stores/invitation/cancel/${vm.curItem.id}`
-        );
-        const obj = {
-          message: "Invitation is cancelled",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.getInvitations();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    updateData() {
+    mounted() {
       this.getStoreUsers();
+      this.getInvitations();
     },
-    async handleActivate(user) {
-      const vm = this;
-      try {
-        user.isActivating = true;
-        vm.users = [...vm.users];
-        await vm.$http.put(`/stores/users/activate/${user.id}`);
-        const obj = {
-          message: `The user has activated.`,
-          color: "error",
-        };
-        user.isActivating = false;
-        vm.$root.openSnackbar(obj);
-        vm.getStoreUsers();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    methods: {
+      async getStoreUsers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/users/${vm.storeId}?includeDisabledUsers=true`
+          );
+          let filteredData = [];
+
+          resp.data.forEach((el) => {
+            let obj = {};
+            obj['name'] =
+              el.user_metadata.firstName + ' ' + el.user_metadata.lastName;
+            obj['firstName'] = el.user_metadata.firstName;
+            obj['lastName'] = el.user_metadata.lastName;
+            obj['email'] = el.email;
+            obj['id'] = el.user_id;
+            obj['avatar'] = el.picture;
+            obj['noAvatar'] = el.user_metadata.firstName
+              .substring(0, 2)
+              .toUpperCase();
+            obj['type'] = '';
+            if (
+              el.app_metadata.roles &&
+              (el.app_metadata.roles[0] === 'mtmproStoreAdmin' ||
+                el.app_metadata.roles[0] === 'mtmproGlobalAdmin')
+            ) {
+              obj.type = 'Admin';
+            } else if (
+              el.app_metadata.roles &&
+              el.app_metadata.roles[0] === 'mtmproStoreOwner'
+            ) {
+              obj.type = 'Owner';
+            } else if (
+              el.app_metadata.roles &&
+              el.app_metadata.roles[0] === 'mtmproStoreUser'
+            ) {
+              obj.type = 'Associate';
+            } else {
+              obj.type = 'Other';
+            }
+            obj['isActive'] =
+              obj.type !== 'Associate' ? true : el.isActive ? true : false;
+            obj.isOrderSubmission = el.isOrderSubmission;
+            obj.hasFullAccess = el.hasFullAccess;
+            obj.blocked = el.blocked ? true : false;
+            filteredData.push(obj);
+          });
+
+          vm.users = filteredData.filter((el) => !el.blocked);
+          vm.diabledUsers = filteredData.filter((el) => el.blocked);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getInvitations() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/stores/invitation/${vm.storeId}`);
+          vm.invitations = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async cancelInvitation(item) {
+        const vm = this;
+        vm.curItem = item;
+        try {
+          const resp = await vm.$http.put(
+            `/stores/invitation/cancel/${vm.curItem.id}`
+          );
+          const obj = {
+            message: 'Invitation is cancelled',
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.getInvitations();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      updateData() {
+        this.getStoreUsers();
+      },
+      async handleActivate(user) {
+        const vm = this;
+        try {
+          user.isActivating = true;
+          vm.users = [...vm.users];
+          await vm.$http.put(`/stores/users/activate/${user.id}`);
+          const obj = {
+            message: `The user has activated.`,
+            color: 'error',
+          };
+          user.isActivating = false;
+          vm.$root.openSnackbar(obj);
+          vm.getStoreUsers();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-  computed: {
-    ...mapGetters(["storeId", "store"]),
-    currentUsers() {
-      if (this.tabIndex === 0) {
-        return this.users;
-      } else {
-        return this.diabledUsers;
-      }
+    computed: {
+      ...mapGetters(['storeId', 'store']),
+      currentUsers() {
+        if (this.tabIndex === 0) {
+          return this.users;
+        } else {
+          return this.diabledUsers;
+        }
+      },
+      existingEmailAddresses() {
+        return this.users.map((el) => el.email);
+      },
+      permittedUsers() {
+        return this.store && this.store.permittedUsers;
+      },
+      remainUsers() {
+        return this.permittedUsers - this.users.length;
+      },
+      hasAvailableSeats() {
+        return (
+          this.permittedUsers > this.users.length + this.invitations.length
+        );
+      },
     },
-    existingEmailAddresses() {
-      return this.users.map((el) => el.email);
-    },
-    permittedUsers() {
-      return this.store && this.store.permittedUsers;
-    },
-    remainUsers() {
-      return this.permittedUsers - this.users.length;
-    },
-    hasAvailableSeats() {
-      return this.permittedUsers > this.users.length + this.invitations.length;
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.banner {
-  margin-top: 32px;
-  .text-area {
-    padding-left: 122px;
+  .banner {
+    margin-top: 32px;
+    .text-area {
+      padding-left: 122px;
+    }
   }
-}
-.unlock-img {
-  position: absolute;
-  z-index: 1;
-  height: 114px;
-  margin-top: -40px;
-  width: auto;
-}
+  .unlock-img {
+    position: absolute;
+    z-index: 1;
+    height: 114px;
+    margin-top: -40px;
+    width: auto;
+  }
 </style>

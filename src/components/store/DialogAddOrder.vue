@@ -22,11 +22,9 @@
         >
           <template v-slot:no-data>
             <v-list-item @click="goToClientPage()">
-              <v-list-item-icon class="mr-0"
-                ><v-icon left size="17" color="primary"
-                  >mdi-plus</v-icon
-                ></v-list-item-icon
-              >
+              <v-list-item-icon class="mr-0">
+                <v-icon left size="17" color="primary">mdi-plus</v-icon>
+              </v-list-item-icon>
               <v-list-item-title>
                 <span class="primary--text">Add new customer</span>
               </v-list-item-title>
@@ -60,150 +58,151 @@
 </template>
 
 <script lang="ts">
-import { mapGetters, mapActions } from "vuex";
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      isOpen: false,
-      searchInput: "",
-      customerId: null,
-      customers: [],
-      loading: false,
-      readyToSave: false,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    sortedArray() {
-      function compare(a, b) {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
-      }
-      let searchResult = [];
-
-      if (this.searchInput) {
-        searchResult = this.customers.filter(
-          (word) =>
-            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
-        );
-      }
-      return searchResult.slice(0, 5).sort(compare);
+  import { mapGetters, mapActions } from 'vuex';
+  export default {
+    props: {
+      activator: String,
     },
-  },
-  methods: {
-    ...mapActions({
-      setAddModal: "customer/setAddModal",
-    }),
-    clearCustomer() {
-      this.searchInput = "";
-      this.customerId = null;
+    data() {
+      return {
+        isOpen: false,
+        searchInput: '',
+        customerId: null,
+        customers: [],
+        loading: false,
+        readyToSave: false,
+      };
     },
-    open() {
-      this.getCustomers();
-      this.isOpen = true;
-      this.loading = false;
-      this.customerId = null;
-    },
-    cancel() {
-      this.customers = [];
-      this.isOpen = false;
-      this.customerId = null;
-    },
-    async getCustomers() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
-        resp.data.forEach((element) => {
-          element.name = element.firstName + " " + element.lastName;
-          this.customers.push(element);
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      return vm.customers;
-    },
-    async saveOption() {
-      const date = new Date().toISOString().substr(0, 10);
-      const createdDate = this.formatDate(date);
-      const vm = this;
-
-      if (!vm.customerId) {
-        return;
-      }
-
-      this.loading = true;
-      const fname = this.$auth.user["https://api.mtmpro.com/firstName"]
-        ? this.$auth.user["https://api.mtmpro.com/firstName"]
-        : "firstName";
-      const lname = this.$auth.user["https://api.mtmpro.com/lastName"]
-        ? this.$auth.user["https://api.mtmpro.com/lastName"]
-        : "lastName";
-      try {
-        const resp = await vm.$http.post("/orders", {
-          customerId: parseInt(vm.customerId),
-          storeId: vm.storeId,
-          storeUserName: this.$auth.user.name,
-          storeUserFirstName: fname,
-          storeUserLastName: lname,
-          storeUserNickName: this.$auth.user.nickname,
-          storeUserPicture: this.$auth.user.picture,
-          storeUserEmail: this.$auth.user.email,
-          storeUserId: this.$auth.user.sub,
-          orderDate: createdDate,
-        });
-        this.loading = false;
-        if (resp.status === 201) {
-          this.navToOrderDetail(resp.data);
+    computed: {
+      ...mapGetters(['storeId']),
+      sortedArray() {
+        function compare(a, b) {
+          if (a.name < b.name) return -1;
+          if (a.name > b.name) return 1;
+          return 0;
         }
-        this.cancel();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+        let searchResult = [];
 
-    navToOrderDetail(order) {
-      // localStorage.setItem("orderId", order.id);
-      if (
-        this.$route.name == "customer-detail" &&
-        this.$route.params.id == this.customerId
-      ) {
-        this.$root.$emit("fetch-order");
-      } else {
-        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
-      }
+        if (this.searchInput) {
+          searchResult = this.customers.filter(
+            (word) =>
+              word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) >
+              -1
+          );
+        }
+        return searchResult.slice(0, 5).sort(compare);
+      },
     },
+    methods: {
+      ...mapActions({
+        setAddModal: 'customer/setAddModal',
+      }),
+      clearCustomer() {
+        this.searchInput = '';
+        this.customerId = null;
+      },
+      open() {
+        this.getCustomers();
+        this.isOpen = true;
+        this.loading = false;
+        this.customerId = null;
+      },
+      cancel() {
+        this.customers = [];
+        this.isOpen = false;
+        this.customerId = null;
+      },
+      async getCustomers() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(`/customers?storeId=${vm.storeId}`);
+          resp.data.forEach((element) => {
+            element.name = element.firstName + ' ' + element.lastName;
+            this.customers.push(element);
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        return vm.customers;
+      },
+      async saveOption() {
+        const date = new Date().toISOString().substr(0, 10);
+        const createdDate = this.formatDate(date);
+        const vm = this;
 
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
+        if (!vm.customerId) {
+          return;
+        }
+
+        this.loading = true;
+        const fname = this.$auth.user['https://api.mtmpro.com/firstName']
+          ? this.$auth.user['https://api.mtmpro.com/firstName']
+          : 'firstName';
+        const lname = this.$auth.user['https://api.mtmpro.com/lastName']
+          ? this.$auth.user['https://api.mtmpro.com/lastName']
+          : 'lastName';
+        try {
+          const resp = await vm.$http.post('/orders', {
+            customerId: parseInt(vm.customerId),
+            storeId: vm.storeId,
+            storeUserName: this.$auth.user.name,
+            storeUserFirstName: fname,
+            storeUserLastName: lname,
+            storeUserNickName: this.$auth.user.nickname,
+            storeUserPicture: this.$auth.user.picture,
+            storeUserEmail: this.$auth.user.email,
+            storeUserId: this.$auth.user.sub,
+            orderDate: createdDate,
+          });
+          this.loading = false;
+          if (resp.status === 201) {
+            this.navToOrderDetail(resp.data);
+          }
+          this.cancel();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+
+      navToOrderDetail(order) {
+        // localStorage.setItem("orderId", order.id);
+        if (
+          this.$route.name == 'customer-detail' &&
+          this.$route.params.id == this.customerId
+        ) {
+          this.$root.$emit('fetch-order');
+        } else {
+          this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+        }
+      },
+
+      formatDate(date) {
+        if (!date) return null;
+        const [year, month, day] = date.split('-');
+        return `${month}/${day}/${year}`;
+      },
+      goToClientPage() {
+        this.setAddModal(true);
+        this.$router.push('/customers');
+      },
     },
-    goToClientPage() {
-      this.setAddModal(true);
-      this.$router.push("/customers");
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.v-input::v-deep {
-  // .v-input__slot {
-  //     padding: 0;
-  // }
-  .v-select__slot {
-    padding-bottom: 3px !important;
+  .v-input::v-deep {
+    // .v-input__slot {
+    //     padding: 0;
+    // }
+    .v-select__slot {
+      padding-bottom: 3px !important;
+    }
   }
-}
 </style>

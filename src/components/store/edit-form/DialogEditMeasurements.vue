@@ -10,24 +10,49 @@
   >
     <v-card>
       <v-toolbar dark color="grey darken-4" elevation="0" height="46">
-        <v-toolbar-title v-if="!templateMode && $vuetify.breakpoint.smAndUp" class="white--text" :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }">
+        <v-toolbar-title
+          v-if="!templateMode && $vuetify.breakpoint.smAndUp"
+          class="white--text"
+          :class="{ 'ml-3': $vuetify.breakpoint.mdAndUp }"
+        >
           <div v-if="previewMode">Measurements Preview</div>
           <div v-else>Measurements</div>
         </v-toolbar-title>
-        <v-toolbar-title class="white--text" :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }" v-if="templateMode && templateDetail">
+        <v-toolbar-title
+          class="white--text"
+          :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
+          v-if="templateMode && templateDetail"
+        >
           Template: {{ templateDetail.name }}
         </v-toolbar-title>
         <!-- Toolbar Customer Info -->
-        <v-sheet flat :class="$vuetify.breakpoint.xsOnly ? 'px-0' : 'px-5'" style="background: transparent" v-if="!templateMode && !previewMode">
+        <v-sheet
+          flat
+          :class="$vuetify.breakpoint.xsOnly ? 'px-0' : 'px-5'"
+          style="background: transparent"
+          v-if="!templateMode && !previewMode"
+        >
           <v-card-text class="pa-0 customerDetailDesign">
             <div>{{ customerName }}</div>
           </v-card-text>
         </v-sheet>
         <v-spacer></v-spacer>
         <!-- Autosave -->
-        <div class="autosave mr-4" v-if="!templateMode && !previewMode && $vuetify.breakpoint.smAndUp" v-show="linearLoading == 0">Autosaving...</div>
+        <div
+          class="autosave mr-4"
+          v-if="!templateMode && !previewMode && $vuetify.breakpoint.smAndUp"
+          v-show="linearLoading == 0"
+        >
+          Autosaving...
+        </div>
         <!-- Options Menu -->
-        <v-menu :close-on-content-click="false" left offset-y transition="slide-y-transition" max-width="400px">
+        <v-menu
+          :close-on-content-click="false"
+          left
+          offset-y
+          transition="slide-y-transition"
+          max-width="400px"
+        >
           <template v-slot:activator="{ on, attrs }">
             <v-btn dark depressed v-bind="attrs" v-on="on" class="mr-2">
               <v-icon left size="15">mdi-cog</v-icon>
@@ -35,26 +60,50 @@
             </v-btn>
           </template>
           <v-card flat>
-            <v-card-text class="font-weight-bold">Measurement Form Settings</v-card-text>
+            <v-card-text class="font-weight-bold">
+              Measurement Form Settings
+            </v-card-text>
             <v-card-text class="pt-2 pb-8">
               <!-- Show Height and Weight -->
               <div v-if="showHeight || showWeight">
-                <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bHideHeightWeight" @change="saveHideHeightWeight">
+                <v-switch
+                  color="primary darken-1"
+                  class="ma-0 pa-0 options-switch"
+                  dense
+                  inset
+                  hide-details
+                  v-model="bHideHeightWeight"
+                  @change="saveHideHeightWeight"
+                >
                   <template v-slot:label>
                     <div class="d-flex flex-column">
                       <div>Hide Height and Weight</div>
-                      <div class="caption">Automatically hide height and weight fields on all garments to avoid redundant display</div>
+                      <div class="caption">
+                        Automatically hide height and weight fields on all
+                        garments to avoid redundant display
+                      </div>
                     </div>
                   </template>
                 </v-switch>
               </div>
               <!-- Linked Measurements -->
               <div class="mt-6" v-if="isLinkedEnabled">
-                <v-switch color="primary darken-1" class="ma-0 pa-0 options-switch" dense inset hide-details v-model="bAutoLink" @change="saveAutoLink">
+                <v-switch
+                  color="primary darken-1"
+                  class="ma-0 pa-0 options-switch"
+                  dense
+                  inset
+                  hide-details
+                  v-model="bAutoLink"
+                  @change="saveAutoLink"
+                >
                   <template v-slot:label>
                     <div class="d-flex flex-column">
                       <div>Push Connected Measurements</div>
-                      <div class="caption">Automatically pushes values for connected measurements, when the first measurement in the connection is entered</div>
+                      <div class="caption">
+                        Automatically pushes values for connected measurements,
+                        when the first measurement in the connection is entered
+                      </div>
                     </div>
                   </template>
                 </v-switch>
@@ -73,7 +122,10 @@
                   <template v-slot:label>
                     <div class="d-flex flex-column">
                       <div>Auto Advance</div>
-                      <div class="caption">Automatically advance to the next field after selecting a value on single-select fields</div>
+                      <div class="caption">
+                        Automatically advance to the next field after selecting
+                        a value on single-select fields
+                      </div>
                     </div>
                   </template>
                 </v-switch>
@@ -92,7 +144,10 @@
                   <template v-slot:label>
                     <div class="d-flex flex-column">
                       <div>Fullscreen Display</div>
-                      <div class="caption">Opens both style and measurement form windows in fullscreen view</div>
+                      <div class="caption">
+                        Opens both style and measurement form windows in
+                        fullscreen view
+                      </div>
                     </div>
                   </template>
                 </v-switch>
@@ -101,12 +156,40 @@
           </v-card>
         </v-menu>
 
-        <v-btn v-if="!previewMode && !templateMode" color="primary" @click="handleDone({ loading: true })" :loading="loading" depressed>
+        <v-btn
+          v-if="!previewMode && !templateMode"
+          color="primary"
+          @click="handleDone({ loading: true })"
+          :loading="loading"
+          depressed
+        >
           Done
-          <v-chip v-if="$vuetify.breakpoint.mdAndUp" class="keyboard-hint ml-2 white--text" x-small label>ESC</v-chip>
+          <v-chip
+            v-if="$vuetify.breakpoint.mdAndUp"
+            class="keyboard-hint ml-2 white--text"
+            x-small
+            label
+          >
+            ESC
+          </v-chip>
         </v-btn>
-        <v-btn v-if="previewMode" depressed color="primary" @click="closeModalPreview">Exit Preview</v-btn>
-        <v-btn v-if="templateMode" color="primary" @click="closeModalTemplate({ loading: true })" :loading="handleDoneLoading" depressed>Save Template</v-btn>
+        <v-btn
+          v-if="previewMode"
+          depressed
+          color="primary"
+          @click="closeModalPreview"
+        >
+          Exit Preview
+        </v-btn>
+        <v-btn
+          v-if="templateMode"
+          color="primary"
+          @click="closeModalTemplate({ loading: true })"
+          :loading="handleDoneLoading"
+          depressed
+        >
+          Save Template
+        </v-btn>
       </v-toolbar>
       <v-row no-gutters>
         <!--Left Container-->
@@ -150,7 +233,18 @@
                   autoCorrect="off"
                 ></v-text-field>
               </form>
-              <v-chip v-if="!hasFocus && displaySearchHint && !searchFields && $vuetify.breakpoint.mdAndUp" small disabled color="white" class="hint-chip">
+              <v-chip
+                v-if="
+                  !hasFocus &&
+                  displaySearchHint &&
+                  !searchFields &&
+                  $vuetify.breakpoint.mdAndUp
+                "
+                small
+                disabled
+                color="white"
+                class="hint-chip"
+              >
                 Ctrl + F
               </v-chip>
             </div>
@@ -174,7 +268,11 @@
               <template v-slot:label>
                 <div class="d-flex align-center label">
                   <div class="text">Required Fields</div>
-                  <v-icon size="17" :color="!checkFormRequired ? 'success lighten-1' : 'error'" class="ml-2">
+                  <v-icon
+                    size="17"
+                    :color="!checkFormRequired ? 'success lighten-1' : 'error'"
+                    class="ml-2"
+                  >
                     {{ !checkFormRequired ? 'mdi-check-circle' : 'mdi-alert' }}
                   </v-icon>
                 </div>
@@ -188,27 +286,53 @@
               <v-list
                 class="pt-0"
                 :class="
-                  cf.name === 'Height & Weight' && checkHeightWeightCompleted && hasHeightWeightField && bHideHeightWeight && heightWeightFieldStatus ? 'pb-0' : 'pb-8'
+                  cf.name === 'Height & Weight' &&
+                  checkHeightWeightCompleted &&
+                  hasHeightWeightField &&
+                  bHideHeightWeight &&
+                  heightWeightFieldStatus
+                    ? 'pb-0'
+                    : 'pb-8'
                 "
                 flat
                 v-for="(cf, index) in filteredChildFields"
                 :key="'form' + index"
               >
-                <template v-if="cf.name === 'Height & Weight' && checkHeightWeightCompleted && hasHeightWeightField && bHideHeightWeight && heightWeightFieldStatus">
-                  <div v-if="isCompleting" class="completed-field-section grey--text" :class="oneField ? 'one-field' : twoFields ? 'two-fields' : ''">
+                <template
+                  v-if="
+                    cf.name === 'Height & Weight' &&
+                    checkHeightWeightCompleted &&
+                    hasHeightWeightField &&
+                    bHideHeightWeight &&
+                    heightWeightFieldStatus
+                  "
+                >
+                  <div
+                    v-if="isCompleting"
+                    class="completed-field-section grey--text"
+                    :class="
+                      oneField ? 'one-field' : twoFields ? 'two-fields' : ''
+                    "
+                  >
                     <!-- :class="oneField ? 'one-field' : twoFields ? 'two-fields' : ''" -->
                     <!-- v-if="isCompleting" -->
-                    <v-icon color="grey lighten-1" size="28" class="mb-2">mdi-eye-off-outline</v-icon>
+                    <v-icon color="grey lighten-1" size="28" class="mb-2">
+                      mdi-eye-off-outline
+                    </v-icon>
                     <v-card-text class="pa-0 text-center">
                       <div>Hiding height and weight</div>
-                      <div class="explainer grey--text">View in the settings</div>
+                      <div class="explainer grey--text">
+                        View in the settings
+                      </div>
                     </v-card-text>
 
                     <v-progress-linear class="progress-bar" :value="timer" />
                   </div>
                 </template>
                 <!-- property added in childFields to determine if section contains any fields that match search condition -->
-                <template v-else-if="cf.sectionContainsRequiredFields || !checkForm">
+                <template
+                  v-else-if="cf.sectionContainsRequiredFields || !checkForm"
+                >
                   <!--sticky header-->
                   <div
                     class="stickyHeader d-flex flex-column"
@@ -228,21 +352,50 @@
                         : 'pl-6 pr-4'
                     "
                   >
-                    <div class="d-flex" :class="$vuetify.breakpoint.smAndDown ? 'flex-column' : 'flex-row justify-space-between'">
+                    <div
+                      class="d-flex"
+                      :class="
+                        $vuetify.breakpoint.smAndDown
+                          ? 'flex-column'
+                          : 'flex-row justify-space-between'
+                      "
+                    >
                       <!-- Garment Type -->
                       <div class="d-flex flex-column" style="margin-top: -4px">
                         <!-- Manufacturer Name -->
-                        <v-card-text class="pa-0 manf-name caption" v-if="cf.showName || cf.manufacturer">{{ cf.showName || cf.manufacturer.showName }}</v-card-text>
+                        <v-card-text
+                          class="pa-0 manf-name caption"
+                          v-if="cf.showName || cf.manufacturer"
+                        >
+                          {{ cf.showName || cf.manufacturer.showName }}
+                        </v-card-text>
                         <!-- Garment Type -->
-                        <v-card-title class="pa-0" style="line-height: 1.3rem">{{ cf.name }}</v-card-title>
+                        <v-card-title class="pa-0" style="line-height: 1.3rem">
+                          {{ cf.name }}
+                        </v-card-title>
                       </div>
                       <!-- Buttons -->
                       <div
                         class="d-flex flex-row"
-                        :class="[$vuetify.breakpoint.smAndDown ? 'justify-space-between mt-2' : '', hasMeasurementSections(cf) ? 'align-start' : 'align-center']"
+                        :class="[
+                          $vuetify.breakpoint.smAndDown
+                            ? 'justify-space-between mt-2'
+                            : '',
+                          hasMeasurementSections(cf)
+                            ? 'align-start'
+                            : 'align-center',
+                        ]"
                       >
                         <!-- Fit Profile -->
-                        <div v-if="!templateMode && cf.manufacturer && cf.garmentType && isUseFitProfiles(cf.manufacturer)" class="mr-2">
+                        <div
+                          v-if="
+                            !templateMode &&
+                            cf.manufacturer &&
+                            cf.garmentType &&
+                            isUseFitProfiles(cf.manufacturer)
+                          "
+                          class="mr-2"
+                        >
                           <measurement-profile-chip
                             @update="
                               getDefaultProfileNamesByFilter();
@@ -258,8 +411,15 @@
                               checkForm = !checkForm;
                               checkFormChanged = true;
                             "
-                            :defaultName="getDefaultName(cf.manufacturer, cf.garmentType)"
-                            :customerProfiles="getFilteredCustomerProfiles(cf.manufacturer, cf.garmentType)"
+                            :defaultName="
+                              getDefaultName(cf.manufacturer, cf.garmentType)
+                            "
+                            :customerProfiles="
+                              getFilteredCustomerProfiles(
+                                cf.manufacturer,
+                                cf.garmentType
+                              )
+                            "
                             :profileCompleted="checkProfileCompleted(cf)"
                             :manufacturerId="cf.manufacturer.id"
                             :garmentTypeId="cf.garmentType.id"
@@ -283,16 +443,40 @@
                             !checkForm &&
                             cf.manufacturer &&
                             cf.garmentType &&
-                            getMeasurementTemplates(cf.manufacturer.id, cf.garmentType.id).length
+                            getMeasurementTemplates(
+                              cf.manufacturer.id,
+                              cf.garmentType.id
+                            ).length
                           "
                         >
                           <template v-slot:activator="{ on, attrs }">
-                            <v-btn v-bind="attrs" v-on="on" :class="getTryonSizeTemplates(cf.manufacturer.id, cf.garmentType.id).length ? 'mr-2' : ''">
+                            <v-btn
+                              v-bind="attrs"
+                              v-on="on"
+                              :class="
+                                getTryonSizeTemplates(
+                                  cf.manufacturer.id,
+                                  cf.garmentType.id
+                                ).length
+                                  ? 'mr-2'
+                                  : ''
+                              "
+                            >
                               <v-icon left>mdi-menu-down</v-icon>
                               Templates
                             </v-btn>
                           </template>
-                          <v-card flat v-if="cf.manufacturer && cf.garmentType && getMeasurementTemplates(cf.manufacturer.id, cf.garmentType.id).length">
+                          <v-card
+                            flat
+                            v-if="
+                              cf.manufacturer &&
+                              cf.garmentType &&
+                              getMeasurementTemplates(
+                                cf.manufacturer.id,
+                                cf.garmentType.id
+                              ).length
+                            "
+                          >
                             <div>
                               <form autocomplete="off">
                                 <v-text-field
@@ -310,14 +494,22 @@
                               </form>
                             </div>
                             <v-divider></v-divider>
-                            <v-list dense class="scrollable custom-scroll padded" style="max-height: 306px">
+                            <v-list
+                              dense
+                              class="scrollable custom-scroll padded"
+                              style="max-height: 306px"
+                            >
                               <v-list-item
                                 class="pl-4 pr-10"
-                                v-for="(template, index1) in getMeasurementTemplateForManu(cf, index)"
+                                v-for="(
+                                  template, index1
+                                ) in getMeasurementTemplateForManu(cf, index)"
                                 :key="'template' + index1"
                                 @click="selectedTemplate(template, index, cf)"
                               >
-                                <v-list-item-title>{{ template.name }}</v-list-item-title>
+                                <v-list-item-title>
+                                  {{ template.name }}
+                                </v-list-item-title>
                               </v-list-item>
                             </v-list>
                           </v-card>
@@ -325,12 +517,22 @@
                             <v-card-text v-if="!$auth.isStoreUser">
                               There are no templates available for this garment.
                               <div class="mt-2">
-                                <router-link :to="'/settings?tab=measurement_template'" target="_blank" class="underlined">Create a template</router-link>
-                                <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+                                <router-link
+                                  :to="'/settings?tab=measurement_template'"
+                                  target="_blank"
+                                  class="underlined"
+                                >
+                                  Create a template
+                                </router-link>
+                                <v-icon size="16" color="grey" class="ml-1">
+                                  mdi-open-in-new
+                                </v-icon>
                               </div>
                             </v-card-text>
                             <v-card-text v-else-if="$auth.isStoreUser">
-                              No template available. Please ask your Administrator to create a template for this garment.
+                              No template available. Please ask your
+                              Administrator to create a template for this
+                              garment.
                             </v-card-text>
                           </v-card>
                         </v-menu>
@@ -349,17 +551,31 @@
                             !searchFields &&
                             cf.manufacturer &&
                             cf.garmentType &&
-                            getTryonSizeTemplates(cf.manufacturer.id, cf.garmentType.id).length
+                            getTryonSizeTemplates(
+                              cf.manufacturer.id,
+                              cf.garmentType.id
+                            ).length
                           "
                           v-model="showTryonSize[index]"
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-btn v-bind="attrs" v-on="on">
-                              <v-icon left color="grey darken-1">mdi-menu-down</v-icon>
+                              <v-icon left color="grey darken-1">
+                                mdi-menu-down
+                              </v-icon>
                               Try-On Size
                             </v-btn>
                           </template>
-                          <v-card v-if="cf.manufacturer && cf.garmentType && getTryonSizeTemplates(cf.manufacturer.id, cf.garmentType.id).length">
+                          <v-card
+                            v-if="
+                              cf.manufacturer &&
+                              cf.garmentType &&
+                              getTryonSizeTemplates(
+                                cf.manufacturer.id,
+                                cf.garmentType.id
+                              ).length
+                            "
+                          >
                             <div>
                               <form autocomplete="off">
                                 <v-text-field
@@ -376,30 +592,68 @@
                                 ></v-text-field>
                               </form>
                               <!-- only show btn below if try-on size is applied -->
-                              <div v-if="cf.form.some((el) => el.tryonSizeField)" class="pb-2 px-2">
-                                <v-btn depressed block class="error--text justify-center" @click="removeTryonSize(cf, index)">Remove Try-On Size</v-btn>
+                              <div
+                                v-if="cf.form.some((el) => el.tryonSizeField)"
+                                class="pb-2 px-2"
+                              >
+                                <v-btn
+                                  depressed
+                                  block
+                                  class="error--text justify-center"
+                                  @click="removeTryonSize(cf, index)"
+                                >
+                                  Remove Try-On Size
+                                </v-btn>
                               </div>
                             </div>
                             <v-divider></v-divider>
                             <!-- Split List -->
-                            <div class="d-flex flex-row" v-if="getTryonSizeMode(cf, index) === 'size-length'">
-                              <div class="d-flex" style="width: 50%; border-right: 1px solid lightgray">
-                                <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 298px; width: 100%">
+                            <div
+                              class="d-flex flex-row"
+                              v-if="
+                                getTryonSizeMode(cf, index) === 'size-length'
+                              "
+                            >
+                              <div
+                                class="d-flex"
+                                style="
+                                  width: 50%;
+                                  border-right: 1px solid lightgray;
+                                "
+                              >
+                                <v-list
+                                  dense
+                                  class="padded scrollable custom-scroll select-list"
+                                  style="max-height: 298px; width: 100%"
+                                >
                                   <v-list-item-group v-model="sizeIndex">
                                     <v-list-item
                                       active-class="selected"
                                       class="pl-4 pr-10"
-                                      v-for="(size, index1) in getTryonSizeTemplateForManu(cf, index)"
+                                      v-for="(
+                                        size, index1
+                                      ) in getTryonSizeTemplateForManu(
+                                        cf,
+                                        index
+                                      )"
                                       :key="'tryon' + index1"
-                                      @click="selectSize(size, cf.garmentType.id)"
+                                      @click="
+                                        selectSize(size, cf.garmentType.id)
+                                      "
                                     >
-                                      <v-list-item-title>{{ size }}</v-list-item-title>
+                                      <v-list-item-title>
+                                        {{ size }}
+                                      </v-list-item-title>
                                     </v-list-item>
                                   </v-list-item-group>
                                 </v-list>
                               </div>
                               <div class="d-flex" style="width: 50%">
-                                <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 298px; width: 100%">
+                                <v-list
+                                  dense
+                                  class="padded scrollable custom-scroll select-list"
+                                  style="max-height: 298px; width: 100%"
+                                >
                                   <v-list-item-group v-model="lengthIndex">
                                     <v-list-item
                                       class="pl-4 pr-10"
@@ -409,7 +663,9 @@
                                       active-class="selected"
                                       :disabled="obj.disabled"
                                     >
-                                      <v-list-item-title>{{ obj.text }}</v-list-item-title>
+                                      <v-list-item-title>
+                                        {{ obj.text }}
+                                      </v-list-item-title>
                                     </v-list-item>
                                   </v-list-item-group>
                                 </v-list>
@@ -417,16 +673,24 @@
                             </div>
                             <!-- Single List -->
                             <div v-else>
-                              <v-list dense class="padded scrollable custom-scroll select-list" style="max-height: 306px">
+                              <v-list
+                                dense
+                                class="padded scrollable custom-scroll select-list"
+                                style="max-height: 306px"
+                              >
                                 <v-list-item-group v-model="customSizeIndex">
                                   <v-list-item
                                     active-class="selected"
                                     class="pl-4 pr-10"
-                                    v-for="(size, index1) in getTryonSizeTemplateForManu(cf, index)"
+                                    v-for="(
+                                      size, index1
+                                    ) in getTryonSizeTemplateForManu(cf, index)"
                                     :key="'tryon' + index1"
                                     @click="selectCustomSize(size, index, cf)"
                                   >
-                                    <v-list-item-title>{{ size }}</v-list-item-title>
+                                    <v-list-item-title>
+                                      {{ size }}
+                                    </v-list-item-title>
                                   </v-list-item>
                                 </v-list-item-group>
                               </v-list>
@@ -436,12 +700,21 @@
                             <v-card-text v-if="!$auth.isStoreUser">
                               There are no templates available for this garment.
                               <div class="mt-2">
-                                <router-link :to="'/settings?tab=measurement_template'" target="_blank">Click here to create a template</router-link>
-                                <v-icon size="16" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+                                <router-link
+                                  :to="'/settings?tab=measurement_template'"
+                                  target="_blank"
+                                >
+                                  Click here to create a template
+                                </router-link>
+                                <v-icon size="16" color="grey" class="ml-1">
+                                  mdi-open-in-new
+                                </v-icon>
                               </div>
                             </v-card-text>
                             <v-card-text v-else-if="$auth.isStoreUser">
-                              No template available. Please ask your Administrator to create a template to automatically fill measurements for this garment.
+                              No template available. Please ask your
+                              Administrator to create a template to
+                              automatically fill measurements for this garment.
                             </v-card-text>
                           </v-sheet>
                         </v-menu>
@@ -450,14 +723,24 @@
 
                     <!-- Tabs Sections -->
                     <div v-if="hasMeasurementSections(cf)" class="mt-3">
-                      <v-btn-toggle v-model="cf.activeSectionId" class="ml-0 mr-2" :disabled="switchingSection" color="section" mandatory>
+                      <v-btn-toggle
+                        v-model="cf.activeSectionId"
+                        class="ml-0 mr-2"
+                        :disabled="switchingSection"
+                        color="section"
+                        mandatory
+                      >
                         <v-btn
                           height="38"
                           v-for="section in cf.sections"
                           :key="section.id"
                           :value="section.id"
                           @click="handleClickMeasurementSection(cf, section)"
-                          :style="section.id === cf.activeSectionId ? { color: '#fff' } : {}"
+                          :style="
+                            section.id === cf.activeSectionId
+                              ? { color: '#fff' }
+                              : {}
+                          "
                           :depressed="section.id === cf.activeSectionId"
                           :outlined="section.id !== cf.activeSectionId"
                         >
@@ -476,10 +759,17 @@
                       <v-list-item
                         class="d-block"
                         :class="[
-                          cfsubitem.tid === item && cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'TRY_ON_SIZE' && cfsubitem.inputType !== 'FIXED_VALUE'
+                          cfsubitem.tid === item &&
+                          cfsubitem.inputType !== 'SECTION' &&
+                          cfsubitem.inputType !== 'TRY_ON_SIZE' &&
+                          cfsubitem.inputType !== 'FIXED_VALUE'
                             ? 'active-form-item'
                             : '',
-                          !isValidField(cfsubitem) && cfsubitem.required && checkForm === true ? 'missing-field-background' : '',
+                          !isValidField(cfsubitem) &&
+                          cfsubitem.required &&
+                          checkForm === true
+                            ? 'missing-field-background'
+                            : '',
                           $vuetify.breakpoint.xsOnly && !isIos
                             ? 'pl-6 pr-3'
                             : $vuetify.breakpoint.xsOnly && isIos
@@ -493,7 +783,9 @@
                             : $vuetify.breakpoint.mdAndUp && isIos
                             ? 'px-6'
                             : 'pl-6 pr-5',
-                          cfsubitem.inputType === 'SECTION' ? 'section-header' : '',
+                          cfsubitem.inputType === 'SECTION'
+                            ? 'section-header'
+                            : '',
                         ]"
                         @click="selectedItem(cfsubitem)"
                         :key="cfsubitem.id + cfsubitem.name"
@@ -505,17 +797,37 @@
                         "
                         :ripple="false"
                       >
-                        <div class="scroll-target-measurements" :ref="'scroll-to-' + cfsubitem.tid"></div>
+                        <div
+                          class="scroll-target-measurements"
+                          :ref="'scroll-to-' + cfsubitem.tid"
+                        ></div>
 
                         <!-- field content -->
                         <div class="d-flex align-center">
                           <!-- Required field error color div -->
                           <v-slide-x-transition>
-                            <div v-if="!isValidField(cfsubitem) && cfsubitem.required && checkForm === true" class="check-error-block"></div>
+                            <div
+                              v-if="
+                                !isValidField(cfsubitem) &&
+                                cfsubitem.required &&
+                                checkForm === true
+                              "
+                              class="check-error-block"
+                            ></div>
                           </v-slide-x-transition>
                           <!-- Out of bounds notification color div -->
                           <v-slide-x-transition>
-                            <div v-if="isOutOfBoundary(cfsubitem)" style="position: absolute; top: 0; bottom: 0; left: 0; width: 12px; background: #ecd385"></div>
+                            <div
+                              v-if="isOutOfBoundary(cfsubitem)"
+                              style="
+                                position: absolute;
+                                top: 0;
+                                bottom: 0;
+                                left: 0;
+                                width: 12px;
+                                background: #ecd385;
+                              "
+                            ></div>
                           </v-slide-x-transition>
                           <v-list-item-content class="align-self-start">
                             <div
@@ -523,50 +835,107 @@
                               :class="
                                 cfsubitem.inputType === 'SECTION'
                                   ? 'v-card__subtitle caps pt-8 pl-0 pb-0 pr-0'
-                                  : cfsubitem.inputType === 'TRY_ON_SIZE' || cfsubitem.inputType === 'FIXED_VALUE' || cfsubitem.isReadonlyField
+                                  : cfsubitem.inputType === 'TRY_ON_SIZE' ||
+                                    cfsubitem.inputType === 'FIXED_VALUE' ||
+                                    cfsubitem.isReadonlyField
                                   ? 'grey--text'
-                                  : !isValidField(cfsubitem) && cfsubitem.required && checkForm === true
+                                  : !isValidField(cfsubitem) &&
+                                    cfsubitem.required &&
+                                    checkForm === true
                                   ? 'error--text'
                                   : ''
                               "
                             >
-                              <v-icon v-if="cfsubitem.inputType === 'TRY_ON_SIZE'" style="position: absolute; margin-top: -1px" color="grey">mdi-hanger</v-icon>
-                              <span v-if="cfsubitem.inputType === 'TRY_ON_SIZE'" class="mr-6"></span>
+                              <v-icon
+                                v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
+                                style="position: absolute; margin-top: -1px"
+                                color="grey"
+                              >
+                                mdi-hanger
+                              </v-icon>
+                              <span
+                                v-if="cfsubitem.inputType === 'TRY_ON_SIZE'"
+                                class="mr-6"
+                              ></span>
                               {{ cfsubitem.name }}
-                              <span v-if="cfsubitem.required" class="asterisk">*</span>
+                              <span v-if="cfsubitem.required" class="asterisk">
+                                *
+                              </span>
                               <!-- measurement type in list -->
                               <div
                                 class="caption grey--text list-measurement-type"
-                                v-if="cfsubitem.inputType === 'NUMERIC' && cfsubitem.measurementType && cfsubitem.measurementType !== 'Other'"
+                                v-if="
+                                  cfsubitem.inputType === 'NUMERIC' &&
+                                  cfsubitem.measurementType &&
+                                  cfsubitem.measurementType !== 'Other'
+                                "
                               >
                                 {{ cfsubitem.measurementType }}
                               </div>
-                              <div v-else-if="cfsubitem.inputType === 'NUMERIC_ALLOWANCE'" class="caption grey--text list-measurement-type">Skin +</div>
+                              <div
+                                v-else-if="
+                                  cfsubitem.inputType === 'NUMERIC_ALLOWANCE'
+                                "
+                                class="caption grey--text list-measurement-type"
+                              >
+                                Skin +
+                              </div>
                             </div>
                           </v-list-item-content>
                           <v-list-item-content
-                            v-if="cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'TRY_ON_SIZE' && cfsubitem.inputType !== 'FIXED_VALUE'"
+                            v-if="
+                              cfsubitem.inputType !== 'SECTION' &&
+                              cfsubitem.inputType !== 'TRY_ON_SIZE' &&
+                              cfsubitem.inputType !== 'FIXED_VALUE'
+                            "
                             class="form-value"
-                            :class="cf.garmentId && enableDeviation ? 'text-center' : ''"
+                            :class="
+                              cf.garmentId && enableDeviation
+                                ? 'text-center'
+                                : ''
+                            "
                           >
                             <!-- align-self-start -->
                             <!-- Old Measurement (If profile overwrite) -->
                             <div
-                              v-if="cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem)"
+                              v-if="
+                                cf.manufacturer &&
+                                cf.manufacturer.isUseFitProfiles &&
+                                isDifferentFromDefault(cfsubitem)
+                              "
                               class="grey--text"
-                              :style="cfsubitem.inputType === 'NUMERIC' ? 'max-width: 50%' : ''"
+                              :style="
+                                cfsubitem.inputType === 'NUMERIC'
+                                  ? 'max-width: 50%'
+                                  : ''
+                              "
                               style="text-decoration: line-through"
                             >
                               <span
                                 v-if="
-                                  cfsubitem.inputType === 'NUMERIC_ALLOWANCE' || cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' || cfsubitem.inputType === 'ALTERATION_TYPE'
+                                  cfsubitem.inputType === 'NUMERIC_ALLOWANCE' ||
+                                  cfsubitem.inputType === 'TRY_ON_ADJUSTMENT' ||
+                                  cfsubitem.inputType === 'ALTERATION_TYPE'
                                 "
-                                v-html="$options.filters.isSelected(getDefaultField(cfsubitem))"
+                                v-html="
+                                  $options.filters.isSelected(
+                                    getDefaultField(cfsubitem)
+                                  )
+                                "
                               ></span>
-                              <span style="text-decoration: line-through" class="grey--text" v-else-if="cfsubitem.inputType !== 'TEXT'">
+                              <span
+                                style="text-decoration: line-through"
+                                class="grey--text"
+                                v-else-if="cfsubitem.inputType !== 'TEXT'"
+                              >
                                 {{ getDefaultField(cfsubitem) | isSelected }}
                               </span>
-                              <span style="text-decoration: line-through" class="grey--text" v-else v-html="getDefaultFieldValue(cfsubitem)"></span>
+                              <span
+                                style="text-decoration: line-through"
+                                class="grey--text"
+                                v-else
+                                v-html="getDefaultFieldValue(cfsubitem)"
+                              ></span>
                             </div>
 
                             <!-- Form Values -->
@@ -574,13 +943,27 @@
                               :style="
                                 cfsubitem.inputType === 'NUMERIC'
                                   ? 'max-width:50%'
-                                  : cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem)
+                                  : cf.manufacturer &&
+                                    cf.manufacturer.isUseFitProfiles &&
+                                    isDifferentFromDefault(cfsubitem)
                                   ? 'margin-top: 8px;'
                                   : ''
                               "
                             >
-                              <span v-if="cfsubitem.isReadonlyField === 2 && cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'">Select a try-on size</span>
-                              <span v-if="cfsubitem.inputType === 'IMAGE' && cfsubitem.selected">
+                              <span
+                                v-if="
+                                  cfsubitem.isReadonlyField === 2 &&
+                                  cfsubitem.inputType === 'TRY_ON_ADJUSTMENT'
+                                "
+                              >
+                                Select a try-on size
+                              </span>
+                              <span
+                                v-if="
+                                  cfsubitem.inputType === 'IMAGE' &&
+                                  cfsubitem.selected
+                                "
+                              >
                                 <v-icon
                                   size="18"
                                   class="checkbox-marker"
@@ -604,7 +987,10 @@
                               <span
                                 v-else-if="cfsubitem.inputType !== 'TEXT'"
                                 :class="{
-                                  'profile-blue': cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem),
+                                  'profile-blue':
+                                    cf.manufacturer &&
+                                    cf.manufacturer.isUseFitProfiles &&
+                                    isDifferentFromDefault(cfsubitem),
                                 }"
                               >
                                 {{ cfsubitem | isSelected }}
@@ -613,24 +999,44 @@
                                 v-else
                                 v-html="cfsubitem.selected"
                                 :class="{
-                                  'profile-blue': cf.manufacturer && cf.manufacturer.isUseFitProfiles && isDifferentFromDefault(cfsubitem),
+                                  'profile-blue':
+                                    cf.manufacturer &&
+                                    cf.manufacturer.isUseFitProfiles &&
+                                    isDifferentFromDefault(cfsubitem),
                                 }"
                               ></span>
                             </div>
                           </v-list-item-content>
                           <v-list-item-content
                             v-else
-                            :style="$vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''"
+                            :style="
+                              $vuetify.breakpoint.smOnly ? 'max-width: 45%' : ''
+                            "
                             class="align-self-end form-value"
-                            :class="cf.garmentId && enableDeviation ? 'text-center' : ''"
+                            :class="
+                              cf.garmentId && enableDeviation
+                                ? 'text-center'
+                                : ''
+                            "
                           >
-                            <span v-html="cfsubitem.hint" v-if="cfsubitem.inputType === 'FIXED_VALUE'"></span>
+                            <span
+                              v-html="cfsubitem.hint"
+                              v-if="cfsubitem.inputType === 'FIXED_VALUE'"
+                            ></span>
                             <span v-html="cfsubitem.selected" v-else></span>
                           </v-list-item-content>
                           <!-- Show Try-on Deviation -->
-                          <v-list-item-content class="align-self-start text-center" v-if="cf.garmentId && enableDeviation">
+                          <v-list-item-content
+                            class="align-self-start text-center"
+                            v-if="cf.garmentId && enableDeviation"
+                          >
                             <template v-if="isTemplateField(cfsubitem)">
-                              <span :class="[getDeviation(cfsubitem).class, 'form-value']">
+                              <span
+                                :class="[
+                                  getDeviation(cfsubitem).class,
+                                  'form-value',
+                                ]"
+                              >
                                 {{ getDeviation(cfsubitem).text }}
                               </span>
                             </template>
@@ -638,19 +1044,32 @@
                           <v-list-item-action
                             class="my-0 ml-1 mr-n4"
                             v-if="
-                              templateMode && cfsubitem.inputType !== 'SECTION' && cfsubitem.inputType !== 'FIXED_VALUE' && cfsubitem.inputType !== 'TRY_ON_ADJUSTMENT'
+                              templateMode &&
+                              cfsubitem.inputType !== 'SECTION' &&
+                              cfsubitem.inputType !== 'FIXED_VALUE' &&
+                              cfsubitem.inputType !== 'TRY_ON_ADJUSTMENT'
                             "
                           >
                             <v-btn
                               icon
                               small
                               @click.stop="
-                                cfsubitem.isReadonlyField = !cfsubitem.isReadonlyField;
-                                cfsubitem.isReadonlyField && setCurrentComponent(cfsubitem.tid, true);
+                                cfsubitem.isReadonlyField =
+                                  !cfsubitem.isReadonlyField;
+                                cfsubitem.isReadonlyField &&
+                                  setCurrentComponent(cfsubitem.tid, true);
                               "
                             >
-                              <v-icon v-if="cfsubitem.isReadonlyField" size="16" style="pointer-events: all">mdi-lock</v-icon>
-                              <v-icon v-else size="16" color="grey lighten-1">mdi-lock-open-outline</v-icon>
+                              <v-icon
+                                v-if="cfsubitem.isReadonlyField"
+                                size="16"
+                                style="pointer-events: all"
+                              >
+                                mdi-lock
+                              </v-icon>
+                              <v-icon v-else size="16" color="grey lighten-1">
+                                mdi-lock-open-outline
+                              </v-icon>
                             </v-btn>
                           </v-list-item-action>
                         </div>
@@ -666,8 +1085,15 @@
         </v-col>
 
         <!-- Right Container -->
-        <v-col class="container-right col-md-7 custom-scroll white" :class="{ relative: $vuetify.breakpoint.smAndUp }">
-          <div v-if="selectedChildElement" class="child-section-wrapper" :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'">
+        <v-col
+          class="container-right col-md-7 custom-scroll white"
+          :class="{ relative: $vuetify.breakpoint.smAndUp }"
+        >
+          <div
+            v-if="selectedChildElement"
+            class="child-section-wrapper"
+            :class="$vuetify.breakpoint.smAndUp ? 'smAndUp' : 'xs'"
+          >
             <!--field card-->
             <v-fade-transition hide-on-leave>
               <v-card
@@ -677,22 +1103,57 @@
                 :key="selectedChildElement.name"
                 flat
                 class="pa-0"
-                :class="$vuetify.breakpoint.xs ? 'ma-0 rounded-0' : $vuetify.breakpoint.sm ? 'mt-5 mx-5 pl-8 pr-2' : 'mt-6 mx-10 pl-4'"
+                :class="
+                  $vuetify.breakpoint.xs
+                    ? 'ma-0 rounded-0'
+                    : $vuetify.breakpoint.sm
+                    ? 'mt-5 mx-5 pl-8 pr-2'
+                    : 'mt-6 mx-10 pl-4'
+                "
               >
                 <v-row>
                   <!-- Child Header -->
-                  <v-col cols="12" :class="isDisplaySearch(selectedChildElement) ? 'col-sm-7' : isGalleryItem ? 'col-sm-10' : 'col-sm-12'">
+                  <v-col
+                    cols="12"
+                    :class="
+                      isDisplaySearch(selectedChildElement)
+                        ? 'col-sm-7'
+                        : isGalleryItem
+                        ? 'col-sm-10'
+                        : 'col-sm-12'
+                    "
+                  >
                     <!-- title -->
-                    <v-card-title class="headline" :class="$vuetify.breakpoint.xs ? 'pt-4 pb-1 px-5' : $vuetify.breakpoint.sm ? 'pa-0' : 'pb-0 pl-2 pr-0'">
-                      <div class="text-capitalize" :key="selectedChildElement.name">
+                    <v-card-title
+                      class="headline"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-4 pb-1 px-5'
+                          : $vuetify.breakpoint.sm
+                          ? 'pa-0'
+                          : 'pb-0 pl-2 pr-0'
+                      "
+                    >
+                      <div
+                        class="text-capitalize"
+                        :key="selectedChildElement.name"
+                      >
                         {{ selectedChildElement.name }}
                       </div>
                     </v-card-title>
 
                     <!-- measurement type -->
                     <v-card-subtitle
-                      v-if="selectedChildElement.inputType === 'NUMERIC' && selectedChildElement.measurementType && selectedChildElement.measurementType !== 'Other'"
-                      :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0 px-5' : 'pt-4 pb-0 px-2'"
+                      v-if="
+                        selectedChildElement.inputType === 'NUMERIC' &&
+                        selectedChildElement.measurementType &&
+                        selectedChildElement.measurementType !== 'Other'
+                      "
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-2 pb-0 px-5'
+                          : 'pt-4 pb-0 px-2'
+                      "
                       class="manf-code"
                     >
                       <div style="margin-left: 3px" class="text-capitalize">
@@ -700,8 +1161,14 @@
                       </div>
                     </v-card-subtitle>
                     <v-card-subtitle
-                      v-else-if="selectedChildElement.inputType === 'NUMERIC_ALLOWANCE'"
-                      :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0 px-5' : 'pt-4 pb-0 px-2'"
+                      v-else-if="
+                        selectedChildElement.inputType === 'NUMERIC_ALLOWANCE'
+                      "
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-2 pb-0 px-5'
+                          : 'pt-4 pb-0 px-2'
+                      "
                       class="manf-code"
                     >
                       <div style="margin-left: 3px">Skin +</div>
@@ -710,7 +1177,11 @@
 
                     <v-card-subtitle
                       v-if="(garment && garment.showManuCode) || showManuCode"
-                      :class="$vuetify.breakpoint.xs ? 'pt-2 pb-0 px-5' : 'pt-4 pb-0 px-2'"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'pt-2 pb-0 px-5'
+                          : 'pt-4 pb-0 px-2'
+                      "
                       class="manf-code"
                     >
                       <div style="margin-left: 3px">
@@ -721,47 +1192,89 @@
 
                   <!-- Gallery and Search -->
                   <v-col
-                    v-if="isDisplaySearch(selectedChildElement) || (isGalleryItem && $vuetify.breakpoint.smAndUp)"
+                    v-if="
+                      isDisplaySearch(selectedChildElement) ||
+                      (isGalleryItem && $vuetify.breakpoint.smAndUp)
+                    "
                     cols="12"
                     class="flex-row d-flex pl-0"
                     :class="
-                      isDisplaySearch(selectedChildElement) && $vuetify.breakpoint.xs
+                      isDisplaySearch(selectedChildElement) &&
+                      $vuetify.breakpoint.xs
                         ? 'pt-0 mt-n2 pb-5'
-                        : isDisplaySearch(selectedChildElement) && $vuetify.breakpoint.smAndUp
+                        : isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndUp
                         ? 'col-sm-5'
-                        : isDisplaySearch(selectedChildElement) && isGalleryItem && $vuetify.breakpoint.smAndUp
+                        : isDisplaySearch(selectedChildElement) &&
+                          isGalleryItem &&
+                          $vuetify.breakpoint.smAndUp
                         ? 'col-sm-5'
-                        : isGalleryItem && !isDisplaySearch(selectedChildElement) && $vuetify.breakpoint.smAndUp
+                        : isGalleryItem &&
+                          !isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndUp
                         ? 'col-sm-2'
                         : ''
                     "
                   >
                     <v-card-text
                       class="py-0 d-flex flex-row align-end justify-end pb-2"
-                      :class="$vuetify.breakpoint.xs ? 'px-5' : $vuetify.breakpoint.sm ? 'px-0' : 'px-3'"
+                      :class="
+                        $vuetify.breakpoint.xs
+                          ? 'px-5'
+                          : $vuetify.breakpoint.sm
+                          ? 'px-0'
+                          : 'px-3'
+                      "
                     >
                       <!-- Expand gallery button -->
                       <div
                         v-if="isGalleryItem && $vuetify.breakpoint.smAndUp"
                         class="d-flex"
-                        :class="isDisplaySearch(selectedChildElement) && $vuetify.breakpoint.smAndDown ? 'mr-2' : isDisplaySearch(selectedChildElement) ? 'mr-5' : ''"
+                        :class="
+                          isDisplaySearch(selectedChildElement) &&
+                          $vuetify.breakpoint.smAndDown
+                            ? 'mr-2'
+                            : isDisplaySearch(selectedChildElement)
+                            ? 'mr-5'
+                            : ''
+                        "
                       >
-                        <v-btn icon plain @click="openGallery()" style="margin-bottom: 2px"><v-icon size="32">mdi-overscan</v-icon></v-btn>
+                        <v-btn
+                          icon
+                          plain
+                          @click="openGallery()"
+                          style="margin-bottom: 2px"
+                        >
+                          <v-icon size="32">mdi-overscan</v-icon>
+                        </v-btn>
                       </div>
                       <!-- Search Option Field -->
                       <div
                         :class="
-                          $vuetify.breakpoint.xsOnly ? 'pt-4 pb-0' : $vuetify.breakpoint.smAndUp && selectedChildElement.mfCode !== '' ? 'justify-end' : 'justify-end'
+                          $vuetify.breakpoint.xsOnly
+                            ? 'pt-4 pb-0'
+                            : $vuetify.breakpoint.smAndUp &&
+                              selectedChildElement.mfCode !== ''
+                            ? 'justify-end'
+                            : 'justify-end'
                         "
                         class="d-flex align-end h-100"
                         v-if="isDisplaySearch(selectedChildElement)"
                       >
                         <v-text-field
                           :dense="$vuetify.breakpoint.xsOnly"
-                          :style="$vuetify.breakpoint.xs ? 'min-width:100%' : 'max-width:180px'"
+                          :style="
+                            $vuetify.breakpoint.xs
+                              ? 'min-width:100%'
+                              : 'max-width:180px'
+                          "
                           outlined
                           :autofocus="!isIos && !isMobile"
-                          :placeholder="$vuetify.breakpoint.mdAndUp ? 'Search Options' : 'Search'"
+                          :placeholder="
+                            $vuetify.breakpoint.mdAndUp
+                              ? 'Search Options'
+                              : 'Search'
+                          "
                           v-model="search"
                           hide-details
                           class="search-options d-flex"
@@ -773,12 +1286,30 @@
                 </v-row>
 
                 <!-- Hint -->
-                <v-card-text v-if="selectedChildElement.hint" :class="$vuetify.breakpoint.xs ? 'pt-1 px-5 pb-4' : 'pt-7 px-3 pb-0 mb-n1'">
-                  <v-icon size="18" class="mr-2" style="margin-top: -2px">mdi-information-outline</v-icon>
+                <v-card-text
+                  v-if="selectedChildElement.hint"
+                  :class="
+                    $vuetify.breakpoint.xs
+                      ? 'pt-1 px-5 pb-4'
+                      : 'pt-7 px-3 pb-0 mb-n1'
+                  "
+                >
+                  <v-icon size="18" class="mr-2" style="margin-top: -2px">
+                    mdi-information-outline
+                  </v-icon>
                   {{ selectedChildElement.hint }}
                 </v-card-text>
                 <!-- Child Field -->
-                <v-card-text v-if="!manuId || isLoadedManuInfo" :class="$vuetify.breakpoint.xs ? 'px-6 pt-0' : $vuetify.breakpoint.sm ? 'px-0 pt-2' : 'px-3 pt-3'">
+                <v-card-text
+                  v-if="!manuId || isLoadedManuInfo"
+                  :class="
+                    $vuetify.breakpoint.xs
+                      ? 'px-6 pt-0'
+                      : $vuetify.breakpoint.sm
+                      ? 'px-0 pt-2'
+                      : 'px-3 pt-3'
+                  "
+                >
                   <component
                     v-if="showComponent"
                     ref="curComponent"
@@ -815,2030 +1346,2327 @@
         </v-col>
 
         <!-- Floating Nav Buttons -->
-        <div class="floating-btn" :class="$vuetify.breakpoint.sm ? 'sm' : $vuetify.breakpoint.mdAndUp ? 'lg' : 'xs'">
-          <v-btn class="prev" large color="white" elevation="1" @click="previousItem()" v-ripple="{ class: `primary--text`, center: true }">
+        <div
+          class="floating-btn"
+          :class="
+            $vuetify.breakpoint.sm
+              ? 'sm'
+              : $vuetify.breakpoint.mdAndUp
+              ? 'lg'
+              : 'xs'
+          "
+        >
+          <v-btn
+            class="prev"
+            large
+            color="white"
+            elevation="1"
+            @click="previousItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
+          >
             <v-icon size="28">mdi-chevron-up</v-icon>
           </v-btn>
-          <v-btn class="next" large color="white" elevation="1" @click="nextItem()" v-ripple="{ class: `primary--text`, center: true }">
+          <v-btn
+            class="next"
+            large
+            color="white"
+            elevation="1"
+            @click="nextItem()"
+            v-ripple="{ class: `primary--text`, center: true }"
+          >
             <v-icon size="28">mdi-chevron-down</v-icon>
           </v-btn>
         </div>
       </v-row>
     </v-card>
-    <dialog-apply-template ref="dialogapplytemplate" @continueAddTemplateValues="continueAddTemplateValues" :garmentData="childFields" :is-measurement="true" />
-    <dialog-gallery ref="dialoggallery" @update="updateItem" :showManuCode="(garment && garment.showManuCode) || showManuCode" />
+    <dialog-apply-template
+      ref="dialogapplytemplate"
+      @continueAddTemplateValues="continueAddTemplateValues"
+      :garmentData="childFields"
+      :is-measurement="true"
+    />
+    <dialog-gallery
+      ref="dialoggallery"
+      @update="updateItem"
+      :showManuCode="(garment && garment.showManuCode) || showManuCode"
+    />
   </v-dialog>
 </template>
 
 <script>
-import EditDesignHeightField from '@/components/store/edit-form/child-fields/HeightField.vue';
-import EditDesignWeightField from '@/components/store/edit-form/child-fields/WeightField.vue';
-import EditDesignSelectField from '@/components/store/edit-form/child-fields/SelectSingle.vue';
-import EditDesignMultipleSelectField from '@/components/store/edit-form/child-fields/SelectMulti.vue';
-import EditDesignSingleLineTextField from '@/components/store/edit-form/child-fields/TextSingleLine.vue';
-import EditDesignTextArea from '@/components/store/edit-form/child-fields/TextArea.vue';
-import EditDesignUploadPhoto from '@/components/store/edit-form/child-fields/UploadPhoto.vue';
-import EditDesignSelectBoolean from '@/components/store/edit-form/child-fields/Boolean.vue';
-import EditDesignSelectNumeric from '@/components/store/edit-form/child-fields/Numeric.vue';
-import EditDesignSelectNumericAllowance from '@/components/store/edit-form/child-fields/NumericAllowance.vue';
-import EditDesignSelectNumericTryOn from '@/components/store/edit-form/child-fields/NumericTryOn.vue';
-import EditDesignAlterationField from '@/components/store/edit-form/child-fields/AlterationType.vue';
-import DialogApplyTemplate from '@/components/store/order/DialogApplyTemplate.vue';
-import DialogGallery from '@/components/store/edit-form/child-fields/DialogGallery.vue';
-import MeasurementProfileChip from '@/components/store/order/measurement-profiles/MeasurementProfileChip.vue';
+  import EditDesignHeightField from '@/components/store/edit-form/child-fields/HeightField.vue';
+  import EditDesignWeightField from '@/components/store/edit-form/child-fields/WeightField.vue';
+  import EditDesignSelectField from '@/components/store/edit-form/child-fields/SelectSingle.vue';
+  import EditDesignMultipleSelectField from '@/components/store/edit-form/child-fields/SelectMulti.vue';
+  import EditDesignSingleLineTextField from '@/components/store/edit-form/child-fields/TextSingleLine.vue';
+  import EditDesignTextArea from '@/components/store/edit-form/child-fields/TextArea.vue';
+  import EditDesignUploadPhoto from '@/components/store/edit-form/child-fields/UploadPhoto.vue';
+  import EditDesignSelectBoolean from '@/components/store/edit-form/child-fields/Boolean.vue';
+  import EditDesignSelectNumeric from '@/components/store/edit-form/child-fields/Numeric.vue';
+  import EditDesignSelectNumericAllowance from '@/components/store/edit-form/child-fields/NumericAllowance.vue';
+  import EditDesignSelectNumericTryOn from '@/components/store/edit-form/child-fields/NumericTryOn.vue';
+  import EditDesignAlterationField from '@/components/store/edit-form/child-fields/AlterationType.vue';
+  import DialogApplyTemplate from '@/components/store/order/DialogApplyTemplate.vue';
+  import DialogGallery from '@/components/store/edit-form/child-fields/DialogGallery.vue';
+  import MeasurementProfileChip from '@/components/store/order/measurement-profiles/MeasurementProfileChip.vue';
 
-import mixin from '@/utils/mixin';
-import checkApp from '@/utils/checkApp';
-import { getValues, isHideFixed, getAllowance, filterSectionFields, isHeightEmpty, isWeightEmpty, compareArray, clearWriteInCache } from '@/utils/utils';
-import { filters } from '@/utils/filters';
-import { checkVisibleFields, isVisibleFieldForForm } from '@/utils/logicUtils';
-import { mapActions, mapGetters } from 'vuex';
-import { init } from 'logrocket';
+  import mixin from '@/utils/mixin';
+  import checkApp from '@/utils/checkApp';
+  import {
+    getValues,
+    isHideFixed,
+    getAllowance,
+    filterSectionFields,
+    isHeightEmpty,
+    isWeightEmpty,
+    compareArray,
+    clearWriteInCache,
+  } from '@/utils/utils';
+  import { filters } from '@/utils/filters';
+  import {
+    checkVisibleFields,
+    isVisibleFieldForForm,
+  } from '@/utils/logicUtils';
+  import { mapActions, mapGetters } from 'vuex';
+  import { init } from 'logrocket';
 
-export default {
-  name: 'EditMeasurementModal',
-  mixins: [mixin, checkApp],
-  props: {
-    activator: String,
-    customerName: String,
-    garment: {
-      type: Array,
-      default: () => [],
+  export default {
+    name: 'EditMeasurementModal',
+    mixins: [mixin, checkApp],
+    props: {
+      activator: String,
+      customerName: String,
+      garment: {
+        type: Array,
+        default: () => [],
+      },
+      loading: {
+        type: Boolean,
+        default: false,
+      },
+      linearLoading: {
+        type: Number,
+        default: 0,
+      },
+      previewMode: {
+        type: Boolean,
+        default: false,
+      },
+      templates: {
+        type: Array,
+        default: () => [],
+      },
+      garmentId: {
+        type: Number,
+        default: 0,
+      },
+      templateMode: {
+        type: Boolean,
+        default: false,
+      },
+      templateDetail: {
+        type: Object,
+        default: () => {},
+      },
+      tryonTemplate: {
+        type: Boolean,
+        default: false,
+      },
+      isDisplayPostureField: {
+        type: Boolean,
+        default: true,
+      },
+      activeProfileIds: {
+        type: Array,
+        default: () => [],
+      },
     },
-    loading: {
-      type: Boolean,
-      default: false,
+    components: {
+      EditDesignHeightField,
+      EditDesignWeightField,
+      EditDesignSelectField,
+      EditDesignMultipleSelectField,
+      EditDesignSingleLineTextField,
+      EditDesignUploadPhoto,
+      EditDesignSelectBoolean,
+      EditDesignSelectNumeric,
+      EditDesignTextArea,
+      DialogApplyTemplate,
+      DialogGallery,
+      EditDesignSelectNumericAllowance,
+      EditDesignSelectNumericTryOn,
+      EditDesignAlterationField,
+      MeasurementProfileChip,
     },
-    linearLoading: {
-      type: Number,
-      default: 0,
+    data() {
+      return {
+        checkForm: false,
+        checkFormChanged: false,
+        requiredShake: false,
+        isOpen: false,
+        isMasterMeasurementForm: false,
+        item: 0,
+        selectedChildElement: null,
+        isComponent: null,
+        tcounter: 0,
+        showComponent: true,
+        istaf: false,
+        searchFields: '',
+        displaySearchHint: true,
+        clickedSelected: false,
+        searchTemplates: new Array(100).fill(''),
+        searchSize: new Array(100).fill(''),
+        searchLength: '',
+        curTryonSize: null,
+        curTryonLength: null,
+        curGarmentTypeId: null,
+        manufacturerData: [],
+        // showMeasurement: new Array(100).fill(false),
+        showTryonSize: new Array(100).fill(false),
+        templateData: [],
+        useTemplate: false,
+        templateGarmentName: null,
+        refreshRequired: false,
+        refreshRequired1: false,
+        enableDeviation: false,
+        hasFocus: false,
+        showManuCode: true,
+        bDisableSetDefault: false,
+        search: '',
+        linkedMeasurements: [],
+        bHideHeightWeight: true,
+        bAutoLink: false,
+        bAutoNextMeasurement: true,
+        bFullScreenMeasurement: false,
+        lengths: ['X-Short', 'Short', 'Reg', 'Long', 'X-Long'],
+        length: '',
+        sizeIndex: -1,
+        lengthIndex: -1,
+        customSizeIndex: -1,
+        manuId: null,
+        tryonSizeFields: [],
+        isClearAll: false,
+        handleDoneLoading: false,
+        dataChanged: false,
+        isLoadedManuInfo: false,
+        showHeight: true,
+        showWeight: true,
+        heightWeightFieldStatus: false,
+        isCompleting: false,
+        timer: 0,
+        oneField: false,
+        twoFields: false,
+        defaultNames: [],
+        customerProfiles: [],
+        defaultProfileFields: [],
+        profileChanged: false,
+        switchingSection: false,
+        curTemplate: null,
+        curSelectedGarmentGroup: null,
+        initialLoad: true,
+      };
     },
-    previewMode: {
-      type: Boolean,
-      default: false,
-    },
-    templates: {
-      type: Array,
-      default: () => [],
-    },
-    garmentId: {
-      type: Number,
-      default: 0,
-    },
-    templateMode: {
-      type: Boolean,
-      default: false,
-    },
-    templateDetail: {
-      type: Object,
-      default: () => {},
-    },
-    tryonTemplate: {
-      type: Boolean,
-      default: false,
-    },
-    isDisplayPostureField: {
-      type: Boolean,
-      default: true,
-    },
-    activeProfileIds: {
-      type: Array,
-      default: () => [],
-    },
-  },
-  components: {
-    EditDesignHeightField,
-    EditDesignWeightField,
-    EditDesignSelectField,
-    EditDesignMultipleSelectField,
-    EditDesignSingleLineTextField,
-    EditDesignUploadPhoto,
-    EditDesignSelectBoolean,
-    EditDesignSelectNumeric,
-    EditDesignTextArea,
-    DialogApplyTemplate,
-    DialogGallery,
-    EditDesignSelectNumericAllowance,
-    EditDesignSelectNumericTryOn,
-    EditDesignAlterationField,
-    MeasurementProfileChip,
-  },
-  data() {
-    return {
-      checkForm: false,
-      checkFormChanged: false,
-      requiredShake: false,
-      isOpen: false,
-      isMasterMeasurementForm: false,
-      item: 0,
-      selectedChildElement: null,
-      isComponent: null,
-      tcounter: 0,
-      showComponent: true,
-      istaf: false,
-      searchFields: '',
-      displaySearchHint: true,
-      clickedSelected: false,
-      searchTemplates: new Array(100).fill(''),
-      searchSize: new Array(100).fill(''),
-      searchLength: '',
-      curTryonSize: null,
-      curTryonLength: null,
-      curGarmentTypeId: null,
-      manufacturerData: [],
-      // showMeasurement: new Array(100).fill(false),
-      showTryonSize: new Array(100).fill(false),
-      templateData: [],
-      useTemplate: false,
-      templateGarmentName: null,
-      refreshRequired: false,
-      refreshRequired1: false,
-      enableDeviation: false,
-      hasFocus: false,
-      showManuCode: true,
-      bDisableSetDefault: false,
-      search: '',
-      linkedMeasurements: [],
-      bHideHeightWeight: true,
-      bAutoLink: false,
-      bAutoNextMeasurement: true,
-      bFullScreenMeasurement: false,
-      lengths: ['X-Short', 'Short', 'Reg', 'Long', 'X-Long'],
-      length: '',
-      sizeIndex: -1,
-      lengthIndex: -1,
-      customSizeIndex: -1,
-      manuId: null,
-      tryonSizeFields: [],
-      isClearAll: false,
-      handleDoneLoading: false,
-      dataChanged: false,
-      isLoadedManuInfo: false,
-      showHeight: true,
-      showWeight: true,
-      heightWeightFieldStatus: false,
-      isCompleting: false,
-      timer: 0,
-      oneField: false,
-      twoFields: false,
-      defaultNames: [],
-      customerProfiles: [],
-      defaultProfileFields: [],
-      profileChanged: false,
-      switchingSection: false,
-      curTemplate: null,
-      curSelectedGarmentGroup: null,
-      initialLoad: true,
-    };
-  },
-  watch: {
-    item(index) {
-      if (this.initialLoad) {
-        setTimeout(() => {
-          this.initialLoad = false;
-        }, 3000);
-        return;
-      }
-      this.setCurrentComponent(index);
-    },
-    isOpen(value) {
-      if (value) {
-        this.setDefault();
-        document.body.style.overflow = 'hidden';
-        this.preventDocScroll();
-      } else {
-        document.body.style.overflow = '';
-        this.resetDocScroll();
-      }
-    },
-    // searchSize(v) {
-    //   this.sizeIndex = null;
-    //   this.lengthIndex = null;
-    // },
-    // searchLength(v) {
-    //   this.lengthIndex = null;
-    // },
-    sizeIndex(v) {
-      this.lengthIndex = null;
-    },
-    showTryonSize(v) {
-      if (v) {
-        this.customSizeIndex = null;
-        this.sizeIndex = null;
+    watch: {
+      item(index) {
+        if (this.initialLoad) {
+          setTimeout(() => {
+            this.initialLoad = false;
+          }, 3000);
+          return;
+        }
+        this.setCurrentComponent(index);
+      },
+      isOpen(value) {
+        if (value) {
+          this.setDefault();
+          document.body.style.overflow = 'hidden';
+          this.preventDocScroll();
+        } else {
+          document.body.style.overflow = '';
+          this.resetDocScroll();
+        }
+      },
+      // searchSize(v) {
+      //   this.sizeIndex = null;
+      //   this.lengthIndex = null;
+      // },
+      // searchLength(v) {
+      //   this.lengthIndex = null;
+      // },
+      sizeIndex(v) {
         this.lengthIndex = null;
-      }
+      },
+      showTryonSize(v) {
+        if (v) {
+          this.customSizeIndex = null;
+          this.sizeIndex = null;
+          this.lengthIndex = null;
+        }
+      },
     },
-  },
-  mounted() {
-    this.setDefault();
-    window.addEventListener('keydown', this.focusSearch);
-    document.addEventListener('keydown', this.keyNav);
-  },
-  computed: {
-    ...mapGetters([
-      'storeId',
-      'mmUnit',
-      'isApplying',
-      'isLogicField',
-      'isLinkedEnabled',
-      'ongoingCustomer',
-      'isGalleryEnabled',
-      'isMeasurementBoundary',
-      'isMeasurementProfileEnabled',
-    ]),
-    filteredChildFields() {
-      const fields = this.childFields.filter((cf) => {
+    mounted() {
+      this.setDefault();
+      window.addEventListener('keydown', this.focusSearch);
+      document.addEventListener('keydown', this.keyNav);
+    },
+    computed: {
+      ...mapGetters([
+        'storeId',
+        'mmUnit',
+        'isApplying',
+        'isLogicField',
+        'isLinkedEnabled',
+        'ongoingCustomer',
+        'isGalleryEnabled',
+        'isMeasurementBoundary',
+        'isMeasurementProfileEnabled',
+      ]),
+      filteredChildFields() {
+        const fields = this.childFields.filter((cf) => {
+          return (
+            (cf.name === 'Height & Weight' &&
+              this.checkHeightWeightCompleted &&
+              this.hasHeightWeightField &&
+              this.bHideHeightWeight &&
+              this.heightWeightFieldStatus) ||
+            cf.sectionContainsRequiredFields ||
+            !this.checkForm
+          );
+        });
+
+        return fields.filter((cf) => {
+          return (
+            cf.form.filter((cfsubitem) => {
+              return cfsubitem.toShow;
+            }).length > 0
+          );
+        });
+      },
+      hasHeightWeightField() {
+        return this.showHeight || this.showWeight;
+      },
+      hasCompletedField() {
         return (
-          (cf.name === 'Height & Weight' && this.checkHeightWeightCompleted && this.hasHeightWeightField && this.bHideHeightWeight && this.heightWeightFieldStatus) ||
-          cf.sectionContainsRequiredFields ||
-          !this.checkForm
+          this.childFields.length &&
+          this.childFields[0].name === 'Height & Weight' &&
+          this.hasHeightWeightField &&
+          this.checkHeightWeightCompleted &&
+          this.bHideHeightWeight
         );
-      });
+      },
+      filteredLengths() {
+        // const searchLength = this.searchLength.toLowerCase();
+        // const lengths = this.lengths.filter((length) => {
+        //   return length.toLowerCase().includes(searchLength);
+        // });
 
-      return fields.filter((cf) => {
-        return (
-          cf.form.filter((cfsubitem) => {
-            return cfsubitem.toShow;
-          }).length > 0
-        );
-      });
-    },
-    hasHeightWeightField() {
-      return this.showHeight || this.showWeight;
-    },
-    hasCompletedField() {
-      return (
-        this.childFields.length &&
-        this.childFields[0].name === 'Height & Weight' &&
-        this.hasHeightWeightField &&
-        this.checkHeightWeightCompleted &&
-        this.bHideHeightWeight
-      );
-    },
-    filteredLengths() {
-      // const searchLength = this.searchLength.toLowerCase();
-      // const lengths = this.lengths.filter((length) => {
-      //   return length.toLowerCase().includes(searchLength);
-      // });
-
-      if (!this.curTryonSize || this.sizeIndex == null || this.sizeIndex === -1) {
-        return [];
-      }
-      return this.lengths
-        .filter((item) => {
-          return this.tryonSizeTemplates.some((el) => {
-            return el.size == this.curTryonSize && el.length == item && el.garmentType.id == this.curGarmentTypeId;
-          });
-        })
-        .map((item) => {
-          return {
-            text: item,
-            disabled: false,
-          };
-        });
-    },
-    isGalleryItem() {
-      const field = this.selectedChildElement;
-      if (!field || !this.isGalleryEnabled) {
-        return false;
-      }
-      if (field.inputType !== 'SINGLE_SELECT' && field.inputType !== 'MULTI_SELECT') {
-        return false;
-      }
-      const arr = (field.extra || '').split(',');
-      return arr[0] === 'gallery';
-    },
-    checkFormRequired() {
-      this.refreshRequired;
-      return this.childFields.some((cf) => {
-        return cf.form.some((field) => {
-          if (!field.required) {
-            return false;
-          }
-          if (!this.isValidField(field)) {
-            return true;
-          }
-          return false;
-        });
-      });
-    },
-    measurementTemplates() {
-      return this.templates.filter((el) => !el.tid.startsWith('tryon'));
-    },
-    tryonSizeTemplates() {
-      return this.templates.filter((el) => el.tid.startsWith('tryon'));
-    },
-    childFields() {
-      this.refreshRequired;
-      const vm = this;
-      if (this.garment && this.garment.length) {
-        // this detaches objects.. with the way the rest of the component is written, this cant happen
-        // let measurementData = JSON.parse(JSON.stringify(vm.garment));
-        let measurementData = [];
-        this.garment.forEach((el) => {
-          const arr = [...el.form];
-          // if (
-          //   !this.previewMode &&
-          //   !this.templateMode &&
-          //   this.ongoingCustomer &&
-          //   el.manufacturer &&
-          //   el.garmentType &&
-          //   el.garmentType.id &&
-          //   el.manufacturer.id
-          // ) {
-          //   const tryonSizeField = this.tryonSizeFields.find((field) => {
-          //     return (
-          //       field.customerId == this.ongoingCustomer.id &&
-          //       field.garmentTypeId == el.garmentType.id &&
-          //       field.manufacturerId == el.manufacturer.id
-          //     );
-          //   });
-          //   if (tryonSizeField) {
-          //     arr.unshift({
-          //       adminSnapshot: true,
-          //       createdBy: "managedForm",
-          //       extra: "list,md,none,none",
-          //       // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-          //       globalField: null,
-          //       globalStatus: true,
-          //       header: "Custom form",
-          //       hint: "",
-          //       id: 0,
-          //       inputType: "TRY_ON_SIZE",
-          //       tryonSizeField: true,
-          //       isGlobal: true,
-          //       isTopField: false,
-          //       isVisible: true,
-          //       logic: "",
-          //       mfCode: null,
-          //       name: "Try-on Size",
-          //       options: [],
-          //       parentGarmentType: {},
-          //       parentManufacturer: {},
-          //       required: false,
-          //       selectStatus: true,
-          //       selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-          //       sortOrder: 0,
-          //       store: null,
-          //       tid: -1,
-          //       toShow: true,
-          //       type: "MEASUREMENT",
-          //     });
-          //   }
-          // }
-          measurementData.push({
-            ...el,
-            form: arr,
-          });
-        });
-
-        const topFieldsParts = [];
-
-        if (measurementData[0] && measurementData[0].name === 'Height & Weight') {
-          // check master form
-          if (this.isMasterMeasurementForm) {
-            const form = measurementData[0].form;
-            for (const field of form) {
-              field.isMMItem = true;
-              field.mmUnit = this.mmUnit;
-            }
-          }
-          for (let i = 1; i < measurementData.length; i++) {
-            const topFieldsPart = {
-              emFor: 'master-set',
-              form: [],
-              garmentId: this.garmentId,
-              garmentType: null,
-              manufacturer: null,
-              name: 'body profile',
-              showName: '',
+        if (
+          !this.curTryonSize ||
+          this.sizeIndex == null ||
+          this.sizeIndex === -1
+        ) {
+          return [];
+        }
+        return this.lengths
+          .filter((item) => {
+            return this.tryonSizeTemplates.some((el) => {
+              return (
+                el.size == this.curTryonSize &&
+                el.length == item &&
+                el.garmentType.id == this.curGarmentTypeId
+              );
+            });
+          })
+          .map((item) => {
+            return {
+              text: item,
+              disabled: false,
             };
-            const data = measurementData[i];
-            const topFields = data.form.filter((el) => el.isTopField);
+          });
+      },
+      isGalleryItem() {
+        const field = this.selectedChildElement;
+        if (!field || !this.isGalleryEnabled) {
+          return false;
+        }
+        if (
+          field.inputType !== 'SINGLE_SELECT' &&
+          field.inputType !== 'MULTI_SELECT'
+        ) {
+          return false;
+        }
+        const arr = (field.extra || '').split(',');
+        return arr[0] === 'gallery';
+      },
+      checkFormRequired() {
+        this.refreshRequired;
+        return this.childFields.some((cf) => {
+          return cf.form.some((field) => {
+            if (!field.required) {
+              return false;
+            }
+            if (!this.isValidField(field)) {
+              return true;
+            }
+            return false;
+          });
+        });
+      },
+      measurementTemplates() {
+        return this.templates.filter((el) => !el.tid.startsWith('tryon'));
+      },
+      tryonSizeTemplates() {
+        return this.templates.filter((el) => el.tid.startsWith('tryon'));
+      },
+      childFields() {
+        this.refreshRequired;
+        const vm = this;
+        if (this.garment && this.garment.length) {
+          // this detaches objects.. with the way the rest of the component is written, this cant happen
+          // let measurementData = JSON.parse(JSON.stringify(vm.garment));
+          let measurementData = [];
+          this.garment.forEach((el) => {
+            const arr = [...el.form];
+            // if (
+            //   !this.previewMode &&
+            //   !this.templateMode &&
+            //   this.ongoingCustomer &&
+            //   el.manufacturer &&
+            //   el.garmentType &&
+            //   el.garmentType.id &&
+            //   el.manufacturer.id
+            // ) {
+            //   const tryonSizeField = this.tryonSizeFields.find((field) => {
+            //     return (
+            //       field.customerId == this.ongoingCustomer.id &&
+            //       field.garmentTypeId == el.garmentType.id &&
+            //       field.manufacturerId == el.manufacturer.id
+            //     );
+            //   });
+            //   if (tryonSizeField) {
+            //     arr.unshift({
+            //       adminSnapshot: true,
+            //       createdBy: "managedForm",
+            //       extra: "list,md,none,none",
+            //       // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+            //       globalField: null,
+            //       globalStatus: true,
+            //       header: "Custom form",
+            //       hint: "",
+            //       id: 0,
+            //       inputType: "TRY_ON_SIZE",
+            //       tryonSizeField: true,
+            //       isGlobal: true,
+            //       isTopField: false,
+            //       isVisible: true,
+            //       logic: "",
+            //       mfCode: null,
+            //       name: "Try-on Size",
+            //       options: [],
+            //       parentGarmentType: {},
+            //       parentManufacturer: {},
+            //       required: false,
+            //       selectStatus: true,
+            //       selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+            //       sortOrder: 0,
+            //       store: null,
+            //       tid: -1,
+            //       toShow: true,
+            //       type: "MEASUREMENT",
+            //     });
+            //   }
+            // }
+            measurementData.push({
+              ...el,
+              form: arr,
+            });
+          });
 
-            if (topFields.length === 1) {
-              topFields[0].topIndex = 'one';
-            } else {
-              topFields.forEach((field, index) => {
-                field.topIndex = null;
-                if (index === 0) {
-                  field.topIndex = 'start';
-                } else if (index === topFields.length - 1) {
-                  field.topIndex = 'end';
-                } else {
-                  field.topIndex = 'middle';
-                }
-              });
+          const topFieldsParts = [];
+
+          if (
+            measurementData[0] &&
+            measurementData[0].name === 'Height & Weight'
+          ) {
+            // check master form
+            if (this.isMasterMeasurementForm) {
+              const form = measurementData[0].form;
+              for (const field of form) {
+                field.isMMItem = true;
+                field.mmUnit = this.mmUnit;
+              }
             }
-            const nonTopFields = data.form.filter((el) => !el.isTopField);
-            let sectionFields = [];
-            if (data.sections && data.sections.length && typeof data.activeSectionId === 'number') {
-              sectionFields = nonTopFields.filter((el) => el.sectionId === data.activeSectionId);
-            }
-            const mainFields = nonTopFields.filter((el) => !el.sectionId);
-            if (vm.isDisplayPostureField) {
-              if (topFields.length) {
-                if (measurementData[i].manufacturer) {
-                  topFieldsPart.showName = measurementData[i].manufacturer.showName;
-                }
-                topFieldsPart.form.push(...topFields);
-                topFieldsParts.unshift({
-                  index: i,
-                  topFieldsPart,
+            for (let i = 1; i < measurementData.length; i++) {
+              const topFieldsPart = {
+                emFor: 'master-set',
+                form: [],
+                garmentId: this.garmentId,
+                garmentType: null,
+                manufacturer: null,
+                name: 'body profile',
+                showName: '',
+              };
+              const data = measurementData[i];
+              const topFields = data.form.filter((el) => el.isTopField);
+
+              if (topFields.length === 1) {
+                topFields[0].topIndex = 'one';
+              } else {
+                topFields.forEach((field, index) => {
+                  field.topIndex = null;
+                  if (index === 0) {
+                    field.topIndex = 'start';
+                  } else if (index === topFields.length - 1) {
+                    field.topIndex = 'end';
+                  } else {
+                    field.topIndex = 'middle';
+                  }
                 });
               }
-              data.form = [...sectionFields, ...mainFields];
-            } else {
+              const nonTopFields = data.form.filter((el) => !el.isTopField);
+              let sectionFields = [];
+              if (
+                data.sections &&
+                data.sections.length &&
+                typeof data.activeSectionId === 'number'
+              ) {
+                sectionFields = nonTopFields.filter(
+                  (el) => el.sectionId === data.activeSectionId
+                );
+              }
+              const mainFields = nonTopFields.filter((el) => !el.sectionId);
+              if (vm.isDisplayPostureField) {
+                if (topFields.length) {
+                  if (measurementData[i].manufacturer) {
+                    topFieldsPart.showName =
+                      measurementData[i].manufacturer.showName;
+                  }
+                  topFieldsPart.form.push(...topFields);
+                  topFieldsParts.unshift({
+                    index: i,
+                    topFieldsPart,
+                  });
+                }
+                data.form = [...sectionFields, ...mainFields];
+              } else {
+                data.form = [...sectionFields, ...mainFields];
+              }
+            }
+
+            topFieldsParts.forEach(({ topFieldsPart, index }, i) => {
+              measurementData.splice(index, 0, topFieldsPart);
+            });
+
+            const data = measurementData[0];
+            if (!vm.showHeight) {
+              data.form = data.form.filter((el) => el.name !== 'Height');
+            }
+            if (!vm.showWeight) {
+              data.form = data.form.filter((el) => el.name !== 'Weight');
+            }
+            if (!data.form.length) {
+              measurementData = measurementData.slice(1);
+            }
+          } else if (vm.templateMode) {
+            for (let i = 0; i < measurementData.length; i++) {
+              const data = measurementData[i];
+
+              const nonTopFields = data.form.filter((el) => !el.isTopField);
+              let sectionFields = [];
+              if (
+                data.sections &&
+                data.sections.length &&
+                typeof data.activeSectionId === 'number'
+              ) {
+                sectionFields = nonTopFields.filter(
+                  (el) => el.sectionId === data.activeSectionId
+                );
+              }
+              const mainFields = nonTopFields.filter((el) => !el.sectionId);
               data.form = [...sectionFields, ...mainFields];
             }
           }
 
-          topFieldsParts.forEach(({ topFieldsPart, index }, i) => {
-            measurementData.splice(index, 0, topFieldsPart);
+          measurementData.forEach((el) => {
+            if (
+              !this.previewMode &&
+              !this.templateMode &&
+              this.ongoingCustomer &&
+              el.manufacturer &&
+              el.garmentType &&
+              el.garmentType.id &&
+              el.manufacturer.id
+            ) {
+              const tryonSizeField = this.tryonSizeFields.find((field) => {
+                return (
+                  field.customerId == this.ongoingCustomer.id &&
+                  field.garmentTypeId == el.garmentType.id &&
+                  field.manufacturerId == el.manufacturer.id
+                );
+              });
+              if (tryonSizeField) {
+                el.form.unshift({
+                  adminSnapshot: true,
+                  createdBy: 'managedForm',
+                  extra: 'list,md,none,none',
+                  // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
+                  globalField: null,
+                  globalStatus: true,
+                  header: 'Custom form',
+                  hint: '',
+                  id: 0,
+                  inputType: 'TRY_ON_SIZE',
+                  tryonSizeField: true,
+                  isGlobal: true,
+                  isTopField: false,
+                  isVisible: true,
+                  logic: '',
+                  mfCode: null,
+                  name: 'Try-on Size',
+                  options: [],
+                  parentGarmentType: {},
+                  parentManufacturer: {},
+                  required: false,
+                  selectStatus: true,
+                  selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
+                  sortOrder: 0,
+                  store: null,
+                  tid: -1,
+                  toShow: true,
+                  type: 'MEASUREMENT',
+                });
+              }
+            }
           });
 
-          const data = measurementData[0];
-          if (!vm.showHeight) {
-            data.form = data.form.filter((el) => el.name !== 'Height');
-          }
-          if (!vm.showWeight) {
-            data.form = data.form.filter((el) => el.name !== 'Weight');
-          }
-          if (!data.form.length) {
-            measurementData = measurementData.slice(1);
-          }
-        } else if (vm.templateMode) {
-          for (let i = 0; i < measurementData.length; i++) {
-            const data = measurementData[i];
-
-            const nonTopFields = data.form.filter((el) => !el.isTopField);
-            let sectionFields = [];
-            if (data.sections && data.sections.length && typeof data.activeSectionId === 'number') {
-              sectionFields = nonTopFields.filter((el) => el.sectionId === data.activeSectionId);
-            }
-            const mainFields = nonTopFields.filter((el) => !el.sectionId);
-            data.form = [...sectionFields, ...mainFields];
-          }
-        }
-
-        measurementData.forEach((el) => {
-          if (!this.previewMode && !this.templateMode && this.ongoingCustomer && el.manufacturer && el.garmentType && el.garmentType.id && el.manufacturer.id) {
-            const tryonSizeField = this.tryonSizeFields.find((field) => {
-              return field.customerId == this.ongoingCustomer.id && field.garmentTypeId == el.garmentType.id && field.manufacturerId == el.manufacturer.id;
-            });
-            if (tryonSizeField) {
-              el.form.unshift({
-                adminSnapshot: true,
-                createdBy: 'managedForm',
-                extra: 'list,md,none,none',
-                // fieldUid: "141b2191-2c49-4298-bcfc-b91fe7a0aa70",
-                globalField: null,
-                globalStatus: true,
-                header: 'Custom form',
-                hint: '',
-                id: 0,
-                inputType: 'TRY_ON_SIZE',
-                tryonSizeField: true,
-                isGlobal: true,
-                isTopField: false,
-                isVisible: true,
-                logic: '',
-                mfCode: null,
-                name: 'Try-on Size',
-                options: [],
-                parentGarmentType: {},
-                parentManufacturer: {},
-                required: false,
-                selectStatus: true,
-                selected: `${tryonSizeField.size} ${tryonSizeField.length}`,
-                sortOrder: 0,
-                store: null,
-                tid: -1,
-                toShow: true,
-                type: 'MEASUREMENT',
+          if (!vm.templateMode && !vm.previewMode) {
+            // check try-on size field is existing
+            measurementData.forEach((el) => {
+              const hasTryonSize = el.form.some((field) => {
+                return field.tryonSizeField;
               });
-            }
-          }
-        });
-
-        if (!vm.templateMode && !vm.previewMode) {
-          // check try-on size field is existing
-          measurementData.forEach((el) => {
-            const hasTryonSize = el.form.some((field) => {
-              return field.tryonSizeField;
-            });
-            el.form.forEach((field) => {
-              if (field.inputType === 'TRY_ON_ADJUSTMENT') {
-                const values = getValues(field.selected);
-                field.isReadonlyField = !hasTryonSize;
-                if (field.isReadonlyField) {
-                  if (!values[0]) {
-                    field.isReadonlyField = 2;
-                  } else {
-                    field.isReadonlyField = false;
+              el.form.forEach((field) => {
+                if (field.inputType === 'TRY_ON_ADJUSTMENT') {
+                  const values = getValues(field.selected);
+                  field.isReadonlyField = !hasTryonSize;
+                  if (field.isReadonlyField) {
+                    if (!values[0]) {
+                      field.isReadonlyField = 2;
+                    } else {
+                      field.isReadonlyField = false;
+                    }
                   }
                 }
-              }
-            });
-          });
-        }
-
-        const lowerSearch = vm.searchFields ? vm.searchFields.toLowerCase() : null;
-        let tcounter = 0;
-
-        if (vm.useTemplate) {
-          if (vm.curTemplate && vm.curTemplate.activeSectionId) {
-            vm.handleUpdateSelectedMeasurementSection(vm.curSelectedGarmentGroup, {
-              id: vm.curTemplate.activeSectionId,
+              });
             });
           }
-          measurementData.forEach((el) => {
-            if (el.name != this.templateGarmentName) {
-              return;
-            }
 
-            el.form.forEach((field) => {
-              const curField = vm.templateData.find((data) => {
-                return data.field.id == field.id;
-                // return (
-                //   data.field.name == field.name &&
-                //   data.field.inputType == field.inputType
-                // );
-              });
-
-              if (!curField) {
-                return;
-              }
-
-              field.isReadonlyField = curField.isReadonlyField;
-              if (!this.isClearAll && (!curField.value || curField.value === '#')) {
-                return;
-              }
-
-              if (field.inputType === 'SINGLE_SELECT') {
-                field.selected = field.options.findIndex((op) => op.value == curField.value);
-                if (field.selected === -1) {
-                  field.selected = null;
-                }
-              } else if (field.inputType === 'MULTI_SELECT') {
-                let values = (curField.value || '').split(',');
-                field.selected = values.map((v) => {
-                  return field.options.findIndex((op) => op.value == v);
-                });
-              } else if (field.inputType === 'NUMERIC_ALLOWANCE') {
-                const arr = getAllowance(curField.value);
-                const org = getAllowance(field.selected);
-                if (arr[0] || this.isClearAll) {
-                  org[0] = arr[0];
-                }
-                if (arr[1] || this.isClearAll) {
-                  org[1] = arr[1];
-                }
-                field.selected = `${org[0]}#${org[1]}`;
-              } else {
-                field.selected = curField.value;
-              }
-            });
-          });
+          const lowerSearch = vm.searchFields
+            ? vm.searchFields.toLowerCase()
+            : null;
+          let tcounter = 0;
 
           if (vm.useTemplate) {
-            this.saveData();
-            this.setComponent();
-          }
-          vm.useTemplate = false;
-        }
+            if (vm.curTemplate && vm.curTemplate.activeSectionId) {
+              vm.handleUpdateSelectedMeasurementSection(
+                vm.curSelectedGarmentGroup,
+                {
+                  id: vm.curTemplate.activeSectionId,
+                }
+              );
+            }
+            measurementData.forEach((el) => {
+              if (el.name != this.templateGarmentName) {
+                return;
+              }
 
-        measurementData.forEach((el) => {
-          let sectionContainsRequiredFields = false;
-          if (vm.searchFields) {
-            el.form.forEach((field) => {
-              field.toShow = field.name.toLowerCase().includes(lowerSearch);
-              if (vm.checkForm && this.isValidField(field)) {
-                field.toShow = false;
-              }
-              // if (field.toShow) {
-              //   sectionContainsRequiredFields = true;
-              //   field.tid = tcounter;
-              //   tcounter += 1;
-              // }
-              if (field.inputType === 'SECTION' || field.inputType === 'TRY_ON_SIZE' || field.inputType === 'FIXED_VALUE' || field.isReadonlyField) {
-                field.toShow = true;
-                field.tid = -1;
-              } else if (field.toShow) {
-                sectionContainsRequiredFields = true;
-                field.tid = tcounter;
-                tcounter += 1;
-              }
+              el.form.forEach((field) => {
+                const curField = vm.templateData.find((data) => {
+                  return data.field.id == field.id;
+                  // return (
+                  //   data.field.name == field.name &&
+                  //   data.field.inputType == field.inputType
+                  // );
+                });
+
+                if (!curField) {
+                  return;
+                }
+
+                field.isReadonlyField = curField.isReadonlyField;
+                if (
+                  !this.isClearAll &&
+                  (!curField.value || curField.value === '#')
+                ) {
+                  return;
+                }
+
+                if (field.inputType === 'SINGLE_SELECT') {
+                  field.selected = field.options.findIndex(
+                    (op) => op.value == curField.value
+                  );
+                  if (field.selected === -1) {
+                    field.selected = null;
+                  }
+                } else if (field.inputType === 'MULTI_SELECT') {
+                  let values = (curField.value || '').split(',');
+                  field.selected = values.map((v) => {
+                    return field.options.findIndex((op) => op.value == v);
+                  });
+                } else if (field.inputType === 'NUMERIC_ALLOWANCE') {
+                  const arr = getAllowance(curField.value);
+                  const org = getAllowance(field.selected);
+                  if (arr[0] || this.isClearAll) {
+                    org[0] = arr[0];
+                  }
+                  if (arr[1] || this.isClearAll) {
+                    org[1] = arr[1];
+                  }
+                  field.selected = `${org[0]}#${org[1]}`;
+                } else {
+                  field.selected = curField.value;
+                }
+              });
             });
-          } else {
-            el.form.forEach((field) => {
-              if (vm.checkFormChanged || !vm.checkForm) {
-                field.toShow = true;
-              }
-              if (field.inputType === 'MULTI_SELECT') {
-                if (vm.checkForm && field.selected.length > 0) {
+
+            if (vm.useTemplate) {
+              this.saveData();
+              this.setComponent();
+            }
+            vm.useTemplate = false;
+          }
+
+          measurementData.forEach((el) => {
+            let sectionContainsRequiredFields = false;
+            if (vm.searchFields) {
+              el.form.forEach((field) => {
+                field.toShow = field.name.toLowerCase().includes(lowerSearch);
+                if (vm.checkForm && this.isValidField(field)) {
+                  field.toShow = false;
+                }
+                // if (field.toShow) {
+                //   sectionContainsRequiredFields = true;
+                //   field.tid = tcounter;
+                //   tcounter += 1;
+                // }
+                if (
+                  field.inputType === 'SECTION' ||
+                  field.inputType === 'TRY_ON_SIZE' ||
+                  field.inputType === 'FIXED_VALUE' ||
+                  field.isReadonlyField
+                ) {
+                  field.toShow = true;
+                  field.tid = -1;
+                } else if (field.toShow) {
+                  sectionContainsRequiredFields = true;
+                  field.tid = tcounter;
+                  tcounter += 1;
+                }
+              });
+            } else {
+              el.form.forEach((field) => {
+                if (vm.checkFormChanged || !vm.checkForm) {
+                  field.toShow = true;
+                }
+                if (field.inputType === 'MULTI_SELECT') {
+                  if (vm.checkForm && field.selected.length > 0) {
+                    if (vm.checkFormChanged) {
+                      field.toShow = false;
+                    }
+                  }
+                } else if (vm.checkForm && this.isValidField(field)) {
                   if (vm.checkFormChanged) {
                     field.toShow = false;
                   }
                 }
-              } else if (vm.checkForm && this.isValidField(field)) {
-                if (vm.checkFormChanged) {
-                  field.toShow = false;
+                // if (field.toShow) {
+                //   sectionContainsRequiredFields = true;
+                //   field.tid = tcounter;
+                //   tcounter += 1;
+                // }
+                if (
+                  field.inputType === 'SECTION' ||
+                  field.inputType === 'TRY_ON_SIZE' ||
+                  field.inputType === 'FIXED_VALUE' ||
+                  field.isReadonlyField
+                ) {
+                  field.toShow = true;
+                  field.tid = -1;
+                } else if (field.toShow) {
+                  sectionContainsRequiredFields = true;
+                  field.tid = tcounter;
+                  tcounter += 1;
                 }
-              }
-              // if (field.toShow) {
-              //   sectionContainsRequiredFields = true;
-              //   field.tid = tcounter;
-              //   tcounter += 1;
-              // }
-              if (field.inputType === 'SECTION' || field.inputType === 'TRY_ON_SIZE' || field.inputType === 'FIXED_VALUE' || field.isReadonlyField) {
-                field.toShow = true;
-                field.tid = -1;
-              } else if (field.toShow) {
-                sectionContainsRequiredFields = true;
-                field.tid = tcounter;
-                tcounter += 1;
-              }
-            });
-          }
-          el.form.forEach((field) => {
-            if (field.inputType === 'FIXED_VALUE' && isHideFixed(field)) {
-              field.toShow = false;
-            }
-          });
-          if (this.isLogicField) {
-            let fields = [...el.form];
-            for (const field of fields) {
-              field.isVisible = true;
+              });
             }
             el.form.forEach((field) => {
-              field.isVisible = isVisibleFieldForForm(this.isLogicField, field, el.form);
+              if (field.inputType === 'FIXED_VALUE' && isHideFixed(field)) {
+                field.toShow = false;
+              }
             });
-            checkVisibleFields(fields);
-            el.form = el.form.filter((field) => field.isVisible);
-            if (this.searchFields || this.checkForm) {
-              el.form = filterSectionFields(el.form, true);
+            if (this.isLogicField) {
+              let fields = [...el.form];
+              for (const field of fields) {
+                field.isVisible = true;
+              }
+              el.form.forEach((field) => {
+                field.isVisible = isVisibleFieldForForm(
+                  this.isLogicField,
+                  field,
+                  el.form
+                );
+              });
+              checkVisibleFields(fields);
+              el.form = el.form.filter((field) => field.isVisible);
+              if (this.searchFields || this.checkForm) {
+                el.form = filterSectionFields(el.form, true);
+              }
             }
-          }
 
-          el.sectionContainsRequiredFields = sectionContainsRequiredFields;
-        });
+            el.sectionContainsRequiredFields = sectionContainsRequiredFields;
+          });
 
-        // old code -- need to delete at some point
+          // old code -- need to delete at some point
 
-        // if (el.form && el.form.length) {
-        //   filteredData.push(el);
-        // }
-        // el.form = el.form.filter(field =>
-        //   field.name.toLowerCase().includes(lowerSearch)
-        // );
-        // if (el.form && el.form.length) {
-        //   filteredData.push(el);
-        // }
+          // if (el.form && el.form.length) {
+          //   filteredData.push(el);
+          // }
+          // el.form = el.form.filter(field =>
+          //   field.name.toLowerCase().includes(lowerSearch)
+          // );
+          // if (el.form && el.form.length) {
+          //   filteredData.push(el);
+          // }
 
-        // old code -- need to delete at some point
-        // let tcounter = 0;
-        // measurementData.forEach(element => {
-        //   return element.form.map(el => {
-        //     el["tid"] = tcounter++;
-        //   });
-        // });
-        vm.tcounter = tcounter;
-        vm.checkFormChanged = false;
-        return measurementData;
-      } else {
-        return [];
-      }
-    },
-    checkHeightWeightCompleted() {
-      this.refreshRequired1;
-      if (this.childFields && this.childFields.length && this.childFields[0].name === 'Height & Weight') {
-        const form = this.childFields[0].form;
-        const heightField = form.find((el) => el.name === 'Height');
-        const weightField = form.find((el) => el.name === 'Weight');
-
-        if (this.showHeight && this.showWeight) {
-          return heightField && weightField && !isHeightEmpty(heightField.selected) && !isWeightEmpty(weightField.selected);
-        } else if (this.showHeight) {
-          return heightField && !isHeightEmpty(heightField.selected);
-        } else if (this.showWeight) {
-          return weightField && !isWeightEmpty(weightField.selected);
-        }
-      }
-      return false;
-    },
-  },
-  // created() {
-  // window.addEventListener("keydown", this.keyNav);
-  // },
-  beforeDestroy() {
-    this.resetDocScroll();
-    window.removeEventListener('keyup', null);
-    window.removeEventListener('keydown', this.focusSearch);
-  },
-  methods: {
-    ...mapActions(['setIsApplying']),
-    isValidField(field) {
-      // Check if the field is required
-      if (field.required) {
-        if ((!field.selected && field.selected !== 0) || (field.selected && field.selected.length === 0)) {
-          return false;
-        }
-        if ((field.inputType === 'NUMERIC_ALLOWANCE' || field.inputType === 'TRY_ON_ADJUSTMENT' || field.inputType === 'ALTERATION_TYPE') && field.selected === '#') {
-          return false;
-        }
-        if (field.inputType === 'NUMERIC_ALLOWANCE' && field.selected.split('#').some((num) => !num.length)) {
-          return false;
-        }
-      }
-      return true;
-    },
-    openGallery() {
-      this.$refs.dialoggallery.open(this.selectedChildElement);
-    },
-    getMeasurementTemplates(manufacturerId, garmentTypeId) {
-      return this.measurementTemplates.filter((el) => {
-        return el.manufacturer.id == manufacturerId && el.garmentType.id == garmentTypeId;
-      });
-    },
-    getTryonSizeTemplates(manufacturerId, garmentTypeId) {
-      return this.tryonSizeTemplates.filter((el) => {
-        return el.manufacturer.id == manufacturerId && el.garmentType.id == garmentTypeId;
-      });
-    },
-    keyNav(event) {
-      const vm = this;
-      // if (!this.$refs.dialogapplytemplate.isOpen) {
-      if (event.keyCode === 40 && !vm.istaf) {
-        vm.nextItem();
-      } else if (event.keyCode === 38 && !vm.istaf) {
-        vm.previousItem();
-      } else if (event.key === 'Enter' && !vm.istaf) {
-        vm.nextItem();
-        return;
-      } else if (event.key === 'Tab' && !vm.istaf) {
-        if (vm.isOpen === true) {
-          event.preventDefault();
-        } else if (event.key === 'Tab') {
-          return true;
-        }
-        if (event.shiftKey) {
-          vm.previousItem();
+          // old code -- need to delete at some point
+          // let tcounter = 0;
+          // measurementData.forEach(element => {
+          //   return element.form.map(el => {
+          //     el["tid"] = tcounter++;
+          //   });
+          // });
+          vm.tcounter = tcounter;
+          vm.checkFormChanged = false;
+          return measurementData;
         } else {
-          vm.nextItem();
+          return [];
         }
-      }
-      // }
-    },
-    selectedTemplate(param, index, cf) {
-      this.curTemplate = param;
-      this.curSelectedGarmentGroup = cf;
-      setTimeout(() => {
-        this.$refs.dialogapplytemplate.open(param);
-      }, 0);
-    },
-    setCurrentComponent(index, fromReadonly = false) {
-      if (fromReadonly) {
-        if (this.item != index) {
-          this.item = index;
-          return;
-        }
-      }
-      let dataArray = this.childFields;
+      },
+      checkHeightWeightCompleted() {
+        this.refreshRequired1;
+        if (
+          this.childFields &&
+          this.childFields.length &&
+          this.childFields[0].name === 'Height & Weight'
+        ) {
+          const form = this.childFields[0].form;
+          const heightField = form.find((el) => el.name === 'Height');
+          const weightField = form.find((el) => el.name === 'Weight');
 
-      if (!this.clickedSelected) {
-        dataArray.forEach((element) => {
-          let founditem = element.form.find((el) => el.toShow && el.tid === index && !el.isReadonlyField);
-          if (founditem) {
-            if (founditem.inputType === ('MULTI_SELECT' || 'SINGLE_SELECT') && founditem.selected) {
-              founditem.selected = founditem.selected.filter((value) => !Number.isNaN(value));
-            }
-            this.selectedChildElement = founditem;
+          if (this.showHeight && this.showWeight) {
+            return (
+              heightField &&
+              weightField &&
+              !isHeightEmpty(heightField.selected) &&
+              !isWeightEmpty(weightField.selected)
+            );
+          } else if (this.showHeight) {
+            return heightField && !isHeightEmpty(heightField.selected);
+          } else if (this.showWeight) {
+            return weightField && !isWeightEmpty(weightField.selected);
           }
+        }
+        return false;
+      },
+    },
+    // created() {
+    // window.addEventListener("keydown", this.keyNav);
+    // },
+    beforeDestroy() {
+      this.resetDocScroll();
+      window.removeEventListener('keyup', null);
+      window.removeEventListener('keydown', this.focusSearch);
+    },
+    methods: {
+      ...mapActions(['setIsApplying']),
+      isValidField(field) {
+        // Check if the field is required
+        if (field.required) {
+          if (
+            (!field.selected && field.selected !== 0) ||
+            (field.selected && field.selected.length === 0)
+          ) {
+            return false;
+          }
+          if (
+            (field.inputType === 'NUMERIC_ALLOWANCE' ||
+              field.inputType === 'TRY_ON_ADJUSTMENT' ||
+              field.inputType === 'ALTERATION_TYPE') &&
+            field.selected === '#'
+          ) {
+            return false;
+          }
+          if (
+            field.inputType === 'NUMERIC_ALLOWANCE' &&
+            field.selected.split('#').some((num) => !num.length)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      },
+      openGallery() {
+        this.$refs.dialoggallery.open(this.selectedChildElement);
+      },
+      getMeasurementTemplates(manufacturerId, garmentTypeId) {
+        return this.measurementTemplates.filter((el) => {
+          return (
+            el.manufacturer.id == manufacturerId &&
+            el.garmentType.id == garmentTypeId
+          );
         });
-        this.setComponent();
-        if (index < this.tcounter - 1) {
-          if (this.$refs[`scroll-to-${index}`] && this.$refs[`scroll-to-${index}`].length) {
+      },
+      getTryonSizeTemplates(manufacturerId, garmentTypeId) {
+        return this.tryonSizeTemplates.filter((el) => {
+          return (
+            el.manufacturer.id == manufacturerId &&
+            el.garmentType.id == garmentTypeId
+          );
+        });
+      },
+      keyNav(event) {
+        const vm = this;
+        // if (!this.$refs.dialogapplytemplate.isOpen) {
+        if (event.keyCode === 40 && !vm.istaf) {
+          vm.nextItem();
+        } else if (event.keyCode === 38 && !vm.istaf) {
+          vm.previousItem();
+        } else if (event.key === 'Enter' && !vm.istaf) {
+          vm.nextItem();
+          return;
+        } else if (event.key === 'Tab' && !vm.istaf) {
+          if (vm.isOpen === true) {
+            event.preventDefault();
+          } else if (event.key === 'Tab') {
+            return true;
+          }
+          if (event.shiftKey) {
+            vm.previousItem();
+          } else {
+            vm.nextItem();
+          }
+        }
+        // }
+      },
+      selectedTemplate(param, index, cf) {
+        this.curTemplate = param;
+        this.curSelectedGarmentGroup = cf;
+        setTimeout(() => {
+          this.$refs.dialogapplytemplate.open(param);
+        }, 0);
+      },
+      setCurrentComponent(index, fromReadonly = false) {
+        if (fromReadonly) {
+          if (this.item != index) {
+            this.item = index;
+            return;
+          }
+        }
+        let dataArray = this.childFields;
+
+        if (!this.clickedSelected) {
+          dataArray.forEach((element) => {
+            let founditem = element.form.find(
+              (el) => el.toShow && el.tid === index && !el.isReadonlyField
+            );
+            if (founditem) {
+              if (
+                founditem.inputType === ('MULTI_SELECT' || 'SINGLE_SELECT') &&
+                founditem.selected
+              ) {
+                founditem.selected = founditem.selected.filter(
+                  (value) => !Number.isNaN(value)
+                );
+              }
+              this.selectedChildElement = founditem;
+            }
+          });
+          this.setComponent();
+          if (index < this.tcounter - 1) {
+            if (
+              this.$refs[`scroll-to-${index}`] &&
+              this.$refs[`scroll-to-${index}`].length
+            ) {
+              this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
+                container: this.$refs.scrollbox,
+                easing: 'easeOutQuad',
+              });
+            }
+          }
+        } else {
+          if (index < this.tcounter - 1) {
             this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
               container: this.$refs.scrollbox,
               easing: 'easeOutQuad',
             });
           }
+          this.clickedSelected = false;
         }
-      } else {
-        if (index < this.tcounter - 1) {
-          this.$vuetify.goTo(this.$refs[`scroll-to-${index}`][0], {
-            container: this.$refs.scrollbox,
-            easing: 'easeOutQuad',
+      },
+      async closeModalTemplate(status) {
+        const vm = this;
+        const { loading } = status;
+        if (loading) {
+          vm.handleDoneLoading = true;
+        }
+        let data = [];
+        if (vm.garment && vm.garment[0] && vm.garment[0].form) {
+          vm.garment[0].form.forEach((el) => {
+            let obj = {
+              value: '',
+              id: '',
+              isReadonlyField: el.isReadonlyField,
+            };
+            if (el.inputType === 'MULTI_SELECT') {
+              let selectedItem = [];
+              if (el.selected) {
+                for (let i of el.selected) {
+                  selectedItem.push(el.options[i].value);
+                }
+                obj.value = selectedItem.toString();
+              } else {
+                obj.value = '';
+              }
+            } else if (el.inputType === 'SINGLE_SELECT') {
+              if (el.selected || el.selected === 0) {
+                obj.value = el.options[el.selected].value.toString();
+              } else {
+                obj.value = '';
+              }
+            } else {
+              obj.value = el.selected ? el.selected.toString() : '';
+            }
+            obj.id = el.mid;
+            data.push(obj);
           });
         }
-        this.clickedSelected = false;
-      }
-    },
-    async closeModalTemplate(status) {
-      const vm = this;
-      const { loading } = status;
-      if (loading) {
-        vm.handleDoneLoading = true;
-      }
-      let data = [];
-      if (vm.garment && vm.garment[0] && vm.garment[0].form) {
-        vm.garment[0].form.forEach((el) => {
-          let obj = { value: '', id: '', isReadonlyField: el.isReadonlyField };
-          if (el.inputType === 'MULTI_SELECT') {
-            let selectedItem = [];
-            if (el.selected) {
-              for (let i of el.selected) {
-                selectedItem.push(el.options[i].value);
-              }
-              obj.value = selectedItem.toString();
-            } else {
-              obj.value = '';
-            }
-          } else if (el.inputType === 'SINGLE_SELECT') {
-            if (el.selected || el.selected === 0) {
-              obj.value = el.options[el.selected].value.toString();
-            } else {
-              obj.value = '';
-            }
+        // data = data.filter((el) => el.value);
+        const payload = {
+          data: data,
+        };
+        try {
+          let resp;
+          if (vm.tryonTemplate) {
+            resp = await vm.$http.put('/tryon-size-template/field', payload);
           } else {
-            obj.value = el.selected ? el.selected.toString() : '';
+            resp = await vm.$http.put('/measurement-template/field', payload);
           }
-          obj.id = el.mid;
-          data.push(obj);
-        });
-      }
-      // data = data.filter((el) => el.value);
-      const payload = {
-        data: data,
-      };
-      try {
-        let resp;
-        if (vm.tryonTemplate) {
-          resp = await vm.$http.put('/tryon-size-template/field', payload);
+          const obj = {
+            message: `${resp.data}`,
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.close();
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.handleDoneLoading = false;
+      },
+      focusSearch(e) {
+        if (!this.$refs.searchFields) return;
+        const inputText = this.$refs.searchFields.$el.querySelector('input');
+        if (!(e.keyCode === 70 && (e.ctrlKey || e.metaKey))) return;
+        e.preventDefault();
+        this.$refs.searchFields.focus();
+        if (this.$refs.searchFields) inputText.select();
+      },
+      async open(showManuCode = true, manuId, isMasterMeasurementForm) {
+        clearWriteInCache();
+        this.isOpen = true;
+        this.dataChanged = false;
+        this.profileChanged = false;
+        this.enableDeviation = false;
+        this.templateData = [];
+        this.templateGarmentName = null;
+        this.showManuCode = showManuCode;
+        this.bDisableSetDefault = false;
+        this.bAutoLink = false;
+        this.bHideHeightWeight = true;
+        this.curTryonSize = null;
+        this.curTryonLength = null;
+        this.curGarmentTypeId = null;
+        this.customSizeIndex = null;
+        this.sizeIndex = null;
+        this.lengthIndex = null;
+        this.manufacturerData = [];
+        this.manuId = manuId;
+        this.tryonSizeFields = [];
+        this.searchTemplates.fill('');
+        this.searchSize.fill('');
+        // this.showMeasurement.fill(false);
+        this.showTryonSize.fill(false);
+        this.isLoadedManuInfo = false;
+        this.isCompleting = false;
+        this.timer = 0;
+        this.setIsApplying(false);
+        this.switchingSection = false;
+        if (!this.templateMode) {
+          this.checkMeasurementSections();
+        }
+        if (isMasterMeasurementForm) {
+          this.isMasterMeasurementForm = true;
         } else {
-          resp = await vm.$http.put('/measurement-template/field', payload);
+          this.isMasterMeasurementForm = false;
         }
-        const obj = {
-          message: `${resp.data}`,
-          color: 'info',
-        };
-        vm.$root.openSnackbar(obj);
-        vm.close();
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.handleDoneLoading = false;
-    },
-    focusSearch(e) {
-      if (!this.$refs.searchFields) return;
-      const inputText = this.$refs.searchFields.$el.querySelector('input');
-      if (!(e.keyCode === 70 && (e.ctrlKey || e.metaKey))) return;
-      e.preventDefault();
-      this.$refs.searchFields.focus();
-      if (this.$refs.searchFields) inputText.select();
-    },
-    async open(showManuCode = true, manuId, isMasterMeasurementForm) {
-      clearWriteInCache();
-      this.isOpen = true;
-      this.dataChanged = false;
-      this.profileChanged = false;
-      this.enableDeviation = false;
-      this.templateData = [];
-      this.templateGarmentName = null;
-      this.showManuCode = showManuCode;
-      this.bDisableSetDefault = false;
-      this.bAutoLink = false;
-      this.bHideHeightWeight = true;
-      this.curTryonSize = null;
-      this.curTryonLength = null;
-      this.curGarmentTypeId = null;
-      this.customSizeIndex = null;
-      this.sizeIndex = null;
-      this.lengthIndex = null;
-      this.manufacturerData = [];
-      this.manuId = manuId;
-      this.tryonSizeFields = [];
-      this.searchTemplates.fill('');
-      this.searchSize.fill('');
-      // this.showMeasurement.fill(false);
-      this.showTryonSize.fill(false);
-      this.isLoadedManuInfo = false;
-      this.isCompleting = false;
-      this.timer = 0;
-      this.setIsApplying(false);
-      this.switchingSection = false;
-      if (!this.templateMode) {
-        this.checkMeasurementSections();
-      }
-      if (isMasterMeasurementForm) {
-        this.isMasterMeasurementForm = true;
-      } else {
-        this.isMasterMeasurementForm = false;
-      }
 
-      if (manuId && this.storeId) {
-        const manuIds = [];
-        if (Array.isArray(manuId)) {
-          manuIds.push(...manuId);
-        } else {
-          manuIds.push(manuId);
+        if (manuId && this.storeId) {
+          const manuIds = [];
+          if (Array.isArray(manuId)) {
+            manuIds.push(...manuId);
+          } else {
+            manuIds.push(manuId);
+          }
+          await this.getShowManuCode(manuIds);
         }
-        await this.getShowManuCode(manuIds);
-      }
-      this.setDefault();
-      this.heightWeightFieldStatus = this.hasCompletedField;
-      this.isLoadedManuInfo = true;
-      this.fetchAllLinkedMeasurements();
-      this.fetchAutoLinkOption();
-      if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
-        if ((manuId && manuId.length) || (typeof manuId === 'number' && +manuId)) {
-          this.fetchTryonFields();
+        this.setDefault();
+        this.heightWeightFieldStatus = this.hasCompletedField;
+        this.isLoadedManuInfo = true;
+        this.fetchAllLinkedMeasurements();
+        this.fetchAutoLinkOption();
+        if (!this.previewMode && !this.templateMode && this.ongoingCustomer) {
+          if (
+            (manuId && manuId.length) ||
+            (typeof manuId === 'number' && +manuId)
+          ) {
+            this.fetchTryonFields();
+          }
+          await this.getDefaultProfileNamesByFilter();
+          await this.getCustomerProfilesByFilter();
+          await this.getDefaultCustomerProfilesByFilter();
         }
-        await this.getDefaultProfileNamesByFilter();
-        await this.getCustomerProfilesByFilter();
-        await this.getDefaultCustomerProfilesByFilter();
-      }
-    },
-    close() {
-      this.isOpen = false;
-      setTimeout(() => {
-        this.item = 0;
-        this.searchFields = '';
-        this.checkForm = false;
-        if (this.$refs.scrollbox) {
-          this.$refs.scrollbox.scrollTop = 0;
+      },
+      close() {
+        this.isOpen = false;
+        setTimeout(() => {
+          this.item = 0;
+          this.searchFields = '';
+          this.checkForm = false;
+          if (this.$refs.scrollbox) {
+            this.$refs.scrollbox.scrollTop = 0;
+          }
+        }, 100);
+        this.$emit('close');
+        this.isComponent = null;
+      },
+      selectedItem(val) {
+        this.item = val.tid;
+        this.selectedChildElement = val;
+        this.setComponent();
+        this.clickedSelected = true;
+      },
+      nextItem() {
+        if (this.isCompleting) {
+          return;
         }
-      }, 100);
-      this.$emit('close');
-      this.isComponent = null;
-    },
-    selectedItem(val) {
-      this.item = val.tid;
-      this.selectedChildElement = val;
-      this.setComponent();
-      this.clickedSelected = true;
-    },
-    nextItem() {
-      if (this.isCompleting) {
-        return;
-      }
-      if (
-        (this.isComponent === 'EditDesignSelectNumericAllowance' || this.isComponent === 'EditDesignHeightField') &&
-        this.$refs.curComponent &&
-        this.$refs.curComponent.next &&
-        !this.$refs.curComponent.next()
-      ) {
-        return;
-      }
-
-      this.refreshRequired1 = !this.refreshRequired1;
-
-      this.$nextTick(() => {
-        // in case of completed
-        if (this.hasCompletedField && !this.heightWeightFieldStatus) {
-          this.isCompleting = true;
-          this.heightWeightFieldStatus = true;
-          this.timer = 0;
-          const tHandle = setInterval(() => {
-            this.timer += 2.1;
-            if (this.timer > 100) {
-              clearInterval(tHandle);
-            }
-          }, 100);
-          setTimeout(() => {
-            let index = this.item;
-            while (index < this.tcounter - 1) {
-              index++;
-              if (this.hasItem(index) && this.findItemIndex(index) > 0) {
-                this.item = index;
-                break;
-              }
-            }
-            this.isCompleting = false;
-          }, 5000);
+        if (
+          (this.isComponent === 'EditDesignSelectNumericAllowance' ||
+            this.isComponent === 'EditDesignHeightField') &&
+          this.$refs.curComponent &&
+          this.$refs.curComponent.next &&
+          !this.$refs.curComponent.next()
+        ) {
           return;
         }
 
+        this.refreshRequired1 = !this.refreshRequired1;
+
+        this.$nextTick(() => {
+          // in case of completed
+          if (this.hasCompletedField && !this.heightWeightFieldStatus) {
+            this.isCompleting = true;
+            this.heightWeightFieldStatus = true;
+            this.timer = 0;
+            const tHandle = setInterval(() => {
+              this.timer += 2.1;
+              if (this.timer > 100) {
+                clearInterval(tHandle);
+              }
+            }, 100);
+            setTimeout(() => {
+              let index = this.item;
+              while (index < this.tcounter - 1) {
+                index++;
+                if (this.hasItem(index) && this.findItemIndex(index) > 0) {
+                  this.item = index;
+                  break;
+                }
+              }
+              this.isCompleting = false;
+            }, 5000);
+            return;
+          }
+
+          let index = this.item;
+          while (index < this.tcounter - 1) {
+            index++;
+            if (this.hasItem(index)) {
+              this.item = index;
+              break;
+            }
+          }
+        });
+      },
+      hasItem(index) {
+        return this.childFields.some((element) => {
+          return element.form.some((el) => el.toShow && el.tid === index);
+        });
+      },
+      findItem(index) {
+        return this.childFields.find((element) => {
+          return element.form.some((el) => el.toShow && el.tid === index);
+        });
+      },
+      findItemIndex(index) {
+        return this.childFields.findIndex((element) => {
+          return element.form.some((el) => el.toShow && el.tid === index);
+        });
+      },
+      previousItem() {
+        if (this.isCompleting) {
+          return;
+        }
+        if (
+          (this.isComponent === 'EditDesignSelectNumericAllowance' ||
+            this.isComponent === 'EditDesignHeightField') &&
+          this.$refs.curComponent &&
+          this.$refs.curComponent.prev &&
+          !this.$refs.curComponent.prev()
+        ) {
+          return;
+        }
         let index = this.item;
-        while (index < this.tcounter - 1) {
-          index++;
+        while (index > 0) {
+          index--;
           if (this.hasItem(index)) {
+            const selForm = this.findItem(index);
+            if (selForm.name === 'Height & Weight' && this.hasCompletedField) {
+              break;
+            }
             this.item = index;
             break;
           }
         }
-      });
-    },
-    hasItem(index) {
-      return this.childFields.some((element) => {
-        return element.form.some((el) => el.toShow && el.tid === index);
-      });
-    },
-    findItem(index) {
-      return this.childFields.find((element) => {
-        return element.form.some((el) => el.toShow && el.tid === index);
-      });
-    },
-    findItemIndex(index) {
-      return this.childFields.findIndex((element) => {
-        return element.form.some((el) => el.toShow && el.tid === index);
-      });
-    },
-    previousItem() {
-      if (this.isCompleting) {
-        return;
-      }
-      if (
-        (this.isComponent === 'EditDesignSelectNumericAllowance' || this.isComponent === 'EditDesignHeightField') &&
-        this.$refs.curComponent &&
-        this.$refs.curComponent.prev &&
-        !this.$refs.curComponent.prev()
-      ) {
-        return;
-      }
-      let index = this.item;
-      while (index > 0) {
-        index--;
-        if (this.hasItem(index)) {
-          const selForm = this.findItem(index);
-          if (selForm.name === 'Height & Weight' && this.hasCompletedField) {
-            break;
-          }
-          this.item = index;
-          break;
+      },
+      setDefault() {
+        if (this.bDisableSetDefault) {
+          this.bDisableSetDefault = false;
+          return;
         }
-      }
-    },
-    setDefault() {
-      if (this.bDisableSetDefault) {
-        this.bDisableSetDefault = false;
-        return;
-      }
-      if (this.childFields && this.childFields.length) {
-        if (this.hasCompletedField) {
-          if (this.childFields.length > 1 && this.childFields[1].form.length) {
-            this.selectedChildElement = this.childFields[1].form[0];
-            const selElement = this.childFields[1].form.find((el) => el.tid !== -1);
+        if (this.childFields && this.childFields.length) {
+          if (this.hasCompletedField) {
+            if (
+              this.childFields.length > 1 &&
+              this.childFields[1].form.length
+            ) {
+              this.selectedChildElement = this.childFields[1].form[0];
+              const selElement = this.childFields[1].form.find(
+                (el) => el.tid !== -1
+              );
 
-            if (selElement) {
-              this.selectedChildElement = selElement;
-              this.item = selElement.tid;
-            } else {
-              this.selectedChildElement = this.childFields[0].form[0];
-              this.item = 0;
+              if (selElement) {
+                this.selectedChildElement = selElement;
+                this.item = selElement.tid;
+              } else {
+                this.selectedChildElement = this.childFields[0].form[0];
+                this.item = 0;
+              }
+            }
+          } else {
+            this.selectedChildElement = this.childFields[0].form[0];
+            this.item = 0;
+          }
+          this.setComponent();
+        }
+      },
+      setComponent() {
+        this.showComponent = false;
+        this.search = '';
+        if (this.selectedChildElement) {
+          if (
+            this.selectedChildElement.bookendType === 'BOOKEND_MEASUREMENT_TOP'
+          ) {
+            if (this.selectedChildElement.name === 'Height') {
+              this.isComponent = 'EditDesignHeightField';
+            } else if (this.selectedChildElement.name === 'Weight') {
+              this.isComponent = 'EditDesignWeightField';
+            }
+          } else {
+            switch (this.selectedChildElement.inputType) {
+              case 'BOOLEAN':
+                this.isComponent = 'EditDesignSelectBoolean';
+                break;
+              case 'MULTI_SELECT':
+                this.isComponent = 'EditDesignMultipleSelectField';
+                break;
+              case 'SINGLE_SELECT':
+                this.isComponent = 'EditDesignSelectField';
+                break;
+              case 'TEXT':
+                this.isComponent = 'EditDesignTextArea';
+                break;
+              case 'ALPHA_NUM':
+                this.isComponent = 'EditDesignSingleLineTextField';
+                break;
+              case 'IMAGE':
+                this.isComponent = 'EditDesignUploadPhoto';
+                break;
+              case 'NUMERIC':
+                this.isComponent = 'EditDesignSelectNumeric';
+                break;
+              case 'NUMERIC_ALLOWANCE':
+                this.isComponent = 'EditDesignSelectNumericAllowance';
+                break;
+              case 'TRY_ON_ADJUSTMENT':
+                this.isComponent = 'EditDesignSelectNumericTryOn';
+                break;
+              case 'ALTERATION_TYPE':
+                this.isComponent = 'EditDesignAlterationField';
+                break;
+              default:
+                this.isComponent = null;
+                break;
             }
           }
-        } else {
-          this.selectedChildElement = this.childFields[0].form[0];
-          this.item = 0;
         }
-        this.setComponent();
-      }
-    },
-    setComponent() {
-      this.showComponent = false;
-      this.search = '';
-      if (this.selectedChildElement) {
-        if (this.selectedChildElement.bookendType === 'BOOKEND_MEASUREMENT_TOP') {
-          if (this.selectedChildElement.name === 'Height') {
-            this.isComponent = 'EditDesignHeightField';
-          } else if (this.selectedChildElement.name === 'Weight') {
-            this.isComponent = 'EditDesignWeightField';
-          }
-        } else {
-          switch (this.selectedChildElement.inputType) {
-            case 'BOOLEAN':
-              this.isComponent = 'EditDesignSelectBoolean';
-              break;
-            case 'MULTI_SELECT':
-              this.isComponent = 'EditDesignMultipleSelectField';
-              break;
-            case 'SINGLE_SELECT':
-              this.isComponent = 'EditDesignSelectField';
-              break;
-            case 'TEXT':
-              this.isComponent = 'EditDesignTextArea';
-              break;
-            case 'ALPHA_NUM':
-              this.isComponent = 'EditDesignSingleLineTextField';
-              break;
-            case 'IMAGE':
-              this.isComponent = 'EditDesignUploadPhoto';
-              break;
-            case 'NUMERIC':
-              this.isComponent = 'EditDesignSelectNumeric';
-              break;
-            case 'NUMERIC_ALLOWANCE':
-              this.isComponent = 'EditDesignSelectNumericAllowance';
-              break;
-            case 'TRY_ON_ADJUSTMENT':
-              this.isComponent = 'EditDesignSelectNumericTryOn';
-              break;
-            case 'ALTERATION_TYPE':
-              this.isComponent = 'EditDesignAlterationField';
-              break;
-            default:
-              this.isComponent = null;
-              break;
-          }
-        }
-      }
-      setTimeout(() => {
-        this.showComponent = true;
-      }, 0);
-    },
-    handleDone() {
-      // in case of customermeasurement
-      if (!this.garmentId && !this.templateMode && !this.previewMode) {
-        this.$emit('done', this.garment);
-        return;
-      } else if (!this.profileChanged && !this.dataChanged && this.$refs.curComponent && !this.$refs.curComponent.checkValueChanged()) {
-        this.close();
-        return;
-      }
-      this.$emit('done', this.garment);
-    },
-    saveData() {
-      this.$emit('done', this.garment, true);
-    },
-    updateItem(val, fromGallery = false) {
-      if (val && val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM') {
-        if (val.name === 'Photo 1 (Front)') {
-          val.url = val.selected ? val.url : '';
-        }
-      }
-      this.garment.forEach((ele) => {
-        if (ele.bookendType && val.bookendType && ele.bookendType === val.bookendType) {
-          ele.form.forEach((el) => {
-            if (el.name === val.name) {
-              el.selected = val.selected;
-            }
-          });
-        } else {
-          ele.form.forEach((el) => {
-            if (el.name === val.name && el.id === val.id) {
-              el.selected = val.selected;
-            }
-          });
-        }
-      });
-      if (fromGallery && (this.selectedChildElement.inputType === 'SINGLE_SELECT' || this.selectedChildElement.inputType === 'MULTI_SELECT')) {
-        this.$refs.curComponent.setValue(this.selectedChildElement.selected);
-      }
-      this.refreshRequired = !this.refreshRequired;
-      this.$forceUpdate();
-    },
-    saveIndividual(val) {
-      if (!this.previewMode && !this.templateMode) {
-        if (!this.isOpen) return;
-        const res = this.garment.find((el) => {
-          if (el.form && el.form.length) {
-            return el.form.find((el) => {
-              if (el.id === val.id && el.name === val.name) return el;
-            });
-          }
-        });
-        this.dataChanged = true;
-
         setTimeout(() => {
-          this.$emit('beforeExit', { val, res });
+          this.showComponent = true;
         }, 0);
-      }
-    },
-    closeModalPreview() {
-      this.isOpen = false;
-      setTimeout(() => {
-        this.item = 0;
-      }, 100);
-      this.isComponent = null;
-      this.$emit('closePreviewMode');
-    },
-    async continueAddTemplateValues(param, isClearAll = false) {
-      const vm = this;
-      try {
-        vm.isClearAll = isClearAll;
-        if (param.tid.startsWith('tryon')) {
-          const resp = await vm.$http.get(`/tryon-size-template/single/${param.id}`);
-          await vm.updateTryonSizeField(param);
-          vm.templateData = resp.data;
-        } else {
-          const resp = await vm.$http.get(`/measurement-template/single/${param.id}`);
-          vm.templateData = resp.data;
+      },
+      handleDone() {
+        // in case of customermeasurement
+        if (!this.garmentId && !this.templateMode && !this.previewMode) {
+          this.$emit('done', this.garment);
+          return;
+        } else if (
+          !this.profileChanged &&
+          !this.dataChanged &&
+          this.$refs.curComponent &&
+          !this.$refs.curComponent.checkValueChanged()
+        ) {
+          this.close();
+          return;
         }
-        // vm.enableDeviation = enableDeviation;
-        vm.enableDeviation = false;
-        vm.useTemplate = true;
-        vm.templateGarmentName = param.garmentType.name;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    isTemplateField(field) {
-      if (field.inputType !== 'NUMERIC' && field.inputType !== 'SINGLE_SELECT') {
-        return false;
-      }
-
-      const fieldId = field.id;
-      const fieldData = this.templateData.find((item) => item.field.id == fieldId);
-
-      if (!fieldData) {
-        return false;
-      }
-
-      if (fieldData.value === '') {
-        return false;
-      }
-
-      return true;
-    },
-    getDeviation(field) {
-      const fieldId = field.id;
-      const fieldData = this.templateData.find((item) => item.field.id == fieldId);
-      if (!fieldData) {
-        return { text: '', class: '' };
-      }
-
-      if (field.inputType === 'SINGLE_SELECT') {
-        let v = field.options[field.selected];
-        let value = null;
-        if (v) {
-          value = v.value;
+        this.$emit('done', this.garment);
+      },
+      saveData() {
+        this.$emit('done', this.garment, true);
+      },
+      updateItem(val, fromGallery = false) {
+        if (val && val.bookendType === 'BOOKEND_MEASUREMENT_BOTTOM') {
+          if (val.name === 'Photo 1 (Front)') {
+            val.url = val.selected ? val.url : '';
+          }
         }
-        if (value == fieldData.value) {
-          return { text: '', class: '' };
-        } else {
-          return { text: fieldData.value, class: 'red-text' };
-        }
-      }
-
-      if (field.inputType === 'NUMERIC') {
-        const value = field.selected;
-        if (value == fieldData.value) {
-          return { text: '', class: '' };
-        } else if (value > fieldData.value) {
-          return {
-            text: `+${this.removeZero(value - fieldData.value)}`,
-            class: 'green-text',
-          };
-        } else {
-          return {
-            text: `-${this.removeZero(value - fieldData.value)}`,
-            class: 'red-text',
-          };
-        }
-      }
-      return { text: '', class: '' };
-    },
-    removeZero(v) {
-      const str = `${v}`;
-      if (v < 1 && v > 0) {
-        return str.substring(1);
-      } else if (v < 0 && v > -1) {
-        return str.substring(2);
-      }
-      return str;
-    },
-    async getShowManuCode(manuIds) {
-      const vm = this;
-      if (!manuIds.length) {
-        return;
-      }
-      try {
-        const resp = await vm.$http.get(`garment/get-show-manu-code-batch/${vm.storeId}/${manuIds.join()}`);
-        if (resp.data) {
-          vm.manufacturerData = resp.data;
-          vm.showManuCode = resp.data[0].showManuCode;
-          vm.showHeight = resp.data.some((el) => el.showHeight);
-          vm.showWeight = resp.data.some((el) => el.showWeight);
-          if (vm.showHeight && vm.showWeight) {
-            vm.oneField = false;
-            vm.twoFields = true;
-          } else if (vm.showHeight || vm.showWeight) {
-            vm.oneField = true;
-            vm.twoFields = false;
+        this.garment.forEach((ele) => {
+          if (
+            ele.bookendType &&
+            val.bookendType &&
+            ele.bookendType === val.bookendType
+          ) {
+            ele.form.forEach((el) => {
+              if (el.name === val.name) {
+                el.selected = val.selected;
+              }
+            });
           } else {
-            vm.oneField = false;
-            vm.twoFields = false;
-          }
-        }
-        if (vm.manuId && vm.childFields.length) {
-          vm.childFields[0].form.forEach((item) => {
-            item.manufacturerData = vm.manufacturerData[0];
-          });
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    isDisplaySearch(field) {
-      const arr = (field.extra || '').split(',');
-      return arr[2] === 'display';
-    },
-    getMeasurementTemplateForManu(cf, index) {
-      const lowerSearchString = this.searchTemplates[index].toLowerCase();
-      const arr = this.getMeasurementTemplates(cf.manufacturer.id, cf.garmentType.id).filter((template) => {
-        return template.name.toLowerCase().includes(lowerSearchString);
-      });
-      arr.sort((a, b) => {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
-      });
-      return arr;
-    },
-    sortedTryonSizeTemplates(index) {
-      let filteredArray = this.tryonSizeTemplates;
-      if (this.searchSize[index]) {
-        const lowerSearchString = this.searchSize[index].toLowerCase();
-        filteredArray = filteredArray.filter((template) => {
-          return template.name.toLowerCase().includes(lowerSearchString);
-        });
-      }
-      function compare(a, b) {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
-      }
-      return filteredArray.slice().sort(compare);
-    },
-    getTryonSizeMode(cf, index) {
-      const arr = this.sortedTryonSizeTemplates(index).filter((template) => {
-        return template.garmentType.id === cf.garmentType.id && template.manufacturer.id == cf.manufacturer.id;
-      });
-      if (!arr.length) return 'size-length';
-      if (arr[0].length) return 'size-length';
-      return 'custom';
-    },
-    getTryonSizeTemplateForManu(cf, index) {
-      const arr = this.sortedTryonSizeTemplates(index)
-        .filter((template) => {
-          return template.garmentType.id === cf.garmentType.id && template.manufacturer.id == cf.manufacturer.id;
-        })
-        .map((template) => template.size);
-      arr.sort();
-      return [...new Set(arr)];
-    },
-    async fetchAllLinkedMeasurements() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/linked-measurement/get-all?storeId=${vm.storeId}`);
-        vm.linkedMeasurements = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async fetchAutoLinkOption() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/stores/auto-link/${vm.$auth.user.sub}`);
-        vm.bHideHeightWeight = resp.data.bHideHeightWeight;
-        vm.bAutoLink = resp.data.bAutoLink;
-        vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
-        vm.bFullScreenMeasurement = resp.data.bFullScreenMeasurement;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async saveAutoNextMeasurement() {
-      const vm = this;
-      try {
-        await vm.$http.post(`/stores/auto-next-measurement/${vm.$auth.user.sub}`, {
-          value: vm.bAutoNextMeasurement,
-        });
-        const obj = {
-          message: 'Setting updated',
-          color: 'success',
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async saveAutoLink() {
-      const vm = this;
-      try {
-        await vm.$http.post(`/stores/auto-link/${vm.$auth.user.sub}`, {
-          value: vm.bAutoLink,
-        });
-        const obj = {
-          message: 'Setting updated',
-          color: 'success',
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async saveHideHeightWeight() {
-      const vm = this;
-      try {
-        await vm.$http.post(`/stores/hide-height-weight/${vm.$auth.user.sub}`, {
-          value: vm.bHideHeightWeight,
-        });
-        const obj = {
-          message: 'Setting updated',
-          color: 'success',
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async fetchTryonFields() {
-      const vm = this;
-      try {
-        const customerId = vm.ongoingCustomer.id;
-        const garmentTypeIds = [];
-        const manufacturerIds = [];
-
-        for (const data of vm.garment) {
-          const manufacturer = data.manufacturer;
-          const garmentType = data.garmentType;
-
-          if (manufacturer || !manufacturer.id || !garmentType || !garmentType.id) {
-            continue;
-          }
-          manufacturerIds.push(manufacturer.id);
-          garmentTypeIds.push(garmentType.id);
-        }
-
-        const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
-          customerId,
-          manufacturerIds,
-          garmentTypeIds,
-        });
-        vm.tryonSizeFields = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateTryonSizeField(tryonTemplate) {
-      const vm = this;
-      try {
-        const garmentTypeId = tryonTemplate.garmentType.id;
-        const manufacturerId = tryonTemplate.manufacturer.id;
-        const customerId = vm.ongoingCustomer.id;
-        await vm.$http.post(`/tryon-size-template/field`, {
-          garmentTypeId,
-          manufacturerId,
-          customerId,
-          size: tryonTemplate.size,
-          length: tryonTemplate.length,
-        });
-        await vm.fetchTryonFields();
-      } catch (e) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    selectCustomSize(template, index, cf) {
-      const tryonTemplate = this.tryonSizeTemplates.find((el) => {
-        return el.size == template && !el.length && el.garmentType.id == cf.garmentType.id && el.manufacturer.id === cf.manufacturer.id;
-      });
-      this.showTryonSize[index] = false;
-      this.curTemplate = template;
-      this.curSelectedGarmentGroup = cf;
-      this.$refs.dialogapplytemplate.open(tryonTemplate, true);
-    },
-    selectSize(template, curGarmentTypeId) {
-      this.curTryonSize = template;
-      this.curGarmentTypeId = curGarmentTypeId;
-    },
-    selectLength(length, index, cf) {
-      const tryonTemplate = this.tryonSizeTemplates.find((el) => {
-        return el.size == this.curTryonSize && el.length == length && el.garmentType.id == this.curGarmentTypeId;
-      });
-      this.showTryonSize[index] = false;
-      this.curTemplate = tryonTemplate;
-      this.curSelectedGarmentGroup = cf;
-      this.$refs.dialogapplytemplate.open(tryonTemplate, true);
-    },
-    async removeTryonSize(cf, index) {
-      const vm = this;
-
-      try {
-        const manufacturerId = cf.manufacturer.id;
-        const garmentTypeId = cf.garmentType.id;
-        const tryonSizeField = vm.tryonSizeFields.find((field) => field.garmentTypeId === garmentTypeId && field.manufacturerId === manufacturerId);
-        vm.showTryonSize[index] = false;
-        if (!tryonSizeField) {
-          return false;
-        }
-
-        await vm.$http.delete(`/tryon-size-template/field/${tryonSizeField.id}`);
-        const tryonSizeTemplate = vm.tryonSizeTemplates.find(
-          (el) => el.manufacturer.id === manufacturerId && el.garmentType.id === garmentTypeId && el.size === tryonSizeField.size && el.length === tryonSizeField.length
-        );
-        if (tryonSizeTemplate) {
-          const resp = await vm.$http.get(`/tryon-size-template/single/${tryonSizeTemplate.id}`);
-          for (const curField of resp.data) {
-            const data = curField.field;
-            if (!curField.value) {
-              continue;
-            }
-            const field = cf.form.find(
-              // (el) => el.name == data.name && el.inputType == data.inputType
-              (el) => el.id === data.id
-            );
-            if (field) {
-              field.selected = '';
-              field.isReadonlyField = false;
-            }
-          }
-        }
-        cf.form = cf.form.filter((el) => !el.tryonSizeField);
-        vm.tryonSizeFields = vm.tryonSizeFields.filter((el) => el !== tryonSizeField);
-        vm.saveData();
-        vm.$forceUpdate();
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    measurementUnit(curItem) {
-      if (this.isMasterMeasurementForm) {
-        return this.mmUnit;
-      }
-      const headerItem = this.childFields.find((el) => {
-        if (el.form.indexOf(curItem) >= 0) {
-          return true;
-        }
-        return false;
-      });
-      if (!this.manuId && (!headerItem || !headerItem.manufacturer || !headerItem.manufacturer.id)) {
-        return 0;
-      }
-      let manuId = (headerItem && headerItem.manufacturer && headerItem.manufacturer.id) || this.manuId;
-      const data = this.manufacturerData.find((el) => el.manuId === manuId);
-      if (!data) {
-        return 0;
-      }
-      return data.unit;
-    },
-    heightUnit(curItem) {
-      const headerItem = this.childFields.find((el) => {
-        if (el.form.indexOf(curItem) >= 0) {
-          return true;
-        }
-        return false;
-      });
-      if (!this.manuId && (!headerItem || !headerItem.manufacturer || !headerItem.manufacturer.id)) {
-        return 0;
-      }
-      let manuId = (headerItem && headerItem.manufacturer && headerItem.manufacturer.id) || this.manuId;
-      const data = this.manufacturerData.find((el) => el.manuId === manuId);
-      if (!data) {
-        return 0;
-      }
-      return data.heightUnit;
-    },
-    isOutOfBoundary(field) {
-      if (!this.isMeasurementBoundary || !field.isBoundaryEnabled || !field.selected) {
-        return false;
-      }
-      const min = +field.minValue,
-        max = +field.maxValue;
-      if (field.inputType === 'NUMERIC') {
-        const v = +field.selected;
-        return v < min || max < v;
-      } else if (field.inputType === 'NUMERIC_ALLOWANCE') {
-        const a = getValues(field.selected);
-        const v = +a[0] + +a[1];
-        return v < min || max < v;
-      }
-      return false;
-    },
-    handleLinkApplied(data) {
-      this.getDefaultCustomerProfilesByFilter();
-      this.$emit('linked-applied', data);
-    },
-    async getDefaultProfileNamesByFilter() {
-      const vm = this;
-      try {
-        const filter = {
-          garmentId: vm.garmentId,
-          data: [],
-        };
-        vm.garment.forEach((el) => {
-          if (el.garmentType && el.manufacturer) {
-            filter.data.push({
-              garmentTypeId: el.garmentType.id,
-              manufacturerId: el.manufacturer.id,
+            ele.form.forEach((el) => {
+              if (el.name === val.name && el.id === val.id) {
+                el.selected = val.selected;
+              }
             });
           }
         });
-        const resp = await vm.$http.post(`/measurement-profile/default/${vm.ongoingCustomer.id}`, filter);
-        vm.defaultNames = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async saveFullScreenMeasurement() {
-      const vm = this;
-      try {
-        await vm.$http.post(`/stores/fullscreen-measurement/${vm.$auth.user.sub}`, {
-          value: vm.bFullScreenMeasurement,
-        });
-        const obj = {
-          message: 'Setting updated',
-          color: 'success',
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getCustomerProfilesByFilter() {
-      const vm = this;
-      try {
-        const filter = {
-          garmentId: vm.garmentId,
-          data: [],
-        };
-        vm.garment.forEach((el) => {
-          if (el.garmentType && el.manufacturer) {
-            filter.data.push({
-              garmentTypeId: el.garmentType.id,
-              manufacturerId: el.manufacturer.id,
-            });
-          }
-        });
-        const resp = await this.$http.post(`/measurement-profile/profile/${vm.ongoingCustomer.id}`, filter);
-        vm.customerProfiles = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getDefaultCustomerProfilesByFilter() {
-      const vm = this;
-      try {
-        const filter = {
-          garmentId: vm.garmentId,
-          data: [],
-        };
-        vm.garment.forEach((el) => {
-          if (el.garmentType && el.manufacturer) {
-            filter.data.push({
-              garmentTypeId: el.garmentType.id,
-              manufacturerId: el.manufacturer.id,
-            });
-          }
-        });
-        const resp = await this.$http.post(`/measurement-profile/profile/default/${vm.ongoingCustomer.id}`, filter);
-        vm.defaultProfileFields = resp.data.map((item) => {
-          const inputType = item.field.inputType;
-          if (inputType === 'MULTI_SELECT') {
-            item.selected = vm.setValueMultiselect(item);
-          } else if (inputType === 'SINGLE_SELECT') {
-            item.selected = vm.setValueSingleselect(item);
-          } else {
-            item.selected = item.gtfs.value;
-          }
-          item.field.selected = item.selected;
-          return item;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    isDifferentFromDefault(item) {
-      if (item.isTopField) {
-        return false;
-      }
-      const el = this.defaultProfileFields.find((el) => el.field.id === item.id);
-      if (!el || item.gtfsId === el.gtfs.id) {
-        return false;
-      }
-
-      if (el.field.inputType === 'MULTI_SELECT') {
-        return !compareArray(el.selected, item.selected);
-      }
-
-      return el.selected !== item.selected;
-    },
-    getDefaultField(item) {
-      const el = this.defaultProfileFields.find((el) => el.field.id === item.id);
-      return el.field;
-    },
-    getDefaultFieldValue(item) {
-      const el = this.defaultProfileFields.find((el) => el.field.id === item.id);
-      return el.selected;
-    },
-    isUseFitProfiles(manu) {
-      if (!this.isMeasurementProfileEnabled) {
-        return false;
-      }
-      const data = this.manufacturerData.find((el) => el.manuId === manu.id);
-      manu.isUseFitProfiles = data && data.isUseFitProfiles;
-      return data && data.isUseFitProfiles;
-    },
-    getDefaultName(manufacturer, garmentType) {
-      const defaultName = this.defaultNames.find((el) => el.manufacturer.id === manufacturer.id && el.parentGarmentType.id === garmentType.id);
-      return defaultName ? `${defaultName.name} (Default)` : '';
-    },
-    checkProfileCompleted(cf) {
-      return !cf.form.some((field) => {
-        if (!field.required) {
-          return false;
-        }
-        return !this.isValidField(field);
-      });
-    },
-    getFilteredCustomerProfiles(manufacturer, garmentType) {
-      return this.customerProfiles.filter((el) => el.manufacturer.id === manufacturer.id && el.parentGarmentType.id === garmentType.id);
-    },
-    checkMeasurementSections() {
-      for (const item of this.garment) {
-        const form = item.formObj;
-
-        if (!form || !form.toggleSection) {
-          continue;
-        }
-
-        let sections = [];
-
-        try {
-          sections = JSON.parse(form.toggleSection);
-        } catch (error) {
-          console.error('getMeasurementSections =>', form.toggleSection);
-        }
-        item.sections = sections;
-        if (item.measurementSection) {
-          item.activeSectionId = item.measurementSection.sectionId;
-        } else if (item.sections.length) {
-          const activeSection = item.sections.find((el) => el.selected);
-          if (activeSection) {
-            item.activeSectionId = activeSection.id;
-          }
-        }
-      }
-    },
-    hasMeasurementSections(item) {
-      return item.sections && item.sections.length;
-    },
-    handleClickMeasurementSection(cf, section) {
-      if (section.id === cf.activeSectionId) {
-        return;
-      }
-      if (!this.previewMode) {
-        this.dataChanged = true;
-      }
-      if (this.previewMode) {
-        const curCf = this.garment.find(
-          (el) => el.garmentType && el.manufacturer && el.garmentType.id === cf.garmentType.id && el.manufacturer.id === cf.manufacturer.id
-        );
-        if (curCf) {
-          curCf.activeSectionId = section.id;
+        if (
+          fromGallery &&
+          (this.selectedChildElement.inputType === 'SINGLE_SELECT' ||
+            this.selectedChildElement.inputType === 'MULTI_SELECT')
+        ) {
+          this.$refs.curComponent.setValue(this.selectedChildElement.selected);
         }
         this.refreshRequired = !this.refreshRequired;
         this.$forceUpdate();
-        return;
-      } else if (this.tryonTemplate) {
-        this.handleUpdateSelectedMeasurementForTryonSize(cf, section);
-        return;
-      } else if (this.templateMode) {
-        this.handleUpdateSelectedMeasurementForTemplate(cf, section);
-        return;
-      }
-      this.handleUpdateSelectedMeasurementSection(cf, section);
-    },
-    async handleUpdateSelectedMeasurementSection(cf, section) {
-      const vm = this;
-      if (vm.switchingSection) {
-        return false;
-      }
-      vm.switchingSection = true;
-      try {
-        const measurementSectionId = cf.measurementSection.id;
-        const resp = await vm.$http.put(`/customers/measurement-section/${vm.ongoingCustomer.id}/update/${measurementSectionId}`, {
-          sectionId: section.id,
-        });
-        const curCf = vm.garment.find((el) => el.garmentType && el.manufacturer && el.garmentType.id === cf.garmentType.id && el.manufacturer.id === cf.manufacturer.id);
-        if (curCf) {
-          curCf.measurementSection = resp.data;
-          curCf.activeSectionId = section.id;
+      },
+      saveIndividual(val) {
+        if (!this.previewMode && !this.templateMode) {
+          if (!this.isOpen) return;
+          const res = this.garment.find((el) => {
+            if (el.form && el.form.length) {
+              return el.form.find((el) => {
+                if (el.id === val.id && el.name === val.name) return el;
+              });
+            }
+          });
+          this.dataChanged = true;
+
+          setTimeout(() => {
+            this.$emit('beforeExit', { val, res });
+          }, 0);
+        }
+      },
+      closeModalPreview() {
+        this.isOpen = false;
+        setTimeout(() => {
+          this.item = 0;
+        }, 100);
+        this.isComponent = null;
+        this.$emit('closePreviewMode');
+      },
+      async continueAddTemplateValues(param, isClearAll = false) {
+        const vm = this;
+        try {
+          vm.isClearAll = isClearAll;
+          if (param.tid.startsWith('tryon')) {
+            const resp = await vm.$http.get(
+              `/tryon-size-template/single/${param.id}`
+            );
+            await vm.updateTryonSizeField(param);
+            vm.templateData = resp.data;
+          } else {
+            const resp = await vm.$http.get(
+              `/measurement-template/single/${param.id}`
+            );
+            vm.templateData = resp.data;
+          }
+          // vm.enableDeviation = enableDeviation;
+          vm.enableDeviation = false;
+          vm.useTemplate = true;
+          vm.templateGarmentName = param.garmentType.name;
+        } catch (error) {
           const obj = {
-            message: `${cf.manufacturer.showName} ${cf.garmentType.name} updated to '${section.name}'`,
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      isTemplateField(field) {
+        if (
+          field.inputType !== 'NUMERIC' &&
+          field.inputType !== 'SINGLE_SELECT'
+        ) {
+          return false;
+        }
+
+        const fieldId = field.id;
+        const fieldData = this.templateData.find(
+          (item) => item.field.id == fieldId
+        );
+
+        if (!fieldData) {
+          return false;
+        }
+
+        if (fieldData.value === '') {
+          return false;
+        }
+
+        return true;
+      },
+      getDeviation(field) {
+        const fieldId = field.id;
+        const fieldData = this.templateData.find(
+          (item) => item.field.id == fieldId
+        );
+        if (!fieldData) {
+          return { text: '', class: '' };
+        }
+
+        if (field.inputType === 'SINGLE_SELECT') {
+          let v = field.options[field.selected];
+          let value = null;
+          if (v) {
+            value = v.value;
+          }
+          if (value == fieldData.value) {
+            return { text: '', class: '' };
+          } else {
+            return { text: fieldData.value, class: 'red-text' };
+          }
+        }
+
+        if (field.inputType === 'NUMERIC') {
+          const value = field.selected;
+          if (value == fieldData.value) {
+            return { text: '', class: '' };
+          } else if (value > fieldData.value) {
+            return {
+              text: `+${this.removeZero(value - fieldData.value)}`,
+              class: 'green-text',
+            };
+          } else {
+            return {
+              text: `-${this.removeZero(value - fieldData.value)}`,
+              class: 'red-text',
+            };
+          }
+        }
+        return { text: '', class: '' };
+      },
+      removeZero(v) {
+        const str = `${v}`;
+        if (v < 1 && v > 0) {
+          return str.substring(1);
+        } else if (v < 0 && v > -1) {
+          return str.substring(2);
+        }
+        return str;
+      },
+      async getShowManuCode(manuIds) {
+        const vm = this;
+        if (!manuIds.length) {
+          return;
+        }
+        try {
+          const resp = await vm.$http.get(
+            `garment/get-show-manu-code-batch/${vm.storeId}/${manuIds.join()}`
+          );
+          if (resp.data) {
+            vm.manufacturerData = resp.data;
+            vm.showManuCode = resp.data[0].showManuCode;
+            vm.showHeight = resp.data.some((el) => el.showHeight);
+            vm.showWeight = resp.data.some((el) => el.showWeight);
+            if (vm.showHeight && vm.showWeight) {
+              vm.oneField = false;
+              vm.twoFields = true;
+            } else if (vm.showHeight || vm.showWeight) {
+              vm.oneField = true;
+              vm.twoFields = false;
+            } else {
+              vm.oneField = false;
+              vm.twoFields = false;
+            }
+          }
+          if (vm.manuId && vm.childFields.length) {
+            vm.childFields[0].form.forEach((item) => {
+              item.manufacturerData = vm.manufacturerData[0];
+            });
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      isDisplaySearch(field) {
+        const arr = (field.extra || '').split(',');
+        return arr[2] === 'display';
+      },
+      getMeasurementTemplateForManu(cf, index) {
+        const lowerSearchString = this.searchTemplates[index].toLowerCase();
+        const arr = this.getMeasurementTemplates(
+          cf.manufacturer.id,
+          cf.garmentType.id
+        ).filter((template) => {
+          return template.name.toLowerCase().includes(lowerSearchString);
+        });
+        arr.sort((a, b) => {
+          if (a.name < b.name) return -1;
+          if (a.name > b.name) return 1;
+          return 0;
+        });
+        return arr;
+      },
+      sortedTryonSizeTemplates(index) {
+        let filteredArray = this.tryonSizeTemplates;
+        if (this.searchSize[index]) {
+          const lowerSearchString = this.searchSize[index].toLowerCase();
+          filteredArray = filteredArray.filter((template) => {
+            return template.name.toLowerCase().includes(lowerSearchString);
+          });
+        }
+        function compare(a, b) {
+          if (a.name < b.name) return -1;
+          if (a.name > b.name) return 1;
+          return 0;
+        }
+        return filteredArray.slice().sort(compare);
+      },
+      getTryonSizeMode(cf, index) {
+        const arr = this.sortedTryonSizeTemplates(index).filter((template) => {
+          return (
+            template.garmentType.id === cf.garmentType.id &&
+            template.manufacturer.id == cf.manufacturer.id
+          );
+        });
+        if (!arr.length) return 'size-length';
+        if (arr[0].length) return 'size-length';
+        return 'custom';
+      },
+      getTryonSizeTemplateForManu(cf, index) {
+        const arr = this.sortedTryonSizeTemplates(index)
+          .filter((template) => {
+            return (
+              template.garmentType.id === cf.garmentType.id &&
+              template.manufacturer.id == cf.manufacturer.id
+            );
+          })
+          .map((template) => template.size);
+        arr.sort();
+        return [...new Set(arr)];
+      },
+      async fetchAllLinkedMeasurements() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(
+            `/linked-measurement/get-all?storeId=${vm.storeId}`
+          );
+          vm.linkedMeasurements = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchAutoLinkOption() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/auto-link/${vm.$auth.user.sub}`
+          );
+          vm.bHideHeightWeight = resp.data.bHideHeightWeight;
+          vm.bAutoLink = resp.data.bAutoLink;
+          vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
+          vm.bFullScreenMeasurement = resp.data.bFullScreenMeasurement;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async saveAutoNextMeasurement() {
+        const vm = this;
+        try {
+          await vm.$http.post(
+            `/stores/auto-next-measurement/${vm.$auth.user.sub}`,
+            {
+              value: vm.bAutoNextMeasurement,
+            }
+          );
+          const obj = {
+            message: 'Setting updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async saveAutoLink() {
+        const vm = this;
+        try {
+          await vm.$http.post(`/stores/auto-link/${vm.$auth.user.sub}`, {
+            value: vm.bAutoLink,
+          });
+          const obj = {
+            message: 'Setting updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async saveHideHeightWeight() {
+        const vm = this;
+        try {
+          await vm.$http.post(
+            `/stores/hide-height-weight/${vm.$auth.user.sub}`,
+            {
+              value: vm.bHideHeightWeight,
+            }
+          );
+          const obj = {
+            message: 'Setting updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchTryonFields() {
+        const vm = this;
+        try {
+          const customerId = vm.ongoingCustomer.id;
+          const garmentTypeIds = [];
+          const manufacturerIds = [];
+
+          for (const data of vm.garment) {
+            const manufacturer = data.manufacturer;
+            const garmentType = data.garmentType;
+
+            if (
+              manufacturer ||
+              !manufacturer.id ||
+              !garmentType ||
+              !garmentType.id
+            ) {
+              continue;
+            }
+            manufacturerIds.push(manufacturer.id);
+            garmentTypeIds.push(garmentType.id);
+          }
+
+          const resp = await vm.$http.post(`/tryon-size-template/field/get`, {
+            customerId,
+            manufacturerIds,
+            garmentTypeIds,
+          });
+          vm.tryonSizeFields = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async updateTryonSizeField(tryonTemplate) {
+        const vm = this;
+        try {
+          const garmentTypeId = tryonTemplate.garmentType.id;
+          const manufacturerId = tryonTemplate.manufacturer.id;
+          const customerId = vm.ongoingCustomer.id;
+          await vm.$http.post(`/tryon-size-template/field`, {
+            garmentTypeId,
+            manufacturerId,
+            customerId,
+            size: tryonTemplate.size,
+            length: tryonTemplate.length,
+          });
+          await vm.fetchTryonFields();
+        } catch (e) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      selectCustomSize(template, index, cf) {
+        const tryonTemplate = this.tryonSizeTemplates.find((el) => {
+          return (
+            el.size == template &&
+            !el.length &&
+            el.garmentType.id == cf.garmentType.id &&
+            el.manufacturer.id === cf.manufacturer.id
+          );
+        });
+        this.showTryonSize[index] = false;
+        this.curTemplate = template;
+        this.curSelectedGarmentGroup = cf;
+        this.$refs.dialogapplytemplate.open(tryonTemplate, true);
+      },
+      selectSize(template, curGarmentTypeId) {
+        this.curTryonSize = template;
+        this.curGarmentTypeId = curGarmentTypeId;
+      },
+      selectLength(length, index, cf) {
+        const tryonTemplate = this.tryonSizeTemplates.find((el) => {
+          return (
+            el.size == this.curTryonSize &&
+            el.length == length &&
+            el.garmentType.id == this.curGarmentTypeId
+          );
+        });
+        this.showTryonSize[index] = false;
+        this.curTemplate = tryonTemplate;
+        this.curSelectedGarmentGroup = cf;
+        this.$refs.dialogapplytemplate.open(tryonTemplate, true);
+      },
+      async removeTryonSize(cf, index) {
+        const vm = this;
+
+        try {
+          const manufacturerId = cf.manufacturer.id;
+          const garmentTypeId = cf.garmentType.id;
+          const tryonSizeField = vm.tryonSizeFields.find(
+            (field) =>
+              field.garmentTypeId === garmentTypeId &&
+              field.manufacturerId === manufacturerId
+          );
+          vm.showTryonSize[index] = false;
+          if (!tryonSizeField) {
+            return false;
+          }
+
+          await vm.$http.delete(
+            `/tryon-size-template/field/${tryonSizeField.id}`
+          );
+          const tryonSizeTemplate = vm.tryonSizeTemplates.find(
+            (el) =>
+              el.manufacturer.id === manufacturerId &&
+              el.garmentType.id === garmentTypeId &&
+              el.size === tryonSizeField.size &&
+              el.length === tryonSizeField.length
+          );
+          if (tryonSizeTemplate) {
+            const resp = await vm.$http.get(
+              `/tryon-size-template/single/${tryonSizeTemplate.id}`
+            );
+            for (const curField of resp.data) {
+              const data = curField.field;
+              if (!curField.value) {
+                continue;
+              }
+              const field = cf.form.find(
+                // (el) => el.name == data.name && el.inputType == data.inputType
+                (el) => el.id === data.id
+              );
+              if (field) {
+                field.selected = '';
+                field.isReadonlyField = false;
+              }
+            }
+          }
+          cf.form = cf.form.filter((el) => !el.tryonSizeField);
+          vm.tryonSizeFields = vm.tryonSizeFields.filter(
+            (el) => el !== tryonSizeField
+          );
+          vm.saveData();
+          vm.$forceUpdate();
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      measurementUnit(curItem) {
+        if (this.isMasterMeasurementForm) {
+          return this.mmUnit;
+        }
+        const headerItem = this.childFields.find((el) => {
+          if (el.form.indexOf(curItem) >= 0) {
+            return true;
+          }
+          return false;
+        });
+        if (
+          !this.manuId &&
+          (!headerItem ||
+            !headerItem.manufacturer ||
+            !headerItem.manufacturer.id)
+        ) {
+          return 0;
+        }
+        let manuId =
+          (headerItem &&
+            headerItem.manufacturer &&
+            headerItem.manufacturer.id) ||
+          this.manuId;
+        const data = this.manufacturerData.find((el) => el.manuId === manuId);
+        if (!data) {
+          return 0;
+        }
+        return data.unit;
+      },
+      heightUnit(curItem) {
+        const headerItem = this.childFields.find((el) => {
+          if (el.form.indexOf(curItem) >= 0) {
+            return true;
+          }
+          return false;
+        });
+        if (
+          !this.manuId &&
+          (!headerItem ||
+            !headerItem.manufacturer ||
+            !headerItem.manufacturer.id)
+        ) {
+          return 0;
+        }
+        let manuId =
+          (headerItem &&
+            headerItem.manufacturer &&
+            headerItem.manufacturer.id) ||
+          this.manuId;
+        const data = this.manufacturerData.find((el) => el.manuId === manuId);
+        if (!data) {
+          return 0;
+        }
+        return data.heightUnit;
+      },
+      isOutOfBoundary(field) {
+        if (
+          !this.isMeasurementBoundary ||
+          !field.isBoundaryEnabled ||
+          !field.selected
+        ) {
+          return false;
+        }
+        const min = +field.minValue,
+          max = +field.maxValue;
+        if (field.inputType === 'NUMERIC') {
+          const v = +field.selected;
+          return v < min || max < v;
+        } else if (field.inputType === 'NUMERIC_ALLOWANCE') {
+          const a = getValues(field.selected);
+          const v = +a[0] + +a[1];
+          return v < min || max < v;
+        }
+        return false;
+      },
+      handleLinkApplied(data) {
+        this.getDefaultCustomerProfilesByFilter();
+        this.$emit('linked-applied', data);
+      },
+      async getDefaultProfileNamesByFilter() {
+        const vm = this;
+        try {
+          const filter = {
+            garmentId: vm.garmentId,
+            data: [],
+          };
+          vm.garment.forEach((el) => {
+            if (el.garmentType && el.manufacturer) {
+              filter.data.push({
+                garmentTypeId: el.garmentType.id,
+                manufacturerId: el.manufacturer.id,
+              });
+            }
+          });
+          const resp = await vm.$http.post(
+            `/measurement-profile/default/${vm.ongoingCustomer.id}`,
+            filter
+          );
+          vm.defaultNames = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async saveFullScreenMeasurement() {
+        const vm = this;
+        try {
+          await vm.$http.post(
+            `/stores/fullscreen-measurement/${vm.$auth.user.sub}`,
+            {
+              value: vm.bFullScreenMeasurement,
+            }
+          );
+          const obj = {
+            message: 'Setting updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getCustomerProfilesByFilter() {
+        const vm = this;
+        try {
+          const filter = {
+            garmentId: vm.garmentId,
+            data: [],
+          };
+          vm.garment.forEach((el) => {
+            if (el.garmentType && el.manufacturer) {
+              filter.data.push({
+                garmentTypeId: el.garmentType.id,
+                manufacturerId: el.manufacturer.id,
+              });
+            }
+          });
+          const resp = await this.$http.post(
+            `/measurement-profile/profile/${vm.ongoingCustomer.id}`,
+            filter
+          );
+          vm.customerProfiles = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getDefaultCustomerProfilesByFilter() {
+        const vm = this;
+        try {
+          const filter = {
+            garmentId: vm.garmentId,
+            data: [],
+          };
+          vm.garment.forEach((el) => {
+            if (el.garmentType && el.manufacturer) {
+              filter.data.push({
+                garmentTypeId: el.garmentType.id,
+                manufacturerId: el.manufacturer.id,
+              });
+            }
+          });
+          const resp = await this.$http.post(
+            `/measurement-profile/profile/default/${vm.ongoingCustomer.id}`,
+            filter
+          );
+          vm.defaultProfileFields = resp.data.map((item) => {
+            const inputType = item.field.inputType;
+            if (inputType === 'MULTI_SELECT') {
+              item.selected = vm.setValueMultiselect(item);
+            } else if (inputType === 'SINGLE_SELECT') {
+              item.selected = vm.setValueSingleselect(item);
+            } else {
+              item.selected = item.gtfs.value;
+            }
+            item.field.selected = item.selected;
+            return item;
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      isDifferentFromDefault(item) {
+        if (item.isTopField) {
+          return false;
+        }
+        const el = this.defaultProfileFields.find(
+          (el) => el.field.id === item.id
+        );
+        if (!el || item.gtfsId === el.gtfs.id) {
+          return false;
+        }
+
+        if (el.field.inputType === 'MULTI_SELECT') {
+          return !compareArray(el.selected, item.selected);
+        }
+
+        return el.selected !== item.selected;
+      },
+      getDefaultField(item) {
+        const el = this.defaultProfileFields.find(
+          (el) => el.field.id === item.id
+        );
+        return el.field;
+      },
+      getDefaultFieldValue(item) {
+        const el = this.defaultProfileFields.find(
+          (el) => el.field.id === item.id
+        );
+        return el.selected;
+      },
+      isUseFitProfiles(manu) {
+        if (!this.isMeasurementProfileEnabled) {
+          return false;
+        }
+        const data = this.manufacturerData.find((el) => el.manuId === manu.id);
+        manu.isUseFitProfiles = data && data.isUseFitProfiles;
+        return data && data.isUseFitProfiles;
+      },
+      getDefaultName(manufacturer, garmentType) {
+        const defaultName = this.defaultNames.find(
+          (el) =>
+            el.manufacturer.id === manufacturer.id &&
+            el.parentGarmentType.id === garmentType.id
+        );
+        return defaultName ? `${defaultName.name} (Default)` : '';
+      },
+      checkProfileCompleted(cf) {
+        return !cf.form.some((field) => {
+          if (!field.required) {
+            return false;
+          }
+          return !this.isValidField(field);
+        });
+      },
+      getFilteredCustomerProfiles(manufacturer, garmentType) {
+        return this.customerProfiles.filter(
+          (el) =>
+            el.manufacturer.id === manufacturer.id &&
+            el.parentGarmentType.id === garmentType.id
+        );
+      },
+      checkMeasurementSections() {
+        for (const item of this.garment) {
+          const form = item.formObj;
+
+          if (!form || !form.toggleSection) {
+            continue;
+          }
+
+          let sections = [];
+
+          try {
+            sections = JSON.parse(form.toggleSection);
+          } catch (error) {
+            console.error('getMeasurementSections =>', form.toggleSection);
+          }
+          item.sections = sections;
+          if (item.measurementSection) {
+            item.activeSectionId = item.measurementSection.sectionId;
+          } else if (item.sections.length) {
+            const activeSection = item.sections.find((el) => el.selected);
+            if (activeSection) {
+              item.activeSectionId = activeSection.id;
+            }
+          }
+        }
+      },
+      hasMeasurementSections(item) {
+        return item.sections && item.sections.length;
+      },
+      handleClickMeasurementSection(cf, section) {
+        if (section.id === cf.activeSectionId) {
+          return;
+        }
+        if (!this.previewMode) {
+          this.dataChanged = true;
+        }
+        if (this.previewMode) {
+          const curCf = this.garment.find(
+            (el) =>
+              el.garmentType &&
+              el.manufacturer &&
+              el.garmentType.id === cf.garmentType.id &&
+              el.manufacturer.id === cf.manufacturer.id
+          );
+          if (curCf) {
+            curCf.activeSectionId = section.id;
+          }
+          this.refreshRequired = !this.refreshRequired;
+          this.$forceUpdate();
+          return;
+        } else if (this.tryonTemplate) {
+          this.handleUpdateSelectedMeasurementForTryonSize(cf, section);
+          return;
+        } else if (this.templateMode) {
+          this.handleUpdateSelectedMeasurementForTemplate(cf, section);
+          return;
+        }
+        this.handleUpdateSelectedMeasurementSection(cf, section);
+      },
+      async handleUpdateSelectedMeasurementSection(cf, section) {
+        const vm = this;
+        if (vm.switchingSection) {
+          return false;
+        }
+        vm.switchingSection = true;
+        try {
+          const measurementSectionId = cf.measurementSection.id;
+          const resp = await vm.$http.put(
+            `/customers/measurement-section/${vm.ongoingCustomer.id}/update/${measurementSectionId}`,
+            {
+              sectionId: section.id,
+            }
+          );
+          const curCf = vm.garment.find(
+            (el) =>
+              el.garmentType &&
+              el.manufacturer &&
+              el.garmentType.id === cf.garmentType.id &&
+              el.manufacturer.id === cf.manufacturer.id
+          );
+          if (curCf) {
+            curCf.measurementSection = resp.data;
+            curCf.activeSectionId = section.id;
+            const obj = {
+              message: `${cf.manufacturer.showName} ${cf.garmentType.name} updated to '${section.name}'`,
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.refreshRequired = !vm.refreshRequired;
+            vm.$forceUpdate();
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.switchingSection = false;
+      },
+      async handleUpdateSelectedMeasurementForTryonSize(cf, section) {
+        const vm = this;
+        if (vm.switchingSection) {
+          return false;
+        }
+        vm.switchingSection = true;
+        try {
+          const templateId = vm.templateDetail.id;
+          await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
+            activeSectionId: section.id,
+          });
+
+          vm.garment[0].activeSectionId = section.id;
+          vm.templateDetail.activeSectionId = section.id;
+          const obj = {
+            message: 'Section is switched',
             color: 'success',
           };
           vm.$root.openSnackbar(obj);
           vm.refreshRequired = !vm.refreshRequired;
           vm.$forceUpdate();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.switchingSection = false;
-    },
-    async handleUpdateSelectedMeasurementForTryonSize(cf, section) {
-      const vm = this;
-      if (vm.switchingSection) {
-        return false;
-      }
-      vm.switchingSection = true;
-      try {
-        const templateId = vm.templateDetail.id;
-        await vm.$http.put(`/tryon-size-template/section/${templateId}`, {
-          activeSectionId: section.id,
-        });
+        vm.switchingSection = false;
+      },
+      async handleUpdateSelectedMeasurementForTemplate(cf, section) {
+        const vm = this;
+        if (vm.switchingSection) {
+          return false;
+        }
+        vm.switchingSection = true;
+        try {
+          const templateId = vm.templateDetail.id;
+          await vm.$http.put(`/measurement-template/section/${templateId}`, {
+            activeSectionId: section.id,
+          });
 
-        vm.garment[0].activeSectionId = section.id;
-        vm.templateDetail.activeSectionId = section.id;
-        const obj = {
-          message: 'Section is switched',
-          color: 'success',
-        };
-        vm.$root.openSnackbar(obj);
-        vm.refreshRequired = !vm.refreshRequired;
-        vm.$forceUpdate();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.switchingSection = false;
+          vm.garment[0].activeSectionId = section.id;
+          vm.templateDetail.activeSectionId = section.id;
+          const obj = {
+            message: 'Section is switched',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.refreshRequired = !vm.refreshRequired;
+          vm.$forceUpdate();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.switchingSection = false;
+      },
     },
-    async handleUpdateSelectedMeasurementForTemplate(cf, section) {
-      const vm = this;
-      if (vm.switchingSection) {
-        return false;
-      }
-      vm.switchingSection = true;
-      try {
-        const templateId = vm.templateDetail.id;
-        await vm.$http.put(`/measurement-template/section/${templateId}`, {
-          activeSectionId: section.id,
-        });
-
-        vm.garment[0].activeSectionId = section.id;
-        vm.templateDetail.activeSectionId = section.id;
-        const obj = {
-          message: 'Section is switched',
-          color: 'success',
-        };
-        vm.$root.openSnackbar(obj);
-        vm.refreshRequired = !vm.refreshRequired;
-        vm.$forceUpdate();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: 'error',
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.switchingSection = false;
-    },
-  },
-  filters,
-};
+    filters,
+  };
 </script>
 <style lang="scss" scoped src="../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.v-btn-toggle::v-deep .v-btn.v-btn--active {
-  color: inherit;
-  opacity: 1;
-  box-shadow: rgb(0, 0, 0) 0px 7px 7px 3px inset;
-  background: #121212 !important;
-  pointer-events: none;
-  &:hover::before {
-    opacity: 0.18 !important;
-  }
-}
-.list-measurement-type::v-deep {
-  margin: 2px 0 -2px 0;
-}
-.manf-name {
-  width: fit-content;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin: 0 0 1px 1px;
-}
-
-.v-text-field--solo-flat.v-input--dense::v-deep i {
-  margin-top: 0;
-}
-.container-right {
-  .v-input::v-deep {
-    input {
-      font-size: 1rem;
+  .v-btn-toggle::v-deep .v-btn.v-btn--active {
+    color: inherit;
+    opacity: 1;
+    box-shadow: rgb(0, 0, 0) 0px 7px 7px 3px inset;
+    background: #121212 !important;
+    pointer-events: none;
+    &:hover::before {
+      opacity: 0.18 !important;
     }
   }
-}
-.select-list::v-deep {
-  .v-list-item {
-    border-radius: 3px !important;
-    &::before {
+  .list-measurement-type::v-deep {
+    margin: 2px 0 -2px 0;
+  }
+  .manf-name {
+    width: fit-content;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin: 0 0 1px 1px;
+  }
+
+  .v-text-field--solo-flat.v-input--dense::v-deep i {
+    margin-top: 0;
+  }
+  .container-right {
+    .v-input::v-deep {
+      input {
+        font-size: 1rem;
+      }
+    }
+  }
+  .select-list::v-deep {
+    .v-list-item {
       border-radius: 3px !important;
+      &::before {
+        border-radius: 3px !important;
+      }
     }
-  }
-  i {
-    color: rgba(0, 0, 0, 0.5);
-  }
-  // .selected {
-  //   background: $highlight-background-color !important;
-  //   // border-left: 6px solid var(--v-primary-base);
-  //   outline: thin solid var(--v-primary-base);
+    i {
+      color: rgba(0, 0, 0, 0.5);
+    }
+    // .selected {
+    //   background: $highlight-background-color !important;
+    //   // border-left: 6px solid var(--v-primary-base);
+    //   outline: thin solid var(--v-primary-base);
 
-  //   &::before {
-  //     background: transparent !important;
-  //     opacity: 0 !important;
-  //   }
-  //   i {
-  //     opacity: 0.8 !important;
-  //     color: #000;
+    //   &::before {
+    //     background: transparent !important;
+    //     opacity: 0 !important;
+    //   }
+    //   i {
+    //     opacity: 0.8 !important;
+    //     color: #000;
+    //   }
+    // }
+  }
+
+  .measurement-profile-field {
+    width: 150px;
+    text-align: left;
+    right: 0;
+    top: 8px;
+  }
+  // .other-profile-field {
+  //margin-left: -20px;
+  // }
+  // .zoomed {
+  //   zoom: 140%;
+  //   * {
+  //     -webkit-text-size-adjust: none;
   //   }
   // }
-}
-
-.measurement-profile-field {
-  width: 150px;
-  text-align: left;
-  right: 0;
-  top: 8px;
-}
-// .other-profile-field {
-//margin-left: -20px;
-// }
-// .zoomed {
-//   zoom: 140%;
-//   * {
-//     -webkit-text-size-adjust: none;
-//   }
-// }
-.profile-blue {
-  max-width: min-content;
-  padding: 4px 6px;
-  font-size: 0.9rem;
-  background: rgb(232, 250, 255);
-  border-radius: 4px;
-  color: rgb(70, 140, 152) !important;
-}
+  .profile-blue {
+    max-width: min-content;
+    padding: 4px 6px;
+    font-size: 0.9rem;
+    background: rgb(232, 250, 255);
+    border-radius: 4px;
+    color: rgb(70, 140, 152) !important;
+  }
 </style>

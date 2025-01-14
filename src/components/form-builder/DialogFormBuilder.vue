@@ -6,7 +6,8 @@
     no-click-animation
     transition="dialog-bottom-transition"
     content-class="overflow-scroll"
-    ><v-card tile>
+  >
+    <v-card tile>
       <v-container>
         <v-row>
           <v-col class="col-12 col-md-8" style="margin: 0 auto">
@@ -29,7 +30,7 @@
                   class="mr-2 mb-7"
                   :block="$vuetify.breakpoint.xs"
                 >
-                  <v-icon size="17" left> mdi-table </v-icon>
+                  <v-icon size="17" left>mdi-table</v-icon>
                   Download Excel Worksheet
                 </v-btn>
 
@@ -160,542 +161,546 @@
 </template>
 
 <script>
-import FieldList from "@/components/form-builder/FieldList.vue";
-import FieldListForMeasurement from "@/components/form-builder/FieldListForMeasurement.vue";
-import EditMeasurementModal from "@/components/store/edit-form/DialogEditMeasurements";
-import EditDesignModal from "@/components/store/edit-form/DialogEditDesign";
-import bookendDesign from "@/utils/bookendDesign.json";
-import bookendMeasurement from "@/utils/bookendMeasurment.json";
-import { isNotNullish } from "@/utils/utils.js";
-import { mapActions, mapGetters } from "vuex";
-import FileSaver from "file-saver";
+  import FieldList from '@/components/form-builder/FieldList.vue';
+  import FieldListForMeasurement from '@/components/form-builder/FieldListForMeasurement.vue';
+  import EditMeasurementModal from '@/components/store/edit-form/DialogEditMeasurements';
+  import EditDesignModal from '@/components/store/edit-form/DialogEditDesign';
+  import bookendDesign from '@/utils/bookendDesign.json';
+  import bookendMeasurement from '@/utils/bookendMeasurment.json';
+  import { isNotNullish } from '@/utils/utils.js';
+  import { mapActions, mapGetters } from 'vuex';
+  import FileSaver from 'file-saver';
 
-export default {
-  components: {
-    FieldList,
-    FieldListForMeasurement,
-    EditMeasurementModal,
-    EditDesignModal,
-  },
-  props: {
-    manufacturer: {
-      type: Object,
-      default: () => {},
+  export default {
+    components: {
+      FieldList,
+      FieldListForMeasurement,
+      EditMeasurementModal,
+      EditDesignModal,
     },
-    garmentType: {
-      type: String,
-      default: null,
+    props: {
+      manufacturer: {
+        type: Object,
+        default: () => {},
+      },
+      garmentType: {
+        type: String,
+        default: null,
+      },
+      showManuCode: {
+        type: Boolean,
+        default: true,
+      },
     },
-    showManuCode: {
-      type: Boolean,
-      default: true,
-    },
-  },
-  data() {
-    return {
-      garmentTypeId: null,
-      garmentTypeTemplateId: null,
-      newMsmntFieldObject: null,
-      topFields: null,
-      newDesignFieldObject: null,
-      measurementFields: null,
-      sectionFields: null,
-      mainFields: null,
-      designOptionFields: null,
-      isLoading: false,
-      tab: 0,
-      dialog: false,
-      savingData: false,
-      previewMode: false,
-      fields: null,
-      garment: null,
-      hideFieldHint: false,
-      prevGt: null,
-      prevItem: null,
-    };
-  },
-
-  computed: {
-    ...mapGetters({
-      parentGarInfo: "parentGarInfo",
-      storeId: "storeId",
-    }),
-    isReady() {
-      return (
-        !this.isLoading &&
-        isNotNullish(this.garmentTypeId) &&
-        isNotNullish(this.garmentTypeTemplateId) &&
-        this.newMsmntFieldObject &&
-        this.measurementFields &&
-        this.designOptionFields
-      );
-    },
-    currentTab() {
-      if (this.tab === "design") {
-        return 0;
-      } else {
-        return 1;
-      }
-    },
-    formId() {
-      return this.prevItem ? this.prevItem.id : null;
-    },
-    isDisplayPostureField() {
-      return this.prevItem ? this.prevItem.isDisplayPostureField : true;
-    },
-    isGarmentTypePage() {
-      return this.$route.name == "garment-types";
-    },
-  },
-  // mounted() {
-  //   document.addEventListener("keydown", this.saveKey);
-  // },
-  // beforeDestroy() {
-  //   document.removeEventListener("keydown", this.saveKey);
-  // },
-  watch: {
-    dialog(value) {
-      if (!value) {
-        this.$emit("closed"); // Emit the closed event when the dialog is closed
-      }
-
-      if (value) {
-        document.body.style.overflow = "hidden";
-        this.preventDocScroll();
-      } else {
-        document.body.style.overflow = "";
-        this.resetDocScroll();
-      }
-    },
-  },
-  methods: {
-    ...mapActions({
-      setParGarInfo: "setParentGarInfo", // will setOngoingCustomer
-    }),
-    preventDocScroll() {
-      // Add logic here to prevent document scroll
-      document.body.style.overflow = "hidden";
-    },
-    resetDocScroll() {
-      // Add logic here to allow document scroll again
-      document.body.style.overflow = "";
-    },
-    close() {
-      this.dialog = false;
-    },
-    async open(gt, item = null) {
-      if (item) {
-        // update this to store
-        this.setParGarInfo(item);
-      }
-      const vm = this;
-      vm.prevGt = gt;
-      vm.prevItem = item;
-      vm.isLoading = true;
-      vm.dialog = true;
-      vm.garmentTypeId = gt.id;
-      vm.garmentTypeTemplateId = gt.id;
-
-      vm.newMsmntFieldObject = {
-        name: "",
-        inputType: null,
-        options: [],
-        isGlobal: true,
-        type: "MEASUREMENT",
-        parentGarmentTypeId: this.garmentTypeId,
-        isTopField: false,
-        isHideEmpty: false,
-        logic: "",
-        sectionId: null,
+    data() {
+      return {
+        garmentTypeId: null,
+        garmentTypeTemplateId: null,
+        newMsmntFieldObject: null,
+        topFields: null,
+        newDesignFieldObject: null,
+        measurementFields: null,
+        sectionFields: null,
+        mainFields: null,
+        designOptionFields: null,
+        isLoading: false,
+        tab: 0,
+        dialog: false,
+        savingData: false,
+        previewMode: false,
+        fields: null,
+        garment: null,
+        hideFieldHint: false,
+        prevGt: null,
+        prevItem: null,
       };
-      vm.newDesignFieldObject = {
-        name: "",
-        inputType: null,
-        options: [],
-        isGlobal: true,
-        type: "DESIGN_OPTION",
-        parentGarmentTypeId: this.garmentTypeId,
-        isTopField: false,
-        isHideEmpty: false,
-        logic: "",
-        sectionId: null,
-      };
-      const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
-      let apiUrl = "";
-      let gttfbody = { parentGarmentTypeId: vm.garmentTypeId };
-      if (vm.$route.name === "admin-settings") {
-        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}&storeId=${vm.storeId}`;
-        gttfbody["parentManufacturerId"] = item.manufacturer.id;
-        gttfbody["storeId"] = vm.storeId;
-      } else if (vm.$route.name === "garment-types") {
-        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
-      } else {
-        apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}`;
-      }
-      try {
-        const gtReq = await vm.$http.get(apiUrl);
-        const gtFields = gtReq.data;
-
-        // const gttReq = await vm.$http.post(
-        //   `/garment-type-templates/fields`,
-        //   gttfbody
-        // );
-        // const gttFields = gttReq.data;
-        // const gttFieldIds = gttFields.map(f => f.fieldId);
-        // gtFields.forEach(f => {
-        //   if (gttFieldIds.includes(f.id)) {
-        //     vm.$set(f, "isSelected", true);
-        //     vm.$set(
-        //       f,
-        //       "displayOrder",
-        //       gttFields.find(field => field.fieldId === f.id).displayOrder
-        //     );
-        //   } else {
-        //     vm.$set(f, "isSelected", false);
-        //   }
-        // });
-        const measurementFields = gtFields.filter(
-          (f) => f.type === "MEASUREMENT" && !f.isTopField
-        );
-        const topFields = gtFields.filter(
-          (f) => f.type === "MEASUREMENT" && f.isTopField
-        );
-        const designOptionFields = gtFields.filter(
-          (f) => f.type === "DESIGN_OPTION"
-        );
-
-        this.measurementFields = measurementFields;
-        this.mainFields = measurementFields.filter((el) => !el.sectionId);
-        this.sectionFields = measurementFields.filter((el) => el.sectionId);
-        this.designOptionFields = designOptionFields;
-        this.topFields = topFields;
-
-        this.isLoading = false;
-        // get selected fields, set fields and selected arrays as props to modals
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
     },
-    async save() {
-      const vm = this;
-      vm.savingData = true;
-      const options = {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      };
-      const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
-      const msmntGttToFields = vm.mainFields.map((f, i) => {
-        const obj = {};
-        obj.fieldId = f.id;
-        obj.displayOrder = i + 1;
-        obj.sectionId = null;
-        return obj;
-      });
-      const sectionGttToFields = vm.sectionFields.map((f, i) => {
-        const obj = {};
-        obj.fieldId = f.id;
-        obj.displayOrder = f.sortOrder;
-        obj.sectionId = f.sectionId;
-        return obj;
-      });
-      const topGttToFields = vm.topFields.map((f, i) => {
-        const obj = {};
-        obj.fieldId = f.id;
-        obj.displayOrder = i + 1;
-        obj.sectionId = null;
-        return obj;
-      });
-      const designGttToFields = vm.designOptionFields.map((f, i) => {
-        const obj = {};
-        obj.fieldId = f.id;
-        obj.displayOrder = i + 1;
-        obj.sectionId = null;
-        return obj;
-      });
 
-      const gttToFields = msmntGttToFields.concat(
-        sectionGttToFields,
-        topGttToFields,
-        designGttToFields
-      );
-      let payload = {
-        fields: gttToFields,
-      };
-      if (vm.$route.name === "admin-settings") {
-        payload["parentManufacturerId"] = vm.parentGarInfo.manufacturer.id;
-        payload["storeId"] = vm.storeId;
-      }
-      try {
-        const gttfReq = await vm.$http.put(
-          "/garment-type-templates/save-fields/" + this.garmentTypeTemplateId,
-          payload,
-          options
+    computed: {
+      ...mapGetters({
+        parentGarInfo: 'parentGarInfo',
+        storeId: 'storeId',
+      }),
+      isReady() {
+        return (
+          !this.isLoading &&
+          isNotNullish(this.garmentTypeId) &&
+          isNotNullish(this.garmentTypeTemplateId) &&
+          this.newMsmntFieldObject &&
+          this.measurementFields &&
+          this.designOptionFields
         );
-        // const obj = {
-        //   message: "Form saved",
-        //   color: "success",
-        // };
-        // vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.savingData = false;
-    },
-    saveAndExit() {
-      // this.save();
-      setTimeout(() => {
-        this.tab = 0;
-      }, 300);
-      this.dialog = false;
-    },
-    async dfMeasurement(field) {
-      const res = await this.deleteFormField(field.id);
-      if (res) {
-        if (field.isTopField) {
-          this.topFields = this.topFields.filter((f) => f.id !== field.id);
-          this.topFields.forEach((el) => {
-            if (el.sortOrder > field.sortOrder) {
-              el.sortOrder = el.sortOrder - 1;
-            }
-          });
+      },
+      currentTab() {
+        if (this.tab === 'design') {
+          return 0;
         } else {
-          this.measurementFields = this.measurementFields.filter(
-            (f) => f.id !== field.id
+          return 1;
+        }
+      },
+      formId() {
+        return this.prevItem ? this.prevItem.id : null;
+      },
+      isDisplayPostureField() {
+        return this.prevItem ? this.prevItem.isDisplayPostureField : true;
+      },
+      isGarmentTypePage() {
+        return this.$route.name == 'garment-types';
+      },
+    },
+    // mounted() {
+    //   document.addEventListener("keydown", this.saveKey);
+    // },
+    // beforeDestroy() {
+    //   document.removeEventListener("keydown", this.saveKey);
+    // },
+    watch: {
+      dialog(value) {
+        if (!value) {
+          this.$emit('closed'); // Emit the closed event when the dialog is closed
+        }
+
+        if (value) {
+          document.body.style.overflow = 'hidden';
+          this.preventDocScroll();
+        } else {
+          document.body.style.overflow = '';
+          this.resetDocScroll();
+        }
+      },
+    },
+    methods: {
+      ...mapActions({
+        setParGarInfo: 'setParentGarInfo', // will setOngoingCustomer
+      }),
+      preventDocScroll() {
+        // Add logic here to prevent document scroll
+        document.body.style.overflow = 'hidden';
+      },
+      resetDocScroll() {
+        // Add logic here to allow document scroll again
+        document.body.style.overflow = '';
+      },
+      close() {
+        this.dialog = false;
+      },
+      async open(gt, item = null) {
+        if (item) {
+          // update this to store
+          this.setParGarInfo(item);
+        }
+        const vm = this;
+        vm.prevGt = gt;
+        vm.prevItem = item;
+        vm.isLoading = true;
+        vm.dialog = true;
+        vm.garmentTypeId = gt.id;
+        vm.garmentTypeTemplateId = gt.id;
+
+        vm.newMsmntFieldObject = {
+          name: '',
+          inputType: null,
+          options: [],
+          isGlobal: true,
+          type: 'MEASUREMENT',
+          parentGarmentTypeId: this.garmentTypeId,
+          isTopField: false,
+          isHideEmpty: false,
+          logic: '',
+          sectionId: null,
+        };
+        vm.newDesignFieldObject = {
+          name: '',
+          inputType: null,
+          options: [],
+          isGlobal: true,
+          type: 'DESIGN_OPTION',
+          parentGarmentTypeId: this.garmentTypeId,
+          isTopField: false,
+          isHideEmpty: false,
+          logic: '',
+          sectionId: null,
+        };
+        const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+        let apiUrl = '';
+        let gttfbody = { parentGarmentTypeId: vm.garmentTypeId };
+        if (vm.$route.name === 'admin-settings') {
+          apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}&storeId=${vm.storeId}`;
+          gttfbody['parentManufacturerId'] = item.manufacturer.id;
+          gttfbody['storeId'] = vm.storeId;
+        } else if (vm.$route.name === 'garment-types') {
+          apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}`;
+        } else {
+          apiUrl = `/field?parentGarmentTypeId=${vm.garmentTypeId}&parentManufacturerId=${item.manufacturer.id}`;
+        }
+        try {
+          const gtReq = await vm.$http.get(apiUrl);
+          const gtFields = gtReq.data;
+
+          // const gttReq = await vm.$http.post(
+          //   `/garment-type-templates/fields`,
+          //   gttfbody
+          // );
+          // const gttFields = gttReq.data;
+          // const gttFieldIds = gttFields.map(f => f.fieldId);
+          // gtFields.forEach(f => {
+          //   if (gttFieldIds.includes(f.id)) {
+          //     vm.$set(f, "isSelected", true);
+          //     vm.$set(
+          //       f,
+          //       "displayOrder",
+          //       gttFields.find(field => field.fieldId === f.id).displayOrder
+          //     );
+          //   } else {
+          //     vm.$set(f, "isSelected", false);
+          //   }
+          // });
+          const measurementFields = gtFields.filter(
+            (f) => f.type === 'MEASUREMENT' && !f.isTopField
           );
-          if (!field.sectionId) {
-            this.mainFields = this.mainFields.filter((f) => f.id !== field.id);
-            this.mainFields.forEach((el) => {
+          const topFields = gtFields.filter(
+            (f) => f.type === 'MEASUREMENT' && f.isTopField
+          );
+          const designOptionFields = gtFields.filter(
+            (f) => f.type === 'DESIGN_OPTION'
+          );
+
+          this.measurementFields = measurementFields;
+          this.mainFields = measurementFields.filter((el) => !el.sectionId);
+          this.sectionFields = measurementFields.filter((el) => el.sectionId);
+          this.designOptionFields = designOptionFields;
+          this.topFields = topFields;
+
+          this.isLoading = false;
+          // get selected fields, set fields and selected arrays as props to modals
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async save() {
+        const vm = this;
+        vm.savingData = true;
+        const options = {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        };
+        const role = vm.$auth.user[`${process.env.VUE_APP_AUDIENCE}/roles`][0];
+        const msmntGttToFields = vm.mainFields.map((f, i) => {
+          const obj = {};
+          obj.fieldId = f.id;
+          obj.displayOrder = i + 1;
+          obj.sectionId = null;
+          return obj;
+        });
+        const sectionGttToFields = vm.sectionFields.map((f, i) => {
+          const obj = {};
+          obj.fieldId = f.id;
+          obj.displayOrder = f.sortOrder;
+          obj.sectionId = f.sectionId;
+          return obj;
+        });
+        const topGttToFields = vm.topFields.map((f, i) => {
+          const obj = {};
+          obj.fieldId = f.id;
+          obj.displayOrder = i + 1;
+          obj.sectionId = null;
+          return obj;
+        });
+        const designGttToFields = vm.designOptionFields.map((f, i) => {
+          const obj = {};
+          obj.fieldId = f.id;
+          obj.displayOrder = i + 1;
+          obj.sectionId = null;
+          return obj;
+        });
+
+        const gttToFields = msmntGttToFields.concat(
+          sectionGttToFields,
+          topGttToFields,
+          designGttToFields
+        );
+        let payload = {
+          fields: gttToFields,
+        };
+        if (vm.$route.name === 'admin-settings') {
+          payload['parentManufacturerId'] = vm.parentGarInfo.manufacturer.id;
+          payload['storeId'] = vm.storeId;
+        }
+        try {
+          const gttfReq = await vm.$http.put(
+            '/garment-type-templates/save-fields/' + this.garmentTypeTemplateId,
+            payload,
+            options
+          );
+          // const obj = {
+          //   message: "Form saved",
+          //   color: "success",
+          // };
+          // vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.savingData = false;
+      },
+      saveAndExit() {
+        // this.save();
+        setTimeout(() => {
+          this.tab = 0;
+        }, 300);
+        this.dialog = false;
+      },
+      async dfMeasurement(field) {
+        const res = await this.deleteFormField(field.id);
+        if (res) {
+          if (field.isTopField) {
+            this.topFields = this.topFields.filter((f) => f.id !== field.id);
+            this.topFields.forEach((el) => {
               if (el.sortOrder > field.sortOrder) {
                 el.sortOrder = el.sortOrder - 1;
               }
             });
           } else {
-            this.sectionFields = this.sectionFields.filter(
+            this.measurementFields = this.measurementFields.filter(
               (f) => f.id !== field.id
             );
+            if (!field.sectionId) {
+              this.mainFields = this.mainFields.filter(
+                (f) => f.id !== field.id
+              );
+              this.mainFields.forEach((el) => {
+                if (el.sortOrder > field.sortOrder) {
+                  el.sortOrder = el.sortOrder - 1;
+                }
+              });
+            } else {
+              this.sectionFields = this.sectionFields.filter(
+                (f) => f.id !== field.id
+              );
+            }
           }
         }
-      }
-      this.$refs.mfcMeasurement.resetRemovePrompt();
-      this.$nextTick(() => {
-        this.$refs.mfcMeasurement.handleUpdateSection(this.prevItem);
-      });
-    },
-    async dfDesign(field) {
-      const res = await this.deleteFormField(field.id);
-      if (res) {
-        this.designOptionFields = this.designOptionFields.filter(
-          (d) => d.id !== field.id
-        );
-        this.designOptionFields.forEach((el) => {
-          if (el.sortOrder > field.sortOrder) {
-            el.sortOrder = el.sortOrder - 1;
-          }
+        this.$refs.mfcMeasurement.resetRemovePrompt();
+        this.$nextTick(() => {
+          this.$refs.mfcMeasurement.handleUpdateSection(this.prevItem);
         });
-      }
-      this.$refs.mfcDesign.resetRemovePrompt();
-      await this.save();
-    },
-    async deleteFormField(id) {
-      const vm = this;
-      try {
-        const res = await vm.$http.delete("/field/" + id);
-        const obj = {
-          message: "Field deleted",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        return true;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        return false;
-      }
-    },
-    createNewField() {
-      if (this.tab === "measurements") {
-        this.$refs.mfcMeasurement.createNewField();
-      } else {
-        this.$refs.mfcDesign.createNewField();
-      }
-    },
-    updateMeasurementOrder(val) {
-      if (val.isTopField) {
-        this.topFields.forEach((el) => {
-          if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
-            el.sortOrder = el.sortOrder + 1;
-          }
-        });
-      } else {
-        if (!val.sectionId) {
-          this.mainFields.forEach((el) => {
+      },
+      async dfDesign(field) {
+        const res = await this.deleteFormField(field.id);
+        if (res) {
+          this.designOptionFields = this.designOptionFields.filter(
+            (d) => d.id !== field.id
+          );
+          this.designOptionFields.forEach((el) => {
+            if (el.sortOrder > field.sortOrder) {
+              el.sortOrder = el.sortOrder - 1;
+            }
+          });
+        }
+        this.$refs.mfcDesign.resetRemovePrompt();
+        await this.save();
+      },
+      async deleteFormField(id) {
+        const vm = this;
+        try {
+          const res = await vm.$http.delete('/field/' + id);
+          const obj = {
+            message: 'Field deleted',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          return true;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      },
+      createNewField() {
+        if (this.tab === 'measurements') {
+          this.$refs.mfcMeasurement.createNewField();
+        } else {
+          this.$refs.mfcDesign.createNewField();
+        }
+      },
+      updateMeasurementOrder(val) {
+        if (val.isTopField) {
+          this.topFields.forEach((el) => {
             if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
               el.sortOrder = el.sortOrder + 1;
             }
           });
         } else {
-          this.sectionFields.forEach((el) => {
-            if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
-              el.sortOrder = el.sortOrder + 1;
+          if (!val.sectionId) {
+            this.mainFields.forEach((el) => {
+              if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+                el.sortOrder = el.sortOrder + 1;
+              }
+            });
+          } else {
+            this.sectionFields.forEach((el) => {
+              if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+                el.sortOrder = el.sortOrder + 1;
+              }
+            });
+          }
+        }
+        this.save();
+      },
+      updateDesignOrder(val) {
+        this.designOptionFields.forEach((el) => {
+          if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
+            el.sortOrder = el.sortOrder + 1;
+          }
+        });
+        this.save();
+      },
+      activePreviewMode() {
+        const vm = this;
+        vm.previewMode = true;
+        vm.fields = {};
+        vm.garment = [];
+        if (vm.tab === 'measurements') {
+          vm.garment = bookendMeasurement;
+          if (vm.garment[1].emFor === 'master-set') {
+            vm.garment[1].form = [
+              ...vm.topFields,
+              ...vm.sectionFields,
+              ...vm.mainFields,
+            ];
+            vm.garment[1].name = vm.garmentType;
+            vm.garment[1].sections = [];
+            vm.garment[1].formObj = vm.prevItem;
+            vm.garment[1].measurementSection = null;
+            vm.garment[1].garmentType = vm.prevItem.garmentType;
+            vm.garment[1].manufacturer = vm.prevItem.manufacturer;
+          }
+          this.checkMeasurementSections();
+          setTimeout(() => {
+            vm.$refs.editMeasurements.open(
+              false,
+              vm.manufacturer ? vm.manufacturer.id : null
+            );
+          }, 0);
+        } else if (vm.tab === 'design') {
+          vm.fields = {
+            compositeGarmentType: null,
+            garmentType: {
+              name: vm.garmentType,
+              childFields: JSON.parse(JSON.stringify(bookendDesign)),
+            },
+          };
+          vm.designOptionFields.forEach((userfield) => {
+            const found = vm.fields.garmentType.childFields.filter(
+              (el) => el.name === userfield.name && el.id === userfield.id
+            );
+            if (found && !found.length) {
+              vm.fields.garmentType.childFields.push(userfield);
             }
           });
+          setTimeout(() => {
+            vm.$refs.editDesign.open(
+              vm.manufacturer ? vm.manufacturer.id : null
+            );
+          }, 0);
         }
-      }
-      this.save();
-    },
-    updateDesignOrder(val) {
-      this.designOptionFields.forEach((el) => {
-        if (el.sortOrder >= val.sortOrder && el.id !== val.id) {
-          el.sortOrder = el.sortOrder + 1;
-        }
-      });
-      this.save();
-    },
-    activePreviewMode() {
-      const vm = this;
-      vm.previewMode = true;
-      vm.fields = {};
-      vm.garment = [];
-      if (vm.tab === "measurements") {
-        vm.garment = bookendMeasurement;
-        if (vm.garment[1].emFor === "master-set") {
-          vm.garment[1].form = [
-            ...vm.topFields,
-            ...vm.sectionFields,
-            ...vm.mainFields,
-          ];
-          vm.garment[1].name = vm.garmentType;
-          vm.garment[1].sections = [];
-          vm.garment[1].formObj = vm.prevItem;
-          vm.garment[1].measurementSection = null;
-          vm.garment[1].garmentType = vm.prevItem.garmentType;
-          vm.garment[1].manufacturer = vm.prevItem.manufacturer;
-        }
-        this.checkMeasurementSections();
-        setTimeout(() => {
-          vm.$refs.editMeasurements.open(
-            false,
-            vm.manufacturer ? vm.manufacturer.id : null
-          );
-        }, 0);
-      } else if (vm.tab === "design") {
-        vm.fields = {
-          compositeGarmentType: null,
-          garmentType: {
-            name: vm.garmentType,
-            childFields: JSON.parse(JSON.stringify(bookendDesign)),
-          },
-        };
-        vm.designOptionFields.forEach((userfield) => {
-          const found = vm.fields.garmentType.childFields.filter(
-            (el) => el.name === userfield.name && el.id === userfield.id
-          );
-          if (found && !found.length) {
-            vm.fields.garmentType.childFields.push(userfield);
+      },
+      checkMeasurementSections() {
+        for (const item of this.garment) {
+          const form = item.formObj;
+
+          if (!form || !form.toggleSection) {
+            continue;
           }
-        });
-        setTimeout(() => {
-          vm.$refs.editDesign.open(vm.manufacturer ? vm.manufacturer.id : null);
-        }, 0);
-      }
-    },
-    checkMeasurementSections() {
-      for (const item of this.garment) {
-        const form = item.formObj;
 
-        if (!form || !form.toggleSection) {
-          continue;
+          let sections = [];
+
+          try {
+            sections = JSON.parse(form.toggleSection);
+          } catch (error) {
+            console.error('checkMeasurementSections =>', form.toggleSection);
+          }
+          item.sections = sections;
+          if (item.measurementSection) {
+            item.activeSectionId = item.measurementSection.sectionId;
+          } else if (item.sections.length) {
+            const activeSection = item.sections.find((el) => el.selected);
+            if (activeSection) {
+              item.activeSectionId = activeSection.id;
+            }
+          }
         }
-
-        let sections = [];
-
+      },
+      closePreviewMode() {
+        this.previewMode = false;
+      },
+      fetchFields() {
+        this.open(this.prevGt, this.prevItem);
+      },
+      async downloadForm() {
+        const vm = this;
         try {
-          sections = JSON.parse(form.toggleSection);
+          const resp = await vm.$http.get(`/forms/export/${vm.formId}`, {
+            responseType: 'blob',
+          });
+          FileSaver.saveAs(
+            resp.data,
+            `${vm.manufacturer.name} - ${vm.garmentType}.xlsx`
+          );
         } catch (error) {
-          console.error("checkMeasurementSections =>", form.toggleSection);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-        item.sections = sections;
-        if (item.measurementSection) {
-          item.activeSectionId = item.measurementSection.sectionId;
-        } else if (item.sections.length) {
-          const activeSection = item.sections.find((el) => el.selected);
-          if (activeSection) {
-            item.activeSectionId = activeSection.id;
-          }
-        }
-      }
+      },
     },
-    closePreviewMode() {
-      this.previewMode = false;
-    },
-    fetchFields() {
-      this.open(this.prevGt, this.prevItem);
-    },
-    async downloadForm() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/forms/export/${vm.formId}`, {
-          responseType: "blob",
-        });
-        FileSaver.saveAs(
-          resp.data,
-          `${vm.manufacturer.name} - ${vm.garmentType}.xlsx`
-        );
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-::v-deep .overflow-scroll {
-  overflow: scroll !important;
-}
-.v-item-group::v-deep {
-  overflow: visible !important; //must be visible to display sticky
+  ::v-deep .overflow-scroll {
+    overflow: scroll !important;
+  }
+  .v-item-group::v-deep {
+    overflow: visible !important; //must be visible to display sticky
 
-  &::after {
-    //hack to hide content at bottom of screen when set to visible
-    content: "";
-    position: absolute;
-    z-index: 4;
-    left: 0;
-    right: 0;
-    height: 24px;
-    width: 100%;
-    bottom: -22px;
-    background: white;
+    &::after {
+      //hack to hide content at bottom of screen when set to visible
+      content: '';
+      position: absolute;
+      z-index: 4;
+      left: 0;
+      right: 0;
+      height: 24px;
+      width: 100%;
+      bottom: -22px;
+      background: white;
+    }
   }
-}
 
-.v-tab::v-deep {
-  max-width: 408px;
-}
-.v-tabs::v-deep {
-  .v-slide-group__content {
-    margin-left: 0 !important;
+  .v-tab::v-deep {
+    max-width: 408px;
   }
-  .v-tabs-bar__content {
-    max-width: calc(66.666667% + 12px);
-    margin: 0 auto !important;
+  .v-tabs::v-deep {
+    .v-slide-group__content {
+      margin-left: 0 !important;
+    }
+    .v-tabs-bar__content {
+      max-width: calc(66.666667% + 12px);
+      margin: 0 auto !important;
+    }
   }
-}
 </style>

@@ -14,29 +14,29 @@
 </template>
 
 <script>
-export default {
-  props: {
-    title: {
-      type: String,
-      default: "Woah!",
+  export default {
+    props: {
+      title: {
+        type: String,
+        default: 'Woah!',
+      },
+      message: {
+        type: String,
+        default: '—check it out!',
+      },
     },
-    message: {
-      type: String,
-      default: "—check it out!",
+    data() {
+      return {
+        dialog: false,
+      };
     },
-  },
-  data() {
-    return {
-      dialog: false,
-    };
-  },
-  methods: {
-    open() {
-      this.dialog = true;
+    methods: {
+      open() {
+        this.dialog = true;
+      },
+      close() {
+        this.dialog = false;
+      },
     },
-    close() {
-      this.dialog = false;
-    },
-  },
-};
+  };
 </script>

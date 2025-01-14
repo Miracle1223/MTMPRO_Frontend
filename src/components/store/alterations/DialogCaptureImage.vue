@@ -42,7 +42,8 @@
                 @click="(showWebcam = true), takePhotoToggle()"
                 large
               >
-                <v-icon left>mdi-camera</v-icon>Use Camera
+                <v-icon left>mdi-camera</v-icon>
+                Use Camera
               </v-btn>
             </v-col>
             <!-- 'Use Camera' if mobile -->
@@ -61,7 +62,8 @@
                   capture="environment"
                   @change="onFilePicked"
                 />
-                <v-icon left>mdi-camera</v-icon>Use Camera
+                <v-icon left>mdi-camera</v-icon>
+                Use Camera
               </v-btn>
             </v-col>
             <!-- alert if camera is not working -->
@@ -89,7 +91,8 @@
                   accept="image/*"
                   @change="onFilePicked"
                 />
-                <v-icon color="primary" left>mdi-folder-open</v-icon>Choose File
+                <v-icon color="primary" left>mdi-folder-open</v-icon>
+                Choose File
               </v-btn>
             </v-col>
           </v-row>
@@ -108,8 +111,7 @@
                 v-model="camera"
                 outlined
                 dense
-              >
-              </v-select>
+              ></v-select>
             </v-col>
 
             <!-- capture photo button -->
@@ -123,8 +125,9 @@
                 large
               >
                 <v-icon class="white--text" left size="20">
-                  mdi-camera-iris</v-icon
-                >Capture
+                  mdi-camera-iris
+                </v-icon>
+                Capture
               </v-btn>
             </v-col>
             <!--Cancel Capture-->
@@ -167,241 +170,241 @@
   </v-dialog>
 </template>
 <script lang="ts">
-import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
-import mixin from "@/utils/mixin";
-import checkApp from "@/utils/checkApp";
-import { mapGetters } from "vuex";
-export default {
-  name: "DialogCaptureImage",
-  mixins: [mixin, checkApp],
-  props: {
-    // item: {
-    //   type: Object,
-    //   default: () => {},
-    // },
-  },
-  components: {
-    WebCam,
-  },
-  data() {
-    return {
-      isOpen: false,
-      loading: false,
-      hasCameraWorking: false,
-      imageName: "",
-      imageUrl: "",
-      imageFile: "",
-      url: "",
-      showWebcam: false,
-      initialVal: null,
-      camera: null,
-      deviceId: null,
-      devices: [],
-      index: -1,
-    };
-  },
-  mounted() {
-    this.setDefault();
-    this.checkCamera();
-  },
-  computed: {
-    ...mapGetters(["defaultCamera", "defaultCameraForMobile"]),
-  },
-  watch: {
-    camera(id) {
-      this.deviceId = id;
+  import WebCam from '@/components/store/edit-form/child-fields/WebCam.vue';
+  import mixin from '@/utils/mixin';
+  import checkApp from '@/utils/checkApp';
+  import { mapGetters } from 'vuex';
+  export default {
+    name: 'DialogCaptureImage',
+    mixins: [mixin, checkApp],
+    props: {
+      // item: {
+      //   type: Object,
+      //   default: () => {},
+      // },
     },
-    devices() {
-      // Once we have a list select the first one`
-      const [first, ...tail] = this.devices;
-      const hasDefaultCamera = (deviceId) =>
-        this.devices.some((el) => el.deviceId === deviceId);
-      if (this.isMobile && hasDefaultCamera(this.defaultCameraForMobile)) {
-        this.camera = this.defaultCameraForMobile;
-        this.deviceId = this.defaultCameraForMobile;
-      } else if (!this.isMobile && hasDefaultCamera(this.defaultCamera)) {
-        this.camera = this.defaultCamera;
-        this.deviceId = this.defaultCamera;
-      } else if (first) {
-        this.camera = first.deviceId;
-        this.deviceId = first.deviceId;
-      }
+    components: {
+      WebCam,
     },
-  },
-  methods: {
-    open(index) {
-      this.imageFile = "";
-      this.imageUrl = "";
-      this.url = "";
-      this.isOpen = true;
-      this.index = index;
+    data() {
+      return {
+        isOpen: false,
+        loading: false,
+        hasCameraWorking: false,
+        imageName: '',
+        imageUrl: '',
+        imageFile: '',
+        url: '',
+        showWebcam: false,
+        initialVal: null,
+        camera: null,
+        deviceId: null,
+        devices: [],
+        index: -1,
+      };
     },
-    cancel() {
-      this.isOpen = false;
+    mounted() {
+      this.setDefault();
+      this.checkCamera();
     },
-    checkCamera() {
-      let canEnumerate = false;
-      if (
-        typeof MediaStreamTrack !== "undefined" &&
-        "getSources" in MediaStreamTrack &&
-        this.$vssWidth > 380
-      ) {
-        canEnumerate = true;
-      } else if (
-        navigator.mediaDevices &&
-        !!navigator.mediaDevices.enumerateDevices &&
-        this.$vssWidth > 380
-      ) {
-        canEnumerate = true;
-      }
-      if (canEnumerate) {
-        navigator.mediaDevices.enumerateDevices().then((deviceInfos) => {
-          for (let i = 0; i !== deviceInfos.length; i++) {
-            let deviceInfo = deviceInfos[i];
-            if (deviceInfo.kind === "videoinput") {
-              this.hasCameraWorking = true;
-              return;
+    computed: {
+      ...mapGetters(['defaultCamera', 'defaultCameraForMobile']),
+    },
+    watch: {
+      camera(id) {
+        this.deviceId = id;
+      },
+      devices() {
+        // Once we have a list select the first one`
+        const [first, ...tail] = this.devices;
+        const hasDefaultCamera = (deviceId) =>
+          this.devices.some((el) => el.deviceId === deviceId);
+        if (this.isMobile && hasDefaultCamera(this.defaultCameraForMobile)) {
+          this.camera = this.defaultCameraForMobile;
+          this.deviceId = this.defaultCameraForMobile;
+        } else if (!this.isMobile && hasDefaultCamera(this.defaultCamera)) {
+          this.camera = this.defaultCamera;
+          this.deviceId = this.defaultCamera;
+        } else if (first) {
+          this.camera = first.deviceId;
+          this.deviceId = first.deviceId;
+        }
+      },
+    },
+    methods: {
+      open(index) {
+        this.imageFile = '';
+        this.imageUrl = '';
+        this.url = '';
+        this.isOpen = true;
+        this.index = index;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      checkCamera() {
+        let canEnumerate = false;
+        if (
+          typeof MediaStreamTrack !== 'undefined' &&
+          'getSources' in MediaStreamTrack &&
+          this.$vssWidth > 380
+        ) {
+          canEnumerate = true;
+        } else if (
+          navigator.mediaDevices &&
+          !!navigator.mediaDevices.enumerateDevices &&
+          this.$vssWidth > 380
+        ) {
+          canEnumerate = true;
+        }
+        if (canEnumerate) {
+          navigator.mediaDevices.enumerateDevices().then((deviceInfos) => {
+            for (let i = 0; i !== deviceInfos.length; i++) {
+              let deviceInfo = deviceInfos[i];
+              if (deviceInfo.kind === 'videoinput') {
+                this.hasCameraWorking = true;
+                return;
+              }
             }
-          }
-        });
-      } else {
-        this.hasCameraWorking = false;
-        return;
-      }
-    },
-    onCameras(cameras) {
-      this.devices = cameras;
-    },
-    onCameraChange(deviceId) {
-      this.deviceId = deviceId;
-      this.camera = deviceId;
-    },
-    onFilePicked(e) {
-      const files = e.target.files;
-      const webcam = false;
-      this.processImage(files[0], webcam);
-    },
-    async setImgUrlndFile(fr, files) {
-      this.imageUrl = fr.result;
-      this.imageFile = files; // this is an image file that can be sent to server...
-      return true;
-    },
-    takePhotoToggle() {
-      setTimeout(() => {
-        this.$refs.webCamera.toggleCamera();
-      }, 100);
-    },
-    capturePhoto() {
-      setTimeout(() => {
-        this.$refs.webCamera.takePhoto();
-      }, 100);
-      setTimeout(() => {
-        this.$refs.webCamera.downloadImage();
-      }, 100);
-    },
-    webcamImage(val) {
-      const files = val;
-      const webcam = true;
-      this.processImage(files, webcam);
-    },
-    processImage(files, webcam) {
-      this.url = URL.createObjectURL(files);
-      if (files !== undefined) {
-        this.imageName = files.name;
-        if (this.imageName.lastIndexOf(".") <= 0) {
+          });
+        } else {
+          this.hasCameraWorking = false;
           return;
         }
-        const fr = new FileReader();
-        fr.readAsDataURL(files);
-        fr.addEventListener(
-          "load",
-          () => this.setImgUrlndFile(fr, files),
-          false
-        );
-        if (webcam) this.showWebcam = false;
-      } else {
-        this.imageName = "";
-        this.imageFile = "";
-        this.imageUrl = "";
-        (this.url = ""), (this.showWebcam = false);
-      }
-    },
-    cancelwebcamCapture() {
-      this.takePhotoToggle(),
+      },
+      onCameras(cameras) {
+        this.devices = cameras;
+      },
+      onCameraChange(deviceId) {
+        this.deviceId = deviceId;
+        this.camera = deviceId;
+      },
+      onFilePicked(e) {
+        const files = e.target.files;
+        const webcam = false;
+        this.processImage(files[0], webcam);
+      },
+      async setImgUrlndFile(fr, files) {
+        this.imageUrl = fr.result;
+        this.imageFile = files; // this is an image file that can be sent to server...
+        return true;
+      },
+      takePhotoToggle() {
         setTimeout(() => {
-          this.showWebcam = false;
+          this.$refs.webCamera.toggleCamera();
         }, 100);
+      },
+      capturePhoto() {
+        setTimeout(() => {
+          this.$refs.webCamera.takePhoto();
+        }, 100);
+        setTimeout(() => {
+          this.$refs.webCamera.downloadImage();
+        }, 100);
+      },
+      webcamImage(val) {
+        const files = val;
+        const webcam = true;
+        this.processImage(files, webcam);
+      },
+      processImage(files, webcam) {
+        this.url = URL.createObjectURL(files);
+        if (files !== undefined) {
+          this.imageName = files.name;
+          if (this.imageName.lastIndexOf('.') <= 0) {
+            return;
+          }
+          const fr = new FileReader();
+          fr.readAsDataURL(files);
+          fr.addEventListener(
+            'load',
+            () => this.setImgUrlndFile(fr, files),
+            false
+          );
+          if (webcam) this.showWebcam = false;
+        } else {
+          this.imageName = '';
+          this.imageFile = '';
+          this.imageUrl = '';
+          (this.url = ''), (this.showWebcam = false);
+        }
+      },
+      cancelwebcamCapture() {
+        this.takePhotoToggle(),
+          setTimeout(() => {
+            this.showWebcam = false;
+          }, 100);
+      },
+      ok() {
+        this.isOpen = false;
+        this.$emit('update', this.imageFile, this.index);
+      },
+      setDefault() {
+        // if (Object.keys(this.item).length) {
+        //   if (typeof this.item.selected === "string") {
+        //     this.url = this.item.selected;
+        //     this.initialVal = this.item.selected ? this.item.selected : "";
+        //   } else {
+        //     this.imageFile = this.item.selected;
+        //     const webcam = false;
+        //     if (this.imageFile) {
+        //       this.processImage(this.imageFile, webcam);
+        //     }
+        //   }
+        // }
+      },
+      clearField() {
+        this.imageName = '';
+        this.imageFile = '';
+        this.imageUrl = '';
+        (this.url = ''), (this.showWebcam = false);
+      },
     },
-    ok() {
-      this.isOpen = false;
-      this.$emit("update", this.imageFile, this.index);
-    },
-    setDefault() {
-      // if (Object.keys(this.item).length) {
-      //   if (typeof this.item.selected === "string") {
-      //     this.url = this.item.selected;
-      //     this.initialVal = this.item.selected ? this.item.selected : "";
-      //   } else {
-      //     this.imageFile = this.item.selected;
-      //     const webcam = false;
-      //     if (this.imageFile) {
-      //       this.processImage(this.imageFile, webcam);
-      //     }
-      //   }
-      // }
-    },
-    clearField() {
-      this.imageName = "";
-      this.imageFile = "";
-      this.imageUrl = "";
-      (this.url = ""), (this.showWebcam = false);
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped>
-.container--img-empty,
-.uploaded-img {
-  width: 100%;
-  height: 250px;
-  background: #2f2f2f;
-  border-radius: 5px;
-  -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-  -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-  box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-}
-.uploaded-img {
-  object-fit: contain;
-}
-.container--img {
-  width: 100%;
-  height: 250px;
-}
-.photo-btn {
-  -webkit-animation: color_change 1s infinite alternate;
-  -moz-animation: color_change 1s infinite alternate;
-  -ms-animation: color_change 1s infinite alternate;
-  -o-animation: color_change 1s infinite alternate;
-  animation: color_change 1s infinite alternate;
-}
-@-webkit-keyframes color_change {
-  from {
-    background-color: #4aaa7c;
+  .container--img-empty,
+  .uploaded-img {
+    width: 100%;
+    height: 250px;
+    background: #2f2f2f;
+    border-radius: 5px;
+    -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+    -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+    box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
   }
-  to {
-    background-color: #3c8662;
+  .uploaded-img {
+    object-fit: contain;
   }
-}
-.mobile-cam {
-  display: none;
-}
-@media (hover: none) and (pointer: coarse) {
-  .alert {
-    display: none;
+  .container--img {
+    width: 100%;
+    height: 250px;
+  }
+  .photo-btn {
+    -webkit-animation: color_change 1s infinite alternate;
+    -moz-animation: color_change 1s infinite alternate;
+    -ms-animation: color_change 1s infinite alternate;
+    -o-animation: color_change 1s infinite alternate;
+    animation: color_change 1s infinite alternate;
+  }
+  @-webkit-keyframes color_change {
+    from {
+      background-color: #4aaa7c;
+    }
+    to {
+      background-color: #3c8662;
+    }
   }
   .mobile-cam {
-    display: block;
+    display: none;
   }
-}
+  @media (hover: none) and (pointer: coarse) {
+    .alert {
+      display: none;
+    }
+    .mobile-cam {
+      display: block;
+    }
+  }
 </style>

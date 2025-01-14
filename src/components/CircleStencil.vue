@@ -20,115 +20,115 @@
   </div>
 </template>
 <script>
-import {
-  DraggableElement,
-  DraggableArea,
-  StencilPreview,
-  ResizeEvent,
-} from "vue-advanced-cropper";
-export default {
-  components: {
-    StencilPreview,
-    DraggableArea,
+  import {
     DraggableElement,
-  },
-  props: {
-    image: {
-      type: Object,
+    DraggableArea,
+    StencilPreview,
+    ResizeEvent,
+  } from 'vue-advanced-cropper';
+  export default {
+    components: {
+      StencilPreview,
+      DraggableArea,
+      DraggableElement,
     },
-    coordinates: {
-      type: Object,
+    props: {
+      image: {
+        type: Object,
+      },
+      coordinates: {
+        type: Object,
+      },
+      transitions: {
+        type: Object,
+      },
+      stencilCoordinates: {
+        type: Object,
+      },
     },
-    transitions: {
-      type: Object,
+    computed: {
+      style() {
+        const { height, width, left, top } = this.stencilCoordinates;
+        const style = {
+          width: `${width}px`,
+          height: `${height}px`,
+          transform: `translate(${left}px, ${top}px)`,
+        };
+        if (this.transitions && this.transitions.enabled) {
+          style.transition = `${this.transitions.time}ms ${this.transitions.timingFunction}`;
+        }
+        return style;
+      },
     },
-    stencilCoordinates: {
-      type: Object,
+    methods: {
+      onMove(moveEvent) {
+        this.$emit('move', moveEvent);
+      },
+      onMoveEnd() {
+        this.$emit('move-end');
+      },
+      onResize(dragEvent) {
+        const shift = dragEvent.shift();
+        const widthResize = shift.left;
+        const heightResize = -shift.top;
+        this.$emit(
+          'resize',
+          new ResizeEvent(
+            {
+              left: widthResize,
+              right: widthResize,
+              top: heightResize,
+              bottom: heightResize,
+            },
+            {
+              compensate: true,
+            }
+          )
+        );
+      },
+      onResizeEnd() {
+        this.$emit('resize-end');
+      },
+      aspectRatios() {
+        return {
+          minimum: 1,
+          maximum: 1,
+        };
+      },
     },
-  },
-  computed: {
-    style() {
-      const { height, width, left, top } = this.stencilCoordinates;
-      const style = {
-        width: `${width}px`,
-        height: `${height}px`,
-        transform: `translate(${left}px, ${top}px)`,
-      };
-      if (this.transitions && this.transitions.enabled) {
-        style.transition = `${this.transitions.time}ms ${this.transitions.timingFunction}`;
-      }
-      return style;
-    },
-  },
-  methods: {
-    onMove(moveEvent) {
-      this.$emit("move", moveEvent);
-    },
-    onMoveEnd() {
-      this.$emit("move-end");
-    },
-    onResize(dragEvent) {
-      const shift = dragEvent.shift();
-      const widthResize = shift.left;
-      const heightResize = -shift.top;
-      this.$emit(
-        "resize",
-        new ResizeEvent(
-          {
-            left: widthResize,
-            right: widthResize,
-            top: heightResize,
-            bottom: heightResize,
-          },
-          {
-            compensate: true,
-          }
-        )
-      );
-    },
-    onResizeEnd() {
-      this.$emit("resize-end");
-    },
-    aspectRatios() {
-      return {
-        minimum: 1,
-        maximum: 1,
-      };
-    },
-  },
-};
+  };
 </script>
 <style lang="scss">
-.circle-stencil {
-  border-radius: 50%;
-  cursor: move;
-  position: absolute;
-  border: dashed 2px white;
-  box-sizing: border-box;
-
-  &__icon {
-    user-select: none;
-    pointer-events: none;
-  }
-
-  &__handler {
-    position: absolute;
-    right: 15%;
-    top: 14%;
-    z-index: 1;
-    cursor: ne-resize;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: translate(50%, -50%);
-    user-drag: none;
-  }
-
-  &__preview {
+  .circle-stencil {
     border-radius: 50%;
-    overflow: hidden;
+    cursor: move;
+    position: absolute;
+    border: dashed 2px white;
+    box-sizing: border-box;
+
+    &__icon {
+      user-select: none;
+      pointer-events: none;
+    }
+
+    &__handler {
+      position: absolute;
+      right: 15%;
+      top: 14%;
+      z-index: 1;
+      cursor: ne-resize;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(50%, -50%);
+      user-drag: none;
+    }
+
+    &__preview {
+      border-radius: 50%;
+      overflow: hidden;
+    }
   }
-}
 </style>

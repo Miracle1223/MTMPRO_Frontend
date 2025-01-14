@@ -12,7 +12,9 @@
             </p>
             <p>
               To add new garments for {{ firstName }} {{ lastName }}, create a
-              new order, then select <strong>Add Garments > Reorder</strong>.
+              new order, then select
+              <strong>Add Garments > Reorder</strong>
+              .
             </p>
           </v-card-text>
         </div>
@@ -41,41 +43,41 @@
 </template>
 
 <script>
-export default {
-  props: {
-    activator: String,
-    firstName: {
-      type: String,
-      required: true,
+  export default {
+    props: {
+      activator: String,
+      firstName: {
+        type: String,
+        required: true,
+      },
+      lastName: {
+        type: String,
+        required: true,
+      },
     },
-    lastName: {
-      type: String,
-      required: true,
+    data() {
+      return {
+        isOpen: false,
+        customer: {},
+        params: {},
+      };
     },
-  },
-  data() {
-    return {
-      isOpen: false,
-      customer: {},
-      params: {},
-    };
-  },
-  methods: {
-    open(params) {
-      this.isOpen = true;
-      this.params = params;
+    methods: {
+      open(params) {
+        this.isOpen = true;
+        this.params = params;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      handleCreateNewOrder() {
+        this.$emit('createNewOrder');
+        this.cancel();
+      },
+      handleContinue() {
+        this.$emit('continue', this.params);
+        this.cancel();
+      },
     },
-    cancel() {
-      this.isOpen = false;
-    },
-    handleCreateNewOrder() {
-      this.$emit("createNewOrder");
-      this.cancel();
-    },
-    handleContinue() {
-      this.$emit("continue", this.params);
-      this.cancel();
-    },
-  },
-};
+  };
 </script>

@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="700">
     <v-card>
-      <v-card-title>{{ editing ? "Edit" : "New" }} Retail Account</v-card-title>
+      <v-card-title>{{ editing ? 'Edit' : 'New' }} Retail Account</v-card-title>
       <v-card-text class="pt-1">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-row>
@@ -72,11 +72,12 @@
                     depressed
                     color="primary"
                     @click="$refs.expiringDateMenu.save(form.expirationDate)"
-                    >OK</v-btn
                   >
-                  <v-btn text color="primary" @click="expiringDateMenu = false"
-                    >Cancel</v-btn
-                  >
+                    OK
+                  </v-btn>
+                  <v-btn text color="primary" @click="expiringDateMenu = false">
+                    Cancel
+                  </v-btn>
                 </v-date-picker>
               </v-menu>
               <div>
@@ -238,8 +239,8 @@
           </v-row>
         </v-form>
       </v-card-text>
-      <v-card-actions
-        ><v-spacer></v-spacer>
+      <v-card-actions>
+        <v-spacer></v-spacer>
         <ModalButtons
           @cancel="resetForm"
           @save="editing ? saveStore() : createStore()"
@@ -253,267 +254,267 @@
 </template>
 
 <script lang="ts">
-import ModalButtons from "@/components/utility/ModalButtons.vue";
-import DisableStoreModal from "./DisableStoreModal.vue";
-import { formInputRules, stateAbbrs } from "@/utils/utils";
-export default {
-  components: {
-    ModalButtons,
-    DisableStoreModal,
-  },
-  props: {
-    activator: String,
-    manufacturers: {
-      type: Array,
-      default: () => [],
+  import ModalButtons from '@/components/utility/ModalButtons.vue';
+  import DisableStoreModal from './DisableStoreModal.vue';
+  import { formInputRules, stateAbbrs } from '@/utils/utils';
+  export default {
+    components: {
+      ModalButtons,
+      DisableStoreModal,
     },
-  },
-  data() {
-    const defaultForm = Object.freeze({
-      name: "",
-      address: "",
-      state: "",
-      zip: "",
-      expirationDate: "",
-      isPOEnabled: false,
-      isGalleryEnabled: false,
-      isLinkedEnabled: false,
-      isAltsEnabled: false,
-      isCalendarEnabled: false,
-      isLogicField: false,
-      isMfrLimited: false,
-      permittedUsers: 1,
-      permittedLocations: 1,
-      isMultiStoreEnabled: false,
-      isReviewProcess: false,
-      isMeasurementBoundary: false,
-      hasAllStatuses: false,
-      isMeasurementProfileEnabled: false,
-      isMasterMeasurementFormEnabled: false,
-      isGarmentShortcutEnabled: false,
-      isDisabled: false,
-      manufacturerId: null,
-    });
-    return {
-      isOpen: false,
-      editing: false,
-      valid: true,
-      form: Object.assign({}, defaultForm),
-      rules: formInputRules,
-      crudStore: false,
-      snackbar: false,
-      snackbarColor: null,
-      timeout: 4000,
-      createStatus: "",
-      states: stateAbbrs,
-      expiringDateMenu: false,
-      defaultFormatDate: "",
-    };
-  },
-  watch: {
-    defaultFormatDate(value) {
-      this.form.expirationDate = this.formatDate(value);
+    props: {
+      activator: String,
+      manufacturers: {
+        type: Array,
+        default: () => [],
+      },
     },
-    "form.expirationDate"(val) {
-      if (!val) {
-        this.defaultFormatDate = "";
-      }
+    data() {
+      const defaultForm = Object.freeze({
+        name: '',
+        address: '',
+        state: '',
+        zip: '',
+        expirationDate: '',
+        isPOEnabled: false,
+        isGalleryEnabled: false,
+        isLinkedEnabled: false,
+        isAltsEnabled: false,
+        isCalendarEnabled: false,
+        isLogicField: false,
+        isMfrLimited: false,
+        permittedUsers: 1,
+        permittedLocations: 1,
+        isMultiStoreEnabled: false,
+        isReviewProcess: false,
+        isMeasurementBoundary: false,
+        hasAllStatuses: false,
+        isMeasurementProfileEnabled: false,
+        isMasterMeasurementFormEnabled: false,
+        isGarmentShortcutEnabled: false,
+        isDisabled: false,
+        manufacturerId: null,
+      });
+      return {
+        isOpen: false,
+        editing: false,
+        valid: true,
+        form: Object.assign({}, defaultForm),
+        rules: formInputRules,
+        crudStore: false,
+        snackbar: false,
+        snackbarColor: null,
+        timeout: 4000,
+        createStatus: '',
+        states: stateAbbrs,
+        expiringDateMenu: false,
+        defaultFormatDate: '',
+      };
     },
-    "form.isMultiStoreEnabled"(val) {
-      if (!val) {
-        this.form.permittedLocations = 1;
-      }
-    },
-  },
-  methods: {
-    open(editingManu) {
-      if (editingManu) {
-        this.editing = true;
-        this.form = editingManu;
-        this.form.manufacturerId = editingManu.manufacturer?.id || null;
-      } else {
-        if (this.$refs.form) {
-          this.$refs.form.reset();
+    watch: {
+      defaultFormatDate(value) {
+        this.form.expirationDate = this.formatDate(value);
+      },
+      'form.expirationDate'(val) {
+        if (!val) {
+          this.defaultFormatDate = '';
         }
-        this.form.name = "";
-        this.form.address = "";
-        this.form.state = "";
-        this.form.zip = "";
-        this.form.expirationDate = "";
-        this.form.isPOEnabled = false;
-        this.form.isGalleryEnabled = false;
-        this.form.isLinkedEnabled = false;
-        this.form.isAltsEnabled = false;
-        this.form.isCalendarEnabled = false;
-        this.form.isLogicField = false;
-        this.form.isMfrLimited = false;
-        this.form.permittedUsers = 1;
-        this.form.permittedLocations = 1;
-        this.form.isMultiStoreEnabled = false;
-        this.form.isReviewProcess = false;
-        this.form.isMeasurementBoundary = false;
-        this.form.hasAllStatuses = false;
-        this.form.isMeasurementProfileEnabled = false;
-        this.form.isMasterMeasurementFormEnabled = false;
-        this.form.isGarmentShortcutEnabled = false;
-        this.form.isDisabled = false;
-        this.form.manufacturerId = null;
-      }
-      this.isOpen = true;
+      },
+      'form.isMultiStoreEnabled'(val) {
+        if (!val) {
+          this.form.permittedLocations = 1;
+        }
+      },
     },
-    resetForm() {
-      this.editing = false;
-      this.isOpen = false;
-      this.$refs.form.reset();
-    },
-    async createStore() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        vm.crudStore = true;
-        // if (!vm.form.expirationDate) {
-        //   vm.form.expirationDate = "None";
-        // }
-        const options = {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        };
-        try {
-          const resp = await vm.$http.post(
-            "/stores",
-            {
-              ...vm.form,
+    methods: {
+      open(editingManu) {
+        if (editingManu) {
+          this.editing = true;
+          this.form = editingManu;
+          this.form.manufacturerId = editingManu.manufacturer?.id || null;
+        } else {
+          if (this.$refs.form) {
+            this.$refs.form.reset();
+          }
+          this.form.name = '';
+          this.form.address = '';
+          this.form.state = '';
+          this.form.zip = '';
+          this.form.expirationDate = '';
+          this.form.isPOEnabled = false;
+          this.form.isGalleryEnabled = false;
+          this.form.isLinkedEnabled = false;
+          this.form.isAltsEnabled = false;
+          this.form.isCalendarEnabled = false;
+          this.form.isLogicField = false;
+          this.form.isMfrLimited = false;
+          this.form.permittedUsers = 1;
+          this.form.permittedLocations = 1;
+          this.form.isMultiStoreEnabled = false;
+          this.form.isReviewProcess = false;
+          this.form.isMeasurementBoundary = false;
+          this.form.hasAllStatuses = false;
+          this.form.isMeasurementProfileEnabled = false;
+          this.form.isMasterMeasurementFormEnabled = false;
+          this.form.isGarmentShortcutEnabled = false;
+          this.form.isDisabled = false;
+          this.form.manufacturerId = null;
+        }
+        this.isOpen = true;
+      },
+      resetForm() {
+        this.editing = false;
+        this.isOpen = false;
+        this.$refs.form.reset();
+      },
+      async createStore() {
+        const vm = this;
+        if (vm.$refs.form.validate()) {
+          vm.crudStore = true;
+          // if (!vm.form.expirationDate) {
+          //   vm.form.expirationDate = "None";
+          // }
+          const options = {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          };
+          try {
+            const resp = await vm.$http.post(
+              '/stores',
+              {
+                ...vm.form,
+                permittedUsers: +vm.form.permittedUsers,
+                permittedLocations: +vm.form.permittedLocations,
+              },
+              options
+            );
+            const obj = {
+              message: 'Store created',
+              color: 'info',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.isOpen = false;
+            vm.$emit('storeCreated', resp.data);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.crudStore = false;
+        }
+      },
+      async saveStore() {
+        const vm = this;
+        if (vm.$refs.form.validate()) {
+          vm.crudStore = true;
+          const options = {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          };
+          try {
+            const formData = {
+              id: vm.form.id,
+              name: vm.form.name,
+              address: vm.form.address,
+              city: vm.form.city,
+              state: vm.form.state,
+              zip: vm.form.zip,
+              expirationDate: vm.form.expirationDate
+                ? vm.form.expirationDate
+                : null,
+              isPOEnabled: vm.form.isPOEnabled,
+              isGalleryEnabled: vm.form.isGalleryEnabled,
+              isLinkedEnabled: vm.form.isLinkedEnabled,
+              isAltsEnabled: vm.form.isAltsEnabled,
+              isCalendarEnabled: vm.form.isCalendarEnabled,
+              isLogicField: vm.form.isLogicField,
+              isMfrLimited: vm.form.isMfrLimited,
               permittedUsers: +vm.form.permittedUsers,
               permittedLocations: +vm.form.permittedLocations,
-            },
-            options
-          );
-          const obj = {
-            message: "Store created",
-            color: "info",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.$refs.form.reset();
-          vm.isOpen = false;
-          vm.$emit("storeCreated", resp.data);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+              isMultiStoreEnabled: vm.form.isMultiStoreEnabled,
+              isReviewProcess: vm.form.isReviewProcess,
+              isMeasurementBoundary: vm.form.isMeasurementBoundary,
+              hasAllStatuses: vm.form.hasAllStatuses,
+              isMeasurementProfileEnabled: vm.form.isMeasurementProfileEnabled,
+              isMasterMeasurementFormEnabled:
+                vm.form.isMasterMeasurementFormEnabled,
+              isGarmentShortcutEnabled: vm.form.isGarmentShortcutEnabled,
+              manufacturerId: vm.form.manufacturerId,
+            };
+            const resp = await vm.$http.patch('/stores', formData, options);
+            const obj = {
+              message: 'Store updated',
+              color: 'info',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.reset();
+            vm.editing = false;
+            vm.isOpen = false;
+            vm.$emit('storeUpdated', resp.data);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.crudStore = false;
         }
-        vm.crudStore = false;
-      }
-    },
-    async saveStore() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        vm.crudStore = true;
-        const options = {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        };
+      },
+      checkDisableAccount() {
+        this.$refs.disableStoreModal.open();
+      },
+      async activateStore() {
+        const vm = this;
         try {
-          const formData = {
-            id: vm.form.id,
-            name: vm.form.name,
-            address: vm.form.address,
-            city: vm.form.city,
-            state: vm.form.state,
-            zip: vm.form.zip,
-            expirationDate: vm.form.expirationDate
-              ? vm.form.expirationDate
-              : null,
-            isPOEnabled: vm.form.isPOEnabled,
-            isGalleryEnabled: vm.form.isGalleryEnabled,
-            isLinkedEnabled: vm.form.isLinkedEnabled,
-            isAltsEnabled: vm.form.isAltsEnabled,
-            isCalendarEnabled: vm.form.isCalendarEnabled,
-            isLogicField: vm.form.isLogicField,
-            isMfrLimited: vm.form.isMfrLimited,
-            permittedUsers: +vm.form.permittedUsers,
-            permittedLocations: +vm.form.permittedLocations,
-            isMultiStoreEnabled: vm.form.isMultiStoreEnabled,
-            isReviewProcess: vm.form.isReviewProcess,
-            isMeasurementBoundary: vm.form.isMeasurementBoundary,
-            hasAllStatuses: vm.form.hasAllStatuses,
-            isMeasurementProfileEnabled: vm.form.isMeasurementProfileEnabled,
-            isMasterMeasurementFormEnabled:
-              vm.form.isMasterMeasurementFormEnabled,
-            isGarmentShortcutEnabled: vm.form.isGarmentShortcutEnabled,
-            manufacturerId: vm.form.manufacturerId,
-          };
-          const resp = await vm.$http.patch("/stores", formData, options);
+          const resp = await vm.$http.put(`/stores/${vm.form.id}/activate`);
           const obj = {
-            message: "Store updated",
-            color: "info",
+            message: 'Account activated',
+            color: 'info',
           };
           vm.$root.openSnackbar(obj);
-          vm.$refs.form.reset();
           vm.editing = false;
           vm.isOpen = false;
-          vm.$emit("storeUpdated", resp.data);
+          vm.$emit('storeUpdated', resp.data);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error",
+            color: 'error',
           };
           vm.$root.openSnackbar(obj);
         }
-        vm.crudStore = false;
-      }
+      },
+      async disableStore() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.put(`/stores/${vm.form.id}/disable`);
+          const obj = {
+            message: 'Account disabled',
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.editing = false;
+          vm.isOpen = false;
+          vm.$emit('storeUpdated', resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      formatDate(date) {
+        if (!date) return null;
+        const [year, month, day] = date.split('-');
+        return `${month}/${day}/${year}`;
+      },
     },
-    checkDisableAccount() {
-      this.$refs.disableStoreModal.open();
-    },
-    async activateStore() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.put(`/stores/${vm.form.id}/activate`);
-        const obj = {
-          message: "Account activated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.editing = false;
-        vm.isOpen = false;
-        vm.$emit("storeUpdated", resp.data);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async disableStore() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.put(`/stores/${vm.form.id}/disable`);
-        const obj = {
-          message: "Account disabled",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.editing = false;
-        vm.isOpen = false;
-        vm.$emit("storeUpdated", resp.data);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

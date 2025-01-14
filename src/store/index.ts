@@ -1,9 +1,9 @@
-import Vue from "vue";
-import Vuex from "vuex";
-import customer from "./modules/customer.store";
-import snackbar from "./modules/snackbar.store";
-import measurement from "./modules/measurement.store";
-import { http } from "@/plugins/http";
+import Vue from 'vue';
+import Vuex from 'vuex';
+import customer from './modules/customer.store';
+import snackbar from './modules/snackbar.store';
+import measurement from './modules/measurement.store';
+import { http } from '@/plugins/http';
 
 Vue.use(Vuex);
 
@@ -11,26 +11,26 @@ export default new Vuex.Store({
   state: {
     loading: false,
 
-    storeId: parseInt(localStorage.getItem("storeIdLocal")) || null,
+    storeId: parseInt(localStorage.getItem('storeIdLocal')) || null,
     store: null,
 
-    portalId: parseInt(localStorage.getItem("portalIdLocal")) || null,
+    portalId: parseInt(localStorage.getItem('portalIdLocal')) || null,
     portal: null,
 
     ongoingCustomer: null,
     updateTrigger: 0,
-    curTab: "",
+    curTab: '',
 
     parentGarInfo: null,
     notifications: [],
     pinnedOrders: [],
     savedFilters: [],
     columnSetting: [],
-    appVersion: localStorage.getItem("appVersion") || "",
-    isReloadRequired: localStorage.getItem("isReloadRequired") === "true",
+    appVersion: localStorage.getItem('appVersion') || '',
+    isReloadRequired: localStorage.getItem('isReloadRequired') === 'true',
     pinNavDrawer: false,
-    defaultCamera: "",
-    defaultCameraForMobile: "",
+    defaultCamera: '',
+    defaultCameraForMobile: '',
     isOpenMeasurement: false,
     isOpenModalInSettings: false,
     isApplying: false,
@@ -44,8 +44,8 @@ export default new Vuex.Store({
     },
     setStore(state, store) {
       state.store = store;
-      if (!localStorage.getItem("storeName")) {
-        localStorage.setItem("storeName", store.name);
+      if (!localStorage.getItem('storeName')) {
+        localStorage.setItem('storeName', store.name);
       }
     },
     setPortalId(state, portalId) {
@@ -133,10 +133,10 @@ export default new Vuex.Store({
     setAppVersion(state, appVersion) {
       if (appVersion !== state.appVersion && state.appVersion) {
         state.isReloadRequired = true;
-        localStorage.setItem("isReloadRequired", "true");
+        localStorage.setItem('isReloadRequired', 'true');
       }
       state.appVersion = appVersion;
-      localStorage.setItem("appVersion", appVersion);
+      localStorage.setItem('appVersion', appVersion);
     },
     setCurTab(state, curTab) {
       state.curTab = curTab;
@@ -170,71 +170,71 @@ export default new Vuex.Store({
   },
   actions: {
     setLoading(context, isLoading) {
-      context.commit("setLoading", isLoading);
+      context.commit('setLoading', isLoading);
     },
     setStoreId(context, storeId) {
-      context.commit("setStoreId", storeId);
+      context.commit('setStoreId', storeId);
     },
     setStore(context, store) {
-      context.commit("setStore", store);
+      context.commit('setStore', store);
     },
     setOngoingCustomer(context, customer) {
-      context.commit("setOngoingCustomer", customer);
+      context.commit('setOngoingCustomer', customer);
     },
     setParentGarInfo(context, item) {
-      context.commit("setParentGarInfo", item);
+      context.commit('setParentGarInfo', item);
     },
     setPortalId(context, portalId) {
-      context.commit("setPortalId", portalId);
+      context.commit('setPortalId', portalId);
     },
     setPortal(context, portal) {
-      context.commit("setPortal", portal);
+      context.commit('setPortal', portal);
     },
     addNotification(context, newNotification) {
-      context.commit("addNotification", newNotification);
+      context.commit('addNotification', newNotification);
     },
     setNotifications(context, notifications) {
-      context.commit("setNotifications", notifications);
+      context.commit('setNotifications', notifications);
     },
     setNotificationHover(context, data) {
-      context.commit("setNotificationHover", data);
+      context.commit('setNotificationHover', data);
     },
     setNotificationRead(context, data) {
-      context.commit("setNotificationRead", data);
+      context.commit('setNotificationRead', data);
     },
     removeNotification(context, notificationId) {
-      context.commit("removeNotification", notificationId);
+      context.commit('removeNotification', notificationId);
     },
     setAutoUpdatePO(context, isAutoUpdateFabricPO) {
-      context.commit("setAutoUpdatePO", isAutoUpdateFabricPO);
+      context.commit('setAutoUpdatePO', isAutoUpdateFabricPO);
     },
     setUpdateTrigger(context) {
-      context.commit("setUpdateTrigger");
+      context.commit('setUpdateTrigger');
     },
     setCurTab(context, curTab) {
-      context.commit("setCurTab", curTab);
+      context.commit('setCurTab', curTab);
     },
     setPinNavDrawer(context, pinNavDrawer) {
-      context.commit("setPinNavDrawer", pinNavDrawer);
+      context.commit('setPinNavDrawer', pinNavDrawer);
     },
     setDefaultCamera(context, defaultCamera) {
-      context.commit("setDefaultCamera", defaultCamera);
+      context.commit('setDefaultCamera', defaultCamera);
     },
     setDefaultCameraForMobile(context, defaultCameraForMobile) {
-      context.commit("setDefaultCameraForMobile", defaultCameraForMobile);
+      context.commit('setDefaultCameraForMobile', defaultCameraForMobile);
     },
     setOpenMeasurement(context, isOpenMeasurement) {
-      context.commit("setOpenMeasurement", isOpenMeasurement);
+      context.commit('setOpenMeasurement', isOpenMeasurement);
     },
     setIsApplying(context, isApplying) {
-      context.commit("setIsApplying", isApplying);
+      context.commit('setIsApplying', isApplying);
     },
     setMMForEnabledOptionForStore(
       context,
       isMasterMeasurementFormEnabledForStore
     ) {
       context.commit(
-        "setMMForEnabledOptionForStore",
+        'setMMForEnabledOptionForStore',
         isMasterMeasurementFormEnabledForStore
       );
     },
@@ -242,14 +242,14 @@ export default new Vuex.Store({
       const { commit } = context;
       try {
         const resp = await http.get(`/orders/pin-order/${userId}`);
-        commit("setPinnedOrders", resp.data);
+        commit('setPinnedOrders', resp.data);
         return resp;
       } catch (error) {
         const obj = {
-          message: "Favorites not found",
-          color: "error",
+          message: 'Favorites not found',
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -262,16 +262,16 @@ export default new Vuex.Store({
         });
 
         const obj = {
-          message: isPinned ? "Order pinned" : "Order unpinned",
-          color: "info",
+          message: isPinned ? 'Order pinned' : 'Order unpinned',
+          color: 'info',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -284,9 +284,9 @@ export default new Vuex.Store({
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -294,14 +294,14 @@ export default new Vuex.Store({
       const { commit } = context;
       try {
         const resp = await http.get(`/garment/saved-filter/${userId}`);
-        commit("setSavedFilters", resp.data);
+        commit('setSavedFilters', resp.data);
         return resp;
       } catch (error) {
         const obj = {
-          message: "Saved filters not found",
-          color: "error",
+          message: 'Saved filters not found',
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -315,10 +315,10 @@ export default new Vuex.Store({
         return resp;
       } catch (error) {
         const obj = {
-          message: "Saved filters not found",
-          color: "error",
+          message: 'Saved filters not found',
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -329,10 +329,10 @@ export default new Vuex.Store({
         return resp;
       } catch (error) {
         const obj = {
-          message: "Failed to remove saved filter",
-          color: "error",
+          message: 'Failed to remove saved filter',
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -345,10 +345,10 @@ export default new Vuex.Store({
         return resp;
       } catch (error) {
         const obj = {
-          message: "Failed to update saved filter",
-          color: "error",
+          message: 'Failed to update saved filter',
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -361,9 +361,9 @@ export default new Vuex.Store({
       } catch (error) {
         const obj = {
           message: `${error.response.statusText}`,
-          color: "error",
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -371,18 +371,18 @@ export default new Vuex.Store({
       const { commit } = context;
       try {
         const resp = await http.get(`/garment/column-setting/${userId}`);
-        const data = resp.data.content || "";
+        const data = resp.data.content || '';
         if (data) {
-          const columnSetting = data.split(",").map((el) => +el);
-          commit("setColumnSetting", columnSetting);
+          const columnSetting = data.split(',').map((el) => +el);
+          commit('setColumnSetting', columnSetting);
         }
         return resp;
       } catch (error) {
         const obj = {
-          message: "Column Setting not found",
-          color: "error",
+          message: 'Column Setting not found',
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -393,16 +393,16 @@ export default new Vuex.Store({
           colIds,
         });
         const obj = {
-          message: "Column setting updated",
-          color: "info",
+          message: 'Column setting updated',
+          color: 'info',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
       } catch (error) {
         const obj = {
-          message: "Column Setting not found",
-          color: "error",
+          message: 'Column Setting not found',
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
@@ -414,18 +414,18 @@ export default new Vuex.Store({
         if (!deployHistory) {
           return;
         }
-        commit("setAppVersion", deployHistory.name);
+        commit('setAppVersion', deployHistory.name);
       } catch (error) {
         const obj = {
-          message: "Column Setting not found",
-          color: "error",
+          message: 'Column Setting not found',
+          color: 'error',
         };
-        commit("snackbar/showMessage", obj, { root: true });
+        commit('snackbar/showMessage', obj, { root: true });
         return error;
       }
     },
     setOpenModalInSettings(context, isOpenModalInSettings) {
-      context.commit("setOpenModalInSettings", isOpenModalInSettings);
+      context.commit('setOpenModalInSettings', isOpenModalInSettings);
     },
   },
   getters: {
@@ -434,9 +434,9 @@ export default new Vuex.Store({
     // store
     storeId: (state) => state.storeId,
     store: (state) => state.store,
-    storeName: (state) => (state.store ? state.store.name : ""),
-    storeDateFormat: (state) => state.store?.dateFormat || "MM/DD/YY",
-    storeLogo: (state) => (state.store ? state.store.logo : ""),
+    storeName: (state) => (state.store ? state.store.name : ''),
+    storeDateFormat: (state) => state.store?.dateFormat || 'MM/DD/YY',
+    storeLogo: (state) => (state.store ? state.store.logo : ''),
     isPOEnabled: (state) => state.store && state.store.isPOEnabled,
     isGalleryEnabled: (state) => state.store && state.store.isGalleryEnabled,
     isLinkedEnabled: (state) => state.store && state.store.isLinkedEnabled,
@@ -455,8 +455,8 @@ export default new Vuex.Store({
       state.store &&
       state.store.isPOEnabled &&
       state.store.isAutoUpdateFabricPO,
-    curStoreName: (state) => (state.store ? state.store.name : "Global"),
-    portalName: (state) => (state.portal ? state.portal.name : "Global"),
+    curStoreName: (state) => (state.store ? state.store.name : 'Global'),
+    portalName: (state) => (state.portal ? state.portal.name : 'Global'),
     ongoingCustomer: (state) => state.ongoingCustomer,
     parentGarInfo: (state) => state.parentGarInfo,
 

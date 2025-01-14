@@ -96,17 +96,19 @@
                         isShowConversions && manufacturerData
                       )
                     }}
-                    <template v-if="item.isDividedByTwo">{{
-                      getNumericConv(
-                        item.selectedItem,
-                        isShowConversions && manufacturerData
-                      ) | dividedByTwo
-                    }}</template>
+                    <template v-if="item.isDividedByTwo">
+                      {{
+                        getNumericConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        ) | dividedByTwo
+                      }}
+                    </template>
                     <br />
                   </span>
-                  <span class="locked-field">{{
-                    getLastLockedField(item)
-                  }}</span>
+                  <span class="locked-field">
+                    {{ getLastLockedField(item) }}
+                  </span>
                 </template>
                 <template v-else>
                   {{
@@ -115,12 +117,14 @@
                       isShowConversions && manufacturerData
                     )
                   }}
-                  <template v-if="item.isDividedByTwo">{{
-                    getNumericConv(
-                      item.selectedItem,
-                      isShowConversions && manufacturerData
-                    ) | dividedByTwo
-                  }}</template>
+                  <template v-if="item.isDividedByTwo">
+                    {{
+                      getNumericConv(
+                        item.selectedItem,
+                        isShowConversions && manufacturerData
+                      ) | dividedByTwo
+                    }}
+                  </template>
                 </template>
               </v-list-item-content>
 
@@ -141,13 +145,13 @@
                 v-if="item.inputType === 'BOOLEAN'"
               >
                 <template v-if="hasLastLockedField(item)">
-                  <span class="highlighted-field">{{
-                    item.selectedItem | boolean
-                  }}</span>
+                  <span class="highlighted-field">
+                    {{ item.selectedItem | boolean }}
+                  </span>
                   <br />
-                  <span class="locked-field">{{
-                    getLastLockedField(item)
-                  }}</span>
+                  <span class="locked-field">
+                    {{ getLastLockedField(item) }}
+                  </span>
                 </template>
                 <template v-else>
                   {{ item.selectedItem | boolean }}
@@ -286,9 +290,9 @@
                       :key="index1"
                       class="highlighted-field"
                     >
-                      <span class="d-inline" :class="{ 'mr-1': val.mfCode }">{{
-                        val.value
-                      }}</span>
+                      <span class="d-inline" :class="{ 'mr-1': val.mfCode }">
+                        {{ val.value }}
+                      </span>
                       <span v-if="val.mfCode" class="mfCode d-inline-block">
                         {{ val.mfCode }}
                       </span>
@@ -303,8 +307,9 @@
                       <span
                         class="d-inline"
                         :class="{ 'mr-1': selectMfCode(val) }"
-                        >{{ val | selectValue }}</span
                       >
+                        {{ val | selectValue }}
+                      </span>
                       <span
                         v-if="selectMfCode(val)"
                         class="mfCode d-inline-block"
@@ -330,11 +335,9 @@
                         </div>
                       </template>
                       <template v-else>
-                        <span
-                          class="d-inline"
-                          :class="{ 'mr-1': val.mfCode }"
-                          >{{ val ? val.value : "" }}</span
-                        >
+                        <span class="d-inline" :class="{ 'mr-1': val.mfCode }">
+                          {{ val ? val.value : '' }}
+                        </span>
                         <span v-if="val.mfCode" class="mfCode d-inline-block">
                           {{ val.mfCode }}
                         </span>
@@ -409,20 +412,17 @@
                 <v-list-item-content
                   class="field-value align-self-start pt-0 text-area-content highlighted-field"
                   v-html="item.selectedItem"
-                >
-                </v-list-item-content>
+                ></v-list-item-content>
                 <v-list-item-content
                   class="field-value align-self-start pt-0 text-area-content locked-field"
                   v-html="getLastLockedField(item)"
-                >
-                </v-list-item-content>
+                ></v-list-item-content>
               </template>
               <template v-else>
                 <v-list-item-content
                   class="field-value align-self-start pt-0 text-area-content"
                   v-html="item.selectedItem"
-                >
-                </v-list-item-content>
+                ></v-list-item-content>
               </template>
             </v-list-item>
 
@@ -465,324 +465,325 @@
 </template>
 
 <script>
-// import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
-import { checkLastSectionField } from "@/utils/utils";
-import { filters } from "@/utils/filters";
-import {
-  getTryonValues,
-  getNumericConv,
-  getNumericAllowanceConv,
-  getTryonSizeConv,
-  getAlterationConv,
-  checkEmpty,
-} from "@/utils/pdfUtils";
-import { isVisibleField, checkVisibleFields } from "@/utils/logicUtils";
-import { mapGetters } from "vuex";
-export default {
-  data: function () {
-    return {
-      cols: 2,
-    };
-  },
-  name: "",
-  props: {
-    section: {
-      type: String,
-      default: "",
-    },
-    childField: {
-      type: Array,
-      default: () => [],
-    },
-    garmentType: {
-      type: String,
-      default: "",
-    },
-    whFields: {
-      type: Array,
-      default: () => [],
-    },
-    // edit: {
-    //   type: Boolean,
-    //   default: true,
-    // },
-    status: {
-      type: String,
-      default: "",
-    },
-    lockedFields: {
-      type: Array,
-      default: () => [],
-    },
-    composite: {
-      type: Boolean,
-      default: false,
-    },
-    showHighlight: {
-      type: Boolean,
-      default: false,
-    },
-    manufacturerData: {
-      type: Object,
-      default: null,
-    },
-    isShowConversions: {
-      type: Boolean,
-      default: true,
-    },
-  },
-  // components: {
-  // 	EditPopupReviewLock,
-  // },
-  computed: {
-    ...mapGetters(["isLogicField"]),
-    columns() {
-      let columns = [];
-      this.childField.forEach((field) => {
-        let selectedArray = [];
-        if (
-          field.selectedItem &&
-          Array.isArray(field.selectedItem) &&
-          field.selectedItem.length
-        ) {
-          selectedArray = [];
-          field.selectedItem.forEach((element) => {
-            field.options =
-              field.options || (field.field && field.field.options);
-            if (!element.value) {
-              const selectedVal = element.split("->");
-              const option = field.options.find(
-                (op) => op.value === selectedVal[0]
-              );
-              selectedArray.push({
-                value: selectedVal[0],
-                mfCode: selectedVal[1] ? selectedVal[1] : "",
-                isWriteInContentField: option && option.itemType === "WRITE_IN",
-                writeInContent: option ? option.writeInContent : "",
-              });
-            } else {
-              selectedArray.push(element);
-            }
-          });
-          field.selectedItem = selectedArray;
-        }
-        if (
-          field.inputType === "SINGLE_SELECT" &&
-          field.selectedItem &&
-          this.status !== "locked"
-        ) {
-          const selectedVal =
-            field.selectedItem && field.selectedItem.split
-              ? field.selectedItem.split("->")
-              : "";
-          if (field.type == "MEASUREMENT") {
-            // const letterNumber = /^[0-9]+$/;
-            // if (selectedVal[0].match(letterNumber)) {
-            //   field.selectedItem = {
-            //     value:
-            //       selectedVal[0] || selectedVal[0] === 0
-            //         ? field.options[selectedVal[0]]
-            //           ? field.options[selectedVal[0]].value
-            //           : ""
-            //         : "",
-            //     mfCode: selectedVal[1] ? selectedVal[1] : "",
-            //   };
-            // } else {
-            field.selectedItem = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-            // }
-          } else {
-            field.selectedItem = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-          }
-        } else if (
-          field.inputType === "SINGLE_SELECT" &&
-          field.selectedItem &&
-          this.status === "locked"
-        ) {
-          if (!field.selectedItem.value) {
-            const selectedVal = field.selectedItem.split("->");
-            let obj = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-            field.selectedItem = obj;
-          }
-        }
-      });
-      let childFields = [...this.childField];
-      if (this.isLogicField) {
-        let fields = [...childFields];
-        for (const field of fields) {
-          field.isVisible = true;
-        }
-        childFields.forEach((field) => {
-          field.isVisible = isVisibleField(
-            this.isLogicField,
-            field,
-            childFields
-          );
-        });
-        checkVisibleFields(fields, true);
-        childFields = childFields.filter((field) => field.isVisible);
-      }
-      childFields = childFields.filter((field) => {
-        if (field.isHideEmpty && checkEmpty(field)) {
-          return false;
-        }
-        return true;
-      });
-      let mid = Math.ceil(childFields.length / this.cols);
-      for (let col = 0; col < this.cols; col++) {
-        columns.push(childFields.slice(col * mid, col * mid + mid));
-      }
-      checkLastSectionField(columns);
-      return columns;
-    },
-    bookend_measurement_top() {
-      if (this.whFields && this.whFields.length) {
-        const allowed = ["Height", "Weight"];
-        var BMT = this.whFields.filter((el) => allowed.includes(el.name));
-        BMT.forEach((item) => {
-          item.value = item.selected;
-        });
-        return BMT;
-      } else {
-        return [];
-      }
-    },
-  },
-  filters,
-  methods: {
+  // import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
+  import { checkLastSectionField } from '@/utils/utils';
+  import { filters } from '@/utils/filters';
+  import {
+    getTryonValues,
     getNumericConv,
     getNumericAllowanceConv,
     getTryonSizeConv,
     getAlterationConv,
-    selectText(element) {
-      var range;
-      if (document.selection) {
-        range = document.body.createTextRange();
-        range.moveToElementText(element);
-        range.select();
-      } else if (window.getSelection) {
-        range = document.createRange();
-        range.selectNode(element);
-        window.getSelection().removeAllRanges();
-        window.getSelection().addRange(range);
-      }
+    checkEmpty,
+  } from '@/utils/pdfUtils';
+  import { isVisibleField, checkVisibleFields } from '@/utils/logicUtils';
+  import { mapGetters } from 'vuex';
+  export default {
+    data: function () {
+      return {
+        cols: 2,
+      };
     },
-    copyVal(val) {
-      const tempInput = document.createElement("input");
-      tempInput.value = val;
-      document.body.appendChild(tempInput);
-      this.selectText(tempInput);
-      try {
-        const status = document.execCommand("copy");
-        if (status) {
+    name: '',
+    props: {
+      section: {
+        type: String,
+        default: '',
+      },
+      childField: {
+        type: Array,
+        default: () => [],
+      },
+      garmentType: {
+        type: String,
+        default: '',
+      },
+      whFields: {
+        type: Array,
+        default: () => [],
+      },
+      // edit: {
+      //   type: Boolean,
+      //   default: true,
+      // },
+      status: {
+        type: String,
+        default: '',
+      },
+      lockedFields: {
+        type: Array,
+        default: () => [],
+      },
+      composite: {
+        type: Boolean,
+        default: false,
+      },
+      showHighlight: {
+        type: Boolean,
+        default: false,
+      },
+      manufacturerData: {
+        type: Object,
+        default: null,
+      },
+      isShowConversions: {
+        type: Boolean,
+        default: true,
+      },
+    },
+    // components: {
+    // 	EditPopupReviewLock,
+    // },
+    computed: {
+      ...mapGetters(['isLogicField']),
+      columns() {
+        let columns = [];
+        this.childField.forEach((field) => {
+          let selectedArray = [];
+          if (
+            field.selectedItem &&
+            Array.isArray(field.selectedItem) &&
+            field.selectedItem.length
+          ) {
+            selectedArray = [];
+            field.selectedItem.forEach((element) => {
+              field.options =
+                field.options || (field.field && field.field.options);
+              if (!element.value) {
+                const selectedVal = element.split('->');
+                const option = field.options.find(
+                  (op) => op.value === selectedVal[0]
+                );
+                selectedArray.push({
+                  value: selectedVal[0],
+                  mfCode: selectedVal[1] ? selectedVal[1] : '',
+                  isWriteInContentField:
+                    option && option.itemType === 'WRITE_IN',
+                  writeInContent: option ? option.writeInContent : '',
+                });
+              } else {
+                selectedArray.push(element);
+              }
+            });
+            field.selectedItem = selectedArray;
+          }
+          if (
+            field.inputType === 'SINGLE_SELECT' &&
+            field.selectedItem &&
+            this.status !== 'locked'
+          ) {
+            const selectedVal =
+              field.selectedItem && field.selectedItem.split
+                ? field.selectedItem.split('->')
+                : '';
+            if (field.type == 'MEASUREMENT') {
+              // const letterNumber = /^[0-9]+$/;
+              // if (selectedVal[0].match(letterNumber)) {
+              //   field.selectedItem = {
+              //     value:
+              //       selectedVal[0] || selectedVal[0] === 0
+              //         ? field.options[selectedVal[0]]
+              //           ? field.options[selectedVal[0]].value
+              //           : ""
+              //         : "",
+              //     mfCode: selectedVal[1] ? selectedVal[1] : "",
+              //   };
+              // } else {
+              field.selectedItem = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+              // }
+            } else {
+              field.selectedItem = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            }
+          } else if (
+            field.inputType === 'SINGLE_SELECT' &&
+            field.selectedItem &&
+            this.status === 'locked'
+          ) {
+            if (!field.selectedItem.value) {
+              const selectedVal = field.selectedItem.split('->');
+              let obj = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+              field.selectedItem = obj;
+            }
+          }
+        });
+        let childFields = [...this.childField];
+        if (this.isLogicField) {
+          let fields = [...childFields];
+          for (const field of fields) {
+            field.isVisible = true;
+          }
+          childFields.forEach((field) => {
+            field.isVisible = isVisibleField(
+              this.isLogicField,
+              field,
+              childFields
+            );
+          });
+          checkVisibleFields(fields, true);
+          childFields = childFields.filter((field) => field.isVisible);
+        }
+        childFields = childFields.filter((field) => {
+          if (field.isHideEmpty && checkEmpty(field)) {
+            return false;
+          }
+          return true;
+        });
+        let mid = Math.ceil(childFields.length / this.cols);
+        for (let col = 0; col < this.cols; col++) {
+          columns.push(childFields.slice(col * mid, col * mid + mid));
+        }
+        checkLastSectionField(columns);
+        return columns;
+      },
+      bookend_measurement_top() {
+        if (this.whFields && this.whFields.length) {
+          const allowed = ['Height', 'Weight'];
+          var BMT = this.whFields.filter((el) => allowed.includes(el.name));
+          BMT.forEach((item) => {
+            item.value = item.selected;
+          });
+          return BMT;
+        } else {
+          return [];
+        }
+      },
+    },
+    filters,
+    methods: {
+      getNumericConv,
+      getNumericAllowanceConv,
+      getTryonSizeConv,
+      getAlterationConv,
+      selectText(element) {
+        var range;
+        if (document.selection) {
+          range = document.body.createTextRange();
+          range.moveToElementText(element);
+          range.select();
+        } else if (window.getSelection) {
+          range = document.createRange();
+          range.selectNode(element);
+          window.getSelection().removeAllRanges();
+          window.getSelection().addRange(range);
+        }
+      },
+      copyVal(val) {
+        const tempInput = document.createElement('input');
+        tempInput.value = val;
+        document.body.appendChild(tempInput);
+        this.selectText(tempInput);
+        try {
+          const status = document.execCommand('copy');
+          if (status) {
+            const obj = {
+              message: 'Copied',
+            };
+            this.$root.openSnackbar(obj);
+          }
+        } catch (err) {
           const obj = {
-            message: "Copied",
+            message: 'Unable to Copy',
           };
           this.$root.openSnackbar(obj);
         }
-      } catch (err) {
-        const obj = {
-          message: "Unable to Copy",
-        };
-        this.$root.openSnackbar(obj);
-      }
-      document.body.removeChild(tempInput);
-    },
-    editItem(item) {
-      this.$refs.editPopupReviewLock.open(item);
-    },
-    handleUpdate() {
-      this.$emit("update");
-    },
-    hasLastLockedField(field) {
-      if (this.section != "Measurements" || !this.showHighlight) {
-        return false;
-      }
-      if (field.inputType == "SINGLE_SELECT") {
-        if (!field.selectedItem) {
+        document.body.removeChild(tempInput);
+      },
+      editItem(item) {
+        this.$refs.editPopupReviewLock.open(item);
+      },
+      handleUpdate() {
+        this.$emit('update');
+      },
+      hasLastLockedField(field) {
+        if (this.section != 'Measurements' || !this.showHighlight) {
           return false;
         }
+        if (field.inputType == 'SINGLE_SELECT') {
+          if (!field.selectedItem) {
+            return false;
+          }
+          return this.lockedFields.some(
+            (lockedField) =>
+              lockedField.name == field.name &&
+              this.$options.filters.selectValue(lockedField.value) !=
+                this.$options.filters.selectValue(field.selectedItem)
+          );
+        }
+        if (field.inputType == 'MULTI_SELECT') {
+          if (!field.selectedItem) {
+            return false;
+          }
+          return this.lockedFields.some((lockedField) => {
+            if (lockedField.name != field.name) {
+              return false;
+            }
+            let values = JSON.parse(lockedField.value);
+            if (values.length != field.selectedItem.length) {
+              return true;
+            }
+            return field.selectedItem.some(
+              (item, index) =>
+                this.$options.filters.selectValue(item) !=
+                this.$options.filters.selectValue(values[index])
+            );
+          });
+        }
+        if (
+          field.inputType == 'TRY_ON_ADJUSTMENT' ||
+          field.inputType == 'ALTERATION_TYPE'
+        ) {
+          const newV = getTryonValues(field.selectedItem);
+          return this.lockedFields.some((lockedField) => {
+            if (
+              lockedField.name != field.name ||
+              lockedField.inputType != field.inputType
+            ) {
+              return false;
+            }
+            const oldV = getTryonValues(lockedField.value);
+            return newV[0] != oldV[0] || newV[1] != oldV[1];
+          });
+        }
+
         return this.lockedFields.some(
           (lockedField) =>
             lockedField.name == field.name &&
-            this.$options.filters.selectValue(lockedField.value) !=
-              this.$options.filters.selectValue(field.selectedItem)
+            lockedField.value != field.selectedItem
         );
-      }
-      if (field.inputType == "MULTI_SELECT") {
-        if (!field.selectedItem) {
-          return false;
+      },
+      getLastLockedField(field) {
+        let curLockedField = this.lockedFields.find(
+          (lockedField) => lockedField.name == field.name
+        );
+
+        if (!curLockedField) {
+          return '';
         }
-        return this.lockedFields.some((lockedField) => {
-          if (lockedField.name != field.name) {
-            return false;
-          }
-          let values = JSON.parse(lockedField.value);
-          if (values.length != field.selectedItem.length) {
-            return true;
-          }
-          return field.selectedItem.some(
-            (item, index) =>
-              this.$options.filters.selectValue(item) !=
-              this.$options.filters.selectValue(values[index])
-          );
-        });
-      }
-      if (
-        field.inputType == "TRY_ON_ADJUSTMENT" ||
-        field.inputType == "ALTERATION_TYPE"
-      ) {
-        const newV = getTryonValues(field.selectedItem);
-        return this.lockedFields.some((lockedField) => {
-          if (
-            lockedField.name != field.name ||
-            lockedField.inputType != field.inputType
-          ) {
-            return false;
-          }
-          const oldV = getTryonValues(lockedField.value);
-          return newV[0] != oldV[0] || newV[1] != oldV[1];
-        });
-      }
-
-      return this.lockedFields.some(
-        (lockedField) =>
-          lockedField.name == field.name &&
-          lockedField.value != field.selectedItem
-      );
+        if (field.inputType == 'MULTI_SELECT') {
+          return JSON.parse(curLockedField.value);
+        }
+        return curLockedField.value;
+      },
     },
-    getLastLockedField(field) {
-      let curLockedField = this.lockedFields.find(
-        (lockedField) => lockedField.name == field.name
-      );
-
-      if (!curLockedField) {
-        return "";
-      }
-      if (field.inputType == "MULTI_SELECT") {
-        return JSON.parse(curLockedField.value);
-      }
-      return curLockedField.value;
-    },
-  },
-};
+  };
 </script>
 <style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped>
-.col {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-}
-// .edit:hover {
-//   cursor: pointer;
-// }
+  .col {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  // .edit:hover {
+  //   cursor: pointer;
+  // }
 </style>

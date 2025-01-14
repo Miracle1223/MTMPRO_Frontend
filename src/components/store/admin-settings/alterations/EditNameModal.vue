@@ -1,9 +1,9 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="300">
     <v-card>
-      <v-card-title class="pb-0"
-        >{{ bEditing ? "Rename" : "Add" }} Item</v-card-title
-      >
+      <v-card-title class="pb-0">
+        {{ bEditing ? 'Rename' : 'Add' }} Item
+      </v-card-title>
       <v-card-text class="pt-0">
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <div>
@@ -33,7 +33,8 @@
             :class="!name ? 'grey--text text--lighten-1' : 'white--text'"
             x-small
             label
-            >Enter
+          >
+            Enter
           </v-chip>
         </v-btn>
         <v-btn
@@ -51,51 +52,51 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      item: null,
-      name: "",
-      bEditing: false,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    open(item, bEditing) {
-      this.bEditing = bEditing;
-      this.dialog = true;
-      if (item) {
-        this.name = item.name;
-      }
-      this.item = item;
+  export default {
+    props: {
+      activator: String,
     },
-    resetForm() {
-      this.name = "";
-      this.item = null;
-      this.bEditing = false;
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        item: null,
+        name: '',
+        bEditing: false,
+      };
     },
-    async updateName() {
-      if (this.item) {
-        this.item.name = this.name;
-      } else {
-        this.$emit("add-field", this.name);
-      }
-      this.dialog = false;
-      this.resetForm();
+    computed: {
+      ...mapGetters(['storeId']),
     },
-    handleEnter() {
-      this.updateName();
+    methods: {
+      open(item, bEditing) {
+        this.bEditing = bEditing;
+        this.dialog = true;
+        if (item) {
+          this.name = item.name;
+        }
+        this.item = item;
+      },
+      resetForm() {
+        this.name = '';
+        this.item = null;
+        this.bEditing = false;
+      },
+      async updateName() {
+        if (this.item) {
+          this.item.name = this.name;
+        } else {
+          this.$emit('add-field', this.name);
+        }
+        this.dialog = false;
+        this.resetForm();
+      },
+      handleEnter() {
+        this.updateName();
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

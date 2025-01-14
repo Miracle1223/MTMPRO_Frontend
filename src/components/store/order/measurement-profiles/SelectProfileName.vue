@@ -4,15 +4,15 @@
       <v-card-title class="pb-2">
         {{
           isNewProfile
-            ? "Add New Fit Profile"
-            : `Rename ${isDefault ? "Default" : "Custom"} Profile`
+            ? 'Add New Fit Profile'
+            : `Rename ${isDefault ? 'Default' : 'Custom'} Profile`
         }}
       </v-card-title>
       <v-card-text v-if="!presets.length">
         <!-- info notice -->
         <v-card-text class="pl-5 notice-info notice-info-text d-flex flex-row">
           <div>
-            <v-icon size="16" class="mr-2"> mdi-information-outline </v-icon>
+            <v-icon size="16" class="mr-2">mdi-information-outline</v-icon>
           </div>
           <div>
             Add preset profile names for fast, consistent naming.
@@ -24,19 +24,21 @@
                 to="/settings?tab=fitProfiles#namingPreset"
                 class="underline"
                 target="_blank"
-                >Click here to add a preset (Admin)</router-link
-              ><v-icon size="14" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
               >
+                Click here to add a preset (Admin)
+              </router-link>
+              <v-icon size="14" color="grey" class="ml-1">
+                mdi-open-in-new
+              </v-icon>
             </div>
-          </div></v-card-text
-        >
+          </div>
+        </v-card-text>
       </v-card-text>
       <v-card-text class="pt-0">
         <div class="mb-4">
           {{
             isNewProfile
-              ? "What would you like to name the new profile?"
+              ? 'What would you like to name the new profile?'
               : `What would you rename this profile?`
           }}
         </div>
@@ -74,9 +76,9 @@
             <v-list v-if="!this.showTextField" class="padded" dense>
               <v-list-item selectable @click="handleShowCustomNameField">
                 <v-list-item-content class="py-0">
-                  <v-list-item-title
-                    >Use a custom profile name</v-list-item-title
-                  >
+                  <v-list-item-title>
+                    Use a custom profile name
+                  </v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -101,8 +103,10 @@
           <router-link
             to="/settings?tab=fitProfiles#namingPreset"
             target="_blank"
-            >Customize this list</router-link
-          ><v-icon size="14" color="grey" class="ml-1">mdi-open-in-new</v-icon>
+          >
+            Customize this list
+          </router-link>
+          <v-icon size="14" color="grey" class="ml-1">mdi-open-in-new</v-icon>
         </div>
       </v-card-text>
       <modal-buttons
@@ -127,194 +131,194 @@
 </template>
 
 <script>
-import ModalButtons from "@/components/utility/ModalButtons.vue";
-import { formInputRules } from "@/utils/utils";
-import { mapGetters } from "vuex";
+  import ModalButtons from '@/components/utility/ModalButtons.vue';
+  import { formInputRules } from '@/utils/utils';
+  import { mapGetters } from 'vuex';
 
-export default {
-  components: {
-    ModalButtons,
-  },
-  props: {
-    activator: String,
-    manufacturerId: {
-      type: Number,
-      default: 0,
+  export default {
+    components: {
+      ModalButtons,
     },
-    garmentTypeId: {
-      type: Number,
-      default: 0,
+    props: {
+      activator: String,
+      manufacturerId: {
+        type: Number,
+        default: 0,
+      },
+      garmentTypeId: {
+        type: Number,
+        default: 0,
+      },
+      garmentId: {
+        type: Number,
+        default: 0,
+      },
+      customerProfileId: {
+        type: Number,
+        default: 0,
+      },
+      isDefault: {
+        type: Boolean,
+        default: false,
+      },
     },
-    garmentId: {
-      type: Number,
-      default: 0,
+    data() {
+      return {
+        isNewProfile: false,
+        isOpen: false,
+        profileNameIndex: undefined,
+        rules: formInputRules,
+        updating: false,
+        presets: [],
+        showTextField: false,
+        customName: '',
+      };
     },
-    customerProfileId: {
-      type: Number,
-      default: 0,
+    computed: {
+      ...mapGetters(['storeId', 'ongoingCustomer']),
     },
-    isDefault: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  data() {
-    return {
-      isNewProfile: false,
-      isOpen: false,
-      profileNameIndex: undefined,
-      rules: formInputRules,
-      updating: false,
-      presets: [],
-      showTextField: false,
-      customName: "",
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId", "ongoingCustomer"]),
-  },
-  methods: {
-    open(isNewProfile) {
-      this.profileNameIndex = undefined;
-      this.isOpen = true;
-      this.isNewProfile = isNewProfile;
-      this.updating = false;
-      this.showTextField = false;
-      this.customName = "";
-      this.getPresetNames();
-    },
-    close() {
-      this.isOpen = false;
-    },
-    async getPresetNames() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/measurement-profile/store/${vm.storeId}/${vm.manufacturerId}/${vm.garmentTypeId}`
-        );
-        vm.presets = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async saveDefaultProfileName() {
-      const vm = this;
-      if (vm.profileNameIndex !== undefined || vm.customName) {
-        const profileName =
-          vm.profileNameIndex === undefined
-            ? vm.customName
-            : vm.presets[vm.profileNameIndex].name;
-        const payload = {
-          name: profileName,
-        };
+    methods: {
+      open(isNewProfile) {
+        this.profileNameIndex = undefined;
+        this.isOpen = true;
+        this.isNewProfile = isNewProfile;
+        this.updating = false;
+        this.showTextField = false;
+        this.customName = '';
+        this.getPresetNames();
+      },
+      close() {
+        this.isOpen = false;
+      },
+      async getPresetNames() {
+        const vm = this;
         try {
-          vm.updating = true;
-          await vm.$http.put(
-            `/measurement-profile/default/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
-            payload
+          const resp = await vm.$http.get(
+            `/measurement-profile/store/${vm.storeId}/${vm.manufacturerId}/${vm.garmentTypeId}`
           );
-          const obj = {
-            message: "Default Name updated",
-            color: "success",
-          };
-          vm.$emit("update");
-          vm.$root.openSnackbar(obj);
+          vm.presets = resp.data;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error",
+            color: 'error',
           };
           vm.$root.openSnackbar(obj);
         }
-        vm.updating = false;
-        vm.close();
-      }
-    },
-    async addProfile() {
-      const vm = this;
-      if (vm.profileNameIndex !== undefined || vm.customName) {
-        const profileName =
-          vm.profileNameIndex === undefined
-            ? vm.customName
-            : vm.presets[vm.profileNameIndex].name;
-        const payload = {
-          name: profileName,
-        };
-        try {
-          vm.updating = true;
-          await vm.$http.put(
-            `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}`,
-            payload
-          );
-          const obj = {
-            message: "New profile added",
-            color: "success",
+      },
+      async saveDefaultProfileName() {
+        const vm = this;
+        if (vm.profileNameIndex !== undefined || vm.customName) {
+          const profileName =
+            vm.profileNameIndex === undefined
+              ? vm.customName
+              : vm.presets[vm.profileNameIndex].name;
+          const payload = {
+            name: profileName,
           };
-          vm.$root.openSnackbar(obj);
-          vm.$emit("update-profile");
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+          try {
+            vm.updating = true;
+            await vm.$http.put(
+              `/measurement-profile/default/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}`,
+              payload
+            );
+            const obj = {
+              message: 'Default Name updated',
+              color: 'success',
+            };
+            vm.$emit('update');
+            vm.$root.openSnackbar(obj);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.updating = false;
+          vm.close();
         }
-        vm.updating = false;
-        vm.close();
-      }
-    },
-    async saveCustomerProfileName() {
-      const vm = this;
-      if (vm.profileNameIndex !== undefined || vm.customName) {
-        const profileName =
-          vm.profileNameIndex === undefined
-            ? vm.customName
-            : vm.presets[vm.profileNameIndex].name;
-        const payload = {
-          name: profileName,
-        };
-        try {
-          vm.updating = true;
-          await vm.$http.put(
-            `/measurement-profile/profile/name/${vm.customerProfileId}`,
-            payload
-          );
-          const obj = {
-            message: "Profile Name updated",
-            color: "success",
+      },
+      async addProfile() {
+        const vm = this;
+        if (vm.profileNameIndex !== undefined || vm.customName) {
+          const profileName =
+            vm.profileNameIndex === undefined
+              ? vm.customName
+              : vm.presets[vm.profileNameIndex].name;
+          const payload = {
+            name: profileName,
           };
-          vm.$emit("update");
-          vm.$root.openSnackbar(obj);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+          try {
+            vm.updating = true;
+            await vm.$http.put(
+              `/measurement-profile/profile/${vm.ongoingCustomer.id}/${vm.manufacturerId}/${vm.garmentTypeId}/${vm.garmentId}`,
+              payload
+            );
+            const obj = {
+              message: 'New profile added',
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$emit('update-profile');
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.updating = false;
+          vm.close();
         }
-        vm.updating = false;
-        vm.close();
-      }
+      },
+      async saveCustomerProfileName() {
+        const vm = this;
+        if (vm.profileNameIndex !== undefined || vm.customName) {
+          const profileName =
+            vm.profileNameIndex === undefined
+              ? vm.customName
+              : vm.presets[vm.profileNameIndex].name;
+          const payload = {
+            name: profileName,
+          };
+          try {
+            vm.updating = true;
+            await vm.$http.put(
+              `/measurement-profile/profile/name/${vm.customerProfileId}`,
+              payload
+            );
+            const obj = {
+              message: 'Profile Name updated',
+              color: 'success',
+            };
+            vm.$emit('update');
+            vm.$root.openSnackbar(obj);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.updating = false;
+          vm.close();
+        }
+      },
+      handleShowCustomNameField() {
+        this.showTextField = true;
+        this.customName = '';
+        if (this.$refs.form) {
+          this.$refs.form.reset();
+        }
+        this.profileNameIndex = -1;
+      },
+      handleHideCustomNameField() {
+        this.showTextField = false;
+        if (this.$refs.form) {
+          this.$refs.form.reset();
+        }
+      },
     },
-    handleShowCustomNameField() {
-      this.showTextField = true;
-      this.customName = "";
-      if (this.$refs.form) {
-        this.$refs.form.reset();
-      }
-      this.profileNameIndex = -1;
-    },
-    handleHideCustomNameField() {
-      this.showTextField = false;
-      if (this.$refs.form) {
-        this.$refs.form.reset();
-      }
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

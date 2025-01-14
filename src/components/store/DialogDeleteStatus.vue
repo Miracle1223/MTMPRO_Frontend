@@ -9,45 +9,45 @@
         <v-btn dark color="error" @click="removeStatus" :loading="isLoading">
           Delete
         </v-btn>
-        <v-btn text @click="cancel"> Go Back </v-btn>
+        <v-btn text @click="cancel">Go Back</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    activator: String,
-    isLoading: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      activator: String,
+      isLoading: {
+        type: Boolean,
+        default: false,
+      },
+      item: {
+        type: String,
+        default: 'status',
+      },
+      bodyText: {
+        type: String,
+        default: 'This action cannot be undone.',
+      },
     },
-    item: {
-      type: String,
-      default: "status",
+    data() {
+      return {
+        isOpen: false,
+      };
     },
-    bodyText: {
-      type: String,
-      default: "This action cannot be undone.",
+    methods: {
+      open() {
+        this.isOpen = true;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      removeStatus() {
+        this.$emit('remove');
+      },
     },
-  },
-  data() {
-    return {
-      isOpen: false,
-    };
-  },
-  methods: {
-    open() {
-      this.isOpen = true;
-    },
-    cancel() {
-      this.isOpen = false;
-    },
-    removeStatus() {
-      this.$emit("remove");
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

@@ -58,7 +58,8 @@
             class="keyboard-hint ml-3 white--text"
             x-small
             label
-            >ESC
+          >
+            ESC
           </v-chip>
         </v-btn>
         <!-- modalhide necessary? links to softreset() -->
@@ -73,10 +74,10 @@
           <v-row class="pt-6">
             <v-col cols="12" class="col-md-4 col-sm-3 col-xs-12">
               <v-card outlined class="pt-2 pb-4 px-6">
-                <v-card-title class="px-0 pb-0"
-                  >{{
+                <v-card-title class="px-0 pb-0">
+                  {{
                     garment.order.customer.firstName +
-                    " " +
+                    ' ' +
                     garment.order.customer.lastName
                   }}
                 </v-card-title>
@@ -92,8 +93,8 @@
                 <v-list>
                   <v-list-item>
                     <v-list-item-content class="field-name">
-                      Created</v-list-item-content
-                    >
+                      Created
+                    </v-list-item-content>
                     <v-list-item-content class="field-value">
                       <date-span :date="ticket.createdDate" />
                     </v-list-item-content>
@@ -101,51 +102,50 @@
 
                   <v-list-item>
                     <v-list-item-content class="field-name">
-                      Garment</v-list-item-content
-                    >
+                      Garment
+                    </v-list-item-content>
                     <v-list-item-content class="field-value">
                       <div class="d-flex flex-row">
                         {{ garmentType }}
-                        <span v-if="garment.garmentNumber" class="ml-1"
-                          >#{{ garment.garmentNumber }}</span
-                        >
+                        <span v-if="garment.garmentNumber" class="ml-1">
+                          #{{ garment.garmentNumber }}
+                        </span>
                       </div>
                     </v-list-item-content>
                   </v-list-item>
 
                   <v-list-item class="mt-6">
                     <v-list-item-content class="field-name">
-                      Ticket By</v-list-item-content
-                    >
+                      Ticket By
+                    </v-list-item-content>
                     <v-list-item-content class="field-value">
                       {{
                         ticket.storeUserFirstName +
-                        " " +
+                        ' ' +
                         ticket.storeUserLastName
                       }}
                     </v-list-item-content>
                   </v-list-item>
                   <v-list-item>
                     <v-list-item-content class="field-name">
-                      Original Fitting</v-list-item-content
-                    >
+                      Original Fitting
+                    </v-list-item-content>
                     <v-list-item-content class="field-value">
                       {{
                         garment.order.storeUserFirstName +
-                        " " +
+                        ' ' +
                         garment.order.storeUserLastName
                       }}
                     </v-list-item-content>
                   </v-list-item>
                   <v-list-item class="mt-8" v-if="ticket.note">
                     <v-list-item-content class="field-name">
-                      Notes</v-list-item-content
-                    >
+                      Notes
+                    </v-list-item-content>
                     <v-list-item-content
                       class="field-value"
                       v-html="ticket.note"
-                    >
-                    </v-list-item-content>
+                    ></v-list-item-content>
                   </v-list-item>
                 </v-list>
               </v-card>
@@ -158,9 +158,9 @@
                   v-for="(garmentType, index) in garmentTypes"
                   :key="index"
                 >
-                  <v-card-title class="pa-0 pb-3">{{
-                    garmentType
-                  }}</v-card-title>
+                  <v-card-title class="pa-0 pb-3">
+                    {{ garmentType }}
+                  </v-card-title>
                   <span v-if="getFields(garmentType).length == 0">
                     No Alterations
                   </span>
@@ -237,177 +237,181 @@
 </template>
 
 <script>
-import _ from "lodash";
-import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
-import { filters } from "@/utils/filters";
+  import _ from 'lodash';
+  import DownloadPdfSnack from '@/components/store/DownloadPdfSnack';
+  import { filters } from '@/utils/filters';
 
-export default {
-  name: "ReviewAndLock",
-  props: {
-    activator: String,
-  },
-  components: {
-    DownloadPdfSnack,
-  },
-  data() {
-    return {
-      loading: true,
-      finishedRendering: false,
-      ticket: null,
-      garment: null,
-      garmentTypes: [],
-      rotate1: false,
-      rotate2: false,
-      rotate3: false,
-      dialog: false,
-    };
-  },
-  filters,
-  computed: {
-    garmentType() {
-      if (!this.garment) {
-        return "";
-      }
-      return this.garment.form.compositeGarmentType
-        ? this.garment.form.compositeGarmentType.name
-        : this.garment.form.garmentType.name;
+  export default {
+    name: 'ReviewAndLock',
+    props: {
+      activator: String,
     },
-  },
-  methods: {
-    dayName(dateStr) {
-      if (!dateStr) {
-        return "";
-      }
-      const [month, day, year] = dateStr.split("/");
-      const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-      const longName = date.toLocaleString("en-us", {
-        weekday: "long",
-      });
-      return longName;
+    components: {
+      DownloadPdfSnack,
     },
-    async open(ticket) {
-      this.dialog = true;
-      this.loading = true;
-      this.ticket = _.cloneDeep(ticket);
-      this.garment = this.ticket.garmentObj;
-      this.ticket.createdDate = new Date(this.ticket.createdDate);
-      this.addGarmentTypes();
-      await this.updateImageUrls();
-      await this.fetchTicketData(
-        this.garment.order.storeUserId,
-        this.ticket.createdUser
-      );
-      this.$nextTick(() => {
-        this.loading = false;
-      });
+    data() {
+      return {
+        loading: true,
+        finishedRendering: false,
+        ticket: null,
+        garment: null,
+        garmentTypes: [],
+        rotate1: false,
+        rotate2: false,
+        rotate3: false,
+        dialog: false,
+      };
     },
-    async fetchTicketData(orderUser, ticketUser) {
-      const vm = this;
-      vm.loading = true;
-      try {
-        const resp = await vm.$http.get(
-          `/garment/get-ticket-user-info/${orderUser}/${ticketUser}`
+    filters,
+    computed: {
+      garmentType() {
+        if (!this.garment) {
+          return '';
+        }
+        return this.garment.form.compositeGarmentType
+          ? this.garment.form.compositeGarmentType.name
+          : this.garment.form.garmentType.name;
+      },
+    },
+    methods: {
+      dayName(dateStr) {
+        if (!dateStr) {
+          return '';
+        }
+        const [month, day, year] = dateStr.split('/');
+        const date = new Date(
+          parseInt(year),
+          parseInt(month) - 1,
+          parseInt(day)
         );
-        if (!resp.data) {
-          return;
-        }
-        const { orderUserInfo, ticketUserInfo } = resp.data;
-        for (const key in orderUserInfo) {
-          this.garment.order[key] = orderUserInfo[key];
-        }
-        for (const key in ticketUserInfo) {
-          this.ticket[key] = ticketUserInfo[key];
-        }
-      } catch (error) {
-        // const obj = {
-        //   message: `${error.response.statusText}`,
-        //   color: "error",
-        // };
-        // vm.$root.openSnackbar(obj);
-        console.log(error);
-      } finally {
-        this.$forceUpdate();
-        vm.loading = false;
-        vm.$nextTick(() => {
-          vm.finishedRendering = true;
+        const longName = date.toLocaleString('en-us', {
+          weekday: 'long',
         });
-      }
-    },
-    addGarmentTypes() {
-      this.ticket.fields.forEach((field) => {
-        let garmentType = field.listField.list.garmentType.name;
-        if (this.garmentTypes.indexOf(garmentType) == -1) {
-          this.garmentTypes.push(garmentType);
+        return longName;
+      },
+      async open(ticket) {
+        this.dialog = true;
+        this.loading = true;
+        this.ticket = _.cloneDeep(ticket);
+        this.garment = this.ticket.garmentObj;
+        this.ticket.createdDate = new Date(this.ticket.createdDate);
+        this.addGarmentTypes();
+        await this.updateImageUrls();
+        await this.fetchTicketData(
+          this.garment.order.storeUserId,
+          this.ticket.createdUser
+        );
+        this.$nextTick(() => {
+          this.loading = false;
+        });
+      },
+      async fetchTicketData(orderUser, ticketUser) {
+        const vm = this;
+        vm.loading = true;
+        try {
+          const resp = await vm.$http.get(
+            `/garment/get-ticket-user-info/${orderUser}/${ticketUser}`
+          );
+          if (!resp.data) {
+            return;
+          }
+          const { orderUserInfo, ticketUserInfo } = resp.data;
+          for (const key in orderUserInfo) {
+            this.garment.order[key] = orderUserInfo[key];
+          }
+          for (const key in ticketUserInfo) {
+            this.ticket[key] = ticketUserInfo[key];
+          }
+        } catch (error) {
+          // const obj = {
+          //   message: `${error.response.statusText}`,
+          //   color: "error",
+          // };
+          // vm.$root.openSnackbar(obj);
+          console.log(error);
+        } finally {
+          this.$forceUpdate();
+          vm.loading = false;
+          vm.$nextTick(() => {
+            vm.finishedRendering = true;
+          });
         }
-      });
-    },
-    getFields(garmentType) {
-      return this.ticket.fields.filter((field) => {
-        return field.listField.list.garmentType.name == garmentType;
-      });
-    },
-    async updateImageUrls() {
-      this.ticket.img1 = this.UpdateURL(this.ticket.img1);
-      this.ticket.img2 = this.UpdateURL(this.ticket.img2);
-      this.ticket.img3 = this.UpdateURL(this.ticket.img3);
-      this.rotate1 = await this.fitAltImage(this.ticket.img1);
-      this.rotate2 = await this.fitAltImage(this.ticket.img2);
-      this.rotate3 = await this.fitAltImage(this.ticket.img3);
-    },
-    async fitAltImage(imgSrc) {
-      if (imgSrc) {
-        let img = await this.getImageMeta(imgSrc);
-        let imgWidth = img.width;
-        let imgHeight = img.height;
-        const aspectRatio = imgWidth / imgHeight;
+      },
+      addGarmentTypes() {
+        this.ticket.fields.forEach((field) => {
+          let garmentType = field.listField.list.garmentType.name;
+          if (this.garmentTypes.indexOf(garmentType) == -1) {
+            this.garmentTypes.push(garmentType);
+          }
+        });
+      },
+      getFields(garmentType) {
+        return this.ticket.fields.filter((field) => {
+          return field.listField.list.garmentType.name == garmentType;
+        });
+      },
+      async updateImageUrls() {
+        this.ticket.img1 = this.UpdateURL(this.ticket.img1);
+        this.ticket.img2 = this.UpdateURL(this.ticket.img2);
+        this.ticket.img3 = this.UpdateURL(this.ticket.img3);
+        this.rotate1 = await this.fitAltImage(this.ticket.img1);
+        this.rotate2 = await this.fitAltImage(this.ticket.img2);
+        this.rotate3 = await this.fitAltImage(this.ticket.img3);
+      },
+      async fitAltImage(imgSrc) {
+        if (imgSrc) {
+          let img = await this.getImageMeta(imgSrc);
+          let imgWidth = img.width;
+          let imgHeight = img.height;
+          const aspectRatio = imgWidth / imgHeight;
 
-        return aspectRatio < 1;
-      }
-      return false;
+          return aspectRatio < 1;
+        }
+        return false;
+      },
+      getImageMeta(url) {
+        if (url) {
+          return new Promise((resolve, reject) => {
+            let img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject();
+            img.src = url;
+          });
+        }
+      },
+      UpdateURL(url) {
+        if (!url) {
+          return '';
+        }
+        const dynamicWidth = 'w_500,q_70,f_auto,e_auto_color,e_sharpen/';
+        const position = url.indexOf('upload/') + 7;
+        const output = [
+          url.slice(0, position),
+          dynamicWidth,
+          url.slice(position),
+        ].join('');
+        return output;
+      },
+      downloadPDF() {
+        this.$emit('download', this.ticket);
+      },
+      close() {
+        this.dialog = false;
+      },
     },
-    getImageMeta(url) {
-      if (url) {
-        return new Promise((resolve, reject) => {
-          let img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => reject();
-          img.src = url;
-        });
-      }
-    },
-    UpdateURL(url) {
-      if (!url) {
-        return "";
-      }
-      const dynamicWidth = "w_500,q_70,f_auto,e_auto_color,e_sharpen/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position),
-      ].join("");
-      return output;
-    },
-    downloadPDF() {
-      this.$emit("download", this.ticket);
-    },
-    close() {
-      this.dialog = false;
-    },
-  },
-};
+  };
 </script>
 <style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped>
-.v-list-item::v-deep {
-  .field-name {
-    max-width: 140px;
+  .v-list-item::v-deep {
+    .field-name {
+      max-width: 140px;
+    }
   }
-}
-.print-item {
-  display: inline-block !important;
-  vertical-align: top;
-  page-break-inside: avoid;
-  break-inside: avoid;
-}
+  .print-item {
+    display: inline-block !important;
+    vertical-align: top;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
 </style>

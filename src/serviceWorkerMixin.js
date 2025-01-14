@@ -10,13 +10,13 @@ export default {
 
   created() {
     // Listen for our custom event from the SW registration
-    document.addEventListener("swUpdated", this.updateAvailable, {
+    document.addEventListener('swUpdated', this.updateAvailable, {
       once: true,
     });
 
     // Prevent multiple refreshes
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (this.refreshing) return;
         this.refreshing = true;
 
@@ -42,7 +42,7 @@ export default {
       // Make sure we only send a 'skip waiting' message if the SW is waiting
       if (this.registration && this.registration.waiting) {
         // send message to SW to skip the waiting and activate the new SW
-        this.registration.waiting.postMessage({ type: "SKIP_WAITING" });
+        this.registration.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
     },
   },

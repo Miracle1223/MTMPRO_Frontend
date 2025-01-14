@@ -16,50 +16,50 @@
 </template>
 
 <script>
-import axios from "axios";
+  import axios from 'axios';
 
-export default {
-  props: {
-    postId: Number,
-  },
-  data() {
-    return {
-      post: {
-        title: "", // Initialize empty values for title and excerpt
-        excerpt: "",
+  export default {
+    props: {
+      postId: Number,
+    },
+    data() {
+      return {
+        post: {
+          title: '', // Initialize empty values for title and excerpt
+          excerpt: '',
+        },
+      };
+    },
+    created() {
+      axios
+        .get(
+          `https://michaelbarone.com/mtmpro-support/wp-json/wp/v2/posts/${this.postId}`
+        )
+        .then((response) => {
+          // Update the post data with the fetched values
+          this.post = response.data;
+          this.post.title = response.data.title.rendered;
+          this.post.excerpt = response.data.excerpt.rendered;
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+    },
+    computed: {
+      postTitle() {
+        return this.post.title;
       },
-    };
-  },
-  created() {
-    axios
-      .get(
-        `https://michaelbarone.com/mtmpro-support/wp-json/wp/v2/posts/${this.postId}`
-      )
-      .then((response) => {
-        // Update the post data with the fetched values
-        this.post = response.data;
-        this.post.title = response.data.title.rendered;
-        this.post.excerpt = response.data.excerpt.rendered;
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  },
-  computed: {
-    postTitle() {
-      return this.post.title;
+      postExcerpt() {
+        return this.post.excerpt;
+      },
     },
-    postExcerpt() {
-      return this.post.excerpt;
-    },
-  },
-};
+  };
 </script>
 <style scoped>
-::v-deep .v-skeleton-loader__heading {
-  margin-bottom: 0 !important;
-}
-::v-deep .v-skeleton-loader__list-item {
-  height: 38px;
-}
+  ::v-deep .v-skeleton-loader__heading {
+    margin-bottom: 0 !important;
+  }
+  ::v-deep .v-skeleton-loader__list-item {
+    height: 38px;
+  }
 </style>

@@ -9,12 +9,12 @@
 </template>
 
 <script>
-import ManufacturerPortalList from "@/components/global/manufacturer-portals/ManufacturerPortalList.vue";
-export default {
-  components: {
-    ManufacturerPortalList,
-  },
-};
+  import ManufacturerPortalList from '@/components/global/manufacturer-portals/ManufacturerPortalList.vue';
+  export default {
+    components: {
+      ManufacturerPortalList,
+    },
+  };
 </script>
 
 <style scoped lang="scss"></style>

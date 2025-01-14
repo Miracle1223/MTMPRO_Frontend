@@ -8,31 +8,31 @@
       </v-card-text>
       <v-card-actions class="pt-6">
         <v-spacer></v-spacer>
-        <v-btn dark depressed color="error" @click="confirm"> Disable </v-btn>
-        <v-btn text @click="close"> Go back </v-btn>
+        <v-btn dark depressed color="error" @click="confirm">Disable</v-btn>
+        <v-btn text @click="close">Go back</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script>
-export default {
-  data() {
-    return {
-      isOpen: false,
-    };
-  },
-  methods: {
-    open() {
-      this.isOpen = true;
+  export default {
+    data() {
+      return {
+        isOpen: false,
+      };
     },
-    close() {
-      this.isOpen = false;
+    methods: {
+      open() {
+        this.isOpen = true;
+      },
+      close() {
+        this.isOpen = false;
+      },
+      confirm() {
+        this.$emit('confirm');
+        this.close();
+      },
     },
-    confirm() {
-      this.$emit("confirm");
-      this.close();
-    },
-  },
-};
+  };
 </script>

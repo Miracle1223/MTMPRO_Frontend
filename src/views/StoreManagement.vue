@@ -10,29 +10,29 @@
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    id: String,
-  },
-  data() {
-    return {
-      store: null,
-    };
-  },
-  async created() {
-    const vm = this;
-    try {
-      const resp = await vm.$http.get(`/stores/${vm.id}`);
-      vm.store = resp.data;
-    } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: "error",
+  export default {
+    props: {
+      id: String,
+    },
+    data() {
+      return {
+        store: null,
       };
-      vm.$root.openSnackbar(obj);
-    }
-  },
-};
+    },
+    async created() {
+      const vm = this;
+      try {
+        const resp = await vm.$http.get(`/stores/${vm.id}`);
+        vm.store = resp.data;
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: 'error',
+        };
+        vm.$root.openSnackbar(obj);
+      }
+    },
+  };
 </script>
 
 <style scoped lang="scss"></style>

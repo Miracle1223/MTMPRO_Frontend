@@ -22,8 +22,7 @@
           :items-per-page="-1"
           no-data-text="This customer has no alterations. Click 'Add Ticket' to create one."
           hide-default-footer
-        >
-        </v-data-table>
+        ></v-data-table>
       </v-card-text>
     </v-card>
     <AddAlterationsModal ref="addAltsModal"></AddAlterationsModal>
@@ -31,32 +30,32 @@
 </template>
 
 <script>
-import AddAlterationsModal from "@/components/store/alterations/AddAlterationsModal.vue";
-export default {
-  components: {
-    AddAlterationsModal,
-  },
-  created() {},
-  data() {
-    return {};
-  },
-  computed: {},
-  methods: {
-    open() {
-      this.isOpen = true;
+  import AddAlterationsModal from '@/components/store/alterations/AddAlterationsModal.vue';
+  export default {
+    components: {
+      AddAlterationsModal,
     },
-  },
-};
+    created() {},
+    data() {
+      return {};
+    },
+    computed: {},
+    methods: {
+      open() {
+        this.isOpen = true;
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-tbody tr {
-  .hover-icon {
-    opacity: 0;
-    margin-top: 4px;
+  tbody tr {
+    .hover-icon {
+      opacity: 0;
+      margin-top: 4px;
+    }
+    &:hover .hover-icon {
+      opacity: 1;
+    }
   }
-  &:hover .hover-icon {
-    opacity: 1;
-  }
-}
 </style>

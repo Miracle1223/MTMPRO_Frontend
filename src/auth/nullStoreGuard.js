@@ -1,5 +1,5 @@
-import store from "../store/index";
-import { getInstance } from "./index";
+import store from '../store/index';
+import { getInstance } from './index';
 export const nullStoreGuard = (to, from, next) => {
   const authService = getInstance();
   const fn = () => {
@@ -11,12 +11,12 @@ export const nullStoreGuard = (to, from, next) => {
     ) {
       return next();
     } else {
-      return next({ name: "manage-stores" });
+      return next({ name: 'manage-stores' });
     }
   };
   // if not authenticated, redirect to unauthorized
   if (!authService.isAuthenticated) {
-    return next("/unauthorized");
+    return next('/unauthorized');
   }
   // authed && access token retrieved
   else if (authService.accessTokenClaims) {
@@ -24,7 +24,7 @@ export const nullStoreGuard = (to, from, next) => {
   }
 
   // Watch for the accessTokenClaims to be defined to check role
-  authService.$watch("accessTokenClaims", (atc) => {
+  authService.$watch('accessTokenClaims', (atc) => {
     if (atc !== null) {
       return fn();
     }

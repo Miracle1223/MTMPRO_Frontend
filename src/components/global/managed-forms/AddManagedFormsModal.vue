@@ -31,9 +31,7 @@
                 <v-list-item-title v-if="manufacturers && manufacturers.length">
                   Type a manufacturer name
                 </v-list-item-title>
-                <v-list-item-title v-else>
-                  No Data Available
-                </v-list-item-title>
+                <v-list-item-title v-else>No Data Available</v-list-item-title>
               </v-list-item>
             </template>
           </v-autocomplete>
@@ -76,18 +74,19 @@
               <a
                 href="#"
                 @click="openSupportSite('https://support.mtmpro.com/26')"
-                >My manufacturer is not listed</a
               >
-              <v-icon size="16" color="grey" class="ml-1"
-                >mdi-open-in-new</v-icon
-              >
+                My manufacturer is not listed
+              </a>
+              <v-icon size="16" color="grey" class="ml-1">
+                mdi-open-in-new
+              </v-icon>
             </div>
           </div>
         </v-stepper-content>
         <v-stepper-step step="2">
-          <span v-if="manufacturerId"
-            >Select garments for {{ manufacturerName }}</span
-          >
+          <span v-if="manufacturerId">
+            Select garments for {{ manufacturerName }}
+          </span>
           <span v-else>Select garments</span>
         </v-stepper-step>
         <v-stepper-content step="2">
@@ -117,13 +116,13 @@
             </v-col>
           </v-row>
           <v-card-subtitle class="pt-8 pb-10">
-            <v-row
-              ><v-col>
+            <v-row>
+              <v-col>
                 *Two- and three-piece suit forms are automatically generated
-                based on Coat, Pant, and Vest forms.</v-col
-              ></v-row
-            ></v-card-subtitle
-          >
+                based on Coat, Pant, and Vest forms.
+              </v-col>
+            </v-row>
+          </v-card-subtitle>
           <div class="pb-3">
             <v-btn
               color="primary"
@@ -143,176 +142,179 @@
 </template>
 
 <script lang="ts">
-import { openSupportSite } from "@/utils/supportSite.js";
-import { mapGetters } from "vuex";
-import Axios from "axios";
-import { formInputRules } from "@/utils/utils.js";
-export default {
-  props: {
-    activator: String,
-    existingforms: {
-      type: Array,
+  import { openSupportSite } from '@/utils/supportSite.js';
+  import { mapGetters } from 'vuex';
+  import Axios from 'axios';
+  import { formInputRules } from '@/utils/utils.js';
+  export default {
+    props: {
+      activator: String,
+      existingforms: {
+        type: Array,
+      },
     },
-  },
-  data() {
-    return {
-      formStep: 1,
-      steps: 2,
-      dialog: false,
-      manufacturers: [],
-      garmentTypes: [],
-      manufacturerId: "",
-      manufacturerName: null,
-      garmentTypeId: [],
-      creating: false,
-      rules: formInputRules,
-      loading: false,
-      selected: true,
-      searchInput: "",
-      isGlobalAdmin: false,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    sortedArray() {
-      function compare(a, b) {
-        if (a.name < b.name) return -1;
-        if (a.name > b.name) return 1;
-        return 0;
-      }
-      let searchResult = [];
-      // const hasSpace = /\s/g.test(this.searchInput);
-      // if (this.searchInput && !hasSpace) {
-      if (this.searchInput) {
-        searchResult = this.manufacturers.filter(
-          (word) =>
-            word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) > -1
-        );
-      }
-      return searchResult.sort(compare);
-    },
-  },
-  methods: {
-    openSupportSite,
-    open() {
-      this.dialog = true;
-    },
-    resetManf() {
-      this.manufacturerId = null;
-      this.manufacturerName = null;
-    },
-    reset() {
-      this.manufacturers = [];
-      this.garmentTypes = [];
-      this.dialog = false;
-      this.manufacturerId = null;
-      this.garmentTypeId = [];
-      this.manufacturerName = null;
-    },
-    async createForm() {
-      const vm = this;
-      const options = {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+    data() {
+      return {
+        formStep: 1,
+        steps: 2,
+        dialog: false,
+        manufacturers: [],
+        garmentTypes: [],
+        manufacturerId: '',
+        manufacturerName: null,
+        garmentTypeId: [],
+        creating: false,
+        rules: formInputRules,
+        loading: false,
+        selected: true,
+        searchInput: '',
+        isGlobalAdmin: false,
       };
-      const data = {
-        manufacturerId: vm.manufacturerId,
-        garmentTypeId: vm.garmentTypeId,
-      };
-
-      // const resp = await vm.$http.post("/forms", data, options);
-      vm.creating = true;
-      try {
-        const resp = await vm.$http.post("/forms", data);
-        vm.$emit("newForm", resp.data);
-        vm.creating = false;
-        vm.reset();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.reset();
-        vm.creating = false;
-      }
-      this.formStep = 1;
     },
-    alreadyExist(gt) {
-      const vm = this;
-      const foundGarment = vm.existingforms.find((el) => {
-        if (
-          el.garmentType.id === gt.id &&
-          el.manufacturer.id === vm.manufacturerId
-        ) {
-          return el;
+    computed: {
+      ...mapGetters(['storeId']),
+      sortedArray() {
+        function compare(a, b) {
+          if (a.name < b.name) return -1;
+          if (a.name > b.name) return 1;
+          return 0;
         }
-      });
-      if (
-        foundGarment &&
-        foundGarment.manufacturer &&
-        vm.manufacturerId === foundGarment.manufacturer.id
-      ) {
-        return true;
-      } else {
-        return false;
-      }
+        let searchResult = [];
+        // const hasSpace = /\s/g.test(this.searchInput);
+        // if (this.searchInput && !hasSpace) {
+        if (this.searchInput) {
+          searchResult = this.manufacturers.filter(
+            (word) =>
+              word.name.toLowerCase().indexOf(this.searchInput.toLowerCase()) >
+              -1
+          );
+        }
+        return searchResult.sort(compare);
+      },
     },
-  },
-  watch: {
-    manufacturerId(value) {
-      if (value) {
-        const manufacturer = this.manufacturers.filter((el) => el.id === value);
-        this.manufacturerName = manufacturer[0].name;
-      } else {
+    methods: {
+      openSupportSite,
+      open() {
+        this.dialog = true;
+      },
+      resetManf() {
+        this.manufacturerId = null;
         this.manufacturerName = null;
-      }
-    },
-    dialog: {
-      async handler(open) {
+      },
+      reset() {
+        this.manufacturers = [];
+        this.garmentTypes = [];
+        this.dialog = false;
+        this.manufacturerId = null;
+        this.garmentTypeId = [];
+        this.manufacturerName = null;
+      },
+      async createForm() {
         const vm = this;
-        if (open) {
-          vm.loading = true;
-          const gtReq = vm.$http.get(`/garment-types`);
-          const manuReq = vm.$http.get(`/manufacturers`);
-          Axios.all([gtReq, manuReq])
-            .then(
-              Axios.spread((gtResp, manuResp) => {
-                vm.manufacturers = manuResp.data;
-                vm.garmentTypes = gtResp.data.filter(
-                  (el) => !el.garmentTypeData
-                );
-              })
-            )
-            .catch((errors) => {
-              for (let err of errors) {
-                const obj = {
-                  message: err,
-                  color: "error",
-                };
-                vm.$root.openSnackbar(obj);
-              }
-            })
-            .finally(() => {
-              vm.loading = false;
-            });
+        const options = {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        };
+        const data = {
+          manufacturerId: vm.manufacturerId,
+          garmentTypeId: vm.garmentTypeId,
+        };
+
+        // const resp = await vm.$http.post("/forms", data, options);
+        vm.creating = true;
+        try {
+          const resp = await vm.$http.post('/forms', data);
+          vm.$emit('newForm', resp.data);
+          vm.creating = false;
+          vm.reset();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.reset();
+          vm.creating = false;
+        }
+        this.formStep = 1;
+      },
+      alreadyExist(gt) {
+        const vm = this;
+        const foundGarment = vm.existingforms.find((el) => {
+          if (
+            el.garmentType.id === gt.id &&
+            el.manufacturer.id === vm.manufacturerId
+          ) {
+            return el;
+          }
+        });
+        if (
+          foundGarment &&
+          foundGarment.manufacturer &&
+          vm.manufacturerId === foundGarment.manufacturer.id
+        ) {
+          return true;
+        } else {
+          return false;
         }
       },
     },
-  },
-};
+    watch: {
+      manufacturerId(value) {
+        if (value) {
+          const manufacturer = this.manufacturers.filter(
+            (el) => el.id === value
+          );
+          this.manufacturerName = manufacturer[0].name;
+        } else {
+          this.manufacturerName = null;
+        }
+      },
+      dialog: {
+        async handler(open) {
+          const vm = this;
+          if (open) {
+            vm.loading = true;
+            const gtReq = vm.$http.get(`/garment-types`);
+            const manuReq = vm.$http.get(`/manufacturers`);
+            Axios.all([gtReq, manuReq])
+              .then(
+                Axios.spread((gtResp, manuResp) => {
+                  vm.manufacturers = manuResp.data;
+                  vm.garmentTypes = gtResp.data.filter(
+                    (el) => !el.garmentTypeData
+                  );
+                })
+              )
+              .catch((errors) => {
+                for (let err of errors) {
+                  const obj = {
+                    message: err,
+                    color: 'error',
+                  };
+                  vm.$root.openSnackbar(obj);
+                }
+              })
+              .finally(() => {
+                vm.loading = false;
+              });
+          }
+        },
+      },
+    },
+  };
 </script>
 <style lang="scss" scoped>
-.garmentlist {
-  -webkit-columns: 3;
-  -moz-columns: 3;
-  columns: 3;
-  -webkit-column-gap: 0;
-  -moz-column-gap: 0;
-  column-gap: 0;
-}
-.v-list-item::v-deep {
-  height: 35px;
-}
+  .garmentlist {
+    -webkit-columns: 3;
+    -moz-columns: 3;
+    columns: 3;
+    -webkit-column-gap: 0;
+    -moz-column-gap: 0;
+    column-gap: 0;
+  }
+  .v-list-item::v-deep {
+    height: 35px;
+  }
 </style>

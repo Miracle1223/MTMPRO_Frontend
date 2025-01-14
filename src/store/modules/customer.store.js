@@ -1,4 +1,4 @@
-import { http } from "@/plugins/http";
+import { http } from '@/plugins/http';
 
 const state = {
   customer: {},
@@ -21,21 +21,21 @@ const getters = {
 const actions = {
   async fetchCustomer({ rootState, dispatch, commit }, payload) {
     const { customerId } = payload;
-    dispatch("setLoading", true, { root: true });
+    dispatch('setLoading', true, { root: true });
     try {
       const resp = await http.get(
         `/customers/api/${customerId}/${rootState.storeId}`
       );
-      commit("SET_CUSTOMER", resp.data);
-      dispatch("setOngoingCustomer", resp.data, { root: true });
-      dispatch("setLoading", false, { root: true });
+      commit('SET_CUSTOMER', resp.data);
+      dispatch('setOngoingCustomer', resp.data, { root: true });
+      dispatch('setLoading', false, { root: true });
       return resp;
     } catch (error) {
       const obj = {
-        message: "Customer not found",
-        color: "error",
+        message: 'Customer not found',
+        color: 'error',
       };
-      commit("snackbar/showMessage", obj, { root: true });
+      commit('snackbar/showMessage', obj, { root: true });
       return error;
     }
   },
@@ -45,15 +45,15 @@ const actions = {
       const resp = await http.get(
         `/customers/api/${customerId}/${rootState.storeId}`
       );
-      commit("SET_CUSTOMER", resp.data);
-      dispatch("setOngoingCustomer", resp.data, { root: true });
+      commit('SET_CUSTOMER', resp.data);
+      dispatch('setOngoingCustomer', resp.data, { root: true });
       return resp;
     } catch (error) {
       const obj = {
-        message: "Customer not found",
-        color: "error",
+        message: 'Customer not found',
+        color: 'error',
       };
-      commit("snackbar/showMessage", obj, { root: true });
+      commit('snackbar/showMessage', obj, { root: true });
       return error;
     }
   },
@@ -61,34 +61,34 @@ const actions = {
     const { customerId } = payload;
     try {
       const resp = await http.get(`/m/portals/customers/${customerId}`);
-      commit("SET_CUSTOMER", resp.data);
-      dispatch("setOngoingCustomer", resp.data, { root: true });
+      commit('SET_CUSTOMER', resp.data);
+      dispatch('setOngoingCustomer', resp.data, { root: true });
       return resp;
     } catch (error) {
       const obj = {
-        message: "Customer not found",
-        color: "error",
+        message: 'Customer not found',
+        color: 'error',
       };
-      commit("snackbar/showMessage", obj, { root: true });
+      commit('snackbar/showMessage', obj, { root: true });
       return error;
     }
   },
   async fetchGarmentType({ rootState, dispatch, commit }) {
     try {
       const resp = await http.get(`/forms?storeId=${rootState.storeId}`);
-      commit("SET_GARMENT_TYPES", resp.data);
+      commit('SET_GARMENT_TYPES', resp.data);
       return resp;
     } catch (error) {
       const obj = {
         message: `${error.response.statusText}`,
-        color: "error",
+        color: 'error',
       };
-      commit("snackbar/showMessage", obj, { root: true });
+      commit('snackbar/showMessage', obj, { root: true });
       return error;
     }
   },
   setAddModal({ rootState, dispatch, commit }, data) {
-    commit("SET_ADD_MODAL", data);
+    commit('SET_ADD_MODAL', data);
   },
 };
 

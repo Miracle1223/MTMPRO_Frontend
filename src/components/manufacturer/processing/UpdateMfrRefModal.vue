@@ -27,65 +27,65 @@
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    activator: String,
-    selectedGarments: Array,
-  },
-  data() {
-    return {
-      dialog: false,
-      mfrRef: false,
-      savingTag: false,
-    };
-  },
-  methods: {
-    open() {
-      this.dialog = true;
-      this.mfrRef = "";
+  export default {
+    props: {
+      activator: String,
+      selectedGarments: Array,
     },
-    cancel() {
-      this.dialog = false;
+    data() {
+      return {
+        dialog: false,
+        mfrRef: false,
+        savingTag: false,
+      };
     },
-    async updateMfrRef() {
-      const vm = this;
-      try {
-        if (!vm.mfrRef) {
+    methods: {
+      open() {
+        this.dialog = true;
+        this.mfrRef = '';
+      },
+      cancel() {
+        this.dialog = false;
+      },
+      async updateMfrRef() {
+        const vm = this;
+        try {
+          if (!vm.mfrRef) {
+            const obj = {
+              message: 'Please input mfr reference #.',
+              color: 'error',
+            };
+            this.$root.openSnackbar(obj);
+            return;
+          }
+
+          const ids = vm.selectedGarments.map((garment) => garment.id);
+
+          await vm.$http.put(`garment/portal/mfr/batch`, {
+            garmentIds: ids,
+            mfrRef: vm.mfrRef,
+          });
+
           const obj = {
-            message: "Please input mfr reference #.",
-            color: "error",
+            message: 'Mfr Reference # updated',
+            color: 'success',
           };
           this.$root.openSnackbar(obj);
-          return;
+
+          this.cancel();
+          this.$emit('update-garments', ids);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
         }
-
-        const ids = vm.selectedGarments.map((garment) => garment.id);
-
-        await vm.$http.put(`garment/portal/mfr/batch`, {
-          garmentIds: ids,
-          mfrRef: vm.mfrRef,
-        });
-
-        const obj = {
-          message: "Mfr Reference # updated",
-          color: "success",
-        };
-        this.$root.openSnackbar(obj);
-
-        this.cancel();
-        this.$emit("update-garments", ids);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
+      },
+      handleEnter() {
+        this.updateMfrRef();
+      },
     },
-    handleEnter() {
-      this.updateMfrRef();
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

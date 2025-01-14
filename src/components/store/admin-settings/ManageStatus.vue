@@ -23,9 +23,9 @@
     <v-card-text class="pt-8">
       <v-row>
         <v-col cols="12" class="col-md-4">
-          <v-card-subtitle class="caps pa-0 pb-5"
-            >Statuses to Display</v-card-subtitle
-          >
+          <v-card-subtitle class="caps pa-0 pb-5">
+            Statuses to Display
+          </v-card-subtitle>
           <div v-for="(status, i) in filteredStatuses" :key="i">
             <v-checkbox
               :label="$options.filters.status(status.name)"
@@ -57,9 +57,9 @@
           </template> -->
         </v-col>
         <v-col cols="12" class="col-md-7">
-          <v-card-subtitle class="caps pa-0 pb-7"
-            >Status Timers and Options</v-card-subtitle
-          >
+          <v-card-subtitle class="caps pa-0 pb-7">
+            Status Timers and Options
+          </v-card-subtitle>
           <div v-for="(status, i) in filteredStatuses" :key="i" class="mb-7">
             <v-slide-y-reverse-transition>
               <v-card v-if="status.isVisible">
@@ -108,9 +108,10 @@
                               class="ml-1 my-n1"
                               style="font-size: 17px !important"
                               color="primary darken-2"
-                              >mdi-timer-outline</v-icon
-                            ></v-fade-transition
-                          >
+                            >
+                              mdi-timer-outline
+                            </v-icon>
+                          </v-fade-transition>
                         </div>
                       </v-expansion-panel-header>
                       <v-expansion-panel-content>
@@ -181,9 +182,9 @@
                       v-if="status.name == 'New'"
                       class="d-flex align-start pb-5"
                     >
-                      <v-icon size="18" color="orange" class="mt-1 mr-2"
-                        >mdi-lightning-bolt</v-icon
-                      >
+                      <v-icon size="18" color="orange" class="mt-1 mr-2">
+                        mdi-lightning-bolt
+                      </v-icon>
                       <div>
                         This status is automatically applied when a garment is
                         created in MTMPRO
@@ -194,9 +195,9 @@
                       v-if="status.name == 'Submitted'"
                       class="d-flex align-start pb-5"
                     >
-                      <v-icon size="18" color="orange" class="mt-1 mr-2"
-                        >mdi-lightning-bolt</v-icon
-                      >
+                      <v-icon size="18" color="orange" class="mt-1 mr-2">
+                        mdi-lightning-bolt
+                      </v-icon>
                       <div>
                         This status is automatically applied when a garment
                         order is submitted through MTMPRO
@@ -205,9 +206,9 @@
                     <!-- Info - Alts -->
                     <div v-if="status.name == 'Alterations' && isAltsEnabled">
                       <div class="d-flex align-start mb-5">
-                        <v-icon size="18" color="orange" class="mt-1 mr-2"
-                          >mdi-lightning-bolt</v-icon
-                        >
+                        <v-icon size="18" color="orange" class="mt-1 mr-2">
+                          mdi-lightning-bolt
+                        </v-icon>
                         <div>
                           This status is automatically applied when an
                           alteration ticket is generated in MTMPRO
@@ -297,8 +298,9 @@
                               size="18"
                               color="orange"
                               class="ml-n1 mt-1 mr-2"
-                              >mdi-lightning-bolt</v-icon
                             >
+                              mdi-lightning-bolt
+                            </v-icon>
                             <div>
                               Automatically update status when all fabric
                               purchase orders for the garment have been
@@ -367,414 +369,421 @@
 </template>
 
 <script lang="ts">
-import { filters } from "@/utils/filters";
-import { garmentStatuses, importantStatuses } from "@/utils/statusUtils";
-import { mapGetters, mapActions } from "vuex";
+  import { filters } from '@/utils/filters';
+  import { garmentStatuses, importantStatuses } from '@/utils/statusUtils';
+  import { mapGetters, mapActions } from 'vuex';
 
-export default {
-  components: {},
-  data() {
-    return {
-      statuses: [],
-      manufacturers: [],
-      garmentStatuses,
-      importantStatuses,
-      // isCalendarEnabled: false,
-      timerStatuses: {},
-      isAutoUpdateFabricPOValue: false,
-    };
-  },
-  filters,
-  computed: {
-    ...mapGetters([
-      "storeId",
-      "isAltsEnabled",
-      "isPOEnabled",
-      "isCalendarEnabled",
-      "isUseReviewProcess",
-      "isAutoUpdateFabricPO",
-      "hasAllStatuses",
-    ]),
-    filteredStatuses() {
-      if (!this.hasAllStatuses) {
-        return this.statuses.filter((el) => el.isVisible === 2);
-      }
-      return this.statuses;
+  export default {
+    components: {},
+    data() {
+      return {
+        statuses: [],
+        manufacturers: [],
+        garmentStatuses,
+        importantStatuses,
+        // isCalendarEnabled: false,
+        timerStatuses: {},
+        isAutoUpdateFabricPOValue: false,
+      };
     },
-  },
-  watch: {
-    isUseReviewProcess(v) {
-      const status = this.statuses.find((el) => el.name === "Ready for Review");
-      if (!status) {
-        return;
-      }
-      if (v) {
-        status.isVisible = 2;
-      } else {
-        status.isVisible = true;
-      }
-    },
-  },
-  async created() {
-    this.isAutoUpdateFabricPOValue = this.isAutoUpdateFabricPO;
-    this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
-        return false;
-      }
-      if (status == "Alterations" && !this.isAltsEnabled) {
-        return false;
-      }
-      return true;
-    });
-    this.garmentStatuses.forEach((garmentStatus) => {
-      let obj = { ...garmentStatus };
-      obj.isVisible = true;
-      obj.isTimer = false;
-      // obj.isHighlight = false;
-      obj.isDueDate = false;
-      obj.timer = null;
-
-      if (
-        this.importantStatuses.find(
-          (status) => status.toUpperCase() == obj.name.toUpperCase()
-        )
-      ) {
-        obj.isVisible = 2;
-      }
-
-      this.statuses.push(obj);
-    });
-
-    this.fetchStatuses();
-    await this.getManufacturers();
-    await this.getManufacturerTimers();
-  },
-  methods: {
-    ...mapActions(["setAutoUpdatePO"]),
-    async fetchStatuses() {
-      try {
-        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
-
-        resp.data.forEach((item) => {
-          let index = this.statuses.findIndex(
-            (status) => status.name.toUpperCase() == item.name.toUpperCase()
-          );
-          if (index != -1) {
-            if (this.statuses[index].isVisible != 2) {
-              this.statuses[index].isVisible = item.isVisible;
-            }
-            this.statuses[index].isTimer = item.isTimer;
-            // this.statuses[index].isHighlight = item.isHighlight;
-            this.statuses[index].timer = item.timer;
-            this.statuses[index].isDueDate = item.isDueDate;
-          }
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async onChangeVisible(status) {
-      try {
-        const payload = {
-          name: status.name,
-          isVisible: status.isVisible,
-          storeId: this.storeId,
-        };
-        const resp = await this.$http.post(
-          "/stores/statuses/" + this.storeId,
-          payload
-        );
-        if (status.isVisible) {
-          const visible = {
-            message: "'" + status.name + "' visible",
-            color: "info",
-          };
-          this.$root.openSnackbar(visible);
-        } else {
-          const hidden = {
-            message: "'" + status.name + "' hidden",
-            color: "info",
-          };
-          this.$root.openSnackbar(hidden);
+    filters,
+    computed: {
+      ...mapGetters([
+        'storeId',
+        'isAltsEnabled',
+        'isPOEnabled',
+        'isCalendarEnabled',
+        'isUseReviewProcess',
+        'isAutoUpdateFabricPO',
+        'hasAllStatuses',
+      ]),
+      filteredStatuses() {
+        if (!this.hasAllStatuses) {
+          return this.statuses.filter((el) => el.isVisible === 2);
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
+        return this.statuses;
+      },
     },
-    async onChangeSetting(status) {
-      try {
-        const payload = {
-          name: status.name,
-          isVisible: !!status.isVisible,
-          isTimer: status.isTimer,
-          // isHighlight: status.isHighlight,
-          isDueDate: status.isDueDate,
-          timer: status.timer,
-          storeId: this.storeId,
-        };
-        const resp = await this.$http.put(
-          "/stores/statuses/" + this.storeId,
-          payload
+    watch: {
+      isUseReviewProcess(v) {
+        const status = this.statuses.find(
+          (el) => el.name === 'Ready for Review'
         );
-        // const visible = {
-        //   message: "Status info updated",
-        //   color: "info",
-        // };
-        // this.$root.openSnackbar(visible);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
+        if (!status) {
+          return;
+        }
+        if (v) {
+          status.isVisible = 2;
+        } else {
+          status.isVisible = true;
+        }
+      },
     },
-    async getManufacturers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/manufacturers?storeId=${vm.storeId}`);
-        const respShows = await vm.$http.get(
-          `/manufacturers/show/${vm.storeId}`
-        );
-        resp.data.forEach((manu) => {
-          const manuShow = respShows.data.find(
-            (show) => show.manu.id == manu.id
+    async created() {
+      this.isAutoUpdateFabricPOValue = this.isAutoUpdateFabricPO;
+      this.importantStatuses = this.importantStatuses.filter((status) => {
+        if (status == 'Fabric Ordered' && !this.isPOEnabled) {
+          return false;
+        }
+        if (status == 'Alterations' && !this.isAltsEnabled) {
+          return false;
+        }
+        return true;
+      });
+      this.garmentStatuses.forEach((garmentStatus) => {
+        let obj = { ...garmentStatus };
+        obj.isVisible = true;
+        obj.isTimer = false;
+        // obj.isHighlight = false;
+        obj.isDueDate = false;
+        obj.timer = null;
+
+        if (
+          this.importantStatuses.find(
+            (status) => status.toUpperCase() == obj.name.toUpperCase()
+          )
+        ) {
+          obj.isVisible = 2;
+        }
+
+        this.statuses.push(obj);
+      });
+
+      this.fetchStatuses();
+      await this.getManufacturers();
+      await this.getManufacturerTimers();
+    },
+    methods: {
+      ...mapActions(['setAutoUpdatePO']),
+      async fetchStatuses() {
+        try {
+          const resp = await this.$http.get('/stores/statuses/' + this.storeId);
+
+          resp.data.forEach((item) => {
+            let index = this.statuses.findIndex(
+              (status) => status.name.toUpperCase() == item.name.toUpperCase()
+            );
+            if (index != -1) {
+              if (this.statuses[index].isVisible != 2) {
+                this.statuses[index].isVisible = item.isVisible;
+              }
+              this.statuses[index].isTimer = item.isTimer;
+              // this.statuses[index].isHighlight = item.isHighlight;
+              this.statuses[index].timer = item.timer;
+              this.statuses[index].isDueDate = item.isDueDate;
+            }
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async onChangeVisible(status) {
+        try {
+          const payload = {
+            name: status.name,
+            isVisible: status.isVisible,
+            storeId: this.storeId,
+          };
+          const resp = await this.$http.post(
+            '/stores/statuses/' + this.storeId,
+            payload
           );
-          if (manuShow) {
-            manu.active = manuShow.isShow;
+          if (status.isVisible) {
+            const visible = {
+              message: "'" + status.name + "' visible",
+              color: 'info',
+            };
+            this.$root.openSnackbar(visible);
           } else {
-            manu.active = true;
+            const hidden = {
+              message: "'" + status.name + "' hidden",
+              color: 'info',
+            };
+            this.$root.openSnackbar(hidden);
           }
-          manu.isTimer = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async onChangeSetting(status) {
+        try {
+          const payload = {
+            name: status.name,
+            isVisible: !!status.isVisible,
+            isTimer: status.isTimer,
+            // isHighlight: status.isHighlight,
+            isDueDate: status.isDueDate,
+            timer: status.timer,
+            storeId: this.storeId,
+          };
+          const resp = await this.$http.put(
+            '/stores/statuses/' + this.storeId,
+            payload
+          );
+          // const visible = {
+          //   message: "Status info updated",
+          //   color: "info",
+          // };
+          // this.$root.openSnackbar(visible);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async getManufacturers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/manufacturers?storeId=${vm.storeId}`
+          );
+          const respShows = await vm.$http.get(
+            `/manufacturers/show/${vm.storeId}`
+          );
+          resp.data.forEach((manu) => {
+            const manuShow = respShows.data.find(
+              (show) => show.manu.id == manu.id
+            );
+            if (manuShow) {
+              manu.active = manuShow.isShow;
+            } else {
+              manu.active = true;
+            }
+            manu.isTimer = false;
+            // manu.isHighlight = false;
+            manu.timer = null;
+          });
+          vm.manufacturers = resp.data.filter((el) => el.active);
+          vm.manufacturers.forEach((el) => {
+            if (el.displayName && el.displayName.length) {
+              el.displayName.forEach((ele) => {
+                if (ele.storeId === vm.storeId) {
+                  el['showName'] = ele.displayName ? ele.displayName : null;
+                }
+              });
+            } else {
+              el['showName'] = el.name;
+            }
+            if (!el.showName) {
+              el.showName = el.name;
+            }
+          });
+          vm.manufacturers.sort((m1, m2) => {
+            if (m1.name < m2.name) {
+              return -1;
+            }
+            if (m1.name > m2.name) {
+              return 1;
+            }
+            return 0;
+          });
+          vm.timerStatuses['Production'] = vm.manufacturers.map((manu) => {
+            return {
+              name: manu.name,
+              manuId: manu.id,
+              isTimer: false,
+              // isHighlight: false,
+              timer: 0,
+              status: 'Production',
+            };
+          });
+          vm.timerStatuses['Rush Production'] = vm.manufacturers.map((manu) => {
+            return {
+              name: manu.name,
+              manuId: manu.id,
+              isTimer: false,
+              // isHighlight: false,
+              timer: 0,
+              status: 'Rush Production',
+            };
+          });
+          vm.$forceUpdate();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      onChangeTimer(status) {
+        if (!status.timer) {
+          status.timer = 1;
+        }
+        if (!status.isTimer) {
+          status.isTimer = true;
+          // status.isHighlight = false;
+        }
+        this.onChangeSetting(status);
+      },
+      onChangeIsTimer(status) {
+        if (!status.isTimer) {
+          // status.isHighlight = false;
+          status.timer = null;
+        } else {
+          status.timer = 5;
+        }
+        this.onChangeSetting(status);
+      },
+      // onChangeHighlight(status) {
+      //   this.onChangeSetting(status);
+      // },
+      onChangeDueDate(status) {
+        this.onChangeSetting(status);
+      },
+      onChangeIsTimerForProduction(manu) {
+        if (!manu.isTimer) {
           // manu.isHighlight = false;
           manu.timer = null;
-        });
-        vm.manufacturers = resp.data.filter((el) => el.active);
-        vm.manufacturers.forEach((el) => {
-          if (el.displayName && el.displayName.length) {
-            el.displayName.forEach((ele) => {
-              if (ele.storeId === vm.storeId) {
-                el["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
-          } else {
-            el["showName"] = el.name;
-          }
-          if (!el.showName) {
-            el.showName = el.name;
-          }
-        });
-        vm.manufacturers.sort((m1, m2) => {
-          if (m1.name < m2.name) {
-            return -1;
-          }
-          if (m1.name > m2.name) {
-            return 1;
-          }
-          return 0;
-        });
-        vm.timerStatuses["Production"] = vm.manufacturers.map((manu) => {
-          return {
+        } else {
+          manu.timer = 5;
+        }
+        this.$forceUpdate();
+        this.onChangeSettingForProduction(manu);
+      },
+      onChangeTimerForProduction(manu) {
+        if (!manu.isTimer) {
+          manu.isTimer = true;
+          // manu.isHighlight = false;
+        }
+        this.$forceUpdate();
+        this.onChangeSettingForProduction(manu);
+      },
+      onChangeHighlightForProduction(manu) {
+        this.onChangeSettingForProduction(manu);
+      },
+      async onChangeSettingForProduction(manu) {
+        const vm = this;
+        try {
+          const payload = {
+            isTimer: manu.isTimer,
+            // isHighlight: manu.isHighlight,
+            timer: manu.timer,
             name: manu.name,
+            storeId: vm.storeId,
             manuId: manu.id,
-            isTimer: false,
-            // isHighlight: false,
-            timer: 0,
-            status: "Production",
+            status: manu.status,
           };
-        });
-        vm.timerStatuses["Rush Production"] = vm.manufacturers.map((manu) => {
-          return {
-            name: manu.name,
-            manuId: manu.id,
-            isTimer: false,
-            // isHighlight: false,
-            timer: 0,
-            status: "Rush Production",
-          };
-        });
-        vm.$forceUpdate();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    onChangeTimer(status) {
-      if (!status.timer) {
-        status.timer = 1;
-      }
-      if (!status.isTimer) {
-        status.isTimer = true;
-        // status.isHighlight = false;
-      }
-      this.onChangeSetting(status);
-    },
-    onChangeIsTimer(status) {
-      if (!status.isTimer) {
-        // status.isHighlight = false;
-        status.timer = null;
-      } else {
-        status.timer = 5;
-      }
-      this.onChangeSetting(status);
-    },
-    // onChangeHighlight(status) {
-    //   this.onChangeSetting(status);
-    // },
-    onChangeDueDate(status) {
-      this.onChangeSetting(status);
-    },
-    onChangeIsTimerForProduction(manu) {
-      if (!manu.isTimer) {
-        // manu.isHighlight = false;
-        manu.timer = null;
-      } else {
-        manu.timer = 5;
-      }
-      this.$forceUpdate();
-      this.onChangeSettingForProduction(manu);
-    },
-    onChangeTimerForProduction(manu) {
-      if (!manu.isTimer) {
-        manu.isTimer = true;
-        // manu.isHighlight = false;
-      }
-      this.$forceUpdate();
-      this.onChangeSettingForProduction(manu);
-    },
-    onChangeHighlightForProduction(manu) {
-      this.onChangeSettingForProduction(manu);
-    },
-    async onChangeSettingForProduction(manu) {
-      const vm = this;
-      try {
-        const payload = {
-          isTimer: manu.isTimer,
-          // isHighlight: manu.isHighlight,
-          timer: manu.timer,
-          name: manu.name,
-          storeId: vm.storeId,
-          manuId: manu.id,
-          status: manu.status,
-        };
-        const resp = await vm.$http.put("/manufacturers/timer/" + vm.storeId, {
-          payload,
-        });
-        // const visible = {
-        //   message: "Status info updated",
-        //   color: "info",
-        // };
-        // this.$root.openSnackbar(visible);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getManufacturerTimers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/manufacturers/timer/" + vm.storeId);
-        resp.data.forEach((item) => {
-          const timerStatusArr = vm.timerStatuses[item.status];
-          if (!timerStatusArr) {
-            return;
-          }
-          const timerStatus = timerStatusArr.find(
-            (el) => el.manuId == item.manuId
+          const resp = await vm.$http.put(
+            '/manufacturers/timer/' + vm.storeId,
+            {
+              payload,
+            }
           );
-          if (timerStatus) {
-            timerStatus.isTimer = item.isTimer;
-            // timerStatus.isHighlight = item.isHighlight;
-            timerStatus.timer = item.timer;
-          }
-        });
-        vm.$forceUpdate();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
+          // const visible = {
+          //   message: "Status info updated",
+          //   color: "info",
+          // };
+          // this.$root.openSnackbar(visible);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getManufacturerTimers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/manufacturers/timer/' + vm.storeId);
+          resp.data.forEach((item) => {
+            const timerStatusArr = vm.timerStatuses[item.status];
+            if (!timerStatusArr) {
+              return;
+            }
+            const timerStatus = timerStatusArr.find(
+              (el) => el.manuId == item.manuId
+            );
+            if (timerStatus) {
+              timerStatus.isTimer = item.isTimer;
+              // timerStatus.isHighlight = item.isHighlight;
+              timerStatus.timer = item.timer;
+            }
+          });
+          vm.$forceUpdate();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async handleChangeAutoUpdateFabricPO() {
+        const vm = this;
+        try {
+          await vm.$http.put('/stores/auto-update-po/' + vm.storeId, {
+            isAutoUpdateFabricPO: vm.isAutoUpdateFabricPOValue,
+          });
+          vm.setAutoUpdatePO(vm.isAutoUpdateFabricPOValue);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-    async handleChangeAutoUpdateFabricPO() {
-      const vm = this;
-      try {
-        await vm.$http.put("/stores/auto-update-po/" + vm.storeId, {
-          isAutoUpdateFabricPO: vm.isAutoUpdateFabricPOValue,
-        });
-        vm.setAutoUpdatePO(vm.isAutoUpdateFabricPOValue);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.sticky-top {
-  position: sticky;
-  top: 0;
-}
-.status-checkbox.v-input--is-disabled::v-deep {
-  .v-input--selection-controls__input {
-    opacity: 0.4 !important;
+  .sticky-top {
+    position: sticky;
+    top: 0;
   }
-  .v-label {
-    opacity: 0.8;
-  }
-}
-.prod-timers::v-deep {
-  border-radius: 0px;
-  border: none !important;
-  .v-expansion-panel-header--active {
-    background-color: #f3f3f3;
-    color: #090909;
-    .v-expansion-panel-header__icon .v-icon {
-      color: rgba(0, 0, 0, 0.54) !important;
+  .status-checkbox.v-input--is-disabled::v-deep {
+    .v-input--selection-controls__input {
+      opacity: 0.4 !important;
+    }
+    .v-label {
+      opacity: 0.8;
     }
   }
-  .v-expansion-panel {
-    &:not(.v-expansion-panel--active) {
-      border-bottom: none !important;
+  .prod-timers::v-deep {
+    border-radius: 0px;
+    border: none !important;
+    .v-expansion-panel-header--active {
+      background-color: #f3f3f3;
+      color: #090909;
+      .v-expansion-panel-header__icon .v-icon {
+        color: rgba(0, 0, 0, 0.54) !important;
+      }
     }
-    &:before {
-      -webkit-box-shadow: none !important;
-      box-shadow: none !important;
-    }
-    &.v-expansion-panel--active .v-expansion-panel-content {
-      border-bottom: 1px solid rgba(0, 0, 0, 0.12) !important;
-    }
-    .v-expansion-panel-content__wrap {
-      padding: 0 16px 12px;
+    .v-expansion-panel {
+      &:not(.v-expansion-panel--active) {
+        border-bottom: none !important;
+      }
+      &:before {
+        -webkit-box-shadow: none !important;
+        box-shadow: none !important;
+      }
+      &.v-expansion-panel--active .v-expansion-panel-content {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.12) !important;
+      }
+      .v-expansion-panel-content__wrap {
+        padding: 0 16px 12px;
+      }
     }
   }
-}
-.v-list-item::v-deep {
-  &:hover {
-    background: $hover-row-background-color;
+  .v-list-item::v-deep {
+    &:hover {
+      background: $hover-row-background-color;
+    }
   }
-}
-.timer-toggle {
-  width: 100px;
-}
+  .timer-toggle {
+    width: 100px;
+  }
 </style>
