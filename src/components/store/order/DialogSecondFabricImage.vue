@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="500">
     <v-card>
-      <v-card-title>Add Fabric Image </v-card-title>
+      <v-card-title>Add Fabric Image</v-card-title>
       <v-card-text class="pt-0 pb-5">
         <!-- IMAGE CONTAINERS -->
         <div>
@@ -41,7 +41,8 @@
                   @click="(showWebcam = true), takePhotoToggle()"
                   class="elevation-0"
                 >
-                  <v-icon left>mdi-camera</v-icon>Use Camera
+                  <v-icon left>mdi-camera</v-icon>
+                  Use Camera
                 </v-btn>
               </v-col>
               <!-- 'Use Camera' if mobile -->
@@ -62,7 +63,8 @@
                     capture="environment"
                     @change="onFilePicked"
                   />
-                  <v-icon left size="22">mdi-camera</v-icon>Use Camera
+                  <v-icon left size="22">mdi-camera</v-icon>
+                  Use Camera
                 </v-btn>
               </v-col>
               <!-- alert if camera is not working -->
@@ -92,7 +94,8 @@
                     accept=".heic,image/*"
                     @change="onFilePicked"
                   />
-                  <v-icon left>mdi-image</v-icon>Choose File
+                  <v-icon left>mdi-image</v-icon>
+                  Choose File
                 </v-btn>
               </v-col>
             </v-row>
@@ -111,8 +114,7 @@
                   v-model="camera"
                   outlined
                   dense
-                >
-                </v-select>
+                ></v-select>
               </v-col>
 
               <!-- capture photo button -->
@@ -124,9 +126,10 @@
                   class="photo-btn"
                   @click="capturePhoto()"
                 >
-                  <v-icon class="white--text" left size="20"
-                    >mdi-camera-iris</v-icon
-                  >Capture
+                  <v-icon class="white--text" left size="20">
+                    mdi-camera-iris
+                  </v-icon>
+                  Capture
                 </v-btn>
               </v-col>
               <!--Cancel Capture-->
@@ -175,325 +178,325 @@
   </v-dialog>
 </template>
 <script lang="ts">
-import WebCam from "@/components/store/edit-form/child-fields/WebCam.vue";
-import mixin from "@/utils/mixin";
-import { mapGetters } from "vuex";
-import checkApp from "@/utils/checkApp";
+  import WebCam from '@/components/store/edit-form/child-fields/WebCam.vue';
+  import mixin from '@/utils/mixin';
+  import { mapGetters } from 'vuex';
+  import checkApp from '@/utils/checkApp';
 
-export default {
-  name: "FabricImageModal",
-  mixins: [mixin, checkApp],
-  props: {
-    fabric: {
-      type: Object,
-      default: () => {},
+  export default {
+    name: 'FabricImageModal',
+    mixins: [mixin, checkApp],
+    props: {
+      fabric: {
+        type: Object,
+        default: () => {},
+      },
     },
-  },
-  components: {
-    WebCam,
-  },
-  data() {
-    return {
-      isOpen: false,
-      hasCameraWorking: false,
-      imageName: "",
-      imageUrl: "",
-      imageFile: "",
-      url: "",
-      showWebcam: false,
-      initialVal: null,
-      camera: null,
-      deviceId: null,
-      devices: [],
-      loading: false,
-    };
-  },
-  mounted() {
-    this.checkCamera();
-  },
-  watch: {
-    camera(id) {
-      this.deviceId = id;
+    components: {
+      WebCam,
     },
-    devices() {
-      // Once we have a list select the first one`
-      const [first, ...tail] = this.devices;
-      const hasDefaultCamera = (deviceId) =>
-        this.devices.some((el) => el.deviceId === deviceId);
-      if (this.isMobile && hasDefaultCamera(this.defaultCameraForMobile)) {
-        this.camera = this.defaultCameraForMobile;
-        this.deviceId = this.defaultCameraForMobile;
-      } else if (!this.isMobile && hasDefaultCamera(this.defaultCamera)) {
-        this.camera = this.defaultCamera;
-        this.deviceId = this.defaultCamera;
-      } else if (first) {
-        this.camera = first.deviceId;
-        this.deviceId = first.deviceId;
-      }
+    data() {
+      return {
+        isOpen: false,
+        hasCameraWorking: false,
+        imageName: '',
+        imageUrl: '',
+        imageFile: '',
+        url: '',
+        showWebcam: false,
+        initialVal: null,
+        camera: null,
+        deviceId: null,
+        devices: [],
+        loading: false,
+      };
     },
-  },
-  methods: {
-    checkCamera() {
-      let canEnumerate = false;
-      if (
-        typeof MediaStreamTrack !== "undefined" &&
-        "getSources" in MediaStreamTrack &&
-        this.$vssWidth > 380
-      ) {
-        canEnumerate = true;
-      } else if (
-        navigator.mediaDevices &&
-        !!navigator.mediaDevices.enumerateDevices &&
-        this.$vssWidth > 380
-      ) {
-        canEnumerate = true;
-      }
-      if (canEnumerate) {
-        navigator.mediaDevices.enumerateDevices().then((deviceInfos) => {
-          for (let i = 0; i !== deviceInfos.length; i++) {
-            let deviceInfo = deviceInfos[i];
-            if (deviceInfo.kind === "videoinput") {
-              this.hasCameraWorking = true;
-              return;
+    mounted() {
+      this.checkCamera();
+    },
+    watch: {
+      camera(id) {
+        this.deviceId = id;
+      },
+      devices() {
+        // Once we have a list select the first one`
+        const [first, ...tail] = this.devices;
+        const hasDefaultCamera = (deviceId) =>
+          this.devices.some((el) => el.deviceId === deviceId);
+        if (this.isMobile && hasDefaultCamera(this.defaultCameraForMobile)) {
+          this.camera = this.defaultCameraForMobile;
+          this.deviceId = this.defaultCameraForMobile;
+        } else if (!this.isMobile && hasDefaultCamera(this.defaultCamera)) {
+          this.camera = this.defaultCamera;
+          this.deviceId = this.defaultCamera;
+        } else if (first) {
+          this.camera = first.deviceId;
+          this.deviceId = first.deviceId;
+        }
+      },
+    },
+    methods: {
+      checkCamera() {
+        let canEnumerate = false;
+        if (
+          typeof MediaStreamTrack !== 'undefined' &&
+          'getSources' in MediaStreamTrack &&
+          this.$vssWidth > 380
+        ) {
+          canEnumerate = true;
+        } else if (
+          navigator.mediaDevices &&
+          !!navigator.mediaDevices.enumerateDevices &&
+          this.$vssWidth > 380
+        ) {
+          canEnumerate = true;
+        }
+        if (canEnumerate) {
+          navigator.mediaDevices.enumerateDevices().then((deviceInfos) => {
+            for (let i = 0; i !== deviceInfos.length; i++) {
+              let deviceInfo = deviceInfos[i];
+              if (deviceInfo.kind === 'videoinput') {
+                this.hasCameraWorking = true;
+                return;
+              }
             }
-          }
-        });
-      } else {
-        this.hasCameraWorking = false;
-        return;
-      }
-    },
-    onCameras(cameras) {
-      this.devices = cameras;
-    },
-    onCameraChange(deviceId) {
-      this.deviceId = deviceId;
-      this.camera = deviceId;
-    },
-    onFilePicked(e) {
-      const files = e.target.files;
-      const webcam = false;
-      const vm = this;
-
-      this.processImage(files[0], webcam);
-    },
-    async setImgUrlndFile(fr, files) {
-      this.imageUrl = fr.result;
-      this.imageFile = files; // this is an image file that can be sent to server...
-      return true;
-    },
-    takePhotoToggle() {
-      setTimeout(() => {
-        this.$refs.webCamera.toggleCamera();
-      }, 100);
-    },
-    capturePhoto() {
-      setTimeout(() => {
-        this.$refs.webCamera.takePhoto();
-      }, 100);
-      setTimeout(() => {
-        this.$refs.webCamera.downloadImage();
-      }, 100);
-    },
-    webcamImage(val) {
-      const files = val;
-      const webcam = true;
-      this.processImage(files, webcam);
-    },
-    processImage(files, webcam, isHeic = false) {
-      if (isHeic) {
-        this.url = files;
-      } else {
-        this.url = URL.createObjectURL(files);
-      }
-      if (files !== undefined) {
-        this.imageName = files.name || "";
-        if (this.imageName.lastIndexOf(".") <= 0) {
+          });
+        } else {
+          this.hasCameraWorking = false;
           return;
         }
-        const fr = new FileReader();
-        fr.readAsDataURL(files);
-        fr.addEventListener(
-          "load",
-          () => this.setImgUrlndFile(fr, files),
-          false
-        );
-        if (webcam) this.showWebcam = false;
-      } else {
-        this.imageName = "";
-        this.imageFile = "";
-        this.imageUrl = "";
-        (this.url = ""), (this.showWebcam = false);
-      }
-    },
-    cancelwebcamCapture() {
-      this.takePhotoToggle(),
-        setTimeout(() => {
-          this.showWebcam = false;
-        }, 100);
-    },
-    open() {
-      this.isOpen = true;
-      if (this.fabric.fabric_image) {
-        this.url = this.fabric.fabric_image;
-      }
-    },
-    cancel() {
-      this.imageName = "";
-      this.imageFile = "";
-      this.imageUrl = "";
-      (this.url = ""), (this.showWebcam = false);
-      this.isOpen = false;
-    },
-    async saveFabricImage() {
-      const vm = this;
-      vm.loading = true;
-      const resp = await vm.handleImgUpload(this.imageFile);
-      let obj = { value: null, fieldId: null };
-      if (resp && resp.imgUrl) {
-        vm.fabric.fabric_image = resp.imgUrl;
-      }
-      vm.loading = false;
-      vm.cancel();
-      // if (!this.garment.garmentImageId) {
-      //   const { data } = await vm.$http.get(
-      //     `/garment/form/${this.storeId}/${vm.garment.id}/${vm.garment.form.manufacturer.id}`
-      //   );
-      //   if (data.garmentType) {
-      //     data.garmentType.childFields.forEach((el) => {
-      //       if (
-      //         el.name === "fabric image" &&
-      //         el.type === "BOOKEND_DESIGN_TOP"
-      //       ) {
-      //         obj.fieldId = el.id;
-      //       }
-      //     });
-      //   } else if (data.compositeGarmentType) {
-      //     data.compositeGarmentType.garmentTypeData[0].childFields.forEach(
-      //       (el) => {
-      //         if (
-      //           el.name === "fabric image" &&
-      //           el.type === "BOOKEND_DESIGN_TOP"
-      //         ) {
-      //           obj.fieldId = el.id;
-      //         }
-      //       }
-      //     );
-      //   }
-      // } else {
-      //   obj.fieldId = this.garment.garmentImageId;
-      // }
-      // const payload = {
-      //   status: "DRAFT",
-      //   gstatus: "DRAFT",
-      //   garmentId: this.garment.id,
-      //   create: [],
-      //   update: [],
-      // };
-      // payload.create.push(obj);
-      // try {
-      //   await vm.$http.put("/garment/solo/editValue", payload);
-      //   this.garment.garmentImage = obj.value;
-      // } catch (error) {
-      //   const obj = {
-      //     message: `${error.response.statusText}`,
-      //     color: "error",
-      //   };
-      //   vm.$root.openSnackbar(obj);
-      // }
-      // vm.loading = false;
-    },
-    async handleImgUpload(imagetobeuploaded) {
-      if (imagetobeuploaded) {
+      },
+      onCameras(cameras) {
+        this.devices = cameras;
+      },
+      onCameraChange(deviceId) {
+        this.deviceId = deviceId;
+        this.camera = deviceId;
+      },
+      onFilePicked(e) {
+        const files = e.target.files;
+        const webcam = false;
         const vm = this;
-        const options = {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        };
-        try {
-          const formData = new FormData();
-          formData.append("image", imagetobeuploaded);
-          const resp = await vm.$http.post(
-            "/garment/upload-image",
-            formData,
-            options
-          );
-          if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
-            const obj = {
-              message: "Image has been uploaded",
-              color: "info",
-            };
-            vm.$root.openSnackbar(obj);
-            return resp.data;
-          } else {
-            const obj = {
-              message: "Error uploading image",
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
-            return false;
-          }
-        } catch (error) {
-          const obj = {
-            message:
-              "Error: Image exceeds the maximum file size of 7 megabytes",
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+
+        this.processImage(files[0], webcam);
+      },
+      async setImgUrlndFile(fr, files) {
+        this.imageUrl = fr.result;
+        this.imageFile = files; // this is an image file that can be sent to server...
+        return true;
+      },
+      takePhotoToggle() {
+        setTimeout(() => {
+          this.$refs.webCamera.toggleCamera();
+        }, 100);
+      },
+      capturePhoto() {
+        setTimeout(() => {
+          this.$refs.webCamera.takePhoto();
+        }, 100);
+        setTimeout(() => {
+          this.$refs.webCamera.downloadImage();
+        }, 100);
+      },
+      webcamImage(val) {
+        const files = val;
+        const webcam = true;
+        this.processImage(files, webcam);
+      },
+      processImage(files, webcam, isHeic = false) {
+        if (isHeic) {
+          this.url = files;
+        } else {
+          this.url = URL.createObjectURL(files);
         }
-      } else {
-        return false;
-      }
+        if (files !== undefined) {
+          this.imageName = files.name || '';
+          if (this.imageName.lastIndexOf('.') <= 0) {
+            return;
+          }
+          const fr = new FileReader();
+          fr.readAsDataURL(files);
+          fr.addEventListener(
+            'load',
+            () => this.setImgUrlndFile(fr, files),
+            false
+          );
+          if (webcam) this.showWebcam = false;
+        } else {
+          this.imageName = '';
+          this.imageFile = '';
+          this.imageUrl = '';
+          (this.url = ''), (this.showWebcam = false);
+        }
+      },
+      cancelwebcamCapture() {
+        this.takePhotoToggle(),
+          setTimeout(() => {
+            this.showWebcam = false;
+          }, 100);
+      },
+      open() {
+        this.isOpen = true;
+        if (this.fabric.fabric_image) {
+          this.url = this.fabric.fabric_image;
+        }
+      },
+      cancel() {
+        this.imageName = '';
+        this.imageFile = '';
+        this.imageUrl = '';
+        (this.url = ''), (this.showWebcam = false);
+        this.isOpen = false;
+      },
+      async saveFabricImage() {
+        const vm = this;
+        vm.loading = true;
+        const resp = await vm.handleImgUpload(this.imageFile);
+        let obj = { value: null, fieldId: null };
+        if (resp && resp.imgUrl) {
+          vm.fabric.fabric_image = resp.imgUrl;
+        }
+        vm.loading = false;
+        vm.cancel();
+        // if (!this.garment.garmentImageId) {
+        //   const { data } = await vm.$http.get(
+        //     `/garment/form/${this.storeId}/${vm.garment.id}/${vm.garment.form.manufacturer.id}`
+        //   );
+        //   if (data.garmentType) {
+        //     data.garmentType.childFields.forEach((el) => {
+        //       if (
+        //         el.name === "fabric image" &&
+        //         el.type === "BOOKEND_DESIGN_TOP"
+        //       ) {
+        //         obj.fieldId = el.id;
+        //       }
+        //     });
+        //   } else if (data.compositeGarmentType) {
+        //     data.compositeGarmentType.garmentTypeData[0].childFields.forEach(
+        //       (el) => {
+        //         if (
+        //           el.name === "fabric image" &&
+        //           el.type === "BOOKEND_DESIGN_TOP"
+        //         ) {
+        //           obj.fieldId = el.id;
+        //         }
+        //       }
+        //     );
+        //   }
+        // } else {
+        //   obj.fieldId = this.garment.garmentImageId;
+        // }
+        // const payload = {
+        //   status: "DRAFT",
+        //   gstatus: "DRAFT",
+        //   garmentId: this.garment.id,
+        //   create: [],
+        //   update: [],
+        // };
+        // payload.create.push(obj);
+        // try {
+        //   await vm.$http.put("/garment/solo/editValue", payload);
+        //   this.garment.garmentImage = obj.value;
+        // } catch (error) {
+        //   const obj = {
+        //     message: `${error.response.statusText}`,
+        //     color: "error",
+        //   };
+        //   vm.$root.openSnackbar(obj);
+        // }
+        // vm.loading = false;
+      },
+      async handleImgUpload(imagetobeuploaded) {
+        if (imagetobeuploaded) {
+          const vm = this;
+          const options = {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          };
+          try {
+            const formData = new FormData();
+            formData.append('image', imagetobeuploaded);
+            const resp = await vm.$http.post(
+              '/garment/upload-image',
+              formData,
+              options
+            );
+            if (resp.status >= 200 && resp.status < 400 && resp.data.imgUrl) {
+              const obj = {
+                message: 'Image has been uploaded',
+                color: 'info',
+              };
+              vm.$root.openSnackbar(obj);
+              return resp.data;
+            } else {
+              const obj = {
+                message: 'Error uploading image',
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+              return false;
+            }
+          } catch (error) {
+            const obj = {
+              message:
+                'Error: Image exceeds the maximum file size of 7 megabytes',
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        } else {
+          return false;
+        }
+      },
     },
-  },
-  computed: {
-    ...mapGetters(["storeId", "defaultCamera", "defaultCameraForMobile"]),
-  },
-};
+    computed: {
+      ...mapGetters(['storeId', 'defaultCamera', 'defaultCameraForMobile']),
+    },
+  };
 </script>
 <style lang="scss" scoped>
-.container--img-empty,
-.uploaded-img {
-  width: 100%;
-  height: 250px;
-  background: #2f2f2f;
-  border-radius: 5px;
-  -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-  -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-  box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
-}
-.uploaded-img {
-  object-fit: contain;
-}
-.container--img {
-  width: 100%;
-  height: 250px;
-}
-.photo-btn {
-  -webkit-animation: color_change 1s infinite alternate;
-  -moz-animation: color_change 1s infinite alternate;
-  -ms-animation: color_change 1s infinite alternate;
-  -o-animation: color_change 1s infinite alternate;
-  animation: color_change 1s infinite alternate;
-}
-@-webkit-keyframes color_change {
-  from {
-    background-color: #4aaa7c;
+  .container--img-empty,
+  .uploaded-img {
+    width: 100%;
+    height: 250px;
+    background: #2f2f2f;
+    border-radius: 5px;
+    -webkit-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+    -moz-box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
+    box-shadow: inset 0px 0px 20px 0px rgba(0, 0, 0, 0.6);
   }
-  to {
-    background-color: #3c8662;
+  .uploaded-img {
+    object-fit: contain;
   }
-}
-.mobile-cam {
-  display: none;
-}
-@media (hover: none) and (pointer: coarse) {
-  .alert {
-    display: none;
+  .container--img {
+    width: 100%;
+    height: 250px;
+  }
+  .photo-btn {
+    -webkit-animation: color_change 1s infinite alternate;
+    -moz-animation: color_change 1s infinite alternate;
+    -ms-animation: color_change 1s infinite alternate;
+    -o-animation: color_change 1s infinite alternate;
+    animation: color_change 1s infinite alternate;
+  }
+  @-webkit-keyframes color_change {
+    from {
+      background-color: #4aaa7c;
+    }
+    to {
+      background-color: #3c8662;
+    }
   }
   .mobile-cam {
-    display: block;
+    display: none;
   }
-}
+  @media (hover: none) and (pointer: coarse) {
+    .alert {
+      display: none;
+    }
+    .mobile-cam {
+      display: block;
+    }
+  }
 </style>

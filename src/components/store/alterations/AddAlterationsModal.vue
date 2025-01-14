@@ -11,7 +11,8 @@
         <v-toolbar-title
           class="white--text"
           :class="{ 'ml-3': $vuetify.breakpoint.smAndUp }"
-          >Header here
+        >
+          Header here
         </v-toolbar-title>
 
         <!-- Toolbar Customer Info -->
@@ -21,8 +22,8 @@
           class="py-0 px-5"
           style="background: transparent"
         >
-          <v-card-text class="pa-0 customerDetailDesign"
-            ><div>Alteratuions</div>
+          <v-card-text class="pa-0 customerDetailDesign">
+            <div>Alteratuions</div>
           </v-card-text>
         </v-sheet>
         <v-spacer></v-spacer>
@@ -35,24 +36,24 @@
   </v-dialog>
 </template>
 <script>
-export default {
-  props: {},
-  components: {},
-  data() {
-    return {
-      isOpen: true,
-    };
-  },
-  mounted() {},
-  computed: {},
-  methods: {
-    open() {
-      this.isOpen = true;
+  export default {
+    props: {},
+    components: {},
+    data() {
+      return {
+        isOpen: true,
+      };
     },
-    close() {
-      this.isOpen = false;
+    mounted() {},
+    computed: {},
+    methods: {
+      open() {
+        this.isOpen = true;
+      },
+      close() {
+        this.isOpen = false;
+      },
     },
-  },
-};
+  };
 </script>
 <style lang="scss" scoped></style>

@@ -33,7 +33,8 @@
             x-small
             label
             style="padding-left: 8px; padding-right: 8px"
-            >Enter
+          >
+            Enter
           </v-chip>
         </v-btn>
         <v-btn
@@ -51,62 +52,62 @@
 </template>
 
 <script lang="ts">
-import { mapGetters, mapActions } from "vuex";
+  import { mapGetters, mapActions } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      addingFilter: false,
-      name: "",
-      filter: "",
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    ...mapActions(["createSavedFilter"]),
-    open(filter) {
-      this.resetForm();
-      this.dialog = true;
-      this.filter = JSON.stringify(filter);
+  export default {
+    props: {
+      activator: String,
     },
-    resetForm() {
-      this.addingFilter = false;
-      this.name = "";
-      this.filter = "";
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        addingFilter: false,
+        name: '',
+        filter: '',
+      };
     },
-    async addFilter() {
-      const vm = this;
-      try {
-        vm.addingFilter = true;
-        await vm.createSavedFilter({
-          userId: vm.$auth.user.sub,
-          name: vm.name,
-          filter: vm.filter,
-        });
-        const obj = {
-          message: "Filter saved",
-          color: "success",
-        };
-        vm.addingFilter = false;
-        vm.$root.openSnackbar(obj);
-        vm.dialog = false;
-        vm.$emit("added");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    computed: {
+      ...mapGetters(['storeId']),
     },
-  },
-};
+    methods: {
+      ...mapActions(['createSavedFilter']),
+      open(filter) {
+        this.resetForm();
+        this.dialog = true;
+        this.filter = JSON.stringify(filter);
+      },
+      resetForm() {
+        this.addingFilter = false;
+        this.name = '';
+        this.filter = '';
+      },
+      async addFilter() {
+        const vm = this;
+        try {
+          vm.addingFilter = true;
+          await vm.createSavedFilter({
+            userId: vm.$auth.user.sub,
+            name: vm.name,
+            filter: vm.filter,
+          });
+          const obj = {
+            message: 'Filter saved',
+            color: 'success',
+          };
+          vm.addingFilter = false;
+          vm.$root.openSnackbar(obj);
+          vm.dialog = false;
+          vm.$emit('added');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+    },
+  };
 </script>
 <style scoped lang="scss"></style>

@@ -52,24 +52,24 @@
             >
               Add users to be notified when garments are marked for review.
               <div class="mt-2">
-                <router-link target="_blank" to="/settings?tab=review"
-                  >Go to review settings</router-link
-                >
-                <v-icon size="16" color="grey" class="ml-1"
-                  >mdi-open-in-new</v-icon
-                >
+                <router-link target="_blank" to="/settings?tab=review">
+                  Go to review settings
+                </router-link>
+                <v-icon size="16" color="grey" class="ml-1">
+                  mdi-open-in-new
+                </v-icon>
               </div>
             </div>
             <div v-else>
               An administrator must update the settings to notify users when
               garments are marked for review.
               <div class="mt-2">
-                <router-link target="_blank" to="/settings?tab=review"
-                  >Review Process settings</router-link
-                >
-                <v-icon size="16" color="grey" class="ml-1"
-                  >mdi-open-in-new</v-icon
-                >
+                <router-link target="_blank" to="/settings?tab=review">
+                  Review Process settings
+                </router-link>
+                <v-icon size="16" color="grey" class="ml-1">
+                  mdi-open-in-new
+                </v-icon>
               </div>
             </div>
           </template>
@@ -109,9 +109,9 @@
                   class="row-selector d-flex flex-row align-end lighten-3 w-100"
                 >
                   <v-card-title class="pa-0 mb-1 group-title">
-                    <span v-if="items[0].manufacturer.showDisplayName">{{
-                      items[0].manufacturer.showDisplayName
-                    }}</span>
+                    <span v-if="items[0].manufacturer.showDisplayName">
+                      {{ items[0].manufacturer.showDisplayName }}
+                    </span>
                     <span v-else>{{ group }}</span>
                   </v-card-title>
                 </div>
@@ -165,15 +165,16 @@
                 <span
                   v-if="item.fabric_number"
                   :class="{ 'ml-1': item.fabric_source }"
-                  >{{ item.fabric_number }}</span
                 >
+                  {{ item.fabric_number }}
+                </span>
                 <span>{{ item.fabric_quantity }}</span>
               </div>
               <div class="w-100">
                 <span>{{ item.fabric_source2 }}</span>
-                <span v-if="item.fabric_number2" class="ml-1">{{
-                  item.fabric_number2
-                }}</span>
+                <span v-if="item.fabric_number2" class="ml-1">
+                  {{ item.fabric_number2 }}
+                </span>
               </div>
             </div>
             <div
@@ -195,9 +196,9 @@
           <div class="pr-2">
             <!-- Count Garments -->
             <div class="d-flex align-center">
-              <v-icon :color="getIconColor" size="18" class="mr-2">{{
-                getIconName
-              }}</v-icon>
+              <v-icon :color="getIconColor" size="18" class="mr-2">
+                {{ getIconName }}
+              </v-icon>
               <div :class="getIconTextClass">
                 {{ selectedCount }} out of {{ totalGarmentCount }} garments
               </div>
@@ -223,330 +224,335 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-    orderId: Number,
-    submitOrderData: {
-      type: Array,
-      default: () => [],
+  export default {
+    props: {
+      activator: String,
+      orderId: Number,
+      submitOrderData: {
+        type: Array,
+        default: () => [],
+      },
+      customer: {
+        type: Object,
+        default: () => {},
+      },
     },
-    customer: {
-      type: Object,
-      default: () => {},
+    data() {
+      return {
+        isOpen: false,
+        isLoading: false,
+        disableBtn: true,
+        users: [],
+        reviewers: [],
+        headers: [
+          { text: '', value: 'action', sortable: false, width: '1%' },
+          { text: '', value: 'garmentTypeName', sortable: false, width: '30%' },
+          { text: '', value: 'fabricImage', sortable: false, width: '1%' },
+          { text: '', value: 'fabricDetails', sortable: false, width: '300px' },
+          { text: '', value: 'garmentNumber', sortable: false, width: '30%' },
+        ],
+        storeName: localStorage.getItem('storeName') || '',
+      };
     },
-  },
-  data() {
-    return {
-      isOpen: false,
-      isLoading: false,
-      disableBtn: true,
-      users: [],
-      reviewers: [],
-      headers: [
-        { text: "", value: "action", sortable: false, width: "1%" },
-        { text: "", value: "garmentTypeName", sortable: false, width: "30%" },
-        { text: "", value: "fabricImage", sortable: false, width: "1%" },
-        { text: "", value: "fabricDetails", sortable: false, width: "300px" },
-        { text: "", value: "garmentNumber", sortable: false, width: "30%" },
-      ],
-      storeName: localStorage.getItem("storeName") || "",
-    };
-  },
-  methods: {
-    async open() {
-      await this.getStoreUsers();
-      await this.getReviewers();
-      this.isOpen = true;
-      setTimeout(() => {
-        this.$refs.scrolldiv.focus();
-      }, 200);
+    methods: {
+      async open() {
+        await this.getStoreUsers();
+        await this.getReviewers();
+        this.isOpen = true;
+        setTimeout(() => {
+          this.$refs.scrolldiv.focus();
+        }, 200);
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      Image(val) {
+        return val || require('../../../assets/imgs/fabric_bg.png');
+      },
+      selectItem(item) {
+        const idx = this.submitOrderData.findIndex((d) => d.id === item.id);
+        item.action = !item.action;
+        this.submitOrderData.splice(idx, 1, item);
+      },
+      async markForReview() {
+        if (!this.selectedCount) return;
+        try {
+          const garmentIds = this.submitOrderData
+            .filter((el) => el.action)
+            .map((el) => el.id);
+          await this.$http.post('/garment/mark-for-review', {
+            storeId: this.storeId,
+            orderId: this.orderId,
+            garmentIds,
+            createdBy: this.$auth.user.picture,
+          });
+          this.$root.openSnackbar({
+            message: "Selected garments statuses change to 'READY FOR REVIEW'",
+            color: 'info',
+          });
+          this.$emit('updateCard');
+          this.cancel();
+        } catch (error) {
+          this.$root.openSnackbar({
+            message: error.response.statusText,
+            color: 'error',
+          });
+        }
+      },
+      selectAll() {
+        this.submitOrderData.forEach((item) => (item.action = true));
+      },
+      async getStoreUsers() {
+        try {
+          const { data } = await this.$http.get(
+            `/stores/users/${this.storeId}`
+          );
+          this.users = data
+            .filter((el) => !el.blocked)
+            .map((el) => ({
+              name: `${el.user_metadata.firstName} ${el.user_metadata.lastName}`,
+              id: el.user_id,
+              avatar: el.picture,
+              noAvatar: el.user_metadata.firstName
+                .substring(0, 2)
+                .toUpperCase(),
+              type:
+                el.app_metadata.roles?.[0] === 'mtmproStoreAdmin' ||
+                el.app_metadata.roles?.[0] === 'mtmproGlobalAdmin'
+                  ? 'Admin'
+                  : el.app_metadata.roles?.[0] === 'mtmproStoreOwner'
+                  ? 'Account Owner'
+                  : el.app_metadata.roles?.[0] === 'mtmproStoreUser'
+                  ? 'Associate'
+                  : 'Other',
+              isActive:
+                el.app_metadata.roles?.[0] !== 'Associate' || el.isActive,
+            }));
+        } catch (error) {
+          this.$root.openSnackbar({
+            message: error.response.statusText,
+            color: 'error',
+          });
+        }
+      },
+      async getReviewers() {
+        try {
+          const { data } = await this.$http.get(
+            `/stores/reviewer/${this.storeId}`
+          );
+          this.reviewers = data.map((reviewer) => {
+            const user = this.users.find((el) => el.id === reviewer.userId);
+            return {
+              name: user?.name || '',
+              avatar: user?.avatar || '',
+              noAvatar: user?.noAvatar || '',
+              type: user?.type || '',
+            };
+          });
+        } catch (error) {
+          this.$root.openSnackbar({
+            message: error.response.statusText,
+            color: 'error',
+          });
+        }
+      },
     },
-    cancel() {
-      this.isOpen = false;
+    computed: {
+      ...mapGetters(['storeId']),
+      selectedCount() {
+        return this.submitOrderData.filter((el) => el.action).length;
+      },
+      totalGarmentCount() {
+        return this.submitOrderData.length;
+      },
+      getIconColor() {
+        if (this.selectedCount === 0) return 'grey lighten-2';
+        if (this.selectedCount < this.totalGarmentCount) return 'warning';
+        return 'success';
+      },
+      getIconName() {
+        if (this.selectedCount === 0) return 'mdi-checkbox-blank-outline';
+        if (this.selectedCount < this.totalGarmentCount)
+          return 'mdi-checkbox-intermediate-variant';
+        return 'mdi-checkbox-marked-outline';
+      },
+      getIconTextClass() {
+        if (this.selectedCount === 0) return 'grey--text text--lighten-1';
+        if (this.selectedCount < this.totalGarmentCount) return 'warning--text';
+        return 'success--text';
+      },
     },
-    Image(val) {
-      return val || require("../../../assets/imgs/fabric_bg.png");
-    },
-    selectItem(item) {
-      const idx = this.submitOrderData.findIndex((d) => d.id === item.id);
-      item.action = !item.action;
-      this.submitOrderData.splice(idx, 1, item);
-    },
-    async markForReview() {
-      if (!this.selectedCount) return;
-      try {
-        const garmentIds = this.submitOrderData
-          .filter((el) => el.action)
-          .map((el) => el.id);
-        await this.$http.post("/garment/mark-for-review", {
-          storeId: this.storeId,
-          orderId: this.orderId,
-          garmentIds,
-          createdBy: this.$auth.user.picture,
-        });
-        this.$root.openSnackbar({
-          message: "Selected garments statuses change to 'READY FOR REVIEW'",
-          color: "info",
-        });
-        this.$emit("updateCard");
-        this.cancel();
-      } catch (error) {
-        this.$root.openSnackbar({
-          message: error.response.statusText,
-          color: "error",
-        });
-      }
-    },
-    selectAll() {
-      this.submitOrderData.forEach((item) => (item.action = true));
-    },
-    async getStoreUsers() {
-      try {
-        const { data } = await this.$http.get(`/stores/users/${this.storeId}`);
-        this.users = data
-          .filter((el) => !el.blocked)
-          .map((el) => ({
-            name: `${el.user_metadata.firstName} ${el.user_metadata.lastName}`,
-            id: el.user_id,
-            avatar: el.picture,
-            noAvatar: el.user_metadata.firstName.substring(0, 2).toUpperCase(),
-            type:
-              el.app_metadata.roles?.[0] === "mtmproStoreAdmin" ||
-              el.app_metadata.roles?.[0] === "mtmproGlobalAdmin"
-                ? "Admin"
-                : el.app_metadata.roles?.[0] === "mtmproStoreOwner"
-                ? "Account Owner"
-                : el.app_metadata.roles?.[0] === "mtmproStoreUser"
-                ? "Associate"
-                : "Other",
-            isActive: el.app_metadata.roles?.[0] !== "Associate" || el.isActive,
-          }));
-      } catch (error) {
-        this.$root.openSnackbar({
-          message: error.response.statusText,
-          color: "error",
-        });
-      }
-    },
-    async getReviewers() {
-      try {
-        const { data } = await this.$http.get(
-          `/stores/reviewer/${this.storeId}`
-        );
-        this.reviewers = data.map((reviewer) => {
-          const user = this.users.find((el) => el.id === reviewer.userId);
-          return {
-            name: user?.name || "",
-            avatar: user?.avatar || "",
-            noAvatar: user?.noAvatar || "",
-            type: user?.type || "",
-          };
-        });
-      } catch (error) {
-        this.$root.openSnackbar({
-          message: error.response.statusText,
-          color: "error",
-        });
-      }
-    },
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    selectedCount() {
-      return this.submitOrderData.filter((el) => el.action).length;
-    },
-    totalGarmentCount() {
-      return this.submitOrderData.length;
-    },
-    getIconColor() {
-      if (this.selectedCount === 0) return "grey lighten-2";
-      if (this.selectedCount < this.totalGarmentCount) return "warning";
-      return "success";
-    },
-    getIconName() {
-      if (this.selectedCount === 0) return "mdi-checkbox-blank-outline";
-      if (this.selectedCount < this.totalGarmentCount)
-        return "mdi-checkbox-intermediate-variant";
-      return "mdi-checkbox-marked-outline";
-    },
-    getIconTextClass() {
-      if (this.selectedCount === 0) return "grey--text text--lighten-1";
-      if (this.selectedCount < this.totalGarmentCount) return "warning--text";
-      return "success--text";
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.submit-button::v-deep {
-  border: none !important;
+  .submit-button::v-deep {
+    border: none !important;
 
-  &:not(.v-btn--disabled) * {
-    color: white !important;
-  }
-  &.mobile {
-    height: fit-content;
-    padding: 9px 0 10px;
-  }
-  .v-btn__content {
-    z-index: 1;
-  }
-  &:not(.v-btn--disabled)::before,
-  &:not(.v-btn--disabled):hover::before {
-    content: "";
-    position: absolute;
-    background-image: linear-gradient(
-      325deg,
-      rgb(220, 182, 84) 0%,
-      rgb(163, 125, 29) 100%
-    ) !important;
-    opacity: 1;
-    // transition: opacity 0.3s linear;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-
-    border-radius: $btn-border-radius;
-    // animation: gradient 5s ease infinite;
-    // background-size: 400% 100%;
-  }
-  &:hover::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    background: white;
-    opacity: 0.08 !important;
-  }
-
-  &.success {
-    background-color: transparent !important;
-    &::after {
+    &:not(.v-btn--disabled) * {
+      color: white !important;
+    }
+    &.mobile {
+      height: fit-content;
+      padding: 9px 0 10px;
+    }
+    .v-btn__content {
+      z-index: 1;
+    }
+    &:not(.v-btn--disabled)::before,
+    &:not(.v-btn--disabled):hover::before {
+      content: '';
+      position: absolute;
+      background-image: linear-gradient(
+        325deg,
+        rgb(220, 182, 84) 0%,
+        rgb(163, 125, 29) 100%
+      ) !important;
       opacity: 1;
+      // transition: opacity 0.3s linear;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+
+      border-radius: $btn-border-radius;
+      // animation: gradient 5s ease infinite;
+      // background-size: 400% 100%;
+    }
+    &:hover::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: white;
+      opacity: 0.08 !important;
+    }
+
+    &.success {
+      background-color: transparent !important;
+      &::after {
+        opacity: 1;
+      }
     }
   }
-}
-// @keyframes gradient {
-// 	0% {
-// 		background-position: 0% 50%;
-// 	}
-// 	50% {
-// 		background-position: 100% 50%;
-// 	}
-// 	100% {
-// 		background-position: 0% 50%;
-// 	}
-// }
-.notice-info i {
-  margin: auto;
-}
-
-.img_placeholder {
-  right: 0px;
-  position: absolute;
-  width: 100%;
-  image-rendering: -webkit-optimize-contrast;
-}
-
-.no-image::v-deep {
-  position: absolute;
-  left: 2px;
-  opacity: 0.3;
-}
-.confirm-checkbox::v-deep .v-icon {
-  &::before,
-  &::after {
-    font-size: 20px;
+  // @keyframes gradient {
+  // 	0% {
+  // 		background-position: 0% 50%;
+  // 	}
+  // 	50% {
+  // 		background-position: 100% 50%;
+  // 	}
+  // 	100% {
+  // 		background-position: 0% 50%;
+  // 	}
+  // }
+  .notice-info i {
+    margin: auto;
   }
-}
 
-// adjust height of check all
-.select-all::v-deep .v-input--selection-controls__input {
-  margin-top: 12px;
-}
-
-.v-data-table::v-deep {
-  table {
-    // table-layout: fixed;
+  .img_placeholder {
+    right: 0px;
+    position: absolute;
     width: 100%;
-    border-collapse: collapse;
+    image-rendering: -webkit-optimize-contrast;
+  }
 
-    tbody > tr > td:not(.v-data-table__mobile-row) {
-      border-bottom: thin solid rgba(0, 0, 0, 0.06);
+  .no-image::v-deep {
+    position: absolute;
+    left: 2px;
+    opacity: 0.3;
+  }
+  .confirm-checkbox::v-deep .v-icon {
+    &::before,
+    &::after {
+      font-size: 20px;
     }
   }
 
-  .v-data-table-header__sort-badge {
-    display: none;
+  // adjust height of check all
+  .select-all::v-deep .v-input--selection-controls__input {
+    margin-top: 12px;
   }
-  tbody tr:not(.v-row-group__header) {
-    cursor: pointer;
+
+  .v-data-table::v-deep {
+    table {
+      // table-layout: fixed;
+      width: 100%;
+      border-collapse: collapse;
+
+      tbody > tr > td:not(.v-data-table__mobile-row) {
+        border-bottom: thin solid rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    .v-data-table-header__sort-badge {
+      display: none;
+    }
+    tbody tr:not(.v-row-group__header) {
+      cursor: pointer;
+    }
+    .v-row-group__header {
+      background: none !important;
+      td {
+        height: 68px !important;
+
+        .v-input:hover {
+          background: $hover-row-background-color !important;
+        }
+      }
+      &:first-of-type {
+        td {
+          height: 60px !important;
+        }
+      }
+    }
+    // td,
+    // th,
+    // tr {
+    //   padding: 0px !important;
+    // }
+    td:first-of-type {
+      width: 1%;
+    }
+    td:nth-of-type(2) {
+      width: 20%;
+    }
+    td:nth-of-type(3) {
+      width: fit-content;
+      max-width: 82px;
+    }
+    td:nth-of-type(4) {
+      width: 36%;
+    }
+    td:last-of-type {
+      width: 25% !important;
+    }
+  }
+  .v-input::v-deep {
+    margin-top: 0px;
+    padding-top: 0px;
+  }
+  .reviewer-item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
   }
   .v-row-group__header {
     background: none !important;
     td {
-      height: 68px !important;
-
-      .v-input:hover {
-        background: $hover-row-background-color !important;
-      }
-    }
-    &:first-of-type {
-      td {
-        height: 60px !important;
-      }
-    }
-  }
-  // td,
-  // th,
-  // tr {
-  //   padding: 0px !important;
-  // }
-  td:first-of-type {
-    width: 1%;
-  }
-  td:nth-of-type(2) {
-    width: 20%;
-  }
-  td:nth-of-type(3) {
-    width: fit-content;
-    max-width: 82px;
-  }
-  td:nth-of-type(4) {
-    width: 36%;
-  }
-  td:last-of-type {
-    width: 25% !important;
-  }
-}
-.v-input::v-deep {
-  margin-top: 0px;
-  padding-top: 0px;
-}
-.reviewer-item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-}
-.v-row-group__header {
-  background: none !important;
-  td {
-    height: 72px !important;
-    .group-header {
       height: 72px !important;
-      .group-title {
-        margin-left: 50px;
-        font-size: 1.04rem !important;
+      .group-header {
+        height: 72px !important;
+        .group-title {
+          margin-left: 50px;
+          font-size: 1.04rem !important;
+        }
       }
     }
   }
-}
 </style>

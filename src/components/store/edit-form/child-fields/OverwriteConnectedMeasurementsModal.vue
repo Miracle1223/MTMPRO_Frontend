@@ -2,10 +2,10 @@
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="800">
     <v-card class="pa-1">
       <v-card-title class="pb-2">Connected Measurements</v-card-title>
-      <v-card-text class="pt-0"
-        >View and update '{{ connectionName }}' measurements for
-        {{ customerName }}</v-card-text
-      >
+      <v-card-text class="pt-0">
+        View and update '{{ connectionName }}' measurements for
+        {{ customerName }}
+      </v-card-text>
       <v-card-text class="pt-0">
         <v-data-table
           :headers="headers"
@@ -45,7 +45,7 @@
             {{
               item.isMeasurementProfileEnabled
                 ? item.profileName || item.defaultName
-                : "NA"
+                : 'NA'
             }}
           </template>
           <template v-slot:[`item.action`]="{ item }">
@@ -67,7 +67,7 @@
           @click="overwrite"
         >
           Update {{ selectedItems.length }}
-          {{ selectedItems.length === 1 ? "Measurement" : "Measurements" }}
+          {{ selectedItems.length === 1 ? 'Measurement' : 'Measurements' }}
         </v-btn>
         <v-btn text @click="cancel">Cancel</v-btn>
       </v-card-actions>
@@ -76,92 +76,92 @@
 </template>
 
 <script lang="ts">
-import { filters } from "@/utils/filters";
-import { mapGetters } from "vuex";
+  import { filters } from '@/utils/filters';
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-    items: {
-      type: Array,
-      default: () => [],
+  export default {
+    props: {
+      activator: String,
+      items: {
+        type: Array,
+        default: () => [],
+      },
+      linkedItem: {
+        type: Object,
+        default: null,
+      },
+      curVal: String,
     },
-    linkedItem: {
-      type: Object,
-      default: null,
+    filters,
+    data() {
+      return {
+        isOpen: false,
+        headers: [
+          { text: 'Manufacturer', value: 'showName' },
+          { text: 'Garment', value: 'garmentType' },
+          { text: 'Fit Profile', value: 'profileName' },
+          { text: 'Field', value: 'fieldName', width: '25%' },
+          { text: 'Current Value', value: 'value' },
+          { text: 'New Value', value: 'newValue' },
+          {
+            text: 'Overwrite',
+            value: 'action',
+            align: 'right',
+            sortable: false,
+            width: '1%',
+          },
+        ],
+        connectionName: 'connectionName',
+      };
     },
-    curVal: String,
-  },
-  filters,
-  data() {
-    return {
-      isOpen: false,
-      headers: [
-        { text: "Manufacturer", value: "showName" },
-        { text: "Garment", value: "garmentType" },
-        { text: "Fit Profile", value: "profileName" },
-        { text: "Field", value: "fieldName", width: "25%" },
-        { text: "Current Value", value: "value" },
-        { text: "New Value", value: "newValue" },
-        {
-          text: "Overwrite",
-          value: "action",
-          align: "right",
-          sortable: false,
-          width: "1%",
-        },
-      ],
-      connectionName: "connectionName",
-    };
-  },
-  computed: {
-    ...mapGetters(["ongoingCustomer"]),
-    customerName() {
-      if (!this.ongoingCustomer) {
-        return "";
-      }
-      return `${this.ongoingCustomer.firstName} ${this.ongoingCustomer.lastName}`;
+    computed: {
+      ...mapGetters(['ongoingCustomer']),
+      customerName() {
+        if (!this.ongoingCustomer) {
+          return '';
+        }
+        return `${this.ongoingCustomer.firstName} ${this.ongoingCustomer.lastName}`;
+      },
+      selectedItems() {
+        return this.items.filter((item) => item.selected);
+      },
     },
-    selectedItems() {
-      return this.items.filter((item) => item.selected);
+    methods: {
+      open(linkedItem) {
+        this.isOpen = true;
+        if (linkedItem) {
+          this.connectionName = linkedItem.name;
+        }
+      },
+      cancel() {
+        this.isOpen = false;
+      },
+      getCurrentValue(item) {
+        if (!this.linkedItem) {
+          return item.selected ? this.curVal : '';
+        }
+        const fields = this.linkedItem.fields;
+        const field = fields.find((el) => el.field.id === item.fieldId);
+        if (field && field.fieldOption) {
+          return field.fieldOption.value;
+        } else {
+          return '';
+        }
+      },
+      getBaseValue(v) {
+        const value = (v || '').split('#');
+        return value[0];
+      },
+      overwrite() {
+        const selectedIds = this.selectedItems.map((item) => item.id);
+        this.$emit('overwrite', selectedIds);
+      },
     },
-  },
-  methods: {
-    open(linkedItem) {
-      this.isOpen = true;
-      if (linkedItem) {
-        this.connectionName = linkedItem.name;
-      }
-    },
-    cancel() {
-      this.isOpen = false;
-    },
-    getCurrentValue(item) {
-      if (!this.linkedItem) {
-        return item.selected ? this.curVal : "";
-      }
-      const fields = this.linkedItem.fields;
-      const field = fields.find((el) => el.field.id === item.fieldId);
-      if (field && field.fieldOption) {
-        return field.fieldOption.value;
-      } else {
-        return "";
-      }
-    },
-    getBaseValue(v) {
-      const value = (v || "").split("#");
-      return value[0];
-    },
-    overwrite() {
-      const selectedIds = this.selectedItems.map((item) => item.id);
-      this.$emit("overwrite", selectedIds);
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.cross-text {
-  text-decoration: line-through;
-  color: var(--v-error-base);
-}
+  .cross-text {
+    text-decoration: line-through;
+    color: var(--v-error-base);
+  }
 </style>

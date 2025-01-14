@@ -27,42 +27,42 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-    selectedStores: {
-      type: Array,
-      default: () => [],
+  export default {
+    props: {
+      activator: String,
+      selectedStores: {
+        type: Array,
+        default: () => [],
+      },
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      garmentNumber: false,
-      savingTag: false,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    open() {
-      this.dialog = true;
-      this.garmentNumber = "";
+    data() {
+      return {
+        dialog: false,
+        garmentNumber: false,
+        savingTag: false,
+      };
     },
-    cancel() {
-      this.dialog = false;
+    computed: {
+      ...mapGetters(['storeId']),
     },
-    save() {
-      this.dialog = false;
-      this.$emit("update", this.garmentNumber);
+    methods: {
+      open() {
+        this.dialog = true;
+        this.garmentNumber = '';
+      },
+      cancel() {
+        this.dialog = false;
+      },
+      save() {
+        this.dialog = false;
+        this.$emit('update', this.garmentNumber);
+      },
+      handleEnter() {
+        this.save();
+      },
     },
-    handleEnter() {
-      this.save();
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>
