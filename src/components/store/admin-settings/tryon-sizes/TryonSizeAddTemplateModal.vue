@@ -73,7 +73,7 @@
               >
                 Next
               </v-btn>
-              <v-btn text @click="cancel()"> Cancel </v-btn>
+              <v-btn text @click="cancel()">Cancel</v-btn>
             </div>
           </v-card-text>
         </v-stepper-content>
@@ -107,15 +107,13 @@
                   label="Number and Length"
                   color="primary"
                   :disabled="staticSizeMode === 'custom'"
-                >
-                </v-radio>
+                ></v-radio>
                 <v-radio
                   value="custom"
                   label="Custom Name"
                   color="primary"
                   :disabled="staticSizeMode === 'size-length'"
-                >
-                </v-radio>
+                ></v-radio>
               </v-radio-group>
             </div>
             <v-fade-transition mode="out-in">
@@ -189,10 +187,11 @@
                 @click="continueAddTemplate()"
                 :disabled="!isValidSize || !isValidCustomSize"
               >
-                Continue<v-icon right size="16">mdi-arrow-right</v-icon>
+                Continue
+                <v-icon right size="16">mdi-arrow-right</v-icon>
               </v-btn>
 
-              <v-btn text @click="formStep = 1"> Back </v-btn>
+              <v-btn text @click="formStep = 1">Back</v-btn>
             </div>
           </v-card-text>
         </v-stepper-content>
@@ -202,235 +201,235 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-import { formInputRules } from "@/utils/utils";
+  import { mapGetters } from 'vuex';
+  import { formInputRules } from '@/utils/utils';
 
-export default {
-  components: {},
-  props: {
-    activator: String,
-    manufacturers: {
-      type: Array,
-      default: () => [],
+  export default {
+    components: {},
+    props: {
+      activator: String,
+      manufacturers: {
+        type: Array,
+        default: () => [],
+      },
+      forms: {
+        type: Array,
+        default: () => [],
+      },
+      templates: {
+        type: Array,
+        default: () => [],
+      },
     },
-    forms: {
-      type: Array,
-      default: () => [],
-    },
-    templates: {
-      type: Array,
-      default: () => [],
-    },
-  },
-  data() {
-    return {
-      formStep: 1,
-      steps: 2,
-      rules: formInputRules,
-      isOpen: false,
-      isLoading: false,
-      manufacturerId: null,
-      garmentTypeId: null,
-      allowedSizeMode: "",
-      sizeMode: "size-length",
-      customSize: "",
-      size: "",
-      length: null,
-      lengths: ["X-Short", "Short", "Reg", "Long", "X-Long"],
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    staticSizeMode() {
-      if (!this.garmentTypeId || !this.manufacturerId) return "";
-      const templates = this.templates.filter(
-        (item) =>
-          item.garmentType.id === this.garmentTypeId &&
-          item.manufacturer.id === this.manufacturerId
-      );
-      if (!templates.length) return "";
-      if (templates[0].length) {
-        return "size-length";
-      }
-      return "custom";
-    },
-    isValidSize() {
-      if (this.sizeMode === "size-length") {
-        return this.size && this.length;
-      }
-      return !!this.customSize;
-    },
-    isValidCustomSize() {
-      if (this.sizeMode === "size-length") return true;
-      if (!this.garmentTypeId || !this.manufacturerId) return false;
-      const templates = this.templates.filter(
-        (item) =>
-          item.garmentType.id === this.garmentTypeId &&
-          item.manufacturer.id === this.manufacturerId
-      );
-      return (
-        templates.findIndex((item) => item.size === this.customSize) === -1
-      );
-    },
-    sortedManufacturers() {
-      return this.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
-    },
-    selectedManufacturerGarmentLabel() {
-      if (!this.garmentTypeId || !this.manufacturerId) return "";
-      const manufacturer = this.manufacturers.find(
-        (item) => item.id === this.manufacturerId
-      );
-      const garment = this.garmentTypes.find(
-        (item) => item.id === this.garmentTypeId
-      );
-
-      return `${manufacturer.name} ${garment.name}`;
-    },
-    sizeLabel() {
-      if (this.sizeMode === "size-length") {
-        return `${this.size} ${this.length}`;
-      }
-      return this.customSize;
-    },
-    garmentTypes() {
-      if (!this.manufacturerId) {
-        return [];
-      }
-      return this.forms
-        .filter((el) => el.manufacturer.id === this.manufacturerId)
-        .map((el) => el.garmentType)
-        .sort((a, b) => a.name.localeCompare(b.name));
-    },
-    filteredLengths() {
-      if (!this.garmentTypeId && !this.manufacturerId) {
-        return this.lengths.map((item) => {
-          return {
-            text: item,
-            disabled: false,
-          };
-        });
-      }
-      const garmentTypeId = this.garmentTypeId;
-      const manufacturerId = this.manufacturerId;
-      if (!this.size) {
-        return this.lengths.map((item) => {
-          return {
-            text: item,
-            disabled: false,
-          };
-        });
-      }
-      return this.lengths.map((length) => {
-        let disabled = false;
-        if (
-          this.templates.some(
-            (template) =>
-              template.size == this.size &&
-              template.length == length &&
-              template.garmentType.id == garmentTypeId &&
-              template.manufacturer.id === manufacturerId
-          )
-        ) {
-          disabled = true;
-        }
-        return {
-          text: length,
-          disabled,
-        };
-      });
-    },
-  },
-  watch: {
-    staticSizeMode(newMode) {
-      if (!newMode) return;
-      this.sizeMode = newMode;
-    },
-  },
-  methods: {
-    isNumber(evt) {
-      if (this._isDestroyed) {
-        return;
-      }
-      evt = evt ? evt : window.event;
-      var charCode = evt.which ? evt.which : evt.keyCode;
-      if (
-        charCode > 31 &&
-        (charCode < 48 || charCode > 57) &&
-        charCode !== 46 &&
-        charCode !== 45
-      ) {
-        evt.preventDefault();
-      } else {
-        return true;
-      }
-    },
-    open() {
-      this.isOpen = true;
-    },
-    cancel() {
-      this.isOpen = false;
-      this.formStep = 1;
-      this.manufacturerId = null;
-      this.garmentTypeId = null;
-      this.customSize = "";
-      this.size = "";
-      this.length = null;
-    },
-    async continueAddTemplate() {
-      const vm = this;
-      vm.isLoading = true;
-      const payload = {
-        size: "",
-        length: "",
-        storeId: vm.storeId,
-        manufacturerId: vm.manufacturerId,
-        garmentTypeId: vm.garmentTypeId,
+    data() {
+      return {
+        formStep: 1,
+        steps: 2,
+        rules: formInputRules,
+        isOpen: false,
+        isLoading: false,
+        manufacturerId: null,
+        garmentTypeId: null,
+        allowedSizeMode: '',
+        sizeMode: 'size-length',
+        customSize: '',
+        size: '',
+        length: null,
+        lengths: ['X-Short', 'Short', 'Reg', 'Long', 'X-Long'],
       };
-      if (this.sizeMode === "size-length") {
-        payload.size = vm.size;
-        payload.length = vm.length;
-      } else {
-        payload.size = vm.customSize;
-      }
-      try {
-        const resp = await vm.$http.post("/tryon-size-template", payload);
-        if (resp.data && resp.data.length) {
-          resp.data.forEach((el) => {
-            el.name = `${el.size} ${el.length}`;
-          });
-          vm.$emit("continue", {
-            size: payload.size,
-            length: payload.length,
-            response: resp.data,
+    },
+    computed: {
+      ...mapGetters(['storeId']),
+      staticSizeMode() {
+        if (!this.garmentTypeId || !this.manufacturerId) return '';
+        const templates = this.templates.filter(
+          (item) =>
+            item.garmentType.id === this.garmentTypeId &&
+            item.manufacturer.id === this.manufacturerId
+        );
+        if (!templates.length) return '';
+        if (templates[0].length) {
+          return 'size-length';
+        }
+        return 'custom';
+      },
+      isValidSize() {
+        if (this.sizeMode === 'size-length') {
+          return this.size && this.length;
+        }
+        return !!this.customSize;
+      },
+      isValidCustomSize() {
+        if (this.sizeMode === 'size-length') return true;
+        if (!this.garmentTypeId || !this.manufacturerId) return false;
+        const templates = this.templates.filter(
+          (item) =>
+            item.garmentType.id === this.garmentTypeId &&
+            item.manufacturer.id === this.manufacturerId
+        );
+        return (
+          templates.findIndex((item) => item.size === this.customSize) === -1
+        );
+      },
+      sortedManufacturers() {
+        return this.manufacturers.sort((a, b) => a.name.localeCompare(b.name));
+      },
+      selectedManufacturerGarmentLabel() {
+        if (!this.garmentTypeId || !this.manufacturerId) return '';
+        const manufacturer = this.manufacturers.find(
+          (item) => item.id === this.manufacturerId
+        );
+        const garment = this.garmentTypes.find(
+          (item) => item.id === this.garmentTypeId
+        );
+
+        return `${manufacturer.name} ${garment.name}`;
+      },
+      sizeLabel() {
+        if (this.sizeMode === 'size-length') {
+          return `${this.size} ${this.length}`;
+        }
+        return this.customSize;
+      },
+      garmentTypes() {
+        if (!this.manufacturerId) {
+          return [];
+        }
+        return this.forms
+          .filter((el) => el.manufacturer.id === this.manufacturerId)
+          .map((el) => el.garmentType)
+          .sort((a, b) => a.name.localeCompare(b.name));
+      },
+      filteredLengths() {
+        if (!this.garmentTypeId && !this.manufacturerId) {
+          return this.lengths.map((item) => {
+            return {
+              text: item,
+              disabled: false,
+            };
           });
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.isLoading = false;
-      vm.cancel();
+        const garmentTypeId = this.garmentTypeId;
+        const manufacturerId = this.manufacturerId;
+        if (!this.size) {
+          return this.lengths.map((item) => {
+            return {
+              text: item,
+              disabled: false,
+            };
+          });
+        }
+        return this.lengths.map((length) => {
+          let disabled = false;
+          if (
+            this.templates.some(
+              (template) =>
+                template.size == this.size &&
+                template.length == length &&
+                template.garmentType.id == garmentTypeId &&
+                template.manufacturer.id === manufacturerId
+            )
+          ) {
+            disabled = true;
+          }
+          return {
+            text: length,
+            disabled,
+          };
+        });
+      },
     },
-  },
-};
+    watch: {
+      staticSizeMode(newMode) {
+        if (!newMode) return;
+        this.sizeMode = newMode;
+      },
+    },
+    methods: {
+      isNumber(evt) {
+        if (this._isDestroyed) {
+          return;
+        }
+        evt = evt ? evt : window.event;
+        var charCode = evt.which ? evt.which : evt.keyCode;
+        if (
+          charCode > 31 &&
+          (charCode < 48 || charCode > 57) &&
+          charCode !== 46 &&
+          charCode !== 45
+        ) {
+          evt.preventDefault();
+        } else {
+          return true;
+        }
+      },
+      open() {
+        this.isOpen = true;
+      },
+      cancel() {
+        this.isOpen = false;
+        this.formStep = 1;
+        this.manufacturerId = null;
+        this.garmentTypeId = null;
+        this.customSize = '';
+        this.size = '';
+        this.length = null;
+      },
+      async continueAddTemplate() {
+        const vm = this;
+        vm.isLoading = true;
+        const payload = {
+          size: '',
+          length: '',
+          storeId: vm.storeId,
+          manufacturerId: vm.manufacturerId,
+          garmentTypeId: vm.garmentTypeId,
+        };
+        if (this.sizeMode === 'size-length') {
+          payload.size = vm.size;
+          payload.length = vm.length;
+        } else {
+          payload.size = vm.customSize;
+        }
+        try {
+          const resp = await vm.$http.post('/tryon-size-template', payload);
+          if (resp.data && resp.data.length) {
+            resp.data.forEach((el) => {
+              el.name = `${el.size} ${el.length}`;
+            });
+            vm.$emit('continue', {
+              size: payload.size,
+              length: payload.length,
+              response: resp.data,
+            });
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.isLoading = false;
+        vm.cancel();
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-.v-stepper::v-deep {
-  .v-stepper__step--active {
-    padding-bottom: 12px;
-    .v-stepper__wrapper {
-      overflow: visible;
+  .v-stepper::v-deep {
+    .v-stepper__step--active {
+      padding-bottom: 12px;
+      .v-stepper__wrapper {
+        overflow: visible;
+      }
+    }
+    .v-stepper__content {
+      padding-top: 0;
+    }
+    .v-stepper__label {
+      margin-top: 5px;
     }
   }
-  .v-stepper__content {
-    padding-top: 0;
-  }
-  .v-stepper__label {
-    margin-top: 5px;
-  }
-}
 </style>

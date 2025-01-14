@@ -51,93 +51,96 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      formId: 0,
-      updatingDefaultQuantity: false,
-      defaultQuantity: 0,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    open(item) {
-      this.dialog = true;
-      this.formId = item.id;
-      this.defaultQuantity = item.default_quantity;
-      this.unit = item.unit;
+  export default {
+    props: {
+      activator: String,
     },
-    resetForm() {
-      this.updatingDefaultQuantity = false;
-      this.formId = 0;
-      this.defaultQuantity = 0;
-      this.unit = 1;
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        formId: 0,
+        updatingDefaultQuantity: false,
+        defaultQuantity: 0,
+      };
     },
-    async updateDefaultQuantity() {
-      const vm = this;
-      if (this.formId) {
-        const payload = {
-          formId: this.formId,
-          defaultQuantity: this.defaultQuantity,
-        };
-        try {
-          this.updatingDefaultQuantity = true;
-          const resp = await vm.$http.post(`/forms/default-quantity`, payload);
-          if (resp.data == "failed") {
+    computed: {
+      ...mapGetters(['storeId']),
+    },
+    methods: {
+      open(item) {
+        this.dialog = true;
+        this.formId = item.id;
+        this.defaultQuantity = item.default_quantity;
+        this.unit = item.unit;
+      },
+      resetForm() {
+        this.updatingDefaultQuantity = false;
+        this.formId = 0;
+        this.defaultQuantity = 0;
+        this.unit = 1;
+      },
+      async updateDefaultQuantity() {
+        const vm = this;
+        if (this.formId) {
+          const payload = {
+            formId: this.formId,
+            defaultQuantity: this.defaultQuantity,
+          };
+          try {
+            this.updatingDefaultQuantity = true;
+            const resp = await vm.$http.post(
+              `/forms/default-quantity`,
+              payload
+            );
+            if (resp.data == 'failed') {
+              const obj = {
+                message: 'Cannot update unit',
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+              return;
+            }
             const obj = {
-              message: "Cannot update unit",
-              color: "error",
+              message: 'Unit selected',
+              color: 'success',
             };
             vm.$root.openSnackbar(obj);
-            return;
+            vm.resetForm();
+            this.$emit('updated');
+            vm.dialog = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
           }
-          const obj = {
-            message: "Unit selected",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.resetForm();
-          this.$emit("updated");
-          vm.dialog = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
-        }
 
-        vm.updatingDefaultQuantity = false;
-      }
+          vm.updatingDefaultQuantity = false;
+        }
+      },
+      isNumber(evt) {
+        if (this._isDestroyed) {
+          return;
+        }
+        evt = evt ? evt : window.event;
+        var charCode = evt.which ? evt.which : evt.keyCode;
+        if (
+          charCode > 31 &&
+          (charCode < 48 || charCode > 57) &&
+          charCode !== 46 &&
+          charCode !== 45
+        ) {
+          evt.preventDefault();
+        } else {
+          return true;
+        }
+      },
+      handleEnter() {},
     },
-    isNumber(evt) {
-      if (this._isDestroyed) {
-        return;
-      }
-      evt = evt ? evt : window.event;
-      var charCode = evt.which ? evt.which : evt.keyCode;
-      if (
-        charCode > 31 &&
-        (charCode < 48 || charCode > 57) &&
-        charCode !== 46 &&
-        charCode !== 45
-      ) {
-        evt.preventDefault();
-      } else {
-        return true;
-      }
-    },
-    handleEnter() {},
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

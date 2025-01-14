@@ -45,86 +45,86 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      updatingAddress: false,
-      manuShipping: null,
-      manuShippingId: 0,
-      manuId: 0,
-      fabricSourceName: "",
-      shippingAddress: "",
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    open(manuShipping) {
-      this.resetForm();
-      this.dialog = true;
-      this.manuShipping = manuShipping;
-      this.shippingAddress = manuShipping.shippingAddress;
-      this.manuShippingId = manuShipping.shippingId;
-      this.fabricSourceName = manuShipping.name;
-      this.manuId = manuShipping.id;
+  export default {
+    props: {
+      activator: String,
     },
-    resetForm() {
-      this.updatingAddress = false;
-      this.fabricSourceName = "";
-      this.shippingAddress = "";
-      this.manuShipping = null;
-      this.manuShippingId = 0;
-      this.manuId = 0;
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        updatingAddress: false,
+        manuShipping: null,
+        manuShippingId: 0,
+        manuId: 0,
+        fabricSourceName: '',
+        shippingAddress: '',
+      };
     },
-    async updateShippingAddress() {
-      const vm = this;
-      try {
-        this.updatingAddress = true;
-        const resp = await vm.$http.put(
-          `/manufacturers/shipping-address/${this.manuShippingId}`,
-          {
-            shippingAddress: this.shippingAddress,
-            manuId: this.manuId,
-            storeId: this.storeId,
+    computed: {
+      ...mapGetters(['storeId']),
+    },
+    methods: {
+      open(manuShipping) {
+        this.resetForm();
+        this.dialog = true;
+        this.manuShipping = manuShipping;
+        this.shippingAddress = manuShipping.shippingAddress;
+        this.manuShippingId = manuShipping.shippingId;
+        this.fabricSourceName = manuShipping.name;
+        this.manuId = manuShipping.id;
+      },
+      resetForm() {
+        this.updatingAddress = false;
+        this.fabricSourceName = '';
+        this.shippingAddress = '';
+        this.manuShipping = null;
+        this.manuShippingId = 0;
+        this.manuId = 0;
+      },
+      async updateShippingAddress() {
+        const vm = this;
+        try {
+          this.updatingAddress = true;
+          const resp = await vm.$http.put(
+            `/manufacturers/shipping-address/${this.manuShippingId}`,
+            {
+              shippingAddress: this.shippingAddress,
+              manuId: this.manuId,
+              storeId: this.storeId,
+            }
+          );
+          if (resp.data == 'failed') {
+            const obj = {
+              message: 'Cannot update shipping address.',
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+            return;
           }
-        );
-        if (resp.data == "failed") {
           const obj = {
-            message: "Cannot update shipping address.",
-            color: "error",
+            message: 'Shipping address updated!',
+            color: 'success',
+          };
+          vm.updatingAddress = false;
+          vm.$root.openSnackbar(obj);
+          vm.dialog = false;
+          this.manuShipping.shippingAddress = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
           };
           vm.$root.openSnackbar(obj);
-          return;
         }
-        const obj = {
-          message: "Shipping address updated!",
-          color: "success",
-        };
-        vm.updatingAddress = false;
-        vm.$root.openSnackbar(obj);
-        vm.dialog = false;
-        this.manuShipping.shippingAddress = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.v-input::v-deep textarea {
-  white-space: nowrap;
-}
+  .v-input::v-deep textarea {
+    white-space: nowrap;
+  }
 </style>

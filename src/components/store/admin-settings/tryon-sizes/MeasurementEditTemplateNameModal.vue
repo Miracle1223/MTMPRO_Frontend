@@ -19,56 +19,56 @@
 </template>
 
 <script>
-import ModalButtons from "@/components/utility/ModalButtons.vue";
-import { mapGetters } from "vuex";
-export default {
-  components: {
-    ModalButtons,
-  },
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      isOpen: false,
-      editingdata: {},
-      templateName: "",
-    };
-  },
-  methods: {
-    open(param) {
-      this.templateName = param.name;
-      this.editingdata = param;
-      this.isOpen = true;
+  import ModalButtons from '@/components/utility/ModalButtons.vue';
+  import { mapGetters } from 'vuex';
+  export default {
+    components: {
+      ModalButtons,
     },
-    close() {
-      this.isOpen = false;
+    props: {
+      activator: String,
     },
-    async saveTemplateName() {
-      if (this.templateName !== this.editingdata.name) {
-        const payload = {
-          name: this.templateName,
-          id: this.editingdata.id,
-        };
-        try {
-          await this.$http.put("/measurement-template", payload);
-          const obj = {
-            message: "Template Name updated",
-            color: "success",
+    data() {
+      return {
+        isOpen: false,
+        editingdata: {},
+        templateName: '',
+      };
+    },
+    methods: {
+      open(param) {
+        this.templateName = param.name;
+        this.editingdata = param;
+        this.isOpen = true;
+      },
+      close() {
+        this.isOpen = false;
+      },
+      async saveTemplateName() {
+        if (this.templateName !== this.editingdata.name) {
+          const payload = {
+            name: this.templateName,
+            id: this.editingdata.id,
           };
-          this.$emit("updateData");
-          this.$root.openSnackbar(obj);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          this.$root.openSnackbar(obj);
+          try {
+            await this.$http.put('/measurement-template', payload);
+            const obj = {
+              message: 'Template Name updated',
+              color: 'success',
+            };
+            this.$emit('updateData');
+            this.$root.openSnackbar(obj);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            this.$root.openSnackbar(obj);
+          }
         }
-      }
-      this.close();
+        this.close();
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

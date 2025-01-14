@@ -13,8 +13,8 @@
         <p>
           The user can be reactivated at any time if there are available user
           seats available on your account.
-        </p></v-card-text
-      >
+        </p>
+      </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn text @click="close()">Go Back</v-btn>
@@ -24,46 +24,47 @@
           depressed
           :loading="loading"
           @click="deactivate()"
-          >Confirm Deactivation</v-btn
         >
+          Confirm Deactivation
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script>
-export default {
-  props: {
-    loading: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      loading: {
+        type: Boolean,
+        default: false,
+      },
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      user: null,
-    };
-  },
-  computed: {
-    fullName() {
-      if (this.user) {
-        return this.user.name;
-      }
-      return "";
+    data() {
+      return {
+        dialog: false,
+        user: null,
+      };
     },
-  },
-  methods: {
-    open(user) {
-      this.dialog = true;
-      this.user = user;
+    computed: {
+      fullName() {
+        if (this.user) {
+          return this.user.name;
+        }
+        return '';
+      },
     },
-    close() {
-      this.dialog = false;
+    methods: {
+      open(user) {
+        this.dialog = true;
+        this.user = user;
+      },
+      close() {
+        this.dialog = false;
+      },
+      deactivate() {
+        this.$emit('deactivate');
+      },
     },
-    deactivate() {
-      this.$emit("deactivate");
-    },
-  },
-};
+  };
 </script>

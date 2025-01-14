@@ -35,14 +35,13 @@
             ></v-text-field>
           </v-col>
           <v-col class="col-12 py-0" v-if="isExistingEmail">
-            <v-card flat class="mb-6"
-              ><v-card-text class="explainer notice-error error--text"
-                >This email address already belongs to an MTMPRO user and cannot
+            <v-card flat class="mb-6">
+              <v-card-text class="explainer notice-error error--text">
+                This email address already belongs to an MTMPRO user and cannot
                 receive a new invitation. Please check your active and disabled
-                accounts, and reactivate any disabled accounts if
-                necessary.</v-card-text
-              ></v-card
-            >
+                accounts, and reactivate any disabled accounts if necessary.
+              </v-card-text>
+            </v-card>
           </v-col>
           <v-col v-if="isMultiStoreEnabled" class="col-12 py-0 mb-4">
             <v-select
@@ -120,9 +119,9 @@
                 </div>
               </v-radio-group>
               <div v-if="accountTypePermission === 'nonAdmin'">
-                <v-card-subtitle class="caps pt-0"
-                  >Select Permissions</v-card-subtitle
-                >
+                <v-card-subtitle class="caps pt-0">
+                  Select Permissions
+                </v-card-subtitle>
                 <v-card-text class="py-1">
                   <div class="pb-0 grey--text text--darken-2 font-weight-bold">
                     Customer Access
@@ -133,14 +132,12 @@
                       color="accent"
                       :value="true"
                       class="mb-4"
-                    >
-                    </v-radio>
+                    ></v-radio>
                     <v-radio
                       label="Restricted access to assigned customers and new customers added by this user"
                       color="accent"
                       :value="false"
-                    >
-                    </v-radio>
+                    ></v-radio>
                   </v-radio-group>
                 </v-card-text>
                 <v-card-text class="py-1">
@@ -173,132 +170,134 @@
           <!-- <v-icon left>mdi-email-fast</v-icon> -->
           Send Invitation Email
         </v-btn>
-        <v-btn text @click="cancel()"> Cancel </v-btn>
+        <v-btn text @click="cancel()">Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import { formInputRules } from "@/utils/utils";
+  import { mapGetters } from 'vuex';
+  import { formInputRules } from '@/utils/utils';
 
-export default {
-  props: {
-    activator: String,
-    existingEmailAddresses: {
-      type: Array,
-      default: () => [],
+  export default {
+    props: {
+      activator: String,
+      existingEmailAddresses: {
+        type: Array,
+        default: () => [],
+      },
     },
-  },
-  data() {
-    return {
-      rules: formInputRules,
-      isOpen: false,
-      userFirstName: null,
-      userLastName: null,
-      userEmail: null,
-      accountTypePermission: null,
-      accountType: [
-        { text: "Owner", value: "owner" },
-        { text: "Admin", value: "admin" },
-        { text: "Associate", value: "nonAdmin" },
-      ],
-      hasFullAccess: true,
-      isOrderSubmission: false,
-      locations: [],
-      locationId: null,
-      sending: false,
-    };
-  },
-  methods: {
-    open() {
-      this.isOpen = true;
-      this.sending = false;
-      this.getStoreLocations();
+    data() {
+      return {
+        rules: formInputRules,
+        isOpen: false,
+        userFirstName: null,
+        userLastName: null,
+        userEmail: null,
+        accountTypePermission: null,
+        accountType: [
+          { text: 'Owner', value: 'owner' },
+          { text: 'Admin', value: 'admin' },
+          { text: 'Associate', value: 'nonAdmin' },
+        ],
+        hasFullAccess: true,
+        isOrderSubmission: false,
+        locations: [],
+        locationId: null,
+        sending: false,
+      };
     },
-    async getStoreLocations() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/stores/store-location/${vm.storeId}`);
-        vm.locations = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    methods: {
+      open() {
+        this.isOpen = true;
+        this.sending = false;
+        this.getStoreLocations();
+      },
+      async getStoreLocations() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/store-location/${vm.storeId}`
+          );
+          vm.locations = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async sendInvitation() {
+        const vm = this;
+        try {
+          vm.sending = true;
+          const resp = await vm.$http.post(`/stores/invitation/${vm.storeId}`, {
+            firstName: vm.userFirstName,
+            lastName: vm.userLastName,
+            email: vm.userEmail,
+            role: vm.accountTypePermission,
+            hasFullAccess: vm.hasFullAccess,
+            isOrderSubmission: vm.isOrderSubmission,
+            locationId: vm.locationId,
+          });
+          const obj = {
+            message: 'Invitation is sent',
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.cancel();
+          vm.$emit('created');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.sending = false;
+      },
+      cancel() {
+        this.userFirstName = null;
+        this.userLastName = null;
+        this.userEmail = null;
+        this.accountTypePermission = null;
+        this.isOpen = false;
+      },
     },
-    async sendInvitation() {
-      const vm = this;
-      try {
-        vm.sending = true;
-        const resp = await vm.$http.post(`/stores/invitation/${vm.storeId}`, {
-          firstName: vm.userFirstName,
-          lastName: vm.userLastName,
-          email: vm.userEmail,
-          role: vm.accountTypePermission,
-          hasFullAccess: vm.hasFullAccess,
-          isOrderSubmission: vm.isOrderSubmission,
-          locationId: vm.locationId,
-        });
-        const obj = {
-          message: "Invitation is sent",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.cancel();
-        vm.$emit("created");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.sending = false;
+    computed: {
+      ...mapGetters(['storeId', 'isMultiStoreEnabled']),
+      canInviteUser() {
+        return (
+          this.userFirstName &&
+          this.userLastName &&
+          this.userEmail &&
+          this.accountTypePermission &&
+          !this.isExistingEmail
+        );
+      },
+      isExistingEmail() {
+        if (!this.userEmail || !this.existingEmailAddresses?.length) {
+          return false;
+        }
+        return (
+          this.existingEmailAddresses.findIndex(
+            (email) =>
+              email.trim().toLocaleLowerCase() ===
+              this.userEmail.trim().toLocaleLowerCase()
+          ) > -1
+        );
+      },
     },
-    cancel() {
-      this.userFirstName = null;
-      this.userLastName = null;
-      this.userEmail = null;
-      this.accountTypePermission = null;
-      this.isOpen = false;
-    },
-  },
-  computed: {
-    ...mapGetters(["storeId", "isMultiStoreEnabled"]),
-    canInviteUser() {
-      return (
-        this.userFirstName &&
-        this.userLastName &&
-        this.userEmail &&
-        this.accountTypePermission &&
-        !this.isExistingEmail
-      );
-    },
-    isExistingEmail() {
-      if (!this.userEmail || !this.existingEmailAddresses?.length) {
-        return false;
-      }
-      return (
-        this.existingEmailAddresses.findIndex(
-          (email) =>
-            email.trim().toLocaleLowerCase() ===
-            this.userEmail.trim().toLocaleLowerCase()
-        ) > -1
-      );
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.permission-label::v-deep {
-  display: flex;
-  align-items: flex-start;
-  .v-input--selection-controls__input {
-    margin-top: 1px;
+  .permission-label::v-deep {
+    display: flex;
+    align-items: flex-start;
+    .v-input--selection-controls__input {
+      margin-top: 1px;
+    }
   }
-}
 </style>

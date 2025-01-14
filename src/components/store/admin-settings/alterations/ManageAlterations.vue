@@ -18,7 +18,8 @@
             class="mb-1"
             @click="$refs.upgradeModal.open()"
           >
-            <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>Upgrade
+            <v-icon size="18" left>mdi-arrow-up-bold-circle</v-icon>
+            Upgrade
           </v-btn>
         </div>
         <div class="mt-3">
@@ -73,143 +74,144 @@
   </div>
 </template>
 <script>
-import { mapGetters } from "vuex";
-import mixin from "@/utils/mixin";
-import EditAlterationModal from "@/components/store/admin-settings/alterations/EditAlterationModal.vue";
-import UpgradeModal from "@/components/store/UpgradeModal";
+  import { mapGetters } from 'vuex';
+  import mixin from '@/utils/mixin';
+  import EditAlterationModal from '@/components/store/admin-settings/alterations/EditAlterationModal.vue';
+  import UpgradeModal from '@/components/store/UpgradeModal';
 
-export default {
-  name: "manageAlterations",
-  components: {
-    EditAlterationModal,
-    UpgradeModal,
-  },
-  mixins: [mixin],
-  data() {
-    return {
-      stores: null,
-      headers: [
-        { text: "Garment Type", value: "garmentType" },
-        { value: "action", sortable: false, align: "right" },
-      ],
-      loadingModal: false,
-      forms: [],
-      items: [],
-      search: "",
-      fields: null,
-      btnloader: false,
-      loadingRemove: false,
-      garmentTypes: null,
-      manufacturers: [],
-    };
-  },
-  created() {
-    this.getGarmentTypes();
-  },
-  computed: {
-    ...mapGetters(["storeId", "isAltsEnabled"]),
-  },
-  methods: {
-    async getGarmentTypes() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
-        const respManu = await vm.$http.get("/manufacturers");
+  export default {
+    name: 'manageAlterations',
+    components: {
+      EditAlterationModal,
+      UpgradeModal,
+    },
+    mixins: [mixin],
+    data() {
+      return {
+        stores: null,
+        headers: [
+          { text: 'Garment Type', value: 'garmentType' },
+          { value: 'action', sortable: false, align: 'right' },
+        ],
+        loadingModal: false,
+        forms: [],
+        items: [],
+        search: '',
+        fields: null,
+        btnloader: false,
+        loadingRemove: false,
+        garmentTypes: null,
+        manufacturers: [],
+      };
+    },
+    created() {
+      this.getGarmentTypes();
+    },
+    computed: {
+      ...mapGetters(['storeId', 'isAltsEnabled']),
+    },
+    methods: {
+      async getGarmentTypes() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/forms?storeId=${vm.storeId}`);
+          const respManu = await vm.$http.get('/manufacturers');
 
-        this.manufacturers = respManu.data;
-        let singleGarment = [];
+          this.manufacturers = respManu.data;
+          let singleGarment = [];
 
-        this.manufacturers.forEach((el) => {
-          el["showName"] = "";
-          if (el.displayName && el.displayName.length) {
-            el.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                el.showName = ele.displayName;
-              }
-            });
-          } else {
-            el.showName = el.name;
-          }
-          if (!el.showName) {
-            el.showName = el.name;
-          }
-        });
-        resp.data.forEach((el) => {
-          const manus = this.manufacturers.filter(
-            (ele) =>
-              ele.id === el.manufacturer.id && ele.name === el.manufacturer.name
-          );
-          el.manufacturer = manus[0];
-        });
-        resp.data.forEach((element) => {
-          if (element.garmentType) {
-            let obj = {};
-            obj["garmentType"] = element.garmentType.name;
-            obj["garmentTypeId"] = element.garmentType.id;
-            obj["manufacturer"] = element.manufacturer.showName;
-            obj["manufacturerIsGlobal"] = element.manufacturer.isGlobal;
-            obj["formId"] = element.id;
-            singleGarment.push(obj);
-          }
-        });
-        let output = [];
-        singleGarment.forEach(function (item) {
-          let existing = output.filter(function (v, i) {
-            return v.garmentType == item.garmentType;
-          });
-          if (existing.length) {
-            let existingIndex = output.indexOf(existing[0]);
-            if (existingIndex == -1) {
-              return;
+          this.manufacturers.forEach((el) => {
+            el['showName'] = '';
+            if (el.displayName && el.displayName.length) {
+              el.displayName.forEach((ele) => {
+                if (ele.storeId === this.storeId) {
+                  el.showName = ele.displayName;
+                }
+              });
+            } else {
+              el.showName = el.name;
             }
-            output[existingIndex].manufacturer = output[
-              existingIndex
-            ].manufacturer.concat({
-              manufacturer: item.manufacturer,
-              formId: item.formId,
-              isGlobal: item.manufacturerIsGlobal,
-              quantity: 0,
+            if (!el.showName) {
+              el.showName = el.name;
+            }
+          });
+          resp.data.forEach((el) => {
+            const manus = this.manufacturers.filter(
+              (ele) =>
+                ele.id === el.manufacturer.id &&
+                ele.name === el.manufacturer.name
+            );
+            el.manufacturer = manus[0];
+          });
+          resp.data.forEach((element) => {
+            if (element.garmentType) {
+              let obj = {};
+              obj['garmentType'] = element.garmentType.name;
+              obj['garmentTypeId'] = element.garmentType.id;
+              obj['manufacturer'] = element.manufacturer.showName;
+              obj['manufacturerIsGlobal'] = element.manufacturer.isGlobal;
+              obj['formId'] = element.id;
+              singleGarment.push(obj);
+            }
+          });
+          let output = [];
+          singleGarment.forEach(function (item) {
+            let existing = output.filter(function (v, i) {
+              return v.garmentType == item.garmentType;
             });
-          } else {
-            if (typeof item.manufacturer == "string")
-              item.manufacturer = [
-                {
-                  manufacturer: item.manufacturer,
-                  formId: item.formId,
-                  isGlobal: item.manufacturerIsGlobal,
-                  quantity: 0,
-                },
-              ];
-            delete item.formId;
-            delete item.manufacturerIsGlobal;
-            output.push(item);
-          }
-        });
-        vm.garmentTypes = output;
-        vm.garmentTypes = [...vm.garmentTypes];
-        vm.garmentTypes.sort(function (a, b) {
-          if (a.garmentType < b.garmentType) {
-            return -1;
-          }
-          if (a.garmentType > b.garmentType) {
-            return 1;
-          }
-          return 0;
-        });
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+            if (existing.length) {
+              let existingIndex = output.indexOf(existing[0]);
+              if (existingIndex == -1) {
+                return;
+              }
+              output[existingIndex].manufacturer = output[
+                existingIndex
+              ].manufacturer.concat({
+                manufacturer: item.manufacturer,
+                formId: item.formId,
+                isGlobal: item.manufacturerIsGlobal,
+                quantity: 0,
+              });
+            } else {
+              if (typeof item.manufacturer == 'string')
+                item.manufacturer = [
+                  {
+                    manufacturer: item.manufacturer,
+                    formId: item.formId,
+                    isGlobal: item.manufacturerIsGlobal,
+                    quantity: 0,
+                  },
+                ];
+              delete item.formId;
+              delete item.manufacturerIsGlobal;
+              output.push(item);
+            }
+          });
+          vm.garmentTypes = output;
+          vm.garmentTypes = [...vm.garmentTypes];
+          vm.garmentTypes.sort(function (a, b) {
+            if (a.garmentType < b.garmentType) {
+              return -1;
+            }
+            if (a.garmentType > b.garmentType) {
+              return 1;
+            }
+            return 0;
+          });
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      editAlteration(item) {
+        this.$refs.editAlterationModal.open(item);
+      },
     },
-    editAlteration(item) {
-      this.$refs.editAlterationModal.open(item);
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped></style>

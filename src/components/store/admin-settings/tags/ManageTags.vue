@@ -18,7 +18,8 @@
           :class="$vuetify.breakpoint.smAndUp ? 'mr-5' : 'mb-6'"
           color="primary"
         >
-          <v-icon left size="16" dark>mdi-plus</v-icon>Add Group
+          <v-icon left size="16" dark>mdi-plus</v-icon>
+          Add Group
         </v-btn>
         <v-text-field
           placeholder="Search Groups"
@@ -50,9 +51,15 @@
                 id="manage-Template-Name"
                 @click="$refs.editTagModal.open(item)"
               >
-                <v-icon size="14" left color="primary" style="margin-right: 2px"
-                  >mdi-cursor-text</v-icon
-                >Rename
+                <v-icon
+                  size="14"
+                  left
+                  color="primary"
+                  style="margin-right: 2px"
+                >
+                  mdi-cursor-text
+                </v-icon>
+                Rename
               </v-btn>
               <v-btn small color="error" icon @click="deleteTag(item)">
                 <v-icon size="15">mdi-trash-can-outline</v-icon>
@@ -63,10 +70,14 @@
       </v-card-text>
     </v-card>
 
-    <add-tag-modal ref="addTagModal" @updated="fetchStoreTags()">
-    </add-tag-modal>
-    <edit-tag-modal ref="editTagModal" @updated="fetchStoreTags()">
-    </edit-tag-modal>
+    <add-tag-modal
+      ref="addTagModal"
+      @updated="fetchStoreTags()"
+    ></add-tag-modal>
+    <edit-tag-modal
+      ref="editTagModal"
+      @updated="fetchStoreTags()"
+    ></edit-tag-modal>
     <dialog-delete-item
       :item="'tag'"
       :isLoading="loadingRemove"
@@ -77,76 +88,76 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import AddTagModal from "@/components/store/admin-settings/tags/AddTagModal.vue";
-import EditTagModal from "@/components/store/admin-settings/tags/EditTagModal.vue";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
+  import { mapGetters } from 'vuex';
+  import AddTagModal from '@/components/store/admin-settings/tags/AddTagModal.vue';
+  import EditTagModal from '@/components/store/admin-settings/tags/EditTagModal.vue';
+  import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
 
-export default {
-  components: {
-    AddTagModal,
-    EditTagModal,
-    DialogDeleteItem,
-  },
-  data() {
-    return {
-      headers: [
-        { text: "Name", value: "tag_name", width: "50%" },
-        { value: "action", sortable: false, align: "right", width: "270px" },
-      ],
-      search: "",
-      tags: [],
-      curTag: null,
-      loadingRemove: false,
-    };
-  },
-  created() {
-    this.fetchStoreTags();
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    async fetchStoreTags() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
-        vm.tags = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+  export default {
+    components: {
+      AddTagModal,
+      EditTagModal,
+      DialogDeleteItem,
     },
-    deleteTag(item) {
-      this.curTag = item;
-      this.$refs.removeModal.open();
+    data() {
+      return {
+        headers: [
+          { text: 'Name', value: 'tag_name', width: '50%' },
+          { value: 'action', sortable: false, align: 'right', width: '270px' },
+        ],
+        search: '',
+        tags: [],
+        curTag: null,
+        loadingRemove: false,
+      };
     },
-    async doDeleteTag() {
-      const vm = this;
-      vm.loadingRemove = true;
-      try {
-        const resp = await vm.$http.delete(`/stores/tags/${this.curTag.id}`);
-        const obj = {
-          message: `${resp.data}`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.loadingRemove = false;
-      vm.$refs.removeModal.cancel();
-      await vm.fetchStoreTags();
+    created() {
+      this.fetchStoreTags();
     },
-  },
-};
+    computed: {
+      ...mapGetters(['storeId']),
+    },
+    methods: {
+      async fetchStoreTags() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+          vm.tags = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      deleteTag(item) {
+        this.curTag = item;
+        this.$refs.removeModal.open();
+      },
+      async doDeleteTag() {
+        const vm = this;
+        vm.loadingRemove = true;
+        try {
+          const resp = await vm.$http.delete(`/stores/tags/${this.curTag.id}`);
+          const obj = {
+            message: `${resp.data}`,
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.loadingRemove = false;
+        vm.$refs.removeModal.cancel();
+        await vm.fetchStoreTags();
+      },
+    },
+  };
 </script>
 
 <style lang="scss" scoped></style>
