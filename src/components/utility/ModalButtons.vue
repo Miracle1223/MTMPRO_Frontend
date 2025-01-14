@@ -22,26 +22,26 @@
 </template>
 
 <script>
-export default {
-  props: {
-    saveText: {
-      default: "Create",
-      type: String,
+  export default {
+    props: {
+      saveText: {
+        default: 'Create',
+        type: String,
+      },
+      loading: {
+        default: false,
+        type: Boolean,
+      },
+      btnColor: {
+        default: 'primary',
+        type: String,
+      },
+      disableBtn: {
+        default: false,
+        type: Boolean,
+      },
     },
-    loading: {
-      default: false,
-      type: Boolean,
-    },
-    btnColor: {
-      default: "primary",
-      type: String,
-    },
-    disableBtn: {
-      default: false,
-      type: Boolean,
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss"></style>

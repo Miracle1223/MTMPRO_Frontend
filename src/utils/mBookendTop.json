@@ -1,27 +1,27 @@
 [
-    {
-        "form": [
-            {
-                "inputType": "ALPHA_NUM",
-                "name": "Height",
-                "options": [],
-                "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_TOP",
-                "sortOrder": 1
-            },
-            {
-                "inputType": "NUMERIC",
-                "name": "Weight",
-                "options": [],
-                "type": "MEASUREMENT",
-                "bookendType": "BOOKEND_MEASUREMENT_TOP",
-                "sortOrder": 2
-            }
-        ],
-        "manufacturer": {
-            "name": ""
-        },
-        "name": "Height & Weight",
-        "bookendType": "BOOKEND_MEASUREMENT_TOP"
-    }
+  {
+    "form": [
+      {
+        "inputType": "ALPHA_NUM",
+        "name": "Height",
+        "options": [],
+        "type": "MEASUREMENT",
+        "bookendType": "BOOKEND_MEASUREMENT_TOP",
+        "sortOrder": 1
+      },
+      {
+        "inputType": "NUMERIC",
+        "name": "Weight",
+        "options": [],
+        "type": "MEASUREMENT",
+        "bookendType": "BOOKEND_MEASUREMENT_TOP",
+        "sortOrder": 2
+      }
+    ],
+    "manufacturer": {
+      "name": ""
+    },
+    "name": "Height & Weight",
+    "bookendType": "BOOKEND_MEASUREMENT_TOP"
+  }
 ]

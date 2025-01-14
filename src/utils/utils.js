@@ -1,9 +1,9 @@
-import store from "@/store";
-import { DATE_FORMATS } from "./constant";
+import store from '@/store';
+import { DATE_FORMATS } from './constant';
 
-const SEP_HEIGHT = "&&-HEIGHT-&&";
-const SEP_WEIGHT = "&&-WEIGHT-&&";
-const Carriers = ["DHL", "FedEx", "UPS", "SF Express"];
+const SEP_HEIGHT = '&&-HEIGHT-&&';
+const SEP_WEIGHT = '&&-WEIGHT-&&';
+const Carriers = ['DHL', 'FedEx', 'UPS', 'SF Express'];
 
 const getOptions = (manu) => {
   let options = [];
@@ -11,7 +11,7 @@ const getOptions = (manu) => {
   try {
     options = JSON.parse(manu.tryonFittingOption) || [];
   } catch (e) {
-    console.log("error while parsing tryon fitting options");
+    console.log('error while parsing tryon fitting options');
   }
 
   return options;
@@ -74,32 +74,32 @@ const isGarmentNotShowBasted = (garment) => {
 };
 
 const clearWriteInCache = () => {
-  localStorage.removeItem("writeInContentCache");
+  localStorage.removeItem('writeInContentCache');
 };
 
 const getWriteInCache = (optionId) => {
-  const cache = localStorage.getItem("writeInContentCache");
+  const cache = localStorage.getItem('writeInContentCache');
   let obj = null;
 
   try {
     obj = JSON.parse(cache) || {};
   } catch (error) {
-    console.log("getWriteInCache: JSON parse error", error);
+    console.log('getWriteInCache: JSON parse error', error);
   }
-  return obj[optionId] || "";
+  return obj[optionId] || '';
 };
 
 const setWriteInCache = (optionId, writeInContent) => {
-  const cache = localStorage.getItem("writeInContentCache");
+  const cache = localStorage.getItem('writeInContentCache');
   let obj = null;
 
   try {
     obj = JSON.parse(cache) || {};
   } catch (error) {
-    console.log("setWriteInCache: JSON parse error", error);
+    console.log('setWriteInCache: JSON parse error', error);
   }
   obj[optionId] = writeInContent;
-  localStorage.setItem("writeInContentCache", JSON.stringify(obj));
+  localStorage.setItem('writeInContentCache', JSON.stringify(obj));
 };
 
 const parseWriteInContentForMultiSelect = (item, gtfsel) => {
@@ -136,7 +136,7 @@ const compareArray = (arr1, arr2) => {
 };
 
 const isHeightEmpty = (v) => {
-  if (!v || v === "0") {
+  if (!v || v === '0') {
     return true;
   }
   const data = v.split(SEP_HEIGHT)[1];
@@ -144,7 +144,7 @@ const isHeightEmpty = (v) => {
 };
 
 const isWeightEmpty = (v) => {
-  if (!v || v === "0") {
+  if (!v || v === '0') {
     return true;
   }
   const data = v.split(SEP_WEIGHT)[1];
@@ -159,18 +159,18 @@ const isNullish = function (v) {
 };
 
 const isNonSelected = function (v) {
-  return v === null || v === undefined || v === -1 || v === "";
+  return v === null || v === undefined || v === -1 || v === '';
 };
 
 const filterSectionFields = function (arr, isMeasurement = false) {
   return arr.filter((el, index) => {
-    if (el.inputType !== "SECTION") {
+    if (el.inputType !== 'SECTION') {
       return true;
     }
     if (isMeasurement) {
       for (let i = index + 1; i < arr.length; i++) {
         const field = arr[i];
-        if (field.inputType === "SECTION") {
+        if (field.inputType === 'SECTION') {
           break;
         }
         if (field.toShow) {
@@ -181,7 +181,7 @@ const filterSectionFields = function (arr, isMeasurement = false) {
     } else {
       for (let i = index + 1; i < arr.length; i++) {
         const field = arr[i];
-        if (field.inputType == "SECTION") {
+        if (field.inputType == 'SECTION') {
           break;
         }
         if (field.toShow) {
@@ -194,23 +194,23 @@ const filterSectionFields = function (arr, isMeasurement = false) {
 };
 
 const getAllowance = function (val) {
-  if (!val || val == "#") {
-    return ["", ""];
+  if (!val || val == '#') {
+    return ['', ''];
   }
 
-  const arr = val.split("#");
+  const arr = val.split('#');
   if (!arr[0]) {
-    arr[0] = "";
+    arr[0] = '';
   }
   if (!arr[1]) {
-    arr[1] = "";
+    arr[1] = '';
   }
   return arr;
 };
 
 const isHideFixed = function (field) {
-  const arr = (field.extra || "").split(",");
-  if (arr[5] === "true") {
+  const arr = (field.extra || '').split(',');
+  if (arr[5] === 'true') {
     return true;
   } else {
     return false;
@@ -231,7 +231,7 @@ const checkLastSectionField = (cols) => {
     const col = cols[i];
     const nextCol = cols[i + 1];
     const lastField = col[col.length - 1];
-    if (lastField && lastField.inputType === "SECTION") {
+    if (lastField && lastField.inputType === 'SECTION') {
       nextCol.unshift(col.pop());
     }
   }
@@ -239,10 +239,10 @@ const checkLastSectionField = (cols) => {
 
 const convertMeasurementTemplates = (templates) => {
   for (const template of templates) {
-    if (template.hasOwnProperty("name")) {
-      template.tid = "measurement" + template.id;
+    if (template.hasOwnProperty('name')) {
+      template.tid = 'measurement' + template.id;
     } else {
-      template.tid = "tryon" + template.id;
+      template.tid = 'tryon' + template.id;
       template.name = `${template.size} ${template.length}`;
     }
   }
@@ -251,12 +251,12 @@ const convertMeasurementTemplates = (templates) => {
 
 const getValues = function (value) {
   if (!value) {
-    return ["", ""];
+    return ['', ''];
   }
 
-  const arr = value.split("#");
-  let a = "",
-    b = "";
+  const arr = value.split('#');
+  let a = '',
+    b = '';
   if (arr[0]) {
     a = arr[0];
   }
@@ -267,110 +267,110 @@ const getValues = function (value) {
 };
 
 const inputTypeMap = {
-  NUMERIC: "Number",
-  ALPHA_NUM: "Text",
-  TEXT: "Text Area",
-  SINGLE_SELECT: "Single Select",
-  MULTI_SELECT: "Multi Select",
-  BOOLEAN: "Checkmark",
-  IMAGE: "Image",
+  NUMERIC: 'Number',
+  ALPHA_NUM: 'Text',
+  TEXT: 'Text Area',
+  SINGLE_SELECT: 'Single Select',
+  MULTI_SELECT: 'Multi Select',
+  BOOLEAN: 'Checkmark',
+  IMAGE: 'Image',
 };
 
 const formInputRules = {
   required: (val) =>
-    ((val && val.toString()) || "").length > 0 || "This field is required",
-  imgRequired: (val) => Boolean(val && val.name) || "Image required",
+    ((val && val.toString()) || '').length > 0 || 'This field is required',
+  imgRequired: (val) => Boolean(val && val.name) || 'Image required',
   phone: (value) => {
-    if (value === "" || !value) return true;
+    if (value === '' || !value) return true;
     const pattern = /^\D?(\d{3})\D?\D?(\d{3})\D?(\d{4})$/;
-    return pattern.test(value) || "Invalid phone number";
+    return pattern.test(value) || 'Invalid phone number';
   },
   email: (value) => {
-    if (value === "" || !value) return true;
+    if (value === '' || !value) return true;
     const pattern =
       /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return pattern.test(value) || "Invalid email";
+    return pattern.test(value) || 'Invalid email';
   },
   zip: (value) => {
-    if (value === "" || !value) return true;
+    if (value === '' || !value) return true;
     const pattern = /^\d{5}$/;
-    return pattern.test(value) || "Invalid ZIP Code";
+    return pattern.test(value) || 'Invalid ZIP Code';
   },
   website: (value) => {
-    if (value === "" || !value) return true;
+    if (value === '' || !value) return true;
     //eslint-disable-next-line
     const pattern =
       /(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?/;
-    return pattern.test(value) || "Invalid url";
+    return pattern.test(value) || 'Invalid url';
   },
   minpwd: (value) => {
-    if (value === "" || !value) return true;
+    if (value === '' || !value) return true;
     return (
-      (value && value.length >= 8) || "Password must be at least 8 characters"
+      (value && value.length >= 8) || 'Password must be at least 8 characters'
     );
   },
 };
 
 const stateAbbrs = [
-  "AL",
-  "AK",
-  "AS",
-  "AZ",
-  "AR",
-  "CA",
-  "CO",
-  "CT",
-  "DE",
-  "DC",
-  "FM",
-  "FL",
-  "GA",
-  "GU",
-  "HI",
-  "ID",
-  "IL",
-  "IN",
-  "IA",
-  "KS",
-  "KY",
-  "LA",
-  "ME",
-  "MH",
-  "MD",
-  "MA",
-  "MI",
-  "MN",
-  "MS",
-  "MO",
-  "MT",
-  "NE",
-  "NV",
-  "NH",
-  "NJ",
-  "NM",
-  "NY",
-  "NC",
-  "ND",
-  "MP",
-  "OH",
-  "OK",
-  "OR",
-  "PW",
-  "PA",
-  "PR",
-  "RI",
-  "SC",
-  "SD",
-  "TN",
-  "TX",
-  "UT",
-  "VT",
-  "VI",
-  "VA",
-  "WA",
-  "WV",
-  "WI",
-  "WY",
+  'AL',
+  'AK',
+  'AS',
+  'AZ',
+  'AR',
+  'CA',
+  'CO',
+  'CT',
+  'DE',
+  'DC',
+  'FM',
+  'FL',
+  'GA',
+  'GU',
+  'HI',
+  'ID',
+  'IL',
+  'IN',
+  'IA',
+  'KS',
+  'KY',
+  'LA',
+  'ME',
+  'MH',
+  'MD',
+  'MA',
+  'MI',
+  'MN',
+  'MS',
+  'MO',
+  'MT',
+  'NE',
+  'NV',
+  'NH',
+  'NJ',
+  'NM',
+  'NY',
+  'NC',
+  'ND',
+  'MP',
+  'OH',
+  'OK',
+  'OR',
+  'PW',
+  'PA',
+  'PR',
+  'RI',
+  'SC',
+  'SD',
+  'TN',
+  'TX',
+  'UT',
+  'VT',
+  'VI',
+  'VA',
+  'WA',
+  'WV',
+  'WI',
+  'WY',
 ];
 
 const fractions = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
@@ -383,19 +383,19 @@ const updateDisplayName = (el, storeId) => {
   ) {
     el.form.manufacturer.displayName.forEach((ele) => {
       if (ele.storeId === storeId) {
-        el.form.manufacturer["showName"] = ele.displayName;
+        el.form.manufacturer['showName'] = ele.displayName;
       }
     });
   } else if (el.form && el.form.manufacturer) {
-    el.form.manufacturer["showName"] = el.form.manufacturer.name;
+    el.form.manufacturer['showName'] = el.form.manufacturer.name;
   }
   if (el.form && !el.form.manufacturer.showName) {
-    el.form.manufacturer["showName"] = el.form.manufacturer.name;
+    el.form.manufacturer['showName'] = el.form.manufacturer.name;
   }
 };
 
 const isEmptyNote = (note) => {
-  return !note || note == "<p></p>";
+  return !note || note == '<p></p>';
 };
 
 const formatFabricLength = (fabric_length, fabric_unit, dec) => {
@@ -406,7 +406,7 @@ const formatFabricLength = (fabric_length, fabric_unit, dec) => {
     fabric_unit ? 1 : 3
   );
 
-  newV = newV.replace(/(\.\d*?[1-9])0+$/g, "$1");
+  newV = newV.replace(/(\.\d*?[1-9])0+$/g, '$1');
   if (newV < 0) {
     return fabric_length;
   }
@@ -423,7 +423,7 @@ const formatFabricLengthForAttrs = (fabric_length, dec) => {
   v = isNaN(v) ? 0 : v;
   let newV = parseFloat(v + m * 0.25).toFixed(2);
 
-  newV = newV.replace(/(\.\d*?[1-9])0+$/g, "$1");
+  newV = newV.replace(/(\.\d*?[1-9])0+$/g, '$1');
   if (newV < 0) {
     return fabric_length;
   }
@@ -440,10 +440,10 @@ const formatFabricLengthForAlterations = (cur, dec) => {
   v = isNaN(v) ? 0 : v;
   let newV = parseFloat(v + m * 0.25).toFixed(2);
 
-  newV = newV.replace(/(\.\d*?[1-9])0+$/g, "$1");
+  newV = newV.replace(/(\.\d*?[1-9])0+$/g, '$1');
 
   if (newV <= 0) {
-    return "";
+    return '';
   }
 
   if (newV && newV < 1) {
@@ -460,7 +460,7 @@ const formatFabricLengthForAlterations = (cur, dec) => {
 const getSelectOptionItems = (options) => {
   const data = [];
   const headerIndices = options
-    .filter((el) => el.itemType === "HEADER")
+    .filter((el) => el.itemType === 'HEADER')
     .map((el) => options.indexOf(el));
 
   options.forEach((el, i) => {
@@ -527,54 +527,54 @@ const levenshtein = (a, b) => {
 
 // Nickname dictionary (75% male names)
 const nicknames = {
-  jonathan: ["jon", "john"],
-  robert: ["bob", "rob", "bobby"],
-  william: ["bill", "will", "billy"],
-  michael: ["mike", "mickey"],
-  christopher: ["chris", "topher"],
-  thomas: ["tom", "tommy"],
-  edward: ["ed", "eddy", "ned"],
-  richard: ["rick", "rich", "dick"],
-  james: ["jim", "jimmy"],
-  henry: ["hank", "harry"],
-  daniel: ["dan", "danny"],
-  joseph: ["joe", "joey"],
-  benjamin: ["ben", "benny"],
-  nicholas: ["nick", "nicky"],
-  theodore: ["ted", "teddy"],
-  stephen: ["steve", "stevie"],
-  frederick: ["fred", "freddy", "rick"],
-  andrew: ["andy", "drew"],
-  timothy: ["tim", "timmy"],
-  jacob: ["jake", "coby"],
-  lawrence: ["larry", "laurie"],
-  gerald: ["jerry", "gerry"],
-  leonard: ["leo", "lenny"],
-  francis: ["frank", "frankie"],
-  george: ["georgie"],
-  anthony: ["tony"],
-  gregory: ["greg", "gregg"],
-  kenneth: ["ken", "kenny"],
-  ronald: ["ron", "ronnie"],
-  philip: ["phil"],
-  alexander: ["alex", "xander"],
-  patrick: ["pat", "rick"],
-  samuel: ["sam", "sammy"],
+  jonathan: ['jon', 'john'],
+  robert: ['bob', 'rob', 'bobby'],
+  william: ['bill', 'will', 'billy'],
+  michael: ['mike', 'mickey'],
+  christopher: ['chris', 'topher'],
+  thomas: ['tom', 'tommy'],
+  edward: ['ed', 'eddy', 'ned'],
+  richard: ['rick', 'rich', 'dick'],
+  james: ['jim', 'jimmy'],
+  henry: ['hank', 'harry'],
+  daniel: ['dan', 'danny'],
+  joseph: ['joe', 'joey'],
+  benjamin: ['ben', 'benny'],
+  nicholas: ['nick', 'nicky'],
+  theodore: ['ted', 'teddy'],
+  stephen: ['steve', 'stevie'],
+  frederick: ['fred', 'freddy', 'rick'],
+  andrew: ['andy', 'drew'],
+  timothy: ['tim', 'timmy'],
+  jacob: ['jake', 'coby'],
+  lawrence: ['larry', 'laurie'],
+  gerald: ['jerry', 'gerry'],
+  leonard: ['leo', 'lenny'],
+  francis: ['frank', 'frankie'],
+  george: ['georgie'],
+  anthony: ['tony'],
+  gregory: ['greg', 'gregg'],
+  kenneth: ['ken', 'kenny'],
+  ronald: ['ron', 'ronnie'],
+  philip: ['phil'],
+  alexander: ['alex', 'xander'],
+  patrick: ['pat', 'rick'],
+  samuel: ['sam', 'sammy'],
 
   // Female names (25%)
-  elizabeth: ["liz", "beth", "lizzy"],
-  margaret: ["maggie", "meg", "peggy"],
-  patricia: ["pat", "trish", "patty"],
-  susan: ["sue", "susie"],
-  alexandra: ["alex", "sandra", "ally"],
-  rebecca: ["becky", "becca"],
-  kimberly: ["kim", "kimmy"],
-  deborah: ["deb", "debbie"],
-  jennifer: ["jen", "jenny"],
-  samantha: ["sam", "sammy"],
-  victoria: ["vicki", "tori"],
-  caroline: ["carol", "carrie"],
-  dorothy: ["dot", "dottie"],
+  elizabeth: ['liz', 'beth', 'lizzy'],
+  margaret: ['maggie', 'meg', 'peggy'],
+  patricia: ['pat', 'trish', 'patty'],
+  susan: ['sue', 'susie'],
+  alexandra: ['alex', 'sandra', 'ally'],
+  rebecca: ['becky', 'becca'],
+  kimberly: ['kim', 'kimmy'],
+  deborah: ['deb', 'debbie'],
+  jennifer: ['jen', 'jenny'],
+  samantha: ['sam', 'sammy'],
+  victoria: ['vicki', 'tori'],
+  caroline: ['carol', 'carrie'],
+  dorothy: ['dot', 'dottie'],
 };
 
 // Helper to compare first and last names separately
@@ -613,8 +613,8 @@ const compareNamesPart = (existingPart, newPart) => {
 
 // Name similarity function
 const isNameSimilar = (name, newName) => {
-  const existingNameParts = name.split(" ");
-  const newNameParts = newName.split(" ");
+  const existingNameParts = name.split(' ');
+  const newNameParts = newName.split(' ');
 
   // Ensure both names have two parts (first and last name)
   if (existingNameParts.length !== 2 || newNameParts.length !== 2) {
@@ -645,95 +645,95 @@ const getFormatedDate = (year, month, day) => {
 };
 
 const times = [
-  { time: "12:00", value: "0" },
-  { time: "12:30", value: 30 * 1 },
-  { time: "1:00", value: 30 * 2 },
-  { time: "1:30", value: 30 * 3 },
-  { time: "2:00", value: 30 * 4 },
-  { time: "2:30", value: 30 * 5 },
-  { time: "3:00", value: 30 * 6 },
-  { time: "3:30", value: 30 * 7 },
-  { time: "4:00", value: 30 * 8 },
-  { time: "4:30", value: 30 * 9 },
-  { time: "5:00", value: 30 * 10 },
-  { time: "5:30", value: 30 * 11 },
-  { time: "6:00", value: 30 * 12 },
-  { time: "6:30", value: 30 * 13 },
-  { time: "7:00", value: 30 * 14 },
-  { time: "7:30", value: 30 * 15 },
-  { time: "8:00", value: 30 * 16 },
-  { time: "8:30", value: 30 * 17 },
-  { time: "9:00", value: 30 * 18 },
-  { time: "9:30", value: 30 * 19 },
-  { time: "10:00", value: 30 * 20 },
-  { time: "10:30", value: 30 * 21 },
-  { time: "11:00", value: 30 * 22 },
-  { time: "11:30", value: 30 * 23 },
+  { time: '12:00', value: '0' },
+  { time: '12:30', value: 30 * 1 },
+  { time: '1:00', value: 30 * 2 },
+  { time: '1:30', value: 30 * 3 },
+  { time: '2:00', value: 30 * 4 },
+  { time: '2:30', value: 30 * 5 },
+  { time: '3:00', value: 30 * 6 },
+  { time: '3:30', value: 30 * 7 },
+  { time: '4:00', value: 30 * 8 },
+  { time: '4:30', value: 30 * 9 },
+  { time: '5:00', value: 30 * 10 },
+  { time: '5:30', value: 30 * 11 },
+  { time: '6:00', value: 30 * 12 },
+  { time: '6:30', value: 30 * 13 },
+  { time: '7:00', value: 30 * 14 },
+  { time: '7:30', value: 30 * 15 },
+  { time: '8:00', value: 30 * 16 },
+  { time: '8:30', value: 30 * 17 },
+  { time: '9:00', value: 30 * 18 },
+  { time: '9:30', value: 30 * 19 },
+  { time: '10:00', value: 30 * 20 },
+  { time: '10:30', value: 30 * 21 },
+  { time: '11:00', value: 30 * 22 },
+  { time: '11:30', value: 30 * 23 },
 ];
 
-const am_pm = [{ text: "AM" }, { text: "PM" }];
+const am_pm = [{ text: 'AM' }, { text: 'PM' }];
 
 const timezones = [
-  { timezone: "UTC-11", value: -11 },
-  { timezone: "UTC-10", value: -10 },
-  { timezone: "UTC-9", value: -9 },
-  { timezone: "UTC-8", value: -8 },
-  { timezone: "UTC-7 Pacific Daylight Time (PDT)", value: -7 },
-  { timezone: "UTC-6 Mountain Daylight Time (MDT)", value: -6 },
-  { timezone: "UTC-5 Central Daylight Time (CDT)", value: -5 },
-  { timezone: "UTC-4 Eastern Daylight Time (EDT)", value: -4 },
-  { timezone: "UTC-3", value: -3 },
-  { timezone: "UTC-2", value: -2 },
-  { timezone: "UTC-1", value: -1 },
-  { timezone: "UTC", value: "0" },
-  { timezone: "UTC+1", value: +1 },
-  { timezone: "UTC+2", value: +2 },
-  { timezone: "UTC+3", value: +3 },
-  { timezone: "UTC+4", value: +4 },
-  { timezone: "UTC+5", value: +5 },
-  { timezone: "UTC+6", value: +6 },
-  { timezone: "UTC+7", value: +7 },
-  { timezone: "UTC+8 China Standard Time (CST)", value: +8 },
-  { timezone: "UTC+9", value: +9 },
-  { timezone: "UTC+10", value: +10 },
-  { timezone: "UTC+11", value: +11 },
-  { timezone: "UTC+12", value: +12 },
+  { timezone: 'UTC-11', value: -11 },
+  { timezone: 'UTC-10', value: -10 },
+  { timezone: 'UTC-9', value: -9 },
+  { timezone: 'UTC-8', value: -8 },
+  { timezone: 'UTC-7 Pacific Daylight Time (PDT)', value: -7 },
+  { timezone: 'UTC-6 Mountain Daylight Time (MDT)', value: -6 },
+  { timezone: 'UTC-5 Central Daylight Time (CDT)', value: -5 },
+  { timezone: 'UTC-4 Eastern Daylight Time (EDT)', value: -4 },
+  { timezone: 'UTC-3', value: -3 },
+  { timezone: 'UTC-2', value: -2 },
+  { timezone: 'UTC-1', value: -1 },
+  { timezone: 'UTC', value: '0' },
+  { timezone: 'UTC+1', value: +1 },
+  { timezone: 'UTC+2', value: +2 },
+  { timezone: 'UTC+3', value: +3 },
+  { timezone: 'UTC+4', value: +4 },
+  { timezone: 'UTC+5', value: +5 },
+  { timezone: 'UTC+6', value: +6 },
+  { timezone: 'UTC+7', value: +7 },
+  { timezone: 'UTC+8 China Standard Time (CST)', value: +8 },
+  { timezone: 'UTC+9', value: +9 },
+  { timezone: 'UTC+10', value: +10 },
+  { timezone: 'UTC+11', value: +11 },
+  { timezone: 'UTC+12', value: +12 },
 ];
-const PREFIX_CLOUDINARY = "http://res.cloudinary.com/mtmpro-dev/image/upload/";
+const PREFIX_CLOUDINARY = 'http://res.cloudinary.com/mtmpro-dev/image/upload/';
 const LONG_TAP_TIMEOUT = 800;
 
 const SECOND_FABRIC = {
-  header: "fabric 2",
+  header: 'fabric 2',
   form: [
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 2",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 2',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "source",
+      name: 'source',
       options: [],
       parentManufacturer: null,
       required: false,
       selectStatus: true,
       selected: undefined,
-      selected_name: "",
+      selected_name: '',
       sortOrder: 1,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 2",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 2',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "collection",
+      name: 'collection',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -742,17 +742,17 @@ const SECOND_FABRIC = {
       sortOrder: 2,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 2",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 2',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "fabric number",
+      name: 'fabric number',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -761,17 +761,17 @@ const SECOND_FABRIC = {
       sortOrder: 3,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 2",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 2',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "description",
+      name: 'description',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -780,17 +780,17 @@ const SECOND_FABRIC = {
       sortOrder: 4,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 2",
-      inputType: "IMAGE",
+      header: 'fabric 2',
+      inputType: 'IMAGE',
       isGlobal: true,
       mfCode: null,
-      name: "fabric image",
+      name: 'fabric image',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -799,17 +799,17 @@ const SECOND_FABRIC = {
       sortOrder: 7,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 2",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 2',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "composition",
+      name: 'composition',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -818,17 +818,17 @@ const SECOND_FABRIC = {
       sortOrder: 5,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 2",
-      inputType: "NUMERIC",
+      header: 'fabric 2',
+      inputType: 'NUMERIC',
       isGlobal: true,
       mfCode: null,
-      name: "fabric length",
+      name: 'fabric length',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -837,43 +837,43 @@ const SECOND_FABRIC = {
       sortOrder: 6,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
   ],
 };
 
 const THIRD_FABRIC = {
-  header: "fabric 3",
+  header: 'fabric 3',
   form: [
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 3",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 3',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "source",
+      name: 'source',
       options: [],
       parentManufacturer: null,
       required: false,
       selectStatus: true,
       selected: undefined,
-      selected_name: "",
+      selected_name: '',
       sortOrder: 1,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 3",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 3',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "collection",
+      name: 'collection',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -882,17 +882,17 @@ const THIRD_FABRIC = {
       sortOrder: 2,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 3",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 3',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "fabric number",
+      name: 'fabric number',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -901,17 +901,17 @@ const THIRD_FABRIC = {
       sortOrder: 3,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 3",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 3',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "description",
+      name: 'description',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -920,17 +920,17 @@ const THIRD_FABRIC = {
       sortOrder: 4,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 3",
-      inputType: "IMAGE",
+      header: 'fabric 3',
+      inputType: 'IMAGE',
       isGlobal: true,
       mfCode: null,
-      name: "fabric image",
+      name: 'fabric image',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -939,17 +939,17 @@ const THIRD_FABRIC = {
       sortOrder: 7,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 3",
-      inputType: "ALPHA_NUM",
+      header: 'fabric 3',
+      inputType: 'ALPHA_NUM',
       isGlobal: true,
       mfCode: null,
-      name: "composition",
+      name: 'composition',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -958,17 +958,17 @@ const THIRD_FABRIC = {
       sortOrder: 5,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
     {
       adminSnapshot: false,
-      createdBy: "null",
+      createdBy: 'null',
       globalStatus: false,
-      header: "fabric 3",
-      inputType: "NUMERIC",
+      header: 'fabric 3',
+      inputType: 'NUMERIC',
       isGlobal: true,
       mfCode: null,
-      name: "fabric length",
+      name: 'fabric length',
       options: [],
       parentManufacturer: null,
       required: false,
@@ -977,53 +977,53 @@ const THIRD_FABRIC = {
       sortOrder: 6,
       store: null,
       tid: 0,
-      type: "BOOKEND_DESIGN_TOP",
+      type: 'BOOKEND_DESIGN_TOP',
     },
   ],
 };
 
 const alterationActions = [
   {
-    text: "Shorten",
-    icon: "mdi-arrow-expand-up",
+    text: 'Shorten',
+    icon: 'mdi-arrow-expand-up',
     iconSize: 18,
-    style: "margin-left: 2px",
+    style: 'margin-left: 2px',
   },
   {
-    text: "Lengthen",
-    icon: "mdi-arrow-expand-down",
+    text: 'Lengthen',
+    icon: 'mdi-arrow-expand-down',
     iconSize: 18,
-    style: "margin-left: 2px",
+    style: 'margin-left: 2px',
   },
   {
-    text: "Take in",
-    icon: "mdi-format-horizontal-align-center",
+    text: 'Take in',
+    icon: 'mdi-format-horizontal-align-center',
     iconSize: 22,
-    style: "margin-top: -3px",
+    style: 'margin-top: -3px',
   },
   {
-    text: "Let Out",
-    icon: "mdi-arrow-expand-horizontal",
+    text: 'Let Out',
+    icon: 'mdi-arrow-expand-horizontal',
     iconSize: 22,
-    style: "margin-top: -2px",
+    style: 'margin-top: -2px',
   },
   {
-    text: "Take Up",
-    icon: "mdi-arrow-collapse-up",
+    text: 'Take Up',
+    icon: 'mdi-arrow-collapse-up',
     iconSize: 18,
-    style: "margin-left: 2px",
+    style: 'margin-left: 2px',
   },
   {
-    text: "Lower",
-    icon: "mdi-arrow-collapse-down",
+    text: 'Lower',
+    icon: 'mdi-arrow-collapse-down',
     iconSize: 18,
-    style: "margin-left: 2px",
+    style: 'margin-left: 2px',
   },
   {
-    text: "Add",
-    icon: "mdi-plus",
+    text: 'Add',
+    icon: 'mdi-plus',
     iconSize: 25,
-    style: "margin-left: -1px; margin-top:-5px",
+    style: 'margin-left: -1px; margin-top:-5px',
   },
   // {
   //   text: "Remove",
@@ -1044,7 +1044,7 @@ const alterationActions = [
   //   style: "margin-top: -1px; margin-left: 4px",
   // },
   {
-    text: "Other",
+    text: 'Other',
     // icon: "mdi-reload",
     // iconSize: 22,
     // style: "margin-top: -1px; margin-left: 4px",

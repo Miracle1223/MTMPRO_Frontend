@@ -1,17 +1,17 @@
-import { getValues, isNullish } from "@/utils/utils";
+import { getValues, isNullish } from '@/utils/utils';
 
 const checkEmpty = function (field) {
   const value =
-    field.selectedItem || (field.inputType != "MULTI_SELECT" && field.value);
+    field.selectedItem || (field.inputType != 'MULTI_SELECT' && field.value);
   if (
-    (!value && value !== "0" && value !== 0) ||
+    (!value && value !== '0' && value !== 0) ||
     (value && value.length === 0) ||
-    (((typeof value === "object" && !value.value) || !value) &&
-      field.inputType == "SINGLE_SELECT") ||
-    ((field.inputType == "NUMERIC_ALLOWANCE" ||
-      field.inputType == "TRY_ON_ADJUSTMENT" ||
-      field.inputType == "ALTERATION_TYPE") &&
-      value == "#")
+    (((typeof value === 'object' && !value.value) || !value) &&
+      field.inputType == 'SINGLE_SELECT') ||
+    ((field.inputType == 'NUMERIC_ALLOWANCE' ||
+      field.inputType == 'TRY_ON_ADJUSTMENT' ||
+      field.inputType == 'ALTERATION_TYPE') &&
+      value == '#')
   ) {
     return true;
   }
@@ -19,7 +19,7 @@ const checkEmpty = function (field) {
 };
 
 const getTryonValues = (value) => {
-  if (!value || value == "#") {
+  if (!value || value == '#') {
     return [0, 0];
   }
   const a = getValues(value);
@@ -37,7 +37,7 @@ const getTryonValues = (value) => {
 };
 
 const getNumericConv = (v, manuData) => {
-  if (isNullish(v) || v === "") {
+  if (isNullish(v) || v === '') {
     return v;
   }
   if (!manuData) {
@@ -55,7 +55,7 @@ const getNumericConv = (v, manuData) => {
 };
 
 const getNumericAllowanceConv = (v, manuData) => {
-  if (isNullish(v) || v === "" || v === "#") {
+  if (isNullish(v) || v === '' || v === '#') {
     return v;
   }
   if (!manuData) {
@@ -89,7 +89,7 @@ const getNumericAllowanceConv = (v, manuData) => {
 };
 
 const getTryonSizeConv = (v, manuData) => {
-  if (isNullish(v) || v === "" || v === "#") {
+  if (isNullish(v) || v === '' || v === '#') {
     return v;
   }
   if (!manuData) {
@@ -123,7 +123,7 @@ const getTryonSizeConv = (v, manuData) => {
 };
 
 const getAlterationConv = (v, manuData) => {
-  if (isNullish(v) || v === "" || v === "#") {
+  if (isNullish(v) || v === '' || v === '#') {
     return v;
   }
   if (!manuData) {

@@ -7,13 +7,13 @@
 </template>
 
 <script>
-export default {
-  methods: {
-    login() {
-      this.$route.push("/signin");
+  export default {
+    methods: {
+      login() {
+        this.$route.push('/signin');
+      },
     },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss"></style>

@@ -63,50 +63,50 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import ManageGeneral from "@/components/manufacturer/settings/ManageGeneral.vue";
-import ManageOrderForms from "@/components/manufacturer/settings/ManageOrderForms.vue";
+  import { mapGetters } from 'vuex';
+  import ManageGeneral from '@/components/manufacturer/settings/ManageGeneral.vue';
+  import ManageOrderForms from '@/components/manufacturer/settings/ManageOrderForms.vue';
 
-export default {
-  name: "AdminSettings",
-  components: {
-    ManageGeneral,
-    ManageOrderForms,
-  },
-  data() {
-    return {
-      loading: false,
-      language: "eng",
-    };
-  },
-  mounted() {},
-  computed: {
-    ...mapGetters(["isMultiStoreEnabled"]),
-    tab: {
-      set(tab) {
-        // if (tab === "manufacturers" && this.$refs.manufacturer) {
-        //   this.$refs.manufacturer.getManufacturers();
-        // } else if (tab === "email" && this.$refs.orderEmails) {
-        //   this.$refs.orderEmails.getEmails();
-        // } else if (tab === "template" && this.$refs.templates) {
-        //   this.$refs.templates.fetchForms();
-        // }
-        this.$router.replace({ query: { ...this.$route.query, tab } });
-      },
-      get() {
-        return this.$route.query.tab;
+  export default {
+    name: 'AdminSettings',
+    components: {
+      ManageGeneral,
+      ManageOrderForms,
+    },
+    data() {
+      return {
+        loading: false,
+        language: 'eng',
+      };
+    },
+    mounted() {},
+    computed: {
+      ...mapGetters(['isMultiStoreEnabled']),
+      tab: {
+        set(tab) {
+          // if (tab === "manufacturers" && this.$refs.manufacturer) {
+          //   this.$refs.manufacturer.getManufacturers();
+          // } else if (tab === "email" && this.$refs.orderEmails) {
+          //   this.$refs.orderEmails.getEmails();
+          // } else if (tab === "template" && this.$refs.templates) {
+          //   this.$refs.templates.fetchForms();
+          // }
+          this.$router.replace({ query: { ...this.$route.query, tab } });
+        },
+        get() {
+          return this.$route.query.tab;
+        },
       },
     },
-  },
-  methods: {},
-};
+    methods: {},
+  };
 </script>
 <style scoped lang="scss">
-.v-tabs.v-tabs--vertical .v-tab {
-  padding: 11px 20px 11px 20px;
-  min-width: 212px;
-}
-.v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
-  margin-right: 16px;
-}
+  .v-tabs.v-tabs--vertical .v-tab {
+    padding: 11px 20px 11px 20px;
+    min-width: 212px;
+  }
+  .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
+    margin-right: 16px;
+  }
 </style>

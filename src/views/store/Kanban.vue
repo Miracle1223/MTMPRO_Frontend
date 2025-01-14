@@ -12,9 +12,7 @@
       <!--       :permanent="$vuetify.breakpoint.mdAndUp"
       :temporary="$vuetify.breakpoint.smAndDown" -->
       <v-card flat>
-        <v-card-subtitle class="caps px-5 pb-3">
-          Status Filters
-        </v-card-subtitle>
+        <v-card-subtitle class="caps px-5 pb-3">Status Filters</v-card-subtitle>
         <v-card-text class="pr-4 pl-4">
           <!-- status filters -->
           <div
@@ -44,19 +42,20 @@
                   class="status-filter-name"
                   :style="{ color: status.color }"
                 >
-                  {{ status.name }}</span
-                >
-                <span class="status-count d-flex ml-auto">{{
-                  status.count
-                }}</span>
+                  {{ status.name }}
+                </span>
+                <span class="status-count d-flex ml-auto">
+                  {{ status.count }}
+                </span>
               </template>
             </v-checkbox>
             <v-divider
               v-if="status.name == 'Delivered to Client'"
               :key="`${i}-divider`"
               style="margin: 4px 0"
-            ></v-divider></div
-        ></v-card-text>
+            ></v-divider>
+          </div>
+        </v-card-text>
         <v-divider></v-divider>
         <v-card-subtitle class="px-5 pb-0 caps">More Filters</v-card-subtitle>
         <v-card-text class="px-5 pt-5 pb-9">
@@ -183,8 +182,7 @@
                   @click:clear="clearInput()"
                   v-on="on"
                   append-icon="mdi-menu-down"
-                >
-                </v-text-field>
+                ></v-text-field>
               </template>
               <v-date-picker range color="accent" v-model="dates" no-title>
                 <v-card-actions class="text-right">
@@ -193,11 +191,12 @@
                     small
                     color="primary"
                     @click="getDateRange(dates)"
-                    >OK</v-btn
                   >
-                  <v-btn text color="primary" @click="cancelDateRange()" small
-                    >Cancel</v-btn
-                  >
+                    OK
+                  </v-btn>
+                  <v-btn text color="primary" @click="cancelDateRange()" small>
+                    Cancel
+                  </v-btn>
                 </v-card-actions>
               </v-date-picker>
             </v-menu>
@@ -217,14 +216,14 @@
                 Not submitted
                 <v-tooltip bottom max-width="200">
                   <template v-slot:activator="{ on }">
-                    <v-icon v-on="on" size="15" class="ml-1" color="grey"
-                      >mdi-information-outline</v-icon
-                    >
+                    <v-icon v-on="on" size="15" class="ml-1" color="grey">
+                      mdi-information-outline
+                    </v-icon>
                   </template>
-                  <span
-                    >Garments that have not been submitted for production
-                    through MTMPRO</span
-                  >
+                  <span>
+                    Garments that have not been submitted for production through
+                    MTMPRO
+                  </span>
                 </v-tooltip>
               </template>
             </v-checkbox>
@@ -359,8 +358,8 @@
                     <li>Garment #</li>
                     <li>Fabric Source</li>
                     <li>Fabric #</li>
-                  </ul></span
-                >
+                  </ul>
+                </span>
               </v-tooltip>
             </div>
 
@@ -547,11 +546,12 @@
                 <GarmentStatusList
                   ref="garmentStatusList"
                   @fetch-data="fetchData"
-              /></v-card>
+                />
+              </v-card>
             </v-menu>
-            <v-icon color="error" size="18" class="ml-1"
-              >mdi-clock-alert</v-icon
-            >
+            <v-icon color="error" size="18" class="ml-1">
+              mdi-clock-alert
+            </v-icon>
             <v-icon color="#585858" size="18" class="ml-1">mdi-truck</v-icon>
           </template>
           <template v-slot:[`item.createdBy`]="{ item }">
@@ -666,1196 +666,1199 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
-import _ from "lodash";
-import {
-  garmentStatuses,
-  updateDisplayName,
-  importantStatuses,
-} from "@/utils/utils";
-import { filters } from "@/utils/filters";
-import GarmentStatusTimeline from "@/components/store/status/GarmentStatusTimeline";
-import GarmentStatusList from "@/components/store/status/GarmentStatusList";
-import CustomerPreviewCard from "@/components/store/CustomerPreviewCard";
-import DialogUpdateStatus from "@/components/store/garments/DialogUpdateStatus";
-import ReviewAndLock from "@/components/store/review-and-lock/ReviewAndLock";
-import DownloadPdfSnack from "@/components/store/DownloadPdfSnack";
+  import { mapGetters, mapActions } from 'vuex';
+  import _ from 'lodash';
+  import {
+    garmentStatuses,
+    updateDisplayName,
+    importantStatuses,
+  } from '@/utils/utils';
+  import { filters } from '@/utils/filters';
+  import GarmentStatusTimeline from '@/components/store/status/GarmentStatusTimeline';
+  import GarmentStatusList from '@/components/store/status/GarmentStatusList';
+  import CustomerPreviewCard from '@/components/store/CustomerPreviewCard';
+  import DialogUpdateStatus from '@/components/store/garments/DialogUpdateStatus';
+  import ReviewAndLock from '@/components/store/review-and-lock/ReviewAndLock';
+  import DownloadPdfSnack from '@/components/store/DownloadPdfSnack';
 
-export default {
-  name: "Garments",
-  components: {
-    GarmentStatusTimeline,
-    GarmentStatusList,
-    CustomerPreviewCard,
-    DialogUpdateStatus,
-    ReviewAndLock,
-    DownloadPdfSnack,
-  },
-  filters,
-  async created() {
-    this.importantStatuses = this.importantStatuses.filter((status) => {
-      if (status == "Fabric Ordered" && !this.isPOEnabled) {
-        return false;
-      }
-      if (status == "Alterations" && !this.isAltsEnabled) {
-        return false;
-      }
-      return true;
-    });
-    this.fetchStatuses();
-    // this.fetchAllOrders();
-    this.getStoreUsers();
-    this.fetchSelectedFabricSources();
-    this.getManufacturers();
-    this.getGarmentTypes();
-    this.fetchStoreTags();
-  },
-  data() {
-    return {
-      showFilters: false,
-      selectGarments: false,
-      panel: 0,
-      modelPlaceholder: null,
-      header: [
-        { text: "Date", value: "created" },
-        { text: "Sales Rep", value: "createdBy" },
-        {
-          text: "Client",
-          value: "customer",
-          cellClass: "customer-name",
-          // width: "180px",
-        },
-        { text: "Garment", value: "garmentType" },
-        // { text: "Manf", value: "manf" },
-        { text: "Garment #", value: "garmentNumber", sortable: false },
-        { text: "Fabric", value: "fabric", sortable: false },
-        { text: "Fabric Source", value: "fabricName", align: " d-none" },
-        { text: "Fabric #", value: "fabricNumber", align: " d-none" },
-        { text: "Need By", value: "expectedBy" },
-        { text: "Status", value: "status", sortable: false },
-        {
-          text: "Days in Status",
-          value: "status_date",
-          align: "center",
-          width: 30,
-        },
-        { text: false, value: "action", sortable: false, width: 26 },
-      ],
-      orders: [],
-      garments: [],
-      users: [],
-      search: "",
-      dates: [],
-      dateRangeText: "",
-      value: "",
-      selectedUserId: "",
-      expectedBymenu: false,
-      UserFilter: true,
-      selected: [],
-      selectedStatuses: [],
-      garmentStatuses,
-      importantStatuses,
-      statuses: [],
-      ReviewLockParam: {
-        openModal: true,
-        action: "",
-      },
-      garment: {
-        lockedData: {},
-        order: {},
-      },
-      order: {},
-      fields: {},
-      loadingRLModal: false,
-      gtfsData: [],
-      viewReport: [],
-      selectedGarments: [],
-      fabricSources: [],
-      curFabricSource: null,
-      manufacturers: [],
-      curManufacturer: null,
-      garmentTypes: [],
-      curGarmentType: null,
-      tags: [],
-      curTag: null,
-      showCustomerPreviewCard: false,
-      options: {
-        groupBy: [],
-        groupDesc: [],
-        itemsPerPage: 25,
-        multiSort: false,
-        mustSort: false,
-        page: 1,
-        sortBy: [],
-        sortDesc: [],
-      },
-      extraOptions: {
-        statuses: [],
-        manuId: null,
-        garmentType: null,
-        fabricSourceId: null,
-        userId: null,
-        tagId: null,
-        dates: [],
-        selected: [],
-        search: "",
-      },
-      total: 0,
-    };
-  },
-  watch: {
-    options(v) {
-      console.log("options");
-      this.fetchAllOrders();
+  export default {
+    name: 'Garments',
+    components: {
+      GarmentStatusTimeline,
+      GarmentStatusList,
+      CustomerPreviewCard,
+      DialogUpdateStatus,
+      ReviewAndLock,
+      DownloadPdfSnack,
     },
-    selectedStatuses() {
-      console.log("selectedStatuses");
-      this.extraOptions.statuses = this.selectedStatuses;
-      this.fetchAllOrders();
-    },
-    curManufacturer() {
-      console.log("curManufacturer");
-      this.extraOptions.manuId = this.curManufacturer;
-      this.fetchAllOrders();
-    },
-    curGarmentType() {
-      console.log("curGarmentType");
-      this.extraOptions.garmentType = this.curGarmentType;
-      this.fetchAllOrders();
-    },
-    curFabricSource() {
-      console.log("curFabricSource");
-      this.extraOptions.fabricSourceId = this.curFabricSource;
-      this.fetchAllOrders();
-    },
-    selectedUserId() {
-      console.log("selectedUserId");
-      this.extraOptions.userId = this.selectedUserId;
-      this.fetchAllOrders();
-    },
-    curTag() {
-      console.log("curTag");
-      this.extraOptions.tagId = this.curTag;
-      this.fetchAllOrders();
-    },
-    dates() {
-      console.log("dates");
-      this.extraOptions.dates = this.dates;
-      this.fetchAllOrders();
-    },
-    selected() {
-      console.log("selected");
-      this.extraOptions.selected = this.selected;
-      this.fetchAllOrders();
-    },
-    search() {
-      console.log("search");
-      this.extraOptions.search = this.search;
-      this.fetchAllOrders();
-    },
-  },
-  computed: {
-    ...mapGetters([
-      "storeId",
-      "ongoingCustomer",
-      "isAltsEnabled",
-      "isPOEnabled",
-    ]),
-    // items() {
-    //   let items = [];
-    //   if (
-    //     this.orders.length ||
-    //     this.selected.length ||
-    //     this.selectedStatuses.length ||
-    //     this.statuses.length
-    //   ) {
-    //     this.orders
-    //       .filter((item) => {
-    //         if (
-    //           !this.statuses.find(
-    //             (status) =>
-    //               status.name.toUpperCase() == item.statusWorkflow.toUpperCase()
-    //           )
-    //         ) {
-    //           return false;
-    //         }
-
-    //         if (!this.selectedStatuses.length) {
-    //           return true;
-    //         }
-    //         if (
-    //           this.selectedStatuses.length &&
-    //           this.selectedStatuses.find(
-    //             (status) =>
-    //               status.toUpperCase() == item.statusWorkflow.toUpperCase()
-    //           )
-    //         ) {
-    //           return true;
-    //         }
-    //         return false;
-    //       })
-    //       .forEach((item) => {
-    //         let obj = {};
-    //         this.updateGarment(obj, item);
-    //         items.push(obj);
-    //       });
-    //     if (this.selectedUserId) {
-    //       let filteredItem = [];
-    //       items.forEach((element) => {
-    //         if (element.storeUserId === this.selectedUserId) {
-    //           filteredItem.push(element);
-    //         }
-    //       });
-    //       items = filteredItem;
-    //     }
-
-    //     if (this.selected.length) {
-    //       let filtercheckboxItems = [];
-    //       if (this.selected.indexOf("Not Submitted") > -1) {
-    //         filtercheckboxItems = items.filter(
-    //           // (el) => el.productionStatus !== "Submitted"
-    //           (el) => el.status !== "Garment Submitted"
-    //         );
-    //         items = filtercheckboxItems;
-    //       }
-    //       if (this.selected.indexOf("Rush") > -1) {
-    //         filtercheckboxItems = items.filter((el) => el.priority === "rush");
-    //         items = filtercheckboxItems;
-    //       }
-    //       if (this.selected.indexOf("Unlocked") > -1) {
-    //         filtercheckboxItems = items.filter(
-    //           (el) => el.garmentStatus !== "locked"
-    //         );
-    //         items = filtercheckboxItems;
-    //       }
-    //     }
-
-    //     if (this.dates && this.dates.length) {
-    //       if (this.dates.length == 1) {
-    //         let d1 = new Date(this.dates[0]);
-
-    //         let filterArray = [];
-    //         items.forEach((element) => {
-    //           const fDate = this.normalDate(element.created_org);
-    //           const orderDate = new Date(fDate);
-
-    //           if (orderDate.getTime() == d1.getTime()) {
-    //             filterArray.push(element);
-    //           }
-    //         });
-    //         items = filterArray;
-    //       } else if (this.dates.length == 2) {
-    //         let d1 = new Date(this.dates[0]);
-    //         let d2 = new Date(this.dates[1]);
-    //         if (d1.getTime() > d2.getTime()) {
-    //           const temp = d1;
-    //           d1 = d2;
-    //           d2 = temp;
-    //         }
-    //         let filterArray = [];
-    //         items.forEach((element) => {
-    //           const fDate = this.normalDate(element.created_org);
-    //           const orderDate = new Date(fDate);
-    //           if (
-    //             orderDate.getTime() >= d1.getTime() &&
-    //             orderDate.getTime() <= d2.getTime()
-    //           ) {
-    //             filterArray.push(element);
-    //           }
-    //         });
-    //         items = filterArray;
-    //       }
-    //     }
-
-    //     if (this.curFabricSource) {
-    //       items = items.filter((el) => {
-    //         return el.fabricSourceId == this.curFabricSource;
-    //       });
-    //     }
-
-    //     if (this.curManufacturer) {
-    //       items = items.filter((el) => {
-    //         return (
-    //           el.form &&
-    //           el.form.manufacturer &&
-    //           el.form.manufacturer.id == this.curManufacturer
-    //         );
-    //       });
-    //     }
-
-    //     if (this.curGarmentType) {
-    //       items = items.filter((el) => {
-    //         return el.garmentType == this.curGarmentType;
-    //       });
-    //     }
-
-    //     if (this.curTag) {
-    //       items = items.filter((el) => {
-    //         return (
-    //           el.customerObj.tags &&
-    //           el.customerObj.tags.some((tag) => tag.tagId == this.curTag)
-    //         );
-    //       });
-    //     }
-
-    //     // items.sort((a, b) => {
-    //     //   return new Date(b.created).getTime() - new Date(a.created).getTime();
-    //     // });
-    //     return items;
-    //   } else {
-    //     return items;
-    //   }
-    // },
-  },
-  methods: {
-    updateStatus() {
-      this.$refs.dialogUpdateStatus.open();
-    },
-    ...mapActions({
-      setLoading: "setLoading",
-      fetchGarmentType: "customer/fetchGarmentType",
-      fetchCustomer: "customer/fetchCustomer",
-      fetchCustomerWithNoLoading: "customer/fetchCustomerWithNoLoading",
-    }),
-    normalDate(date) {
-      if (!date) return null;
-      const [month, day, year] = date.split("/");
-      return `${year}-${month}-${day}`;
-    },
-    getDateRange(dateValues) {
-      const vm = this;
-      vm.$refs.expectedBymenu.save(dateValues);
-
-      const newValues = dateValues.map((date) => {
-        return filters.filteredDate(date);
+    filters,
+    async created() {
+      this.importantStatuses = this.importantStatuses.filter((status) => {
+        if (status == 'Fabric Ordered' && !this.isPOEnabled) {
+          return false;
+        }
+        if (status == 'Alterations' && !this.isAltsEnabled) {
+          return false;
+        }
+        return true;
       });
+      this.fetchStatuses();
+      // this.fetchAllOrders();
+      this.getStoreUsers();
+      this.fetchSelectedFabricSources();
+      this.getManufacturers();
+      this.getGarmentTypes();
+      this.fetchStoreTags();
+    },
+    data() {
+      return {
+        showFilters: false,
+        selectGarments: false,
+        panel: 0,
+        modelPlaceholder: null,
+        header: [
+          { text: 'Date', value: 'created' },
+          { text: 'Sales Rep', value: 'createdBy' },
+          {
+            text: 'Client',
+            value: 'customer',
+            cellClass: 'customer-name',
+            // width: "180px",
+          },
+          { text: 'Garment', value: 'garmentType' },
+          // { text: "Manf", value: "manf" },
+          { text: 'Garment #', value: 'garmentNumber', sortable: false },
+          { text: 'Fabric', value: 'fabric', sortable: false },
+          { text: 'Fabric Source', value: 'fabricName', align: ' d-none' },
+          { text: 'Fabric #', value: 'fabricNumber', align: ' d-none' },
+          { text: 'Need By', value: 'expectedBy' },
+          { text: 'Status', value: 'status', sortable: false },
+          {
+            text: 'Days in Status',
+            value: 'status_date',
+            align: 'center',
+            width: 30,
+          },
+          { text: false, value: 'action', sortable: false, width: 26 },
+        ],
+        orders: [],
+        garments: [],
+        users: [],
+        search: '',
+        dates: [],
+        dateRangeText: '',
+        value: '',
+        selectedUserId: '',
+        expectedBymenu: false,
+        UserFilter: true,
+        selected: [],
+        selectedStatuses: [],
+        garmentStatuses,
+        importantStatuses,
+        statuses: [],
+        ReviewLockParam: {
+          openModal: true,
+          action: '',
+        },
+        garment: {
+          lockedData: {},
+          order: {},
+        },
+        order: {},
+        fields: {},
+        loadingRLModal: false,
+        gtfsData: [],
+        viewReport: [],
+        selectedGarments: [],
+        fabricSources: [],
+        curFabricSource: null,
+        manufacturers: [],
+        curManufacturer: null,
+        garmentTypes: [],
+        curGarmentType: null,
+        tags: [],
+        curTag: null,
+        showCustomerPreviewCard: false,
+        options: {
+          groupBy: [],
+          groupDesc: [],
+          itemsPerPage: 25,
+          multiSort: false,
+          mustSort: false,
+          page: 1,
+          sortBy: [],
+          sortDesc: [],
+        },
+        extraOptions: {
+          statuses: [],
+          manuId: null,
+          garmentType: null,
+          fabricSourceId: null,
+          userId: null,
+          tagId: null,
+          dates: [],
+          selected: [],
+          search: '',
+        },
+        total: 0,
+      };
+    },
+    watch: {
+      options(v) {
+        console.log('options');
+        this.fetchAllOrders();
+      },
+      selectedStatuses() {
+        console.log('selectedStatuses');
+        this.extraOptions.statuses = this.selectedStatuses;
+        this.fetchAllOrders();
+      },
+      curManufacturer() {
+        console.log('curManufacturer');
+        this.extraOptions.manuId = this.curManufacturer;
+        this.fetchAllOrders();
+      },
+      curGarmentType() {
+        console.log('curGarmentType');
+        this.extraOptions.garmentType = this.curGarmentType;
+        this.fetchAllOrders();
+      },
+      curFabricSource() {
+        console.log('curFabricSource');
+        this.extraOptions.fabricSourceId = this.curFabricSource;
+        this.fetchAllOrders();
+      },
+      selectedUserId() {
+        console.log('selectedUserId');
+        this.extraOptions.userId = this.selectedUserId;
+        this.fetchAllOrders();
+      },
+      curTag() {
+        console.log('curTag');
+        this.extraOptions.tagId = this.curTag;
+        this.fetchAllOrders();
+      },
+      dates() {
+        console.log('dates');
+        this.extraOptions.dates = this.dates;
+        this.fetchAllOrders();
+      },
+      selected() {
+        console.log('selected');
+        this.extraOptions.selected = this.selected;
+        this.fetchAllOrders();
+      },
+      search() {
+        console.log('search');
+        this.extraOptions.search = this.search;
+        this.fetchAllOrders();
+      },
+    },
+    computed: {
+      ...mapGetters([
+        'storeId',
+        'ongoingCustomer',
+        'isAltsEnabled',
+        'isPOEnabled',
+      ]),
+      // items() {
+      //   let items = [];
+      //   if (
+      //     this.orders.length ||
+      //     this.selected.length ||
+      //     this.selectedStatuses.length ||
+      //     this.statuses.length
+      //   ) {
+      //     this.orders
+      //       .filter((item) => {
+      //         if (
+      //           !this.statuses.find(
+      //             (status) =>
+      //               status.name.toUpperCase() == item.statusWorkflow.toUpperCase()
+      //           )
+      //         ) {
+      //           return false;
+      //         }
 
-      vm.dateRangeText = newValues.join(" - ");
-    },
-    cancelDateRange() {
-      const vm = this;
-      vm.expectedBymenu = false;
-    },
-    clearInput() {
-      const vm = this;
-      vm.dateRangeText = "";
-      vm.dates = [];
-    },
-    async fetchStatuses() {
-      try {
-        const resp = await this.$http.get("/stores/statuses/" + this.storeId);
+      //         if (!this.selectedStatuses.length) {
+      //           return true;
+      //         }
+      //         if (
+      //           this.selectedStatuses.length &&
+      //           this.selectedStatuses.find(
+      //             (status) =>
+      //               status.toUpperCase() == item.statusWorkflow.toUpperCase()
+      //           )
+      //         ) {
+      //           return true;
+      //         }
+      //         return false;
+      //       })
+      //       .forEach((item) => {
+      //         let obj = {};
+      //         this.updateGarment(obj, item);
+      //         items.push(obj);
+      //       });
+      //     if (this.selectedUserId) {
+      //       let filteredItem = [];
+      //       items.forEach((element) => {
+      //         if (element.storeUserId === this.selectedUserId) {
+      //           filteredItem.push(element);
+      //         }
+      //       });
+      //       items = filteredItem;
+      //     }
 
-        this.statuses = this.garmentStatuses
-          .filter((item) => {
-            if (
-              this.importantStatuses.find(
-                (status) => status.toUpperCase() == item.name.toUpperCase()
-              )
-            ) {
+      //     if (this.selected.length) {
+      //       let filtercheckboxItems = [];
+      //       if (this.selected.indexOf("Not Submitted") > -1) {
+      //         filtercheckboxItems = items.filter(
+      //           // (el) => el.productionStatus !== "Submitted"
+      //           (el) => el.status !== "Garment Submitted"
+      //         );
+      //         items = filtercheckboxItems;
+      //       }
+      //       if (this.selected.indexOf("Rush") > -1) {
+      //         filtercheckboxItems = items.filter((el) => el.priority === "rush");
+      //         items = filtercheckboxItems;
+      //       }
+      //       if (this.selected.indexOf("Unlocked") > -1) {
+      //         filtercheckboxItems = items.filter(
+      //           (el) => el.garmentStatus !== "locked"
+      //         );
+      //         items = filtercheckboxItems;
+      //       }
+      //     }
+
+      //     if (this.dates && this.dates.length) {
+      //       if (this.dates.length == 1) {
+      //         let d1 = new Date(this.dates[0]);
+
+      //         let filterArray = [];
+      //         items.forEach((element) => {
+      //           const fDate = this.normalDate(element.created_org);
+      //           const orderDate = new Date(fDate);
+
+      //           if (orderDate.getTime() == d1.getTime()) {
+      //             filterArray.push(element);
+      //           }
+      //         });
+      //         items = filterArray;
+      //       } else if (this.dates.length == 2) {
+      //         let d1 = new Date(this.dates[0]);
+      //         let d2 = new Date(this.dates[1]);
+      //         if (d1.getTime() > d2.getTime()) {
+      //           const temp = d1;
+      //           d1 = d2;
+      //           d2 = temp;
+      //         }
+      //         let filterArray = [];
+      //         items.forEach((element) => {
+      //           const fDate = this.normalDate(element.created_org);
+      //           const orderDate = new Date(fDate);
+      //           if (
+      //             orderDate.getTime() >= d1.getTime() &&
+      //             orderDate.getTime() <= d2.getTime()
+      //           ) {
+      //             filterArray.push(element);
+      //           }
+      //         });
+      //         items = filterArray;
+      //       }
+      //     }
+
+      //     if (this.curFabricSource) {
+      //       items = items.filter((el) => {
+      //         return el.fabricSourceId == this.curFabricSource;
+      //       });
+      //     }
+
+      //     if (this.curManufacturer) {
+      //       items = items.filter((el) => {
+      //         return (
+      //           el.form &&
+      //           el.form.manufacturer &&
+      //           el.form.manufacturer.id == this.curManufacturer
+      //         );
+      //       });
+      //     }
+
+      //     if (this.curGarmentType) {
+      //       items = items.filter((el) => {
+      //         return el.garmentType == this.curGarmentType;
+      //       });
+      //     }
+
+      //     if (this.curTag) {
+      //       items = items.filter((el) => {
+      //         return (
+      //           el.customerObj.tags &&
+      //           el.customerObj.tags.some((tag) => tag.tagId == this.curTag)
+      //         );
+      //       });
+      //     }
+
+      //     // items.sort((a, b) => {
+      //     //   return new Date(b.created).getTime() - new Date(a.created).getTime();
+      //     // });
+      //     return items;
+      //   } else {
+      //     return items;
+      //   }
+      // },
+    },
+    methods: {
+      updateStatus() {
+        this.$refs.dialogUpdateStatus.open();
+      },
+      ...mapActions({
+        setLoading: 'setLoading',
+        fetchGarmentType: 'customer/fetchGarmentType',
+        fetchCustomer: 'customer/fetchCustomer',
+        fetchCustomerWithNoLoading: 'customer/fetchCustomerWithNoLoading',
+      }),
+      normalDate(date) {
+        if (!date) return null;
+        const [month, day, year] = date.split('/');
+        return `${year}-${month}-${day}`;
+      },
+      getDateRange(dateValues) {
+        const vm = this;
+        vm.$refs.expectedBymenu.save(dateValues);
+
+        const newValues = dateValues.map((date) => {
+          return filters.filteredDate(date);
+        });
+
+        vm.dateRangeText = newValues.join(' - ');
+      },
+      cancelDateRange() {
+        const vm = this;
+        vm.expectedBymenu = false;
+      },
+      clearInput() {
+        const vm = this;
+        vm.dateRangeText = '';
+        vm.dates = [];
+      },
+      async fetchStatuses() {
+        try {
+          const resp = await this.$http.get('/stores/statuses/' + this.storeId);
+
+          this.statuses = this.garmentStatuses
+            .filter((item) => {
+              if (
+                this.importantStatuses.find(
+                  (status) => status.toUpperCase() == item.name.toUpperCase()
+                )
+              ) {
+                return true;
+              }
+
+              let status = resp.data.find(
+                (st) => st.name.toUpperCase() == item.name.toUpperCase()
+              );
+
+              if (status && !status.isVisible) {
+                return false;
+              }
+
               return true;
+            })
+            .map((item) => {
+              const obj = { ...item };
+              obj.count = 0;
+              return obj;
+            });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      // async fetchAllOrders() {
+      //   const vm = this;
+      //   vm.setLoading(true);
+      //   try {
+      //     const resp = await vm.$http.get(
+      //       "/garment/store/" + parseInt(vm.storeId)
+      //     );
+      //     resp.data.forEach((item) => {
+      //       item.showCustomerPreviewCard = false;
+      //     });
+      //     vm.orders = resp.data;
+      //     this.updateManufactureShowName();
+      //     this.getCountsPerStatus();
+      //   } catch (error) {
+      //     const obj = {
+      //       message: `${error.response.statusText}`,
+      //       color: "error",
+      //     };
+      //     vm.$root.openSnackbar(obj);
+      //   } finally {
+      //     vm.setLoading(false);
+      //   }
+      // },
+      async fetchAllOrders() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.post(
+            '/garment/store/' + parseInt(vm.storeId),
+            {
+              options: vm.options,
+              extra: vm.extraOptions,
             }
+          );
 
-            let status = resp.data.find(
-              (st) => st.name.toUpperCase() == item.name.toUpperCase()
-            );
+          const { total, garments, statuses, options, extra } = resp.data;
 
-            if (status && !status.isVisible) {
-              return false;
-            }
+          if (
+            !_.isEqual(options, vm.options) ||
+            !_.isEqual(extra, vm.extraOptions)
+          ) {
+            return;
+          }
 
-            return true;
-          })
-          .map((item) => {
-            const obj = { ...item };
-            obj.count = 0;
+          garments.forEach((item) => {
+            item.showCustomerPreviewCard = false;
+          });
+
+          vm.orders = garments;
+          vm.garments = garments.map((garment) => {
+            let obj = {};
+            vm.updateGarment(obj, garment);
             return obj;
           });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    // async fetchAllOrders() {
-    //   const vm = this;
-    //   vm.setLoading(true);
-    //   try {
-    //     const resp = await vm.$http.get(
-    //       "/garment/store/" + parseInt(vm.storeId)
-    //     );
-    //     resp.data.forEach((item) => {
-    //       item.showCustomerPreviewCard = false;
-    //     });
-    //     vm.orders = resp.data;
-    //     this.updateManufactureShowName();
-    //     this.getCountsPerStatus();
-    //   } catch (error) {
-    //     const obj = {
-    //       message: `${error.response.statusText}`,
-    //       color: "error",
-    //     };
-    //     vm.$root.openSnackbar(obj);
-    //   } finally {
-    //     vm.setLoading(false);
-    //   }
-    // },
-    async fetchAllOrders() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.post(
-          "/garment/store/" + parseInt(vm.storeId),
-          {
-            options: vm.options,
-            extra: vm.extraOptions,
-          }
-        );
 
-        const { total, garments, statuses, options, extra } = resp.data;
-
-        if (
-          !_.isEqual(options, vm.options) ||
-          !_.isEqual(extra, vm.extraOptions)
-        ) {
-          return;
-        }
-
-        garments.forEach((item) => {
-          item.showCustomerPreviewCard = false;
-        });
-
-        vm.orders = garments;
-        vm.garments = garments.map((garment) => {
-          let obj = {};
-          vm.updateGarment(obj, garment);
-          return obj;
-        });
-
-        vm.total = total;
-        vm.updateManufactureShowName();
-        vm.getCountsPerStatus(statuses);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async fetchGarment(garmentId) {
-      const vm = this;
-      // vm.setLoading(true);
-      try {
-        const resp = await vm.$http.get(
-          "/garment/store/" + parseInt(vm.storeId) + "/" + garmentId
-        );
-        this.replaceGarment(resp.data);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      } finally {
-        // vm.setLoading(false);
-      }
-    },
-    async fetchGarments(garmentIds) {
-      const vm = this;
-      // vm.setLoading(true);
-      this.selectedGarments = [];
-      try {
-        const resp = await vm.$http.post(
-          "/garment/store/" + parseInt(vm.storeId),
-          {
-            ids: garmentIds,
-          }
-        );
-
-        resp.data.forEach((garment) => {
-          this.replaceGarment(garment);
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      } finally {
-        // vm.setLoading(false);
-      }
-    },
-    //Get store user data
-    async getStoreUsers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
-        let filteredData = [];
-        resp.data.forEach((el) => {
-          if (el.user_id === this.$auth.user.sub) {
-            this.UserFilter = el.isActive;
-          }
-          let obj = {};
-          obj["name"] =
-            el.user_metadata.firstName + " " + el.user_metadata.lastName;
-          obj["id"] = el.user_id;
-          filteredData.push(obj);
-        });
-        vm.users = filteredData;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async navToOrderDetail(order, customer_id) {
-      // localStorage.setItem("orderId", order.id);
-      if (
-        this.ongoingCustomer &&
-        Object.keys(this.ongoingCustomer).length &&
-        this.ongoingCustomer.id === customer_id
-      ) {
-        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
-      } else {
-        await this.fetchCustomerWithNoLoading({ customerId: customer_id });
-        this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
-      }
-    },
-    UpdateFabricURL(url) {
-      const dynamicWidth = "w_200,f_auto,q_auto:eco,e_sharpen/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position),
-      ].join("");
-      return output;
-    },
-    fetchData(garmentId) {
-      // this.fetchGarment(garmentId);
-      this.fetchAllOrders();
-    },
-    diffDate(arg0) {
-      if (!arg0) {
-        return 0;
-      }
-      const firstDate = new Date(arg0);
-      const secondDate = new Date();
-      return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
-    },
-    // customSort(items, index, isDesc) {
-    //   if (index[0] != "status_date") {
-    //     items.sort((a, b) => {
-    //       if (isDesc[0]) {
-    //         return a[index] < b[index] ? -1 : 1;
-    //       } else {
-    //         return b[index] < a[index] ? -1 : 1;
-    //       }
-    //     });
-    //   } else {
-    //     items.sort((a, b) => {
-    //       let da = this.diffDate(a[index]),
-    //         db = this.diffDate(b[index]);
-
-    //       if (isDesc[0]) {
-    //         return da < db ? -1 : 1;
-    //       } else {
-    //         return db < da ? -1 : 1;
-    //       }
-    //     });
-    //   }
-
-    //   return items;
-    // },
-    replaceGarment(garment) {
-      // let order = this.orders.find((order) => order.id == garment.id);
-      // if (!order) {
-      //   return false;
-      // }
-      // let skippedAttrs = [
-      //   "storeUserEmail",
-      //   "storeUserFirstName",
-      //   "storeUserLastName",
-      //   "storeUserName",
-      //   "storeUserNickName",
-      //   "storeUserPicture",
-      // ];
-      // Object.keys(order).forEach((key) => {
-      //   if (skippedAttrs.indexOf(key) == -1) {
-      //     order[key] = garment[key];
-      //   }
-      // });
-      // this.getCountsPerStatus();
-    },
-    updateGarment(obj, item) {
-      obj.id = item.id;
-      obj.order = item.order;
-      if (item.createdDate) {
-        obj.created = new Date(item.createdDate);
-      } else {
-        obj.created = null;
-      }
-      obj.created_org = item.createdDate;
-      obj.garmentId = item.id;
-      obj.submittedUser = item.submittedUser;
-      obj.status = item.statusWorkflow;
-      obj.statuses = this.garmentStatuses.find(
-        (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
-      );
-      obj.fabricName = item.fabric_source;
-      obj.fabricSourceId = item.fabric_source_id;
-      obj.fabricNumber = item.fabric_number;
-      obj.fabric = { fabricImage: item.garmentImage };
-      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
-      obj.customer_id = item.order.customer.id;
-      if (item.expected_by) {
-        obj.expectedBy = new Date(item.expected_by);
-      } else {
-        obj.expectedBy = null;
-      }
-      obj.garmentType = item.form
-        ? item.form.garmentType
-          ? item.form.garmentType.name
-          : item.form.compositeGarmentType.name
-        : item.garmentTypeName;
-      obj.customer =
-        item.order.customer.firstName + " " + item.order.customer.lastName;
-
-      obj.customerObj = item.order.customer;
-      obj.storeUserId = item.order ? item.order.storeUserId : "";
-      obj.createdBy = item.storeUserPicture;
-      obj.createdByName =
-        item.storeUserFirstName + " " + item.storeUserLastName;
-      obj.garmentStatus = item.garmentStatus;
-      obj.priority = item.priority;
-      obj.productionStatus = item.productionStatus;
-      obj.form = item.form;
-      obj.status_date = item.status_date;
-      obj.showName = item.showName;
-      obj.storeUserFirstName = item.storeUserFirstName;
-    },
-    viewForm(param) {
-      this.ReviewLockParam = {
-        openModal: true,
-        action: "viewForm",
-      };
-      this.garment = param;
-      this.openReviewLock(param);
-    },
-    downloadPdf(param) {
-      this.ReviewLockParam = {
-        openModal: false,
-        action: "download",
-      };
-      this.garment = param;
-      this.$nextTick(() => {
-        this.openReviewLock(param);
-      });
-    },
-    async openReviewLock(item) {
-      const vm = this;
-
-      await this.handleUpdateOngoingCustomer(item.customer_id);
-      if (vm.garment.garmentStatus === "locked") {
-        const manufacturerID = {
-          id: "",
-        };
-        if (item.form && item.form.manufacturer) {
-          manufacturerID.id = item.form.manufacturer.id;
-        } else {
-          manufacturerID.id = item.manufacturerId;
-        }
-        const data = await vm.getFieldsData(manufacturerID);
-        vm.viewReport = data;
-        vm.fields = [];
-        vm.gtfsData = [];
-      } else {
-        const data = await vm.getFieldsData(item.form.manufacturer);
-        vm.fields = data;
-        const gtfs = await vm.getGTFS();
-        vm.gtfsData = gtfs;
-        vm.viewReport = [];
-      }
-
-      vm.order = {
-        storeUserFirstName: item.storeUserFirstName,
-      };
-
-      vm.$nextTick(async () => {
-        if (vm.ReviewLockParam.openModal) {
-          setTimeout(() => {
-            vm.$refs.reviewAndLock.open();
-          }, 0);
-        } else {
-          if (vm.ReviewLockParam.action === "download") {
-            vm.$refs.downloadPdfSnack.open();
-            vm.$refs.reviewAndLock.print("orderCard"); //HERE
-          } else if (vm.ReviewLockParam.action === "lock") {
-            await vm.$refs.reviewAndLock.setBackBookendDesign();
-            await vm.$refs.reviewAndLock.setItemGI();
-            await vm.$refs.reviewAndLock.setFabricAndButton();
-            await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
-            await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
-            await vm.$refs.reviewAndLock.setBackBookendMeasurements();
-            setTimeout(() => {
-              vm.$refs.reviewAndLock.lockGarment("orderCard");
-            }, 0);
-          }
-        }
-      });
-    },
-    async getFieldsData(param) {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/garment/form/${this.storeId}/${vm.garment.id}/${param.id}`
-        );
-        return resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        return false;
-      }
-    },
-    async getGTFS() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
-        return resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        return false;
-      }
-    },
-    async handleReviewAndLock(payload) {
-      const vm = this;
-      vm.loadingRLModal = true;
-      try {
-        const resp = await vm.$http.post("garment/lock", payload);
-        const obj = {
-          message: "Garment locked",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.$refs.reviewAndLock.close();
-        vm.$emit("reviewed");
-        vm.$set(vm.garment, ["garmentStatus"], "locked");
-        vm.loadingRLModal = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.loadingRLModal = false;
-      }
-    },
-    closeDownloadModal() {
-      this.$refs.downloadPdfSnack.close();
-    },
-    async handleUpdateOngoingCustomer(customerId) {
-      await this.fetchCustomerWithNoLoading({ customerId });
-      await this.setAvailableMM();
-
-      // await this.fetchGarmentType();
-      // this.setGarForMeasurements(customerId);
-    },
-    getCountsPerStatus(statuses) {
-      this.statuses.forEach((status) => {
-        let count = statuses.reduce((cnt, statusWorkflow) => {
-          return (
-            cnt + (statusWorkflow.toUpperCase() == status.name.toUpperCase())
-          );
-        }, 0);
-
-        status.count = count;
-      });
-    },
-    updateManufactureShowName() {
-      this.orders.forEach((el) => {
-        updateDisplayName(el, this.storeId);
-      });
-    },
-    async setAvailableMM() {
-      const vm = this;
-      vm.hardreload = false;
-      let availableMMBookend = [];
-      try {
-        const resp = await vm.$http.get(
-          `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
-        );
-        if (vm.garment) {
-          const setData = (gCardEl) => {
-            if (
-              gCardEl.garmentStatus !== "locked" &&
-              gCardEl.form.garmentType
-            ) {
-              resp.data.forEach((ogCustEl) => {
-                if (
-                  ogCustEl.parentGarmentType !== null &&
-                  ogCustEl.manufacturer !== null &&
-                  ogCustEl.parentGarmentType.name.toLowerCase() ===
-                    gCardEl.form.garmentType.name.toLowerCase() &&
-                  ogCustEl.manufacturer.name === gCardEl.form.manufacturer.name
-                ) {
-                  gCardEl["availableMM"] = ogCustEl;
-                } else if (
-                  !ogCustEl.parentGarmentType &&
-                  !ogCustEl.manufacturer
-                ) {
-                  availableMMBookend.push(ogCustEl);
-                  const uniqueData = availableMMBookend.filter(
-                    (elem, index, self) =>
-                      self.findIndex((t) => t.id == elem.id) === index
-                  );
-                  gCardEl["availableMMBookend"] = uniqueData;
-                }
-              });
-            }
-            // composite garment
-            if (
-              gCardEl.garmentStatus !== "locked" &&
-              gCardEl.form.compositeGarmentType
-            ) {
-              gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
-                (iterator) => {
-                  resp.data.forEach((ogCustEl) => {
-                    if (
-                      ogCustEl.parentGarmentType &&
-                      ogCustEl.manufacturer &&
-                      ogCustEl.parentGarmentType.name.toLowerCase() ===
-                        iterator.name.toLowerCase() &&
-                      ogCustEl.manufacturer.name ===
-                        gCardEl.form.manufacturer.name
-                    ) {
-                      iterator["availableMM"] = ogCustEl;
-                    } else if (
-                      !ogCustEl.parentGarmentType &&
-                      !ogCustEl.manufacturer
-                    ) {
-                      availableMMBookend.push(ogCustEl);
-                      const uniqueData = availableMMBookend.filter(
-                        (elem, index, self) =>
-                          self.findIndex((t) => t.id == elem.id) === index
-                      );
-                      iterator["availableMMBookend"] = uniqueData;
-                    }
-                  });
-                }
-              );
-            }
+          vm.total = total;
+          vm.updateManufactureShowName();
+          vm.getCountsPerStatus(statuses);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
           };
-
-          setData(vm.garment);
+          vm.$root.openSnackbar(obj);
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
+      },
+      async fetchGarment(garmentId) {
+        const vm = this;
+        // vm.setLoading(true);
+        try {
+          const resp = await vm.$http.get(
+            '/garment/store/' + parseInt(vm.storeId) + '/' + garmentId
+          );
+          this.replaceGarment(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          // vm.setLoading(false);
+        }
+      },
+      async fetchGarments(garmentIds) {
+        const vm = this;
+        // vm.setLoading(true);
+        this.selectedGarments = [];
+        try {
+          const resp = await vm.$http.post(
+            '/garment/store/' + parseInt(vm.storeId),
+            {
+              ids: garmentIds,
+            }
+          );
+
+          resp.data.forEach((garment) => {
+            this.replaceGarment(garment);
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        } finally {
+          // vm.setLoading(false);
+        }
+      },
+      //Get store user data
+      async getStoreUsers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/stores/users/${vm.storeId}`);
+          let filteredData = [];
+          resp.data.forEach((el) => {
+            if (el.user_id === this.$auth.user.sub) {
+              this.UserFilter = el.isActive;
+            }
+            let obj = {};
+            obj['name'] =
+              el.user_metadata.firstName + ' ' + el.user_metadata.lastName;
+            obj['id'] = el.user_id;
+            filteredData.push(obj);
+          });
+          vm.users = filteredData;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async navToOrderDetail(order, customer_id) {
+        // localStorage.setItem("orderId", order.id);
+        if (
+          this.ongoingCustomer &&
+          Object.keys(this.ongoingCustomer).length &&
+          this.ongoingCustomer.id === customer_id
+        ) {
+          this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+        } else {
+          await this.fetchCustomerWithNoLoading({ customerId: customer_id });
+          this.$router.push(`/orders/${this.storeId}/${order.aliasId}`);
+        }
+      },
+      UpdateFabricURL(url) {
+        const dynamicWidth = 'w_200,f_auto,q_auto:eco,e_sharpen/';
+        const position = url.indexOf('upload/') + 7;
+        const output = [
+          url.slice(0, position),
+          dynamicWidth,
+          url.slice(position),
+        ].join('');
+        return output;
+      },
+      fetchData(garmentId) {
+        // this.fetchGarment(garmentId);
+        this.fetchAllOrders();
+      },
+      diffDate(arg0) {
+        if (!arg0) {
+          return 0;
+        }
+        const firstDate = new Date(arg0);
+        const secondDate = new Date();
+        return Math.round(Math.abs(+firstDate - +secondDate) / 8.64e7);
+      },
+      // customSort(items, index, isDesc) {
+      //   if (index[0] != "status_date") {
+      //     items.sort((a, b) => {
+      //       if (isDesc[0]) {
+      //         return a[index] < b[index] ? -1 : 1;
+      //       } else {
+      //         return b[index] < a[index] ? -1 : 1;
+      //       }
+      //     });
+      //   } else {
+      //     items.sort((a, b) => {
+      //       let da = this.diffDate(a[index]),
+      //         db = this.diffDate(b[index]);
+
+      //       if (isDesc[0]) {
+      //         return da < db ? -1 : 1;
+      //       } else {
+      //         return db < da ? -1 : 1;
+      //       }
+      //     });
+      //   }
+
+      //   return items;
+      // },
+      replaceGarment(garment) {
+        // let order = this.orders.find((order) => order.id == garment.id);
+        // if (!order) {
+        //   return false;
+        // }
+        // let skippedAttrs = [
+        //   "storeUserEmail",
+        //   "storeUserFirstName",
+        //   "storeUserLastName",
+        //   "storeUserName",
+        //   "storeUserNickName",
+        //   "storeUserPicture",
+        // ];
+        // Object.keys(order).forEach((key) => {
+        //   if (skippedAttrs.indexOf(key) == -1) {
+        //     order[key] = garment[key];
+        //   }
+        // });
+        // this.getCountsPerStatus();
+      },
+      updateGarment(obj, item) {
+        obj.id = item.id;
+        obj.order = item.order;
+        if (item.createdDate) {
+          obj.created = new Date(item.createdDate);
+        } else {
+          obj.created = null;
+        }
+        obj.created_org = item.createdDate;
+        obj.garmentId = item.id;
+        obj.submittedUser = item.submittedUser;
+        obj.status = item.statusWorkflow;
+        obj.statuses = this.garmentStatuses.find(
+          (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+        );
+        obj.fabricName = item.fabric_source;
+        obj.fabricSourceId = item.fabric_source_id;
+        obj.fabricNumber = item.fabric_number;
+        obj.fabric = { fabricImage: item.garmentImage };
+        obj.garmentNumber = item.garmentNumber ? item.garmentNumber : '';
+        obj.customer_id = item.order.customer.id;
+        if (item.expected_by) {
+          obj.expectedBy = new Date(item.expected_by);
+        } else {
+          obj.expectedBy = null;
+        }
+        obj.garmentType = item.form
+          ? item.form.garmentType
+            ? item.form.garmentType.name
+            : item.form.compositeGarmentType.name
+          : item.garmentTypeName;
+        obj.customer =
+          item.order.customer.firstName + ' ' + item.order.customer.lastName;
+
+        obj.customerObj = item.order.customer;
+        obj.storeUserId = item.order ? item.order.storeUserId : '';
+        obj.createdBy = item.storeUserPicture;
+        obj.createdByName =
+          item.storeUserFirstName + ' ' + item.storeUserLastName;
+        obj.garmentStatus = item.garmentStatus;
+        obj.priority = item.priority;
+        obj.productionStatus = item.productionStatus;
+        obj.form = item.form;
+        obj.status_date = item.status_date;
+        obj.showName = item.showName;
+        obj.storeUserFirstName = item.storeUserFirstName;
+      },
+      viewForm(param) {
+        this.ReviewLockParam = {
+          openModal: true,
+          action: 'viewForm',
         };
-        vm.$root.openSnackbar(obj);
-      }
-      setTimeout(() => {
-        vm.hardreload = true;
-      }, 100);
-    },
-    async setGarForMeasurements() {
-      if (this.garmentCards && this.garmentCards.length) {
-        const res = this.garmentCards
-          .filter((el) => el.garmentStatus === "unlocked")
-          .reduce((a, c, i, array) => {
-            if (c.form && c.form.garmentType) {
-              let te = a.findIndex(
-                (el) =>
-                  el.form.manufacturer.name === c.form.manufacturer.name &&
-                  el.form.garmentType.name === c.form.garmentType.name
-              );
-              if (te >= 0) {
-                return a;
+        this.garment = param;
+        this.openReviewLock(param);
+      },
+      downloadPdf(param) {
+        this.ReviewLockParam = {
+          openModal: false,
+          action: 'download',
+        };
+        this.garment = param;
+        this.$nextTick(() => {
+          this.openReviewLock(param);
+        });
+      },
+      async openReviewLock(item) {
+        const vm = this;
+
+        await this.handleUpdateOngoingCustomer(item.customer_id);
+        if (vm.garment.garmentStatus === 'locked') {
+          const manufacturerID = {
+            id: '',
+          };
+          if (item.form && item.form.manufacturer) {
+            manufacturerID.id = item.form.manufacturer.id;
+          } else {
+            manufacturerID.id = item.manufacturerId;
+          }
+          const data = await vm.getFieldsData(manufacturerID);
+          vm.viewReport = data;
+          vm.fields = [];
+          vm.gtfsData = [];
+        } else {
+          const data = await vm.getFieldsData(item.form.manufacturer);
+          vm.fields = data;
+          const gtfs = await vm.getGTFS();
+          vm.gtfsData = gtfs;
+          vm.viewReport = [];
+        }
+
+        vm.order = {
+          storeUserFirstName: item.storeUserFirstName,
+        };
+
+        vm.$nextTick(async () => {
+          if (vm.ReviewLockParam.openModal) {
+            setTimeout(() => {
+              vm.$refs.reviewAndLock.open();
+            }, 0);
+          } else {
+            if (vm.ReviewLockParam.action === 'download') {
+              vm.$refs.downloadPdfSnack.open();
+              vm.$refs.reviewAndLock.print('orderCard'); //HERE
+            } else if (vm.ReviewLockParam.action === 'lock') {
+              await vm.$refs.reviewAndLock.setBackBookendDesign();
+              await vm.$refs.reviewAndLock.setItemGI();
+              await vm.$refs.reviewAndLock.setFabricAndButton();
+              await vm.$refs.reviewAndLock.setItemMeasurementBasicInfo();
+              await vm.$refs.reviewAndLock.setUserGeneratedFormFields();
+              await vm.$refs.reviewAndLock.setBackBookendMeasurements();
+              setTimeout(() => {
+                vm.$refs.reviewAndLock.lockGarment('orderCard');
+              }, 0);
+            }
+          }
+        });
+      },
+      async getFieldsData(param) {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/garment/form/${this.storeId}/${vm.garment.id}/${param.id}`
+          );
+          return resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      },
+      async getGTFS() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/garment/gtfs/${vm.garment.id}`);
+          return resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          return false;
+        }
+      },
+      async handleReviewAndLock(payload) {
+        const vm = this;
+        vm.loadingRLModal = true;
+        try {
+          const resp = await vm.$http.post('garment/lock', payload);
+          const obj = {
+            message: 'Garment locked',
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$refs.reviewAndLock.close();
+          vm.$emit('reviewed');
+          vm.$set(vm.garment, ['garmentStatus'], 'locked');
+          vm.loadingRLModal = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loadingRLModal = false;
+        }
+      },
+      closeDownloadModal() {
+        this.$refs.downloadPdfSnack.close();
+      },
+      async handleUpdateOngoingCustomer(customerId) {
+        await this.fetchCustomerWithNoLoading({ customerId });
+        await this.setAvailableMM();
+
+        // await this.fetchGarmentType();
+        // this.setGarForMeasurements(customerId);
+      },
+      getCountsPerStatus(statuses) {
+        this.statuses.forEach((status) => {
+          let count = statuses.reduce((cnt, statusWorkflow) => {
+            return (
+              cnt + (statusWorkflow.toUpperCase() == status.name.toUpperCase())
+            );
+          }, 0);
+
+          status.count = count;
+        });
+      },
+      updateManufactureShowName() {
+        this.orders.forEach((el) => {
+          updateDisplayName(el, this.storeId);
+        });
+      },
+      async setAvailableMM() {
+        const vm = this;
+        vm.hardreload = false;
+        let availableMMBookend = [];
+        try {
+          const resp = await vm.$http.get(
+            `measurement/master/${this.ongoingCustomer.id}/${this.storeId}`
+          );
+          if (vm.garment) {
+            const setData = (gCardEl) => {
+              if (
+                gCardEl.garmentStatus !== 'locked' &&
+                gCardEl.form.garmentType
+              ) {
+                resp.data.forEach((ogCustEl) => {
+                  if (
+                    ogCustEl.parentGarmentType !== null &&
+                    ogCustEl.manufacturer !== null &&
+                    ogCustEl.parentGarmentType.name.toLowerCase() ===
+                      gCardEl.form.garmentType.name.toLowerCase() &&
+                    ogCustEl.manufacturer.name ===
+                      gCardEl.form.manufacturer.name
+                  ) {
+                    gCardEl['availableMM'] = ogCustEl;
+                  } else if (
+                    !ogCustEl.parentGarmentType &&
+                    !ogCustEl.manufacturer
+                  ) {
+                    availableMMBookend.push(ogCustEl);
+                    const uniqueData = availableMMBookend.filter(
+                      (elem, index, self) =>
+                        self.findIndex((t) => t.id == elem.id) === index
+                    );
+                    gCardEl['availableMMBookend'] = uniqueData;
+                  }
+                });
+              }
+              // composite garment
+              if (
+                gCardEl.garmentStatus !== 'locked' &&
+                gCardEl.form.compositeGarmentType
+              ) {
+                gCardEl.form.compositeGarmentType.garmentTypeData.forEach(
+                  (iterator) => {
+                    resp.data.forEach((ogCustEl) => {
+                      if (
+                        ogCustEl.parentGarmentType &&
+                        ogCustEl.manufacturer &&
+                        ogCustEl.parentGarmentType.name.toLowerCase() ===
+                          iterator.name.toLowerCase() &&
+                        ogCustEl.manufacturer.name ===
+                          gCardEl.form.manufacturer.name
+                      ) {
+                        iterator['availableMM'] = ogCustEl;
+                      } else if (
+                        !ogCustEl.parentGarmentType &&
+                        !ogCustEl.manufacturer
+                      ) {
+                        availableMMBookend.push(ogCustEl);
+                        const uniqueData = availableMMBookend.filter(
+                          (elem, index, self) =>
+                            self.findIndex((t) => t.id == elem.id) === index
+                        );
+                        iterator['availableMMBookend'] = uniqueData;
+                      }
+                    });
+                  }
+                );
+              }
+            };
+
+            setData(vm.garment);
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        setTimeout(() => {
+          vm.hardreload = true;
+        }, 100);
+      },
+      async setGarForMeasurements() {
+        if (this.garmentCards && this.garmentCards.length) {
+          const res = this.garmentCards
+            .filter((el) => el.garmentStatus === 'unlocked')
+            .reduce((a, c, i, array) => {
+              if (c.form && c.form.garmentType) {
+                let te = a.findIndex(
+                  (el) =>
+                    el.form.manufacturer.name === c.form.manufacturer.name &&
+                    el.form.garmentType.name === c.form.garmentType.name
+                );
+                if (te >= 0) {
+                  return a;
+                } else {
+                  let obj = {};
+                  const { name } = c.form.manufacturer || {};
+                  obj.value = [name];
+                  array[i].value = [name];
+                  (obj.id = c.form.garmentType.id), (obj['action'] = false);
+                  obj.name = c.form.garmentType.name;
+                  obj.form = {};
+                  obj['form']['garmentType'] = { ...c.form.garmentType };
+                  obj['form']['manufacturer'] = { ...c.form.manufacturer };
+                  obj['form']['id'] = c.form.id;
+                  (obj.manufacturer = { ...c.form.manufacturer }),
+                    (obj.garmentId = c.id),
+                    (obj.garmentType = { ...c.form.garmentType });
+                  a.push(obj);
+                  return a;
+                }
               } else {
-                let obj = {};
-                const { name } = c.form.manufacturer || {};
-                obj.value = [name];
-                array[i].value = [name];
-                (obj.id = c.form.garmentType.id), (obj["action"] = false);
-                obj.name = c.form.garmentType.name;
-                obj.form = {};
-                obj["form"]["garmentType"] = { ...c.form.garmentType };
-                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
-                obj["form"]["id"] = c.form.id;
-                (obj.manufacturer = { ...c.form.manufacturer }),
-                  (obj.garmentId = c.id),
-                  (obj.garmentType = { ...c.form.garmentType });
-                a.push(obj);
+                c.form.compositeGarmentType.garmentTypeData.forEach(
+                  (element) => {
+                    let obj = {};
+                    const { name } = c.form.manufacturer || {};
+                    (obj.id = element.garmentType
+                      ? element.garmentType.id
+                      : element.id),
+                      (obj['action'] = false);
+                    obj.value = [name];
+                    obj.name = element.name;
+                    element.value = [name];
+                    obj.form = {};
+                    obj['form']['garmentType'] = { ...element };
+                    obj['form']['manufacturer'] = { ...c.form.manufacturer };
+                    obj['form']['id'] = c.form.id;
+                    (obj.manufacturer = { ...c.form.manufacturer }),
+                      (obj.garmentId = c.id),
+                      (obj.garmentType = { ...element });
+                    a.push(obj);
+                    return a;
+                  }
+                );
                 return a;
               }
+            }, []);
+          const finalres = res.reduce((a, c) => {
+            let te = a.findIndex(
+              (el) =>
+                el.form.manufacturer.name === c.form.manufacturer.name &&
+                el.form.garmentType.name === c.form.garmentType.name
+            );
+            if (te >= 0) {
+              return a;
             } else {
-              c.form.compositeGarmentType.garmentTypeData.forEach((element) => {
-                let obj = {};
-                const { name } = c.form.manufacturer || {};
-                (obj.id = element.garmentType
-                  ? element.garmentType.id
-                  : element.id),
-                  (obj["action"] = false);
-                obj.value = [name];
-                obj.name = element.name;
-                element.value = [name];
-                obj.form = {};
-                obj["form"]["garmentType"] = { ...element };
-                obj["form"]["manufacturer"] = { ...c.form.manufacturer };
-                obj["form"]["id"] = c.form.id;
-                (obj.manufacturer = { ...c.form.manufacturer }),
-                  (obj.garmentId = c.id),
-                  (obj.garmentType = { ...element });
-                a.push(obj);
-                return a;
-              });
+              a.push(c);
               return a;
             }
           }, []);
-        const finalres = res.reduce((a, c) => {
-          let te = a.findIndex(
-            (el) =>
-              el.form.manufacturer.name === c.form.manufacturer.name &&
-              el.form.garmentType.name === c.form.garmentType.name
+          return (this.garForMeasurement = finalres);
+        } else {
+          return (this.garForMeasurement = []);
+        }
+      },
+      async fetchSelectedFabricSources() {
+        try {
+          const resp = await this.$http.get(
+            `/fabric-sources/select/${this.storeId}`
           );
-          if (te >= 0) {
-            return a;
-          } else {
-            a.push(c);
-            return a;
-          }
-        }, []);
-        return (this.garForMeasurement = finalres);
-      } else {
-        return (this.garForMeasurement = []);
-      }
+          this.fabricSources = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async getManufacturers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/manufacturers?storeId=${this.storeId}`
+          );
+          this.manufacturers = resp.data;
+          this.manufacturers.forEach((el) => {
+            if (el.displayName && el.displayName.length) {
+              el.displayName.forEach((ele) => {
+                if (ele.storeId === this.storeId) {
+                  el['showName'] = ele.displayName ? ele.displayName : null;
+                }
+              });
+            } else {
+              el['showName'] = el.name;
+            }
+            if (!el.showName) {
+              el.showName = el.name;
+            }
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getGarmentTypes() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get('/garment-types');
+          this.garmentTypes = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchStoreTags() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+          vm.tags = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-    async fetchSelectedFabricSources() {
-      try {
-        const resp = await this.$http.get(
-          `/fabric-sources/select/${this.storeId}`
-        );
-        this.fabricSources = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async getManufacturers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/manufacturers?storeId=${this.storeId}`
-        );
-        this.manufacturers = resp.data;
-        this.manufacturers.forEach((el) => {
-          if (el.displayName && el.displayName.length) {
-            el.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                el["showName"] = ele.displayName ? ele.displayName : null;
-              }
-            });
-          } else {
-            el["showName"] = el.name;
-          }
-          if (!el.showName) {
-            el.showName = el.name;
-          }
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getGarmentTypes() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get("/garment-types");
-        this.garmentTypes = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async fetchStoreTags() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
-        vm.tags = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.status-col {
-  min-width: 300px;
-  height: 100%;
-  margin: 0 6px;
-  background: grey;
-  padding: 12px;
-}
+  .status-col {
+    min-width: 300px;
+    height: 100%;
+    margin: 0 6px;
+    background: grey;
+    padding: 12px;
+  }
 
-.status-dropdown {
-  height: -webkit-fill-available;
-  padding: 0 3px 0 3px;
-  background: rgba(255, 255, 255, 0.1);
-  cursor: pointer;
-  &:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-}
-.status-button {
-  height: -webkit-fill-available;
-  padding: 0 8px 0 8px;
-  cursor: pointer;
-  &:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-}
-.v-expansion-panel::v-deep {
-  .v-expansion-panel-header {
-    font-weight: 600;
-  }
-  &:not(.v-expansion-panel--active) {
-    border-bottom: none !important;
-  }
-  &:before {
-    -webkit-box-shadow: none !important;
-    box-shadow: none !important;
-  }
-}
-
-.v-expansion-panel-header--active::v-deep {
-  background-color: #fff;
-  color: #333;
-  i {
-    color: #333 !important;
-  }
-}
-.v-expansion-panel-content::v-deep {
-  .v-expansion-panel-content__wrap {
-    padding: 0;
-  }
-}
-.filter-accordion-active {
-  background-color: #fff;
-}
-.status-check::v-deep {
-  .v-input--selection-controls__ripple:before {
-    content: none !important;
-  }
-  i.mdi-checkbox-blank-outline {
-    opacity: 0.3;
-  }
-}
-.customer-name {
-  width: max-content;
-  max-width: 240px;
-}
-.hover-check {
-  border-radius: 5px;
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.03);
-  }
-}
-.status-filter-name {
-  max-width: 140px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.status-count {
-  font-size: 0.8rem;
-  padding: 1px 5px;
-  background: rgba(0, 0, 0, 0.04);
-  border-radius: 5px;
-  color: black;
-  margin-left: 6px;
-}
-
-.v-input.v-text-field {
-  background: white;
-}
-
-.v-input--checkbox::v-deep {
-  margin-top: 8px;
-}
-.v-picker::v-deep {
-  .v-date-picker-table {
-    height: auto;
-    .v-btn.v-btn--active:not(:first-of-type) {
-      color: inherit;
-      background-color: grey !important;
-      border-color: var(--v-accent-base) !important;
+  .status-dropdown {
+    height: -webkit-fill-available;
+    padding: 0 3px 0 3px;
+    background: rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
     }
   }
-}
-.v-data-table::v-deep {
-  tr {
-    td:first-child,
-    th:first-child {
-      max-width: 30px;
-      .v-input--selection-controls__ripple {
-        height: 24px;
-        width: 24px;
-        left: -7px;
-        top: -7px;
+  .status-button {
+    height: -webkit-fill-available;
+    padding: 0 8px 0 8px;
+    cursor: pointer;
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  }
+  .v-expansion-panel::v-deep {
+    .v-expansion-panel-header {
+      font-weight: 600;
+    }
+    &:not(.v-expansion-panel--active) {
+      border-bottom: none !important;
+    }
+    &:before {
+      -webkit-box-shadow: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  .v-expansion-panel-header--active::v-deep {
+    background-color: #fff;
+    color: #333;
+    i {
+      color: #333 !important;
+    }
+  }
+  .v-expansion-panel-content::v-deep {
+    .v-expansion-panel-content__wrap {
+      padding: 0;
+    }
+  }
+  .filter-accordion-active {
+    background-color: #fff;
+  }
+  .status-check::v-deep {
+    .v-input--selection-controls__ripple:before {
+      content: none !important;
+    }
+    i.mdi-checkbox-blank-outline {
+      opacity: 0.3;
+    }
+  }
+  .customer-name {
+    width: max-content;
+    max-width: 240px;
+  }
+  .hover-check {
+    border-radius: 5px;
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.03);
+    }
+  }
+  .status-filter-name {
+    max-width: 140px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .status-count {
+    font-size: 0.8rem;
+    padding: 1px 5px;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 5px;
+    color: black;
+    margin-left: 6px;
+  }
+
+  .v-input.v-text-field {
+    background: white;
+  }
+
+  .v-input--checkbox::v-deep {
+    margin-top: 8px;
+  }
+  .v-picker::v-deep {
+    .v-date-picker-table {
+      height: auto;
+      .v-btn.v-btn--active:not(:first-of-type) {
+        color: inherit;
+        background-color: grey !important;
+        border-color: var(--v-accent-base) !important;
       }
     }
   }
-  .v-data-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: white;
-    .v-data-footer__select {
-      height: 50px;
+  .v-data-table::v-deep {
+    tr {
+      td:first-child,
+      th:first-child {
+        max-width: 30px;
+        .v-input--selection-controls__ripple {
+          height: 24px;
+          width: 24px;
+          left: -7px;
+          top: -7px;
+        }
+      }
+    }
+    .v-data-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      .v-data-footer__select {
+        height: 50px;
+      }
+    }
+    .v-data-table__wrapper {
+      padding-bottom: 50px;
     }
   }
-  .v-data-table__wrapper {
-    padding-bottom: 50px;
+  .swatch {
+    margin: 1px 0;
+    // border-radius: 5px !important;
   }
-}
-.swatch {
-  margin: 1px 0;
-  // border-radius: 5px !important;
-}
-// .v-data-table::v-deep {
-//   td,
-//   th {
-//   padding: 0 !important;
-//   }
-//   tr {
-//   cursor: pointer;
-//   }
-// }
+  // .v-data-table::v-deep {
+  //   td,
+  //   th {
+  //   padding: 0 !important;
+  //   }
+  //   tr {
+  //   cursor: pointer;
+  //   }
+  // }
 </style>

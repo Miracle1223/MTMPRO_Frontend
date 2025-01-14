@@ -7,8 +7,9 @@
           <v-spacer></v-spacer>
           <v-col class="text-end">
             <v-btn id="new-garment-type" color="primary">
-              <v-icon left>mdi-tshirt-v</v-icon>New Garment Type</v-btn
-            >
+              <v-icon left>mdi-tshirt-v</v-icon>
+              New Garment Type
+            </v-btn>
           </v-col>
         </v-row>
       </v-card-title>
@@ -37,19 +38,19 @@
             </v-toolbar>
           </template>
           <template v-slot:[`item.name`]="{ item }">
-            <span v-if="!item.garmentTypeData"> {{ item.name }}</span>
+            <span v-if="!item.garmentTypeData">{{ item.name }}</span>
             <span v-else>
               {{ item.name }}
-              <span
-                >(<span
-                  v-for="(gar, index) in item.garmentTypeData"
-                  :key="index"
-                  >{{ gar.name
-                  }}<span v-if="index !== item.garmentTypeData.length - 1"
-                    >,&nbsp;</span
-                  > </span
-                >)</span
-              >
+              <span>
+                (
+                <span v-for="(gar, index) in item.garmentTypeData" :key="index">
+                  {{ gar.name }}
+                  <span v-if="index !== item.garmentTypeData.length - 1">
+                    ,&nbsp;
+                  </span>
+                </span>
+                )
+              </span>
             </span>
           </template>
           <template v-slot:[`item.action`]="{ item }">
@@ -80,72 +81,72 @@
 </template>
 
 <script>
-import CreateGarmentTypeModal from "@/components/global/garmentTypes/CreateGarmentTypeModal";
-import ManageTemplate from "@/components/form-builder/DialogFormBuilder.vue";
-import { mapActions } from "vuex";
-export default {
-  props: {
-    to: String,
-  },
-  components: {
-    CreateGarmentTypeModal,
-    ManageTemplate,
-  },
-  data() {
-    return {
-      headers: [
-        { text: "S No", value: "sNo" },
-        { text: "Garment Type", value: "name" },
-        { text: "", value: "action" },
-      ],
-      search: "",
-      garmentTypes: null,
-      manufacturer: null,
-      garmentType: null,
-    };
-  },
-  async created() {
-    this.setLoading(true);
-    try {
-      await this.getGarmentTypes();
-      this.setLoading(false);
-    } catch (error) {
-      const obj = {
-        message: `${error.response.statusText}`,
-        color: "error",
+  import CreateGarmentTypeModal from '@/components/global/garmentTypes/CreateGarmentTypeModal';
+  import ManageTemplate from '@/components/form-builder/DialogFormBuilder.vue';
+  import { mapActions } from 'vuex';
+  export default {
+    props: {
+      to: String,
+    },
+    components: {
+      CreateGarmentTypeModal,
+      ManageTemplate,
+    },
+    data() {
+      return {
+        headers: [
+          { text: 'S No', value: 'sNo' },
+          { text: 'Garment Type', value: 'name' },
+          { text: '', value: 'action' },
+        ],
+        search: '',
+        garmentTypes: null,
+        manufacturer: null,
+        garmentType: null,
       };
-      vm.$root.openSnackbar(obj);
-    }
-  },
-  methods: {
-    ...mapActions(["setLoading"]),
-    manageDefaultTemplate(gt) {
-      this.$router.push("/garment-types/edit");
-      this.$refs.mt.open(gt);
     },
-    addNewGT(gt) {
-      this.garmentTypes.push(gt);
-      this.getGarmentTypes();
+    async created() {
+      this.setLoading(true);
+      try {
+        await this.getGarmentTypes();
+        this.setLoading(false);
+      } catch (error) {
+        const obj = {
+          message: `${error.response.statusText}`,
+          color: 'error',
+        };
+        vm.$root.openSnackbar(obj);
+      }
     },
-    async getGarmentTypes() {
-      const resp = await this.$http.get("/garment-types");
-      this.garmentTypes = resp.data;
-      this.garmentTypes.forEach((element, index) => {
-        element["sNo"] = ++index;
-      });
+    methods: {
+      ...mapActions(['setLoading']),
+      manageDefaultTemplate(gt) {
+        this.$router.push('/garment-types/edit');
+        this.$refs.mt.open(gt);
+      },
+      addNewGT(gt) {
+        this.garmentTypes.push(gt);
+        this.getGarmentTypes();
+      },
+      async getGarmentTypes() {
+        const resp = await this.$http.get('/garment-types');
+        this.garmentTypes = resp.data;
+        this.garmentTypes.forEach((element, index) => {
+          element['sNo'] = ++index;
+        });
+      },
     },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.new-gt-card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
+  .new-gt-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
 
-// ::v-deep .icon-card-icon {
-//   flex-grow: 1;
-// }
+  // ::v-deep .icon-card-icon {
+  //   flex-grow: 1;
+  // }
 </style>
