@@ -744,8 +744,7 @@
           status.timer = 5;
         }
 
-        this.checkSaveStatus(status);
-        // this.onChangeSetting(status);
+        this.onChangeSetting(status);
       },
       // onChangeHighlight(status) {
       //   this.onChangeSetting(status);
@@ -795,9 +794,7 @@
           manu.timer = 5;
         }
 
-        this.checkSaveData(manu);
-        this.$forceUpdate();
-        // this.onChangeSettingForProduction(manu);
+        this.onChangeSettingForProduction(manu);
       },
       saveTimerForProduction(manu) {
         this.$forceUpdate();
