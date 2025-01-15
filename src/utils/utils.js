@@ -1051,6 +1051,10 @@ const alterationActions = [
   },
 ];
 
+const addDelay = async (ms) => {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+};
+
 export {
   SEP_HEIGHT,
   SEP_WEIGHT,
@@ -1096,4 +1100,5 @@ export {
   THIRD_FABRIC,
   LONG_TAP_TIMEOUT,
   Carriers,
+  addDelay,
 };

@@ -8,7 +8,11 @@
   >
     <v-card v-if="orderStatus" class="order-confirmation-card">
       <v-slide-y-reverse-transition mode="out-in">
-        <div v-if="orderStatus.checkingSystem === STATUS.SUCCESS" key="1">
+        <div
+          class="order-confirmation-card-content"
+          v-if="!isLoading && orderStatus.checkingSystem === STATUS.SUCCESS"
+          key="1"
+        >
           <div class="d-flex align-center flex-column">
             <div class="success-wrapper">
               <img
@@ -30,7 +34,7 @@
             </v-card-text>
           </div>
         </div>
-        <div v-else key="2">
+        <div class="order-confirmation-card-content" v-else key="2">
           <div class="order-confirmation-statuses">
             <order-confirmation-status
               v-if="orderStatus.compilingAndEmailing !== STATUS.NOT_AVAILABLE"
@@ -95,6 +99,10 @@
     },
     props: {
       activator: String,
+      isLoading: {
+        type: Boolean,
+        default: false,
+      },
       orderStatus: {
         type: Object,
         default: () => {},
@@ -156,46 +164,54 @@
     justify-content: center;
     align-items: center;
 
-    .success-wrapper {
-      width: 184px;
-      height: 130px;
-      position: relative;
-      .success-check {
-        position: absolute;
-        height: 56px;
-        width: auto;
-        top: 54px;
-        right: 4px;
-        z-index: 2;
-      }
-      .success-plane {
-        position: absolute;
-        height: 120px;
-        width: auto;
-        left: 0;
-        top: 0;
-        z-index: 1;
-        animation: float 4s ease-in-out infinite;
-      }
-      @keyframes float {
-        0% {
-          transform: translateY(4px);
-        }
-
-        50% {
-          transform: translateY(-4px);
-        }
-
-        100% {
-          transform: translateY(4px);
-        }
-      }
-    }
-
-    .order-confirmation-statuses {
+    .order-confirmation-card-content {
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 16px;
+      justify-content: center;
+      align-items: center;
+
+      .success-wrapper {
+        width: 184px;
+        height: 130px;
+        position: relative;
+        .success-check {
+          position: absolute;
+          height: 56px;
+          width: auto;
+          top: 54px;
+          right: 4px;
+          z-index: 2;
+        }
+        .success-plane {
+          position: absolute;
+          height: 120px;
+          width: auto;
+          left: 0;
+          top: 0;
+          z-index: 1;
+          animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+          0% {
+            transform: translateY(4px);
+          }
+
+          50% {
+            transform: translateY(-4px);
+          }
+
+          100% {
+            transform: translateY(4px);
+          }
+        }
+      }
+
+      .order-confirmation-statuses {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
     }
   }
 </style>

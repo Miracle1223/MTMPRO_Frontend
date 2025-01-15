@@ -912,6 +912,7 @@
       :orderStatus="submittingStatus"
       :garment-count="selectedCount"
       :fabric-count="selectedCountPO"
+      :isLoading="isSubmitting"
       @close="handleCloseOrderConfirmationMoal"
     />
   </v-dialog>
@@ -920,7 +921,7 @@
 <script>
   import OrderConfirmationModal from './OrderConfirmationModal.vue';
   import { mapGetters } from 'vuex';
-  import { isNotNullish } from '@/utils/utils';
+  import { isNotNullish, addDelay } from '@/utils/utils';
   import { filters } from '@/utils/filters';
   import { INITIAL_ORDER_SUBMITTING_STATUS, STATUS } from '@/utils/constant';
   import _ from 'lodash';
@@ -1268,31 +1269,36 @@
               ? STATUS.FAILURE
               : STATUS.SUCCESS;
 
-            this.submittingStatus.updatingStatuses = STATUS.LOADING;
-            const isUpdateStatusSuccess =
-              await this.updateGarmentStatus(garments);
-            this.submittingStatus.updatingStatuses = isUpdateStatusSuccess
-              ? STATUS.SUCCESS
-              : STATUS.FAILURE;
+            if (this.submittingStatus.compilingAndEmailing === STATUS.SUCCESS) {
+              this.submittingStatus.updatingStatuses = STATUS.LOADING;
+              await addDelay(1000);
+              const isUpdateStatusSuccess =
+                await this.updateGarmentStatus(garments);
+              this.submittingStatus.updatingStatuses = isUpdateStatusSuccess
+                ? STATUS.SUCCESS
+                : STATUS.FAILURE;
 
-            try {
-              this.submittingStatus.lockingGarmentData = STATUS.LOADING;
-              if (lockGarmentIds.length) {
-                await this.$http.post(`garment/lock-multiple`, {
-                  custId: this.customer.id,
-                  storeId: this.storeId,
-                  garments: lockGarmentIds,
-                  createdBy: this.$auth.user.picture,
-                });
+              try {
+                this.submittingStatus.lockingGarmentData = STATUS.LOADING;
+                await addDelay(1000);
+                if (lockGarmentIds.length) {
+                  await this.$http.post(`garment/lock-multiple`, {
+                    custId: this.customer.id,
+                    storeId: this.storeId,
+                    garments: lockGarmentIds,
+                    createdBy: this.$auth.user.picture,
+                  });
+                }
+                this.submittingStatus.lockingGarmentData = STATUS.SUCCESS;
+              } catch (error) {
+                this.submittingStatus.lockingGarmentData = STATUS.FAILURE;
+                console.error('locking', error);
               }
-              this.submittingStatus.lockingGarmentData = STATUS.SUCCESS;
-            } catch (error) {
-              this.submittingStatus.lockingGarmentData = STATUS.FAILURE;
-              console.error('locking', error);
             }
           }
           if (this.selectedCountPO) {
             this.submittingStatus.addingFabrics = STATUS.LOADING;
+            await addDelay(1000);
             const isSuccess = await this.sendToFabricPO();
             this.submittingStatus.addingFabrics = isSuccess
               ? STATUS.SUCCESS
@@ -1305,7 +1311,10 @@
         } catch (error) {
           console.log(error);
         }
+        this.submittingStatus.checkingSystem = STATUS.LOADING;
+        await addDelay(1000);
         this.checkSubmitStatus();
+        await addDelay(2000);
         this.isSubmitting = false;
       },
       handleCloseOrderConfirmationMoal() {
