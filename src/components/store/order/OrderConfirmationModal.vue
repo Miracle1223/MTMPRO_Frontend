@@ -32,6 +32,7 @@
             <v-card-text class="grey--text text-center py-0">
               {{ successText }}
             </v-card-text>
+            <v-btn @click="handleClose">Close</v-btn>
           </div>
         </div>
         <div class="order-confirmation-card-content" v-else key="2">
@@ -69,26 +70,15 @@
             />
           </div>
         </div>
-        <v-card-text
-          v-if="orderStatus.checkingSystem === STATUS.FAILURE"
-          class="notice-error error--text text-center mt-2"
-        >
-          There was a problem submitting your order.
-          <br />
-          Please contact technical support.
-        </v-card-text>
+        <div v-if="orderStatus.checkingSystem === STATUS.FAILURE">
+          <v-card-text class="notice-error error--text text-center mt-2">
+            There was a problem submitting your order.
+            <br />
+            Please contact technical support.
+          </v-card-text>
+          <v-btn @click="handleClose">Close</v-btn>
+        </div>
       </v-slide-y-reverse-transition>
-      <v-fade-transition>
-        <v-btn
-          v-if="
-            (orderStatus.checkingSystem === STATUS.SUCCESS && !isLoading) ||
-            orderStatus.checkingSystem === STATUS.FAILURE
-          "
-          @click="handleClose"
-        >
-          Close
-        </v-btn>
-      </v-fade-transition>
     </v-card>
   </v-dialog>
 </template>
