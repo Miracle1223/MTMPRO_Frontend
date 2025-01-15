@@ -73,6 +73,10 @@
         type: Number,
         default: 0,
       },
+      showLoadingMessage: {
+        type: Boolean,
+        default: false,
+      },
     },
     data() {
       return {
