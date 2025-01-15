@@ -42,17 +42,21 @@
               label="Compiling and sending email"
               :success-count="orderStatus.compilingAndEmailingSuccessCount"
               :failure-count="orderStatus.compilingAndEmailingFailureCount"
-            />
-            <order-confirmation-status
-              v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
-              :status="orderStatus.updatingStatuses"
-              label="Updating garment status"
+              :show-loading-message="
+                orderStatus.compilingAndEmailing === STATUS.LOADING
+              "
             />
             <order-confirmation-status
               v-if="orderStatus.lockingGarmentData !== STATUS.NOT_AVAILABLE"
               :status="orderStatus.lockingGarmentData"
               label="Locking garment data"
             />
+            <order-confirmation-status
+              v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
+              :status="orderStatus.updatingStatuses"
+              label="Updating garment status"
+            />
+
             <order-confirmation-status
               v-if="orderStatus.addingFabrics !== STATUS.NOT_AVAILABLE"
               :status="orderStatus.addingFabrics"
@@ -64,20 +68,20 @@
               label="Checking system"
             />
           </div>
-          <v-card-text
-            v-if="orderStatus.checkingSystem === STATUS.FAILURE"
-            class="notice-error error--text text-center mt-2"
-          >
-            There was a problem submitting your order.
-            <br />
-            Please contact technical support.
-          </v-card-text>
         </div>
+        <v-card-text
+          v-if="orderStatus.checkingSystem === STATUS.FAILURE"
+          class="notice-error error--text text-center mt-2"
+        >
+          There was a problem submitting your order.
+          <br />
+          Please contact technical support.
+        </v-card-text>
       </v-slide-y-reverse-transition>
       <v-fade-transition>
         <v-btn
           v-if="
-            orderStatus.checkingSystem === STATUS.SUCCESS ||
+            (orderStatus.checkingSystem === STATUS.SUCCESS && !isLoading) ||
             orderStatus.checkingSystem === STATUS.FAILURE
           "
           @click="handleClose"

@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="order-confirm-line-item">
-      <template>
+      <div class="status-icon-wrapper">
         <v-icon v-if="status === STATUS.SUCCESS" color="success" width="3">
           mdi-check-circle
         </v-icon>
@@ -16,22 +16,37 @@
           size="20"
         />
         <div class="status-icon-blank" v-else></div>
-      </template>
+      </div>
       <v-card-text
         class="py-0 px-0"
-        :class="{ 'grey--text': status === STATUS.INITIAL }"
+        :class="status === STATUS.INITIAL ? 'grey--text' : 'line-item-label'"
       >
         {{ label }}
       </v-card-text>
     </div>
-    <div v-if="successCount || failureCount" class="status-detail caption">
-      <span v-if="successCount" class="success-label">
-        {{ successCount }} successed
-      </span>
-      <span v-if="failureCount" class="failure-label">
-        {{ failureCount }} failed
-      </span>
-    </div>
+    <v-slide-y-reverse-transition mode="out-in">
+      <div
+        v-if="successCount || failureCount"
+        class="status-detail caption"
+        key="1"
+      >
+        <span v-if="successCount" class="success-label">
+          {{ successCount }} successful
+        </span>
+        <span v-if="failureCount" class="failure-label">
+          {{ failureCount }} failed
+        </span>
+      </div>
+      <div
+        v-else-if="showLoadingMessage && !successCount && !failureCount"
+        class="status-detail caption"
+        key="2"
+      >
+        <span class="grey--text text--lighten-1 font-italic">
+          Processing...
+        </span>
+      </div>
+    </v-slide-y-reverse-transition>
   </div>
 </template>
 
@@ -56,6 +71,10 @@
         type: Number,
         default: 0,
       },
+      showLoadingMessage: {
+        type: Boolean,
+        default: false,
+      },
     },
     data() {
       return {
@@ -66,10 +85,20 @@
 </script>
 
 <style lang="scss" scoped>
+  .line-item-label::v-deep {
+    color: rgba(0, 0, 0, 0.8) !important;
+  }
   .order-confirm-line-item {
     display: flex;
     align-items: center;
     gap: 16px;
+    .status-icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: auto;
+    }
 
     .status-icon-blank {
       width: 20px;
@@ -77,7 +106,7 @@
     }
   }
   .status-detail {
-    margin-left: 36px;
+    margin-left: 48px;
     display: flex;
     gap: 16px;
 
