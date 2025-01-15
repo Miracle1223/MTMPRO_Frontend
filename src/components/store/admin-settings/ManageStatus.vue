@@ -141,6 +141,19 @@
                               type="number"
                             ></v-text-field>
                           </v-slide-x-transition>
+                          <div
+                            class="mr-5"
+                            style="margin-left: auto"
+                            v-if="manu.isSave"
+                          >
+                            <v-btn
+                              color="primary"
+                              @click="saveTimerForProduction(manu)"
+                              depressed
+                            >
+                              Save
+                            </v-btn>
+                          </div>
                         </div>
                         <!-- Change Status -->
                         <!-- <div class="d-flex align-center mb-3">
@@ -339,6 +352,16 @@
                             type="number"
                           ></v-text-field>
                         </v-slide-x-transition>
+                        <v-btn
+                          v-if="status.isSave"
+                          color="primary"
+                          @click="saveTimer(status)"
+                          depressed
+                          class="mr-2"
+                          style="margin-left: auto"
+                        >
+                          Save
+                        </v-btn>
                       </div>
                       <!-- Highlight Switch -->
                       <!-- <div class="d-flex align-center">
@@ -378,11 +401,13 @@
     data() {
       return {
         statuses: [],
+        saveStatuses: [],
         manufacturers: [],
         garmentStatuses,
         importantStatuses,
         // isCalendarEnabled: false,
         timerStatuses: {},
+        saveTimerStatuses: {},
         isAutoUpdateFabricPOValue: false,
       };
     },
@@ -437,6 +462,7 @@
         // obj.isHighlight = false;
         obj.isDueDate = false;
         obj.timer = null;
+        obj.isSave = false;
 
         if (
           this.importantStatuses.find(
@@ -447,6 +473,11 @@
         }
 
         this.statuses.push(obj);
+        this.saveStatuses.push({
+          isTimer: false,
+          timer: null,
+          name: obj.name,
+        });
       });
 
       this.fetchStatuses();
@@ -463,14 +494,28 @@
             let index = this.statuses.findIndex(
               (status) => status.name.toUpperCase() == item.name.toUpperCase()
             );
+            let saveIndex = this.saveStatuses.findIndex(
+              (status) => status.name.toUpperCase() == item.name.toUpperCase()
+            );
             if (index != -1) {
               if (this.statuses[index].isVisible != 2) {
                 this.statuses[index].isVisible = item.isVisible;
+                this.statuses[index].isSave = false;
               }
               this.statuses[index].isTimer = item.isTimer;
               // this.statuses[index].isHighlight = item.isHighlight;
               this.statuses[index].timer = item.timer;
+              this.statuses[index].isSave = false;
               this.statuses[index].isDueDate = item.isDueDate;
+            }
+            if (saveIndex != -1) {
+              if (this.saveStatuses[saveIndex].isVisible != 2) {
+                this.saveStatuses[saveIndex].isVisible = item.isVisible;
+              }
+              this.saveStatuses[saveIndex].isTimer = item.isTimer;
+              // this.saveStatuses[saveIndex].isHighlight = item.isHighlight;
+              this.saveStatuses[saveIndex].timer = item.timer;
+              this.saveStatuses[saveIndex].isDueDate = item.isDueDate;
             }
           });
         } catch (error) {
@@ -528,11 +573,16 @@
             '/stores/statuses/' + this.storeId,
             payload
           );
-          // const visible = {
-          //   message: "Status info updated",
-          //   color: "info",
-          // };
-          // this.$root.openSnackbar(visible);
+
+          status.isSave = false;
+          this.updateSaveStatus(status);
+          this.checkSaveStatus(status);
+
+          const visible = {
+            message: `Timer updated for '${status.name}'`,
+            color: 'info',
+          };
+          this.$root.openSnackbar(visible);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -593,8 +643,16 @@
               manuId: manu.id,
               isTimer: false,
               // isHighlight: false,
-              timer: 0,
+              timer: null,
+              isSave: false,
               status: 'Production',
+            };
+          });
+          vm.saveTimerStatuses['Production'] = vm.manufacturers.map((manu) => {
+            return {
+              manuId: manu.id,
+              isTimer: false,
+              timer: null,
             };
           });
           vm.timerStatuses['Rush Production'] = vm.manufacturers.map((manu) => {
@@ -603,10 +661,20 @@
               manuId: manu.id,
               isTimer: false,
               // isHighlight: false,
-              timer: 0,
+              timer: null,
+              isSave: false,
               status: 'Rush Production',
             };
           });
+          vm.saveTimerStatuses['Rush Production'] = vm.manufacturers.map(
+            (manu) => {
+              return {
+                manuId: manu.id,
+                isTimer: false,
+                timer: null,
+              };
+            }
+          );
           vm.$forceUpdate();
         } catch (error) {
           const obj = {
@@ -616,6 +684,44 @@
           vm.$root.openSnackbar(obj);
         }
       },
+      checkSaveStatus(status) {
+        let findIndex = this.saveStatuses.findIndex(
+          (e) => e.name.toUpperCase() == status.name.toUpperCase()
+        );
+        if (findIndex > -1) {
+          if (
+            this.saveStatuses[findIndex].isTimer != status.isTimer ||
+            this.saveStatuses[findIndex].timer != status.timer
+          ) {
+            status.isSave = true;
+          } else {
+            status.isSave = false;
+          }
+        } else {
+          this.saveStatuses.push({
+            isTimer: status.isTimer,
+            timer: status.timer,
+            name: status.name,
+          });
+        }
+        this.$forceUpdate();
+      },
+      updateSaveStatus(status) {
+        let findIndex = this.saveStatuses.findIndex(
+          (e) => e.name.toUpperCase() == status.name.toUpperCase()
+        );
+        if (findIndex > -1) {
+          this.saveStatuses[findIndex].isTimer = status.isTimer;
+          this.saveStatuses[findIndex].timer = status.timer;
+        } else {
+          this.saveStatuses.push({
+            isTimer: status.isTimer,
+            timer: status.timer,
+            name: status.name,
+          });
+        }
+        this.$forceUpdate();
+      },
       onChangeTimer(status) {
         if (!status.timer) {
           status.timer = 1;
@@ -624,6 +730,10 @@
           status.isTimer = true;
           // status.isHighlight = false;
         }
+        // this.onChangeSetting(status);
+        this.checkSaveStatus(status);
+      },
+      saveTimer(status) {
         this.onChangeSetting(status);
       },
       onChangeIsTimer(status) {
@@ -633,7 +743,9 @@
         } else {
           status.timer = 5;
         }
-        this.onChangeSetting(status);
+
+        this.checkSaveStatus(status);
+        // this.onChangeSetting(status);
       },
       // onChangeHighlight(status) {
       //   this.onChangeSetting(status);
@@ -641,6 +753,40 @@
       onChangeDueDate(status) {
         this.onChangeSetting(status);
       },
+
+      checkSaveData(manu) {
+        let _manu = this.saveTimerStatuses[manu.status].find(
+          (el) => el.manuId == manu.manuId
+        );
+        if (!_manu) {
+          _manu = manu;
+          manu.isSave = true;
+        } else {
+          if (_manu.timer != manu.timer || _manu.isTimer != manu.isTimer) {
+            manu.isSave = true;
+          } else manu.isSave = false;
+        }
+      },
+      updateItemData(manu) {
+        let _manu_index = this.saveTimerStatuses[manu.status].findIndex(
+          (el) => el.manuId == manu.manuId
+        );
+
+        if (_manu_index > -1) {
+          this.saveTimerStatuses[manu.status][_manu_index].manuId = manu.manuId;
+          this.saveTimerStatuses[manu.status][_manu_index].timer = manu.timer;
+          this.saveTimerStatuses[manu.status][_manu_index].isTimer =
+            manu.isTimer;
+        } else {
+          this.saveTimerStatuses[manu.status].push({
+            manuId: manu.manuId,
+            timer: manu.manuId,
+            isTimer: manu.manuId,
+          });
+        }
+        this.$forceUpdate();
+      },
+
       onChangeIsTimerForProduction(manu) {
         if (!manu.isTimer) {
           // manu.isHighlight = false;
@@ -648,6 +794,12 @@
         } else {
           manu.timer = 5;
         }
+
+        this.checkSaveData(manu);
+        this.$forceUpdate();
+        // this.onChangeSettingForProduction(manu);
+      },
+      saveTimerForProduction(manu) {
         this.$forceUpdate();
         this.onChangeSettingForProduction(manu);
       },
@@ -656,8 +808,10 @@
           manu.isTimer = true;
           // manu.isHighlight = false;
         }
+        manu.isSave = true;
+        this.checkSaveData(manu);
         this.$forceUpdate();
-        this.onChangeSettingForProduction(manu);
+        // this.onChangeSettingForProduction(manu);
       },
       onChangeHighlightForProduction(manu) {
         this.onChangeSettingForProduction(manu);
@@ -671,7 +825,7 @@
             timer: manu.timer,
             name: manu.name,
             storeId: vm.storeId,
-            manuId: manu.id,
+            manuId: manu.manuId,
             status: manu.status,
           };
           const resp = await vm.$http.put(
@@ -680,11 +834,16 @@
               payload,
             }
           );
-          // const visible = {
-          //   message: "Status info updated",
-          //   color: "info",
-          // };
-          // this.$root.openSnackbar(visible);
+
+          manu.isShow = false;
+          this.updateItemData(manu);
+          this.checkSaveData(manu);
+
+          const visible = {
+            message: `Timer updated for '${manu.name}'`,
+            color: 'info',
+          };
+          this.$root.openSnackbar(visible);
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -699,16 +858,24 @@
           const resp = await vm.$http.get('/manufacturers/timer/' + vm.storeId);
           resp.data.forEach((item) => {
             const timerStatusArr = vm.timerStatuses[item.status];
+            const saveTimerStatusArr = vm.saveTimerStatuses[item.status];
             if (!timerStatusArr) {
               return;
             }
             const timerStatus = timerStatusArr.find(
               (el) => el.manuId == item.manuId
             );
+            const saveTimerStatus = saveTimerStatusArr.find(
+              (el) => el.manuId == item.manuId
+            );
             if (timerStatus) {
               timerStatus.isTimer = item.isTimer;
               // timerStatus.isHighlight = item.isHighlight;
               timerStatus.timer = item.timer;
+            }
+            if (saveTimerStatus) {
+              saveTimerStatus.isTimer = item.isTimer;
+              saveTimerStatus.timer = item.timer;
             }
           });
           vm.$forceUpdate();
