@@ -19,12 +19,12 @@
       </div>
       <v-card-text
         class="py-0 px-0"
-        :class="{ 'grey--text': status === STATUS.INITIAL }"
+        :class="status === STATUS.INITIAL ? 'grey--text' : 'line-item-label'"
       >
         {{ label }}
       </v-card-text>
     </div>
-    <v-slide-x-transition>
+    <v-slide-y-reverse-transition mode="out-in">
       <div
         v-if="successCount || failureCount"
         class="status-detail caption"
@@ -37,18 +37,16 @@
           {{ failureCount }} failed
         </span>
       </div>
-    </v-slide-x-transition>
-    <v-slide-x-transition>
       <div
-        v-if="showLoadingMessage && !successCount && !failureCount"
+        v-else-if="showLoadingMessage && !successCount && !failureCount"
         class="status-detail caption"
         key="2"
       >
-        <span class="grey--text text--lighten-1 font-italic ml-3">
+        <span class="grey--text text--lighten-1 font-italic">
           Processing...
         </span>
       </div>
-    </v-slide-x-transition>
+    </v-slide-y-reverse-transition>
   </div>
 </template>
 
@@ -87,6 +85,9 @@
 </script>
 
 <style lang="scss" scoped>
+  .line-item-label::v-deep {
+    color: rgba(0, 0, 0, 0.8) !important;
+  }
   .order-confirm-line-item {
     display: flex;
     align-items: center;
@@ -105,7 +106,7 @@
     }
   }
   .status-detail {
-    margin-left: 36px;
+    margin-left: 48px;
     display: flex;
     gap: 16px;
 

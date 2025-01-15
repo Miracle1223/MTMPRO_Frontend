@@ -47,15 +47,16 @@
               "
             />
             <order-confirmation-status
-              v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
-              :status="orderStatus.updatingStatuses"
-              label="Updating garment status"
-            />
-            <order-confirmation-status
               v-if="orderStatus.lockingGarmentData !== STATUS.NOT_AVAILABLE"
               :status="orderStatus.lockingGarmentData"
               label="Locking garment data"
             />
+            <order-confirmation-status
+              v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
+              :status="orderStatus.updatingStatuses"
+              label="Updating garment status"
+            />
+
             <order-confirmation-status
               v-if="orderStatus.addingFabrics !== STATUS.NOT_AVAILABLE"
               :status="orderStatus.addingFabrics"
@@ -67,15 +68,15 @@
               label="Checking system"
             />
           </div>
-          <v-card-text
-            v-if="orderStatus.checkingSystem === STATUS.FAILURE"
-            class="notice-error error--text text-center mt-2"
-          >
-            There was a problem submitting your order.
-            <br />
-            Please contact technical support.
-          </v-card-text>
         </div>
+        <v-card-text
+          v-if="orderStatus.checkingSystem === STATUS.FAILURE"
+          class="notice-error error--text text-center mt-2"
+        >
+          There was a problem submitting your order.
+          <br />
+          Please contact technical support.
+        </v-card-text>
       </v-slide-y-reverse-transition>
       <v-fade-transition>
         <v-btn
