@@ -42,6 +42,9 @@
               label="Compiling and sending email"
               :success-count="orderStatus.compilingAndEmailingSuccessCount"
               :failure-count="orderStatus.compilingAndEmailingFailureCount"
+              :show-loading-message="
+                orderStatus.compilingAndEmailing === STATUS.LOADING
+              "
             />
             <order-confirmation-status
               v-if="orderStatus.updatingStatuses !== STATUS.NOT_AVAILABLE"
@@ -77,7 +80,7 @@
       <v-fade-transition>
         <v-btn
           v-if="
-            orderStatus.checkingSystem === STATUS.SUCCESS ||
+            (orderStatus.checkingSystem === STATUS.SUCCESS && !isLoading) ||
             orderStatus.checkingSystem === STATUS.FAILURE
           "
           @click="handleClose"
