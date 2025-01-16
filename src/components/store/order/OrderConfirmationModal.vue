@@ -69,14 +69,18 @@
               label="Checking system"
             />
           </div>
-        </div>
-        <div v-if="orderStatus.checkingSystem === STATUS.FAILURE">
-          <v-card-text class="notice-error error--text text-center mt-2">
-            There was a problem submitting your order.
-            <br />
-            Please contact technical support.
-          </v-card-text>
-          <v-btn @click="handleClose">Close</v-btn>
+          <!-- show if failure -->
+          <div
+            v-if="orderStatus.checkingSystem === STATUS.FAILURE"
+            class="d-flex flex-column align-center w-100 px-2"
+          >
+            <v-card-text class="notice-error error--text text-center mt-2">
+              There was a problem submitting your order.
+              <br />
+              Please contact technical support.
+            </v-card-text>
+            <v-btn @click="handleClose" class="mt-4">Close</v-btn>
+          </div>
         </div>
       </v-slide-y-reverse-transition>
     </v-card>
