@@ -819,7 +819,7 @@
                           >
                             <v-list-item-content>
                               <div
-                                class="d-flex flex-column"
+                                class="d-flex flex-column mt-n1"
                                 v-if="addingGarmentId !== item.formId"
                               >
                                 <div class="caption grey--text">
@@ -832,7 +832,7 @@
                               <v-progress-circular
                                 v-else
                                 size="20"
-                                color="primary"
+                                color="grey lighten-1"
                                 width="2"
                                 indeterminate
                               ></v-progress-circular>
@@ -865,7 +865,7 @@
                           >
                             <v-list-item-content>
                               <div
-                                class="d-flex flex-column"
+                                class="d-flex flex-column mt-n1"
                                 v-if="addingGarmentId !== item.formId"
                               >
                                 <div class="caption grey--text">
@@ -878,7 +878,7 @@
                               <v-progress-circular
                                 v-else
                                 size="20"
-                                color="primary"
+                                color="grey lighten-1"
                                 width="2"
                                 indeterminate
                               ></v-progress-circular>

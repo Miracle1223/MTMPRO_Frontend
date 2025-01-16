@@ -448,8 +448,8 @@ $divider: #f1f1f1;
       margin: 12px 18px 0 0 !important;
       align-self: start;
 
-      &.list-item-has-desc {
-        margin: 13px 18px 0 0 !important;
+      &.list-item-has-write-in {
+        margin: 18px 18px 0 0 !important;
       }
 
       .v-input::v-deep:not(.v-input--is-label-active) {

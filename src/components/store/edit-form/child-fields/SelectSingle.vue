@@ -195,8 +195,7 @@
               <template v-slot:default="{ active }">
                 <v-list-item-action
                   :class="{
-                    'align-self-start list-item-has-desc':
-                      op.itemType === 'SELECT' && op.hasDescription,
+                    'list-item-has-write-in': op.itemType === 'WRITE_IN',
                   }"
                 >
                   <v-checkbox
@@ -209,7 +208,7 @@
                   <div class="d-flex align-center" style="gap: 16px">
                     <div>
                       <div>{{ op.value }}</div>
-                      <div class="manf-code" v-if="showManuCode">
+                      <div class="manf-code" v-if="op.showManuCode">
                         {{ op.mfCode }}
                       </div>
                     </div>
