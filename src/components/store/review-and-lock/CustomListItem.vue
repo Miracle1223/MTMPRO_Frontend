@@ -199,6 +199,7 @@
       },
       filteredItems() {
         let items = [...this.items];
+        items = items.filter((el) => el.name !== 'expected by');
         if (this.isFabricFields) {
           // in case of manufacturer supplier only
           // if (this.garment.option == 1) {

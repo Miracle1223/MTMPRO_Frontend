@@ -693,7 +693,52 @@
                     label="Previous Garment #"
                     tabindex="2"
                   ></v-text-field>
-                  <!-- Customer Need-By Date -->
+                  <!-- Retailer Need-By Date -->
+                  <v-menu
+                    ref="retNeedBymenu"
+                    v-model="retNeedBymenu"
+                    :close-on-content-click="false"
+                    :return-value.sync="retNeedBy"
+                    transition="scale-transition"
+                    offset-y
+                  >
+                    <template v-slot:activator="{ on }">
+                      <v-text-field
+                        v-model="retNeedBy"
+                        label="Retailer Need-By Date"
+                        prepend-inner-icon="mdi-calendar-alert"
+                        readonly
+                        v-on="on"
+                        clearable
+                        class="mt-1"
+                        tabindex="3"
+                        hide-details
+                      ></v-text-field>
+                    </template>
+                    <v-date-picker
+                      :min="new Date().toISOString().slice(0, 10)"
+                      ref="picker"
+                      v-model="defaultRetailerDate"
+                      color="accent"
+                      no-title
+                      class="pb-3"
+                      @input="$refs.updateGarmentDiv.focus()"
+                    ></v-date-picker>
+                  </v-menu>
+                  <v-checkbox
+                    v-model="priority"
+                    class="mt-4 pb-0"
+                    color="error"
+                    label="Rush Order"
+                    tabindex="4"
+                    style="width: max-content"
+                    hide-details
+                    dense
+                  ></v-checkbox>
+                  <!-- <v-divider></v-divider> -->
+                  <v-card-subtitle class="caps px-0 pt-8 pb-2">
+                    Internal Reference Only
+                  </v-card-subtitle>
                   <v-menu
                     ref="expectedBymenu"
                     v-model="expectedBymenu"
@@ -725,20 +770,6 @@
                       @input="$refs.updateGarmentDiv.focus()"
                     ></v-date-picker>
                   </v-menu>
-                  <v-checkbox
-                    v-model="priority"
-                    class="mt-4 pb-0"
-                    color="error"
-                    label="Rush Order"
-                    tabindex="4"
-                    style="width: max-content"
-                    hide-details
-                    dense
-                  ></v-checkbox>
-                  <!-- <v-divider></v-divider> -->
-                  <v-card-subtitle class="caps px-0 pt-8 pb-2">
-                    Internal Reference Only
-                  </v-card-subtitle>
                   <v-checkbox
                     v-model="shipToClient"
                     class="mt-0 pb-0"
@@ -1935,10 +1966,13 @@
         garmentInfoData: {},
         garmentNumber: '',
         previousOrder: '',
+        retNeedBy: '',
+        retNeedBymenu: false,
         expectedBy: '',
         expectedBymenu: false,
         estShippingDate: '',
         estShippingDateMenu: false,
+        defaultRetailerDate: '',
         defaultFormatDate: '',
         defaultFormatDate1: '',
         defaultFormatDate2: '',
@@ -2551,11 +2585,21 @@
       defaultFormatDate2(value) {
         this.orderConfirmDate = this.formatDate(value);
       },
+      defaultRetailerDate(value) {
+        this.retNeedBy = this.formatDate(value);
+      },
       expectedBy(val) {
         if (!val) {
           this.defaultFormatDate = '';
         } else if (val && this.$refs.expectedBymenu) {
           this.$refs.expectedBymenu.save(val);
+        }
+      },
+      retNeedBy(val) {
+        if (!val) {
+          this.defaultRetailerDate = '';
+        } else if (val && this.$refs.retNeedBymenu) {
+          this.$refs.retNeedBymenu.save(val);
         }
       },
       estShippingDate(val) {
@@ -2691,7 +2735,6 @@
           status: this.garment.garmentStatus,
           data: [],
         };
-
         for (const [key, value] of Object.entries(this.garmentInfoData)) {
           let obj = { id: '', value: '', garmentId: this.garment.id };
 
@@ -2708,7 +2751,7 @@
               obj.id = value;
               obj.value = this.previousOrder;
               break;
-            default:
+            case 'expectedBy':
               obj.id = value;
               obj.value = this.expectedBy;
               break;
@@ -2752,6 +2795,11 @@
           value: this.garment.isTryonFitting,
           garmentId: this.garment.id,
         });
+        payload.data.push({
+          id: -8,
+          value: this.retNeedBy,
+          garmentId: this.garment.id,
+        });
 
         try {
           await this.$http.post('/garment/designFields/add', payload);
@@ -2766,6 +2814,7 @@
           this.garment.garmentNumber = this.garmentNumber;
           this.garment.priority = this.priority ? 'rush' : 'standard';
           this.garment.expected_by = this.expectedBy;
+          this.garment.retNeedByDate = this.retNeedBy;
           this.garment.last_order = this.previousOrder;
           this.garment.shipToClient = this.shipToClient;
           this.garment.remake = this.remake;
@@ -3942,6 +3991,7 @@
         vm.garmentNumber = vm.garment.garmentNumber;
         vm.previousOrder = vm.garment.last_order;
         vm.expectedBy = vm.garment.expected_by;
+        vm.retNeedBy = vm.garment.retNeedByDate;
         vm.priority = vm.garment.priority === 'rush' ? true : false;
         vm.estShippingDate = vm.garment.estShippingDate;
         vm.shipToClient = vm.garment.shipToClient;
