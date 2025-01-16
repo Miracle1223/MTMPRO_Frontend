@@ -115,7 +115,7 @@
                         </div>
                       </v-expansion-panel-header>
                       <v-expansion-panel-content>
-                        <div class="d-flex align-center mt-5 mb-3">
+                        <div class="timer-row mt-5">
                           <v-switch
                             v-model="manu.isTimer"
                             dense
@@ -141,11 +141,7 @@
                               type="number"
                             ></v-text-field>
                           </v-slide-x-transition>
-                          <div
-                            class="mr-5"
-                            style="margin-left: auto"
-                            v-if="manu.isSave"
-                          >
+                          <div class="ml-3" v-if="manu.isSave">
                             <v-btn
                               color="primary"
                               @click="saveTimerForProduction(manu)"
@@ -323,7 +319,7 @@
                         </template>
                       </v-switch>
                       <div
-                        class="d-flex align-center mb-3"
+                        class="timer-row"
                         v-if="status.name != 'Alterations'"
                       >
                         <v-switch
@@ -357,8 +353,7 @@
                           color="primary"
                           @click="saveTimer(status)"
                           depressed
-                          class="mr-2"
-                          style="margin-left: auto"
+                          class="ml-3"
                         >
                           Save
                         </v-btn>
@@ -904,6 +899,12 @@
 </script>
 
 <style scoped lang="scss">
+  .timer-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem; /* mb-3 */
+    height: 38px;
+  }
   .sticky-top {
     position: sticky;
     top: 0;
