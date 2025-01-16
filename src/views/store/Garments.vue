@@ -1281,7 +1281,8 @@
             align: ' d-none',
             show: true,
           },
-          { id: 12, text: 'Need By', value: 'expectedBy', show: true },
+          { id: 20, text: 'Ret. Need By', value: 'retNeedByDate', show: false },
+          { id: 12, text: 'Cust. Need By', value: 'expectedBy', show: true },
           { id: 13, text: 'Est. Ship', value: 'estShippingDate', show: true },
           {
             id: 14,
@@ -2346,6 +2347,7 @@
 
         // Applying `normalDate1` filter to `item.estShippingDate`
         obj.estShippingDate = filters.normalDate1(item.estShippingDate);
+        obj.retNeedByDate = filters.normalDate1(item.retNeedByDate);
         obj.editEstShippingDateActive = false;
 
         obj.shipToClient = item.shipToClient;

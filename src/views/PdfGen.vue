@@ -134,6 +134,14 @@
                   <span v-else>{{ bdt.value }}</span>
                 </v-list-item-content>
               </v-list-item>
+              <v-list-item>
+                <v-list-item-content class="field-name">
+                  Retailer Need-By
+                </v-list-item-content>
+                <v-list-item-content class="field-value">
+                  {{ garment.retNeedByDate }}
+                </v-list-item-content>
+              </v-list-item>
             </v-list>
           </v-col>
         </v-row>
@@ -3540,7 +3548,8 @@
         if (!this.garment) {
           return [];
         }
-        const items = [...this.bookend_design_top];
+        let items = [...this.bookend_design_top];
+        items = items.filter((el) => el.name !== 'expected by');
         if (isGarmentShowBasted(this.garment)) {
           items.push({
             name: this.tryonFittingName,

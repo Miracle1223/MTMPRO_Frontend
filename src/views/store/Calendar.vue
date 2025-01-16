@@ -81,7 +81,36 @@
                 </div>
               </div>
               <div>
-                <div v-if="shippingGarments.length" key="tr3">
+                <div class="mb-2" v-if="retNeedByGarments.length" key="tr3">
+                  <v-chip label dark color="grey darken-3">
+                    <v-icon
+                      size="15"
+                      color="white"
+                      style="opacity: 0.6"
+                      left
+                      class="mr-3"
+                    >
+                      mdi-calendar-alert
+                    </v-icon>
+                    Retailer Need-By Date
+                  </v-chip>
+                  <v-chip label color="grey lighten-3" class="ml-2">
+                    <v-icon left size="16" color="grey darken-2">
+                      mdi-calendar-today
+                    </v-icon>
+                    Due Today
+                  </v-chip>
+                </div>
+                <div class="mb-8" v-if="retNeedByGarments.length" key="tr4">
+                  <calendar-garment-table
+                    :shippingGarments="retNeedByGarments"
+                    :headers="headers"
+                    :tags="tags"
+                  ></calendar-garment-table>
+                </div>
+              </div>
+              <div>
+                <div class="mb-2" v-if="shippingGarments.length" key="tr3">
                   <v-chip label dark color="grey darken-3">
                     <v-icon
                       size="15"
@@ -228,6 +257,7 @@
         ],
         statuses: [],
         shippingGarments: [],
+        retNeedByGarments: [],
         expectedByGarments: [],
         tags: [],
         garmentStatuses,
@@ -299,14 +329,23 @@
 
           for (const date in resp.data) {
             const data = resp.data[date];
-            const { expectedByGarments, shippingGarments, timerStatuses } =
-              resp.data[date];
+            const {
+              expectedByGarments,
+              shippingGarments,
+              retNeedByGarments,
+              timerStatuses,
+            } = resp.data[date];
             data.expectedByGarments = expectedByGarments.map((garment) => {
               const obj = {};
               vm.updateGarment(obj, garment);
               return obj;
             });
             data.shippingGarments = shippingGarments.map((garment) => {
+              const obj = {};
+              vm.updateGarment(obj, garment);
+              return obj;
+            });
+            data.retNeedByGarments = retNeedByGarments.map((garment) => {
               const obj = {};
               vm.updateGarment(obj, garment);
               return obj;
@@ -323,6 +362,7 @@
             if (
               data.expectedByGarments.length ||
               data.shippingGarments.length ||
+              data.retNeedByGarments.length ||
               timerStatuses.some((status) => status.garments.length > 0)
             ) {
               vm.availableDates.push(date);
@@ -346,13 +386,20 @@
         if (!data) {
           this.expectedByGarments = [];
           this.shippingGarments = [];
+          this.retNeedByGarments = [];
           this.timerStatuses = [];
           return;
         }
 
-        const { expectedByGarments, shippingGarments, timerStatuses } = data;
+        const {
+          expectedByGarments,
+          shippingGarments,
+          retNeedByGarments,
+          timerStatuses,
+        } = data;
         this.expectedByGarments = expectedByGarments;
         this.shippingGarments = shippingGarments;
+        this.retNeedByGarments = retNeedByGarments;
         this.timerStatuses = timerStatuses;
       },
       onChangeDate() {

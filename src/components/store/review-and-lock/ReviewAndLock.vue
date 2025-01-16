@@ -196,6 +196,14 @@
                       :items="designBookendGarmentInfoAndGeneralInfo"
                       :garment="garment"
                     />
+                    <v-list-item>
+                      <v-list-item-content class="field-name">
+                        Retailer Need-By
+                      </v-list-item-content>
+                      <v-list-item-content class="field-value">
+                        {{ garment.retNeedByDate }}
+                      </v-list-item-content>
+                    </v-list-item>
                   </v-list>
                 </v-col>
               </v-row>
