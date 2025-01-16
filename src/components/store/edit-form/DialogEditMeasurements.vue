@@ -629,7 +629,6 @@
                                   <v-list-item-group v-model="sizeIndex">
                                     <v-list-item
                                       active-class="selected"
-                                      class="pl-4 pr-10"
                                       v-for="(
                                         size, index1
                                       ) in getTryonSizeTemplateForManu(
@@ -641,6 +640,7 @@
                                         selectSize(size, cf.garmentType.id)
                                       "
                                     >
+                                      <!-- class="pl-4 pr-10" -->
                                       <v-list-item-title>
                                         {{ size }}
                                       </v-list-item-title>
@@ -656,7 +656,6 @@
                                 >
                                   <v-list-item-group v-model="lengthIndex">
                                     <v-list-item
-                                      class="pl-4 pr-10"
                                       v-for="obj in filteredLengths"
                                       :key="'length' + obj.text"
                                       @click="selectLength(obj.text, index, cf)"
@@ -667,6 +666,7 @@
                                         {{ obj.text }}
                                       </v-list-item-title>
                                     </v-list-item>
+                                    <!-- class="pl-4 pr-10" -->
                                   </v-list-item-group>
                                 </v-list>
                               </div>

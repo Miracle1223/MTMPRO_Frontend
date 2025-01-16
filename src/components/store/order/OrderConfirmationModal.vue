@@ -26,13 +26,13 @@
                 alt="Success"
               />
             </div>
-            <v-card-text class="text-center py-0 mt-2">
+            <v-card-text class="text-center py-0 mt-4">
               Your order has been submitted successfully
             </v-card-text>
             <v-card-text class="grey--text text-center py-0">
               {{ successText }}
             </v-card-text>
-            <v-btn @click="handleClose">Close</v-btn>
+            <v-btn class="mt-6" @click="handleClose">Close</v-btn>
           </div>
         </div>
         <div class="order-confirmation-card-content" v-else key="2">
