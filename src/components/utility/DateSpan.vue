@@ -1,30 +1,30 @@
 <template>
   <span v-if="date">
     <template v-if="storeDateFormat === DATE_FORMATS.European">
-      {{ day }}
+      <span>{{ day }}</span>
       <span class="date-sep">/</span>
-      {{ month }}
+      <span>{{ month }}</span>
       <span class="date-sep">/</span>
-      {{ year }}
+      <span>{{ year }}</span>
     </template>
     <template v-else-if="storeDateFormat === DATE_FORMATS.ISO">
-      {{ year }}
+      <span>{{ year }}</span>
       <span class="date-sep">/</span>
-      {{ month }}
+      <span>{{ month }}</span>
       <span class="date-sep">/</span>
-      {{ day }}
+      <span>{{ day }}</span>
     </template>
     <template v-else>
-      {{ month }}
+      <span>{{ month }}</span>
       <span class="date-sep">/</span>
-      {{ day }}
+      <span>{{ day }}</span>
       <span class="date-sep">/</span>
-      {{ year }}
+      <span>{{ year }}</span>
     </template>
     <span class="ml-1" v-if="showTime">
-      {{ hour }}
+      <span>{{ hour }}</span>
       <span class="date-sep">:</span>
-      {{ minute }} {{ ampm }}
+      <span>{{ minute }} {{ ampm }}</span>
     </span>
   </span>
   <span v-else></span>
