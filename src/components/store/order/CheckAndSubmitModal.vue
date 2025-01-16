@@ -1270,14 +1270,6 @@
               : STATUS.SUCCESS;
 
             if (this.submittingStatus.compilingAndEmailing === STATUS.SUCCESS) {
-              this.submittingStatus.updatingStatuses = STATUS.LOADING;
-              await addDelay(1000);
-              const isUpdateStatusSuccess =
-                await this.updateGarmentStatus(garments);
-              this.submittingStatus.updatingStatuses = isUpdateStatusSuccess
-                ? STATUS.SUCCESS
-                : STATUS.FAILURE;
-
               try {
                 this.submittingStatus.lockingGarmentData = STATUS.LOADING;
                 await addDelay(1000);
@@ -1294,6 +1286,14 @@
                 this.submittingStatus.lockingGarmentData = STATUS.FAILURE;
                 console.error('locking', error);
               }
+
+              this.submittingStatus.updatingStatuses = STATUS.LOADING;
+              await addDelay(1000);
+              const isUpdateStatusSuccess =
+                await this.updateGarmentStatus(garments);
+              this.submittingStatus.updatingStatuses = isUpdateStatusSuccess
+                ? STATUS.SUCCESS
+                : STATUS.FAILURE;
             }
           }
           if (this.selectedCountPO) {
