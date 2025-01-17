@@ -3408,7 +3408,7 @@
             `/stores/auto-link/${vm.$auth.user.sub}`
           );
           vm.bAutoNextStyle = resp.data.bAutoNextStyle;
-          vm.bFullScreenStyle = resp.data.bFullScreenMode;
+          vm.bFullScreenStyle = resp.data.bFullScreenStyle;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
