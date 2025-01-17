@@ -2945,7 +2945,7 @@
           vm.bHideHeightWeight = resp.data.bHideHeightWeight;
           vm.bAutoLink = resp.data.bAutoLink;
           vm.bAutoNextMeasurement = resp.data.bAutoNextMeasurement;
-          vm.bFullScreenMeasurement = resp.data.bFullScreenMeasurement;
+          vm.bFullScreenMeasurement = resp.data.bFullScreenStyle;
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
@@ -3277,12 +3277,9 @@
       async saveFullScreenMeasurement() {
         const vm = this;
         try {
-          await vm.$http.post(
-            `/stores/fullscreen-measurement/${vm.$auth.user.sub}`,
-            {
-              value: vm.bFullScreenMeasurement,
-            }
-          );
+          await vm.$http.post(`/stores/fullscreen-style/${vm.$auth.user.sub}`, {
+            value: vm.bFullScreenMeasurement,
+          });
           const obj = {
             message: 'Setting updated',
             color: 'success',
