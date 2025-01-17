@@ -153,8 +153,8 @@ html {
   font-size: 20px;
 }
 
-.caption,
-.v-card__text.caption {
+.v-application .caption,
+.v-application .v-card__text.caption {
   color: rgba(0, 0, 0, 0.48) !important;
   line-height: 1.2rem !important;
   letter-spacing: 0.02em !important;
