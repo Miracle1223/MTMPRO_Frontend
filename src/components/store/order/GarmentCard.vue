@@ -639,11 +639,11 @@
           :close-on-click="false"
           offset-x
           right
-          min-width="275"
-          transition="slide-y-reverse-transition"
+          min-width="300"
           nudge-top="96"
           flat
         >
+          <!--           transition="slide-y-reverse-transition" -->
           <template v-slot:activator="{ on: onMenu }">
             <v-tooltip bottom nudge-top="4">
               <template v-slot:activator="{ on: onTooltip }">
@@ -661,84 +661,91 @@
           </template>
           <!-- Garment Info Menu -->
           <v-card>
-            <!-- div add @keyup.enter="updateGarmentInfo()" tabindex="0" for enter key -->
-            <div id="updateGarmentInfo" ref="updateGarmentDiv">
-              <v-card-text class="pb-1 pt-3">
-                <form autocomplete="off">
-                  <v-text-field
-                    v-model="garmentNumber"
-                    :disabled="isPortalLockedGarment"
-                    label="Garment #"
-                    hide-details
-                    tabindex="1"
-                    clearable
-                  ></v-text-field>
-                  <!-- tryonFitting label is dyamic based on radio preference in settings 'Try-On' or 'Rag' or 'Basted'-->
-                  <v-checkbox
-                    v-if="isGarmentShowBasted(garment)"
-                    v-model="garment.isTryonFitting"
-                    class="mt-4 pb-0"
-                    color="primary"
-                    :label="tryonFittingLabel"
-                    tabindex="4"
-                    style="width: max-content"
-                    hide-details
-                    dense
-                  ></v-checkbox>
-                  <v-text-field
-                    clearable
-                    hide-details
-                    v-model="previousOrder"
-                    class="mt-1"
-                    label="Previous Garment #"
-                    tabindex="2"
-                  ></v-text-field>
-                  <!-- Retailer Need-By Date -->
-                  <v-menu
-                    ref="retNeedBymenu"
-                    v-model="retNeedBymenu"
-                    :close-on-content-click="false"
-                    :return-value.sync="retNeedBy"
-                    transition="scale-transition"
-                    offset-y
-                  >
-                    <template v-slot:activator="{ on }">
-                      <v-text-field
-                        v-model="retNeedBy"
-                        label="Retailer Need-By Date"
-                        prepend-inner-icon="mdi-calendar-alert"
-                        readonly
-                        v-on="on"
-                        clearable
-                        class="mt-1"
-                        tabindex="3"
-                        hide-details
-                      ></v-text-field>
-                    </template>
-                    <v-date-picker
-                      :min="new Date().toISOString().slice(0, 10)"
-                      ref="picker"
-                      v-model="defaultRetailerDate"
-                      color="accent"
-                      no-title
-                      class="pb-3"
-                      @input="$refs.updateGarmentDiv.focus()"
-                    ></v-date-picker>
-                  </v-menu>
-                  <v-checkbox
-                    v-model="priority"
-                    class="mt-4 pb-0"
-                    color="error"
-                    label="Rush Order"
-                    tabindex="4"
-                    style="width: max-content"
-                    hide-details
-                    dense
-                  ></v-checkbox>
-                  <!-- <v-divider></v-divider> -->
-                  <v-card-subtitle class="caps px-0 pt-8 pb-2">
-                    Internal Reference Only
-                  </v-card-subtitle>
+            <v-row>
+              <v-col sm="12" md="6">
+                <v-card-subtitle class="caps">
+                  Order Information
+                </v-card-subtitle>
+                <v-card-text>
+                  <form autocomplete="off">
+                    <v-text-field
+                      v-model="garmentNumber"
+                      :disabled="isPortalLockedGarment"
+                      label="Garment No."
+                      hide-details
+                      tabindex="1"
+                      clearable
+                      prepend-inner-icon="mdi-pound"
+                    ></v-text-field>
+                    <v-text-field
+                      clearable
+                      hide-details
+                      v-model="previousOrder"
+                      label="Previous Garment No."
+                      tabindex="2"
+                      prepend-inner-icon="mdi-arrow-u-left-top"
+                    ></v-text-field>
+                    <!-- Retailer Need-By Date -->
+                    <v-menu
+                      ref="retNeedBymenu"
+                      v-model="retNeedBymenu"
+                      :close-on-content-click="false"
+                      :return-value.sync="retNeedBy"
+                      transition="scale-transition"
+                      offset-y
+                    >
+                      <template v-slot:activator="{ on }">
+                        <v-text-field
+                          v-model="retNeedBy"
+                          label="Retailer Need-By"
+                          prepend-inner-icon="mdi-calendar-alert"
+                          readonly
+                          v-on="on"
+                          clearable
+                          tabindex="3"
+                          hide-details
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                        :min="new Date().toISOString().slice(0, 10)"
+                        ref="picker"
+                        v-model="defaultRetailerDate"
+                        color="accent"
+                        no-title
+                        class="pb-3"
+                        @input="$refs.updateGarmentDiv.focus()"
+                      ></v-date-picker>
+                    </v-menu>
+                    <!-- tryonFitting -->
+                    <v-checkbox
+                      v-if="isGarmentShowBasted(garment)"
+                      v-model="garment.isTryonFitting"
+                      class="mt-4 pb-0"
+                      color="primary"
+                      :label="tryonFittingLabel"
+                      tabindex="4"
+                      style="width: max-content"
+                      hide-details
+                    ></v-checkbox>
+                    <v-checkbox
+                      v-model="priority"
+                      class="mt-3 pb-0"
+                      color="error"
+                      label="Rush Order"
+                      tabindex="4"
+                      style="width: max-content"
+                      hide-details
+                    ></v-checkbox>
+                  </form>
+                </v-card-text>
+              </v-col>
+              <v-divider vertical></v-divider>
+              <v-col sm="12" md="6">
+                <v-card-subtitle class="caps">
+                  Internal Reference Only
+                </v-card-subtitle>
+                <v-card-text class="pb-0">
+                  <!-- cust need by -->
                   <v-menu
                     ref="expectedBymenu"
                     v-model="expectedBymenu"
@@ -750,12 +757,11 @@
                     <template v-slot:activator="{ on }">
                       <v-text-field
                         v-model="expectedBy"
-                        label="Customer Need-By Date"
-                        prepend-inner-icon="mdi-calendar-alert"
+                        label="Customer Need-By"
+                        prepend-inner-icon="mdi-calendar-account"
                         readonly
                         v-on="on"
                         clearable
-                        class="mt-1"
                         tabindex="3"
                         hide-details
                       ></v-text-field>
@@ -770,39 +776,42 @@
                       @input="$refs.updateGarmentDiv.focus()"
                     ></v-date-picker>
                   </v-menu>
+                  <!-- ship to -->
                   <v-checkbox
                     v-model="shipToClient"
-                    class="mt-0 pb-0"
+                    class="mt-4 pb-0"
                     color="primary"
                     label="Ship to Customer"
                     tabindex="4"
                     style="width: max-content"
                     hide-details
-                    dense
                   ></v-checkbox>
+                  <!-- remake -->
                   <v-checkbox
                     v-model="remake"
-                    class="mt-0 pb-0"
+                    class="mt-3 pb-0"
                     color="primary"
                     label="Remake"
                     tabindex="4"
                     style="width: max-content"
                     hide-details
-                    dense
                   ></v-checkbox>
+                  <!-- mfr ref number -->
                   <v-text-field
                     v-model="mfrRef"
-                    label="Mfr Ref #"
+                    label="Mfr Ref No."
                     hide-details
                     tabindex="1"
                     clearable
+                    prepend-inner-icon="mdi-file-document-multiple-outline"
                   ></v-text-field>
                   <v-text-field
                     v-model="orderConfirmNumber"
-                    label="Order Conf. #"
+                    label="Order Conf. No."
                     hide-details
                     tabindex="1"
                     clearable
+                    prepend-inner-icon="mdi-file-document-check-outline"
                   ></v-text-field>
                   <v-menu
                     ref="orderConfirmDateMenu"
@@ -819,9 +828,9 @@
                         readonly
                         v-on="on"
                         clearable
-                        class="mt-0"
                         tabindex="3"
                         hide-details
+                        prepend-inner-icon="mdi-calendar-check"
                       ></v-text-field>
                     </template>
                     <v-date-picker
@@ -850,7 +859,6 @@
                         readonly
                         v-on="on"
                         clearable
-                        class="mt-0"
                         tabindex="3"
                         hide-details
                       ></v-text-field>
@@ -865,8 +873,12 @@
                       @input="$refs.updateGarmentDiv.focus()"
                     ></v-date-picker>
                   </v-menu>
-                </form>
-              </v-card-text>
+                </v-card-text>
+              </v-col>
+            </v-row>
+
+            <!-- div add @keyup.enter="updateGarmentInfo()" tabindex="0" for enter key -->
+            <div id="updateGarmentInfo" ref="updateGarmentDiv">
               <v-card-actions class="pt-5 px-6 pb-4">
                 <v-btn
                   @click="updateGarmentInfo"
