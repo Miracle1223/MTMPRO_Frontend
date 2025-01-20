@@ -2013,8 +2013,8 @@
         };
         this.isOpen = false;
         this.editing = false;
+        this.isLogicEnabled = false;
         this.field.inputType = null;
-        this.resetLogic();
       },
       async handleImgUpload(imagetobeuploaded) {
         const vm = this;
