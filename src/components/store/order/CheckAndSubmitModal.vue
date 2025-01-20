@@ -1708,9 +1708,10 @@
           return false;
         }
         if (
-          (item.statusDesign === 'NEW' || item.statusDesign === 'NONE') &&
-          (item.statusMeasurement === 'NEW' ||
-            item.statusMeasurement === 'NONE')
+          item.statusDesign === 'NEW' ||
+          item.statusDesign === 'NONE' ||
+          item.statusMeasurement === 'NEW' ||
+          item.statusMeasurement === 'NONE'
         ) {
           return true;
         }
