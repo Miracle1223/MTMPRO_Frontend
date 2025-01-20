@@ -912,8 +912,8 @@
               vm.$root.openSnackbar(obj);
             }
           }
+          vm.saving1 = false;
         }
-        vm.saving1 = false;
       },
       async saveCustomerAndMeasurements() {
         const vm = this;
@@ -986,8 +986,8 @@
               vm.$root.openSnackbar(obj);
             }
           }
+          vm.saving = false;
         }
-        vm.saving = false;
       },
       updatePhoneType(val, item) {
         if (!val) {
