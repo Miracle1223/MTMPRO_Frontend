@@ -9,12 +9,12 @@
 </template>
 
 <script>
-import DeployHistoryList from "@/components/global/deploy/DeployHistoryList.vue";
-export default {
-  components: {
-    DeployHistoryList,
-  },
-};
+  import DeployHistoryList from '@/components/global/deploy/DeployHistoryList.vue';
+  export default {
+    components: {
+      DeployHistoryList,
+    },
+  };
 </script>
 
 <style scoped lang="scss"></style>

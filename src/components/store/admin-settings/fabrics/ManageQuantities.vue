@@ -42,9 +42,7 @@
               @click="editDefaultQuantity(item)"
               :loading="btnloader === item.id"
             >
-              <v-icon size="14" class="mr-2" color="primary">
-                mdi-pencil
-              </v-icon>
+              <v-icon size="14" class="mr-2" color="primary">mdi-pencil</v-icon>
               Edit
             </v-btn>
             <v-btn
@@ -79,204 +77,204 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from "vuex";
-import EditDefaultQuantityModal from "@/components/store/admin-settings/fabrics/EditDefaultQuantityModal.vue";
-import AddDefaultQuantityModal from "@/components/store/admin-settings/fabrics/AddDefaultQuantityModal.vue";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem";
+  import { mapActions, mapGetters } from 'vuex';
+  import EditDefaultQuantityModal from '@/components/store/admin-settings/fabrics/EditDefaultQuantityModal.vue';
+  import AddDefaultQuantityModal from '@/components/store/admin-settings/fabrics/AddDefaultQuantityModal.vue';
+  import DialogDeleteItem from '@/components/store/DialogDeleteItem';
 
-export default {
-  components: {
-    DialogDeleteItem,
-    AddDefaultQuantityModal,
-    EditDefaultQuantityModal,
-  },
-  async created() {
-    await this.fetchSelectedFabricSourcesForUnit();
-    await this.fetchForms();
-  },
-  data() {
-    return {
-      fabricSources: [],
-      headersForDefaultQuantity: [
-        {
-          text: "Manufacturer",
-          value: "manufacturer.name",
-        },
-        { text: "Garment", value: "garmentName" },
-        { text: "Default Length", value: "default_quantity" },
-        { value: "action", sortable: false, align: "right" },
-      ],
-      search: "",
-      loadingRemove: false,
-      btnloader: false,
-      curFabricSource: null,
-      curDefaultQuantity: null,
-      forms: [],
-      items: [],
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    garmentTypesForStore() {
-      this.forms.forEach((el) => {
-        if (el.garmentType) {
-          el.garmentName = el.garmentType.name;
-        } else {
-          el.garmentName = el.compositeGarmentType.name;
-        }
-      });
-      return this.forms;
+  export default {
+    components: {
+      DialogDeleteItem,
+      AddDefaultQuantityModal,
+      EditDefaultQuantityModal,
     },
-    dataforTable() {
-      this.forms.forEach((el) => {
-        if (el.garmentType) {
-          el.garmentName = el.garmentType.name;
-        } else {
-          el.garmentName = el.compositeGarmentType.name;
-        }
-      });
-      return this.forms.filter((el) => {
-        return el.default_quantity != -1;
-      });
+    async created() {
+      await this.fetchSelectedFabricSourcesForUnit();
+      await this.fetchForms();
     },
-  },
-  methods: {
-    ...mapActions(["setLoading"]),
-    async fetchSelectedFabricSourcesForUnit() {
-      try {
-        const resp = await this.$http.get(
-          `/fabric-sources/select-for-unit/${this.storeId}`
-        );
-        resp.data.sort((fs1, fs2) => {
-          if (fs1.name > fs2.name) {
-            return -1;
-          } else if (fs1.name < fs2.name) {
-            return 1;
-          }
-          return 0;
-        });
-        this.fabricSources = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
+    data() {
+      return {
+        fabricSources: [],
+        headersForDefaultQuantity: [
+          {
+            text: 'Manufacturer',
+            value: 'manufacturer.name',
+          },
+          { text: 'Garment', value: 'garmentName' },
+          { text: 'Default Length', value: 'default_quantity' },
+          { value: 'action', sortable: false, align: 'right' },
+        ],
+        search: '',
+        loadingRemove: false,
+        btnloader: false,
+        curFabricSource: null,
+        curDefaultQuantity: null,
+        forms: [],
+        items: [],
+      };
     },
-    deleteSelectedFabricSource(item) {
-      this.curFabricSource = item;
-      this.$refs.removeModal.open();
-      return;
-    },
-    deleteSelectedDefaultQuantity(item) {
-      this.curDefaultQuantity = item;
-      this.$refs.removeModalForDQ.open();
-      return;
-    },
-    editUnit(item) {
-      this.$refs.editUnitModal.open(item);
-    },
-    editDefaultQuantity(item) {
-      this.$refs.editDefaultQuantityModal.open(item);
-    },
-    async doRemoveSelectedFabricSource() {
-      const vm = this;
-      vm.loadingRemove = true;
-      try {
-        const resp = await vm.$http.delete(
-          `/fabric-sources/delete/${vm.storeId}/${vm.curFabricSource.id}`
-        );
-        const obj = {
-          message: `${resp.data}`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.loadingRemove = false;
-      vm.$refs.removeModal.cancel();
-      await vm.fetchSelectedFabricSourcesForUnit();
-    },
-    async doRemoveDefaultQuantity() {
-      const vm = this;
-      vm.loadingRemove = true;
-      try {
-        const resp = await vm.$http.delete(
-          `/forms/default-quantity/${vm.curDefaultQuantity.id}`
-        );
-        const obj = {
-          message: `${resp.data}`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.loadingRemove = false;
-      vm.$refs.removeModalForDQ.cancel();
-      await vm.fetchForms();
-    },
-    async fetchForms() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/forms/all?storeId=${vm.storeId}`);
-        // vm.forms = resp.data.filter((el) => el.garmentType);
-        vm.forms = resp.data;
-        vm.forms.forEach((el) => {
-          el["action"] = false;
-          if (
-            el.manufacturer.displayName &&
-            el.manufacturer.displayName.length
-          ) {
-            el.manufacturer.displayName.forEach((ele) => {
-              if (ele.storeId === this.storeId) {
-                el.manufacturer["showName"] = ele.displayName;
-              }
-            });
+    computed: {
+      ...mapGetters(['storeId']),
+      garmentTypesForStore() {
+        this.forms.forEach((el) => {
+          if (el.garmentType) {
+            el.garmentName = el.garmentType.name;
           } else {
-            el.manufacturer["showName"] = el.manufacturer.name;
-          }
-          if (!el.manufacturer.showName) {
-            el.manufacturer["showName"] = el.manufacturer.name;
+            el.garmentName = el.compositeGarmentType.name;
           }
         });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+        return this.forms;
+      },
+      dataforTable() {
+        this.forms.forEach((el) => {
+          if (el.garmentType) {
+            el.garmentName = el.garmentType.name;
+          } else {
+            el.garmentName = el.compositeGarmentType.name;
+          }
+        });
+        return this.forms.filter((el) => {
+          return el.default_quantity != -1;
+        });
+      },
     },
-  },
-};
+    methods: {
+      ...mapActions(['setLoading']),
+      async fetchSelectedFabricSourcesForUnit() {
+        try {
+          const resp = await this.$http.get(
+            `/fabric-sources/select-for-unit/${this.storeId}`
+          );
+          resp.data.sort((fs1, fs2) => {
+            if (fs1.name > fs2.name) {
+              return -1;
+            } else if (fs1.name < fs2.name) {
+              return 1;
+            }
+            return 0;
+          });
+          this.fabricSources = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      deleteSelectedFabricSource(item) {
+        this.curFabricSource = item;
+        this.$refs.removeModal.open();
+        return;
+      },
+      deleteSelectedDefaultQuantity(item) {
+        this.curDefaultQuantity = item;
+        this.$refs.removeModalForDQ.open();
+        return;
+      },
+      editUnit(item) {
+        this.$refs.editUnitModal.open(item);
+      },
+      editDefaultQuantity(item) {
+        this.$refs.editDefaultQuantityModal.open(item);
+      },
+      async doRemoveSelectedFabricSource() {
+        const vm = this;
+        vm.loadingRemove = true;
+        try {
+          const resp = await vm.$http.delete(
+            `/fabric-sources/delete/${vm.storeId}/${vm.curFabricSource.id}`
+          );
+          const obj = {
+            message: `${resp.data}`,
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.loadingRemove = false;
+        vm.$refs.removeModal.cancel();
+        await vm.fetchSelectedFabricSourcesForUnit();
+      },
+      async doRemoveDefaultQuantity() {
+        const vm = this;
+        vm.loadingRemove = true;
+        try {
+          const resp = await vm.$http.delete(
+            `/forms/default-quantity/${vm.curDefaultQuantity.id}`
+          );
+          const obj = {
+            message: `${resp.data}`,
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.loadingRemove = false;
+        vm.$refs.removeModalForDQ.cancel();
+        await vm.fetchForms();
+      },
+      async fetchForms() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(`/forms/all?storeId=${vm.storeId}`);
+          // vm.forms = resp.data.filter((el) => el.garmentType);
+          vm.forms = resp.data;
+          vm.forms.forEach((el) => {
+            el['action'] = false;
+            if (
+              el.manufacturer.displayName &&
+              el.manufacturer.displayName.length
+            ) {
+              el.manufacturer.displayName.forEach((ele) => {
+                if (ele.storeId === this.storeId) {
+                  el.manufacturer['showName'] = ele.displayName;
+                }
+              });
+            } else {
+              el.manufacturer['showName'] = el.manufacturer.name;
+            }
+            if (!el.manufacturer.showName) {
+              el.manufacturer['showName'] = el.manufacturer.name;
+            }
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-@media only screen and (max-width: 600px) {
-  .theme--light.v-data-table
-    > .v-data-table__wrapper
-    > table
-    > tbody
-    > tr:not(:last-child)
-    > td:last-child {
-    display: none;
+  @media only screen and (max-width: 600px) {
+    .theme--light.v-data-table
+      > .v-data-table__wrapper
+      > table
+      > tbody
+      > tr:not(:last-child)
+      > td:last-child {
+      display: none;
+    }
+    .v-data-table::v-deep
+      > .v-data-table__wrapper
+      .v-data-table__mobile-row:last-child {
+      padding: 24px 0 22px;
+      margin-bottom: 0px;
+    }
   }
-  .v-data-table::v-deep
-    > .v-data-table__wrapper
-    .v-data-table__mobile-row:last-child {
-    padding: 24px 0 22px;
-    margin-bottom: 0px;
-  }
-}
 </style>

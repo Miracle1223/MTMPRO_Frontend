@@ -17,8 +17,7 @@
             required
             outlined
             :menu-props="{ offsetY: true }"
-          >
-          </v-select>
+          ></v-select>
           <!-- Store -->
           <v-autocomplete
             v-if="curSource == 'Account' && $auth.isGlobalAdmin"
@@ -141,14 +140,12 @@
                           dense
                         ></v-checkbox>
                       </v-list-item-action>
-                      <v-list-item-content style="min-width: 50%"
-                        ><v-list-item-title>{{
-                          item.name
-                        }}</v-list-item-title></v-list-item-content
-                      >
-                      <v-list-item-content
-                        ><v-list-item-title class="grey--text"
-                          ><div v-if="item.inputType == 'ALPHA_NUM'">
+                      <v-list-item-content style="min-width: 50%">
+                        <v-list-item-title>{{ item.name }}</v-list-item-title>
+                      </v-list-item-content>
+                      <v-list-item-content>
+                        <v-list-item-title class="grey--text">
+                          <div v-if="item.inputType == 'ALPHA_NUM'">
                             <!-- <v-icon class="mr-2" size="16" color="grey"
                           >mdi-form-textbox</v-icon
                         > -->
@@ -202,17 +199,17 @@
                           </div>
                           <div v-else-if="item.inputType == 'ALTERATION_TYPE'">
                             Alteration
-                          </div></v-list-item-title
-                        ></v-list-item-content
-                      ></v-list-item
-                    ></v-list-item-group
-                  >
+                          </div>
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list-item-group>
                 </v-list>
               </div>
               <div v-else key="2">
-                <v-card-text class="grey--text font-italic"
-                  >No fields available</v-card-text
-                >
+                <v-card-text class="grey--text font-italic">
+                  No fields available
+                </v-card-text>
               </div>
             </v-fade-transition>
           </v-card>
@@ -243,170 +240,64 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-import { inputTypeMap } from "@/utils/utils";
-import _ from "lodash";
+  import { mapGetters } from 'vuex';
+  import { inputTypeMap } from '@/utils/utils';
+  import _ from 'lodash';
 
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      dialog: false,
-      sources: ["Account", "Managed Forms"],
-      curSource: "Account",
-      stores: [],
-      curStore: null,
-      manufacturers: [],
-      curManufacturer: null,
-      forms: [],
-      curForm: null,
-      curSection: null,
-      fields: [],
-      sectionFields: [],
-      allFields: [],
-      mainFields: [],
-      curFields: [],
-      curFieldIndices: [],
-      isFirstOpen: true,
-      search: "",
-      isTopField: false,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    filteredFields() {
-      const search = (this.search || "").toLowerCase();
-      return this.fields.filter(
-        (item) =>
-          item.name.toLowerCase().includes(search) &&
-          item.isTopField == this.isTopField
-      );
+  export default {
+    props: {
+      activator: String,
     },
-    curFormObj() {
-      return this.forms.find((form) => form.id === this.curForm);
+    data() {
+      return {
+        dialog: false,
+        sources: ['Account', 'Managed Forms'],
+        curSource: 'Account',
+        stores: [],
+        curStore: null,
+        manufacturers: [],
+        curManufacturer: null,
+        forms: [],
+        curForm: null,
+        curSection: null,
+        fields: [],
+        sectionFields: [],
+        allFields: [],
+        mainFields: [],
+        curFields: [],
+        curFieldIndices: [],
+        isFirstOpen: true,
+        search: '',
+        isTopField: false,
+      };
     },
-    sections() {
-      if (!this.curFormObj || !this.curFormObj.toggleSection) {
-        return [];
-      }
-
-      let sections = [];
-
-      try {
-        sections = JSON.parse(this.curFormObj.toggleSection);
-      } catch (error) {
-        console.error("sections =>", this.curFormObj.toggleSection);
-      }
-
-      sections.sort((a, b) => {
-        if (a.name > b.name) {
-          return 1;
-        } else if (a.name < b.name) {
-          return -1;
+    computed: {
+      ...mapGetters(['storeId']),
+      filteredFields() {
+        const search = (this.search || '').toLowerCase();
+        return this.fields.filter(
+          (item) =>
+            item.name.toLowerCase().includes(search) &&
+            item.isTopField == this.isTopField
+        );
+      },
+      curFormObj() {
+        return this.forms.find((form) => form.id === this.curForm);
+      },
+      sections() {
+        if (!this.curFormObj || !this.curFormObj.toggleSection) {
+          return [];
         }
-        return 0;
-      });
-      return sections;
-    },
-  },
-  watch: {
-    curSource(v) {
-      this.fetchManufacturers();
-    },
-    curStore(v) {
-      if (!v && this.curSource == "Account") {
-        this.manufacturers = [];
-        this.curManufacturer = null;
-      }
-      this.fetchManufacturers();
-    },
-    curManufacturer(v) {
-      if (!v) {
-        this.forms = [];
-        this.curForm = null;
-        this.curFieldIndices = [];
-      } else {
-        this.fetchForms();
-        this.curForm = null;
-        this.curFieldIndices = [];
-      }
-    },
-    curForm(v) {
-      if (v) {
-        this.curFieldIndices = [];
-        this.fetchMeasurementFields();
-      } else {
-        this.fields = [];
-        this.curFields = [];
-        this.curFieldIndices = [];
-      }
-    },
-    curSection(v) {
-      if (v) {
-        this.fields = this.sectionFields.filter((el) => el.sectionId === v);
-      } else {
-        this.fields = this.mainFields;
-      }
-    },
-    search() {
-      this.curFieldIndices = this.curFields
-        .map((el) => this.filteredFields.indexOf(el))
-        .filter((el) => el != -1);
-    },
-  },
-  methods: {
-    toggleSelection(item) {
-      const index = this.curFields.indexOf(item);
-      if (index !== -1) {
-        this.curFields.splice(index, 1);
-        item.selected = false;
-      } else {
-        this.curFields.push(item);
-        item.selected = true;
-      }
-    },
-    isSelected(item) {
-      return this.curFields && this.curFields.find((el) => el.id == item.id);
-    },
-    open(isTopField) {
-      this.dialog = true;
-      this.resetForm();
-      this.isTopField = isTopField;
-      if (this.$auth.isGlobalAdmin) {
-        this.fetchStores();
-      }
-    },
-    resetForm() {
-      this.search = "";
-      if (this.$auth.isGlobalAdmin || this.isFirstOpen) {
-        this.curSource = "Account";
-        this.isFirstOpen = false;
-        if (this.$auth.isGlobalAdmin) {
-          this.curStore = null;
-        } else {
-          this.curStore = this.storeId;
-          this.fetchManufacturers();
+
+        let sections = [];
+
+        try {
+          sections = JSON.parse(this.curFormObj.toggleSection);
+        } catch (error) {
+          console.error('sections =>', this.curFormObj.toggleSection);
         }
-        this.curManufacturer = null;
-        this.curForm = null;
-        this.curFields = [];
-        this.curFieldIndices = [];
-      } else {
-        this.curFields = [];
-        this.curFieldIndices = [];
-      }
-      this.fields.forEach((field) => {
-        field.selected = false;
-      });
-    },
-    async fetchStores() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/stores");
-        vm.stores = resp.data;
-        vm.stores.sort((a, b) => {
+
+        sections.sort((a, b) => {
           if (a.name > b.name) {
             return 1;
           } else if (a.name < b.name) {
@@ -414,121 +305,228 @@ export default {
           }
           return 0;
         });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+        return sections;
+      },
     },
-    async fetchManufacturers() {
-      const vm = this;
-      try {
-        if (vm.curSource == "Account") {
-          if (vm.curStore) {
-            const resp = await vm.$http.get(
-              `/manufacturers?storeId=${vm.curStore}`
-            );
+    watch: {
+      curSource(v) {
+        this.fetchManufacturers();
+      },
+      curStore(v) {
+        if (!v && this.curSource == 'Account') {
+          this.manufacturers = [];
+          this.curManufacturer = null;
+        }
+        this.fetchManufacturers();
+      },
+      curManufacturer(v) {
+        if (!v) {
+          this.forms = [];
+          this.curForm = null;
+          this.curFieldIndices = [];
+        } else {
+          this.fetchForms();
+          this.curForm = null;
+          this.curFieldIndices = [];
+        }
+      },
+      curForm(v) {
+        if (v) {
+          this.curFieldIndices = [];
+          this.fetchMeasurementFields();
+        } else {
+          this.fields = [];
+          this.curFields = [];
+          this.curFieldIndices = [];
+        }
+      },
+      curSection(v) {
+        if (v) {
+          this.fields = this.sectionFields.filter((el) => el.sectionId === v);
+        } else {
+          this.fields = this.mainFields;
+        }
+      },
+      search() {
+        this.curFieldIndices = this.curFields
+          .map((el) => this.filteredFields.indexOf(el))
+          .filter((el) => el != -1);
+      },
+    },
+    methods: {
+      toggleSelection(item) {
+        const index = this.curFields.indexOf(item);
+        if (index !== -1) {
+          this.curFields.splice(index, 1);
+          item.selected = false;
+        } else {
+          this.curFields.push(item);
+          item.selected = true;
+        }
+      },
+      isSelected(item) {
+        return this.curFields && this.curFields.find((el) => el.id == item.id);
+      },
+      open(isTopField) {
+        this.dialog = true;
+        this.resetForm();
+        this.isTopField = isTopField;
+        if (this.$auth.isGlobalAdmin) {
+          this.fetchStores();
+        }
+      },
+      resetForm() {
+        this.search = '';
+        if (this.$auth.isGlobalAdmin || this.isFirstOpen) {
+          this.curSource = 'Account';
+          this.isFirstOpen = false;
+          if (this.$auth.isGlobalAdmin) {
+            this.curStore = null;
+          } else {
+            this.curStore = this.storeId;
+            this.fetchManufacturers();
+          }
+          this.curManufacturer = null;
+          this.curForm = null;
+          this.curFields = [];
+          this.curFieldIndices = [];
+        } else {
+          this.curFields = [];
+          this.curFieldIndices = [];
+        }
+        this.fields.forEach((field) => {
+          field.selected = false;
+        });
+      },
+      async fetchStores() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/stores');
+          vm.stores = resp.data;
+          vm.stores.sort((a, b) => {
+            if (a.name > b.name) {
+              return 1;
+            } else if (a.name < b.name) {
+              return -1;
+            }
+            return 0;
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchManufacturers() {
+        const vm = this;
+        try {
+          if (vm.curSource == 'Account') {
+            if (vm.curStore) {
+              const resp = await vm.$http.get(
+                `/manufacturers?storeId=${vm.curStore}`
+              );
+              vm.manufacturers = resp.data;
+              if (!this.$auth.isGlobalAdmin) {
+                vm.manufacturers = vm.manufacturers.filter(
+                  (el) => !el.hasManagedForms
+                );
+              }
+            }
+          } else {
+            const resp = await vm.$http.get('/manufacturers?fromGlobal=1');
             vm.manufacturers = resp.data;
-            if (!this.$auth.isGlobalAdmin) {
-              vm.manufacturers = vm.manufacturers.filter(
-                (el) => !el.hasManagedForms
+          }
+
+          vm.manufacturers.sort((a, b) => {
+            if (a.name > b.name) {
+              return 1;
+            } else if (a.name < b.name) {
+              return -1;
+            }
+            return 0;
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchForms() {
+        const vm = this;
+        try {
+          if (vm.curSource == 'Account') {
+            if (vm.curStore) {
+              const resp = await vm.$http.get(`/forms?storeId=${vm.curStore}`);
+              vm.forms = resp.data.filter(
+                (el) =>
+                  el.garmentType && el.manufacturer.id == vm.curManufacturer
               );
             }
-          }
-        } else {
-          const resp = await vm.$http.get("/manufacturers?fromGlobal=1");
-          vm.manufacturers = resp.data;
-        }
-
-        vm.manufacturers.sort((a, b) => {
-          if (a.name > b.name) {
-            return 1;
-          } else if (a.name < b.name) {
-            return -1;
-          }
-          return 0;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async fetchForms() {
-      const vm = this;
-      try {
-        if (vm.curSource == "Account") {
-          if (vm.curStore) {
-            const resp = await vm.$http.get(`/forms?storeId=${vm.curStore}`);
+          } else {
+            const resp = await vm.$http.get('/forms');
             vm.forms = resp.data.filter(
               (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
             );
           }
-        } else {
-          const resp = await vm.$http.get("/forms");
-          vm.forms = resp.data.filter(
-            (el) => el.garmentType && el.manufacturer.id == vm.curManufacturer
-          );
-        }
 
-        vm.forms.sort((a, b) => {
-          if (a.garmentType.name > b.garmentType.name) {
-            return 1;
-          } else if (a.garmentType.name < b.garmentType.name) {
-            return -1;
-          }
-          return 0;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+          vm.forms.sort((a, b) => {
+            if (a.garmentType.name > b.garmentType.name) {
+              return 1;
+            } else if (a.garmentType.name < b.garmentType.name) {
+              return -1;
+            }
+            return 0;
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchMeasurementFields() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/forms/style-fields/${vm.curForm}`);
+          vm.allFields = resp.data.garmentType.childFields
+            .filter((field) => field.type == 'MEASUREMENT')
+            .map((field) => ({
+              id: field.id,
+              name: field.name,
+              selected: false,
+              inputType: field.inputType,
+              isTopField: field.isTopField,
+              sectionId: field.sectionId,
+            }));
+          vm.mainFields = vm.allFields.filter((el) => !el.sectionId);
+          vm.sectionFields = vm.allFields.filter((el) => el.sectionId);
+          vm.fields = vm.mainFields;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      applyMeasurementField() {
+        if (!this.curFields.length) {
+          return;
+        }
+        this.$emit('apply-measurement-fields', this.curFields);
+        this.dialog = false;
+      },
     },
-    async fetchMeasurementFields() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/forms/style-fields/${vm.curForm}`);
-        vm.allFields = resp.data.garmentType.childFields
-          .filter((field) => field.type == "MEASUREMENT")
-          .map((field) => ({
-            id: field.id,
-            name: field.name,
-            selected: false,
-            inputType: field.inputType,
-            isTopField: field.isTopField,
-            sectionId: field.sectionId,
-          }));
-        vm.mainFields = vm.allFields.filter((el) => !el.sectionId);
-        vm.sectionFields = vm.allFields.filter((el) => el.sectionId);
-        vm.fields = vm.mainFields;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    filters: {
+      inputType(v) {
+        return inputTypeMap[v];
+      },
     },
-    applyMeasurementField() {
-      if (!this.curFields.length) {
-        return;
-      }
-      this.$emit("apply-measurement-fields", this.curFields);
-      this.dialog = false;
-    },
-  },
-  filters: {
-    inputType(v) {
-      return inputTypeMap[v];
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

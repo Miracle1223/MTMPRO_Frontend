@@ -6,10 +6,10 @@
         <v-card-text>
           <!-- Return to Customers -->
           <div class="relative mb-2">
-            <router-link to="/customers" class="back-link"
-              ><v-icon>mdi-chevron-left</v-icon
-              ><span>Customers</span></router-link
-            >
+            <router-link to="/customers" class="back-link">
+              <v-icon>mdi-chevron-left</v-icon>
+              <span>Customers</span>
+            </router-link>
           </div>
           <v-row>
             <v-col
@@ -91,14 +91,14 @@
                             ? 'search or create a group'
                             : 'add to group'
                         "
-                      >
-                      </tags-input>
+                      ></tags-input>
                       <v-icon
                         @click="clearTags"
                         size="16"
                         style="margin-top: 4px"
-                        >mdi-close</v-icon
                       >
+                        mdi-close
+                      </v-icon>
                     </div>
                     <div v-else class="d-flex justify-center">
                       <tags-input
@@ -115,8 +115,7 @@
                         typeahead-hide-discard
                         :delete-on-backspace="false"
                         ref="tagsInput"
-                      >
-                      </tags-input>
+                      ></tags-input>
 
                       <v-btn
                         v-if="!selectedTags.length"
@@ -124,9 +123,9 @@
                         plain
                         x-small
                       >
-                        <v-icon color="grey" size="19" left class="mr-2"
-                          >mdi-account-multiple-plus</v-icon
-                        >
+                        <v-icon color="grey" size="19" left class="mr-2">
+                          mdi-account-multiple-plus
+                        </v-icon>
                         add to group
                       </v-btn>
                       <v-btn
@@ -159,13 +158,15 @@
                                 color="grey lighten-1"
                                 v-on="on"
                                 v-bind="attrs"
-                                >mdi-information-outline</v-icon
-                              > </template
-                            >Select the users that are assigned to this
-                            customer.<span>
+                              >
+                                mdi-information-outline
+                              </v-icon>
+                            </template>
+                            Select the users that are assigned to this customer.
+                            <span>
                               Permissions can be set so that Associates can only
-                              view customers they are assigned to.</span
-                            >
+                              view customers they are assigned to.
+                            </span>
                           </v-tooltip>
                         </div>
                       </v-list-item-content>
@@ -194,8 +195,8 @@
                             <div style="display: block; width: 100%">
                               {{ item.name }}
                             </div>
-                          </template></v-select
-                        >
+                          </template>
+                        </v-select>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Lcocation -->
@@ -214,13 +215,15 @@
                                   color="grey lighten-1"
                                   v-on="on"
                                   v-bind="attrs"
-                                  >mdi-information-outline</v-icon
-                                > </template
-                              >Default location for this customer.</v-tooltip
-                            >
+                                >
+                                  mdi-information-outline
+                                </v-icon>
+                              </template>
+                              Default location for this customer.
+                            </v-tooltip>
                           </div>
-                        </v-list-item-title></v-list-item-content
-                      >
+                        </v-list-item-title>
+                      </v-list-item-content>
                       <v-list-item-content>
                         <v-list-item-title>
                           <v-select
@@ -245,22 +248,19 @@
                                 : 'mdi-menu-down'
                             "
                             hide-details
-                          >
-                          </v-select
-                        ></v-list-item-title>
+                          ></v-select>
+                        </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                   </v-list>
 
                   <v-list dense class="list-table">
                     <v-list-item v-if="customer.company || customer.title">
-                      <v-list-item-content
-                        ><v-list-item-title
-                          ><span class="font-weight-bold">
-                            Title
-                          </span></v-list-item-title
-                        ></v-list-item-content
-                      >
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          <span class="font-weight-bold">Title</span>
+                        </v-list-item-title>
+                      </v-list-item-content>
                       <v-list-item-content>
                         <div>
                           <span>{{ customer.title }}</span>
@@ -268,34 +268,35 @@
                             v-if="customer.company"
                             style="line-height: 1.7rem"
                           >
-                            <span v-if="customer.title && customer.company"
-                              >&nbsp;at&nbsp;</span
-                            >{{ customer.company }}</span
-                          >
+                            <span v-if="customer.title && customer.company">
+                              &nbsp;at&nbsp;
+                            </span>
+                            {{ customer.company }}
+                          </span>
                         </div>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Email -->
                     <v-list-item v-if="customer.email">
-                      <v-list-item-content class="font-weight-bold"
-                        >Email</v-list-item-content
-                      >
+                      <v-list-item-content class="font-weight-bold">
+                        Email
+                      </v-list-item-content>
                       <v-list-item-content>
                         <v-list-item-title>
                           <a
                             :href="'mailto:' + customer.email"
                             class="underline"
                           >
-                            {{ customer.email }}</a
-                          >
+                            {{ customer.email }}
+                          </a>
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Phone 1 -->
                     <v-list-item v-if="customer.phonePrimary">
-                      <v-list-item-content class="font-weight-bold"
-                        >Phone</v-list-item-content
-                      >
+                      <v-list-item-content class="font-weight-bold">
+                        Phone
+                      </v-list-item-content>
                       <v-list-item-content>
                         <v-list-item-title
                           class="d-flex align-center flex-wrap justify-space-between"
@@ -313,17 +314,18 @@
                             <span
                               style="text-transform: lowercase"
                               class="grey--text text--darken-1"
-                              >{{ customer.phonePrimaryType }}</span
                             >
+                              {{ customer.phonePrimaryType }}
+                            </span>
                           </v-chip>
                         </v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
                     <!-- Phone 2 -->
                     <v-list-item v-if="customer.phoneSecondary">
-                      <v-list-item-content class="font-weight-bold"
-                        >Phone 2</v-list-item-content
-                      >
+                      <v-list-item-content class="font-weight-bold">
+                        Phone 2
+                      </v-list-item-content>
                       <v-list-item-content>
                         <v-list-item-title
                           class="d-flex align-center flex-wrap justify-space-between"
@@ -341,8 +343,9 @@
                             <span
                               style="text-transform: lowercase"
                               class="grey--text text--darken-1"
-                              >{{ customer.phoneSecondaryType }}</span
                             >
+                              {{ customer.phoneSecondaryType }}
+                            </span>
                           </v-chip>
                         </v-list-item-title>
                       </v-list-item-content>
@@ -385,16 +388,14 @@
                 <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
                   Activity
                 </v-tab> -->
-                <v-tab href="#orders" :ripple="false"> Orders </v-tab>
-                <v-tab href="#measurements" :ripple="false">
-                  Measurements
-                </v-tab>
+                <v-tab href="#orders" :ripple="false">Orders</v-tab>
+                <v-tab href="#measurements" :ripple="false">Measurements</v-tab>
                 <!-- <v-tab href="#fabrics" v-if="isAltsEnabled" :ripple="false">
                   Fabric
                 </v-tab> -->
-                <v-tab href="#alterations" :ripple="false"> Alterations </v-tab>
-                <v-tab href="#wardrobe" :ripple="false"> Wardrobe </v-tab>
-                <v-tab href="#details"> Details </v-tab>
+                <v-tab href="#alterations" :ripple="false">Alterations</v-tab>
+                <v-tab href="#wardrobe" :ripple="false">Wardrobe</v-tab>
+                <v-tab href="#details">Details</v-tab>
 
                 <v-tabs-items :value="tab">
                   <!--Orders-->
@@ -440,15 +441,16 @@
                       color="primary"
                       class="mb-9"
                     >
-                      <v-icon left size="14">mdi-pencil</v-icon>Edit
+                      <v-icon left size="14">mdi-pencil</v-icon>
+                      Edit
                     </v-btn>
 
                     <v-row>
                       <!--Second Column-->
                       <v-col class="col-12 col-md-6 col-sm-12 col-xs-12">
-                        <v-card outlined class="contact-card-height"
-                          ><v-card-title>Address</v-card-title
-                          ><v-card-text class="px-0">
+                        <v-card outlined class="contact-card-height">
+                          <v-card-title>Address</v-card-title>
+                          <v-card-text class="px-0">
                             <v-row no-gutters class="py-2 px-6">
                               <v-col cols="5">
                                 <b>Street</b>
@@ -493,8 +495,8 @@
                                 {{ customer.zip }}
                               </v-col>
                             </v-row>
-                          </v-card-text></v-card
-                        >
+                          </v-card-text>
+                        </v-card>
                       </v-col>
                     </v-row>
                     <v-row class="mt-2">
@@ -505,8 +507,9 @@
                             <!-- <span v-if="customer.dob" class="d-block mt-3">
                             Birthday:{{ customer.dob }}
                           </span> -->
-                            <p v-html="customer.notes"></p> </v-card-text
-                        ></v-card>
+                            <p v-html="customer.notes"></p>
+                          </v-card-text>
+                        </v-card>
                       </v-col>
                     </v-row>
                   </v-tab-item>
@@ -530,791 +533,801 @@
 </template>
 
 <script>
-import DialogCustomerInfo from "@/components/store/DialogCustomerInfo";
-import CustomerOrdersListTable from "@/components/store/customer-detail/CustomerOrdersListTable";
-import CustomerAlterations from "@/components/store/customer-detail/CustomerAlterations";
-import CustomerMeasurementsListTable from "@/components/store/customer-detail/CustomerMeasurementsListTable";
-import CustomerWardrobe from "@/components/store/customer-detail/CustomerWardrobe";
-import { mapActions, mapGetters, mapMutations } from "vuex";
-import { isNullish, updateDisplayName } from "@/utils/utils";
-import { filters } from "@/utils/filters";
+  import DialogCustomerInfo from '@/components/store/DialogCustomerInfo';
+  import CustomerOrdersListTable from '@/components/store/customer-detail/CustomerOrdersListTable';
+  import CustomerAlterations from '@/components/store/customer-detail/CustomerAlterations';
+  import CustomerMeasurementsListTable from '@/components/store/customer-detail/CustomerMeasurementsListTable';
+  import CustomerWardrobe from '@/components/store/customer-detail/CustomerWardrobe';
+  import { mapActions, mapGetters, mapMutations } from 'vuex';
+  import { isNullish, updateDisplayName } from '@/utils/utils';
+  import { filters } from '@/utils/filters';
 
-export default {
-  name: "CustomerDetails",
-  components: {
-    DialogCustomerInfo,
-    CustomerOrdersListTable,
-    CustomerMeasurementsListTable,
-    CustomerAlterations,
-    CustomerWardrobe,
-  },
-  props: {
-    id: {
-      type: String,
+  export default {
+    name: 'CustomerDetails',
+    components: {
+      DialogCustomerInfo,
+      CustomerOrdersListTable,
+      CustomerMeasurementsListTable,
+      CustomerAlterations,
+      CustomerWardrobe,
     },
-  },
-  data() {
-    return {
-      users: [],
-      loading: false,
-      headerText: "Delete customer",
-      bodyText:
-        "Are you sure you want to delete this customer? This cannot be undone.",
-      loadingCOLT: false,
-      cmlt: [],
-      customerOrder: {},
-      customerWardobe: [],
-      selectedAssignee: [],
-      assignLabel: "Unassigned",
-      selectedTags: [],
-      tags: [],
-      garments: [],
-      alterationTickets: [],
-      locations: [],
-      loadingCustomer: false,
-      originStoreLocationId: null,
-      tagsActive: false,
-    };
-  },
-  mounted() {
-    console.log("mounted");
-    if (!this.$auth.isStoreUser) {
-      this.getStoreUsers();
-    }
-    this.getStoreLocations();
-  },
-  computed: {
-    tab: {
-      set(tab) {
-        if (tab === "orders" && Object.keys(this.customerOrder).length === 0) {
-          this.getCustomerOrder();
-        } else if (tab === "measurements") {
-          this.getCustomerOrder();
-          this.fetchGarmentType();
-          this.setCMLT();
-        } else if (tab === "alterations") {
-          this.getAlterationData();
-        } else if (tab === "wardrobe") {
-          this.getCustomerWardobe();
-        }
-        this.$router.replace({ query: { ...this.$route.query, tab } });
-      },
-      get() {
-        return this.$route.query.tab;
+    props: {
+      id: {
+        type: String,
       },
     },
-    ...mapGetters({
-      storeId: "storeId",
-      customer: "customer/getCustomer",
-      garmentTypes: "customer/getGarmentTypes",
-      ongoingCustomer: "ongoingCustomer",
-      isAltsEnabled: "isAltsEnabled",
-      isMultiStoreEnabled: "isMultiStoreEnabled",
-      isMeasurementProfileEnabled: "isMeasurementProfileEnabled",
-    }),
-    address() {
-      const vm = this;
-      return isNullish(vm.customer.address) &&
-        isNullish(vm.city) &&
-        isNullish(vm.state) &&
-        isNullish(vm.zip)
-        ? "--"
-        : `${vm.customer.address} ${vm.customer.city}${
-            vm.customer.city ? ", " : ""
-          }${vm.customer.state} ${vm.customer.zip}`;
+    data() {
+      return {
+        users: [],
+        loading: false,
+        headerText: 'Delete customer',
+        bodyText:
+          'Are you sure you want to delete this customer? This cannot be undone.',
+        loadingCOLT: false,
+        cmlt: [],
+        customerOrder: {},
+        customerWardobe: [],
+        selectedAssignee: [],
+        assignLabel: 'Unassigned',
+        selectedTags: [],
+        tags: [],
+        garments: [],
+        alterationTickets: [],
+        locations: [],
+        loadingCustomer: false,
+        originStoreLocationId: null,
+        tagsActive: false,
+      };
     },
-  },
-  async created() {
-    await this.init(true);
-    this.$root.$on("fetch-order", () => {
-      this.getCustomerOrder();
-    });
-  },
-
-  methods: {
-    async init(loading = false) {
-      if (loading) {
-        this.setLoading(true);
+    mounted() {
+      console.log('mounted');
+      if (!this.$auth.isStoreUser) {
+        this.getStoreUsers();
       }
-      await this.fetchStoreTags();
-      if (this.tab === "orders") {
-        await this.getCustomerOrder();
-        await this.getCustomer();
-      } else if (this.tab === "wardrobe") {
-        await this.getCustomer();
-        this.getCustomerWardobe();
-      } else if (this.tab === "measurements") {
-        await this.getCustomer();
-        await this.fetchGarmentType();
+      this.getStoreLocations();
+    },
+    computed: {
+      tab: {
+        set(tab) {
+          if (
+            tab === 'orders' &&
+            Object.keys(this.customerOrder).length === 0
+          ) {
+            this.getCustomerOrder();
+          } else if (tab === 'measurements') {
+            this.getCustomerOrder();
+            this.fetchGarmentType();
+            this.setCMLT();
+          } else if (tab === 'alterations') {
+            this.getAlterationData();
+          } else if (tab === 'wardrobe') {
+            this.getCustomerWardobe();
+          }
+          this.$router.replace({ query: { ...this.$route.query, tab } });
+        },
+        get() {
+          return this.$route.query.tab;
+        },
+      },
+      ...mapGetters({
+        storeId: 'storeId',
+        customer: 'customer/getCustomer',
+        garmentTypes: 'customer/getGarmentTypes',
+        ongoingCustomer: 'ongoingCustomer',
+        isAltsEnabled: 'isAltsEnabled',
+        isMultiStoreEnabled: 'isMultiStoreEnabled',
+        isMeasurementProfileEnabled: 'isMeasurementProfileEnabled',
+      }),
+      address() {
+        const vm = this;
+        return isNullish(vm.customer.address) &&
+          isNullish(vm.city) &&
+          isNullish(vm.state) &&
+          isNullish(vm.zip)
+          ? '--'
+          : `${vm.customer.address} ${vm.customer.city}${
+              vm.customer.city ? ', ' : ''
+            }${vm.customer.state} ${vm.customer.zip}`;
+      },
+    },
+    async created() {
+      await this.init(true);
+      this.$root.$on('fetch-order', () => {
         this.getCustomerOrder();
-        this.setCMLT();
-      } else if (this.tab === "alterations") {
-        await this.getCustomer();
-        await this.getAlterationData();
-      } else {
-        await this.getCustomer();
-      }
-      if (loading) {
-        this.setLoading(false);
-      }
-    },
-    UpdateAvatarURL(url) {
-      const dynamicWidth =
-        "c_thumb,g_face,z_0.8,h_175,w_175,e_fill_light,e_auto_color/";
-      const position = url.indexOf("upload/") + 7;
-      const output = [
-        url.slice(0, position),
-        dynamicWidth,
-        url.slice(position),
-      ].join("");
-      return output;
-    },
-    clearTags() {
-      this.tagsActive = false;
-      this.$nextTick(() => {
-        const input = this.$refs.tagsInput.$el.querySelector("input");
-        if (input) {
-          input.value = "";
-        }
       });
     },
-    assignCustomer() {
-      const obj = {
-        message: `CustomerName is now assigned to SelectedUserName`,
-        color: "success",
-      };
-      this.$root.openSnackbar(obj);
-    },
-    ...mapActions({
-      setLoading: "setLoading",
-      fetchCustomer: "customer/fetchCustomerWithNoLoading", // will setOngoingCustomer
-      fetchGarmentType: "customer/fetchGarmentType",
-      setOpenMeasurement: "setOpenMeasurement",
-    }),
-    ...mapMutations({
-      updateCustomerToStore: "customer/SET_CUSTOMER",
-    }),
-    updateCustomer(cust) {
-      if (!cust.orderCount) {
-        cust["orderCount"] = this.customer.orderCount;
-      }
-      this.updateCustomerToStore(cust);
-    },
-    async removeUser() {
-      const vm = this;
-      vm.loading = true;
-      try {
-        const resp = await vm.$http.delete("/customers/" + vm.id);
+
+    methods: {
+      async init(loading = false) {
+        if (loading) {
+          this.setLoading(true);
+        }
+        await this.fetchStoreTags();
+        if (this.tab === 'orders') {
+          await this.getCustomerOrder();
+          await this.getCustomer();
+        } else if (this.tab === 'wardrobe') {
+          await this.getCustomer();
+          this.getCustomerWardobe();
+        } else if (this.tab === 'measurements') {
+          await this.getCustomer();
+          await this.fetchGarmentType();
+          this.getCustomerOrder();
+          this.setCMLT();
+        } else if (this.tab === 'alterations') {
+          await this.getCustomer();
+          await this.getAlterationData();
+        } else {
+          await this.getCustomer();
+        }
+        if (loading) {
+          this.setLoading(false);
+        }
+      },
+      UpdateAvatarURL(url) {
+        const dynamicWidth =
+          'c_thumb,g_face,z_0.8,h_175,w_175,e_fill_light,e_auto_color/';
+        const position = url.indexOf('upload/') + 7;
+        const output = [
+          url.slice(0, position),
+          dynamicWidth,
+          url.slice(position),
+        ].join('');
+        return output;
+      },
+      clearTags() {
+        this.tagsActive = false;
+        this.$nextTick(() => {
+          const input = this.$refs.tagsInput.$el.querySelector('input');
+          if (input) {
+            input.value = '';
+          }
+        });
+      },
+      assignCustomer() {
         const obj = {
-          message: `Customer deleted`,
-          color: "success",
+          message: `CustomerName is now assigned to SelectedUserName`,
+          color: 'success',
         };
-        vm.$root.openSnackbar(obj);
-        vm.loading = false;
-        vm.$refs.removeuser.cancel();
-        vm.$router.push("/customers");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.loading = false;
-      }
-    },
-    async getCustomer() {
-      const vm = this;
-      vm.loadingCOLT = true;
-      vm.loadingCustomer = true;
-      const resp = await vm.fetchCustomer({ customerId: vm.id });
-      if (vm.customer.originStoreLocation) {
-        vm.originStoreLocationId = vm.customer.originStoreLocation.id;
-      } else {
-        vm.originStoreLocationId = null;
-      }
-      vm.updateTags();
-      setTimeout(() => {
-        vm.loadingCustomer = false;
-      }, 300);
-      if (resp.status >= 200 && resp.status < 400) {
-        vm.setCMLT();
+        this.$root.openSnackbar(obj);
+      },
+      ...mapActions({
+        setLoading: 'setLoading',
+        fetchCustomer: 'customer/fetchCustomerWithNoLoading', // will setOngoingCustomer
+        fetchGarmentType: 'customer/fetchGarmentType',
+        setOpenMeasurement: 'setOpenMeasurement',
+      }),
+      ...mapMutations({
+        updateCustomerToStore: 'customer/SET_CUSTOMER',
+      }),
+      updateCustomer(cust) {
+        if (!cust.orderCount) {
+          cust['orderCount'] = this.customer.orderCount;
+        }
+        this.updateCustomerToStore(cust);
+      },
+      async removeUser() {
+        const vm = this;
+        vm.loading = true;
+        try {
+          const resp = await vm.$http.delete('/customers/' + vm.id);
+          const obj = {
+            message: `Customer deleted`,
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loading = false;
+          vm.$refs.removeuser.cancel();
+          vm.$router.push('/customers');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loading = false;
+        }
+      },
+      async getCustomer() {
+        const vm = this;
+        vm.loadingCOLT = true;
+        vm.loadingCustomer = true;
+        const resp = await vm.fetchCustomer({ customerId: vm.id });
+        if (vm.customer.originStoreLocation) {
+          vm.originStoreLocationId = vm.customer.originStoreLocation.id;
+        } else {
+          vm.originStoreLocationId = null;
+        }
+        vm.updateTags();
+        setTimeout(() => {
+          vm.loadingCustomer = false;
+        }, 300);
+        if (resp.status >= 200 && resp.status < 400) {
+          vm.setCMLT();
+          vm.loadingCOLT = false;
+          if (resp.status >= 200 && resp.status < 400) {
+            return;
+          } else {
+            const obj = {
+              message: `${resp.response.status}: ${resp.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+        }
+      },
+      updateTags() {
+        const data = [];
+        this.ongoingCustomer.tags.forEach((tag) => {
+          let obj = this.tags.find((t) => t.id == tag.tagId);
+          if (obj) {
+            data.push(obj);
+          }
+        });
+
+        this.selectedTags = data;
+      },
+      async getCustomerOrder() {
+        const vm = this;
+        vm.customerOrder = {};
+        vm.loadingCOLT = true;
+        const resp = await vm.$http.get(
+          `/orders/customer/${this.storeId}/` + vm.id
+        );
         vm.loadingCOLT = false;
         if (resp.status >= 200 && resp.status < 400) {
-          return;
+          vm.customerOrder = { orders: resp.data };
         } else {
           const obj = {
             message: `${resp.response.status}: ${resp.response.statusText}`,
-            color: "error",
+            color: 'error',
           };
           vm.$root.openSnackbar(obj);
         }
-      }
-    },
-    updateTags() {
-      const data = [];
-      this.ongoingCustomer.tags.forEach((tag) => {
-        let obj = this.tags.find((t) => t.id == tag.tagId);
-        if (obj) {
-          data.push(obj);
-        }
-      });
-
-      this.selectedTags = data;
-    },
-    async getCustomerOrder() {
-      const vm = this;
-      vm.customerOrder = {};
-      vm.loadingCOLT = true;
-      const resp = await vm.$http.get(
-        `/orders/customer/${this.storeId}/` + vm.id
-      );
-      vm.loadingCOLT = false;
-      if (resp.status >= 200 && resp.status < 400) {
-        vm.customerOrder = { orders: resp.data };
-      } else {
-        const obj = {
-          message: `${resp.response.status}: ${resp.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async setCMLT() {
-      try {
-        const resp = await this.$http.get(
-          `measurement/master/all/${this.ongoingCustomer.id}/${this.storeId}`
-        );
-        if (resp && resp.data) {
-          if (!this.isMeasurementProfileEnabled) {
-            resp.data = resp.data.filter((el) => !el.customerProfile);
-          }
-          this.cmlt = resp.data.reduce((acc, curr) => {
-            if (curr.parentGarmentType) {
-              let te = acc.findIndex(
-                (t) =>
-                  t.parentGarmentType.name === curr.parentGarmentType.name &&
-                  t.manufacturer.name === curr.manufacturer.name &&
-                  ((t.customerProfile === null &&
-                    curr.customerProfile === null) ||
-                    (t.customerProfile &&
-                      curr.customerProfile &&
-                      t.customerProfile.id === curr.customerProfile.id))
-              );
-              if (te < 0) {
-                acc.push(curr);
-              }
-              return acc;
-            } else {
-              return acc;
-            }
-          }, []);
-        }
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-        this.loading = false;
-      }
-    },
-    async getCustomerWardobe() {
-      const vm = this;
-      const resp = await vm.$http.get(
-        `garment/wardrobeGarments/${vm.storeId}/${vm.id}`
-      );
-      let data = [];
-      resp.data.forEach((ele) => {
-        let obj = {};
-        if (ele.form) {
-          obj["garmentTypeName"] = ele.form.garmentType
-            ? ele.form.garmentType.name
-            : ele.form.compositeGarmentType.name;
-        } else {
-          obj["garmentTypeName"] = ele.garmentTypeName;
-        }
-        obj["garments"] = [ele];
-        data.push(obj);
-      });
-      let output = [];
-      data.forEach(function (item) {
-        let existing = output.filter(function (v, i) {
-          return v.garmentTypeName == item.garmentTypeName;
-        });
-        if (existing.length) {
-          let existingIndex = output.indexOf(existing[0]);
-          output[existingIndex].garments = output[
-            existingIndex
-          ].garments.concat(item.garments);
-        } else {
-          output.push(item);
-        }
-      });
-      output.forEach((el) => {
-        el.garments = el.garments.sort((a, b) => {
-          {
-            if (a.createdDate < b.createdDate) {
-              return 1;
-            }
-            if (a.createdDate > b.createdDate) {
-              return -1;
-            }
-            return 0;
-          }
-        });
-      });
-      output.sort(function (a, b) {
-        if (a.garmentTypeName < b.garmentTypeName) {
-          return -1;
-        }
-        if (a.garmentTypeName > b.garmentTypeName) {
-          return 1;
-        }
-        return 0;
-      });
-      vm.customerWardobe = output;
-      vm.garments = [];
-      const preGarments = [];
-      output.forEach((group) => {
-        preGarments.push(...group.garments);
-      });
-      preGarments.forEach((garment, index) => {
-        let obj = {};
-        vm.updateGarment(obj, garment, index);
-        vm.garments.push(obj);
-      });
-      vm.garments.sort((a, b) => {
-        if (a.created == null) {
-          return 1;
-        }
-        if (b.created == null) {
-          return -1;
-        }
-        return b.created.getTime() - a.created.getTime();
-      });
-    },
-    async getStoreUsers() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/stores/users/${this.storeId}?custId=${this.id}`
-        );
-        let filteredData = [];
-        resp.data.forEach((el) => {
-          let obj = {};
-          if (
-            el.app_metadata &&
-            el.app_metadata.roles &&
-            el.app_metadata.roles.length
-          ) {
-            obj["name"] =
-              el.user_metadata.firstName + " " + el.user_metadata.lastName;
-            obj["id"] = el.user_id;
-            obj["role"] = el.app_metadata.roles[0];
-            filteredData.push(obj);
-            if (el.checked) {
-              this.selectedAssignee.push(obj);
-            }
-          }
-        });
-        this.users = filteredData;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async putAssignee(param) {
-      try {
-        await this.$http.post(
-          `customers/user/${this.ongoingCustomer.id}/${param}`
-        );
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async deleteAsignee(param) {
-      try {
-        await this.$http.delete(
-          `customers/user/${this.ongoingCustomer.id}/${param}`
-        );
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async fetchStoreTags() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
-        vm.tags = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async onTagAdded(item) {
-      this.tagsActive = false;
-      if (this.loadingCustomer) return;
-      try {
-        // Handle existing tag
-        if (item.id) {
-          await this.addExistingTagToCustomer(item.id);
-        }
-        // Handle new tag creation and addition
-        else {
-          const newTagId = await this.createNewTagAndAddToCustomer(item);
-          if (!newTagId) {
-            this.notify("Cannot add group", "error");
-            return;
-          }
-          item.id = newTagId; // Update item with new tag ID after successful creation and addition
-          await this.fetchStoreTags();
-        }
-        this.notify("Customer added to group", "success");
-      } catch (error) {
-        this.notify(`${error.response.statusText}`, "error");
-      }
-    },
-
-    async addExistingTagToCustomer(tagId) {
-      await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
-        tagId,
-      });
-    },
-
-    async createNewTagAndAddToCustomer(item) {
-      const resp = await this.$http.post(`/stores/tags/${this.storeId}`, item);
-      if (resp.data == "failed") {
-        return null; // Indicate failure to create new tag
-      }
-      await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
-        tagId: resp.data.id,
-      });
-      return resp.data.id; // Return new tag ID on success
-    },
-    notify(message, color) {
-      this.$root.openSnackbar({ message, color });
-    },
-    async onTagRemoved(item) {
-      const vm = this;
-      try {
-        const resp = await this.$http.delete(
-          `/customers/tag/${vm.ongoingCustomer.id}/${item.id}`
-        );
-        const obj = {
-          message: "Tag removed",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    lowercase(e) {
-      this.$refs.tagsInput.input = (
-        this.$refs.tagsInput.input || ""
-      ).toLowerCase();
-    },
-    updateGarment(obj, item, index) {
-      obj.id = item.id;
-      obj.order = item.order;
-      if (item.order.orderDate) {
-        obj.created = new Date(item.order.orderDate);
-      } else {
-        obj.created = null;
-      }
-      obj.created_org = item.order.orderDate;
-      obj.garmentId = item.id;
-      obj.submittedUser = item.submittedUser;
-      obj.status = item.statusWorkflow;
-      // obj.statuses = this.garmentStatuses.find(
-      //   (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
-      // );
-      obj.fabricName = item.fabric_source;
-      obj.fabricSourceId = item.fabric_source_id;
-      obj.fabricNumber = item.fabric_number;
-      obj.fabric = { fabricImage: item.garmentImage };
-      obj.garmentNumber = item.garmentNumber ? item.garmentNumber : "";
-      obj.customer_id = item.order.customer.id;
-      if (item.expected_by) {
-        obj.expectedBy = new Date(item.expected_by);
-      } else {
-        obj.expectedBy = null;
-      }
-      obj.garmentType = item.form
-        ? item.form.garmentType
-          ? item.form.garmentType.name
-          : item.form.compositeGarmentType.name
-        : item.garmentTypeName;
-      obj.customer =
-        item.order.customer.firstName + " " + item.order.customer.lastName;
-      obj.customerObj = item.order.customer;
-      obj.storeUserId = item.order ? item.order.storeUserId : "";
-      obj.createdBy = item.storeUserPicture;
-      obj.createdByName =
-        item.storeUserFirstName + " " + item.storeUserLastName;
-      obj.garmentStatus = item.garmentStatus;
-      obj.priority = item.priority;
-      obj.productionStatus = item.productionStatus;
-      obj.form = item.form;
-      obj.status_date = item.status_date;
-      obj.showName = item.showName;
-      obj.storeUserFirstName = item.storeUserFirstName;
-      obj.isShow = index < 5;
-      updateDisplayName(obj, this.storeId);
-    },
-    async getAlterationData() {
-      await this.getCustomerWardobe();
-      await this.fetchAlterationTickets();
-    },
-    async fetchAlterationTickets() {
-      const vm = this;
-      vm.isLoadingAlterationTickets = true;
-      try {
-        const resp = await vm.$http.get(
-          `/alteration-lists/get-tickets/${vm.customer.id}`
-        );
-
-        resp.data.forEach((item) => {
-          item.createdDate = new Date(item.createdDate);
-          item.garmentObj = vm.garments.find(
-            (garment) => garment.id == item.garment.id
+      },
+      async setCMLT() {
+        try {
+          const resp = await this.$http.get(
+            `measurement/master/all/${this.ongoingCustomer.id}/${this.storeId}`
           );
-        });
-
-        vm.alterationTickets = resp.data;
-        vm.isLoadingAlterationTickets = false;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.isLoadingAlterationTickets = false;
-      }
-    },
-    async getStoreLocations() {
-      const vm = this;
-      try {
+          if (resp && resp.data) {
+            if (!this.isMeasurementProfileEnabled) {
+              resp.data = resp.data.filter((el) => !el.customerProfile);
+            }
+            this.cmlt = resp.data.reduce((acc, curr) => {
+              if (curr.parentGarmentType) {
+                let te = acc.findIndex(
+                  (t) =>
+                    t.parentGarmentType.name === curr.parentGarmentType.name &&
+                    t.manufacturer.name === curr.manufacturer.name &&
+                    ((t.customerProfile === null &&
+                      curr.customerProfile === null) ||
+                      (t.customerProfile &&
+                        curr.customerProfile &&
+                        t.customerProfile.id === curr.customerProfile.id))
+                );
+                if (te < 0) {
+                  acc.push(curr);
+                }
+                return acc;
+              } else {
+                return acc;
+              }
+            }, []);
+          }
+        } catch (error) {
+          console.log(error);
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+          this.loading = false;
+        }
+      },
+      async getCustomerWardobe() {
+        const vm = this;
         const resp = await vm.$http.get(
-          `/stores/store-location/${this.storeId}`
+          `garment/wardrobeGarments/${vm.storeId}/${vm.id}`
         );
-        this.locations = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async changeOriginLocation() {
-      const vm = this;
-      if (!vm.originStoreLocationId) {
-        return;
-      }
-      const payload = {
-        locationId: vm.originStoreLocationId,
-      };
-      try {
-        await vm.$http.put(`/customers/origin-location/${vm.id}`, payload);
-
-        const obj = {
-          message: "Origin location updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        await vm.fetchCustomer({ customerId: vm.id });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-  },
-  watch: {
-    selectedAssignee(newVal, oldVal) {
-      if (newVal && newVal.length) {
-        this.assignLabel = "Assign to";
-      } else {
-        this.assignLabel = "Unassigned";
-      }
-      if (newVal.length < oldVal.length) {
-        const removedAssignee = oldVal.filter(
-          (o) => !newVal.find((n) => n.id === o.id)
-        );
-        this.deleteAsignee(removedAssignee[0].id);
-      } else if (newVal.length > oldVal.length) {
-        const addedAssignee = newVal.filter(
-          (n) => !oldVal.find((o) => n.id === o.id)
-        );
-        this.putAssignee(addedAssignee[0].id);
-      }
-    },
-    async "$route.params.id"() {
-      await this.init();
-      this.setOpenMeasurement(true);
-    },
-    //autoselect active tag
-    tagsActive(newValue) {
-      if (newValue) {
-        this.$nextTick(() => {
-          // Assuming the input is the first input element within the tags-input component
-          const input = this.$refs.tagsInput.$el.querySelector("input");
-          if (input) {
-            input.focus();
+        let data = [];
+        resp.data.forEach((ele) => {
+          let obj = {};
+          if (ele.form) {
+            obj['garmentTypeName'] = ele.form.garmentType
+              ? ele.form.garmentType.name
+              : ele.form.compositeGarmentType.name;
+          } else {
+            obj['garmentTypeName'] = ele.garmentTypeName;
+          }
+          obj['garments'] = [ele];
+          data.push(obj);
+        });
+        let output = [];
+        data.forEach(function (item) {
+          let existing = output.filter(function (v, i) {
+            return v.garmentTypeName == item.garmentTypeName;
+          });
+          if (existing.length) {
+            let existingIndex = output.indexOf(existing[0]);
+            output[existingIndex].garments = output[
+              existingIndex
+            ].garments.concat(item.garments);
+          } else {
+            output.push(item);
           }
         });
-      }
+        output.forEach((el) => {
+          el.garments = el.garments.sort((a, b) => {
+            {
+              if (a.createdDate < b.createdDate) {
+                return 1;
+              }
+              if (a.createdDate > b.createdDate) {
+                return -1;
+              }
+              return 0;
+            }
+          });
+        });
+        output.sort(function (a, b) {
+          if (a.garmentTypeName < b.garmentTypeName) {
+            return -1;
+          }
+          if (a.garmentTypeName > b.garmentTypeName) {
+            return 1;
+          }
+          return 0;
+        });
+        vm.customerWardobe = output;
+        vm.garments = [];
+        const preGarments = [];
+        output.forEach((group) => {
+          preGarments.push(...group.garments);
+        });
+        preGarments.forEach((garment, index) => {
+          let obj = {};
+          vm.updateGarment(obj, garment, index);
+          vm.garments.push(obj);
+        });
+        vm.garments.sort((a, b) => {
+          if (a.created == null) {
+            return 1;
+          }
+          if (b.created == null) {
+            return -1;
+          }
+          return b.created.getTime() - a.created.getTime();
+        });
+      },
+      async getStoreUsers() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/users/${this.storeId}?custId=${this.id}`
+          );
+          let filteredData = [];
+          resp.data.forEach((el) => {
+            let obj = {};
+            if (
+              el.app_metadata &&
+              el.app_metadata.roles &&
+              el.app_metadata.roles.length
+            ) {
+              obj['name'] =
+                el.user_metadata.firstName + ' ' + el.user_metadata.lastName;
+              obj['id'] = el.user_id;
+              obj['role'] = el.app_metadata.roles[0];
+              filteredData.push(obj);
+              if (el.checked) {
+                this.selectedAssignee.push(obj);
+              }
+            }
+          });
+          this.users = filteredData;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async putAssignee(param) {
+        try {
+          await this.$http.post(
+            `customers/user/${this.ongoingCustomer.id}/${param.id}`
+          );
+          this.$root.openSnackbar({
+            message: `${param.name} has been assigned to customer ${this.ongoingCustomer.firstName} ${this.ongoingCustomer.lastName}`,
+            color: 'success',
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async deleteAsignee(param) {
+        try {
+          await this.$http.delete(
+            `customers/user/${this.ongoingCustomer.id}/${param}`
+          );
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+      },
+      async fetchStoreTags() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get(`/stores/tags/${vm.storeId}`);
+          vm.tags = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async onTagAdded(item) {
+        this.tagsActive = false;
+        if (this.loadingCustomer) return;
+        try {
+          // Handle existing tag
+          if (item.id) {
+            await this.addExistingTagToCustomer(item.id);
+          }
+          // Handle new tag creation and addition
+          else {
+            const newTagId = await this.createNewTagAndAddToCustomer(item);
+            if (!newTagId) {
+              this.notify('Cannot add group', 'error');
+              return;
+            }
+            item.id = newTagId; // Update item with new tag ID after successful creation and addition
+            await this.fetchStoreTags();
+          }
+          this.notify('Customer added to group', 'success');
+        } catch (error) {
+          this.notify(`${error.response.statusText}`, 'error');
+        }
+      },
+
+      async addExistingTagToCustomer(tagId) {
+        await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
+          tagId,
+        });
+      },
+
+      async createNewTagAndAddToCustomer(item) {
+        const resp = await this.$http.post(
+          `/stores/tags/${this.storeId}`,
+          item
+        );
+        if (resp.data == 'failed') {
+          return null; // Indicate failure to create new tag
+        }
+        await this.$http.post(`/customers/tag/${this.ongoingCustomer.id}`, {
+          tagId: resp.data.id,
+        });
+        return resp.data.id; // Return new tag ID on success
+      },
+      notify(message, color) {
+        this.$root.openSnackbar({ message, color });
+      },
+      async onTagRemoved(item) {
+        const vm = this;
+        try {
+          const resp = await this.$http.delete(
+            `/customers/tag/${vm.ongoingCustomer.id}/${item.id}`
+          );
+          const obj = {
+            message: 'Tag removed',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      lowercase(e) {
+        this.$refs.tagsInput.input = (
+          this.$refs.tagsInput.input || ''
+        ).toLowerCase();
+      },
+      updateGarment(obj, item, index) {
+        obj.id = item.id;
+        obj.order = item.order;
+        if (item.order.orderDate) {
+          obj.created = new Date(item.order.orderDate);
+        } else {
+          obj.created = null;
+        }
+        obj.created_org = item.order.orderDate;
+        obj.garmentId = item.id;
+        obj.submittedUser = item.submittedUser;
+        obj.status = item.statusWorkflow;
+        // obj.statuses = this.garmentStatuses.find(
+        //   (o) => o.name.toUpperCase() === item.statusWorkflow.toUpperCase()
+        // );
+        obj.fabricName = item.fabric_source;
+        obj.fabricSourceId = item.fabric_source_id;
+        obj.fabricNumber = item.fabric_number;
+        obj.fabric = { fabricImage: item.garmentImage };
+        obj.garmentNumber = item.garmentNumber ? item.garmentNumber : '';
+        obj.customer_id = item.order.customer.id;
+        if (item.expected_by) {
+          obj.expectedBy = new Date(item.expected_by);
+        } else {
+          obj.expectedBy = null;
+        }
+        obj.garmentType = item.form
+          ? item.form.garmentType
+            ? item.form.garmentType.name
+            : item.form.compositeGarmentType.name
+          : item.garmentTypeName;
+        obj.customer =
+          item.order.customer.firstName + ' ' + item.order.customer.lastName;
+        obj.customerObj = item.order.customer;
+        obj.storeUserId = item.order ? item.order.storeUserId : '';
+        obj.createdBy = item.storeUserPicture;
+        obj.createdByName =
+          item.storeUserFirstName + ' ' + item.storeUserLastName;
+        obj.garmentStatus = item.garmentStatus;
+        obj.priority = item.priority;
+        obj.productionStatus = item.productionStatus;
+        obj.form = item.form;
+        obj.status_date = item.status_date;
+        obj.showName = item.showName;
+        obj.storeUserFirstName = item.storeUserFirstName;
+        obj.isShow = index < 5;
+        updateDisplayName(obj, this.storeId);
+      },
+      async getAlterationData() {
+        await this.getCustomerWardobe();
+        await this.fetchAlterationTickets();
+      },
+      async fetchAlterationTickets() {
+        const vm = this;
+        vm.isLoadingAlterationTickets = true;
+        try {
+          const resp = await vm.$http.get(
+            `/alteration-lists/get-tickets/${vm.customer.id}`
+          );
+
+          resp.data.forEach((item) => {
+            item.createdDate = new Date(item.createdDate);
+            item.garmentObj = vm.garments.find(
+              (garment) => garment.id == item.garment.id
+            );
+          });
+
+          vm.alterationTickets = resp.data;
+          vm.isLoadingAlterationTickets = false;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.isLoadingAlterationTickets = false;
+        }
+      },
+      async getStoreLocations() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/store-location/${this.storeId}`
+          );
+          this.locations = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async changeOriginLocation() {
+        const vm = this;
+        if (!vm.originStoreLocationId) {
+          return;
+        }
+        const payload = {
+          locationId: vm.originStoreLocationId,
+        };
+        try {
+          await vm.$http.put(`/customers/origin-location/${vm.id}`, payload);
+
+          const obj = {
+            message: 'Origin location updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          await vm.fetchCustomer({ customerId: vm.id });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-  filters,
-};
+    watch: {
+      selectedAssignee(newVal, oldVal) {
+        if (newVal && newVal.length) {
+          this.assignLabel = 'Assign to';
+        } else {
+          this.assignLabel = 'Unassigned';
+        }
+        if (newVal.length < oldVal.length) {
+          const removedAssignee = oldVal.filter(
+            (o) => !newVal.find((n) => n.id === o.id)
+          );
+          this.deleteAsignee(removedAssignee[0].id);
+        } else if (newVal.length > oldVal.length) {
+          const addedAssignee = newVal.filter(
+            (n) => !oldVal.find((o) => n.id === o.id)
+          );
+          this.putAssignee(addedAssignee[0]);
+        }
+      },
+      async '$route.params.id'() {
+        await this.init();
+        this.setOpenMeasurement(true);
+      },
+      //autoselect active tag
+      tagsActive(newValue) {
+        if (newValue) {
+          this.$nextTick(() => {
+            // Assuming the input is the first input element within the tags-input component
+            const input = this.$refs.tagsInput.$el.querySelector('input');
+            if (input) {
+              input.focus();
+            }
+          });
+        }
+      },
+    },
+    filters,
+  };
 </script>
 
 <style scoped lang="scss">
-.customer-avatar {
-  filter: brightness(1.04) saturate(0.8);
-  // outline: 1px solid rgba(0, 0, 0, 0.06);
-  // outline-offset: 8px;
-}
-.formatted-notes::v-deep p {
-  margin-top: 2px !important;
-  margin-bottom: 2px !important;
-}
-.v-tabs-items::v-deep {
-  overflow: visible;
-}
-.v-input.assign-input::v-deep .v-select__selections {
-  input {
+  .customer-avatar {
+    filter: brightness(1.04) saturate(0.8);
+    // outline: 1px solid rgba(0, 0, 0, 0.06);
+    // outline-offset: 8px;
+  }
+  .formatted-notes::v-deep p {
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
+  }
+  .v-tabs-items::v-deep {
+    overflow: visible;
+  }
+  .v-input.assign-input::v-deep .v-select__selections {
+    input {
+      display: none;
+    }
+  }
+  .tags-input-root::v-deep {
+    .tags-input-wrapper-default {
+      background: none;
+      padding: 0;
+      border: none;
+      border-radius: inherit;
+      box-shadow: none;
+    }
+    .typeahead-badges {
+      margin-bottom: 0;
+      position: absolute;
+      width: max-content;
+      max-width: 500px;
+      overflow: hidden;
+      white-space: nowrap;
+      margin-top: 0;
+      > span {
+        margin-top: 0;
+      }
+    }
+    .tags-input-badge {
+      position: relative;
+      display: inline-block;
+      padding: 6px 8px 6px 10px !important;
+      font-size: 0.82rem;
+      font-weight: 400;
+      border-radius: 16px;
+      margin-bottom: 4px;
+      height: 24px !important;
+    }
+
+    .tags-input-badge-selected-default,
+    .tags-input-typeahead-item-highlighted-default {
+      background: #f2f2f9 !important; //purple 504156
+      color: #2d4274 !important;
+      a {
+        border-bottom: none;
+      }
+    }
+    .tags-input-typeahead-item-default {
+      color: #2d4274;
+      background-color: #fff;
+    }
+    a.tags-input-remove {
+      margin-left: 4px;
+      margin-top: -4px;
+      margin-right: -4px;
+      margin-bottom: 1px;
+      position: relative;
+      border-bottom: none !important;
+    }
+    .tags-input-remove:before,
+    .tags-input-remove:after {
+      background: #2d4274;
+      opacity: 0.5;
+      height: 1px !important;
+    }
+    .tags-input-remove:hover::before,
+    .tags-input-remove:hover::after {
+      text-decoration: none !important;
+      opacity: 0.8;
+    }
+    input[type='text'] {
+      font-size: 0.875rem;
+      padding-left: 6px;
+      &::placeholder {
+        color: rgb(179, 179, 179);
+        transition: color 0.3s ease;
+      }
+      // &:hover:not(:focus) {
+      //   &::placeholder {
+      //     color: black;
+      //   }
+      // }
+    }
+  }
+  .tag-input-inactive::v-deep input {
     display: none;
   }
-}
-.tags-input-root::v-deep {
-  .tags-input-wrapper-default {
-    background: none;
-    padding: 0;
-    border: none;
-    border-radius: inherit;
-    box-shadow: none;
+  .tag-input-active-type::v-deep input {
+    width: 162px;
   }
-  .typeahead-badges {
-    margin-bottom: 0;
-    position: absolute;
-    width: max-content;
-    max-width: 500px;
-    overflow: hidden;
-    white-space: nowrap;
-    margin-top: 0;
-    > span {
-      margin-top: 0;
-    }
+  .tag-input-active-add::v-deep input {
+    max-width: 120px;
   }
-  .tags-input-badge {
-    position: relative;
-    display: inline-block;
-    padding: 6px 8px 6px 10px !important;
-    font-size: 0.82rem;
-    font-weight: 400;
-    border-radius: 16px;
-    margin-bottom: 4px;
-    height: 24px !important;
+  .v-chip.phone-chip::v-deep {
+    float: right;
+    padding-left: 8px;
+    padding-right: 8px;
   }
-
-  .tags-input-badge-selected-default,
-  .tags-input-typeahead-item-highlighted-default {
-    background: #f2f2f9 !important; //purple 504156
-    color: #2d4274 !important;
-    a {
-      border-bottom: none;
-    }
+  .v-tabs-items {
+    min-height: 580px;
   }
-  .tags-input-typeahead-item-default {
-    color: #2d4274;
-    background-color: #fff;
+  .contact-card-height {
+    min-height: 300px;
   }
-  a.tags-input-remove {
-    margin-left: 4px;
-    margin-top: -4px;
-    margin-right: -4px;
-    margin-bottom: 1px;
-    position: relative;
-    border-bottom: none !important;
+  .panel-shadow::v-deep {
+    // box-shadow:
+    //   rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
+    //   rgba(0, 0, 0, 0.06) 0px 1px 2px 0px !important;
+    box-shadow:
+      rgba(0, 0, 0, 0.1) 0px 10px 15px -3px,
+      rgba(0, 0, 0, 0.05) 0px 4px 6px -2px !important;
   }
-  .tags-input-remove:before,
-  .tags-input-remove:after {
-    background: #2d4274;
-    opacity: 0.5;
-    height: 1px !important;
+  .list-table::v-deep .v-list-item:last-of-type {
+    border-bottom: none;
   }
-  .tags-input-remove:hover::before,
-  .tags-input-remove:hover::after {
-    text-decoration: none !important;
-    opacity: 0.8;
-  }
-  input[type="text"] {
-    font-size: 0.875rem;
-    padding-left: 6px;
-    &::placeholder {
-      color: rgb(179, 179, 179);
-      transition: color 0.3s ease;
-    }
-    // &:hover:not(:focus) {
-    //   &::placeholder {
-    //     color: black;
-    //   }
-    // }
-  }
-}
-.tag-input-inactive::v-deep input {
-  display: none;
-}
-.tag-input-active-type::v-deep input {
-  width: 162px;
-}
-.tag-input-active-add::v-deep input {
-  max-width: 120px;
-}
-.v-chip.phone-chip::v-deep {
-  float: right;
-  padding-left: 8px;
-  padding-right: 8px;
-}
-.v-tabs-items {
-  min-height: 580px;
-}
-.contact-card-height {
-  min-height: 300px;
-}
-.panel-shadow::v-deep {
-  // box-shadow:
-  //   rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
-  //   rgba(0, 0, 0, 0.06) 0px 1px 2px 0px !important;
-  box-shadow:
-    rgba(0, 0, 0, 0.1) 0px 10px 15px -3px,
-    rgba(0, 0, 0, 0.05) 0px 4px 6px -2px !important;
-}
-.list-table::v-deep .v-list-item:last-of-type {
-  border-bottom: none;
-}
 </style>

@@ -47,8 +47,9 @@
               depressed
               class="ml-3 primary--text"
               @click="saveDisplayName()"
-              >Save</v-btn
             >
+              Save
+            </v-btn>
           </div>
         </v-card-text>
       </v-col>
@@ -57,21 +58,22 @@
     <!-- Garment Numbers -->
     <v-row class="pt-5 pb-7">
       <v-col class="col-md-5">
-        <v-card-title class="pb-2">Automatic Garment Numbers </v-card-title>
+        <v-card-title class="pb-2">Automatic Garment Numbers</v-card-title>
         <!-- v-if below div if mfr has portal -->
         <div v-if="isConnectedToPortal" class="mt-n1 mb-4 ml-6">
           <v-tooltip bottom max-width="250">
             <template v-slot:activator="{ on }">
-              <v-chip v-on="on" label class="notice-info notice-info-text"
-                ><v-icon size="15" class="mr-2" style="margin-top: -1px"
-                  >mdi-factory</v-icon
-                >Manufacturer Controlled</v-chip
-              ></template
-            >
-            <span
-              >{{ manu.name }} has control of this setting. Controlled settings
-              are disabled (grey).</span
-            >
+              <v-chip v-on="on" label class="notice-info notice-info-text">
+                <v-icon size="15" class="mr-2" style="margin-top: -1px">
+                  mdi-factory
+                </v-icon>
+                Manufacturer Controlled
+              </v-chip>
+            </template>
+            <span>
+              {{ manu.name }} has control of this setting. Controlled settings
+              are disabled (grey).
+            </span>
           </v-tooltip>
         </div>
         <v-card-text class="pt-0">
@@ -120,8 +122,7 @@
               outlined
               placeholder="ABC"
               :disabled="isConnectedToPortal"
-            >
-            </v-text-field>
+            ></v-text-field>
             <v-text-field
               v-else
               dense
@@ -129,8 +130,7 @@
               style="max-width: 250px"
               hide-details
               placeholder="ABC"
-            >
-            </v-text-field>
+            ></v-text-field>
             <!-- Hide save button if mfr has portal -->
             <v-btn
               v-if="!isConnectedToPortal"
@@ -148,22 +148,23 @@
     <!-- Measurement Unit Conversion -->
     <v-row class="pt-5 pb-7">
       <v-col class="col-md-5">
-        <v-card-title class="pb-2">Units and Conversion </v-card-title>
+        <v-card-title class="pb-2">Units and Conversion</v-card-title>
         <!-- v-if="manufacturer.isUserOption != 1" -->
 
         <div v-if="manufacturer.isUserOption != 1" class="mt-n1 mb-4 ml-6">
           <v-tooltip bottom max-width="250">
             <template v-slot:activator="{ on }">
-              <v-chip v-on="on" label class="notice-info notice-info-text"
-                ><v-icon size="15" class="mr-2" style="margin-top: -1px"
-                  >mdi-factory</v-icon
-                >Manufacturer Controlled</v-chip
-              ></template
-            >
-            <span
-              >{{ manu.name }} has control of this setting. Controlled settings
-              are disabled (grey).</span
-            >
+              <v-chip v-on="on" label class="notice-info notice-info-text">
+                <v-icon size="15" class="mr-2" style="margin-top: -1px">
+                  mdi-factory
+                </v-icon>
+                Manufacturer Controlled
+              </v-chip>
+            </template>
+            <span>
+              {{ manu.name }} has control of this setting. Controlled settings
+              are disabled (grey).
+            </span>
           </v-tooltip>
         </div>
 
@@ -185,8 +186,8 @@
               {{
                 manufacturer.unit !== manufacturer.targetUnit ||
                 manufacturer.heightUnit !== manufacturer.targetHeightUnit
-                  ? "mdi-calculator-variant"
-                  : "mdi-calculator-variant-outline"
+                  ? 'mdi-calculator-variant'
+                  : 'mdi-calculator-variant-outline'
               }}
             </v-icon>
             <span
@@ -224,8 +225,8 @@
                 hide-details
                 class="pt-0 mt-2"
               >
-                <v-radio :value="0" label="Imperial" color="primary"> </v-radio>
-                <v-radio :value="1" label="Metric" color="primary"> </v-radio>
+                <v-radio :value="0" label="Imperial" color="primary"></v-radio>
+                <v-radio :value="1" label="Metric" color="primary"></v-radio>
               </v-radio-group>
 
               <v-slide-y-transition>
@@ -246,8 +247,7 @@
                       :value="1"
                       label='Total Inches (142")'
                       color="primary"
-                    >
-                    </v-radio>
+                    ></v-radio>
                   </v-radio-group>
                 </div>
               </v-slide-y-transition>
@@ -265,10 +265,16 @@
                     hide-details
                     class="pt-0 mt-2"
                   >
-                    <v-radio :value="0" label="Imperial" color="primary">
-                    </v-radio>
-                    <v-radio :value="1" label="Metric" color="primary">
-                    </v-radio>
+                    <v-radio
+                      :value="0"
+                      label="Imperial"
+                      color="primary"
+                    ></v-radio>
+                    <v-radio
+                      :value="1"
+                      label="Metric"
+                      color="primary"
+                    ></v-radio>
                   </v-radio-group>
                   <template v-if="manufacturer.targetUnit == 0">
                     <div class="mt-6">Order height format as</div>
@@ -308,199 +314,199 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-export default {
-  props: {
-    activator: String,
-    manu: {
-      type: Object,
-      default: () => {},
-    },
-  },
-  data() {
-    return {
-      manufacturer: {
-        isAutomatic: true,
-        isUserOption: 1,
-        prefix: "",
-        unit: 0,
-        targetUnit: 0,
-        heightUnit: 0,
-        targetHeightUnit: 0,
-        portal: null,
-        // showManuCode: false,
+  import { mapGetters } from 'vuex';
+  export default {
+    props: {
+      activator: String,
+      manu: {
+        type: Object,
+        default: () => {},
       },
-      displayName: "",
-      autoNumber: false,
-      active: false,
-      updatingUnit: false,
-    };
-  },
-  async mounted() {
-    this.active = this.manu.active;
-    if (this.manu.displayName && this.manu.displayName.length) {
-      this.displayName = this.manu.showName;
-    }
-    this.manufacturer.isAutomatic = this.manu.isAutomatic;
-    this.manufacturer.isUserOption = this.manu.isUserOption;
-    this.manufacturer.prefix = this.manu.prefix;
-    this.manufacturer.unit = this.manu.unit;
-    this.manufacturer.targetUnit = this.manu.targetUnit;
-    this.manufacturer.heightUnit = this.manu.heightUnit;
-    this.manufacturer.targetHeightUnit = this.manu.targetHeightUnit;
-    this.manufacturer.portal = this.manu.portal;
-    if (this.manufacturer.portal) {
-      this.manufacturer.isAutomatic = true;
-    }
-  },
-  methods: {
-    close() {
-      this.displayName = "";
     },
-    async saveDisplayName() {
-      try {
-        if (!this.displayName && this.manu.showName !== this.manu.name) {
-          let deleteID;
-          if (this.manu.displayName.length) {
-            this.manu.displayName.forEach((el) => {
-              if (el.displayName === this.manu.showName) {
-                deleteID = el.id;
-              }
-            });
+    data() {
+      return {
+        manufacturer: {
+          isAutomatic: true,
+          isUserOption: 1,
+          prefix: '',
+          unit: 0,
+          targetUnit: 0,
+          heightUnit: 0,
+          targetHeightUnit: 0,
+          portal: null,
+          // showManuCode: false,
+        },
+        displayName: '',
+        autoNumber: false,
+        active: false,
+        updatingUnit: false,
+      };
+    },
+    async mounted() {
+      this.active = this.manu.active;
+      if (this.manu.displayName && this.manu.displayName.length) {
+        this.displayName = this.manu.showName;
+      }
+      this.manufacturer.isAutomatic = this.manu.isAutomatic;
+      this.manufacturer.isUserOption = this.manu.isUserOption;
+      this.manufacturer.prefix = this.manu.prefix;
+      this.manufacturer.unit = this.manu.unit;
+      this.manufacturer.targetUnit = this.manu.targetUnit;
+      this.manufacturer.heightUnit = this.manu.heightUnit;
+      this.manufacturer.targetHeightUnit = this.manu.targetHeightUnit;
+      this.manufacturer.portal = this.manu.portal;
+      if (this.manufacturer.portal) {
+        this.manufacturer.isAutomatic = true;
+      }
+    },
+    methods: {
+      close() {
+        this.displayName = '';
+      },
+      async saveDisplayName() {
+        try {
+          if (!this.displayName && this.manu.showName !== this.manu.name) {
+            let deleteID;
+            if (this.manu.displayName.length) {
+              this.manu.displayName.forEach((el) => {
+                if (el.displayName === this.manu.showName) {
+                  deleteID = el.id;
+                }
+              });
+            }
+            await this.$http.delete(
+              `/manufacturers/displayName/${this.storeId}/${deleteID}`
+            );
+          } else if (
+            this.displayName &&
+            this.displayName !== this.manu.showName
+          ) {
+            const payload = {
+              displayName: this.displayName,
+              storeId: this.storeId,
+              manuId: this.manu.id,
+            };
+            await this.$http.put('/manufacturers', payload);
           }
-          await this.$http.delete(
-            `/manufacturers/displayName/${this.storeId}/${deleteID}`
-          );
-        } else if (
-          this.displayName &&
-          this.displayName !== this.manu.showName
-        ) {
-          const payload = {
-            displayName: this.displayName,
-            storeId: this.storeId,
-            manuId: this.manu.id,
+
+          const obj = {
+            message: `Custom name updated`,
+            color: 'success',
           };
-          await this.$http.put("/manufacturers", payload);
+          this.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
         }
+      },
+      async updateManufacturer() {
+        const vm = this;
+        try {
+          const payload = {
+            isAutomatic: vm.manufacturer.isAutomatic,
+            storeId: vm.storeId,
+          };
+          await vm.$http.put('/manufacturers/update/' + vm.manu.id, payload);
 
-        const obj = {
-          message: `Custom name updated`,
-          color: "success",
-        };
-        this.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-    },
-    async updateManufacturer() {
-      const vm = this;
-      try {
-        const payload = {
-          isAutomatic: vm.manufacturer.isAutomatic,
-          storeId: vm.storeId,
-        };
-        await vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
+          const obj = {
+            message: vm.manufacturer.isAutomatic
+              ? 'Automatic garment numbers enabled'
+              : !vm.manufacturer.isAutomatic
+              ? 'Automatic garment numbers disabled'
+              : '',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async updatePrefix() {
+        const vm = this;
+        try {
+          const payload = {
+            prefix: vm.manufacturer.prefix,
+            storeId: vm.storeId,
+          };
+          await vm.$http.put('/manufacturers/update/' + vm.manu.id, payload);
 
-        const obj = {
-          message: vm.manufacturer.isAutomatic
-            ? "Automatic garment numbers enabled"
-            : !vm.manufacturer.isAutomatic
-            ? "Automatic garment numbers disabled"
-            : "",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updatePrefix() {
-      const vm = this;
-      try {
-        const payload = {
-          prefix: vm.manufacturer.prefix,
-          storeId: vm.storeId,
-        };
-        await vm.$http.put("/manufacturers/update/" + vm.manu.id, payload);
+          const obj = {
+            message: 'Number prefix updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async updateManufacturerShow() {
+        const vm = this;
 
-        const obj = {
-          message: "Number prefix updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateManufacturerShow() {
-      const vm = this;
+        try {
+          const manuId = vm.manu.id;
+          await vm.$http.post(`/manufacturers/show/${vm.storeId}/${manuId}`, {
+            isShow: vm.active,
+          });
+          const obj = {
+            message: `Status updated`,
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async updateUnit() {
+        const vm = this;
+        try {
+          vm.updatingUnit = true;
+          const payload = {
+            unit: vm.manufacturer.unit,
+            targetUnit: vm.manufacturer.targetUnit,
+            heightUnit: vm.manufacturer.heightUnit,
+            targetHeightUnit: vm.manufacturer.targetHeightUnit,
+            storeId: vm.storeId,
+          };
+          await vm.$http.put('/manufacturers/unit/' + vm.manu.id, payload);
 
-      try {
-        const manuId = vm.manu.id;
-        await vm.$http.post(`/manufacturers/show/${vm.storeId}/${manuId}`, {
-          isShow: vm.active,
-        });
-        const obj = {
-          message: `Status updated`,
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+          const obj = {
+            message: 'Unit conversion updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        vm.updatingUnit = false;
+      },
     },
-    async updateUnit() {
-      const vm = this;
-      try {
-        vm.updatingUnit = true;
-        const payload = {
-          unit: vm.manufacturer.unit,
-          targetUnit: vm.manufacturer.targetUnit,
-          heightUnit: vm.manufacturer.heightUnit,
-          targetHeightUnit: vm.manufacturer.targetHeightUnit,
-          storeId: vm.storeId,
-        };
-        await vm.$http.put("/manufacturers/unit/" + vm.manu.id, payload);
-
-        const obj = {
-          message: "Unit conversion updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      vm.updatingUnit = false;
+    computed: {
+      ...mapGetters(['storeId']),
+      isConnectedToPortal() {
+        if (this.manufacturer && this.manufacturer.portal) {
+          return true;
+        }
+        return false;
+      },
     },
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    isConnectedToPortal() {
-      if (this.manufacturer && this.manufacturer.portal) {
-        return true;
-      }
-      return false;
-    },
-  },
-};
+  };
 </script>

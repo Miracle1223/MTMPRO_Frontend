@@ -20,28 +20,29 @@
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn color="primary" @click="close()"
-          >Send Invitation to Account</v-btn
-        ><v-btn text @click="close()">Cancel</v-btn>
+        <v-btn color="primary" @click="close()">
+          Send Invitation to Account
+        </v-btn>
+        <v-btn text @click="close()">Cancel</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script>
-export default {
-  data() {
-    return {
-      dialog: false,
-    };
-  },
-  methods: {
-    open() {
-      this.dialog = true;
+  export default {
+    data() {
+      return {
+        dialog: false,
+      };
     },
-    close() {
-      this.dialog = false;
+    methods: {
+      open() {
+        this.dialog = true;
+      },
+      close() {
+        this.dialog = false;
+      },
     },
-  },
-};
+  };
 </script>

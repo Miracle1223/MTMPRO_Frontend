@@ -11,7 +11,7 @@
   >
     <template v-slot:activator="{ on, attrs }">
       <v-btn icon class="ml-auto">
-        <v-icon size="22" v-bind="attrs" v-on="on"> mdi-table-cog </v-icon>
+        <v-icon size="22" v-bind="attrs" v-on="on">mdi-table-cog</v-icon>
       </v-btn>
     </template>
     <v-sheet>
@@ -43,96 +43,96 @@
         </v-list-item>
       </v-list>
       <div class="pa-2">
-        <v-btn block depressed @click="saveSetting"> Update Settings </v-btn>
+        <v-btn block depressed @click="saveSetting">Update Settings</v-btn>
       </div>
     </v-sheet>
   </v-menu>
 </template>
 
 <script>
-import _ from "lodash";
-import { mapGetters, mapActions } from "vuex";
-import { filters } from "@/utils/filters";
+  import _ from 'lodash';
+  import { mapGetters, mapActions } from 'vuex';
+  import { filters } from '@/utils/filters';
 
-export default {
-  data() {
-    return {
-      curFilter: null,
-      search: "",
-      isMenuOpen: false,
-      columns: [],
-    };
-  },
-  filters,
-  props: {
-    loading: {
-      default: false,
-      type: Boolean,
+  export default {
+    data() {
+      return {
+        curFilter: null,
+        search: '',
+        isMenuOpen: false,
+        columns: [],
+      };
     },
-    cols: {
-      type: Array,
-      default: () => [],
+    filters,
+    props: {
+      loading: {
+        default: false,
+        type: Boolean,
+      },
+      cols: {
+        type: Array,
+        default: () => [],
+      },
     },
-  },
-  computed: {
-    ...mapGetters(["storeId", "savedFilters"]),
-    filteredColumns() {
-      return this.columns.filter((el) => !el.action);
+    computed: {
+      ...mapGetters(['storeId', 'savedFilters']),
+      filteredColumns() {
+        return this.columns.filter((el) => !el.action);
+      },
     },
-  },
-  mounted() {
-    this.columns = _.cloneDeep(this.cols);
-  },
-  methods: {
-    ...mapActions(["getColumnSetting", "saveColumnSetting"]),
-    async saveSetting() {
-      await this.saveColumnSetting({
-        userId: this.$auth.user.sub,
-        colIds: this.columns.filter((el) => el.show).map((el) => el.id),
-      });
-      await this.getColumnSetting(this.$auth.user.sub);
-      this.isMenuOpen = false;
-    },
-    handleClickShow(e) {
-      e.stopPropagation();
-    },
-    updateColumns() {
+    mounted() {
       this.columns = _.cloneDeep(this.cols);
     },
-  },
-};
+    methods: {
+      ...mapActions(['getColumnSetting', 'saveColumnSetting']),
+      async saveSetting() {
+        await this.saveColumnSetting({
+          userId: this.$auth.user.sub,
+          colIds: this.columns.filter((el) => el.show).map((el) => el.id),
+        });
+        await this.getColumnSetting(this.$auth.user.sub);
+        this.isMenuOpen = false;
+      },
+      handleClickShow(e) {
+        e.stopPropagation();
+      },
+      updateColumns() {
+        this.columns = _.cloneDeep(this.cols);
+      },
+    },
+  };
 </script>
 
 <style scoped lang="scss">
-.v-list.v-list--dense::v-deep .v-list-item {
-  min-height: 30px;
-  height: 30px;
-}
-.filter-item {
-  min-height: 30px;
-  height: 30px;
-}
-.handle {
-  &:after {
-    opacity: 0 !important;
-    position: relative;
+  .v-list.v-list--dense::v-deep .v-list-item {
+    min-height: 30px;
+    height: 30px;
   }
-}
-.v-list-item__content::v-deep {
-  > span.v-ripple__container {
-    display: none;
+  .filter-item {
+    min-height: 30px;
+    height: 30px;
   }
-}
-i.mdi-drag-vertical {
-  transition: color 0s;
-}
-.sortable-chosen {
-  &:before {
-    display: none; //hides background color on click
+  .handle {
+    &:after {
+      opacity: 0 !important;
+      position: relative;
+    }
   }
-
+  .v-list-item__content::v-deep {
+    > span.v-ripple__container {
+      display: none;
+    }
+  }
   i.mdi-drag-vertical {
-    color: black !important;
+    transition: color 0s;
   }
-}
+  .sortable-chosen {
+    &:before {
+      display: none; //hides background color on click
+    }
+
+    i.mdi-drag-vertical {
+      color: black !important;
+    }
+  }
 </style>

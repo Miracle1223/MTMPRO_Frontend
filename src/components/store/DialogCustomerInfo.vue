@@ -7,7 +7,7 @@
   >
     <v-card class="pa-1">
       <v-card-title>
-        {{ editing ? "Edit" : "Add" }} Customer
+        {{ editing ? 'Edit' : 'Add' }} Customer
         <v-btn
           small
           icon
@@ -28,9 +28,10 @@
         >
           <!--  open-on-hover -->
           <template v-slot:activator="{ on, attrs }">
-            <v-btn text small class="mr-10" v-bind="attrs" v-on="on"
-              ><v-icon left>mdi-menu-down</v-icon>Fields</v-btn
-            >
+            <v-btn text small class="mr-10" v-bind="attrs" v-on="on">
+              <v-icon left>mdi-menu-down</v-icon>
+              Fields
+            </v-btn>
           </template>
           <v-list dense class="py-1">
             <v-list-item
@@ -42,7 +43,7 @@
               <v-list-item-icon class="mr-3">
                 <v-icon size="15">
                   {{
-                    fields[field.id - 1].isVisible ? "mdi-eye-off" : "mdi-eye"
+                    fields[field.id - 1].isVisible ? 'mdi-eye-off' : 'mdi-eye'
                   }}
                 </v-icon>
               </v-list-item-icon>
@@ -112,8 +113,10 @@
                       :to="`/customers/${similarUser.id}`"
                       class="underline"
                       @click.native="cancel"
-                      >{{ similarUser.userName }}</router-link
-                    >. Please check that this is not a duplicate.
+                    >
+                      {{ similarUser.userName }}
+                    </router-link>
+                    . Please check that this is not a duplicate.
                   </span>
                   <span v-else>
                     A similar customer name already exists for
@@ -224,8 +227,9 @@
                   hide-details
                   class="mb-4"
                   @input="editing ? updateForm() : null"
-                ></v-select> </v-col
-            ></template>
+                ></v-select>
+              </v-col>
+            </template>
             <!-- <v-col class="py-0" cols="12" md="6" sm="0"></v-col> -->
 
             <!--Secondary No.-->
@@ -386,7 +390,8 @@
                   :extensions="extensions"
                   :class="{ 'tiptap-focus': isFocused }"
                   @input="editing ? updateForm() : null"
-              /></v-col>
+                />
+              </v-col>
             </template>
           </v-row>
         </v-form>
@@ -451,50 +456,55 @@
                 :disabled="!form.firstName || !form.lastName"
                 id="save-customer"
                 class="pl-1"
-                ><v-icon left>mdi-menu-down</v-icon>Save</v-btn
               >
+                <v-icon left>mdi-menu-down</v-icon>
+                Save
+              </v-btn>
             </template>
             <v-card flat>
-              <v-card-text class="caption pt-3 px-4 pb-1"
-                >Save and...</v-card-text
-              >
+              <v-card-text class="caption pt-3 px-4 pb-1">
+                Save and...
+              </v-card-text>
               <v-list dense class="save-menu pt-0">
                 <v-list-item selectable @click="saveCustomer()">
-                  <v-list-item-title> Go to Profile </v-list-item-title>
+                  <v-list-item-title>Go to Profile</v-list-item-title>
                   <v-list-item-action-text>
                     <v-chip
                       v-if="$vuetify.breakpoint.mdAndUp"
                       class="keyboard-hint hint-light"
                       x-small
                       label
-                      >{{ isMac ? "⌘" : "CTRL" }} + S
-                    </v-chip></v-list-item-action-text
-                  >
+                    >
+                      {{ isMac ? '⌘' : 'CTRL' }} + S
+                    </v-chip>
+                  </v-list-item-action-text>
                 </v-list-item>
                 <v-divider class="my-1"></v-divider>
                 <v-list-item selectable @click="saveCustomerAndOrder()">
                   <v-list-item-title>Add Order</v-list-item-title>
-                  <v-list-item-action-text
-                    ><v-chip
+                  <v-list-item-action-text>
+                    <v-chip
                       v-if="$vuetify.breakpoint.mdAndUp"
                       class="keyboard-hint hint-light"
                       x-small
                       label
-                      >{{ isMac ? "⌘" : "CTRL" }} + O
-                    </v-chip></v-list-item-action-text
-                  >
+                    >
+                      {{ isMac ? '⌘' : 'CTRL' }} + O
+                    </v-chip>
+                  </v-list-item-action-text>
                 </v-list-item>
                 <v-list-item selectable @click="saveCustomerAndMeasurements">
                   <v-list-item-title>Add Measurements</v-list-item-title>
-                  <v-list-item-action
-                    ><v-chip
+                  <v-list-item-action>
+                    <v-chip
                       v-if="$vuetify.breakpoint.mdAndUp"
                       class="keyboard-hint hint-light"
                       x-small
                       label
-                      >{{ isMac ? "⌘" : "CTRL" }} + M
-                    </v-chip></v-list-item-action
-                  >
+                    >
+                      {{ isMac ? '⌘' : 'CTRL' }} + M
+                    </v-chip>
+                  </v-list-item-action>
                 </v-list-item>
               </v-list>
             </v-card>
@@ -516,530 +526,540 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
-import _ from "lodash";
-import { formInputRules, isNameSimilar } from "@/utils/utils";
-import CustomerDeletePromptModal from "@/components/store/CustomerDeletePromptModal";
-import {
-  TiptapVuetify,
-  Heading,
-  Bold,
-  Italic,
-  Strike,
-  Underline,
-  Code,
-  Paragraph,
-  BulletList,
-  OrderedList,
-  ListItem,
-  Link,
-  Blockquote,
-  HardBreak,
-  HorizontalRule,
-  History,
-} from "tiptap-vuetify";
-import checkApp from "@/utils/checkApp";
-
-const defaultForm = Object.freeze({
-  id: null,
-  firstName: null,
-  middleName: null,
-  lastName: null,
-  title: null,
-  company: null,
-  address: null,
-  city: null,
-  state: null,
-  zip: null,
-  phonePrimary: null,
-  phonePrimaryType: null,
-  phoneSecondary: null,
-  phoneSecondaryType: null,
-  websiteUrl: null,
-  linkedinUrl: null,
-  dob: null,
-  streetl1: null,
-  streetl2: null,
-  email: null,
-  notes: null,
-  storeId: null,
-});
-export default {
-  components: {
+  import { mapGetters, mapActions } from 'vuex';
+  import _ from 'lodash';
+  import { formInputRules, isNameSimilar } from '@/utils/utils';
+  import CustomerDeletePromptModal from '@/components/store/CustomerDeletePromptModal';
+  import {
     TiptapVuetify,
-    CustomerDeletePromptModal,
-  },
-  data: () => ({
-    disableBtn: false,
-    loading: false,
-    isFocused: false,
-    rules: formInputRules,
-    editing: false,
-    valid: true,
-    form: Object.assign({}, defaultForm),
-    saving: false,
-    saving1: false,
-    isOpen: false,
-    phoneType: ["Mobile", "Work", "Home", "Other"],
-    extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
-    dobmenu: false,
-    defaultFormatDate: "",
-    fields: [
-      { id: 1, name: "Title Company", isVisible: true },
-      { id: 2, name: "Primary Phone", isVisible: true },
-      { id: 3, name: "Secondary Phone", isVisible: true },
-      { id: 4, name: "Email", isVisible: true },
-      { id: 5, name: "Address", isVisible: true },
-      { id: 6, name: "Notes", isVisible: true },
-    ],
-    showField: {},
-    originalForm: null,
-    isFormChanged: false,
-    customers: [],
-  }),
-  mixins: [checkApp],
-  computed: {
-    ...mapGetters(["storeId"]),
+    Heading,
+    Bold,
+    Italic,
+    Strike,
+    Underline,
+    Code,
+    Paragraph,
+    BulletList,
+    OrderedList,
+    ListItem,
+    Link,
+    Blockquote,
+    HardBreak,
+    HorizontalRule,
+    History,
+  } from 'tiptap-vuetify';
+  import checkApp from '@/utils/checkApp';
 
-    similarUser() {
-      const userName =
-        (this.form.firstName || "") + " " + (this.form.lastName || "");
-
-      // Ensure both firstName and lastName have at least 2 characters each
-      if (
-        !this.form.firstName ||
-        this.form.firstName.length < 3 ||
-        !this.form.lastName ||
-        this.form.lastName.length < 3
-      ) {
-        return null; // Skip similarity check if either field is too short
-      }
-
-      const similarUser = this.customers.find((cus) => {
-        if (this.editing && cus.id === this.form.id) {
-          return false;
-        }
-        return isNameSimilar(cus.userName, userName);
-      });
-
-      return similarUser;
+  const defaultForm = Object.freeze({
+    id: null,
+    firstName: null,
+    middleName: null,
+    lastName: null,
+    title: null,
+    company: null,
+    address: null,
+    city: null,
+    state: null,
+    zip: null,
+    phonePrimary: null,
+    phonePrimaryType: null,
+    phoneSecondary: null,
+    phoneSecondaryType: null,
+    websiteUrl: null,
+    linkedinUrl: null,
+    dob: null,
+    streetl1: null,
+    streetl2: null,
+    email: null,
+    notes: null,
+    storeId: null,
+  });
+  export default {
+    components: {
+      TiptapVuetify,
+      CustomerDeletePromptModal,
     },
-  },
-
-  isFormChanged() {
-    // Check if the current form is different from the original form
-    return JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
-  },
-  watch: {
-    defaultFormatDate(value) {
-      this.form.dob = this.formatDate(value);
-    },
-    dobmenu(val) {
-      val && setTimeout(() => (this.$refs.picker.activePicker = "YEAR"));
-    },
-    "form.dob"(val) {
-      if (!val) {
-        this.defaultFormatDate = "";
-      }
-    },
-    isOpen() {
-      if (this.isOpen) {
-        this.getUserOption();
-      }
-    },
-  },
-  mounted() {
-    document.addEventListener("keydown", this.saveKey);
-    this.originalForm = { ...this.form };
-    this.fetchCustomers();
-  },
-  beforeDestroy() {
-    document.removeEventListener("keydown", this.saveKey);
-  },
-  methods: {
-    ...mapActions({
-      setOpenMeasurement: "setOpenMeasurement",
-      fetchGarmentType: "customer/fetchGarmentType",
+    data: () => ({
+      disableBtn: false,
+      loading: false,
+      isFocused: false,
+      rules: formInputRules,
+      editing: false,
+      valid: true,
+      form: Object.assign({}, defaultForm),
+      saving: false,
+      saving1: false,
+      isOpen: false,
+      phoneType: ['Mobile', 'Work', 'Home', 'Other'],
+      extensions: [Link, Bold, Underline, ListItem, BulletList, OrderedList],
+      dobmenu: false,
+      defaultFormatDate: '',
+      fields: [
+        { id: 1, name: 'Title Company', isVisible: true },
+        { id: 2, name: 'Primary Phone', isVisible: true },
+        { id: 3, name: 'Secondary Phone', isVisible: true },
+        { id: 4, name: 'Email', isVisible: true },
+        { id: 5, name: 'Address', isVisible: true },
+        { id: 6, name: 'Notes', isVisible: true },
+      ],
+      showField: {},
+      originalForm: null,
+      isFormChanged: false,
+      customers: [],
     }),
-    async fetchCustomers() {
-      const vm = this;
-      if (!vm.storeId) {
-        return;
-      }
-      try {
-        const resp = await this.$http.get(
-          `/customers?storeId=${vm.storeId}&all=1`
-        );
-        vm.customers = resp.data;
-        vm.customers.forEach((el) => {
-          el.userName = el.firstName + " " + el.lastName;
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    updateForm() {
-      // This method is called whenever a form field is updatedd
-      this.isFormChanged =
-        JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
-    },
-    async getUserOption() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/stores/auto-link/${vm.$auth.user.sub}`
-        );
-        const option = resp.data.customerFieldOption || "";
-        if (!option) {
-          vm.fields.forEach((el) => {
-            el.isVisible = true;
-          });
-          return;
-        }
-        const arr = option.split(",").map((el) => +el);
-        vm.fields.forEach((el) => {
-          el.isVisible = arr.includes(el.id);
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async saveCustomerFieldOption() {
-      const vm = this;
-      try {
-        const customerFieldOption = vm.fields
-          .filter((el) => el.isVisible)
-          .map((el) => el.id)
-          .join(",");
-        await vm.$http.post(
-          `/stores/customer-field-option/${vm.$auth.user.sub}`,
-          { customerFieldOption }
-        );
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    toggleField(fieldId) {
-      this.fields[fieldId - 1].isVisible = !this.fields[fieldId - 1].isVisible;
-    },
-    saveKey(e) {
-      if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
-        e.preventDefault();
-        this.saveCustomer();
-      } else if (e.key == "o" && (e.ctrlKey || e.metaKey) && this.isOpen) {
-        e.preventDefault();
-        this.saveCustomerAndOrder();
-      } else if (e.key == "m" && (e.ctrlKey || e.metaKey) && this.isOpen) {
-        e.preventDefault();
-        this.saveCustomerAndMeasurements();
-      }
-    },
-    async deleteCustomer() {
-      const vm = this;
-      vm.loading = true;
-      try {
-        const resp = await vm.$http.delete("/customers/" + vm.form.id);
-        if (resp.data == "failed") {
-          const obj = {
-            message: `Failed to delete client`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.loading = false;
-          return;
+    mixins: [checkApp],
+    computed: {
+      ...mapGetters(['storeId']),
+
+      similarUser() {
+        const userName =
+          (this.form.firstName || '') + ' ' + (this.form.lastName || '');
+
+        // Ensure both firstName and lastName have at least 2 characters each
+        if (
+          !this.form.firstName ||
+          this.form.firstName.length < 3 ||
+          !this.form.lastName ||
+          this.form.lastName.length < 3
+        ) {
+          return null; // Skip similarity check if either field is too short
         }
 
-        const obj = {
-          message: `Customer deleted`,
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.loading = false;
-        vm.$refs.deletecustomer.cancel();
-        vm.$router.push("/customers");
-      } catch (error) {
-        const obj = {
-          message: `Failed to delete record`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.loading = false;
-      }
-    },
-    open(cust = null) {
-      const vm = this;
-      this.form.notes = "";
-      if (cust) {
-        vm.editing = true;
-        vm.form = _.cloneDeep(cust);
-      }
-      this.isOpen = true;
-      this.originalForm = { ...this.form };
-    },
-    cancel() {
-      this.originalForm = { ...this.form };
-      this.$refs.form.reset();
-      this.isOpen = false;
-    },
-    async saveCustomer() {
-      if (this.$refs.form.validate()) {
-        this.saving = true;
-        const options = {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        };
-        this.form.storeId = this.storeId;
-
-        try {
-          let resp;
-          if (this.editing) {
-            resp = await this.$http.put(
-              `/customers/${this.form.id}`,
-              this.form,
-              options
-            );
-            this.$emit("customerSaved", resp.data);
-          } else {
-            resp = await this.$http.post("/customers", this.form, options);
-            this.$emit("customerCreated", resp.data);
+        const similarUser = this.customers.find((cus) => {
+          if (this.editing && cus.id === this.form.id) {
+            return false;
           }
+          return isNameSimilar(cus.userName, userName);
+        });
 
-          const message = this.editing ? "Customer updated" : "Customer added";
-          const obj = {
-            message,
-            color: "info",
-          };
-          this.$root.openSnackbar(obj);
+        return similarUser;
+      },
+    },
 
-          this.$refs.form.reset();
-          this.isOpen = false;
+    isFormChanged() {
+      // Check if the current form is different from the original form
+      return JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
+    },
+    watch: {
+      defaultFormatDate(value) {
+        this.form.dob = this.formatDate(value);
+      },
+      dobmenu(val) {
+        val && setTimeout(() => (this.$refs.picker.activePicker = 'YEAR'));
+      },
+      'form.dob'(val) {
+        if (!val) {
+          this.defaultFormatDate = '';
+        }
+      },
+      isOpen() {
+        if (this.isOpen) {
+          this.getUserOption();
+        }
+      },
+    },
+    mounted() {
+      document.addEventListener('keydown', this.saveKey);
+      this.originalForm = { ...this.form };
+      this.fetchCustomers();
+    },
+    beforeDestroy() {
+      document.removeEventListener('keydown', this.saveKey);
+    },
+    methods: {
+      ...mapActions({
+        setOpenMeasurement: 'setOpenMeasurement',
+        fetchGarmentType: 'customer/fetchGarmentType',
+      }),
+      async fetchCustomers() {
+        const vm = this;
+        if (!vm.storeId) {
+          return;
+        }
+        try {
+          const resp = await this.$http.get(
+            `/customers?storeId=${vm.storeId}&all=1`
+          );
+          vm.customers = resp.data;
+          vm.customers.forEach((el) => {
+            el.userName = el.firstName + ' ' + el.lastName;
+          });
         } catch (error) {
           const obj = {
             message: `${error.response.statusText}`,
-            color: "error",
+            color: 'error',
           };
-          this.$root.openSnackbar(obj);
-        } finally {
-          if (this.editing) {
-            this.originalForm = { ...this.form };
-          }
-          this.saving = false;
+          vm.$root.openSnackbar(obj);
         }
-      }
-    },
-    async saveCustomerAndOrder() {
-      const vm = this;
-      const date = new Date().toISOString().substr(0, 10);
-      const createdDate = vm.formatDate(date);
-      if (vm.$refs.form.validate()) {
-        await vm.saveCustomerFieldOption();
-        vm.saving1 = true;
-        const options = {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        };
-        vm.form.storeId = vm.storeId;
-        vm.form.storeUserId = vm.$auth.user.sub;
-        vm.form.orderDate = createdDate;
-        if (vm.editing) {
-          try {
-            const resp = await vm.$http.post(
-              "/customers/update-customer-order",
-              vm.form,
-              options
-            );
-            vm.$refs.form.reset();
-            vm.isOpen = false;
-            const order = resp.data;
-            vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
+      },
+      updateForm() {
+        // This method is called whenever a form field is updatedd
+        this.isFormChanged =
+          JSON.stringify(this.form) !== JSON.stringify(this.originalForm);
+      },
+      async getUserOption() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/stores/auto-link/${vm.$auth.user.sub}`
+          );
+          const option = resp.data.customerFieldOption || '';
+          if (!option) {
+            vm.fields.forEach((el) => {
+              el.isVisible = true;
+            });
+            return;
           }
-        } else {
-          try {
-            const resp = await vm.$http.post(
-              "/customers/create-customer-order",
-              vm.form,
-              options
-            );
-            const obj = {
-              message: "Customer added",
-              color: "info",
-            };
-            vm.$root.openSnackbar(obj);
-            vm.$refs.form.reset();
-            vm.isOpen = false;
-            const order = resp.data;
-            vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
-          }
+          const arr = option.split(',').map((el) => +el);
+          vm.fields.forEach((el) => {
+            el.isVisible = arr.includes(el.id);
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-      }
-      vm.saving1 = false;
-    },
-    async saveCustomerAndMeasurements() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        await vm.saveCustomerFieldOption();
-        vm.saving = true;
-        const options = {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        };
-        vm.form.storeId = vm.storeId;
-        await this.fetchGarmentType();
-        if (vm.editing) {
-          try {
-            const resp = await vm.$http.put(
-              "/customers/" + vm.form.id,
-              vm.form,
-              options
-            );
+      },
+      async saveCustomerFieldOption() {
+        const vm = this;
+        try {
+          const customerFieldOption = vm.fields
+            .filter((el) => el.isVisible)
+            .map((el) => el.id)
+            .join(',');
+          await vm.$http.post(
+            `/stores/customer-field-option/${vm.$auth.user.sub}`,
+            {
+              customerFieldOption,
+            }
+          );
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      toggleField(fieldId) {
+        this.fields[fieldId - 1].isVisible =
+          !this.fields[fieldId - 1].isVisible;
+      },
+      saveKey(e) {
+        if (e.key == 's' && (e.ctrlKey || e.metaKey) && this.isOpen) {
+          e.preventDefault();
+          this.saveCustomer();
+        } else if (e.key == 'o' && (e.ctrlKey || e.metaKey) && this.isOpen) {
+          e.preventDefault();
+          this.saveCustomerAndOrder();
+        } else if (e.key == 'm' && (e.ctrlKey || e.metaKey) && this.isOpen) {
+          e.preventDefault();
+          this.saveCustomerAndMeasurements();
+        }
+      },
+      async deleteCustomer() {
+        const vm = this;
+        vm.loading = true;
+        try {
+          const resp = await vm.$http.delete('/customers/' + vm.form.id);
+          if (resp.data == 'failed') {
             const obj = {
-              message: "Customer updated",
-              color: "info",
+              message: `Failed to delete client`,
+              color: 'error',
             };
             vm.$root.openSnackbar(obj);
-            vm.$refs.form.reset();
-            vm.isOpen = false;
-            if (vm.$route.name === "customer-detail") {
-              vm.setOpenMeasurement(true);
-              vm.$router.replace(`/customers/${resp.data.id}?tab=measurements`);
+            vm.loading = false;
+            return;
+          }
+
+          const obj = {
+            message: `Customer deleted`,
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loading = false;
+          vm.$refs.deletecustomer.cancel();
+          vm.$router.push('/customers');
+        } catch (error) {
+          const obj = {
+            message: `Failed to delete record`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.loading = false;
+        }
+      },
+      open(cust = null) {
+        const vm = this;
+        this.form.notes = '';
+        if (cust) {
+          vm.editing = true;
+          vm.form = _.cloneDeep(cust);
+        }
+        this.isOpen = true;
+        this.originalForm = { ...this.form };
+      },
+      cancel() {
+        this.originalForm = { ...this.form };
+        this.$refs.form.reset();
+        this.isOpen = false;
+      },
+      async saveCustomer() {
+        if (this.$refs.form.validate() && !this.saving) {
+          this.saving = true;
+          const options = {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          };
+          this.form.storeId = this.storeId;
+
+          try {
+            let resp;
+            if (this.editing) {
+              resp = await this.$http.put(
+                `/customers/${this.form.id}`,
+                this.form,
+                options
+              );
+              this.$emit('customerSaved', resp.data);
             } else {
-              vm.setOpenMeasurement(true);
-              vm.$nextTick(() => {
+              resp = await this.$http.post('/customers', this.form, options);
+              this.$emit('customerCreated', resp.data);
+            }
+
+            const message = this.editing
+              ? 'Customer updated'
+              : 'Customer added';
+            const obj = {
+              message,
+              color: 'info',
+            };
+            this.$root.openSnackbar(obj);
+
+            this.$refs.form.reset();
+            this.isOpen = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            this.$root.openSnackbar(obj);
+          } finally {
+            if (this.editing) {
+              this.originalForm = { ...this.form };
+            }
+            this.saving = false;
+          }
+        }
+      },
+      async saveCustomerAndOrder() {
+        const vm = this;
+        const date = new Date().toISOString().substr(0, 10);
+        const createdDate = vm.formatDate(date);
+        if (vm.$refs.form.validate() && !vm.saving1) {
+          vm.saving1 = true;
+          await vm.saveCustomerFieldOption();
+          const options = {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          };
+          vm.form.storeId = vm.storeId;
+          vm.form.storeUserId = vm.$auth.user.sub;
+          vm.form.orderDate = createdDate;
+          if (vm.editing) {
+            try {
+              const resp = await vm.$http.post(
+                '/customers/update-customer-order',
+                vm.form,
+                options
+              );
+              vm.$refs.form.reset();
+              vm.isOpen = false;
+              const order = resp.data;
+              vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
+            } catch (error) {
+              const obj = {
+                message: `${error.response.statusText}`,
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+            }
+          } else {
+            try {
+              const resp = await vm.$http.post(
+                '/customers/create-customer-order',
+                vm.form,
+                options
+              );
+              const obj = {
+                message: 'Customer added',
+                color: 'info',
+              };
+              vm.$root.openSnackbar(obj);
+              vm.$refs.form.reset();
+              vm.isOpen = false;
+              const order = resp.data;
+              vm.$router.push(`/orders/${vm.storeId}/${order.aliasId}`);
+            } catch (error) {
+              const obj = {
+                message: `${error.response.statusText}`,
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+            }
+          }
+          vm.saving1 = false;
+        }
+      },
+      async saveCustomerAndMeasurements() {
+        const vm = this;
+        if (vm.$refs.form.validate() && !vm.saving) {
+          vm.saving = true;
+          await vm.saveCustomerFieldOption();
+          const options = {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          };
+          vm.form.storeId = vm.storeId;
+          await this.fetchGarmentType();
+          if (vm.editing) {
+            try {
+              const resp = await vm.$http.put(
+                '/customers/' + vm.form.id,
+                vm.form,
+                options
+              );
+              const obj = {
+                message: 'Customer updated',
+                color: 'info',
+              };
+              vm.$root.openSnackbar(obj);
+              vm.$refs.form.reset();
+              vm.isOpen = false;
+              if (vm.$route.name === 'customer-detail') {
+                vm.setOpenMeasurement(true);
+                vm.$router.replace(
+                  `/customers/${resp.data.id}?tab=measurements`
+                );
+              } else {
+                vm.setOpenMeasurement(true);
+                vm.$nextTick(() => {
+                  vm.$router.push(
+                    `/customers/${resp.data.id}?tab=measurements`
+                  );
+                });
+              }
+            } catch (error) {
+              const obj = {
+                message: `${error.response.statusText}`,
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+            }
+          } else {
+            try {
+              const resp = await vm.$http.post('/customers', vm.form, options);
+              const obj = {
+                message: 'Customer added',
+                color: 'info',
+              };
+              vm.$root.openSnackbar(obj);
+              vm.$refs.form.reset();
+              vm.isOpen = false;
+              if (vm.$route.name === 'customer-detail') {
                 vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
-              });
+                vm.setOpenMeasurement(true);
+              } else {
+                vm.setOpenMeasurement(true);
+                vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
+              }
+            } catch (error) {
+              const obj = {
+                message: `${error.response.statusText}`,
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
             }
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
           }
-        } else {
-          try {
-            const resp = await vm.$http.post("/customers", vm.form, options);
-            const obj = {
-              message: "Customer added",
-              color: "info",
-            };
-            vm.$root.openSnackbar(obj);
-            vm.$refs.form.reset();
-            vm.isOpen = false;
-            if (vm.$route.name === "customer-detail") {
-              vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
-              vm.setOpenMeasurement(true);
-            } else {
-              vm.setOpenMeasurement(true);
-              vm.$router.push(`/customers/${resp.data.id}?tab=measurements`);
-            }
-          } catch (error) {
-            const obj = {
-              message: `${error.response.statusText}`,
-              color: "error",
-            };
-            vm.$root.openSnackbar(obj);
-          }
+          vm.saving = false;
         }
-      }
-      vm.saving = false;
+      },
+      updatePhoneType(val, item) {
+        if (!val) {
+          this.form[item] = null;
+        }
+      },
+      formatDate(date) {
+        if (!date) return null;
+        const [year, month, day] = date.split('-');
+        return `${month}/${day}/${year}`;
+      },
+      checkValue(str, max) {
+        if (str.charAt(0) !== '0' || str == '00') {
+          var num = parseInt(str);
+          if (isNaN(num) || num <= 0 || num > max) num = 1;
+          str =
+            num > parseInt(max.toString().charAt(0)) &&
+            num.toString().length == 1
+              ? '0' + num
+              : num.toString();
+        }
+        return str;
+      },
+      checkDateValue(event) {
+        if (/\D\/$/.test(event)) event = event.substr(0, event.length - 3);
+        let values =
+          event &&
+          event.split('/').map((v) => {
+            return v.replace(/\D/g, '');
+          });
+        if (values && values[0]) values[0] = this.checkValue(values[0], 12);
+        if (values && values[1]) values[1] = this.checkValue(values[1], 31);
+        let output;
+        if (values && values.length) {
+          output = values.map((v, i) => {
+            return v.length == 2 && i < 2 ? v + ' / ' : v;
+          });
+          this.$nextTick(() => {
+            this.form.dob = output.join('').substr(0, 14);
+          });
+        }
+      },
     },
-    updatePhoneType(val, item) {
-      if (!val) {
-        this.form[item] = null;
-      }
-    },
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
-    },
-    checkValue(str, max) {
-      if (str.charAt(0) !== "0" || str == "00") {
-        var num = parseInt(str);
-        if (isNaN(num) || num <= 0 || num > max) num = 1;
-        str =
-          num > parseInt(max.toString().charAt(0)) && num.toString().length == 1
-            ? "0" + num
-            : num.toString();
-      }
-      return str;
-    },
-    checkDateValue(event) {
-      if (/\D\/$/.test(event)) event = event.substr(0, event.length - 3);
-      let values =
-        event &&
-        event.split("/").map((v) => {
-          return v.replace(/\D/g, "");
-        });
-      if (values && values[0]) values[0] = this.checkValue(values[0], 12);
-      if (values && values[1]) values[1] = this.checkValue(values[1], 31);
-      let output;
-      if (values && values.length) {
-        output = values.map((v, i) => {
-          return v.length == 2 && i < 2 ? v + " / " : v;
-        });
-        this.$nextTick(() => {
-          this.form.dob = output.join("").substr(0, 14);
-        });
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style scoped lang="scss">
-.tiptap-vuetify-editor::v-deep {
-  .ProseMirror {
-    min-height: 60px !important;
-  }
-}
-.v-input::v-deep .v-icon {
-  font-size: 16px;
-  margin-bottom: -4px;
-}
-nav::v-deep .v-navigation-drawer__append {
-  z-index: 1 !important;
-}
-@media only screen and (max-width: 540px) {
-  .v-dialog__content::v-deep .v-dialog {
-    min-height: 100vh !important;
-    min-width: 100% !important;
-    .v-sheet.v-card {
-      border-radius: 0px !important;
+  .tiptap-vuetify-editor::v-deep {
+    .ProseMirror {
+      min-height: 60px !important;
     }
   }
-}
-.zip-field::v-deep .v-label {
-  overflow: inherit;
-}
-.save-menu::v-deep .v-list-item__action {
-  min-width: auto;
-}
+  .v-input::v-deep .v-icon {
+    font-size: 16px;
+    margin-bottom: -4px;
+  }
+  nav::v-deep .v-navigation-drawer__append {
+    z-index: 1 !important;
+  }
+  @media only screen and (max-width: 540px) {
+    .v-dialog__content::v-deep .v-dialog {
+      min-height: 100vh !important;
+      min-width: 100% !important;
+      .v-sheet.v-card {
+        border-radius: 0px !important;
+      }
+    }
+  }
+  .zip-field::v-deep .v-label {
+    overflow: inherit;
+  }
+  .save-menu::v-deep .v-list-item__action {
+    min-width: auto;
+  }
 </style>

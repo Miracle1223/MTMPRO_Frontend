@@ -76,28 +76,28 @@
 </template>
 
 <script lang="ts">
-import { filters } from "@/utils/filters";
+  import { filters } from '@/utils/filters';
 
-export default {
-  props: {
-    activator: String,
-    isPOEnabled: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      activator: String,
+      isPOEnabled: {
+        type: Boolean,
+        default: false,
+      },
+      fabricStatus: {
+        type: String,
+        default: '',
+      },
+      sendDate: {
+        type: String,
+        default: '',
+      },
     },
-    fabricStatus: {
-      type: String,
-      default: "",
+    data() {
+      return {};
     },
-    sendDate: {
-      type: String,
-      default: "",
-    },
-  },
-  data() {
-    return {};
-  },
-  filters,
-};
+    filters,
+  };
 </script>
 <style scoped lang="scss"></style>

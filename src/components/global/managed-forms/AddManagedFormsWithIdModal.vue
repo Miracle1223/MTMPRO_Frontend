@@ -29,13 +29,13 @@
         </v-col>
       </v-row>
       <v-card-subtitle class="pt-8 pb-4">
-        <v-row
-          ><v-col>
+        <v-row>
+          <v-col>
             *Two- and three-piece suit forms are automatically generated based
-            on Coat, Pant, and Vest forms.</v-col
-          ></v-row
-        ></v-card-subtitle
-      >
+            on Coat, Pant, and Vest forms.
+          </v-col>
+        </v-row>
+      </v-card-subtitle>
       <div class="pb-3 px-4">
         <v-btn
           color="primary"
@@ -46,143 +46,143 @@
         >
           Add Forms
         </v-btn>
-        <v-btn text class="mr-2" @click="reset()"> Cancel </v-btn>
+        <v-btn text class="mr-2" @click="reset()">Cancel</v-btn>
       </div>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
-import { openSupportSite } from "@/utils/supportSite.js";
-import { mapGetters } from "vuex";
-import Axios from "axios";
-import { formInputRules } from "@/utils/utils.js";
-export default {
-  props: {
-    activator: String,
-    manufacturerId: Number,
-    existingforms: {
-      type: Array,
+  import { openSupportSite } from '@/utils/supportSite.js';
+  import { mapGetters } from 'vuex';
+  import Axios from 'axios';
+  import { formInputRules } from '@/utils/utils.js';
+  export default {
+    props: {
+      activator: String,
+      manufacturerId: Number,
+      existingforms: {
+        type: Array,
+      },
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      garmentTypes: [],
-      garmentTypeId: [],
-      creating: false,
-      rules: formInputRules,
-      loading: false,
-      selected: true,
-      searchInput: "",
-      isGlobalAdmin: false,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    openSupportSite,
-    open() {
-      this.dialog = true;
-    },
-    reset() {
-      this.garmentTypes = [];
-      this.dialog = false;
-      this.garmentTypeId = [];
-    },
-    async createForm() {
-      const vm = this;
-      const options = {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+    data() {
+      return {
+        dialog: false,
+        garmentTypes: [],
+        garmentTypeId: [],
+        creating: false,
+        rules: formInputRules,
+        loading: false,
+        selected: true,
+        searchInput: '',
+        isGlobalAdmin: false,
       };
-      const data = {
-        manufacturerId: vm.manufacturerId,
-        garmentTypeId: vm.garmentTypeId,
-      };
-
-      vm.creating = true;
-      try {
-        const resp = await vm.$http.post("/forms", data);
-        vm.$emit("newForm", resp.data);
-        vm.creating = false;
-        vm.reset();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.reset();
-        vm.creating = false;
-      }
     },
-    alreadyExist(gt) {
-      const vm = this;
-      const foundGarment = vm.existingforms.find((el) => {
-        if (
-          el.garmentType.id === gt.id &&
-          el.manufacturer.id === vm.manufacturerId
-        ) {
-          return el;
-        }
-      });
-      if (
-        foundGarment &&
-        foundGarment.manufacturer &&
-        vm.manufacturerId === foundGarment.manufacturer.id
-      ) {
-        return true;
-      } else {
-        return false;
-      }
+    computed: {
+      ...mapGetters(['storeId']),
     },
-  },
-  watch: {
-    dialog: {
-      async handler(open) {
+    methods: {
+      openSupportSite,
+      open() {
+        this.dialog = true;
+      },
+      reset() {
+        this.garmentTypes = [];
+        this.dialog = false;
+        this.garmentTypeId = [];
+      },
+      async createForm() {
         const vm = this;
-        if (open) {
-          vm.loading = true;
-          const gtReq = vm.$http.get(`/garment-types`);
-          Axios.all([gtReq])
-            .then(
-              Axios.spread((gtResp) => {
-                vm.garmentTypes = gtResp.data.filter(
-                  (el) => !el.garmentTypeData
-                );
-              })
-            )
-            .catch((errors) => {
-              for (let err of errors) {
-                const obj = {
-                  message: err,
-                  color: "error",
-                };
-                vm.$root.openSnackbar(obj);
-              }
-            })
-            .finally(() => {
-              vm.loading = false;
-            });
+        const options = {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        };
+        const data = {
+          manufacturerId: vm.manufacturerId,
+          garmentTypeId: vm.garmentTypeId,
+        };
+
+        vm.creating = true;
+        try {
+          const resp = await vm.$http.post('/forms', data);
+          vm.$emit('newForm', resp.data);
+          vm.creating = false;
+          vm.reset();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.reset();
+          vm.creating = false;
+        }
+      },
+      alreadyExist(gt) {
+        const vm = this;
+        const foundGarment = vm.existingforms.find((el) => {
+          if (
+            el.garmentType.id === gt.id &&
+            el.manufacturer.id === vm.manufacturerId
+          ) {
+            return el;
+          }
+        });
+        if (
+          foundGarment &&
+          foundGarment.manufacturer &&
+          vm.manufacturerId === foundGarment.manufacturer.id
+        ) {
+          return true;
+        } else {
+          return false;
         }
       },
     },
-  },
-};
+    watch: {
+      dialog: {
+        async handler(open) {
+          const vm = this;
+          if (open) {
+            vm.loading = true;
+            const gtReq = vm.$http.get(`/garment-types`);
+            Axios.all([gtReq])
+              .then(
+                Axios.spread((gtResp) => {
+                  vm.garmentTypes = gtResp.data.filter(
+                    (el) => !el.garmentTypeData
+                  );
+                })
+              )
+              .catch((errors) => {
+                for (let err of errors) {
+                  const obj = {
+                    message: err,
+                    color: 'error',
+                  };
+                  vm.$root.openSnackbar(obj);
+                }
+              })
+              .finally(() => {
+                vm.loading = false;
+              });
+          }
+        },
+      },
+    },
+  };
 </script>
 <style lang="scss" scoped>
-.garmentlist {
-  -webkit-columns: 3;
-  -moz-columns: 3;
-  columns: 3;
-  -webkit-column-gap: 0;
-  -moz-column-gap: 0;
-  column-gap: 0;
-}
-.v-list-item::v-deep {
-  height: 35px;
-}
+  .garmentlist {
+    -webkit-columns: 3;
+    -moz-columns: 3;
+    columns: 3;
+    -webkit-column-gap: 0;
+    -moz-column-gap: 0;
+    column-gap: 0;
+  }
+  .v-list-item::v-deep {
+    height: 35px;
+  }
 </style>

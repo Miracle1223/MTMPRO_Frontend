@@ -56,11 +56,12 @@
                 <v-list-item-content
                   v-else-if="i.name === 'Weight'"
                   class="field-value"
-                  ><v-fade-transition mode="out-in">
+                >
+                  <v-fade-transition mode="out-in">
                     <div v-if="i" :key="i | weightField">
                       {{ i | weightField }}
-                    </div></v-fade-transition
-                  >
+                    </div>
+                  </v-fade-transition>
                 </v-list-item-content>
                 <v-list-item-content v-else class="field-value">
                   {{ i.value }}
@@ -127,8 +128,9 @@
                   class="mr-1"
                   v-if="isDifferentFromDefault(item)"
                   size="16"
-                  >mdi-hazard-lights</v-icon
                 >
+                  mdi-hazard-lights
+                </v-icon>
                 {{ item.name }}
                 <span
                   v-show="
@@ -181,17 +183,19 @@
                         isShowConversions && manufacturerData
                       )
                     }}
-                    <template v-if="item.isDividedByTwo">{{
-                      getNumericConv(
-                        item.selectedItem,
-                        isShowConversions && manufacturerData
-                      ) | dividedByTwo
-                    }}</template>
+                    <template v-if="item.isDividedByTwo">
+                      {{
+                        getNumericConv(
+                          item.selectedItem,
+                          isShowConversions && manufacturerData
+                        ) | dividedByTwo
+                      }}
+                    </template>
                   </span>
                   <br />
-                  <span class="locked-field">{{
-                    getLastLockedField(item)
-                  }}</span>
+                  <span class="locked-field">
+                    {{ getLastLockedField(item) }}
+                  </span>
                 </template>
                 <template v-else>
                   <v-fade-transition mode="out-in">
@@ -217,12 +221,14 @@
                       }}
                     </div>
                   </v-fade-transition>
-                  <template v-if="item.isDividedByTwo">{{
-                    getNumericConv(
-                      item.selectedItem,
-                      isShowConversions && manufacturerData
-                    ) | dividedByTwo
-                  }}</template>
+                  <template v-if="item.isDividedByTwo">
+                    {{
+                      getNumericConv(
+                        item.selectedItem,
+                        isShowConversions && manufacturerData
+                      ) | dividedByTwo
+                    }}
+                  </template>
                 </template>
               </v-list-item-content>
 
@@ -243,13 +249,13 @@
                 v-if="item.inputType === 'BOOLEAN'"
               >
                 <template v-if="hasLastLockedField(item)">
-                  <span class="highlighted-field">{{
-                    item.selectedItem | boolean
-                  }}</span>
+                  <span class="highlighted-field">
+                    {{ item.selectedItem | boolean }}
+                  </span>
                   <br />
-                  <span class="locked-field">{{
-                    getLastLockedField(item)
-                  }}</span>
+                  <span class="locked-field">
+                    {{ getLastLockedField(item) }}
+                  </span>
                 </template>
                 <template v-else>
                   {{ item.selectedItem | boolean }}
@@ -307,8 +313,8 @@
                         item.isDividedByTwo,
                       ])
                     "
-                  ></span
-                ></v-fade-transition>
+                  ></span>
+                </v-fade-transition>
               </v-list-item-content>
               <v-list-item-content
                 class="field-value"
@@ -359,8 +365,8 @@
                         item.isDividedByTwo,
                       ])
                     "
-                  ></span
-                ></v-fade-transition>
+                  ></span>
+                </v-fade-transition>
               </v-list-item-content>
 
               <!-- Alteration -->
@@ -407,8 +413,8 @@
                         )
                       )
                     "
-                  ></span
-                ></v-fade-transition>
+                  ></span>
+                </v-fade-transition>
               </v-list-item-content>
 
               <!-- Multi-Select -->
@@ -423,12 +429,12 @@
                       :key="index1"
                       class="highlighted-field"
                     >
-                      <span class="d-inline" :class="{ 'mr-1': val.mfCode }">{{
-                        val.value
-                      }}</span>
-                      <span v-if="val.mfCode" class="mfCode d-inline-block">{{
-                        val.mfCode
-                      }}</span>
+                      <span class="d-inline" :class="{ 'mr-1': val.mfCode }">
+                        {{ val.value }}
+                      </span>
+                      <span v-if="val.mfCode" class="mfCode d-inline-block">
+                        {{ val.mfCode }}
+                      </span>
                     </li>
                   </ul>
                   <ul>
@@ -440,8 +446,9 @@
                       <span
                         class="d-inline"
                         :class="{ 'mr-1': selectMfCode(val) }"
-                        >{{ val | selectValue }}</span
                       >
+                        {{ val | selectValue }}
+                      </span>
                       <span
                         v-if="selectMfCode(val)"
                         class="mfCode d-inline-block"
@@ -467,11 +474,9 @@
                         </div>
                       </template>
                       <template v-else>
-                        <span
-                          class="d-inline"
-                          :class="{ 'mr-1': val.mfCode }"
-                          >{{ val.value }}</span
-                        >
+                        <span class="d-inline" :class="{ 'mr-1': val.mfCode }">
+                          {{ val.value }}
+                        </span>
                         <div v-if="val.mfCode" class="mfCode d-inline-block">
                           {{ val.mfCode }}
                         </div>
@@ -503,23 +508,23 @@
                 <template v-else-if="hasLastLockedField(item)">
                   <span class="highlighted-field">
                     {{ item.selectedItem | selectValue }}
-                    <span class="mfCode">{{
-                      item.selectedItem ? item.selectedItem.mfCode : ""
-                    }}</span>
+                    <span class="mfCode">
+                      {{ item.selectedItem ? item.selectedItem.mfCode : '' }}
+                    </span>
                   </span>
                   <br />
                   <span class="locked-field">
                     {{ getLastLockedField(item) | selectValue }}
-                    <span class="mfCode">{{
-                      item.selectedItem ? item.selectedItem.mfCode : ""
-                    }}</span>
+                    <span class="mfCode">
+                      {{ item.selectedItem ? item.selectedItem.mfCode : '' }}
+                    </span>
                   </span>
                 </template>
                 <template v-else>
                   {{ item.selectedItem | selectValue }}
-                  <span class="mfCode">{{
-                    item.selectedItem ? item.selectedItem.mfCode : ""
-                  }}</span>
+                  <span class="mfCode">
+                    {{ item.selectedItem ? item.selectedItem.mfCode : '' }}
+                  </span>
                 </template>
               </v-list-item-content>
             </v-list-item>
@@ -535,8 +540,9 @@
                   class="mr-1"
                   v-if="isDifferentFromDefault(item)"
                   size="16"
-                  >mdi-hazard-lights</v-icon
                 >
+                  mdi-hazard-lights
+                </v-icon>
                 {{ item.name }}
                 <div>
                   <span class="mfCode">
@@ -548,20 +554,17 @@
                 <v-list-item-content
                   class="field-value align-self-start pt-0 text-area-content highlighted-field"
                   v-html="item.selectedItem"
-                >
-                </v-list-item-content>
+                ></v-list-item-content>
                 <v-list-item-content
                   class="field-value align-self-start pt-0 text-area-content locked-field"
                   v-html="getLastLockedField(item)"
-                >
-                </v-list-item-content>
+                ></v-list-item-content>
               </template>
               <template v-else>
                 <v-list-item-content
                   class="field-value align-self-start pt-0 text-area-content"
                   v-html="item.selectedItem"
-                >
-                </v-list-item-content>
+                ></v-list-item-content>
               </template>
             </v-list-item>
 
@@ -587,8 +590,9 @@
                   class="mr-1"
                   v-if="isDifferentFromDefault(item)"
                   size="16"
-                  >mdi-hazard-lights</v-icon
                 >
+                  mdi-hazard-lights
+                </v-icon>
                 <v-icon size="17">mdi-hanger</v-icon>
                 <span>{{ item.name }}</span>
               </v-list-item-content>
@@ -622,572 +626,585 @@
 </template>
 
 <script>
-// import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
-import { checkLastSectionField, isNonSelected } from "@/utils/utils";
-import { filters } from "@/utils/filters";
-import {
-  checkEmpty,
-  getTryonValues,
-  getNumericConv,
-  getNumericAllowanceConv,
-  getTryonSizeConv,
-  getAlterationConv,
-} from "@/utils/pdfUtils";
-import { isVisibleField, checkVisibleFields } from "@/utils/logicUtils";
-import { mapGetters } from "vuex";
-export default {
-  data: function () {
-    return {
-      cols: 2,
-    };
-  },
-  name: "",
-  props: {
-    garment: {
-      type: Object,
-      default: () => {},
-    },
-    section: {
-      type: String,
-      default: "",
-    },
-    childField: {
-      type: Array,
-      default: () => [],
-    },
-    garmentType: {
-      type: String,
-      default: "",
-    },
-    garmentTypeId: {
-      type: Number,
-      default: 0,
-    },
-    whFields: {
-      type: Array,
-      default: () => [],
-    },
-    // edit: {
-    //   type: Boolean,
-    //   default: true,
-    // },
-    status: {
-      type: String,
-      default: "",
-    },
-    lockedFields: {
-      type: Array,
-      default: () => [],
-    },
-    showHighlight: {
-      type: Boolean,
-      default: false,
-    },
-    isDisplayPostureField: {
-      type: Boolean,
-      default: true,
-    },
-    manufacturerData: {
-      type: Object,
-      default: null,
-    },
-    isShowConversions: {
-      type: Boolean,
-      default: true,
-    },
-    customerProfiles: {
-      type: Array,
-      default: () => [],
-    },
-    defaultProfileFields: {
-      type: Array,
-      default: () => [],
-    },
-    customerMeasurementSections: {
-      type: Array,
-      default: () => [],
-    },
-    forms: {
-      type: Array,
-      default: () => [],
-    },
-  },
-  // components: {
-  // 	EditPopupReviewLock,
-  // },
-  computed: {
-    ...mapGetters(["isMeasurementProfileEnabled", "isLogicField"]),
-    hasTopFields() {
-      if (!this.isDisplayPostureField) {
-        return false;
-      }
-      const topFields = this.childField.filter((field) => field.isTopField);
-      if (topFields.length) {
-        return true;
-      } else return false;
-    },
-    activeSectionId() {
-      if (this.garment.garmentStatus === "locked") {
-        // const measurementSection = this.customerMeasurementSections.find(
-        //   (el) => el.gId === this.garmentTypeId
-        // );
-        // if (measurementSection) {
-        //   return measurementSection.sId;
-        // }
-        return null;
-      }
-      if (
-        this.customerMeasurementSections.some((el) => !el.parentGarmentType)
-      ) {
-        return null;
-      }
-      const measurementSection = this.customerMeasurementSections.find(
-        (el) => el.parentGarmentType.name === this.garmentType
-      );
-      if (measurementSection) {
-        return measurementSection.sectionId;
-      }
-
-      const form = this.forms.find(
-        (el) =>
-          el.parentGarmentType && el.parentGarmentType.name === this.garmentType
-      );
-
-      if (!form || !form.toggleSection) {
-        return null;
-      }
-
-      let sections = [];
-
-      try {
-        sections = JSON.parse(form.toggleSection);
-      } catch (error) {
-        console.error("getMeasurementSections =>", form.toggleSection);
-      }
-      const activeSection = sections.find((el) => el.selected);
-      if (activeSection) {
-        return activeSection.id;
-      }
-      return null;
-    },
-    columns() {
-      let columns = [];
-      this.childField.forEach((field) => {
-        // in case of locked garment
-        if (field.field) {
-          field.sectionId = field.field.sectionId;
-          field.options = field.field.options;
-        }
-        let selectedArray = [];
-        if (
-          field.selectedItem &&
-          Array.isArray(field.selectedItem) &&
-          field.selectedItem.length
-        ) {
-          selectedArray = [];
-          field.selectedItem.forEach((element) => {
-            if (!element.value) {
-              const selectedVal = element.split("->");
-              const option = field.options.find(
-                (op) => op.value === selectedVal[0]
-              );
-              selectedArray.push({
-                value: selectedVal[0],
-                mfCode: selectedVal[1] ? selectedVal[1] : "",
-                isWriteInContentField: option && option.itemType === "WRITE_IN",
-                writeInContent: option ? option.writeInContent : "",
-              });
-            } else {
-              selectedArray.push(element);
-            }
-          });
-          field.selectedItem = selectedArray;
-        }
-        if (
-          field.inputType === "SINGLE_SELECT" &&
-          field.selectedItem &&
-          this.status !== "locked"
-        ) {
-          const selectedVal =
-            field.selectedItem && field.selectedItem.split
-              ? field.selectedItem.split("->")
-              : "";
-          if (field.type === "MEASUREMENT") {
-            const letterNumber = /^[0-9]+$/;
-            const hasOptionValue =
-              field && field.options.find((el) => el.value === selectedVal[0]);
-            if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
-              field.selectedItem = {
-                value: selectedVal[0]
-                  ? field.options[selectedVal[0]]
-                    ? field.options[selectedVal[0]].value
-                    : ""
-                  : "",
-                mfCode: selectedVal[1] ? selectedVal[1] : "",
-              };
-            } else {
-              field.selectedItem = {
-                value: selectedVal[0],
-                mfCode: selectedVal[1] ? selectedVal[1] : "",
-              };
-            }
-          } else {
-            field.selectedItem = {
-              value: selectedVal[0],
-              mfCode: selectedVal[1] ? selectedVal[1] : "",
-            };
-          }
-        } else if (
-          field.inputType === "SINGLE_SELECT" &&
-          field.selectedItem &&
-          this.status === "locked"
-        ) {
-          if (typeof field.selectedItem === "string") {
-            const selectedVal = field.selectedItem.split("->");
-            const letterNumber = /^[0-9]+$/;
-            const hasOptionValue =
-              field.field &&
-              field.field.options.find((el) => el.value === selectedVal[0]);
-            if (!hasOptionValue && (selectedVal[0] || "").match(letterNumber)) {
-              field.selectedItem = {
-                value: selectedVal[0]
-                  ? field.field.options[selectedVal[0]]
-                    ? field.field.options[selectedVal[0]].value
-                    : ""
-                  : "",
-                mfCode: selectedVal[1] ? selectedVal[1] : "",
-              };
-            } else {
-              field.selectedItem = {
-                value: selectedVal[0],
-                mfCode: selectedVal[1] ? selectedVal[1] : "",
-              };
-            }
-          }
-        }
-      });
-      const topFields = this.childField.filter((field) => field.isTopField);
-      const nonTopFields = this.childField.filter((field) => !field.isTopField);
-      const tryOnSizeFields = this.childField.filter(
-        (field) => field.inputType === "TRY_ON_SIZE"
-      );
-      const mainFields = nonTopFields.filter(
-        (el) =>
-          (!el.sectionId || this.garment.garmentStatus === "locked") &&
-          el.inputType !== "TRY_ON_SIZE"
-      );
-      let sectionFields = [];
-      if (this.activeSectionId !== null) {
-        sectionFields = nonTopFields.filter(
-          (el) => el.sectionId === this.activeSectionId
-        );
-      }
-
-      if (topFields.length === 1) {
-        topFields[0].topIndex = "one";
-      } else {
-        topFields.forEach((field, index) => {
-          field.topIndex = null;
-          if (index === 0) {
-            field.topIndex = "start";
-          } else if (index === topFields.length - 1) {
-            field.topIndex = "end";
-          } else {
-            field.topIndex = "middle";
-          }
-        });
-      }
-      let childFields = [];
-      if (this.isDisplayPostureField) {
-        childFields = [
-          ...tryOnSizeFields,
-          ...topFields,
-          ...sectionFields,
-          ...mainFields,
-        ];
-      } else {
-        childFields = [...tryOnSizeFields, ...sectionFields, ...mainFields];
-      }
-      if (this.isLogicField) {
-        let fields = [...childFields];
-        for (const field of fields) {
-          field.isVisible = true;
-        }
-        childFields.forEach((field) => {
-          field.isVisible = isVisibleField(
-            this.isLogicField,
-            field,
-            childFields
-          );
-        });
-        checkVisibleFields(fields, true);
-        childFields = childFields.filter((field) => field.isVisible);
-      }
-      childFields = childFields.filter((field) => {
-        if (field.isHideEmpty && checkEmpty(field)) {
-          return false;
-        }
-        return true;
-      });
-      let mid = Math.ceil(childFields.length / this.cols);
-      for (let col = 0; col < this.cols; col++) {
-        columns.push(childFields.slice(col * mid, col * mid + mid));
-      }
-      checkLastSectionField(columns);
-      return columns;
-    },
-    bookend_measurement_top() {
-      if (this.whFields && this.whFields.length) {
-        const allowed = ["Height", "Weight"];
-        var BMT = this.whFields.filter((el) => allowed.includes(el.name));
-        BMT.forEach((item) => {
-          item.value = item.selected;
-          item.manufacturerData = this.manufacturerData;
-          item.isShowConversions = this.isShowConversions;
-        });
-        return BMT;
-      } else {
-        return [];
-      }
-    },
-    showHeight() {
-      return this.garment.showHeight;
-    },
-    showWeight() {
-      return this.garment.showWeight;
-    },
-    showMeasurementType() {
-      return (
-        this.garment.showMeasurementType || this.garment.showMeasurementType1
-      );
-    },
-    showHeightWeightField() {
-      return this.showHeight || this.showWeight;
-    },
-    isCustomProfile() {
-      return (
-        (this.isMeasurementProfileEnabled ||
-          this.garment.order.store.isMeasurementProfileEnabled) &&
-        this.garment.isUseFitProfiles &&
-        this.customerProfiles.some(
-          (el) => el.parentGarmentType.name === this.garmentType
-        )
-      );
-    },
-  },
-  filters,
-  methods: {
+  // import EditPopupReviewLock from "@/components/store/review-and-lock/EditPopupReviewLock";
+  import { checkLastSectionField, isNonSelected } from '@/utils/utils';
+  import { filters } from '@/utils/filters';
+  import {
+    checkEmpty,
+    getTryonValues,
     getNumericConv,
     getNumericAllowanceConv,
     getTryonSizeConv,
     getAlterationConv,
-    checkShowField(item) {
-      if (item.name === "Height") {
-        return this.showHeight;
-      } else if (item.name === "Weight") {
-        return this.showWeight;
-      } else {
-        return true;
-      }
+  } from '@/utils/pdfUtils';
+  import { isVisibleField, checkVisibleFields } from '@/utils/logicUtils';
+  import { mapGetters } from 'vuex';
+  export default {
+    data: function () {
+      return {
+        cols: 2,
+      };
     },
-    selectText(element) {
-      var range;
-      if (document.selection) {
-        range = document.body.createTextRange();
-        range.moveToElementText(element);
-        range.select();
-      } else if (window.getSelection) {
-        range = document.createRange();
-        range.selectNode(element);
-        window.getSelection().removeAllRanges();
-        window.getSelection().addRange(range);
-      }
+    name: '',
+    props: {
+      garment: {
+        type: Object,
+        default: () => {},
+      },
+      section: {
+        type: String,
+        default: '',
+      },
+      childField: {
+        type: Array,
+        default: () => [],
+      },
+      garmentType: {
+        type: String,
+        default: '',
+      },
+      garmentTypeId: {
+        type: Number,
+        default: 0,
+      },
+      whFields: {
+        type: Array,
+        default: () => [],
+      },
+      // edit: {
+      //   type: Boolean,
+      //   default: true,
+      // },
+      status: {
+        type: String,
+        default: '',
+      },
+      lockedFields: {
+        type: Array,
+        default: () => [],
+      },
+      showHighlight: {
+        type: Boolean,
+        default: false,
+      },
+      isDisplayPostureField: {
+        type: Boolean,
+        default: true,
+      },
+      manufacturerData: {
+        type: Object,
+        default: null,
+      },
+      isShowConversions: {
+        type: Boolean,
+        default: true,
+      },
+      customerProfiles: {
+        type: Array,
+        default: () => [],
+      },
+      defaultProfileFields: {
+        type: Array,
+        default: () => [],
+      },
+      customerMeasurementSections: {
+        type: Array,
+        default: () => [],
+      },
+      forms: {
+        type: Array,
+        default: () => [],
+      },
     },
-    copyVal(val) {
-      const tempInput = document.createElement("input");
-      tempInput.value = val;
-      document.body.appendChild(tempInput);
-      this.selectText(tempInput);
-      try {
-        const status = document.execCommand("copy");
-        if (status) {
+    // components: {
+    // 	EditPopupReviewLock,
+    // },
+    computed: {
+      ...mapGetters(['isMeasurementProfileEnabled', 'isLogicField']),
+      hasTopFields() {
+        if (!this.isDisplayPostureField) {
+          return false;
+        }
+        const topFields = this.childField.filter((field) => field.isTopField);
+        if (topFields.length) {
+          return true;
+        } else return false;
+      },
+      activeSectionId() {
+        if (this.garment.garmentStatus === 'locked') {
+          // const measurementSection = this.customerMeasurementSections.find(
+          //   (el) => el.gId === this.garmentTypeId
+          // );
+          // if (measurementSection) {
+          //   return measurementSection.sId;
+          // }
+          return null;
+        }
+        if (
+          this.customerMeasurementSections.some((el) => !el.parentGarmentType)
+        ) {
+          return null;
+        }
+        const measurementSection = this.customerMeasurementSections.find(
+          (el) => el.parentGarmentType.name === this.garmentType
+        );
+        if (measurementSection) {
+          return measurementSection.sectionId;
+        }
+
+        const form = this.forms.find(
+          (el) =>
+            el.parentGarmentType &&
+            el.parentGarmentType.name === this.garmentType
+        );
+
+        if (!form || !form.toggleSection) {
+          return null;
+        }
+
+        let sections = [];
+
+        try {
+          sections = JSON.parse(form.toggleSection);
+        } catch (error) {
+          console.error('getMeasurementSections =>', form.toggleSection);
+        }
+        const activeSection = sections.find((el) => el.selected);
+        if (activeSection) {
+          return activeSection.id;
+        }
+        return null;
+      },
+      columns() {
+        let columns = [];
+        this.childField.forEach((field) => {
+          // in case of locked garment
+          if (field.field) {
+            field.sectionId = field.field.sectionId;
+            field.options = field.field.options;
+          }
+          let selectedArray = [];
+          if (
+            field.selectedItem &&
+            Array.isArray(field.selectedItem) &&
+            field.selectedItem.length
+          ) {
+            selectedArray = [];
+            field.selectedItem.forEach((element) => {
+              if (!element.value) {
+                const selectedVal = element.split('->');
+                const option = field.options.find(
+                  (op) => op.value === selectedVal[0]
+                );
+                selectedArray.push({
+                  value: selectedVal[0],
+                  mfCode: selectedVal[1] ? selectedVal[1] : '',
+                  isWriteInContentField:
+                    option && option.itemType === 'WRITE_IN',
+                  writeInContent: option ? option.writeInContent : '',
+                });
+              } else {
+                selectedArray.push(element);
+              }
+            });
+            field.selectedItem = selectedArray;
+          }
+          if (
+            field.inputType === 'SINGLE_SELECT' &&
+            field.selectedItem &&
+            this.status !== 'locked'
+          ) {
+            const selectedVal =
+              field.selectedItem && field.selectedItem.split
+                ? field.selectedItem.split('->')
+                : '';
+            if (field.type === 'MEASUREMENT') {
+              const letterNumber = /^[0-9]+$/;
+              const hasOptionValue =
+                field &&
+                field.options.find((el) => el.value === selectedVal[0]);
+              if (
+                !hasOptionValue &&
+                (selectedVal[0] || '').match(letterNumber)
+              ) {
+                field.selectedItem = {
+                  value: selectedVal[0]
+                    ? field.options[selectedVal[0]]
+                      ? field.options[selectedVal[0]].value
+                      : ''
+                    : '',
+                  mfCode: selectedVal[1] ? selectedVal[1] : '',
+                };
+              } else {
+                field.selectedItem = {
+                  value: selectedVal[0],
+                  mfCode: selectedVal[1] ? selectedVal[1] : '',
+                };
+              }
+            } else {
+              field.selectedItem = {
+                value: selectedVal[0],
+                mfCode: selectedVal[1] ? selectedVal[1] : '',
+              };
+            }
+          } else if (
+            field.inputType === 'SINGLE_SELECT' &&
+            field.selectedItem &&
+            this.status === 'locked'
+          ) {
+            if (typeof field.selectedItem === 'string') {
+              const selectedVal = field.selectedItem.split('->');
+              const letterNumber = /^[0-9]+$/;
+              const hasOptionValue =
+                field.field &&
+                field.field.options.find((el) => el.value === selectedVal[0]);
+              if (
+                !hasOptionValue &&
+                (selectedVal[0] || '').match(letterNumber)
+              ) {
+                field.selectedItem = {
+                  value: selectedVal[0]
+                    ? field.field.options[selectedVal[0]]
+                      ? field.field.options[selectedVal[0]].value
+                      : ''
+                    : '',
+                  mfCode: selectedVal[1] ? selectedVal[1] : '',
+                };
+              } else {
+                field.selectedItem = {
+                  value: selectedVal[0],
+                  mfCode: selectedVal[1] ? selectedVal[1] : '',
+                };
+              }
+            }
+          }
+        });
+        const topFields = this.childField.filter((field) => field.isTopField);
+        const nonTopFields = this.childField.filter(
+          (field) => !field.isTopField
+        );
+        const tryOnSizeFields = this.childField.filter(
+          (field) => field.inputType === 'TRY_ON_SIZE'
+        );
+        const mainFields = nonTopFields.filter(
+          (el) =>
+            (!el.sectionId || this.garment.garmentStatus === 'locked') &&
+            el.inputType !== 'TRY_ON_SIZE'
+        );
+        let sectionFields = [];
+        if (this.activeSectionId !== null) {
+          sectionFields = nonTopFields.filter(
+            (el) => el.sectionId === this.activeSectionId
+          );
+        }
+
+        if (topFields.length === 1) {
+          topFields[0].topIndex = 'one';
+        } else {
+          topFields.forEach((field, index) => {
+            field.topIndex = null;
+            if (index === 0) {
+              field.topIndex = 'start';
+            } else if (index === topFields.length - 1) {
+              field.topIndex = 'end';
+            } else {
+              field.topIndex = 'middle';
+            }
+          });
+        }
+        let childFields = [];
+        if (this.isDisplayPostureField) {
+          childFields = [
+            ...tryOnSizeFields,
+            ...topFields,
+            ...sectionFields,
+            ...mainFields,
+          ];
+        } else {
+          childFields = [...tryOnSizeFields, ...sectionFields, ...mainFields];
+        }
+        if (this.isLogicField) {
+          let fields = [...childFields];
+          for (const field of fields) {
+            field.isVisible = true;
+          }
+          childFields.forEach((field) => {
+            field.isVisible = isVisibleField(
+              this.isLogicField,
+              field,
+              childFields
+            );
+          });
+          checkVisibleFields(fields, true);
+          childFields = childFields.filter((field) => field.isVisible);
+        }
+        childFields = childFields.filter((field) => {
+          if (field.isHideEmpty && checkEmpty(field)) {
+            return false;
+          }
+          return true;
+        });
+        let mid = Math.ceil(childFields.length / this.cols);
+        for (let col = 0; col < this.cols; col++) {
+          columns.push(childFields.slice(col * mid, col * mid + mid));
+        }
+        checkLastSectionField(columns);
+        return columns;
+      },
+      bookend_measurement_top() {
+        if (this.whFields && this.whFields.length) {
+          const allowed = ['Height', 'Weight'];
+          var BMT = this.whFields.filter((el) => allowed.includes(el.name));
+          BMT.forEach((item) => {
+            item.value = item.selected;
+            item.manufacturerData = this.manufacturerData;
+            item.isShowConversions = this.isShowConversions;
+          });
+          return BMT;
+        } else {
+          return [];
+        }
+      },
+      showHeight() {
+        return this.garment.showHeight;
+      },
+      showWeight() {
+        return this.garment.showWeight;
+      },
+      showMeasurementType() {
+        return (
+          this.garment.showMeasurementType || this.garment.showMeasurementType1
+        );
+      },
+      showHeightWeightField() {
+        return this.showHeight || this.showWeight;
+      },
+      isCustomProfile() {
+        return (
+          (this.isMeasurementProfileEnabled ||
+            this.garment.order.store.isMeasurementProfileEnabled) &&
+          this.garment.isUseFitProfiles &&
+          this.customerProfiles.some(
+            (el) => el.parentGarmentType.name === this.garmentType
+          )
+        );
+      },
+    },
+    filters,
+    methods: {
+      getNumericConv,
+      getNumericAllowanceConv,
+      getTryonSizeConv,
+      getAlterationConv,
+      checkShowField(item) {
+        if (item.name === 'Height') {
+          return this.showHeight;
+        } else if (item.name === 'Weight') {
+          return this.showWeight;
+        } else {
+          return true;
+        }
+      },
+      selectText(element) {
+        var range;
+        if (document.selection) {
+          range = document.body.createTextRange();
+          range.moveToElementText(element);
+          range.select();
+        } else if (window.getSelection) {
+          range = document.createRange();
+          range.selectNode(element);
+          window.getSelection().removeAllRanges();
+          window.getSelection().addRange(range);
+        }
+      },
+      copyVal(val) {
+        const tempInput = document.createElement('input');
+        tempInput.value = val;
+        document.body.appendChild(tempInput);
+        this.selectText(tempInput);
+        try {
+          const status = document.execCommand('copy');
+          if (status) {
+            const obj = {
+              message: 'Copied',
+            };
+            this.$root.openSnackbar(obj);
+          }
+        } catch (err) {
           const obj = {
-            message: "Copied",
+            message: 'Unable to Copy',
           };
           this.$root.openSnackbar(obj);
         }
-      } catch (err) {
-        const obj = {
-          message: "Unable to Copy",
-        };
-        this.$root.openSnackbar(obj);
-      }
-      document.body.removeChild(tempInput);
-    },
-    editItem(item) {
-      this.$refs.editPopupReviewLock.open(item);
-    },
-    handleUpdate() {
-      this.$emit("update");
-    },
-    isDifferentFromDefault(item) {
-      if (!this.isCustomProfile) {
-        return false;
-      }
-      if (this.status === "locked") {
-        if (item.isTopField) {
+        document.body.removeChild(tempInput);
+      },
+      editItem(item) {
+        this.$refs.editPopupReviewLock.open(item);
+      },
+      handleUpdate() {
+        this.$emit('update');
+      },
+      isDifferentFromDefault(item) {
+        if (!this.isCustomProfile) {
           return false;
         }
-        const el = this.defaultProfileFields.find(
-          (el) => el.field.id === item.fieldId
-        );
-        if (!el) {
-          return false;
-        }
-        if (el.field.inputType === "SINGLE_SELECT") {
-          if (isNonSelected(el.selected) && isNonSelected(item.selected)) {
+        if (this.status === 'locked') {
+          if (item.isTopField) {
             return false;
-          } else if (isNonSelected(el.selected)) {
-            return true;
           }
-          return el.field.options[el.selected].value !== item.selected;
-        } else if (el.field.inputType === "MULTI_SELECT") {
-          if (el.selected.length === 0 && item.selectedItem.length === 0) {
+          const el = this.defaultProfileFields.find(
+            (el) => el.field.id === item.fieldId
+          );
+          if (!el) {
             return false;
-          } else if (
-            item.selectedItem.length === 0 ||
-            el.selected.length === 0
-          ) {
-            return true;
-          } else if (item.selectedItem.length !== el.selected.length) {
-            return true;
           }
-          const arr = el.selected.slice();
-          arr.sort();
-          for (let i = 0; i < arr.length; i++) {
-            if (el.field.options[arr[i]].value !== item.selectedItem[i].value) {
+          if (el.field.inputType === 'SINGLE_SELECT') {
+            if (isNonSelected(el.selected) && isNonSelected(item.selected)) {
+              return false;
+            } else if (isNonSelected(el.selected)) {
               return true;
             }
-          }
-          return false;
-        }
-
-        return el.selected !== item.selected;
-      } else {
-        if (item.isTopField) {
-          return false;
-        }
-        const el = this.defaultProfileFields.find(
-          (el) => el.field.id === item.id
-        );
-        if (!el || item.gtfsId === el.gtfs.id) {
-          return false;
-        }
-        if (el.field.inputType === "SINGLE_SELECT") {
-          if (isNonSelected(el.selected) && isNonSelected(item.selected)) {
+            return el.field.options[el.selected].value !== item.selected;
+          } else if (el.field.inputType === 'MULTI_SELECT') {
+            if (el.selected.length === 0 && item.selectedItem.length === 0) {
+              return false;
+            } else if (
+              item.selectedItem.length === 0 ||
+              el.selected.length === 0
+            ) {
+              return true;
+            } else if (item.selectedItem.length !== el.selected.length) {
+              return true;
+            }
+            const arr = el.selected.slice();
+            arr.sort();
+            for (let i = 0; i < arr.length; i++) {
+              if (
+                el.field.options[arr[i]].value !== item.selectedItem[i].value
+              ) {
+                return true;
+              }
+            }
             return false;
           }
+
           return el.selected !== item.selected;
-        } else if (el.field.inputType === "MULTI_SELECT") {
-          if (el.selected.length === 0 && !item.value) {
+        } else {
+          if (item.isTopField) {
             return false;
-          } else if (!item.value || el.selected.length === 0) {
-            return true;
           }
-          const arr = el.selected.slice();
-          arr.sort();
-          for (let i = 0; i < arr.length; i++) {
-            if (el.field.options[arr[i]].value !== item.value[i]) {
+          const el = this.defaultProfileFields.find(
+            (el) => el.field.id === item.id
+          );
+          if (!el || item.gtfsId === el.gtfs.id) {
+            return false;
+          }
+          if (el.field.inputType === 'SINGLE_SELECT') {
+            if (isNonSelected(el.selected) && isNonSelected(item.selected)) {
+              return false;
+            }
+            return el.selected !== item.selected;
+          } else if (el.field.inputType === 'MULTI_SELECT') {
+            if (el.selected.length === 0 && !item.value) {
+              return false;
+            } else if (!item.value || el.selected.length === 0) {
               return true;
             }
+            const arr = el.selected.slice();
+            arr.sort();
+            for (let i = 0; i < arr.length; i++) {
+              if (el.field.options[arr[i]].value !== item.value[i]) {
+                return true;
+              }
+            }
+            return false;
           }
+
+          return el.selected !== item.selected;
+        }
+      },
+      hasLastLockedField(field) {
+        if (this.section !== 'Measurements' || !this.showHighlight) {
           return false;
         }
-
-        return el.selected !== item.selected;
-      }
-    },
-    hasLastLockedField(field) {
-      if (this.section !== "Measurements" || !this.showHighlight) {
-        return false;
-      }
-      if (field.inputType === "SINGLE_SELECT") {
-        if (!field.selectedItem) {
-          return false;
+        if (field.inputType === 'SINGLE_SELECT') {
+          if (!field.selectedItem) {
+            return false;
+          }
+          return this.lockedFields.some(
+            (lockedField) =>
+              lockedField.name === field.name &&
+              this.$options.filters.selectValue(lockedField.value) !=
+                this.$options.filters.selectValue(field.selectedItem)
+          );
+        }
+        if (field.inputType === 'MULTI_SELECT') {
+          if (!field.selectedItem) {
+            return false;
+          }
+          return this.lockedFields.some((lockedField) => {
+            if (lockedField.name !== field.name) {
+              return false;
+            }
+            let values = JSON.parse(lockedField.value);
+            if (values.length !== field.selectedItem.length) {
+              return true;
+            }
+            return field.selectedItem.some(
+              (item, index) =>
+                this.$options.filters.selectValue(item) !=
+                this.$options.filters.selectValue(values[index])
+            );
+          });
+        }
+        if (
+          field.inputType === 'TRY_ON_ADJUSTMENT' ||
+          field.inputType === 'ALTERATION_TYPE'
+        ) {
+          const newV = getTryonValues(field.selectedItem);
+          return this.lockedFields.some((lockedField) => {
+            if (
+              lockedField.name !== field.name ||
+              lockedField.inputType != field.inputType
+            ) {
+              return false;
+            }
+            const oldV = getTryonValues(lockedField.value);
+            return newV[0] != oldV[0] || newV[1] != oldV[1];
+          });
         }
         return this.lockedFields.some(
           (lockedField) =>
             lockedField.name === field.name &&
-            this.$options.filters.selectValue(lockedField.value) !=
-              this.$options.filters.selectValue(field.selectedItem)
+            lockedField.value != field.selectedItem
         );
-      }
-      if (field.inputType === "MULTI_SELECT") {
-        if (!field.selectedItem) {
-          return false;
-        }
-        return this.lockedFields.some((lockedField) => {
-          if (lockedField.name !== field.name) {
-            return false;
-          }
-          let values = JSON.parse(lockedField.value);
-          if (values.length !== field.selectedItem.length) {
-            return true;
-          }
-          return field.selectedItem.some(
-            (item, index) =>
-              this.$options.filters.selectValue(item) !=
-              this.$options.filters.selectValue(values[index])
-          );
-        });
-      }
-      if (
-        field.inputType === "TRY_ON_ADJUSTMENT" ||
-        field.inputType === "ALTERATION_TYPE"
-      ) {
-        const newV = getTryonValues(field.selectedItem);
-        return this.lockedFields.some((lockedField) => {
-          if (
-            lockedField.name !== field.name ||
-            lockedField.inputType != field.inputType
-          ) {
-            return false;
-          }
-          const oldV = getTryonValues(lockedField.value);
-          return newV[0] != oldV[0] || newV[1] != oldV[1];
-        });
-      }
-      return this.lockedFields.some(
-        (lockedField) =>
-          lockedField.name === field.name &&
-          lockedField.value != field.selectedItem
-      );
-    },
-    getLastLockedField(field) {
-      let curLockedField = this.lockedFields.find(
-        (lockedField) => lockedField.name === field.name
-      );
+      },
+      getLastLockedField(field) {
+        let curLockedField = this.lockedFields.find(
+          (lockedField) => lockedField.name === field.name
+        );
 
-      if (!curLockedField) {
-        return "";
-      }
-      if (field.inputType === "MULTI_SELECT") {
-        return JSON.parse(curLockedField.value);
-      }
-      return curLockedField.value;
+        if (!curLockedField) {
+          return '';
+        }
+        if (field.inputType === 'MULTI_SELECT') {
+          return JSON.parse(curLockedField.value);
+        }
+        return curLockedField.value;
+      },
     },
-  },
-};
+  };
 </script>
 <style lang="scss" scoped src="../../../scss/pdfgen.scss"></style>
 <style lang="scss" scoped>
-.col {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-}
+  .col {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
 
-// .edit:hover {
-//   cursor: pointer;
-// }
+  // .edit:hover {
+  //   cursor: pointer;
+  // }
 </style>

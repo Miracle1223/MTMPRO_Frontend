@@ -67,124 +67,130 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import { Carriers } from "@/utils/utils";
+  import { mapGetters } from 'vuex';
+  import { Carriers } from '@/utils/utils';
 
-export default {
-  data() {
-    return {
-      dialog: false,
-      prefix: "",
-      selectedAssignee: null,
-      reps: [],
-      carriers: Carriers,
-      carrier: "",
-      hidden: false,
-      storeId: null,
-    };
-  },
-  mounted() {
-    this.fetchManufReps();
-  },
-  computed: {
-    ...mapGetters(["portalId", "portal"]),
-  },
-  methods: {
-    open(storeId) {
-      this.storeId = storeId;
-      this.selectedAssignee = null;
-      this.carrier = "";
-      this.hidden = false;
-      this.prefix = "";
-      this.dialog = true;
-      this.getManufacturerPrefix();
-      this.fetchManufRep();
+  export default {
+    data() {
+      return {
+        dialog: false,
+        prefix: '',
+        selectedAssignee: null,
+        reps: [],
+        carriers: Carriers,
+        carrier: '',
+        hidden: false,
+        storeId: null,
+      };
     },
-    close() {
-      this.dialog = false;
+    mounted() {
+      this.fetchManufReps();
     },
-    async fetchManufRep() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/m/portals/manuf-reps/${vm.portalId}/${vm.storeId}`
-        );
-        vm.selectedAssignee = resp.data.userId;
-        vm.carrier = resp.data.carrier;
-        vm.hidden = resp.data.hidden;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    computed: {
+      ...mapGetters(['portalId', 'portal']),
     },
-    async fetchManufReps() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/m/portals/manuf-reps/${vm.portalId}`);
-        resp.data.forEach((el) => {
-          el.name = `${el.user_metadata.firstName} ${el.user_metadata.lastName}`;
-        });
-        vm.reps = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async getManufacturerPrefix() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.post(
-          `/manufacturers/prefix/${vm.storeId}`,
-          { manuIds: vm.portal.manufacturers.map((el) => el.id) }
-        );
-        if (resp.data.length) {
-          vm.prefix = resp.data[0].prefix;
+    methods: {
+      open(storeId) {
+        this.storeId = storeId;
+        this.selectedAssignee = null;
+        this.carrier = '';
+        this.hidden = false;
+        this.prefix = '';
+        this.dialog = true;
+        this.getManufacturerPrefix();
+        this.fetchManufRep();
+      },
+      close() {
+        this.dialog = false;
+      },
+      async fetchManufRep() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/m/portals/manuf-reps/${vm.portalId}/${vm.storeId}`
+          );
+          vm.selectedAssignee = resp.data.userId;
+          vm.carrier = resp.data.carrier;
+          vm.hidden = resp.data.hidden;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-      return null;
-    },
-    async handleSaveAccountDetail() {
-      const vm = this;
-      try {
-        await vm.$http.post(
-          `/m/portals/manuf-reps/${vm.portalId}/${vm.storeId}`,
-          {
-            userId: vm.selectedAssignee,
-            carrier: vm.carrier,
-            hidden: vm.hidden,
+      },
+      async fetchManufReps() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/m/portals/manuf-reps/${vm.portalId}`
+          );
+          resp.data.forEach((el) => {
+            el.name = `${el.user_metadata.firstName} ${el.user_metadata.lastName}`;
+          });
+          vm.reps = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async getManufacturerPrefix() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.post(
+            `/manufacturers/prefix/${vm.storeId}`,
+            {
+              manuIds: vm.portal.manufacturers.map((el) => el.id),
+            }
+          );
+          if (resp.data.length) {
+            vm.prefix = resp.data[0].prefix;
           }
-        );
-        await vm.$http.post(
-          `/manufacturers/portal/prefix/${vm.portalId}/${vm.storeId}`,
-          { prefix: vm.prefix }
-        );
-        const obj = {
-          message: "Account detail is updated successfully",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.$emit("updated");
-        vm.close();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+        return null;
+      },
+      async handleSaveAccountDetail() {
+        const vm = this;
+        try {
+          await vm.$http.post(
+            `/m/portals/manuf-reps/${vm.portalId}/${vm.storeId}`,
+            {
+              userId: vm.selectedAssignee,
+              carrier: vm.carrier,
+              hidden: vm.hidden,
+            }
+          );
+          await vm.$http.post(
+            `/manufacturers/portal/prefix/${vm.portalId}/${vm.storeId}`,
+            {
+              prefix: vm.prefix,
+            }
+          );
+          const obj = {
+            message: 'Account detail is updated successfully',
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.$emit('updated');
+          vm.close();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-};
+  };
 </script>

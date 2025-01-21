@@ -15,8 +15,7 @@
               :tick-labels="userLabels"
               class="mb-12"
               hide-details
-            >
-            </v-slider>
+            ></v-slider>
           </div>
           <!-- <div class="mt-5">
             <v-slider
@@ -60,20 +59,21 @@
                   ></v-switch>
                 </div>
                 <div class="d-flex flex-column">
-                  <v-card-title class="pa-0"
-                    >Automatic Fabric Purchase Orders</v-card-title
-                  ><v-card-text class="pa-0"
-                    >Automatically batch and send fabric purchase orders to your
-                    existing mills and distributors</v-card-text
-                  >
+                  <v-card-title class="pa-0">
+                    Automatic Fabric Purchase Orders
+                  </v-card-title>
+                  <v-card-text class="pa-0">
+                    Automatically batch and send fabric purchase orders to your
+                    existing mills and distributors
+                  </v-card-text>
                 </div>
                 <!-- Price -->
                 <div class="ml-auto d-flex flex-row align-end">
                   <div>$</div>
-                  <v-card-title class="headline d-flex pa-0"> 50 </v-card-title>
+                  <v-card-title class="headline d-flex pa-0">50</v-card-title>
                   <div>/mo</div>
-                </div></v-card-text
-              >
+                </div>
+              </v-card-text>
             </v-card>
           </v-col>
         </v-row>
@@ -89,9 +89,9 @@
               <!-- Price -->
               <div v-if="users < 6" class="px-6 d-flex flex-row align-end">
                 <div>$</div>
-                <v-card-title class="headline d-flex pa-0">{{
-                  lowTierFinal
-                }}</v-card-title>
+                <v-card-title class="headline d-flex pa-0">
+                  {{ lowTierFinal }}
+                </v-card-title>
                 <div>/mo</div>
                 <div class="ml-2 grey--text" v-show="payAnnual">
                   (save ${{ lowTierDiscount }} annually)
@@ -105,89 +105,68 @@
               <v-list dense class="px-3 pt-5">
                 <!-- Fabric Item -->
                 <v-list-item class="mb-4 mt-n3" v-if="addFabric">
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon size="18" style="margin-top: 2px; opacity: 0.6"
-                      >$fabricIcon</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon size="18" style="margin-top: 2px; opacity: 0.6">
+                      $fabricIcon
+                    </v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      >With Purchase Orders
-                    </v-list-item-title></v-list-item-content
-                  ></v-list-item
-                >
+                    <v-list-item-title>With Purchase Orders</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17">mdi-check</v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      >Unlimited Manufacturers</v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                >
+                    <v-list-item-title>
+                      Unlimited Manufacturers
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17">mdi-check</v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      >Status Tracking and History</v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                >
+                    <v-list-item-title>
+                      Status Tracking and History
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17">mdi-check</v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      >Measurement History</v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                >
+                    <v-list-item-title>Measurement History</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17">mdi-check</v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      >Style Templates</v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                >
+                    <v-list-item-title>Style Templates</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17">mdi-check</v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      >Try-on Sizes</v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                ><v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                    <v-list-item-title>Try-on Sizes</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item>
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17">mdi-check</v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      >Customer Tagging</v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                ></v-list
-              >
+                    <v-list-item-title>Customer Tagging</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
               <v-card-text>
                 <v-btn
                   v-if="
@@ -198,8 +177,9 @@
                   large
                   block
                   disabled
-                  >Current Plan</v-btn
                 >
+                  Current Plan
+                </v-btn>
                 <v-btn
                   v-if="businessCriteria && !isPOEnabled && addFabric"
                   depressed
@@ -208,11 +188,12 @@
                   dark
                   color="upgrade"
                   @click="contactUs = !contactUs"
-                  >Upgrade</v-btn
                 >
+                  Upgrade
+                </v-btn>
               </v-card-text>
-            </v-card></v-col
-          >
+            </v-card>
+          </v-col>
           <v-col cols="12" md="6">
             <!-- Card Left -->
             <v-card elevation="5">
@@ -220,9 +201,9 @@
               <!-- Price -->
               <div v-if="users < 6" class="px-6 d-flex flex-row align-end">
                 <div>$</div>
-                <v-card-title class="headline d-flex pa-0">{{
-                  highTierFinal
-                }}</v-card-title>
+                <v-card-title class="headline d-flex pa-0">
+                  {{ highTierFinal }}
+                </v-card-title>
                 <div>/mo</div>
                 <div class="ml-2 grey--text" v-show="payAnnual">
                   (save ${{ highTierDiscount }} annually)
@@ -236,143 +217,142 @@
               <v-list dense class="px-3 pt-5">
                 <!-- Fabric Item -->
                 <v-list-item class="mb-4 mt-n3" v-if="addFabric">
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon size="18" style="margin-top: 2px; opacity: 0.6"
-                      >$fabricIcon</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon size="18" style="margin-top: 2px; opacity: 0.6">
+                      $fabricIcon
+                    </v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      >With Purchase Orders
-                    </v-list-item-title></v-list-item-content
-                  ></v-list-item
-                >
+                    <v-list-item-title>With Purchase Orders</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <!-- Item Multi-Store -->
                 <v-slide-x-transition>
                   <v-list-item v-show="users >= 100">
-                    <v-list-item-icon class="mr-1"
-                      ><v-icon
+                    <v-list-item-icon class="mr-1">
+                      <v-icon
                         color="success"
                         size="17"
                         class="align-self-start"
-                        >mdi-plus-circle-outline</v-icon
-                      ></v-list-item-icon
-                    >
+                      >
+                        mdi-plus-circle-outline
+                      </v-icon>
+                    </v-list-item-icon>
                     <v-list-item-content>
                       <v-list-item-title>
                         <div>Multi Store</div>
                         <div class="subtext">
                           Track and filter customers and garment point of origin
                         </div>
-                      </v-list-item-title></v-list-item-content
-                    ></v-list-item
-                  ></v-slide-x-transition
-                >
+                      </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </v-slide-x-transition>
                 <!-- Item User Permissions -->
                 <!-- <v-slide-x-transition> -->
                 <v-list-item v-show="users >= 3">
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
-                      >mdi-plus-circle-outline</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17" class="align-self-start">
+                      mdi-plus-circle-outline
+                    </v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
                     <v-list-item-title>
                       <div>User Permissions</div>
                       <div class="subtext">
                         Customize user access to customers and functionality
                       </div>
-                    </v-list-item-title></v-list-item-content
-                  ></v-list-item
-                >
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <!-- </v-slide-x-transition> -->
 
                 <!-- Item -->
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17" class="align-self-start">
+                      mdi-check
+                    </v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      ><div>Calendar with Timers</div>
+                    <v-list-item-title>
+                      <div>Calendar with Timers</div>
                       <div class="subtext">
                         Set timers on garment statuses and view a calendar with
                         daily due dates
-                      </div></v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                >
+                      </div>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <!-- Item -->
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17" class="align-self-start">
+                      mdi-check
+                    </v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      ><div>Alterations</div>
+                    <v-list-item-title>
+                      <div>Alterations</div>
                       <div class="subtext">
                         Manage and track alterations, and print alteration
                         tickets
-                      </div></v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                >
+                      </div>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <!-- Item -->
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17" class="align-self-start">
+                      mdi-check
+                    </v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      ><div>Connected Measurements</div>
+                    <v-list-item-title>
+                      <div>Connected Measurements</div>
                       <div class="subtext">
                         Automatically copy measurements across garments and
                         manufacturers
-                      </div></v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                >
+                      </div>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <!-- Item -->
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17" class="align-self-start">
+                      mdi-check
+                    </v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      ><div>Order Form Logic</div>
+                    <v-list-item-title>
+                      <div>Order Form Logic</div>
                       <div class="subtext">
                         Streamline your input process by only displaying the
                         fields you need using conditional logic
-                      </div></v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                >
+                      </div>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
                 <!-- Item -->
                 <v-list-item>
-                  <v-list-item-icon class="mr-1"
-                    ><v-icon color="success" size="17" class="align-self-start"
-                      >mdi-check</v-icon
-                    ></v-list-item-icon
-                  >
+                  <v-list-item-icon class="mr-1">
+                    <v-icon color="success" size="17" class="align-self-start">
+                      mdi-check
+                    </v-icon>
+                  </v-list-item-icon>
                   <v-list-item-content>
-                    <v-list-item-title
-                      ><div>Custom Image Galleries</div>
+                    <v-list-item-title>
+                      <div>Custom Image Galleries</div>
                       <div class="subtext">
                         Add custom image to selectable options on your order
                         forms
-                      </div></v-list-item-title
-                    ></v-list-item-content
-                  ></v-list-item
-                ></v-list
-              >
+                      </div>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
               <v-card-text>
                 <v-btn
                   v-if="
@@ -385,154 +365,154 @@
                   dark
                   color="upgrade"
                   @click="contactUs = !contactUs"
-                  >Upgrade</v-btn
                 >
-                <v-btn v-else depressed large block color="upgrade" disabled
-                  >Your Current Plan</v-btn
-                >
+                  Upgrade
+                </v-btn>
+                <v-btn v-else depressed large block color="upgrade" disabled>
+                  Your Current Plan
+                </v-btn>
               </v-card-text>
-            </v-card></v-col
-          >
+            </v-card>
+          </v-col>
         </v-row>
       </v-card-text>
     </v-card>
     <v-bottom-sheet v-model="contactUs" hide-overlay>
       <v-card class="rounded-0 text-center py-7">
         <v-icon size="54" class="mt-4">mdi-phone-in-talk</v-icon>
-        <v-card-title class="d-flex justify-center"
-          >Contact us at (202) 833-8881 to upgrade your account
-          today.</v-card-title
-        >
+        <v-card-title class="d-flex justify-center">
+          Contact us at (202) 833-8881 to upgrade your account today.
+        </v-card-title>
       </v-card>
     </v-bottom-sheet>
   </v-dialog>
 </template>
 <script lang="ts">
-import { mapGetters } from "vuex";
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      dialog: false,
-      value: 0,
-      selectedUsers: 0,
-      payAnnual: false,
-      addFabric: null,
-      contactUs: false,
-      userLabels: ["1", "2", "3", "4", "5", "6+"],
-    };
-  },
-  computed: {
-    ...mapGetters([
-      "isLinkedEnabled",
-      "isAltsEnabled",
-      "isGalleryEnabled",
-      "isPOEnabled",
-    ]),
+  import { mapGetters } from 'vuex';
+  export default {
+    props: {
+      activator: String,
+    },
+    data() {
+      return {
+        dialog: false,
+        value: 0,
+        selectedUsers: 0,
+        payAnnual: false,
+        addFabric: null,
+        contactUs: false,
+        userLabels: ['1', '2', '3', '4', '5', '6+'],
+      };
+    },
+    computed: {
+      ...mapGetters([
+        'isLinkedEnabled',
+        'isAltsEnabled',
+        'isGalleryEnabled',
+        'isPOEnabled',
+      ]),
 
-    users() {
-      return this.selectedUsers + 1;
+      users() {
+        return this.selectedUsers + 1;
+      },
+      manfs() {
+        return this.selectedManfs + 1;
+      },
+      fabricPrice() {
+        if (this.addFabric == true) {
+          return 50;
+        } else return 0;
+      },
+      annualDiscount() {
+        if (this.payAnnual == true) {
+          return 0.9;
+        } else return 1;
+      },
+      lowTierPrice() {
+        if (this.users == 1) {
+          return 130;
+        } else if (this.users == 2) {
+          return 180;
+        } else if (this.users == 3) {
+          return 230;
+        } else if (this.users == 4) {
+          return 280;
+        } else if (this.users == 5) {
+          return 300;
+        } else return null;
+      },
+      lowTierDiscount() {
+        const price = this.lowTierPrice + this.fabricPrice - 1;
+        return Math.round((price - price * this.annualDiscount) * 12);
+      },
+      lowTierFinal() {
+        return Math.round(
+          (this.lowTierPrice + this.fabricPrice - 1) * this.annualDiscount
+        );
+      },
+      highTierPrice() {
+        if (this.users == 1) {
+          return 180;
+        } else if (this.users == 2) {
+          return 230;
+        } else if (this.users == 3) {
+          return 300;
+        } else if (this.users == 4) {
+          return 330;
+        } else if (this.users == 5) {
+          return 350;
+        } else return null;
+      },
+      highTierDiscount() {
+        const price = this.highTierPrice + this.fabricPrice - 1;
+        return Math.round((price - price * this.annualDiscount) * 12);
+      },
+      highTierFinal() {
+        return Math.round(
+          (this.highTierPrice + this.fabricPrice - 1) * this.annualDiscount
+        );
+      },
+      businessCriteria() {
+        if (
+          !this.isGalleryEnabled &&
+          !this.isAltsEnabled &&
+          !this.isLinkedEnabled
+        ) {
+          return true;
+        } else return false;
+      },
     },
-    manfs() {
-      return this.selectedManfs + 1;
+    async created() {
+      this.detectPO();
     },
-    fabricPrice() {
-      if (this.addFabric == true) {
-        return 50;
-      } else return 0;
+    methods: {
+      async detectPO() {
+        if (this.isPOEnabled) {
+          this.addFabric = true;
+        } else {
+          this.addFabric = false;
+        }
+      },
+      open() {
+        this.dialog = true;
+      },
+      close() {
+        this.dialog = false;
+      },
     },
-    annualDiscount() {
-      if (this.payAnnual == true) {
-        return 0.9;
-      } else return 1;
-    },
-    lowTierPrice() {
-      if (this.users == 1) {
-        return 130;
-      } else if (this.users == 2) {
-        return 180;
-      } else if (this.users == 3) {
-        return 230;
-      } else if (this.users == 4) {
-        return 280;
-      } else if (this.users == 5) {
-        return 300;
-      } else return null;
-    },
-    lowTierDiscount() {
-      const price = this.lowTierPrice + this.fabricPrice - 1;
-      return Math.round((price - price * this.annualDiscount) * 12);
-    },
-    lowTierFinal() {
-      return Math.round(
-        (this.lowTierPrice + this.fabricPrice - 1) * this.annualDiscount
-      );
-    },
-    highTierPrice() {
-      if (this.users == 1) {
-        return 180;
-      } else if (this.users == 2) {
-        return 230;
-      } else if (this.users == 3) {
-        return 300;
-      } else if (this.users == 4) {
-        return 330;
-      } else if (this.users == 5) {
-        return 350;
-      } else return null;
-    },
-    highTierDiscount() {
-      const price = this.highTierPrice + this.fabricPrice - 1;
-      return Math.round((price - price * this.annualDiscount) * 12);
-    },
-    highTierFinal() {
-      return Math.round(
-        (this.highTierPrice + this.fabricPrice - 1) * this.annualDiscount
-      );
-    },
-    businessCriteria() {
-      if (
-        !this.isGalleryEnabled &&
-        !this.isAltsEnabled &&
-        !this.isLinkedEnabled
-      ) {
-        return true;
-      } else return false;
-    },
-  },
-  async created() {
-    this.detectPO();
-  },
-  methods: {
-    async detectPO() {
-      if (this.isPOEnabled) {
-        this.addFabric = true;
-      } else {
-        this.addFabric = false;
-      }
-    },
-    open() {
-      this.dialog = true;
-    },
-    close() {
-      this.dialog = false;
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.v-list-item__title span {
-  border-bottom: 1px dotted grey;
-}
-.subtext {
-  margin-top: 6px;
-  color: rgba(0, 0, 0, 0.5);
-  white-space: normal;
-  line-height: 1.1rem;
-}
-.v-card--link:before {
-  opacity: 0 !important;
-}
+  .v-list-item__title span {
+    border-bottom: 1px dotted grey;
+  }
+  .subtext {
+    margin-top: 6px;
+    color: rgba(0, 0, 0, 0.5);
+    white-space: normal;
+    line-height: 1.1rem;
+  }
+  .v-card--link:before {
+    opacity: 0 !important;
+  }
 </style>

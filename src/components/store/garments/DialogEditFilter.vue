@@ -34,7 +34,8 @@
             x-small
             label
             style="padding-left: 8px; padding-right: 8px"
-            >Enter
+          >
+            Enter
           </v-chip>
         </v-btn>
         <v-btn
@@ -52,73 +53,73 @@
 </template>
 
 <script lang="ts">
-import { mapGetters, mapActions } from "vuex";
+  import { mapGetters, mapActions } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      editingFilter: false,
-      name: "",
-      filterId: null,
-    };
-  },
-  mounted() {
-    this.$nextTick(() => {
-      const nameField = this.$refs.nameField;
-      if (nameField && nameField.$el) {
-        const input = nameField.$el.querySelector("input");
-        if (input) {
-          input.selectionStart = input.selectionEnd = input.value.length;
+  export default {
+    props: {
+      activator: String,
+    },
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        editingFilter: false,
+        name: '',
+        filterId: null,
+      };
+    },
+    mounted() {
+      this.$nextTick(() => {
+        const nameField = this.$refs.nameField;
+        if (nameField && nameField.$el) {
+          const input = nameField.$el.querySelector('input');
+          if (input) {
+            input.selectionStart = input.selectionEnd = input.value.length;
+          }
         }
-      }
-    });
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    ...mapActions(["updateSavedFilter"]),
-    open(item) {
-      this.resetForm();
-      this.dialog = true;
-      this.name = item.name;
-      this.filterId = item.id;
+      });
     },
-    resetForm() {
-      this.editingFilter = false;
-      this.name = "";
-      this.filterId = null;
+    computed: {
+      ...mapGetters(['storeId']),
     },
-    async editFilter() {
-      const vm = this;
-      try {
-        vm.editingFilter = true;
-        await vm.updateSavedFilter({
-          name: vm.name,
-          filterId: vm.filterId,
-        });
-        const obj = {
-          message: "Filter name updated",
-          color: "success",
-        };
-        vm.editingFilter = false;
-        vm.$root.openSnackbar(obj);
-        vm.dialog = false;
-        vm.$emit("updated");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+    methods: {
+      ...mapActions(['updateSavedFilter']),
+      open(item) {
+        this.resetForm();
+        this.dialog = true;
+        this.name = item.name;
+        this.filterId = item.id;
+      },
+      resetForm() {
+        this.editingFilter = false;
+        this.name = '';
+        this.filterId = null;
+      },
+      async editFilter() {
+        const vm = this;
+        try {
+          vm.editingFilter = true;
+          await vm.updateSavedFilter({
+            name: vm.name,
+            filterId: vm.filterId,
+          });
+          const obj = {
+            message: 'Filter name updated',
+            color: 'success',
+          };
+          vm.editingFilter = false;
+          vm.$root.openSnackbar(obj);
+          vm.dialog = false;
+          vm.$emit('updated');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

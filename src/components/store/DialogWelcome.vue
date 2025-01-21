@@ -1,10 +1,9 @@
 <template>
   <v-dialog v-model="isOpen" persistent max-width="400">
     <v-card>
-      <v-card-title
-        >Welcome
-        {{ this.$auth.user["https://api.mtmpro.com/firstName"] }}!</v-card-title
-      >
+      <v-card-title>
+        Welcome {{ this.$auth.user['https://api.mtmpro.com/firstName'] }}!
+      </v-card-title>
       <v-card-text class="pt-0 pb-7">
         <div class="pb-3">
           <p>Your life just got a little easier.</p>
@@ -44,12 +43,14 @@
               depressed
               class="mt-3 d-flex justify-start"
               @click="goSettings()"
-              ><v-icon left>mdi-cog</v-icon>Go to setup
+            >
+              <v-icon left>mdi-cog</v-icon>
+              Go to setup
               <v-slide-x-transition>
                 <v-icon v-if="hover" class="ml-auto">mdi-arrow-right</v-icon>
-              </v-slide-x-transition></v-btn
-            ></v-hover
-          >
+              </v-slide-x-transition>
+            </v-btn>
+          </v-hover>
           <v-hover v-slot:default="{ hover }">
             <v-btn
               large
@@ -57,13 +58,14 @@
               depressed
               class="mt-3 d-flex justify-start"
               @click="goProfile()"
-              ><v-icon left size="20">mdi-account-edit</v-icon>Update your
-              profile
+            >
+              <v-icon left size="20">mdi-account-edit</v-icon>
+              Update your profile
               <v-slide-x-transition>
                 <v-icon v-if="hover" class="ml-auto">mdi-arrow-right</v-icon>
-              </v-slide-x-transition></v-btn
-            ></v-hover
-          >
+              </v-slide-x-transition>
+            </v-btn>
+          </v-hover>
 
           <v-hover v-slot:default="{ hover }">
             <v-btn
@@ -72,7 +74,9 @@
               depressed
               @click="goHome()"
               class="d-flex justify-start mt-3"
-              ><v-icon left>mdi-home</v-icon>Go to the dashboard
+            >
+              <v-icon left>mdi-home</v-icon>
+              Go to the dashboard
               <v-slide-x-transition>
                 <v-icon v-if="hover" class="ml-auto">mdi-arrow-right</v-icon>
               </v-slide-x-transition>
@@ -85,35 +89,35 @@
 </template>
 
 <script lang="ts">
-export default {
-  data() {
-    return {
-      isOpen: false,
-    };
-  },
-  methods: {
-    joinSlack() {
-      window.open(
-        "https://join.slack.com/t/mtmpro/shared_invite/zt-12kx8c31x-F0QAUq6kRBW6g89gMDLyhA"
-      );
+  export default {
+    data() {
+      return {
+        isOpen: false,
+      };
     },
-    goHome() {
-      this.$router.push("home");
-      this.isOpen = false;
+    methods: {
+      joinSlack() {
+        window.open(
+          'https://join.slack.com/t/mtmpro/shared_invite/zt-12kx8c31x-F0QAUq6kRBW6g89gMDLyhA'
+        );
+      },
+      goHome() {
+        this.$router.push('home');
+        this.isOpen = false;
+      },
+      goSettings() {
+        this.$router.push('settings?tab=manufacturers');
+      },
+      goProfile() {
+        this.$router.push('profile');
+      },
+      open() {
+        this.isOpen = true;
+      },
+      cancel() {
+        this.isOpen = false;
+      },
     },
-    goSettings() {
-      this.$router.push("settings?tab=manufacturers");
-    },
-    goProfile() {
-      this.$router.push("profile");
-    },
-    open() {
-      this.isOpen = true;
-    },
-    cancel() {
-      this.isOpen = false;
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

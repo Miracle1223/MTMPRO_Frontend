@@ -1,12 +1,12 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card class="pa-2">
-      <v-card-title>{{ editing ? "Edit" : "New" }} Manufacturer</v-card-title>
+      <v-card-title>{{ editing ? 'Edit' : 'New' }} Manufacturer</v-card-title>
       <v-card-text>
         <v-form ref="form" autocomplete="off" v-model="valid" lazy-validation>
           <v-row class="mb-4">
-            <v-col
-              ><v-text-field
+            <v-col>
+              <v-text-field
                 label="Name"
                 :rules="[rules.required]"
                 v-model="form.name"
@@ -16,10 +16,10 @@
                 class="mt-2"
                 persistent-hint
                 hint="Name as it is displayed in MTMPRO"
-              ></v-text-field
-            ></v-col>
-            <v-col
-              ><v-switch
+              ></v-text-field>
+            </v-col>
+            <v-col>
+              <v-switch
                 inset
                 dense
                 color="primary"
@@ -64,9 +64,9 @@
             <v-tab href="#portal">Portal</v-tab>
             <v-tab href="#marketing">Marketing</v-tab>
             <v-tab-item value="orders" :transition="false">
-              <v-card-subtitle class="caps px-0"
-                >Required Email Recipient</v-card-subtitle
-              >
+              <v-card-subtitle class="caps px-0">
+                Required Email Recipient
+              </v-card-subtitle>
               <v-text-field
                 placeholder="Email Address"
                 class="mb-5"
@@ -87,9 +87,9 @@
                 hide-details
                 class="mt-0 ml-n1"
               ></v-switch>
-              <v-card-subtitle class="caps px-0 pb-0"
-                >Conversion</v-card-subtitle
-              >
+              <v-card-subtitle class="caps px-0 pb-0">
+                Conversion
+              </v-card-subtitle>
               <v-radio-group
                 v-model="form.isUserOption"
                 dense
@@ -175,7 +175,7 @@
           >
             Save
           </v-btn>
-          <v-btn depressed @click="resetForm"> Cancel </v-btn>
+          <v-btn depressed @click="resetForm">Cancel</v-btn>
         </v-card-actions>
       </v-card-text>
     </v-card>
@@ -183,255 +183,256 @@
 </template>
 
 <script lang="ts">
-import { formInputRules } from "@/utils/utils";
-const defaultForm = Object.freeze({
-  name: "",
-  image: null,
-  isSearchable: true,
-  isGlobal: true,
-  isRequiredFieldEnabled: false,
-  shippingAddress: "",
-  storeId: [],
-  isUserOption: 1,
-  portalId: null,
-});
-export default {
-  props: {
-    activator: String,
-    emails: {
-      type: Array,
-      default: () => [],
+  import { formInputRules } from '@/utils/utils';
+  const defaultForm = Object.freeze({
+    name: '',
+    image: null,
+    isSearchable: true,
+    isGlobal: true,
+    isRequiredFieldEnabled: false,
+    shippingAddress: '',
+    storeId: [],
+    isUserOption: 1,
+    portalId: null,
+  });
+  export default {
+    props: {
+      activator: String,
+      emails: {
+        type: Array,
+        default: () => [],
+      },
+      selectedStores: {
+        type: Array,
+        default: () => [],
+      },
     },
-    selectedStores: {
-      type: Array,
-      default: () => [],
+    data() {
+      return {
+        dialog: false,
+        valid: true,
+        form: Object.assign({}, defaultForm),
+        stores: null,
+        editing: false,
+        savingManufacturer: false,
+        emailArray: [],
+        fixedMail: '',
+        manufName: '',
+        portals: [],
+      };
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: true,
-      form: Object.assign({}, defaultForm),
-      stores: null,
-      editing: false,
-      savingManufacturer: false,
-      emailArray: [],
-      fixedMail: "",
-      manufName: "",
-      portals: [],
-    };
-  },
-  async created() {
-    if (this.$auth.isGlobalAdmin) {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/stores");
-        this.stores = resp.data.sort((a, b) => a.name.localeCompare(b.name));
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    }
-  },
-  methods: {
-    open(editingManu: any) {
-      this.dialog = true;
-      if (editingManu) {
-        this.editing = true;
-        if (this.emails && this.emails.length) {
-          this.fixedMail = this.emails[0].email;
+    async created() {
+      if (this.$auth.isGlobalAdmin) {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/stores');
+          this.stores = resp.data.sort((a, b) => a.name.localeCompare(b.name));
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
         }
-        this.form = editingManu;
-        if (this.selectedStores.length) {
+      }
+    },
+    methods: {
+      open(editingManu: any) {
+        this.dialog = true;
+        if (editingManu) {
+          this.editing = true;
+          if (this.emails && this.emails.length) {
+            this.fixedMail = this.emails[0].email;
+          }
+          this.form = editingManu;
+          if (this.selectedStores.length) {
+            let ids = [];
+            this.selectedStores.forEach((el: { store: { id: any } }) => {
+              ids.push(el.store.id);
+            });
+            this.form.storeId = ids;
+          }
+          this.manufName = this.form.name;
+          this.getPortals();
+        } else {
+          this.savingManufacturer = false;
+          this.editing = false;
+          this.fixedMail = '';
+          this.emailArray = [];
+          this.$nextTick(() => {
+            this.form = Object.assign({}, defaultForm);
+          });
+        }
+      },
+      async getPortals() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get('/m/portals');
+          vm.portals = resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      isGlobalSwitched(val: boolean) {
+        if (!val && this.selectedStores && this.selectedStores.length) {
           let ids = [];
           this.selectedStores.forEach((el: { store: { id: any } }) => {
             ids.push(el.store.id);
           });
           this.form.storeId = ids;
         }
-        this.manufName = this.form.name;
-        this.getPortals();
-      } else {
+      },
+      resetForm() {
         this.savingManufacturer = false;
         this.editing = false;
-        this.fixedMail = "";
+        this.dialog = false;
+        this.fixedMail = '';
         this.emailArray = [];
+        this.$refs.form.reset();
         this.$nextTick(() => {
           this.form = Object.assign({}, defaultForm);
         });
-      }
-    },
-    async getPortals() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get("/m/portals");
-        vm.portals = resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    isGlobalSwitched(val: boolean) {
-      if (!val && this.selectedStores && this.selectedStores.length) {
-        let ids = [];
-        this.selectedStores.forEach((el: { store: { id: any } }) => {
-          ids.push(el.store.id);
-        });
-        this.form.storeId = ids;
-      }
-    },
-    resetForm() {
-      this.savingManufacturer = false;
-      this.editing = false;
-      this.dialog = false;
-      this.fixedMail = "";
-      this.emailArray = [];
-      this.$refs.form.reset();
-      this.$nextTick(() => {
-        this.form = Object.assign({}, defaultForm);
-      });
-    },
-    async createManufacturer() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        vm.savingManufacturer = true;
+      },
+      async createManufacturer() {
+        const vm = this;
+        if (vm.$refs.form.validate()) {
+          vm.savingManufacturer = true;
 
-        // //If global switch is false but no store selected so byDefault make switch true
-        if (vm.form.storeId && !vm.form.storeId.length) {
-          vm.form.isGlobal = true;
-        }
-        const formData = {
-          name: vm.form.name,
-          storeId: null,
-          isSearchable: vm.form.isSearchable,
-          isGlobal: vm.form.isGlobal,
-          isUserOption: vm.form.isUserOption,
-          isRequiredFieldEnabled: vm.form.isRequiredFieldEnabled,
-        };
-        if (this.fixedMail) {
-          formData["email"] = this.fixedMail;
-        }
-        if (!this.form.isGlobal) {
-          formData["manuStoresIds"] = this.form.storeId;
-        }
-        try {
-          const resp = await vm.$http.post("/manufacturers", formData);
-          const obj = {
-            message: "Manufacturer created!",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.$refs.form.resetValidation();
-          this.form = Object.assign({}, defaultForm);
-          this.$emit("newManufacturerCreated", resp.data);
-          vm.dialog = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
-        }
-
-        vm.savingManufacturer = false;
-      }
-    },
-    async saveManufacturer() {
-      const vm = this;
-      if (vm.$refs.form.validate()) {
-        vm.savingManufacturer = true;
-        try {
-          if (this.fixedMail) {
-            this.emailArray[0] = this.fixedMail;
-          } else {
-            this.emailArray = [];
+          // //If global switch is false but no store selected so byDefault make switch true
+          if (vm.form.storeId && !vm.form.storeId.length) {
+            vm.form.isGlobal = true;
           }
-          let formData: {
-            [x: string]: any;
-            manuId?: any;
-            storeId?: null;
-            //            ActiveStatus?: any;
-            email?: any;
-            name?: any;
+          const formData = {
+            name: vm.form.name,
+            storeId: null,
+            isSearchable: vm.form.isSearchable,
+            isGlobal: vm.form.isGlobal,
+            isUserOption: vm.form.isUserOption,
+            isRequiredFieldEnabled: vm.form.isRequiredFieldEnabled,
           };
-
-          if (this.manufName !== this.form.name) {
-            formData = {
-              manuId: vm.form.id,
-              storeId: null,
-              //              ActiveStatus: vm.form.ActiveStatus,
-              email: this.emailArray,
-              name: this.form.name,
-              portalId: this.form.portalId,
-            };
-          } else {
-            formData = {
-              manuId: vm.form.id,
-              storeId: null,
-              //              ActiveStatus: vm.form.ActiveStatus,
-              email: this.emailArray,
-              portalId: this.form.portalId,
-            };
+          if (this.fixedMail) {
+            formData['email'] = this.fixedMail;
           }
           if (!this.form.isGlobal) {
-            formData["manuStoresIds"] = this.form.storeId;
+            formData['manuStoresIds'] = this.form.storeId;
           }
-          formData["isUserOption"] = this.form.isUserOption;
-          formData["isSearchable"] = this.form.isSearchable;
-          formData["shippingAddress"] = this.form.shippingAddress;
-          formData["isRequiredFieldEnabled"] = this.form.isRequiredFieldEnabled;
-          const resp = await vm.$http.put(`/manufacturers/email`, formData);
+          try {
+            const resp = await vm.$http.post('/manufacturers', formData);
+            const obj = {
+              message: 'Manufacturer created!',
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.$refs.form.resetValidation();
+            this.form = Object.assign({}, defaultForm);
+            this.$emit('newManufacturerCreated', resp.data);
+            vm.dialog = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
 
-          vm.$refs.form.resetValidation();
-          vm.form = Object.assign({}, defaultForm);
-          vm.$emit("manufacturerUpdated", resp.data);
-          vm.editing = false;
-          vm.dialog = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+          vm.savingManufacturer = false;
         }
-        vm.savingManufacturer = false;
-      }
-    },
-  },
-  computed: {
-    rules() {
-      const vm = this;
-      return {
-        ...formInputRules,
+      },
+      async saveManufacturer() {
+        const vm = this;
+        if (vm.$refs.form.validate()) {
+          vm.savingManufacturer = true;
+          try {
+            if (this.fixedMail) {
+              this.emailArray[0] = this.fixedMail;
+            } else {
+              this.emailArray = [];
+            }
+            let formData: {
+              [x: string]: any;
+              manuId?: any;
+              storeId?: null;
+              //            ActiveStatus?: any;
+              email?: any;
+              name?: any;
+            };
 
-        conditionallyRequired: (val: any) => {
-          return vm.editing
-            ? true
-            : vm.form.isGlobal
-            ? true
-            : vm.form.storeId
-            ? true
-            : "Store required";
-        },
-      };
+            if (this.manufName !== this.form.name) {
+              formData = {
+                manuId: vm.form.id,
+                storeId: null,
+                //              ActiveStatus: vm.form.ActiveStatus,
+                email: this.emailArray,
+                name: this.form.name,
+                portalId: this.form.portalId,
+              };
+            } else {
+              formData = {
+                manuId: vm.form.id,
+                storeId: null,
+                //              ActiveStatus: vm.form.ActiveStatus,
+                email: this.emailArray,
+                portalId: this.form.portalId,
+              };
+            }
+            if (!this.form.isGlobal) {
+              formData['manuStoresIds'] = this.form.storeId;
+            }
+            formData['isUserOption'] = this.form.isUserOption;
+            formData['isSearchable'] = this.form.isSearchable;
+            formData['shippingAddress'] = this.form.shippingAddress;
+            formData['isRequiredFieldEnabled'] =
+              this.form.isRequiredFieldEnabled;
+            const resp = await vm.$http.put(`/manufacturers/email`, formData);
+
+            vm.$refs.form.resetValidation();
+            vm.form = Object.assign({}, defaultForm);
+            vm.$emit('manufacturerUpdated', resp.data);
+            vm.editing = false;
+            vm.dialog = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+          vm.savingManufacturer = false;
+        }
+      },
     },
-  },
-};
+    computed: {
+      rules() {
+        const vm = this;
+        return {
+          ...formInputRules,
+
+          conditionallyRequired: (val: any) => {
+            return vm.editing
+              ? true
+              : vm.form.isGlobal
+              ? true
+              : vm.form.storeId
+              ? true
+              : 'Store required';
+          },
+        };
+      },
+    },
+  };
 </script>
 <style scoped lang="scss">
-.v-tabs::v-deep .v-slide-group__content {
-  margin-left: 0;
-}
-.theme--light.v-chip:not(.v-chip--active) {
-  background: #f6f6f6;
-}
-.v-window__container {
-  overflow: visible;
-}
+  .v-tabs::v-deep .v-slide-group__content {
+    margin-left: 0;
+  }
+  .theme--light.v-chip:not(.v-chip--active) {
+    background: #f6f6f6;
+  }
+  .v-window__container {
+    overflow: visible;
+  }
 </style>

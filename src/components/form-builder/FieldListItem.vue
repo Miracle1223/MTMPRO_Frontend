@@ -12,9 +12,9 @@
       @mouseup="stopDragItem"
       @mouseleave="stopDragItem"
     >
-      <v-icon class="handle move" size="22" color="grey"
-        >mdi-drag-vertical</v-icon
-      >
+      <v-icon class="handle move" size="22" color="grey">
+        mdi-drag-vertical
+      </v-icon>
     </v-list-item-icon>
 
     <v-list-item-content class="py-0 name-content-wrapper">
@@ -29,9 +29,9 @@
                 v-show="field.logic && isLogicField"
                 class="align-self-center"
               >
-                <v-icon left size="21" v-on="on" class="logic-icon"
-                  >mdi-call-merge</v-icon
-                >
+                <v-icon left size="21" v-on="on" class="logic-icon">
+                  mdi-call-merge
+                </v-icon>
               </div>
             </template>
             <span>Logic Enabled</span>
@@ -44,7 +44,7 @@
                 {{ field.name }}
               </span>
               <span v-if="field.required" style="margin-left: 1px">*</span>
-              <span v-if="clonedField"> (cloned) </span>
+              <span v-if="clonedField">(cloned)</span>
             </div>
             <div class="caption">{{ field.mfCode }}</div>
           </div>
@@ -65,9 +65,9 @@
             >
               {{ field.measurementType }}
             </span>
-            <span v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'"
-              >Skin +</span
-            >
+            <span v-else-if="field.inputType === 'NUMERIC_ALLOWANCE'">
+              Skin +
+            </span>
           </v-chip>
         </div>
       </div>
@@ -75,9 +75,9 @@
 
     <!-- field type display logic -->
     <v-list-item-content v-if="$vuetify.breakpoint.smAndUp">
-      <v-list-item-title class="grey--text">{{
-        displayFieldType(field)
-      }}</v-list-item-title>
+      <v-list-item-title class="grey--text">
+        {{ displayFieldType(field) }}
+      </v-list-item-title>
     </v-list-item-content>
 
     <!-- action buttons for desktop -->
@@ -90,10 +90,12 @@
       class="field-buttons"
     >
       <v-btn class="mr-2" @click="editField(field)" small>
-        <v-icon left size="14">mdi-pencil</v-icon> Edit
+        <v-icon left size="14">mdi-pencil</v-icon>
+        Edit
       </v-btn>
       <v-btn class="mr-2" @click="copyField(field)" small>
-        <v-icon left size="14">mdi-content-copy</v-icon> Clone
+        <v-icon left size="14">mdi-content-copy</v-icon>
+        Clone
       </v-btn>
       <v-btn icon small @click="openDeleteDialog" color="error">
         <v-icon size="15" color="error">mdi-trash-can-outline</v-icon>
@@ -116,101 +118,101 @@
 </template>
 
 <script>
-import checkApp from "@/utils/checkApp";
+  import checkApp from '@/utils/checkApp';
 
-export default {
-  mixins: [checkApp],
-  props: {
-    field: {
-      type: Object,
-      required: true,
-    },
-    drag: Boolean,
-    dragItem: Boolean, // Pass from parent
-    clonedField: Object,
-    isLogicField: Boolean,
-  },
-  computed: {
-    localDragItem: {
-      get() {
-        return this.dragItem;
+  export default {
+    mixins: [checkApp],
+    props: {
+      field: {
+        type: Object,
+        required: true,
       },
-      set(value) {
-        this.$emit("update-drag-item", value); // Emit event to parent to update dragItem
+      drag: Boolean,
+      dragItem: Boolean, // Pass from parent
+      clonedField: Object,
+      isLogicField: Boolean,
+    },
+    computed: {
+      localDragItem: {
+        get() {
+          return this.dragItem;
+        },
+        set(value) {
+          this.$emit('update-drag-item', value); // Emit event to parent to update dragItem
+        },
       },
     },
-  },
-  methods: {
-    startDragItem() {
-      this.localDragItem = true; // Use local computed property
+    methods: {
+      startDragItem() {
+        this.localDragItem = true; // Use local computed property
+      },
+      stopDragItem() {
+        this.localDragItem = false; // Use local computed property
+      },
+      displayMeasurementType(field) {
+        return (
+          (field.inputType === 'NUMERIC' &&
+            field.measurementType &&
+            field.measurementType !== 'Other') ||
+          field.inputType === 'NUMERIC_ALLOWANCE'
+        );
+      },
+      displayFieldType(field) {
+        const types = {
+          ALPHA_NUM: 'Text',
+          TEXT: 'Formatted Notes',
+          SINGLE_SELECT: 'Select One',
+          MULTI_SELECT: 'Select Many',
+          NUMERIC: 'Measurement',
+          BOOLEAN: 'Checkbox',
+          SECTION: 'Section Header',
+          NUMERIC_ALLOWANCE: 'Skin + Allowance',
+          TRY_ON_ADJUSTMENT: 'Try-on ± Adjustment',
+          FIXED_VALUE: 'Fixed Value',
+        };
+        return types[field.inputType] || '';
+      },
+      editField(field) {
+        this.$emit('edit-field', field);
+      },
+      copyField(field) {
+        this.$emit('copy-field', field);
+      },
+      openDeleteDialog() {
+        this.$emit('open-delete-dialog', this.field); // Emit event to parent with field data
+      },
     },
-    stopDragItem() {
-      this.localDragItem = false; // Use local computed property
-    },
-    displayMeasurementType(field) {
-      return (
-        (field.inputType === "NUMERIC" &&
-          field.measurementType &&
-          field.measurementType !== "Other") ||
-        field.inputType === "NUMERIC_ALLOWANCE"
-      );
-    },
-    displayFieldType(field) {
-      const types = {
-        ALPHA_NUM: "Text",
-        TEXT: "Formatted Notes",
-        SINGLE_SELECT: "Select One",
-        MULTI_SELECT: "Select Many",
-        NUMERIC: "Measurement",
-        BOOLEAN: "Checkbox",
-        SECTION: "Section Header",
-        NUMERIC_ALLOWANCE: "Skin + Allowance",
-        TRY_ON_ADJUSTMENT: "Try-on ± Adjustment",
-        FIXED_VALUE: "Fixed Value",
-      };
-      return types[field.inputType] || "";
-    },
-    editField(field) {
-      this.$emit("edit-field", field);
-    },
-    copyField(field) {
-      this.$emit("copy-field", field);
-    },
-    openDeleteDialog() {
-      this.$emit("open-delete-dialog", this.field); // Emit event to parent with field data
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 
 <style lang="scss" scoped>
-.name-content-wrapper::v-deep {
-  min-width: max(36%, 174px);
-}
-.name-title-wrapper::v-deep {
-  max-width: max(70%, 170px);
-}
-::v-deep .chip-wrapper {
-  min-width: 64px;
-  margin-right: 6px;
-}
-// .hide::v-deep {
-//   opacity: 0;
-// }
-.v-list-item.form-item {
-  min-height: 54px;
-  height: 54px !important;
-  padding-left: 20px;
-  padding-right: 20px;
-
-  .hover-toggle {
-    visibility: hidden;
+  .name-content-wrapper::v-deep {
+    min-width: max(36%, 174px);
   }
-
-  &:not(.hide):hover .hover-toggle {
-    visibility: visible;
+  .name-title-wrapper::v-deep {
+    max-width: max(70%, 170px);
   }
-}
+  ::v-deep .chip-wrapper {
+    min-width: 64px;
+    margin-right: 6px;
+  }
+  // .hide::v-deep {
+  //   opacity: 0;
+  // }
+  .v-list-item.form-item {
+    min-height: 54px;
+    height: 54px !important;
+    padding-left: 20px;
+    padding-right: 20px;
+
+    .hover-toggle {
+      visibility: hidden;
+    }
+
+    &:not(.hide):hover .hover-toggle {
+      visibility: visible;
+    }
+  }
 </style>

@@ -40,8 +40,9 @@
                 "
                 color="error"
                 style="z-index: 1"
-                >mdi-alert</v-icon
               >
+                mdi-alert
+              </v-icon>
               <!-- measurements available -->
               <v-icon
                 :key="3"
@@ -49,7 +50,8 @@
                 v-else
                 color="success"
                 style="z-index: 1"
-                >mdi-check-circle
+              >
+                mdi-check-circle
               </v-icon>
             </div>
           </div>
@@ -61,32 +63,32 @@
   </v-btn>
 </template>
 <script>
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  name: "CustomerMasterMeasurementButton",
-  props: {
-    mmMeasureLoading: {
-      type: Boolean,
-      default: false,
+  export default {
+    name: 'CustomerMasterMeasurementButton',
+    props: {
+      mmMeasureLoading: {
+        type: Boolean,
+        default: false,
+      },
     },
-  },
-  data() {
-    return {};
-  },
-  computed: {
-    ...mapGetters(["ongoingCustomer"]),
-    masterMeasurementFormStatus() {
-      return this.ongoingCustomer
-        ? this.ongoingCustomer.masterMeasurementFormStatus
-        : "";
+    data() {
+      return {};
     },
-  },
-  methods: {},
-};
+    computed: {
+      ...mapGetters(['ongoingCustomer']),
+      masterMeasurementFormStatus() {
+        return this.ongoingCustomer
+          ? this.ongoingCustomer.masterMeasurementFormStatus
+          : '';
+      },
+    },
+    methods: {},
+  };
 </script>
 <style scoped lang="scss">
-.button-text {
-  margin: 2px 0 0 6px;
-}
+  .button-text {
+    margin: 2px 0 0 6px;
+  }
 </style>

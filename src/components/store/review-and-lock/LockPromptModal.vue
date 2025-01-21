@@ -1,8 +1,8 @@
 <template>
   <v-dialog v-model="isOpen" persistent :activator="activator" max-width="400">
     <v-card>
-      <v-card-title class="pb-3"
-        >Lock {{ multiple ? "Multiple" : "" }} Garment
+      <v-card-title class="pb-3">
+        Lock {{ multiple ? 'Multiple' : '' }} Garment
         <!-- <v-spacer></v-spacer>
         <v-btn
           plain
@@ -33,33 +33,33 @@
 </template>
 
 <script lang="ts">
-export default {
-  props: {
-    activator: String,
-    multiple: {
-      type: Boolean,
-      default: false,
+  export default {
+    props: {
+      activator: String,
+      multiple: {
+        type: Boolean,
+        default: false,
+      },
     },
-  },
-  data() {
-    return {
-      isOpen: false,
-    };
-  },
-  methods: {
-    open() {
-      this.isOpen = true;
-      this.$emit("toggleLock");
+    data() {
+      return {
+        isOpen: false,
+      };
     },
-    close() {
-      this.isOpen = false;
-      this.$emit("toggleLock");
+    methods: {
+      open() {
+        this.isOpen = true;
+        this.$emit('toggleLock');
+      },
+      close() {
+        this.isOpen = false;
+        this.$emit('toggleLock');
+      },
+      confirmLock() {
+        this.$emit('lock-confirm');
+        this.isOpen = false;
+      },
     },
-    confirmLock() {
-      this.$emit("lock-confirm");
-      this.isOpen = false;
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

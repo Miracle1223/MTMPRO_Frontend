@@ -153,8 +153,8 @@ html {
   font-size: 20px;
 }
 
-.caption,
-.v-card__text.caption {
+.v-application .caption,
+.v-application .v-card__text.caption {
   color: rgba(0, 0, 0, 0.48) !important;
   line-height: 1.2rem !important;
   letter-spacing: 0.02em !important;
@@ -1815,6 +1815,14 @@ tr {
   }
 }
 
+// icon size
+.v-text-field .v-input__prepend-inner,
+.v-text-field .v-input__append-inner {
+  i {
+    font-size: 18px;
+  }
+}
+
 //label for dense outline
 .v-text-field--outlined.v-input--dense .v-label--active {
   transform: translateY(-14px) scale(0.75) translateX(2px);
@@ -1935,7 +1943,7 @@ tr {
   }
 
   .v-label {
-    color: rgba(0, 0, 0, 0.68) !important;
+    color: rgba(0, 0, 0, 0.6) !important;
     font-size: 0.875rem;
 
     // &.v-label--active {

@@ -1,148 +1,147 @@
 .v-list.drag-cursor {
-	cursor: ns-resize !important;
+  cursor: ns-resize !important;
 }
 
 .field-list {
-	border-radius: $card-border-radius;
+  border-radius: $card-border-radius;
 }
 
 .preview-sticky::v-deep {
-	position: sticky;
-	position: -webkit-sticky;
-	top: 0; //must be 0 to avoid jumping
-	z-index: 2;
+  position: sticky;
+  position: -webkit-sticky;
+  top: 0; //must be 0 to avoid jumping
+  z-index: 2;
 
-	.preview-btn-position {
-		position: absolute;
-		right: -122px;
-		top: 16px;
+  .preview-btn-position {
+    position: absolute;
+    right: -122px;
+    top: 16px;
 
-		.v-btn>.v-btn__content {
-			flex-direction: column;
-		}
-	}
+    .v-btn > .v-btn__content {
+      flex-direction: column;
+    }
+  }
 }
 
 .hover-icon {
-	transition: all 300ms ease !important;
+  transition: all 300ms ease !important;
 }
 
 .highlight-hint {
-	height: 100%;
-	width: 40%;
-	left: 0;
-	top: 0;
-	bottom: 0;
-	position: absolute;
-	z-index: 0;
+  height: 100%;
+  width: 40%;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  position: absolute;
+  z-index: 0;
 }
 
 // Hover Plus Icons
 
 .add-field-target {
-	height: 30px;
-	width: 42px;
-	position: absolute;
-	margin: -15px 0 0 -42px;
-	cursor: pointer;
-	z-index: 2;
+  height: 30px;
+  width: 42px;
+  position: absolute;
+  margin: -15px 0 0 -42px;
+  cursor: pointer;
+  z-index: 2;
 }
 
 .add-field-show {
-	position: absolute;
-	width: -webkit-fill-available;
-	padding: 0;
-	z-index: 0;
-	margin-left: -32px;
-	margin-top: -8px;
-	height: 0 !important;
-	overflow: visible;
-	transition: none;
+  position: absolute;
+  width: -webkit-fill-available;
+  padding: 0;
+  z-index: 0;
+  margin-left: -32px;
+  margin-top: -8px;
+  height: 0 !important;
+  overflow: visible;
+  transition: none;
 
-	&.hide {
-		opacity: 0;
-	}
+  &.hide {
+    opacity: 0;
+  }
 
-	.v-icon {
-		margin-top: -2px;
-		transition: none;
-	}
+  .v-icon {
+    margin-top: -2px;
+    transition: none;
+  }
 
-	.divider {
-		width: calc(100% - 18px);
-		margin-left: 18px;
-		margin-top: -12px;
-		height: 0;
-		border-style: solid;
-		border-width: 1px;
-		border-color: var(--v-primary-darken1);
-		z-index: 999;
-		transition: all 200ms ease !important;
-		position: relative;
-		display: block;
-	}
+  .divider {
+    width: calc(100% - 18px);
+    margin-left: 18px;
+    margin-top: -12px;
+    height: 0;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--v-primary-darken1);
+    z-index: 999;
+    transition: all 200ms ease !important;
+    position: relative;
+    display: block;
+  }
 }
 
 // hides the plus icon on item being dragged
 .sortable-drag {
-
-	.add-field-target,
-	.add-field-show {
-		opacity: 0;
-	}
+  .add-field-target,
+  .add-field-show {
+    opacity: 0;
+  }
 }
 
 .form-item::v-deep {
-	max-height: 54px;
-	height: 54px;
-	padding-left: 20px;
-	padding-right: 20px;
-	border-top: 1px solid rgba(0, 0, 0, 0.07);
+  max-height: 54px;
+  height: 54px;
+  padding-left: 20px;
+  padding-right: 20px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
 
-	&.hover-color:hover {
-		background: $hover-row-background-color;
-	}
+  &.hover-color:hover {
+    background: $hover-row-background-color;
+  }
 
-	.handle.move {
-		margin-top: 1px;
-		cursor: ns-resize;
-		-moz-cursor: ns-resize;
-		-webkit-cursor: ns-resize;
-		transition: none;
+  .handle.move {
+    margin-top: 1px;
+    cursor: ns-resize;
+    -moz-cursor: ns-resize;
+    -webkit-cursor: ns-resize;
+    transition: none;
 
-		&:hover {
-			color: black !important;
-		}
-	}
+    &:hover {
+      color: black !important;
+    }
+  }
 
-	.logic-icon {
-		transform: rotate(90deg);
-	}
+  .logic-icon {
+    transform: rotate(90deg);
+  }
 
-	.hover-toggle {
-		visibility: hidden;
-	}
+  .hover-toggle {
+    visibility: hidden;
+  }
 
-	&:hover .hover-toggle {
-		visibility: visible;
-	}
+  &:hover .hover-toggle {
+    visibility: visible;
+  }
 
-	.v-list-item__icon {
-		-ms-flex-item-align: inherit;
-		align-self: inherit;
+  .v-list-item__icon {
+    -ms-flex-item-align: inherit;
+    align-self: inherit;
 
-		&.hide {
-			opacity: 0;
-		}
+    &.hide {
+      opacity: 0;
+    }
 
-		&:first-child {
-			margin-right: 16px;
-		}
-	}
+    &:first-child {
+      margin-right: 16px;
+    }
+  }
 
-	.caption {
-		margin-top: 2px;
-	}
+  .caption {
+    margin-top: 2px;
+  }
 }
 
 // .handle:active {
@@ -155,53 +154,59 @@
 //sortable-chosen includes item and icon below
 .sortable-chosen::v-deep,
 .sortable-drag {
-	// &:before {
-	// 	background: none;
-	// 	display: none !important;
-	// }
+  // &:before {
+  // 	background: none;
+  // 	display: none !important;
+  // }
 
-	opacity: 1 !important; //draggable default is half opacity
-	background-color: #fff !important;
-	border-radius: $border-radius-root;
-	z-index: 999;
-	-webkit-box-shadow: 0 0 0 2px var(--v-primary-base),
-		rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
-		rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
-	;
-	box-shadow: 0 0 0 2px var(--v-primary-base),
-		rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
-		rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
+  opacity: 1 !important; //draggable default is half opacity
+  background-color: #fff !important;
+  border-radius: $border-radius-root;
+  z-index: 999;
+  -webkit-box-shadow:
+    0 0 0 2px var(--v-primary-base),
+    rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
+    rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
+  box-shadow:
+    0 0 0 2px var(--v-primary-base),
+    rgba(50, 50, 93, 0.15) 0px 13px 27px -5px,
+    rgba(0, 0, 0, 0.2) 0px 8px 16px -8px;
 
-	.field-buttons {
-		opacity: 0;
-	}
+  .field-buttons {
+    opacity: 0;
+  }
 
-	.handle.move {
-		// opacity: 1
-		visibility: visible;
-		color: black !important;
-	}
-
-
+  .handle.move {
+    // opacity: 1
+    visibility: visible;
+    color: black !important;
+  }
 }
 
 .sortable-chosen::v-deep .form-item {
-	background-color: #fff !important;
-	border-radius: $border-radius-root;
+  background-color: #fff !important;
+  border-radius: $border-radius-root;
 }
 
-
 .sortable-ghost {
-	border-radius: 0;
-	box-shadow: none !important;
-	border: none !important;
-	background: linear-gradient(135deg, #ddd 7.14%, #fcfcfc 7.14%, #fcfcfc 50%, #ddd 50%, #ddd 57.14%, #fcfcfc 57.14%, #fcfcfc 100%) !important;
-	background-size: 9.90px 9.90px !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  border: none !important;
+  background: linear-gradient(
+    135deg,
+    #ddd 7.14%,
+    #fcfcfc 7.14%,
+    #fcfcfc 50%,
+    #ddd 50%,
+    #ddd 57.14%,
+    #fcfcfc 57.14%,
+    #fcfcfc 100%
+  ) !important;
+  background-size: 9.9px 9.9px !important;
 
-
-	* {
-		opacity: 0;
-	}
+  * {
+    opacity: 0;
+  }
 }
 
 // .field-buttons {
@@ -210,21 +215,21 @@
 
 //transitions
 .field-enter-active {
-	transition: all 1.5s ease;
-	transition-delay: 0.1s;
+  transition: all 1.5s ease;
+  transition-delay: 0.1s;
 }
 
 .field-leave-active {
-	transition: none;
+  transition: none;
 }
 
 .field-enter {
-	opacity: 1;
-	//   background-color: $highlight-background-color;
-	background-color: var(--v-primary-base);
+  opacity: 1;
+  //   background-color: $highlight-background-color;
+  background-color: var(--v-primary-base);
 }
 
 .field-enter-to {
-	opacity: 1;
-	background-color: transparent;
+  opacity: 1;
+  background-color: transparent;
 }

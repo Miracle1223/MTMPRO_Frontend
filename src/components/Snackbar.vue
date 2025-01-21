@@ -11,23 +11,23 @@
 </template>
 
 <script>
-export default {
-  data() {
-    return {
-      show: false,
-      message: "",
-      color: "",
-    };
-  },
+  export default {
+    data() {
+      return {
+        show: false,
+        message: '',
+        color: '',
+      };
+    },
 
-  created() {
-    this.$store.subscribe((mutation, state) => {
-      if (mutation.type === "snackbar/showMessage") {
-        this.message = state.snackbar.message;
-        this.color = state.snackbar.color;
-        this.show = true;
-      }
-    });
-  },
-};
+    created() {
+      this.$store.subscribe((mutation, state) => {
+        if (mutation.type === 'snackbar/showMessage') {
+          this.message = state.snackbar.message;
+          this.color = state.snackbar.color;
+          this.show = true;
+        }
+      });
+    },
+  };
 </script>

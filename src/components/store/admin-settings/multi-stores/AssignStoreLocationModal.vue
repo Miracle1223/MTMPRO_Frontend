@@ -43,82 +43,82 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-    locations: {
-      type: Array,
-      default: () => [],
+  export default {
+    props: {
+      activator: String,
+      locations: {
+        type: Array,
+        default: () => [],
+      },
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      savingLocation: false,
-      storeLocationId: null,
-      userId: null,
-      locationId: null,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    open(user = null) {
-      this.dialog = true;
-      this.resetForm();
-      this.userId = user.id;
-      if (user.userLocation) {
-        this.storeLocationId = user.userLocation.id;
-        this.locationId = user.userLocation.storeLocation.id;
-      }
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        savingLocation: false,
+        storeLocationId: null,
+        userId: null,
+        locationId: null,
+      };
     },
-    resetForm() {
-      this.savingLocation = false;
-      this.locationId = null;
-      this.storeLocationId = null;
+    computed: {
+      ...mapGetters(['storeId']),
     },
-    async assignLocation() {
-      const vm = this;
-      if (vm.locationId) {
-        const payload = {
-          userId: vm.userId,
-          locationId: vm.locationId,
-        };
-        try {
-          vm.savingLocation = true;
-
-          await vm.$http.post(
-            `/stores/user-to-store-location/${vm.storeId}`,
-            payload
-          );
-
-          const obj = {
-            message: "User assigned to store",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.resetForm();
-          vm.$emit("updated");
-          vm.dialog = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+    methods: {
+      open(user = null) {
+        this.dialog = true;
+        this.resetForm();
+        this.userId = user.id;
+        if (user.userLocation) {
+          this.storeLocationId = user.userLocation.id;
+          this.locationId = user.userLocation.storeLocation.id;
         }
+      },
+      resetForm() {
+        this.savingLocation = false;
+        this.locationId = null;
+        this.storeLocationId = null;
+      },
+      async assignLocation() {
+        const vm = this;
+        if (vm.locationId) {
+          const payload = {
+            userId: vm.userId,
+            locationId: vm.locationId,
+          };
+          try {
+            vm.savingLocation = true;
 
-        vm.savingLocation = false;
-      }
+            await vm.$http.post(
+              `/stores/user-to-store-location/${vm.storeId}`,
+              payload
+            );
+
+            const obj = {
+              message: 'User assigned to store',
+              color: 'success',
+            };
+            vm.$root.openSnackbar(obj);
+            vm.resetForm();
+            vm.$emit('updated');
+            vm.dialog = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
+
+          vm.savingLocation = false;
+        }
+      },
+      handleEnter() {
+        this.createLocation();
+      },
     },
-    handleEnter() {
-      this.createLocation();
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

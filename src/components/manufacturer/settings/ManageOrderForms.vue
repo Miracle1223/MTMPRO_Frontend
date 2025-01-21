@@ -20,9 +20,9 @@
         >
           <template v-slot:[`group.header`]="{ group }">
             <td>
-              <v-card-title class="pt-7 pl-0 pr-0 pb-2">{{
-                group
-              }}</v-card-title>
+              <v-card-title class="pt-7 pl-0 pr-0 pb-2">
+                {{ group }}
+              </v-card-title>
             </td>
             <td></td>
           </template>
@@ -35,9 +35,9 @@
               :loading="btnloader === item.id"
               @click="downloadForm(item)"
             >
-              <v-icon size="14" left color="primary"
-                >mdi-table-arrow-down</v-icon
-              >
+              <v-icon size="14" left color="primary">
+                mdi-table-arrow-down
+              </v-icon>
               Download Worksheet
             </v-btn>
           </template>
@@ -63,102 +63,102 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import AddPortalFormModal from "@/components/manufacturer/settings/AddPortalFormModal.vue";
-import FileSaver from "file-saver";
+  import { mapGetters } from 'vuex';
+  import AddPortalFormModal from '@/components/manufacturer/settings/AddPortalFormModal.vue';
+  import FileSaver from 'file-saver';
 
-export default {
-  name: "ManageOrderForms",
-  components: {
-    AddPortalFormModal,
-  },
-  data() {
-    return {
-      headers: [
-        { text: "", value: "garmentName", sortable: false, width: "100%" },
-        {
-          text: "",
-          value: "action",
-          sortable: false,
-          align: "right",
-          width: "150px",
-        },
-      ],
-      garments: [],
-      managedForms: [],
-      portalForms: [],
-      btnloader: null,
-    };
-  },
-
-  computed: {
-    ...mapGetters(["portalId"]),
-  },
-  async mounted() {
-    await this.fetchManagedForms();
-    await this.fetchPortalForms();
-  },
-  methods: {
-    async fetchManagedForms() {
-      const vm = this;
-      try {
-        const resp = await this.$http.get("/forms");
-        const managedForms = resp.data.filter(
-          (el) => el.garmentType && el.manufacturer
-        );
-        managedForms.forEach((el) => {
-          el.action = false;
-        });
-        vm.managedForms = managedForms;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+  export default {
+    name: 'ManageOrderForms',
+    components: {
+      AddPortalFormModal,
     },
-    async fetchPortalForms() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/m/portals/forms/${vm.portalId}`);
-        vm.portalForms = resp.data.map((el) => {
-          return {
-            ...el,
-            manufacturer: el.form.manufacturer,
-            garmentName: el.form.garmentType.name,
+    data() {
+      return {
+        headers: [
+          { text: '', value: 'garmentName', sortable: false, width: '100%' },
+          {
+            text: '',
+            value: 'action',
+            sortable: false,
+            align: 'right',
+            width: '150px',
+          },
+        ],
+        garments: [],
+        managedForms: [],
+        portalForms: [],
+        btnloader: null,
+      };
+    },
+
+    computed: {
+      ...mapGetters(['portalId']),
+    },
+    async mounted() {
+      await this.fetchManagedForms();
+      await this.fetchPortalForms();
+    },
+    methods: {
+      async fetchManagedForms() {
+        const vm = this;
+        try {
+          const resp = await this.$http.get('/forms');
+          const managedForms = resp.data.filter(
+            (el) => el.garmentType && el.manufacturer
+          );
+          managedForms.forEach((el) => {
+            el.action = false;
+          });
+          vm.managedForms = managedForms;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
           };
-        });
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchPortalForms() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/m/portals/forms/${vm.portalId}`);
+          vm.portalForms = resp.data.map((el) => {
+            return {
+              ...el,
+              manufacturer: el.form.manufacturer,
+              garmentName: el.form.garmentType.name,
+            };
+          });
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async downloadForm(item) {
+        const vm = this;
+        try {
+          const formId = item.form.id;
+          const resp = await vm.$http.get(`/forms/export/${formId}`, {
+            responseType: 'blob',
+          });
+          FileSaver.saveAs(
+            resp.data,
+            `${item.form.manufacturer.name} - ${item.garmentName}.xlsx`
+          );
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      addForm() {},
     },
-    async downloadForm(item) {
-      const vm = this;
-      try {
-        const formId = item.form.id;
-        const resp = await vm.$http.get(`/forms/export/${formId}`, {
-          responseType: "blob",
-        });
-        FileSaver.saveAs(
-          resp.data,
-          `${item.form.manufacturer.name} - ${item.garmentName}.xlsx`
-        );
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    addForm() {},
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped></style>

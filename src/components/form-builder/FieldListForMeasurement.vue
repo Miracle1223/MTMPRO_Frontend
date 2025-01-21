@@ -21,10 +21,10 @@
         color="orange darken-3"
         outlined
       >
-        <v-icon size="16" left> mdi-content-duplicate </v-icon>
+        <v-icon size="16" left>mdi-content-duplicate</v-icon>
         Copy Entire Form
-      </v-btn></v-card
-    >
+      </v-btn>
+    </v-card>
 
     <!-- Preview Scroll button -->
     <div
@@ -58,14 +58,14 @@
       @mouseout="hideFieldHint = true"
     >
       <v-icon left size="16">mdi-plus</v-icon>
-      Add Field</v-btn
-    >
+      Add Field
+    </v-btn>
     <!-- display posture switch -->
 
     <!-- Body Profile Section -->
     <v-card class="mt-5 mb-12" :style="hideFieldHint ? 'overflow: hidden' : ''">
-      <v-card-title class="d-flex align-center"
-        >Body Profile Section
+      <v-card-title class="d-flex align-center">
+        Body Profile Section
         <!-- <v-tooltip bottom max-width="400">
           <template v-slot:activator="{ on }">
             <v-icon v-on="on" slot="append" size="16" color="grey" class="ml-2"
@@ -83,8 +83,8 @@
           </span>
         </v-tooltip> -->
       </v-card-title>
-      <v-card-subtitle class="caption grey--text mt-n2"
-        >For posture and shoulder assessments that automatically repeat on
+      <v-card-subtitle class="caption grey--text mt-n2">
+        For posture and shoulder assessments that automatically repeat on
         enabled garments
         <!-- <a href="Learn more" class="underlined">Learn more</a> -->
       </v-card-subtitle>
@@ -97,7 +97,8 @@
           v-model="isDisplayPostureField"
           class="posture-switch mt-0 pt-0"
           @click="handleToggleSection(null)"
-          ><!-- @click="handleToggleSection" -->
+        >
+          <!-- @click="handleToggleSection" -->
           <template v-slot:label>
             <!-- posture section notice -->
             <v-card-text class="pa-0">
@@ -116,12 +117,13 @@
         <v-card flat v-if="topFields.length === 0">
           <v-card-text>
             <v-btn color="primary" outlined @click="createNewField(true)">
-              <v-icon left size="16">mdi-plus</v-icon>Add Field
+              <v-icon left size="16">mdi-plus</v-icon>
+              Add Field
             </v-btn>
             <v-btn text @click="handleToggleSection(false)" class="ml-2">
               <!-- <v-icon left size="16">mdi-eye-minus</v-icon> -->
-              Hide Section</v-btn
-            >
+              Hide Section
+            </v-btn>
           </v-card-text>
         </v-card>
         <v-list
@@ -159,8 +161,9 @@
               "
               size="21"
               :class="{ 'hover-icon': !dragItem && !drag }"
-              >mdi-plus-box</v-icon
             >
+              mdi-plus-box
+            </v-icon>
             <v-fade-transition>
               <div class="divider" v-show="hoverTopField"></div>
             </v-fade-transition>
@@ -237,8 +240,9 @@
         @mouseover="hideFieldHint = false"
         @mouseout="hideFieldHint = true"
       >
-        <v-icon left size="16">mdi-plus</v-icon>Add Field</v-btn
-      >
+        <v-icon left size="16">mdi-plus</v-icon>
+        Add Field
+      </v-btn>
     </div>
 
     <!-- Add field from another form btn -->
@@ -286,8 +290,9 @@
                 size="18"
                 left
                 :color="sectionId === section.id ? '#b1cadf' : 'grey lighten-1'"
-                >mdi-drag-vertical</v-icon
               >
+                mdi-drag-vertical
+              </v-icon>
               {{ section.name }}
             </v-chip>
           </draggable>
@@ -335,9 +340,9 @@
                       class="error--text"
                       background-color="white"
                     >
-                      <v-icon left size="14" color="error"
-                        >mdi-trash-can-outline</v-icon
-                      >
+                      <v-icon left size="14" color="error">
+                        mdi-trash-can-outline
+                      </v-icon>
                       Delete
                     </v-btn>
                   </div>
@@ -352,9 +357,9 @@
                 small
                 class="error--text"
               >
-                <v-icon left size="14" color="error"
-                  >mdi-trash-can-outline</v-icon
-                >
+                <v-icon left size="14" color="error">
+                  mdi-trash-can-outline
+                </v-icon>
                 Delete
               </v-btn>
             </template>
@@ -364,7 +369,8 @@
         <v-card flat v-if="curSectionFields.length === 0">
           <v-card-text>
             <v-btn color="primary" outlined @click="createNewSectionField()">
-              <v-icon left size="16">mdi-plus</v-icon>Add Field to Tab Section
+              <v-icon left size="16">mdi-plus</v-icon>
+              Add Field to Tab Section
             </v-btn>
           </v-card-text>
         </v-card>
@@ -403,8 +409,9 @@
               size="21"
               :class="{ 'hover-icon': !dragItem && !drag }"
               class=""
-              >mdi-plus-box</v-icon
             >
+              mdi-plus-box
+            </v-icon>
             <v-fade-transition>
               <div class="divider" v-show="hoverSectionField"></div>
             </v-fade-transition>
@@ -469,7 +476,8 @@
             This measurement form is empty. Add a field to get started.
           </div>
           <v-btn outlined color="primary" @click="createNewField(false)">
-            <v-icon left size="16">mdi-plus</v-icon>Add Field
+            <v-icon left size="16">mdi-plus</v-icon>
+            Add Field
           </v-btn>
         </v-card-text>
       </v-card>
@@ -508,8 +516,9 @@
             "
             size="21"
             :class="{ 'hover-icon': !dragItem && !drag }"
-            >mdi-plus-box</v-icon
           >
+            mdi-plus-box
+          </v-icon>
           <v-fade-transition>
             <div class="divider" v-show="hoverTopField1"></div>
           </v-fade-transition>
@@ -574,8 +583,7 @@
         :topFields="topFields"
         @fieldCreated="addField"
         @fieldUpdated="fieldUpdate"
-      >
-      </field-modal>
+      ></field-modal>
       <add-section-modal
         ref="addSectionModal"
         :formId="formId"
@@ -592,587 +600,587 @@
 </template>
 
 <script>
-import FieldListItem from "./FieldListItem.vue";
-import AddItemBetween from "./AddItemBetween.vue";
-import FieldModal from "@/components/form-builder/DialogEditField.vue";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem";
-import CopyMeasurementFieldModal from "@/components/form-builder/CopyMeasurementFieldModal";
-import AddMeasurementFieldModal from "@/components/form-builder/AddMeasurementFieldModal";
-import { inputTypeMap } from "@/utils/utils";
-import draggable from "vuedraggable";
-import { mapGetters } from "vuex";
-import _ from "lodash";
-import checkApp from "@/utils/checkApp";
-import AddSectionModal from "@/components/form-builder/AddSectionModal.vue";
+  import FieldListItem from './FieldListItem.vue';
+  import AddItemBetween from './AddItemBetween.vue';
+  import FieldModal from '@/components/form-builder/DialogEditField.vue';
+  import DialogDeleteItem from '@/components/store/DialogDeleteItem';
+  import CopyMeasurementFieldModal from '@/components/form-builder/CopyMeasurementFieldModal';
+  import AddMeasurementFieldModal from '@/components/form-builder/AddMeasurementFieldModal';
+  import { inputTypeMap } from '@/utils/utils';
+  import draggable from 'vuedraggable';
+  import { mapGetters } from 'vuex';
+  import _ from 'lodash';
+  import checkApp from '@/utils/checkApp';
+  import AddSectionModal from '@/components/form-builder/AddSectionModal.vue';
 
-export default {
-  mixins: [checkApp],
-  components: {
-    FieldModal,
-    draggable,
-    DialogDeleteItem,
-    AddSectionModal,
-    AddMeasurementFieldModal,
-    CopyMeasurementFieldModal,
-    FieldListItem,
-    AddItemBetween,
-  },
-  props: {
-    fields: {
-      type: Array,
-      default: () => [],
+  export default {
+    mixins: [checkApp],
+    components: {
+      FieldModal,
+      draggable,
+      DialogDeleteItem,
+      AddSectionModal,
+      AddMeasurementFieldModal,
+      CopyMeasurementFieldModal,
+      FieldListItem,
+      AddItemBetween,
     },
-    mainFields: {
-      type: Array,
-      default: () => [],
-    },
-    sectionFields: {
-      type: Array,
-      default: () => [],
-    },
-    topFields: {
-      type: Array,
-      default: () => [],
-    },
-    newFieldObject: {
-      type: Object,
-      default: () => {},
-    },
-    form: {
-      type: Object,
-      default: () => {},
-    },
-    formId: Number,
-    isDisplayPostureFieldValue: {
-      type: Boolean,
-      default: () => false,
-    },
-    garmentType: String,
-    manufacturerName: String,
-  },
-  data() {
-    return {
-      isDisplayPostureField: false,
-      drag: false,
-      highlightHint: false,
-      dragItem: false,
-      hoverMenu: false,
-      loadingRemove: false,
-      fieldToBeRemoved: null,
-      fieldModalOpened: false,
-      fieldId: null,
-      hoverAddField: false,
-      addFieldAfter: null,
-      hideFieldHint: false,
-      hoverTopField: false,
-      hoverTopField1: false,
-      hoverSectionField: false,
-      clonedField: null,
-      isCloned: false,
-      sectionId: null,
-      sections: [],
-      curSectionFields: [],
-      isDeleting: false,
-      toggleSection: "",
-    };
-  },
-  mounted() {
-    const vm = this;
-    this.isDisplayPostureField = this.isDisplayPostureFieldValue;
-    this.fetchFormById();
-    // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
-    this.$watch(
-      () => {
-        return vm.$refs.fieldModal.isOpen;
+    props: {
+      fields: {
+        type: Array,
+        default: () => [],
       },
-      (v) => {
-        vm.fieldModalOpened = v;
-      }
-    );
-    this.setOverflowOnVWindow();
-  },
-  computed: {
-    ...mapGetters(["isLogicField", "storeId", "parentGarInfo"]),
-    isGarmentTypePage() {
-      return this.$route.name === "garment-types";
+      mainFields: {
+        type: Array,
+        default: () => [],
+      },
+      sectionFields: {
+        type: Array,
+        default: () => [],
+      },
+      topFields: {
+        type: Array,
+        default: () => [],
+      },
+      newFieldObject: {
+        type: Object,
+        default: () => {},
+      },
+      form: {
+        type: Object,
+        default: () => {},
+      },
+      formId: Number,
+      isDisplayPostureFieldValue: {
+        type: Boolean,
+        default: () => false,
+      },
+      garmentType: String,
+      manufacturerName: String,
     },
-    curSection() {
-      return this.sections.find((el) => el.id === this.sectionId);
+    data() {
+      return {
+        isDisplayPostureField: false,
+        drag: false,
+        highlightHint: false,
+        dragItem: false,
+        hoverMenu: false,
+        loadingRemove: false,
+        fieldToBeRemoved: null,
+        fieldModalOpened: false,
+        fieldId: null,
+        hoverAddField: false,
+        addFieldAfter: null,
+        hideFieldHint: false,
+        hoverTopField: false,
+        hoverTopField1: false,
+        hoverSectionField: false,
+        clonedField: null,
+        isCloned: false,
+        sectionId: null,
+        sections: [],
+        curSectionFields: [],
+        isDeleting: false,
+        toggleSection: '',
+      };
     },
-    sectionName() {
-      return this.curSection ? this.curSection.name : "";
-    },
-  },
-  methods: {
-    setOverflowOnVWindow() {
-      const vWindowElement = document.querySelector(".v-window");
-      if (vWindowElement) {
-        vWindowElement.style.overflow = "auto";
-      }
-    },
-    saveKey(e) {
-      if (e.key == "s" && (e.ctrlKey || e.metaKey) && this.isOpen) {
-        e.preventDefault();
-        this.save();
-      } else return;
-    },
-    activePreviewMode() {
-      this.$emit("enable-preview");
-    },
-    editField(field) {
-      this.$refs.fieldModal.open(field, true);
-    },
-    copyField(val) {
-      this.addFieldAfter = val;
-      const field = _.cloneDeep(val);
-      field.name += " (cloned)";
-      field.sortOrder += 1;
-      field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
-      this.$refs.fieldModal.openForSave(field);
-    },
-    fieldUpdate(field, changes) {
-      let fields = field.isTopField ? [...this.topFields] : [...this.fields];
-      fields.forEach((el) => {
-        if (el.id == field.id) {
-          el.name = field.name;
-          el.inputType = field.inputType;
-          el.options = field.options;
-          el.mfCode = field.mfCode;
-          el.extraMfCode = field.extraMfCode;
-          el.extra = field.extra;
-          el.hint = field.hint;
-          el.required = field.required;
-          el.logic = field.logic;
-          el.isHideEmpty = field.isHideEmpty;
-          el.isDividedByTwo = field.isDividedByTwo;
-          el.measurementType = field.measurementType;
+    mounted() {
+      const vm = this;
+      this.isDisplayPostureField = this.isDisplayPostureFieldValue;
+      this.fetchFormById();
+      // watch fieldmodal is open property to conditionally add an overlay, given that nav drawer inside of modal doesnt work properly
+      this.$watch(
+        () => {
+          return vm.$refs.fieldModal.isOpen;
+        },
+        (v) => {
+          vm.fieldModalOpened = v;
         }
-        const change = changes.find((f) => f.fieldId == el.id);
-        if (change) {
-          el.logic = change.logic;
-        }
-      });
+      );
+      this.setOverflowOnVWindow();
     },
-    addField(field) {
-      if (this.$auth.isGlobalAdmin) {
-        this.$set(field, "createdBy", "mtmproGlobalAdmin");
-      } else if (this.$auth.isStoreOwner) {
-        this.$set(field, "createdBy", "mtmproStoreOwner");
-      } else if (this.$auth.isStoreAdmin) {
-        this.$set(field, "createdBy", "mtmproStoreAdmin");
-      } else {
-        this.$set(field, "createdBy", "mtmproStoreUser");
-      }
-      if (field.isTopField) {
-        if (this.addFieldAfter) {
-          this.topFields.splice(this.addFieldAfter.sortOrder, 0, field);
+    computed: {
+      ...mapGetters(['isLogicField', 'storeId', 'parentGarInfo']),
+      isGarmentTypePage() {
+        return this.$route.name === 'garment-types';
+      },
+      curSection() {
+        return this.sections.find((el) => el.id === this.sectionId);
+      },
+      sectionName() {
+        return this.curSection ? this.curSection.name : '';
+      },
+    },
+    methods: {
+      setOverflowOnVWindow() {
+        const vWindowElement = document.querySelector('.v-window');
+        if (vWindowElement) {
+          vWindowElement.style.overflow = 'auto';
+        }
+      },
+      saveKey(e) {
+        if (e.key == 's' && (e.ctrlKey || e.metaKey) && this.isOpen) {
+          e.preventDefault();
+          this.save();
+        } else return;
+      },
+      activePreviewMode() {
+        this.$emit('enable-preview');
+      },
+      editField(field) {
+        this.$refs.fieldModal.open(field, true);
+      },
+      copyField(val) {
+        this.addFieldAfter = val;
+        const field = _.cloneDeep(val);
+        field.name += ' (cloned)';
+        field.sortOrder += 1;
+        field.parentGarmentTypeId = this.newFieldObject.parentGarmentTypeId;
+        this.$refs.fieldModal.openForSave(field);
+      },
+      fieldUpdate(field, changes) {
+        let fields = field.isTopField ? [...this.topFields] : [...this.fields];
+        fields.forEach((el) => {
+          if (el.id == field.id) {
+            el.name = field.name;
+            el.inputType = field.inputType;
+            el.options = field.options;
+            el.mfCode = field.mfCode;
+            el.extraMfCode = field.extraMfCode;
+            el.extra = field.extra;
+            el.hint = field.hint;
+            el.required = field.required;
+            el.logic = field.logic;
+            el.isHideEmpty = field.isHideEmpty;
+            el.isDividedByTwo = field.isDividedByTwo;
+            el.measurementType = field.measurementType;
+          }
+          const change = changes.find((f) => f.fieldId == el.id);
+          if (change) {
+            el.logic = change.logic;
+          }
+        });
+      },
+      addField(field) {
+        if (this.$auth.isGlobalAdmin) {
+          this.$set(field, 'createdBy', 'mtmproGlobalAdmin');
+        } else if (this.$auth.isStoreOwner) {
+          this.$set(field, 'createdBy', 'mtmproStoreOwner');
+        } else if (this.$auth.isStoreAdmin) {
+          this.$set(field, 'createdBy', 'mtmproStoreAdmin');
         } else {
-          this.topFields.unshift(field);
+          this.$set(field, 'createdBy', 'mtmproStoreUser');
         }
-      } else {
-        if (!field.sectionId) {
+        if (field.isTopField) {
           if (this.addFieldAfter) {
-            this.mainFields.splice(this.addFieldAfter.sortOrder, 0, field);
+            this.topFields.splice(this.addFieldAfter.sortOrder, 0, field);
           } else {
-            this.mainFields.unshift(field);
+            this.topFields.unshift(field);
           }
         } else {
-          if (this.addFieldAfter) {
-            this.curSectionFields.splice(
-              this.addFieldAfter.sortOrder,
-              0,
-              field
-            );
-            const index = this.sectionFields.indexOf(this.addFieldAfter);
-            if (index !== -1) {
-              this.sectionFields.splice(index, 0, field);
+          if (!field.sectionId) {
+            if (this.addFieldAfter) {
+              this.mainFields.splice(this.addFieldAfter.sortOrder, 0, field);
             } else {
-              this.sectionFields.unshift(field);
+              this.mainFields.unshift(field);
             }
           } else {
-            this.curSectionFields.unshift(field);
-            this.sectionFields.unshift(field);
+            if (this.addFieldAfter) {
+              this.curSectionFields.splice(
+                this.addFieldAfter.sortOrder,
+                0,
+                field
+              );
+              const index = this.sectionFields.indexOf(this.addFieldAfter);
+              if (index !== -1) {
+                this.sectionFields.splice(index, 0, field);
+              } else {
+                this.sectionFields.unshift(field);
+              }
+            } else {
+              this.curSectionFields.unshift(field);
+              this.sectionFields.unshift(field);
+            }
           }
         }
-      }
-      this.fields.unshift(field);
-      this.$emit("updateSortOrder", field);
-      this.addFieldAfter = null;
-    },
-    openDeleteDialog(field) {
-      // Set the field to be removed
-      this.fieldToBeRemoved = field;
-      // Open the delete modal and pass the field name to show in the dialog
-      this.$refs.removeModal.open(field.name);
-    },
-    removeField() {
-      const field = this.fieldToBeRemoved;
-      this.loadingRemove = true;
-      this.$emit("deletefield", field);
-      this.loadingRemove = false;
-      this.fieldToBeRemoved = null;
-      this.$refs.removeModal.cancel();
-    },
-    resetRemovePrompt() {
-      // being called via parent ( ManageTemplate.vue )
-      this.loadingRemove = false;
-      this.$refs.removeModal.cancel();
-    },
-    createNewField(isTopField = false) {
-      const field = { ...this.newFieldObject, isTopField };
-      field.options = [...field.options];
-      this.$refs.fieldModal.open(field);
-    },
-    createNewSectionField() {
-      if (!this.sectionId) {
-        return;
-      }
-
-      const field = {
-        ...this.newFieldObject,
-        isTopField: false,
-        sectionId: this.sectionId,
-      };
-      field.options = [...field.options];
-      this.$refs.fieldModal.open(field);
-    },
-    addFieldInbetween(val, isTopField = false) {
-      this.addFieldAfter = val;
-      const field = { ...this.newFieldObject, isTopField };
-      field.options = [...field.options];
-      field["sortOrder"] = val.sortOrder + 1;
-      this.$refs.fieldModal.open(field);
-    },
-    addSectionFieldInbetween(val) {
-      if (!this.sectionId) {
-        return;
-      }
-
-      this.addFieldAfter = val;
-      const field = {
-        ...this.newFieldObject,
-        isTopField: false,
-        sectionId: this.sectionId,
-      };
-      field.options = [...field.options];
-      field["sortOrder"] = val.sortOrder + 1;
-      this.$refs.fieldModal.open(field);
-    },
-    updateDragSortOrder() {
-      this.mainFields.forEach((el, index) => {
-        el.sortOrder = index + 1;
-        el.sectionId = null;
-      });
-      this.$emit("updatedSortOrder");
-    },
-    updateDragSortOrderTopFields() {
-      this.topFields.forEach((el, index) => {
-        el.sortOrder = index + 1;
-      });
-      this.$emit("updatedSortOrder");
-    },
-    updateDragSortOrderToggleFields() {
-      if (!this.sectionId) {
-        return;
-      }
-      this.curSectionFields.forEach((el, index) => {
-        el.sortOrder = index + 1;
-        el.sectionId = this.sectionId;
-      });
-      const filteredSectionFields = this.sectionFields.filter(
-        (el) => el.sectionId !== this.sectionId
-      );
-      this.sectionFields.splice(0, this.sectionFields.length);
-      this.sectionFields.push(
-        ...filteredSectionFields,
-        ...this.curSectionFields
-      );
-      this.$emit("updatedSortOrder");
-    },
-    updateSectionSortOrder() {
-      this.handleUpdateSectionOrder();
-    },
-    async applyMeasurementFields(formId, isCopyTopFields) {
-      const vm = this;
-      try {
-        const ids = vm.fields.map((field) => field.id);
-        if (isCopyTopFields) {
-          ids.push(...vm.topFields.map((field) => field.id));
+        this.fields.unshift(field);
+        this.$emit('updateSortOrder', field);
+        this.addFieldAfter = null;
+      },
+      openDeleteDialog(field) {
+        // Set the field to be removed
+        this.fieldToBeRemoved = field;
+        // Open the delete modal and pass the field name to show in the dialog
+        this.$refs.removeModal.open(field.name);
+      },
+      removeField() {
+        const field = this.fieldToBeRemoved;
+        this.loadingRemove = true;
+        this.$emit('deletefield', field);
+        this.loadingRemove = false;
+        this.fieldToBeRemoved = null;
+        this.$refs.removeModal.cancel();
+      },
+      resetRemovePrompt() {
+        // being called via parent ( ManageTemplate.vue )
+        this.loadingRemove = false;
+        this.$refs.removeModal.cancel();
+      },
+      createNewField(isTopField = false) {
+        const field = { ...this.newFieldObject, isTopField };
+        field.options = [...field.options];
+        this.$refs.fieldModal.open(field);
+      },
+      createNewSectionField() {
+        if (!this.sectionId) {
+          return;
         }
-        let globalStatus = true;
-        if (vm.$route.name === "admin-settings") {
-          globalStatus = false;
+
+        const field = {
+          ...this.newFieldObject,
+          isTopField: false,
+          sectionId: this.sectionId,
+        };
+        field.options = [...field.options];
+        this.$refs.fieldModal.open(field);
+      },
+      addFieldInbetween(val, isTopField = false) {
+        this.addFieldAfter = val;
+        const field = { ...this.newFieldObject, isTopField };
+        field.options = [...field.options];
+        field['sortOrder'] = val.sortOrder + 1;
+        this.$refs.fieldModal.open(field);
+      },
+      addSectionFieldInbetween(val) {
+        if (!this.sectionId) {
+          return;
         }
-        const payload = {
-          ids,
-          formId,
-          curFormId: vm.formId,
-          storeId: vm.storeId,
-          manufacturerId: vm.parentGarInfo.manufacturer.id,
-          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
-          globalStatus,
-          isCopyTopFields,
+
+        this.addFieldAfter = val;
+        const field = {
+          ...this.newFieldObject,
+          isTopField: false,
+          sectionId: this.sectionId,
         };
-        await vm.$http.post("/forms/apply-measurement", payload);
-        vm.$emit("fetch-fields");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async handleToggleSection(isDisplay = null) {
-      const vm = this;
-      const newDisplayValue =
-        isDisplay !== null ? isDisplay : vm.isDisplayPostureField;
-      try {
-        await vm.$http.post(`/forms/display-posture-section/${vm.formId}`, {
-          isDisplayPostureField: newDisplayValue,
+        field.options = [...field.options];
+        field['sortOrder'] = val.sortOrder + 1;
+        this.$refs.fieldModal.open(field);
+      },
+      updateDragSortOrder() {
+        this.mainFields.forEach((el, index) => {
+          el.sortOrder = index + 1;
+          el.sectionId = null;
         });
-        // Update the local state
-        if (isDisplay !== null) {
-          vm.isDisplayPostureField = newDisplayValue;
-        }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async applyMeasurementField(fieldId) {
-      const vm = this;
-      try {
-        const ids = vm.fields.map((field) => field.id);
-        let globalStatus = true;
-        if (vm.$route.name === "admin-settings") {
-          globalStatus = false;
-        }
-        const payload = {
-          fieldId,
-          ids,
-          storeId: vm.storeId,
-          manufacturerId: vm.parentGarInfo.manufacturer.id,
-          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
-          globalStatus,
-        };
-        await vm.$http.post("/forms/apply-field", payload);
-        vm.$emit("fetch-fields");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async applyMultipleMeasurementField(fieldIds) {
-      const vm = this;
-      try {
-        const ids = vm.fields.map((field) => field.id);
-        let globalStatus = true;
-        if (vm.$route.name === "admin-settings") {
-          globalStatus = false;
-        }
-        const payload = {
-          fieldIds: fieldIds.map((el) => el.id),
-          ids,
-          storeId: vm.storeId,
-          manufacturerId: vm.parentGarInfo.manufacturer.id,
-          garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
-          globalStatus,
-        };
-        await vm.$http.post("/forms/apply-fields", payload);
-        vm.$emit("fetch-fields");
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    handleDeleteSection() {
-      this.deleteSection();
-    },
-    async handleUpdateSectionOrder() {
-      const vm = this;
-      try {
-        vm.isDeleting = true;
-        const resp = await vm.$http.put(
-          `/forms/measurement-section/order/${vm.formId}`,
-          {
-            toggleSection: JSON.stringify(vm.sections),
-          }
-        );
-        const obj = {
-          message: "Sections updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.isDeleting = false;
-        vm.handleUpdateSection(resp.data);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    handleUpdateSection(formData) {
-      this.toggleSection = formData.toggleSection;
-      this.isDisplayPostureField = formData.isDisplayPostureField;
-      this.form.toggleSection = formData.toggleSection;
-      this.updateSection(formData.toggleSection);
-    },
-    updateSection(toggleSection) {
-      let sections = [];
-      try {
-        if (toggleSection) {
-          sections = JSON.parse(toggleSection);
-        }
-      } catch (error) {
-        console.error(error);
-      }
-      this.sections = sections;
-      const selectedSection = sections.find((el) => el.selected);
-      this.sectionId = selectedSection ? selectedSection.id : null;
-      this.curSectionFields = this.sectionFields.filter(
-        (el) => el.sectionId === this.sectionId
-      );
-      this.isDeleting = false;
-    },
-    handleEditSection() {
-      this.$refs.addSectionModal.open(this.curSection.id, this.sectionName);
-    },
-    async deleteSection() {
-      const vm = this;
-      try {
-        vm.isDeleting = true;
-        const resp = await vm.$http.post(
-          `/forms/measurement-section/delete/${vm.formId}/${vm.curSection.id}`,
-          {
-            fieldIds: vm.curSectionFields.map((el) => el.id),
-          }
-        );
-        const obj = {
-          message: "Section deleted!",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.isDeleting = false;
-        vm.handleUpdateSection(resp.data);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async fetchFormById() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(`/forms/${vm.formId}`);
-        vm.handleUpdateSection(resp.data);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async handleChangeSection() {
-      const vm = this;
-
-      if (!vm.sectionId) {
-        // If sectionId is null or undefined, revert to the previous selection
-        this.$nextTick(() => {
-          vm.sectionId = vm.previousSectionId;
+        this.$emit('updatedSortOrder');
+      },
+      updateDragSortOrderTopFields() {
+        this.topFields.forEach((el, index) => {
+          el.sortOrder = index + 1;
         });
-        return;
-      }
-
-      // Store the current sectionId as the previousSectionId before proceeding
-      vm.previousSectionId = vm.sectionId;
-
-      vm.curSectionFields = vm.sectionFields.filter(
-        (el) => el.sectionId === vm.sectionId
-      );
-
-      try {
-        const resp = await vm.$http.put(
-          `/forms/measurement-section/${vm.formId}/${vm.sectionId}`
+        this.$emit('updatedSortOrder');
+      },
+      updateDragSortOrderToggleFields() {
+        if (!this.sectionId) {
+          return;
+        }
+        this.curSectionFields.forEach((el, index) => {
+          el.sortOrder = index + 1;
+          el.sectionId = this.sectionId;
+        });
+        const filteredSectionFields = this.sectionFields.filter(
+          (el) => el.sectionId !== this.sectionId
         );
-        vm.handleUpdateSection(resp.data);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
+        this.sectionFields.splice(0, this.sectionFields.length);
+        this.sectionFields.push(
+          ...filteredSectionFields,
+          ...this.curSectionFields
+        );
+        this.$emit('updatedSortOrder');
+      },
+      updateSectionSortOrder() {
+        this.handleUpdateSectionOrder();
+      },
+      async applyMeasurementFields(formId, isCopyTopFields) {
+        const vm = this;
+        try {
+          const ids = vm.fields.map((field) => field.id);
+          if (isCopyTopFields) {
+            ids.push(...vm.topFields.map((field) => field.id));
+          }
+          let globalStatus = true;
+          if (vm.$route.name === 'admin-settings') {
+            globalStatus = false;
+          }
+          const payload = {
+            ids,
+            formId,
+            curFormId: vm.formId,
+            storeId: vm.storeId,
+            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+            globalStatus,
+            isCopyTopFields,
+          };
+          await vm.$http.post('/forms/apply-measurement', payload);
+          vm.$emit('fetch-fields');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async handleToggleSection(isDisplay = null) {
+        const vm = this;
+        const newDisplayValue =
+          isDisplay !== null ? isDisplay : vm.isDisplayPostureField;
+        try {
+          await vm.$http.post(`/forms/display-posture-section/${vm.formId}`, {
+            isDisplayPostureField: newDisplayValue,
+          });
+          // Update the local state
+          if (isDisplay !== null) {
+            vm.isDisplayPostureField = newDisplayValue;
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async applyMeasurementField(fieldId) {
+        const vm = this;
+        try {
+          const ids = vm.fields.map((field) => field.id);
+          let globalStatus = true;
+          if (vm.$route.name === 'admin-settings') {
+            globalStatus = false;
+          }
+          const payload = {
+            fieldId,
+            ids,
+            storeId: vm.storeId,
+            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+            globalStatus,
+          };
+          await vm.$http.post('/forms/apply-field', payload);
+          vm.$emit('fetch-fields');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async applyMultipleMeasurementField(fieldIds) {
+        const vm = this;
+        try {
+          const ids = vm.fields.map((field) => field.id);
+          let globalStatus = true;
+          if (vm.$route.name === 'admin-settings') {
+            globalStatus = false;
+          }
+          const payload = {
+            fieldIds: fieldIds.map((el) => el.id),
+            ids,
+            storeId: vm.storeId,
+            manufacturerId: vm.parentGarInfo.manufacturer.id,
+            garmentTypeId: vm.newFieldObject.parentGarmentTypeId,
+            globalStatus,
+          };
+          await vm.$http.post('/forms/apply-fields', payload);
+          vm.$emit('fetch-fields');
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      handleDeleteSection() {
+        this.deleteSection();
+      },
+      async handleUpdateSectionOrder() {
+        const vm = this;
+        try {
+          vm.isDeleting = true;
+          const resp = await vm.$http.put(
+            `/forms/measurement-section/order/${vm.formId}`,
+            {
+              toggleSection: JSON.stringify(vm.sections),
+            }
+          );
+          const obj = {
+            message: 'Sections updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.isDeleting = false;
+          vm.handleUpdateSection(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      handleUpdateSection(formData) {
+        this.toggleSection = formData.toggleSection;
+        this.isDisplayPostureField = formData.isDisplayPostureField;
+        this.form.toggleSection = formData.toggleSection;
+        this.updateSection(formData.toggleSection);
+      },
+      updateSection(toggleSection) {
+        let sections = [];
+        try {
+          if (toggleSection) {
+            sections = JSON.parse(toggleSection);
+          }
+        } catch (error) {
+          console.error(error);
+        }
+        this.sections = sections;
+        const selectedSection = sections.find((el) => el.selected);
+        this.sectionId = selectedSection ? selectedSection.id : null;
+        this.curSectionFields = this.sectionFields.filter(
+          (el) => el.sectionId === this.sectionId
+        );
+        this.isDeleting = false;
+      },
+      handleEditSection() {
+        this.$refs.addSectionModal.open(this.curSection.id, this.sectionName);
+      },
+      async deleteSection() {
+        const vm = this;
+        try {
+          vm.isDeleting = true;
+          const resp = await vm.$http.post(
+            `/forms/measurement-section/delete/${vm.formId}/${vm.curSection.id}`,
+            {
+              fieldIds: vm.curSectionFields.map((el) => el.id),
+            }
+          );
+          const obj = {
+            message: 'Section deleted!',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.isDeleting = false;
+          vm.handleUpdateSection(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async fetchFormById() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(`/forms/${vm.formId}`);
+          vm.handleUpdateSection(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async handleChangeSection() {
+        const vm = this;
 
-    // resetHideField() {
-    //   this.hint.hideFieldHint = false;
-    // }
-  },
-  filters: {
-    inputType(v) {
-      return inputTypeMap[v];
+        if (!vm.sectionId) {
+          // If sectionId is null or undefined, revert to the previous selection
+          this.$nextTick(() => {
+            vm.sectionId = vm.previousSectionId;
+          });
+          return;
+        }
+
+        // Store the current sectionId as the previousSectionId before proceeding
+        vm.previousSectionId = vm.sectionId;
+
+        vm.curSectionFields = vm.sectionFields.filter(
+          (el) => el.sectionId === vm.sectionId
+        );
+
+        try {
+          const resp = await vm.$http.put(
+            `/forms/measurement-section/${vm.formId}/${vm.sectionId}`
+          );
+          vm.handleUpdateSection(resp.data);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+
+      // resetHideField() {
+      //   this.hint.hideFieldHint = false;
+      // }
     },
-  },
-};
+    filters: {
+      inputType(v) {
+        return inputTypeMap[v];
+      },
+    },
+  };
 </script>
 
 <style lang="scss" scoped src="../../scss/formbuilder.scss"></style>
 <style scoped lang="scss">
-// Tab Section
-.section-chips::v-deep {
-  .v-chip {
-    box-shadow: none;
-  }
-  .v-slide-item--active,
-  .sortable-drag,
-  .sortable-chosen,
-  .sortable-ghost {
-    box-shadow: none !important;
-    border: 1px solid var(--v-section-base) !important;
-    border-radius: 20px !important;
-    &:before {
-      background: none;
+  // Tab Section
+  .section-chips::v-deep {
+    .v-chip {
+      box-shadow: none;
     }
-    &.v-chip--active {
-      background-color: var(--v-section-base) !important;
-      color: white !important;
+    .v-slide-item--active,
+    .sortable-drag,
+    .sortable-chosen,
+    .sortable-ghost {
+      box-shadow: none !important;
+      border: 1px solid var(--v-section-base) !important;
+      border-radius: 20px !important;
+      &:before {
+        background: none;
+      }
+      &.v-chip--active {
+        background-color: var(--v-section-base) !important;
+        color: white !important;
+      }
     }
-  }
-  .move.handle {
-    cursor: ew-resize;
-    margin-right: 4px;
-  }
-}
-.section-card::v-deep {
-  border: 2px solid var(--v-section-base);
-}
-.theme--light.v-chip--active::before {
-  opacity: 0;
-}
-.posture-switch::v-deep {
-  .v-input__slot {
-    align-items: flex-start;
-    .v-input--selection-controls__input {
-      margin-top: 3px;
+    .move.handle {
+      cursor: ew-resize;
+      margin-right: 4px;
     }
   }
-}
-.nudge-section-icon {
-  margin-left: -2px !important; // adjusts hover icon on left for border in tab section
-}
+  .section-card::v-deep {
+    border: 2px solid var(--v-section-base);
+  }
+  .theme--light.v-chip--active::before {
+    opacity: 0;
+  }
+  .posture-switch::v-deep {
+    .v-input__slot {
+      align-items: flex-start;
+      .v-input--selection-controls__input {
+        margin-top: 3px;
+      }
+    }
+  }
+  .nudge-section-icon {
+    margin-left: -2px !important; // adjusts hover icon on left for border in tab section
+  }
 </style>

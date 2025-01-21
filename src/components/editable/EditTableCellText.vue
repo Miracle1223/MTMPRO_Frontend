@@ -33,45 +33,45 @@
 </template>
 
 <script>
-import mixin from "@/utils/mixin";
+  import mixin from '@/utils/mixin';
 
-export default {
-  name: "EditDesignSingleLineTextField",
-  mixins: [mixin],
-  props: {
-    item: {
-      type: Object,
-      default: () => {},
+  export default {
+    name: 'EditDesignSingleLineTextField',
+    mixins: [mixin],
+    props: {
+      item: {
+        type: Object,
+        default: () => {},
+      },
+      keyName: {
+        type: String,
+        default: '',
+      },
+      activeKeyName: {
+        type: String,
+        default: '',
+      },
     },
-    keyName: {
-      type: String,
-      default: "",
+    data() {
+      return {
+        value: '',
+      };
     },
-    activeKeyName: {
-      type: String,
-      default: "",
-    },
-  },
-  data() {
-    return {
-      value: "",
-    };
-  },
-  mounted() {},
-  methods: {
-    toggleEditInput() {
-      this.item[this.activeKeyName] = !this.item[this.activeKeyName];
-      if (!this.item[this.activeKeyName]) {
-        if (this.item[this.keyName] != this.value) {
-          this.item[this.keyName] = this.value;
-          this.$emit("updated", this.item, this.value);
+    mounted() {},
+    methods: {
+      toggleEditInput() {
+        this.item[this.activeKeyName] = !this.item[this.activeKeyName];
+        if (!this.item[this.activeKeyName]) {
+          if (this.item[this.keyName] != this.value) {
+            this.item[this.keyName] = this.value;
+            this.$emit('updated', this.item, this.value);
+          }
+        } else {
+          this.value = this.item[this.keyName];
         }
-      } else {
-        this.value = this.item[this.keyName];
-      }
+      },
     },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped></style>

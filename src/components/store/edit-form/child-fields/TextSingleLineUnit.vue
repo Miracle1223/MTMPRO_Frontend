@@ -52,80 +52,80 @@
 </template>
 
 <script>
-import mixin from "@/utils/mixin";
-import { formatFabricLength } from "@/utils/utils";
-import { mapGetters } from "vuex";
+  import mixin from '@/utils/mixin';
+  import { formatFabricLength } from '@/utils/utils';
+  import { mapGetters } from 'vuex';
 
-export default {
-  name: "EditDesignSingleLineTextFieldUnit",
-  mixins: [mixin],
-  props: {
-    item: {
-      type: Object,
-      default: () => {},
+  export default {
+    name: 'EditDesignSingleLineTextFieldUnit',
+    mixins: [mixin],
+    props: {
+      item: {
+        type: Object,
+        default: () => {},
+      },
+      showclear: {
+        type: Boolean,
+        default: true,
+      },
+      unit: {
+        type: Number,
+        default: 0,
+      },
     },
-    showclear: {
-      type: Boolean,
-      default: true,
+    data() {
+      return {
+        singleLine: '',
+        initialVal: null,
+      };
     },
-    unit: {
-      type: Number,
-      default: 0,
+    computed: {
+      ...mapGetters(['isApplying']),
     },
-  },
-  data() {
-    return {
-      singleLine: "",
-      initialVal: null,
-    };
-  },
-  computed: {
-    ...mapGetters(["isApplying"]),
-  },
-  mounted() {
-    this.setDefault();
-  },
-  watch: {
-    singleLine() {
-      this.update();
+    mounted() {
+      this.setDefault();
     },
-  },
-  methods: {
-    update() {
-      let updatedVal = this.item;
-      updatedVal["selected"] = this.singleLine;
-      this.$emit("update", updatedVal);
+    watch: {
+      singleLine() {
+        this.update();
+      },
     },
-    setDefault() {
-      if (Object.keys(this.item).length) {
-        this.singleLine = this.item.selected;
-        this.initialVal = this.item.selected ? this.item.selected : "";
-      }
+    methods: {
+      update() {
+        let updatedVal = this.item;
+        updatedVal['selected'] = this.singleLine;
+        this.$emit('update', updatedVal);
+      },
+      setDefault() {
+        if (Object.keys(this.item).length) {
+          this.singleLine = this.item.selected;
+          this.initialVal = this.item.selected ? this.item.selected : '';
+        }
+      },
+      handleClickPlus() {
+        this.singleLine = formatFabricLength(this.singleLine, this.unit, false);
+      },
+      handleClickMinus() {
+        this.singleLine = formatFabricLength(this.singleLine, this.unit, true);
+      },
+      isPositiveNumber(evt) {
+        if (this._isDestroyed) {
+          return;
+        }
+        evt = evt ? evt : window.event;
+        var charCode = evt.which ? evt.which : evt.keyCode;
+        if (
+          charCode > 31 &&
+          (charCode < 48 || charCode > 57) &&
+          charCode !== 46
+        ) {
+          evt.preventDefault();
+        } else {
+          return true;
+        }
+      },
     },
-    handleClickPlus() {
-      this.singleLine = formatFabricLength(this.singleLine, this.unit, false);
-    },
-    handleClickMinus() {
-      this.singleLine = formatFabricLength(this.singleLine, this.unit, true);
-    },
-    isPositiveNumber(evt) {
-      if (this._isDestroyed) {
-        return;
-      }
-      evt = evt ? evt : window.event;
-      var charCode = evt.which ? evt.which : evt.keyCode;
-      if (
-        charCode > 31 &&
-        (charCode < 48 || charCode > 57) &&
-        charCode !== 46
-      ) {
-        evt.preventDefault();
-      } else {
-        return true;
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>

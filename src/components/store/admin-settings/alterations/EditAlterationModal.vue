@@ -1,8 +1,8 @@
 <template>
   <v-dialog v-model="dialog" persistent :activator="activator" max-width="800">
     <v-card>
-      <v-card-title
-        >Manage {{ garmentType ? garmentType.garmentType : "" }} Alterations
+      <v-card-title>
+        Manage {{ garmentType ? garmentType.garmentType : '' }} Alterations
       </v-card-title>
       <v-card-text class="pt-0">
         <v-row>
@@ -21,8 +21,9 @@
                       :size="action.iconSize"
                       style="position: absolute"
                       :style="action.style"
-                      >{{ action.icon }}</v-icon
                     >
+                      {{ action.icon }}
+                    </v-icon>
                   </v-list-item-icon>
                   <v-list-item-content>
                     <v-list-item-title>{{ action.text }}</v-list-item-title>
@@ -41,7 +42,8 @@
             </div>
             <div class="mb-3">
               <v-btn color="primary" depressed @click="addField()">
-                <v-icon size="16" left>mdi-plus</v-icon>Add Item
+                <v-icon size="16" left>mdi-plus</v-icon>
+                Add Item
               </v-btn>
             </div>
             <div v-if="fields[curActionIndex] && fields[curActionIndex].length">
@@ -77,9 +79,9 @@
                         @mouseup="dragItem = false"
                         @mouseleave="dragItem = false"
                       >
-                        <v-icon class="handle move" size="20"
-                          >mdi-drag-horizontal-variant</v-icon
-                        >
+                        <v-icon class="handle move" size="20">
+                          mdi-drag-horizontal-variant
+                        </v-icon>
                       </v-list-item-icon>
                       <v-list-item-content
                         :style="{
@@ -94,9 +96,9 @@
                             {{ field.name }}
                           </span>
                           <span v-else>{{ field.name }}</span>
-                          <span v-if="field.required" style="margin-left: 1px"
-                            >*</span
-                          >
+                          <span v-if="field.required" style="margin-left: 1px">
+                            *
+                          </span>
                           <span class="caption d-block" v-if="field.mfCode">
                             {{ field.mfCode }}
                           </span>
@@ -106,7 +108,8 @@
                       <v-list-item-content
                         class="field-buttons"
                         v-if="$vuetify.breakpoint.smAndUp"
-                        ><div v-show="!drag && !dragItem" class="text-right">
+                      >
+                        <div v-show="!drag && !dragItem" class="text-right">
                           <v-btn
                             class="mr-2 primary--text"
                             small
@@ -138,7 +141,8 @@
                           id="edit-option-button"
                           class="mr-4"
                           @click="editName(field)"
-                          ><v-icon size="20">mdi-pencil</v-icon>
+                        >
+                          <v-icon size="20">mdi-pencil</v-icon>
                         </v-btn>
                         <v-btn
                           icon
@@ -149,8 +153,8 @@
                         >
                           <v-icon size="16" color="error">
                             mdi-trash-can-outline
-                          </v-icon></v-btn
-                        >
+                          </v-icon>
+                        </v-btn>
                       </v-list-item-icon>
                     </v-list-item>
                     <!-- </transition-group> -->
@@ -199,211 +203,213 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
-import draggable from "vuedraggable";
-import EditNameModal from "@/components/store/admin-settings/alterations/EditNameModal.vue";
-import DialogDeleteItem from "@/components/store/DialogDeleteItem.vue";
-import { alterationActions } from "@/utils/utils";
+  import { mapGetters } from 'vuex';
+  import draggable from 'vuedraggable';
+  import EditNameModal from '@/components/store/admin-settings/alterations/EditNameModal.vue';
+  import DialogDeleteItem from '@/components/store/DialogDeleteItem.vue';
+  import { alterationActions } from '@/utils/utils';
 
-export default {
-  props: {
-    activator: String,
-  },
-  components: {
-    draggable,
-    EditNameModal,
-    DialogDeleteItem,
-  },
-  data() {
-    return {
-      dialog: false,
-      updatingFields: false,
-      fields: [],
-      deletedIds: [],
-      drag: false,
-      dragItem: false,
-      fieldToBeRemoved: null,
-      curActionIndex: 0,
-      hideFieldHint: false,
-      garmentType: null,
-      actions: alterationActions,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-    garmentName() {
-      return this.garmentType ? this.garmentType.garmentType : "";
+  export default {
+    props: {
+      activator: String,
     },
-    curActionName() {
-      if (this.curActionIndex != -1) {
-        return this.actions[this.curActionIndex].text;
-      }
-      return "";
+    components: {
+      draggable,
+      EditNameModal,
+      DialogDeleteItem,
     },
-  },
-  methods: {
-    open(garmentType) {
-      this.resetForm();
-      this.curActionIndex = 0;
-      this.dialog = true;
-      this.garmentType = garmentType;
-      this.fetchAlterationFields();
+    data() {
+      return {
+        dialog: false,
+        updatingFields: false,
+        fields: [],
+        deletedIds: [],
+        drag: false,
+        dragItem: false,
+        fieldToBeRemoved: null,
+        curActionIndex: 0,
+        hideFieldHint: false,
+        garmentType: null,
+        actions: alterationActions,
+      };
     },
-    resetForm() {
-      this.fields = [];
-      this.deletedIds = [];
-      this.updatingFields = false;
+    computed: {
+      ...mapGetters(['storeId']),
+      garmentName() {
+        return this.garmentType ? this.garmentType.garmentType : '';
+      },
+      curActionName() {
+        if (this.curActionIndex != -1) {
+          return this.actions[this.curActionIndex].text;
+        }
+        return '';
+      },
     },
-    updateDragSortOrder() {},
-    async fetchAlterationFields() {
-      const vm = this;
-      try {
-        const resp = await vm.$http.get(
-          `/alteration-lists/get-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`
-        );
-        resp.data.sort((field1, field2) => {
-          return field1.sortOrder - field2.sortOrder;
-        });
-        resp.data.forEach((field) => {
-          field.isNew = false;
-        });
-        vm.actions.forEach((action) => {
-          const list = resp.data.filter((field) => field.action == action.text);
-          vm.fields.push(list);
-        });
-      } catch (error) {
-        console.log(error);
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    editName(field) {
-      this.$refs.editNameModal.open(field, true);
-    },
-    async updateFields() {
-      const vm = this;
-      try {
-        vm.updatingFields = true;
-        const payload = [];
-        vm.fields.forEach((fs) => {
-          payload.push(...fs);
-        });
-        const resp = await vm.$http.post(
-          `/alteration-lists/update-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`,
-          {
-            fields: payload,
-            deletedIds: vm.deletedIds,
-          }
-        );
-
-        vm.updatingFields = false;
-
-        if (resp.data == "failed") {
+    methods: {
+      open(garmentType) {
+        this.resetForm();
+        this.curActionIndex = 0;
+        this.dialog = true;
+        this.garmentType = garmentType;
+        this.fetchAlterationFields();
+      },
+      resetForm() {
+        this.fields = [];
+        this.deletedIds = [];
+        this.updatingFields = false;
+      },
+      updateDragSortOrder() {},
+      async fetchAlterationFields() {
+        const vm = this;
+        try {
+          const resp = await vm.$http.get(
+            `/alteration-lists/get-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`
+          );
+          resp.data.sort((field1, field2) => {
+            return field1.sortOrder - field2.sortOrder;
+          });
+          resp.data.forEach((field) => {
+            field.isNew = false;
+          });
+          vm.actions.forEach((action) => {
+            const list = resp.data.filter(
+              (field) => field.action == action.text
+            );
+            vm.fields.push(list);
+          });
+        } catch (error) {
+          console.log(error);
           const obj = {
-            message: "Failed to update fields",
-            color: "error",
+            message: `${error.response.statusText}`,
+            color: 'error',
           };
           vm.$root.openSnackbar(obj);
+        }
+      },
+      editName(field) {
+        this.$refs.editNameModal.open(field, true);
+      },
+      async updateFields() {
+        const vm = this;
+        try {
+          vm.updatingFields = true;
+          const payload = [];
+          vm.fields.forEach((fs) => {
+            payload.push(...fs);
+          });
+          const resp = await vm.$http.post(
+            `/alteration-lists/update-fields/${vm.storeId}/${vm.garmentType.garmentTypeId}`,
+            {
+              fields: payload,
+              deletedIds: vm.deletedIds,
+            }
+          );
+
+          vm.updatingFields = false;
+
+          if (resp.data == 'failed') {
+            const obj = {
+              message: 'Failed to update fields',
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+            return;
+          }
+
+          const obj = {
+            message: 'Alteration fields saved',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.cancel();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      addField() {
+        if (this.curActionIndex == -1) {
           return;
         }
-
-        const obj = {
-          message: "Alteration fields saved",
-          color: "success",
+        this.$refs.editNameModal.open(null, false);
+      },
+      doAddField(name) {
+        const curFields = this.fields[this.curActionIndex];
+        const newId = Math.max(0, ...curFields.map((field) => field.id)) + 1;
+        const item = {
+          id: newId,
+          name: name,
+          action: this.actions[this.curActionIndex].text,
+          sortOrder: 1,
+          isNew: true,
         };
-        vm.$root.openSnackbar(obj);
-        vm.cancel();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    addField() {
-      if (this.curActionIndex == -1) {
-        return;
-      }
-      this.$refs.editNameModal.open(null, false);
-    },
-    doAddField(name) {
-      const curFields = this.fields[this.curActionIndex];
-      const newId = Math.max(0, ...curFields.map((field) => field.id)) + 1;
-      const item = {
-        id: newId,
-        name: name,
-        action: this.actions[this.curActionIndex].text,
-        sortOrder: 1,
-        isNew: true,
-      };
-      curFields.push(item);
-    },
-    removeField() {
-      if (this.curActionIndex == -1) {
-        return;
-      }
-      const curFields = this.fields[this.curActionIndex];
-      const index = curFields.indexOf(this.fieldToBeRemoved);
+        curFields.push(item);
+      },
+      removeField() {
+        if (this.curActionIndex == -1) {
+          return;
+        }
+        const curFields = this.fields[this.curActionIndex];
+        const index = curFields.indexOf(this.fieldToBeRemoved);
 
-      if (index != -1) {
-        curFields.splice(index, 1);
-      }
-      if (this.fieldToBeRemoved && !this.fieldToBeRemoved.isNew) {
-        this.deletedIds.push(this.fieldToBeRemoved.id);
-      }
-      this.$refs.removeModal.cancel();
+        if (index != -1) {
+          curFields.splice(index, 1);
+        }
+        if (this.fieldToBeRemoved && !this.fieldToBeRemoved.isNew) {
+          this.deletedIds.push(this.fieldToBeRemoved.id);
+        }
+        this.$refs.removeModal.cancel();
+      },
+      cancel() {
+        this.resetForm();
+        this.dialog = false;
+      },
     },
-    cancel() {
-      this.resetForm();
-      this.dialog = false;
-    },
-  },
-};
+  };
 </script>
 <style lang="scss" scoped src="../../../../scss/formbuilder.scss"></style>
 
 <style scoped lang="scss">
-.v-list-item::v-deep {
-  min-height: 46px;
-  max-height: 46px;
-}
-.v-list-item::v-deep:not(:last-of-type) {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-}
-.v-list-item.alteration-item::v-deep {
-  border-bottom: none;
-}
-.select-list::v-deep {
-  .v-list-item {
-    border-radius: 3px !important;
-    &::before {
-      border-radius: 3px !important;
-    }
-    &:hover::before {
-      opacity: 0 !important;
-      border-radius: 3px !important;
-    }
+  .v-list-item::v-deep {
+    min-height: 46px;
+    max-height: 46px;
   }
-  // i {
-  //   color: #bdbdbd;
-  // }
-  .selected {
-    background: $highlight-background-color !important;
-    // border-left: 6px solid var(--v-primary-base);
-    outline: thin solid var(--v-primary-base);
-
-    &::before {
-      background: transparent !important;
-      opacity: 0 !important;
+  .v-list-item::v-deep:not(:last-of-type) {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  }
+  .v-list-item.alteration-item::v-deep {
+    border-bottom: none;
+  }
+  .select-list::v-deep {
+    .v-list-item {
+      border-radius: 3px !important;
+      &::before {
+        border-radius: 3px !important;
+      }
+      &:hover::before {
+        opacity: 0 !important;
+        border-radius: 3px !important;
+      }
     }
     // i {
-    //   opacity: 0.8 !important;
-    //   color: #000;
+    //   color: #bdbdbd;
     // }
+    .selected {
+      background: $highlight-background-color !important;
+      // border-left: 6px solid var(--v-primary-base);
+      outline: thin solid var(--v-primary-base);
+
+      &::before {
+        background: transparent !important;
+        opacity: 0 !important;
+      }
+      // i {
+      //   opacity: 0.8 !important;
+      //   color: #000;
+      // }
+    }
   }
-}
 </style>

@@ -1,5 +1,5 @@
-import store from "../store/index";
-import { getInstance } from "./index";
+import store from '../store/index';
+import { getInstance } from './index';
 export const nullManufacturerGuard = (to, from, next) => {
   const authService = getInstance();
   const fn = () => {
@@ -10,12 +10,12 @@ export const nullManufacturerGuard = (to, from, next) => {
     ) {
       return next();
     } else {
-      return next({ name: "manage-portals" });
+      return next({ name: 'manage-portals' });
     }
   };
   // if not authenticated, redirect to unauthorized
   if (!authService.isAuthenticated) {
-    return next("/unauthorized");
+    return next('/unauthorized');
   }
   // authed && access token retrieved
   else if (authService.accessTokenClaims) {
@@ -23,7 +23,7 @@ export const nullManufacturerGuard = (to, from, next) => {
   }
 
   // Watch for the accessTokenClaims to be defined to check role
-  authService.$watch("accessTokenClaims", (atc) => {
+  authService.$watch('accessTokenClaims', (atc) => {
     if (atc !== null) {
       return fn();
     }

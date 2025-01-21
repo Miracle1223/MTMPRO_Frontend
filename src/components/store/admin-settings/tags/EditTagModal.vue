@@ -41,85 +41,85 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-    selectedStores: {
-      type: Array,
-      default: () => [],
+  export default {
+    props: {
+      activator: String,
+      selectedStores: {
+        type: Array,
+        default: () => [],
+      },
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      valid: false,
-      updatingTag: false,
-      tag_name: "",
-      tag_id: 0,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    open(item) {
-      this.dialog = true;
-      this.resetForm();
-      this.tag_name = item.tag_name;
-      this.tag_id = item.id;
+    data() {
+      return {
+        dialog: false,
+        valid: false,
+        updatingTag: false,
+        tag_name: '',
+        tag_id: 0,
+      };
     },
-    resetForm() {
-      this.updatingTag = false;
-      this.tag_name = "";
+    computed: {
+      ...mapGetters(['storeId']),
     },
-    async updateTag() {
-      const vm = this;
-      if (this.tag_name) {
-        const payload = {
-          tag_name: this.tag_name,
-        };
-        try {
-          this.updatingTag = true;
-          const resp = await vm.$http.put(
-            `/stores/tags/${this.tag_id}`,
-            payload
-          );
-          if (resp.data == "failed") {
+    methods: {
+      open(item) {
+        this.dialog = true;
+        this.resetForm();
+        this.tag_name = item.tag_name;
+        this.tag_id = item.id;
+      },
+      resetForm() {
+        this.updatingTag = false;
+        this.tag_name = '';
+      },
+      async updateTag() {
+        const vm = this;
+        if (this.tag_name) {
+          const payload = {
+            tag_name: this.tag_name,
+          };
+          try {
+            this.updatingTag = true;
+            const resp = await vm.$http.put(
+              `/stores/tags/${this.tag_id}`,
+              payload
+            );
+            if (resp.data == 'failed') {
+              const obj = {
+                message: 'Cannot update tag',
+                color: 'error',
+              };
+              vm.$root.openSnackbar(obj);
+              return;
+            }
             const obj = {
-              message: "Cannot update tag",
-              color: "error",
+              message: 'Tag updated!',
+              color: 'success',
             };
             vm.$root.openSnackbar(obj);
-            return;
+            vm.resetForm();
+            this.$emit('updated');
+            vm.dialog = false;
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
           }
-          const obj = {
-            message: "Tag updated!",
-            color: "success",
-          };
-          vm.$root.openSnackbar(obj);
-          vm.resetForm();
-          this.$emit("updated");
-          vm.dialog = false;
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
-        }
 
-        vm.updatingTag = false;
-      }
+          vm.updatingTag = false;
+        }
+      },
+      lowercase() {
+        this.tag_name = this.tag_name.toLowerCase();
+      },
+      handleEnter() {
+        this.updateTag();
+      },
     },
-    lowercase() {
-      this.tag_name = this.tag_name.toLowerCase();
-    },
-    handleEnter() {
-      this.updateTag();
-    },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

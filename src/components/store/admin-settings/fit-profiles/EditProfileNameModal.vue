@@ -21,65 +21,65 @@
 </template>
 
 <script>
-import ModalButtons from "@/components/utility/ModalButtons.vue";
-import { formInputRules } from "@/utils/utils";
+  import ModalButtons from '@/components/utility/ModalButtons.vue';
+  import { formInputRules } from '@/utils/utils';
 
-export default {
-  components: {
-    ModalButtons,
-  },
-  props: {
-    activator: String,
-  },
-  data() {
-    return {
-      isOpen: false,
-      editingData: null,
-      profileName: "",
-      rules: formInputRules,
-      updating: false,
-    };
-  },
-  methods: {
-    open(param) {
-      this.profileName = param.name;
-      this.editingData = param;
-      this.isOpen = true;
-      this.updating = false;
+  export default {
+    components: {
+      ModalButtons,
     },
-    close() {
-      this.isOpen = false;
+    props: {
+      activator: String,
     },
-    async saveProfileName() {
-      const vm = this;
-      if (vm.profileName !== vm.editingData.name && vm.profileName) {
-        const payload = {
-          name: vm.profileName,
-        };
-        try {
-          vm.updating = true;
-          await vm.$http.put(
-            `/measurement-profile/${vm.editingData.id}`,
-            payload
-          );
-          const obj = {
-            message: "Profile Name updated",
-            color: "success",
+    data() {
+      return {
+        isOpen: false,
+        editingData: null,
+        profileName: '',
+        rules: formInputRules,
+        updating: false,
+      };
+    },
+    methods: {
+      open(param) {
+        this.profileName = param.name;
+        this.editingData = param;
+        this.isOpen = true;
+        this.updating = false;
+      },
+      close() {
+        this.isOpen = false;
+      },
+      async saveProfileName() {
+        const vm = this;
+        if (vm.profileName !== vm.editingData.name && vm.profileName) {
+          const payload = {
+            name: vm.profileName,
           };
-          vm.$emit("updateData");
-          vm.$root.openSnackbar(obj);
-        } catch (error) {
-          const obj = {
-            message: `${error.response.statusText}`,
-            color: "error",
-          };
-          vm.$root.openSnackbar(obj);
+          try {
+            vm.updating = true;
+            await vm.$http.put(
+              `/measurement-profile/${vm.editingData.id}`,
+              payload
+            );
+            const obj = {
+              message: 'Profile Name updated',
+              color: 'success',
+            };
+            vm.$emit('updateData');
+            vm.$root.openSnackbar(obj);
+          } catch (error) {
+            const obj = {
+              message: `${error.response.statusText}`,
+              color: 'error',
+            };
+            vm.$root.openSnackbar(obj);
+          }
         }
-      }
-      vm.updating = false;
-      vm.close();
+        vm.updating = false;
+        vm.close();
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

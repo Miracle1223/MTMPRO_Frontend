@@ -34,83 +34,83 @@
       >
         <v-spacer></v-spacer>
         <v-btn text large color="primary" @click="menu = false">Cancel</v-btn>
-        <v-btn depressed large color="primary" @click="$refs.menu.save(date)"
-          >OK</v-btn
-        >
+        <v-btn depressed large color="primary" @click="$refs.menu.save(date)">
+          OK
+        </v-btn>
       </v-date-picker>
     </v-menu>
     <v-spacer></v-spacer>
     <div class="w-100 text-right pt-5">
       <v-btn depressed text v-if="showclear" @click="(date = null), update()">
         <v-icon left>mdi-close</v-icon>
-        Clear</v-btn
-      >
+        Clear
+      </v-btn>
     </div>
   </div>
 </template>
 
 <script>
-import mixin from "@/utils/mixin";
-export default {
-  name: "EditDesignDate",
-  mixins: [mixin],
-  props: {
-    item: {
-      type: Object,
-      default: () => {},
+  import mixin from '@/utils/mixin';
+  export default {
+    name: 'EditDesignDate',
+    mixins: [mixin],
+    props: {
+      item: {
+        type: Object,
+        default: () => {},
+      },
+      showclear: {
+        type: Boolean,
+        default: true,
+      },
     },
-    showclear: {
-      type: Boolean,
-      default: true,
+    data() {
+      return {
+        date: null,
+        defaultFormatDate: null,
+        menu: false,
+        initialVal: null,
+      };
     },
-  },
-  data() {
-    return {
-      date: null,
-      defaultFormatDate: null,
-      menu: false,
-      initialVal: null,
-    };
-  },
-  mounted() {
-    this.setDefault();
-  },
-  watch: {
-    defaultFormatDate(value) {
-      this.date = this.formatDate(value);
-      this.update();
+    mounted() {
+      this.setDefault();
     },
-  },
-  methods: {
-    update() {
-      let updatedVal = this.item;
-      updatedVal["selected"] = this.date;
-      this.$emit("update", updatedVal);
+    watch: {
+      defaultFormatDate(value) {
+        this.date = this.formatDate(value);
+        this.update();
+      },
     },
-    setDefault() {
-      if (Object.keys(this.item).length) {
-        this.date = this.item.selected;
-        this.initialVal = this.item.selected ? this.item.selected : "";
-      }
+    methods: {
+      update() {
+        let updatedVal = this.item;
+        updatedVal['selected'] = this.date;
+        this.$emit('update', updatedVal);
+      },
+      setDefault() {
+        if (Object.keys(this.item).length) {
+          this.date = this.item.selected;
+          this.initialVal = this.item.selected ? this.item.selected : '';
+        }
+      },
+      formatDate(date) {
+        if (!date) return null;
+        const [year, month, day] = date.split('-');
+        return `${month}/${day}/${year}`;
+      },
     },
-    formatDate(date) {
-      if (!date) return null;
-      const [year, month, day] = date.split("-");
-      return `${month}/${day}/${year}`;
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>
 <style lang="scss" scoped>
-.v-input::v-deep {
-  .v-input__prepend-outer {
-    margin-right: 20px;
-    .v-icon {
-      font-size: 28px;
-      top: 2px;
+  .v-input::v-deep {
+    .v-input__prepend-outer {
+      margin-right: 20px;
+      .v-icon {
+        font-size: 28px;
+        top: 2px;
+      }
     }
   }
-}
 </style>

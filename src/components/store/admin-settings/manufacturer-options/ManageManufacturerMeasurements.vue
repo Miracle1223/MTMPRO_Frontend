@@ -45,16 +45,17 @@
         <div v-if="manu.showMeasurementType" class="mt-n1 mb-4 ml-6">
           <v-tooltip bottom max-width="250">
             <template v-slot:activator="{ on }">
-              <v-chip v-on="on" label class="notice-info notice-info-text"
-                ><v-icon size="15" class="mr-2" style="margin-top: -1px"
-                  >mdi-factory</v-icon
-                >Manufacturer Controlled</v-chip
-              ></template
-            >
-            <span
-              >{{ manu.name }} has control of this setting. Controlled settings
-              settings are disabled (grey).</span
-            >
+              <v-chip v-on="on" label class="notice-info notice-info-text">
+                <v-icon size="15" class="mr-2" style="margin-top: -1px">
+                  mdi-factory
+                </v-icon>
+                Manufacturer Controlled
+              </v-chip>
+            </template>
+            <span>
+              {{ manu.name }} has control of this setting. Controlled settings
+              settings are disabled (grey).
+            </span>
           </v-tooltip>
         </div>
         <v-card-text class="pt-0 pb-10">
@@ -89,85 +90,85 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-export default {
-  props: {
-    manu: {
-      type: Object,
-      default: () => {},
+  import { mapGetters } from 'vuex';
+  export default {
+    props: {
+      manu: {
+        type: Object,
+        default: () => {},
+      },
     },
-  },
-  data() {
-    return {
-      showHeight: true,
-      showWeight: true,
-      showMeasurementType: true,
-    };
-  },
-  async mounted() {
-    this.showHeight = this.manu.showHeight;
-    this.showWeight = this.manu.showWeight;
-    this.showMeasurementType = this.manu.showMeasurementType1;
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    updateInfo() {
-      this.$root.$emit("update-manu");
+    data() {
+      return {
+        showHeight: true,
+        showWeight: true,
+        showMeasurementType: true,
+      };
     },
-    async handleSaveHeightWeightSetting() {
-      const vm = this;
-      try {
-        await vm.$http.put(`/manufacturers/height-weight/${vm.manu.id}`, {
-          storeId: vm.storeId,
-          showHeight: vm.showHeight,
-          showWeight: vm.showWeight,
-        });
+    async mounted() {
+      this.showHeight = this.manu.showHeight;
+      this.showWeight = this.manu.showWeight;
+      this.showMeasurementType = this.manu.showMeasurementType1;
+    },
+    computed: {
+      ...mapGetters(['storeId']),
+    },
+    methods: {
+      updateInfo() {
+        this.$root.$emit('update-manu');
+      },
+      async handleSaveHeightWeightSetting() {
+        const vm = this;
+        try {
+          await vm.$http.put(`/manufacturers/height-weight/${vm.manu.id}`, {
+            storeId: vm.storeId,
+            showHeight: vm.showHeight,
+            showWeight: vm.showWeight,
+          });
 
-        const obj = {
-          message: "Height and weight option updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.updateInfo();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateManufacturerShowMeasurementType() {
-      const vm = this;
-      try {
-        await vm.$http.put(`/manufacturers/measurement-type/${vm.manu.id}`, {
-          storeId: vm.storeId,
-          showMeasurementType: vm.showMeasurementType,
-        });
+          const obj = {
+            message: 'Height and weight option updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.updateInfo();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async updateManufacturerShowMeasurementType() {
+        const vm = this;
+        try {
+          await vm.$http.put(`/manufacturers/measurement-type/${vm.manu.id}`, {
+            storeId: vm.storeId,
+            showMeasurementType: vm.showMeasurementType,
+          });
 
-        const obj = {
-          message: "Measurement type option updated",
-          color: "success",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.updateInfo();
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
+          const obj = {
+            message: 'Measurement type option updated',
+            color: 'success',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.updateInfo();
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss">
-.v-radio::v-deep {
-  .v-input--selection-controls__input {
-    margin-top: -20px;
+  .v-radio::v-deep {
+    .v-input--selection-controls__input {
+      margin-top: -20px;
+    }
   }
-}
 </style>

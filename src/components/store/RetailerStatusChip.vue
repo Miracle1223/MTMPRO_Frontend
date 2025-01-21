@@ -100,98 +100,101 @@
 </template>
 
 <script lang="ts">
-import {
-  invalidStatus,
-  orderStatuses,
-  garmentStatuses,
-  convertSpecialStatus,
-} from "@/utils/statusUtils";
-import { filters } from "@/utils/filters";
-import GarmentStatusList from "@/components/store/status/GarmentStatusList.vue";
+  import {
+    invalidStatus,
+    orderStatuses,
+    garmentStatuses,
+    convertSpecialStatus,
+  } from '@/utils/statusUtils';
+  import { filters } from '@/utils/filters';
+  import GarmentStatusList from '@/components/store/status/GarmentStatusList.vue';
 
-export default {
-  name: "RetailerStatusChip",
-  components: {
-    GarmentStatusList,
-  },
-  props: {
-    item: {
-      type: Object,
-      default: () => {},
+  export default {
+    name: 'RetailerStatusChip',
+    components: {
+      GarmentStatusList,
     },
-    garmentStatusTimeline: {
-      type: Object,
-      default: () => {},
+    props: {
+      item: {
+        type: Object,
+        default: () => {},
+      },
+      garmentStatusTimeline: {
+        type: Object,
+        default: () => {},
+      },
+      statuses: {
+        type: Array,
+        default: () => [],
+      },
     },
-    statuses: {
-      type: Array,
-      default: () => [],
+    filters,
+    data() {
+      return {
+        showFraction: true,
+      };
     },
-  },
-  filters,
-  data() {
-    return {
-      showFraction: true,
-    };
-  },
-  methods: {
-    getStatus(workflowStatus) {
-      let statusName = workflowStatus || "";
-      let status = garmentStatuses.find(
-        (status) => status.name.toUpperCase() === statusName.toUpperCase()
-      );
-      if (!status) {
-        const orderStatus = orderStatuses.find(
-          (o) => o.name.toUpperCase() === statusName.toUpperCase()
+    methods: {
+      getStatus(workflowStatus) {
+        let statusName = workflowStatus || '';
+        let status = garmentStatuses.find(
+          (status) => status.name.toUpperCase() === statusName.toUpperCase()
         );
-        if (orderStatus) {
-          status = { ...orderStatus };
-          status.name = convertSpecialStatus(status.name);
-        } else {
-          return { ...invalidStatus };
+        if (!status) {
+          const orderStatus = orderStatuses.find(
+            (o) => o.name.toUpperCase() === statusName.toUpperCase()
+          );
+          if (orderStatus) {
+            status = { ...orderStatus };
+            status.name = convertSpecialStatus(status.name);
+          } else {
+            return { ...invalidStatus };
+          }
         }
-      }
-      return status;
-    },
-    isPortalSubmittedGarment(garment) {
-      if (!garment.form || !garment.form.manufacturer) {
-        return false;
-      }
-      if (this.isShippedGarment(garment) || this.isCancelledGarment(garment)) {
-        return false;
-      }
-      const manufacturer = garment.form.manufacturer;
-      if (manufacturer.portal && manufacturer.connectedDate) {
-        const connDate = new Date(manufacturer.connectedDate);
-        const createdDate = garment.created;
-        if (createdDate.getTime() <= connDate.getTime()) {
+        return status;
+      },
+      isPortalSubmittedGarment(garment) {
+        if (!garment.form || !garment.form.manufacturer) {
           return false;
         }
-      }
-      if (garment.submittedDate && manufacturer.portal) {
-        return true;
-      }
-      return false;
+        if (
+          this.isShippedGarment(garment) ||
+          this.isCancelledGarment(garment)
+        ) {
+          return false;
+        }
+        const manufacturer = garment.form.manufacturer;
+        if (manufacturer.portal && manufacturer.connectedDate) {
+          const connDate = new Date(manufacturer.connectedDate);
+          const createdDate = garment.created;
+          if (createdDate.getTime() <= connDate.getTime()) {
+            return false;
+          }
+        }
+        if (garment.submittedDate && manufacturer.portal) {
+          return true;
+        }
+        return false;
+      },
+      isShippedGarment(garment) {
+        const { garmentWorkflowStatusHistory } = garment;
+        return garmentWorkflowStatusHistory.some(
+          (el) =>
+            el.statusWorkflow.toUpperCase() === 'Shipped from Mfr'.toUpperCase()
+        );
+      },
+      isCancelledGarment(garment) {
+        const { garmentWorkflowStatusHistory } = garment;
+        return garmentWorkflowStatusHistory.some(
+          (el) => el.statusWorkflow.toUpperCase() === 'Cancelled'.toUpperCase()
+        );
+      },
+      handleMenuOpen(v) {
+        if (v) {
+          this.$refs['garmentStatusList'] &&
+            this.$refs['garmentStatusList'].reset();
+        }
+      },
     },
-    isShippedGarment(garment) {
-      const { garmentWorkflowStatusHistory } = garment;
-      return garmentWorkflowStatusHistory.some(
-        (el) =>
-          el.statusWorkflow.toUpperCase() === "Shipped from Mfr".toUpperCase()
-      );
-    },
-    isCancelledGarment(garment) {
-      const { garmentWorkflowStatusHistory } = garment;
-      return garmentWorkflowStatusHistory.some(
-        (el) => el.statusWorkflow.toUpperCase() === "Cancelled".toUpperCase()
-      );
-    },
-    handleMenuOpen(v) {
-      if (v) {
-        this.$refs["garmentStatusList"] &&
-          this.$refs["garmentStatusList"].reset();
-      }
-    },
-  },
-};
+  };
 </script>

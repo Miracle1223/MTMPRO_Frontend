@@ -17,8 +17,8 @@
         @input="handleInput"
       ></v-text-field>
       <div v-if="isCapsLockOn" class="mt-2 grey--text">
-        <v-icon color="grey" class="mr-1">mdi-keyboard-caps</v-icon>Caps lock is
-        on
+        <v-icon color="grey" class="mr-1">mdi-keyboard-caps</v-icon>
+        Caps lock is on
       </div>
     </form>
     <v-spacer></v-spacer>
@@ -37,68 +37,68 @@
 </template>
 
 <script>
-import mixin from "@/utils/mixin";
-import { mapGetters } from "vuex";
-export default {
-  name: "EditDesignSingleLineTextField",
-  mixins: [mixin],
-  props: {
-    item: {
-      type: Object,
-      default: () => {},
+  import mixin from '@/utils/mixin';
+  import { mapGetters } from 'vuex';
+  export default {
+    name: 'EditDesignSingleLineTextField',
+    mixins: [mixin],
+    props: {
+      item: {
+        type: Object,
+        default: () => {},
+      },
+      showclear: {
+        type: Boolean,
+        default: true,
+      },
     },
-    showclear: {
-      type: Boolean,
-      default: true,
+    data() {
+      return {
+        singleLine: '',
+        initialVal: null,
+      };
     },
-  },
-  data() {
-    return {
-      singleLine: "",
-      initialVal: null,
-    };
-  },
-  computed: {
-    ...mapGetters(["isApplying"]),
-    isCapsLockOn() {
-      return this.item.name === "fabric number";
+    computed: {
+      ...mapGetters(['isApplying']),
+      isCapsLockOn() {
+        return this.item.name === 'fabric number';
+      },
     },
-  },
-  mounted() {
-    this.setDefault();
-  },
-  watch: {
-    singleLine() {
-      this.update();
+    mounted() {
+      this.setDefault();
     },
-  },
-  methods: {
-    handleInput(value) {
-      if (!this.isCapsLockOn) {
-        return;
-      }
-      const el = this.$refs.singleLine.$refs.input;
-      const sel = el.selectionStart;
-      const upperValue = value.toUpperCase();
+    watch: {
+      singleLine() {
+        this.update();
+      },
+    },
+    methods: {
+      handleInput(value) {
+        if (!this.isCapsLockOn) {
+          return;
+        }
+        const el = this.$refs.singleLine.$refs.input;
+        const sel = el.selectionStart;
+        const upperValue = value.toUpperCase();
 
-      this.singleLine = upperValue;
-      this.$nextTick(() => {
-        el.setSelectionRange(sel, sel);
-      });
+        this.singleLine = upperValue;
+        this.$nextTick(() => {
+          el.setSelectionRange(sel, sel);
+        });
+      },
+      update() {
+        let updatedVal = this.item;
+        updatedVal['selected'] = this.singleLine;
+        this.$emit('update', updatedVal);
+      },
+      setDefault() {
+        if (Object.keys(this.item).length) {
+          this.singleLine = this.item.selected;
+          this.initialVal = this.item.selected ? this.item.selected : '';
+        }
+      },
     },
-    update() {
-      let updatedVal = this.item;
-      updatedVal["selected"] = this.singleLine;
-      this.$emit("update", updatedVal);
-    },
-    setDefault() {
-      if (Object.keys(this.item).length) {
-        this.singleLine = this.item.selected;
-        this.initialVal = this.item.selected ? this.item.selected : "";
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped src="../../../../scss/editform.scss"></style>

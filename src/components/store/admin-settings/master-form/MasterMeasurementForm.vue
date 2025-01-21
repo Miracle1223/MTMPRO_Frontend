@@ -1,9 +1,9 @@
 <template>
   <div>
     <v-card flat :disabled="!isMasterMeasurementFormEnabled">
-      <v-card-title class="headline pb-2"
-        >Master Measurement Form (Beta)</v-card-title
-      >
+      <v-card-title class="headline pb-2">
+        Master Measurement Form (Beta)
+      </v-card-title>
       <v-card-text>
         <p class="mb-4">
           The Master Measurement Form is a customizable order form that can be
@@ -12,9 +12,9 @@
         <p class="mb-4">
           Measurements from the Master Form can automatically be copied to
           various garment types from different manufacturers using the
-          <router-link to="?tab=connectedMeasurements" class="underline"
-            >Connected Measurements</router-link
-          >
+          <router-link to="?tab=connectedMeasurements" class="underline">
+            Connected Measurements
+          </router-link>
           feature.
         </p>
         <p>
@@ -55,9 +55,14 @@
         <v-col class="col-md-7">
           <v-card-text class="pb-10">
             <div class="d-flex align-center pt-2 pb-7">
-              <v-btn color="primary" class="ml-3" @click="handleOpenFormBuilder"
-                ><v-icon size="16" left>mdi-pencil</v-icon>Edit Form</v-btn
+              <v-btn
+                color="primary"
+                class="ml-3"
+                @click="handleOpenFormBuilder"
               >
+                <v-icon size="16" left>mdi-pencil</v-icon>
+                Edit Form
+              </v-btn>
             </div>
           </v-card-text>
         </v-col>
@@ -84,100 +89,100 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from "vuex";
-import mixin from "@/utils/mixin";
-import MasterMeasurementFormBuilder from "@/components/store/admin-settings/master-form/MasterMeasurementFormBuilder.vue";
+  import { mapActions, mapGetters } from 'vuex';
+  import mixin from '@/utils/mixin';
+  import MasterMeasurementFormBuilder from '@/components/store/admin-settings/master-form/MasterMeasurementFormBuilder.vue';
 
-export default {
-  name: "MasterMeasurementForm",
-  mixins: [mixin],
-  components: {
-    MasterMeasurementFormBuilder,
-  },
-  data() {
-    return {
-      unit: 0,
-      updatingUnit: false,
-      active: true,
-    };
-  },
-  computed: {
-    ...mapGetters([
-      "storeId",
-      "isMasterMeasurementFormEnabled",
-      "isMasterMeasurementFormEnabledForStore",
-      "mmUnit",
-    ]),
-  },
-  watch: {
-    mmUnit() {
+  export default {
+    name: 'MasterMeasurementForm',
+    mixins: [mixin],
+    components: {
+      MasterMeasurementFormBuilder,
+    },
+    data() {
+      return {
+        unit: 0,
+        updatingUnit: false,
+        active: true,
+      };
+    },
+    computed: {
+      ...mapGetters([
+        'storeId',
+        'isMasterMeasurementFormEnabled',
+        'isMasterMeasurementFormEnabledForStore',
+        'mmUnit',
+      ]),
+    },
+    watch: {
+      mmUnit() {
+        this.unit = this.mmUnit;
+      },
+      isMasterMeasurementFormEnabledForStore(v) {
+        this.active = v;
+      },
+    },
+    mounted() {
       this.unit = this.mmUnit;
+      this.active = this.isMasterMeasurementFormEnabledForStore;
     },
-    isMasterMeasurementFormEnabledForStore(v) {
-      this.active = v;
+    methods: {
+      ...mapActions(['setStore', 'setMMForEnabledOptionForStore']),
+      handleOpenFormBuilder() {
+        this.$refs.formBuilder.open();
+      },
+      async fetchStore() {
+        try {
+          const resp = await this.$http.get('/stores/' + this.storeId);
+          return resp.data;
+        } catch (error) {
+          return null;
+        }
+      },
+      async updateUnit() {
+        const vm = this;
+        try {
+          await vm.$http.put(`/stores/mm-unit/${vm.storeId}`, {
+            mmUnit: vm.unit,
+          });
+          vm.setStore(await vm.fetchStore());
+          const obj = {
+            message: 'Unit updated',
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
+      async updateMMForEnabledOptionForStore() {
+        const vm = this;
+        try {
+          await vm.$http.put(`/stores/mm-option-for-store/${vm.storeId}`, {
+            isMasterMeasurementFormEnabledForStore: vm.active,
+          });
+          const obj = {
+            message: `Master measurement form ${
+              vm.active ? 'enabled' : 'disabled'
+            }`,
+            color: 'info',
+          };
+          vm.$root.openSnackbar(obj);
+          vm.setMMForEnabledOptionForStore(vm.active);
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+      },
     },
-  },
-  mounted() {
-    this.unit = this.mmUnit;
-    this.active = this.isMasterMeasurementFormEnabledForStore;
-  },
-  methods: {
-    ...mapActions(["setStore", "setMMForEnabledOptionForStore"]),
-    handleOpenFormBuilder() {
-      this.$refs.formBuilder.open();
-    },
-    async fetchStore() {
-      try {
-        const resp = await this.$http.get("/stores/" + this.storeId);
-        return resp.data;
-      } catch (error) {
-        return null;
-      }
-    },
-    async updateUnit() {
-      const vm = this;
-      try {
-        await vm.$http.put(`/stores/mm-unit/${vm.storeId}`, {
-          mmUnit: vm.unit,
-        });
-        vm.setStore(await vm.fetchStore());
-        const obj = {
-          message: "Unit updated",
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-    async updateMMForEnabledOptionForStore() {
-      const vm = this;
-      try {
-        await vm.$http.put(`/stores/mm-option-for-store/${vm.storeId}`, {
-          isMasterMeasurementFormEnabledForStore: vm.active,
-        });
-        const obj = {
-          message: `Master measurement form ${
-            vm.active ? "enabled" : "disabled"
-          }`,
-          color: "info",
-        };
-        vm.$root.openSnackbar(obj);
-        vm.setMMForEnabledOptionForStore(vm.active);
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-    },
-  },
-};
+  };
 </script>
 
 <style lang="scss" scoped></style>

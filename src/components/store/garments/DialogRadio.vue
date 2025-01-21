@@ -22,38 +22,38 @@
 </template>
 
 <script lang="ts">
-import { mapGetters } from "vuex";
+  import { mapGetters } from 'vuex';
 
-export default {
-  props: {
-    activator: String,
-    title: {
-      type: String,
-      default: "",
+  export default {
+    props: {
+      activator: String,
+      title: {
+        type: String,
+        default: '',
+      },
     },
-  },
-  data() {
-    return {
-      dialog: false,
-      isSelected: false,
-    };
-  },
-  computed: {
-    ...mapGetters(["storeId"]),
-  },
-  methods: {
-    open() {
-      this.dialog = true;
-      this.isSelected = false;
+    data() {
+      return {
+        dialog: false,
+        isSelected: false,
+      };
     },
-    cancel() {
-      this.dialog = false;
+    computed: {
+      ...mapGetters(['storeId']),
     },
-    save() {
-      this.dialog = false;
-      this.$emit("update", this.isSelected);
+    methods: {
+      open() {
+        this.dialog = true;
+        this.isSelected = false;
+      },
+      cancel() {
+        this.dialog = false;
+      },
+      save() {
+        this.dialog = false;
+        this.$emit('update', this.isSelected);
+      },
     },
-  },
-};
+  };
 </script>
 <style scoped lang="scss"></style>

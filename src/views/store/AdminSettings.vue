@@ -14,9 +14,9 @@
                 <div v-for="(menuItem, i) in menuItems" :key="menuItem.name">
                   <template v-if="menuItem.separator">
                     <v-divider v-if="i !== 0" class="mt-4"></v-divider>
-                    <v-card-title class="pb-2 pt-5 px-4">{{
-                      menuItem.name
-                    }}</v-card-title>
+                    <v-card-title class="pb-2 pt-5 px-4">
+                      {{ menuItem.name }}
+                    </v-card-title>
                   </template>
                   <template v-else>
                     <v-list-item
@@ -38,17 +38,17 @@
                       :value="menuItem.path"
                       @click="selectItem(menuItem.path)"
                     >
-                      <v-list-item-icon
-                        ><v-icon>{{ menuItem.icon }}</v-icon></v-list-item-icon
-                      >
-                      <v-list-item-title>{{
-                        menuItem.title
-                      }}</v-list-item-title></v-list-item
-                    >
+                      <v-list-item-icon>
+                        <v-icon>{{ menuItem.icon }}</v-icon>
+                      </v-list-item-icon>
+                      <v-list-item-title>
+                        {{ menuItem.title }}
+                      </v-list-item-title>
+                    </v-list-item>
                   </template>
                 </div>
-              </v-list-item-group></v-list
-            >
+              </v-list-item-group>
+            </v-list>
           </v-card>
         </template>
         <!-- pages -->
@@ -60,14 +60,12 @@
               @back="curManu = null"
               v-if="curManu"
               :manu="curManu"
-            >
-            </ManageManufacturerSetting>
+            ></ManageManufacturerSetting>
             <ManageStoreManufacturers
               ref="storeManufacturers"
               @manage-manu="showManuDetailSetting"
               v-else
-            >
-            </ManageStoreManufacturers>
+            ></ManageStoreManufacturers>
           </div>
           <div v-if="selectedItem === 'connectedMeasurements'" class="mb-10">
             <LinkedMeasurements ref="linkedMeasurements"></LinkedMeasurements>
@@ -160,20 +158,23 @@
           <img src="/sewing-machine.png" style="height: 165px; width: auto" />
         </div>
         <v-card-title class="pb-0 pt-5 justify-center">
-          {{ manufacturerName }}<br />
+          {{ manufacturerName }}
+          <br />
         </v-card-title>
-        <v-card-text class="text-center pt-0 mt-n1"
-          >has been added to your account!</v-card-text
-        >
+        <v-card-text class="text-center pt-0 mt-n1">
+          has been added to your account!
+        </v-card-text>
         <v-card-text class="pt-0 pb-6 text-center" st>
-          Review the settings carefully to see<br />
+          Review the settings carefully to see
+          <br />
           additional options and ensure accuracy
         </v-card-text>
         <v-card-actions class="justify-center pb-6">
           <!-- <v-spacer></v-spacer> -->
-          <v-btn @click="dialog = false"
-            ><v-icon class="mr-2">mdi-cogs</v-icon>Go to Settings</v-btn
-          >
+          <v-btn @click="dialog = false">
+            <v-icon class="mr-2">mdi-cogs</v-icon>
+            Go to Settings
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -181,306 +182,306 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from "vuex";
-import AdminSettingsDash from "@/components/store/admin-settings/AdminSettingsDash.vue";
-import LinkedMeasurements from "@/components/store/admin-settings/linked-measurements/LinkedMeasurements";
-import ManageStoreManufacturers from "@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers";
-import ManageManufacturerSetting from "@/components/store/admin-settings/manufacturer-options/ManageManufacturerSetting";
-import Alterations from "@/components/store/admin-settings/alterations/ManageAlterations";
-import ManageTemplates from "@/components/store/admin-settings/design-templates/ManageTemplates";
-import ManageMeasurementTemplates from "@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates";
-import ManageTryonSizes from "@/components/store/admin-settings/tryon-sizes/ManageTryonSizes";
-import Status from "@/components/store/admin-settings/ManageStatus";
-import ManageReview from "@/components/store/admin-settings/review/ManageReview";
-import Tags from "@/components/store/admin-settings/tags/ManageTags";
-import ManageSupplierGeneralSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierGeneralSetting";
-import ManageSupplierSetting from "@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting";
-import ManageFabricQuantities from "@/components/store/admin-settings/fabrics/ManageQuantities";
-import ManageFabricPos from "@/components/store/admin-settings/fabric-pos/ManageFabricPos";
-import ManageMeasurementBoundaries from "@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries";
-import ManageFitProfiles from "@/components/store/admin-settings/fit-profiles/ManageFitProfiles";
-import MasterMeasurementForm from "@/components/store/admin-settings/master-form/MasterMeasurementForm";
+  import { mapActions, mapGetters } from 'vuex';
+  import AdminSettingsDash from '@/components/store/admin-settings/AdminSettingsDash.vue';
+  import LinkedMeasurements from '@/components/store/admin-settings/linked-measurements/LinkedMeasurements';
+  import ManageStoreManufacturers from '@/components/store/admin-settings/manufacturer-options/ManageStoreManufacturers';
+  import ManageManufacturerSetting from '@/components/store/admin-settings/manufacturer-options/ManageManufacturerSetting';
+  import Alterations from '@/components/store/admin-settings/alterations/ManageAlterations';
+  import ManageTemplates from '@/components/store/admin-settings/design-templates/ManageTemplates';
+  import ManageMeasurementTemplates from '@/components/store/admin-settings/measurement-templates/MeasurementManageTemplates';
+  import ManageTryonSizes from '@/components/store/admin-settings/tryon-sizes/ManageTryonSizes';
+  import Status from '@/components/store/admin-settings/ManageStatus';
+  import ManageReview from '@/components/store/admin-settings/review/ManageReview';
+  import Tags from '@/components/store/admin-settings/tags/ManageTags';
+  import ManageSupplierGeneralSetting from '@/components/store/admin-settings/fabric-suppliers/ManageSupplierGeneralSetting';
+  import ManageSupplierSetting from '@/components/store/admin-settings/fabric-suppliers/ManageSupplierSetting';
+  import ManageFabricQuantities from '@/components/store/admin-settings/fabrics/ManageQuantities';
+  import ManageFabricPos from '@/components/store/admin-settings/fabric-pos/ManageFabricPos';
+  import ManageMeasurementBoundaries from '@/components/store/admin-settings/boundaries/ManageMeasurementBoundaries';
+  import ManageFitProfiles from '@/components/store/admin-settings/fit-profiles/ManageFitProfiles';
+  import MasterMeasurementForm from '@/components/store/admin-settings/master-form/MasterMeasurementForm';
 
-export default {
-  name: "AdminSettings",
-  components: {
-    LinkedMeasurements,
-    ManageStoreManufacturers,
-    ManageManufacturerSetting,
-    ManageTemplates,
-    ManageTryonSizes,
-    Status,
-    ManageSupplierGeneralSetting,
-    ManageSupplierSetting,
-    ManageFabricPos,
-    ManageFabricQuantities,
-    Tags,
-    ManageMeasurementTemplates,
-    Alterations,
-    ManageReview,
-    ManageMeasurementBoundaries,
-    AdminSettingsDash,
-    ManageFitProfiles,
-    MasterMeasurementForm,
+  export default {
+    name: 'AdminSettings',
+    components: {
+      LinkedMeasurements,
+      ManageStoreManufacturers,
+      ManageManufacturerSetting,
+      ManageTemplates,
+      ManageTryonSizes,
+      Status,
+      ManageSupplierGeneralSetting,
+      ManageSupplierSetting,
+      ManageFabricPos,
+      ManageFabricQuantities,
+      Tags,
+      ManageMeasurementTemplates,
+      Alterations,
+      ManageReview,
+      ManageMeasurementBoundaries,
+      AdminSettingsDash,
+      ManageFitProfiles,
+      MasterMeasurementForm,
 
-    // ManageNotifications,
-  },
-  data() {
-    return {
-      loading: true,
-      dialog: false,
-      curManu: null,
-      curSupplier: null,
-      missingFabricPosInfo: false,
-      selectedItem: null,
-      manufacturerName: "",
-      storeInfo: {},
-      menuItems: [
-        { separator: true, name: "Manufacturers" },
-        {
-          title: "Manage Manufacturers",
-          path: "manufacturers",
-          icon: "mdi-factory",
-        },
-        { separator: true, name: "Measurements" },
-        {
-          title: "Connected Measurements",
-          path: "connectedMeasurements",
-          icon: "mdi-multicast",
-        },
-        {
-          title: "Fit Profiles",
-          path: "fitProfiles",
-          icon: "mdi-account-box-multiple-outline",
-        },
-        {
-          title: "Boundaries",
-          path: "boundaries",
-          icon: "mdi-arrow-expand-horizontal",
-        },
-        {
-          title: "Master Form",
-          path: "masterform",
-          icon: "mdi-table-star",
-        },
-        // {
-        //   title: "Measurement Migration",
-        //   path: "fabricMigration",
-        //   icon: "mdi-swap-horizontal",
-        // },
-        { separator: true, name: "Templates" },
-        {
-          title: "Style Templates",
-          path: "templates",
-          icon: "mdi-palette-swatch-outline",
-        },
-        {
-          title: "Measurement Templates",
-          path: "measurementTemplate",
-          icon: "mdi-human-male-height",
-        },
-        {
-          title: "Try-on Sizes",
-          path: "tryOn",
-          icon: "mdi-hanger",
-        },
-        { separator: true, name: "CMT Fabric" },
-        {
-          title: "CMT Fabric Suppliers",
-          path: "fabrics",
-          icon: "mdi-sheep",
-        },
-        {
-          title: "Purchase Orders",
-          path: "fabricPos",
-          icon: "mdi-text-box-outline",
-        },
-        {
-          title: "Fabric Lengths",
-          path: "fabricQuantities",
-          icon: "mdi-tape-measure",
-        },
-        { separator: true, name: "Work Flow" },
-        {
-          title: "Statuses",
-          path: "status",
-          icon: "mdi-timeline-check-outline",
-        },
-        {
-          title: "Groups",
-          path: "groups",
-          icon: "mdi-account-group-outline",
-        },
-        {
-          title: "Review Process",
-          path: "reviewProcess",
-          icon: "mdi-clipboard-check-outline",
-        },
-        {
-          title: "Alterations",
-          path: "alterations",
-          icon: "mdi-scissors-cutting",
-        },
-      ],
-    };
-  },
-  mounted() {
-    // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
-    // this.$emit("missing-fabric-pos-info", missingInfo);
-    this.selectedItem = this.$route.query.tab;
-    this.checkStoreInfo();
-    this.$root.$on("update-manu", async () => {
-      if (!this.curManu) {
-        return;
-      }
-      this.curManu.manufacturerFabrics = await this.getManufacturerFabrics(
-        this.curManu.id
-      );
-      this.$root.$emit("update-fabrics");
-    });
-  },
-  computed: {
-    ...mapGetters([
-      "storeId",
-      "isLinkedEnabled",
-      "isAltsEnabled",
-      "isPOEnabled",
-      "isMultiStoreEnabled",
-      "isReviewProcess",
-      "isMeasurementBoundary",
-      "isMasterMeasurementFormEnabled",
-    ]),
-    tab() {
-      return this.$route.query.tab;
+      // ManageNotifications,
     },
-  },
-  watch: {
-    tab(v) {
-      if (this.tab) {
-        this.selectedItem = this.tab;
-      }
+    data() {
+      return {
+        loading: true,
+        dialog: false,
+        curManu: null,
+        curSupplier: null,
+        missingFabricPosInfo: false,
+        selectedItem: null,
+        manufacturerName: '',
+        storeInfo: {},
+        menuItems: [
+          { separator: true, name: 'Manufacturers' },
+          {
+            title: 'Manage Manufacturers',
+            path: 'manufacturers',
+            icon: 'mdi-factory',
+          },
+          { separator: true, name: 'Measurements' },
+          {
+            title: 'Connected Measurements',
+            path: 'connectedMeasurements',
+            icon: 'mdi-multicast',
+          },
+          {
+            title: 'Fit Profiles',
+            path: 'fitProfiles',
+            icon: 'mdi-account-box-multiple-outline',
+          },
+          {
+            title: 'Boundaries',
+            path: 'boundaries',
+            icon: 'mdi-arrow-expand-horizontal',
+          },
+          {
+            title: 'Master Form',
+            path: 'masterform',
+            icon: 'mdi-table-star',
+          },
+          // {
+          //   title: "Measurement Migration",
+          //   path: "fabricMigration",
+          //   icon: "mdi-swap-horizontal",
+          // },
+          { separator: true, name: 'Templates' },
+          {
+            title: 'Style Templates',
+            path: 'templates',
+            icon: 'mdi-palette-swatch-outline',
+          },
+          {
+            title: 'Measurement Templates',
+            path: 'measurementTemplate',
+            icon: 'mdi-human-male-height',
+          },
+          {
+            title: 'Try-on Sizes',
+            path: 'tryOn',
+            icon: 'mdi-hanger',
+          },
+          { separator: true, name: 'CMT Fabric' },
+          {
+            title: 'CMT Fabric Suppliers',
+            path: 'fabrics',
+            icon: 'mdi-sheep',
+          },
+          {
+            title: 'Purchase Orders',
+            path: 'fabricPos',
+            icon: 'mdi-text-box-outline',
+          },
+          {
+            title: 'Fabric Lengths',
+            path: 'fabricQuantities',
+            icon: 'mdi-tape-measure',
+          },
+          { separator: true, name: 'Work Flow' },
+          {
+            title: 'Statuses',
+            path: 'status',
+            icon: 'mdi-timeline-check-outline',
+          },
+          {
+            title: 'Groups',
+            path: 'groups',
+            icon: 'mdi-account-group-outline',
+          },
+          {
+            title: 'Review Process',
+            path: 'reviewProcess',
+            icon: 'mdi-clipboard-check-outline',
+          },
+          {
+            title: 'Alterations',
+            path: 'alterations',
+            icon: 'mdi-scissors-cutting',
+          },
+        ],
+      };
     },
-    selectedItem(v) {
-      this.curManu = null;
-      this.curSupplier = null;
-      this.setCurTab(this.selectedItem);
-      this.$nextTick(() => {
-        const tab = this.selectedItem;
-        if (tab === "manufacturers" && this.$refs.manufacturer) {
-          this.$refs.manufacturer.getManufacturers();
-        } else if (tab === "email" && this.$refs.orderEmails) {
-          this.$refs.orderEmails.getEmails();
-        } else if (tab === "template" && this.$refs.templates) {
-          this.$refs.templates.fetchForms();
-        } else if (
-          tab === "linked_measurements" &&
-          this.$refs.linkedMeasurements
-        ) {
-          this.$refs.linkedMeasurements.fetchLinkedMeasurements();
+    mounted() {
+      // const missingInfo = this.isAddressMissingValue || this.isEmailMissingValue;
+      // this.$emit("missing-fabric-pos-info", missingInfo);
+      this.selectedItem = this.$route.query.tab;
+      this.checkStoreInfo();
+      this.$root.$on('update-manu', async () => {
+        if (!this.curManu) {
+          return;
         }
-        if (tab !== this.$route.query.tab) {
-          this.$router.replace({
-            query: { ...this.$route.query, tab },
-          });
-        }
+        this.curManu.manufacturerFabrics = await this.getManufacturerFabrics(
+          this.curManu.id
+        );
+        this.$root.$emit('update-fabrics');
       });
     },
-  },
-  methods: {
-    ...mapActions(["setCurTab"]),
-    selectItem(path) {
-      this.selectedItem = path;
+    computed: {
+      ...mapGetters([
+        'storeId',
+        'isLinkedEnabled',
+        'isAltsEnabled',
+        'isPOEnabled',
+        'isMultiStoreEnabled',
+        'isReviewProcess',
+        'isMeasurementBoundary',
+        'isMasterMeasurementFormEnabled',
+      ]),
+      tab() {
+        return this.$route.query.tab;
+      },
     },
-    showManuDetailSetting(manu) {
-      this.curManu = manu;
-      if (manu.created) {
-        this.manufacturerName = manu.name;
-        this.dialog = true;
-      }
-    },
-    showSupplierSetting(supplier) {
-      this.curSupplier = supplier;
-    },
-    handleMissingFabricPosInfo(missingInfo) {
-      this.missingFabricPosInfo = missingInfo;
-    },
-    async getManufacturerFabrics(manuId) {
-      try {
-        const resp = await this.$http.get(
-          `/manufacturers/fabrics/${this.storeId}/${manuId}`
-        );
-
-        resp.data.sort((a, b) => {
-          if (a.fabricSource.name > b.fabricSource.name) {
-            return 1;
-          } else if (a.fabricSource.name < b.fabricSource.name) {
-            return -1;
-          }
-          return 0;
-        });
-
-        return resp.data;
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        this.$root.openSnackbar(obj);
-      }
-      return [];
-    },
-    handleChangeTab({ tab }) {
-      this.selectedItem = tab;
-    },
-    getNumberOfItem(item) {
-      if (item === "manufacturer") {
-        return this.storeInfo.numberOfManufacturers;
-      } else if (item === "style-template") {
-        return this.storeInfo.numberOfStyleTemplates;
-      } else if (item === "status") {
-        return this.storeInfo.numberOfStatusTimers;
-      } else if (item === "connectedMeasurements") {
-        return this.storeInfo.numberOfConnectedMeasurements;
-      }
-      return 0;
-    },
-    async checkStoreInfo() {
-      const vm = this;
-      const checklist = [
-        "manufacturer",
-        "style-template",
-        "status",
-        "connectedMeasurements",
-      ];
-
-      try {
-        const resp = await this.$http.get(`/stores/store-info/${vm.storeId}`);
-        vm.storeInfo = resp.data;
-        const isAllChecked = checklist.every(
-          (item) => !!vm.getNumberOfItem(item)
-        );
-        if (isAllChecked && !vm.selectedItem) {
-          vm.selectedItem = "manufacturers";
+    watch: {
+      tab(v) {
+        if (this.tab) {
+          this.selectedItem = this.tab;
         }
-      } catch (error) {
-        const obj = {
-          message: `${error.response.statusText}`,
-          color: "error",
-        };
-        vm.$root.openSnackbar(obj);
-      }
-
-      vm.loading = false;
+      },
+      selectedItem(v) {
+        this.curManu = null;
+        this.curSupplier = null;
+        this.setCurTab(this.selectedItem);
+        this.$nextTick(() => {
+          const tab = this.selectedItem;
+          if (tab === 'manufacturers' && this.$refs.manufacturer) {
+            this.$refs.manufacturer.getManufacturers();
+          } else if (tab === 'email' && this.$refs.orderEmails) {
+            this.$refs.orderEmails.getEmails();
+          } else if (tab === 'template' && this.$refs.templates) {
+            this.$refs.templates.fetchForms();
+          } else if (
+            tab === 'linked_measurements' &&
+            this.$refs.linkedMeasurements
+          ) {
+            this.$refs.linkedMeasurements.fetchLinkedMeasurements();
+          }
+          if (tab !== this.$route.query.tab) {
+            this.$router.replace({
+              query: { ...this.$route.query, tab },
+            });
+          }
+        });
+      },
     },
-  },
-};
+    methods: {
+      ...mapActions(['setCurTab']),
+      selectItem(path) {
+        this.selectedItem = path;
+      },
+      showManuDetailSetting(manu) {
+        this.curManu = manu;
+        if (manu.created) {
+          this.manufacturerName = manu.name;
+          this.dialog = true;
+        }
+      },
+      showSupplierSetting(supplier) {
+        this.curSupplier = supplier;
+      },
+      handleMissingFabricPosInfo(missingInfo) {
+        this.missingFabricPosInfo = missingInfo;
+      },
+      async getManufacturerFabrics(manuId) {
+        try {
+          const resp = await this.$http.get(
+            `/manufacturers/fabrics/${this.storeId}/${manuId}`
+          );
+
+          resp.data.sort((a, b) => {
+            if (a.fabricSource.name > b.fabricSource.name) {
+              return 1;
+            } else if (a.fabricSource.name < b.fabricSource.name) {
+              return -1;
+            }
+            return 0;
+          });
+
+          return resp.data;
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          this.$root.openSnackbar(obj);
+        }
+        return [];
+      },
+      handleChangeTab({ tab }) {
+        this.selectedItem = tab;
+      },
+      getNumberOfItem(item) {
+        if (item === 'manufacturer') {
+          return this.storeInfo.numberOfManufacturers;
+        } else if (item === 'style-template') {
+          return this.storeInfo.numberOfStyleTemplates;
+        } else if (item === 'status') {
+          return this.storeInfo.numberOfStatusTimers;
+        } else if (item === 'connectedMeasurements') {
+          return this.storeInfo.numberOfConnectedMeasurements;
+        }
+        return 0;
+      },
+      async checkStoreInfo() {
+        const vm = this;
+        const checklist = [
+          'manufacturer',
+          'style-template',
+          'status',
+          'connectedMeasurements',
+        ];
+
+        try {
+          const resp = await this.$http.get(`/stores/store-info/${vm.storeId}`);
+          vm.storeInfo = resp.data;
+          const isAllChecked = checklist.every(
+            (item) => !!vm.getNumberOfItem(item)
+          );
+          if (isAllChecked && !vm.selectedItem) {
+            vm.selectedItem = 'manufacturers';
+          }
+        } catch (error) {
+          const obj = {
+            message: `${error.response.statusText}`,
+            color: 'error',
+          };
+          vm.$root.openSnackbar(obj);
+        }
+
+        vm.loading = false;
+      },
+    },
+  };
 </script>
 <style scoped lang="scss">
-::v-deep .v-list-item {
-  padding-left: 14px;
-}
+  ::v-deep .v-list-item {
+    padding-left: 14px;
+  }
 
-.v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
-  margin-right: 16px;
-}
+  .v-tabs.v-tabs--vertical.gap::v-deep .v-tabs-bar__content {
+    margin-right: 16px;
+  }
 </style>

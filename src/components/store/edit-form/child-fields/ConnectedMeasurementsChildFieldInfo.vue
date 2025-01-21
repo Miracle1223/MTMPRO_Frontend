@@ -10,17 +10,17 @@
 
       <div v-if="emptyFieldsCount > 0">
         {{ emptyFieldsCount }}
-        {{ emptyFieldsCount === 1 ? "measurement" : "measurements" }} will be
+        {{ emptyFieldsCount === 1 ? 'measurement' : 'measurements' }} will be
         updated automatically
       </div>
       <div v-if="nonEmptyFieldsCount > 0">
         {{ nonEmptyFieldsCount }} existing
-        {{ nonEmptyFieldsCount === 1 ? "measurement" : "measurements" }} can be
+        {{ nonEmptyFieldsCount === 1 ? 'measurement' : 'measurements' }} can be
         updated manually
       </div>
       <div>
-        <a @click.stop="handleClickOverwrite" class="underline"
-          >Manage '{{ linkedItem && linkedItem.name }}' measurements
+        <a @click.stop="handleClickOverwrite" class="underline">
+          Manage '{{ linkedItem && linkedItem.name }}' measurements
         </a>
       </div>
     </v-card-text>
@@ -28,34 +28,34 @@
 </template>
 
 <script>
-export default {
-  name: "ConnectedMeasurementsChildFieldInfo",
-  props: {
-    fields: {
-      type: Array,
-      default: () => [],
+  export default {
+    name: 'ConnectedMeasurementsChildFieldInfo',
+    props: {
+      fields: {
+        type: Array,
+        default: () => [],
+      },
+      linkedItem: {
+        type: Object,
+        default: () => {},
+      },
     },
-    linkedItem: {
-      type: Object,
-      default: () => {},
+    computed: {
+      emptyFieldsCount() {
+        return this.fields.filter((item) => !item.value).length;
+      },
+      nonEmptyFieldsCount() {
+        return this.fields.filter((item) => item.value).length;
+      },
     },
-  },
-  computed: {
-    emptyFieldsCount() {
-      return this.fields.filter((item) => !item.value).length;
+    data() {
+      return {};
     },
-    nonEmptyFieldsCount() {
-      return this.fields.filter((item) => item.value).length;
+    methods: {
+      handleClickOverwrite() {
+        this.$emit('overwrite');
+      },
     },
-  },
-  data() {
-    return {};
-  },
-  methods: {
-    handleClickOverwrite() {
-      this.$emit("overwrite");
-    },
-  },
-};
+  };
 </script>
 <style lang="css"></style>
