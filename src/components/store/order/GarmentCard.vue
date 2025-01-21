@@ -640,8 +640,8 @@
           offset-x
           right
           min-width="300"
+          width="300"
           nudge-top="96"
-          flat
         >
           <!--           transition="slide-y-reverse-transition" -->
           <template v-slot:activator="{ on: onMenu }">
